@@ -29,7 +29,7 @@ static s32* sMemcardResult;      // 007ce02c
  * retail image.  Keep these as opaque calls: their concrete implementations
  * live in the SDK/game support objects. */
 extern s32 FUN_00514900();
-extern u32 FUN_005136f8(u64 param_1, u32 param_2);
+extern u32 FUN_005136f8(u64 socketNo, u32 infoBuffer);
 extern s32 FUN_005137b8();
 extern s32 FUN_00513968();
 static s32 sMemcardInfo[4]; // 00846ea0
@@ -161,7 +161,10 @@ void H_Memcard_BeginSave(s32 slot, void* image, s32 size)
     gMcOtherGameSaveMode = 0;
 }
 
-// FUN_0018F190 Poll the memory-card socket and normalize errors.
+/* Pass through the poll status (-1 idle, 0 pending, 1 complete). Only on completion, set *succeeded for modes 5
+ * and 6 to whether the signed result is nonnegative; in other modes set it to 1 only for zero and otherwise leave
+ * it alone. Reduce negative results to their low 16 bits. */
+// FUN_0018F190
 s32 H_Memcard_PollCommand(s32* mode, u32* result, s32* succeeded)
 {
     s32 status;
@@ -591,6 +594,9 @@ s32 H_Memcard_StepSave(void)
                 }
             }
             break;
+        /* SAVE_DATA writes from offset 0. Other-game mode takes priority (21569). Otherwise slot 0 uses
+         * 21621Save0 / 21621SaveG0, alternate IDs 99998 / 99999 (Journey / Answer). A successful write
+         * advances to the icon files. */
         case H_MEMCARD_SAVE_WRITE_FILE:
             switch (sMemcardFileKind)
             {
@@ -801,7 +807,10 @@ void H_Memcard_BeginLoad(s32 slot, void* image, s32* sizeOut)
     sMemcardResult = sizeOut;
 }
 
-// FUN_00190720 Advance the load transaction state machine.
+/* Poll the load started by H_Memcard_BeginLoad: check the card, find the slot file and read into the supplied
+ * buffer. Return 0 while busy, a negative code for recognized errors or 100 when done. Only a successful read
+ * stores the byte count; an unlisted read error also reaches 100. */
+// FUN_00190720
 s32 H_Memcard_StepLoad(void)
 {
     s32 command;
@@ -880,7 +889,7 @@ s32 H_Memcard_StepLoad(void)
                 sMemcardSeqMode = 2;
             }
             break;
-        case 2:
+        case H_MEMCARD_SLOT_SUBMIT_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded == 0)
@@ -930,7 +939,7 @@ s32 H_Memcard_StepLoad(void)
                 sMemcardSeqMode = 3;
             }
             break;
-        case 3:
+        case H_MEMCARD_SLOT_POLL_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded != 0)
@@ -1022,7 +1031,7 @@ s32 H_Memcard_StepSlotScan(void)
             }
             sMemcardSeqMode = 2;
             break;
-        case 2:
+        case H_MEMCARD_SLOT_SUBMIT_FILE_COMMAND:
             sMemcardBuffer = MEMCARD_ALLOC(0x38, 0x40000);
             if (gMcOtherGameSaveMode != 0)
             {
@@ -1057,7 +1066,7 @@ s32 H_Memcard_StepSlotScan(void)
             printf("file = %s  size = %d\n", sMemcardPath, 0x38);
             sMemcardSeqMode = 3;
             break;
-        case 3:
+        case H_MEMCARD_SLOT_POLL_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, (u32*)&result, &succeeded) != 1)
             {
                 break;
@@ -1128,7 +1137,10 @@ void H_Memcard_Reset(void)
     sMemcardSlot = 0;
 }
 
-// FUN_00191260. Scan slot records until a valid card is found.
+/* Set gMcSlotScanDone on entry. Return 0 while busy, 100 on probe code 0x2f or if a type-2 card has at least 78 KB
+ * free and the flag remains set. Otherwise scan that card for a save (SaveG then Save, or the other game's path
+ * twice), returning 100 on a match. Errors including insufficient space with no match are negative. */
+// FUN_00191260
 s32 H_Memcard_StepBootAreaCheck(void)
 {
     s32 command;
@@ -1197,7 +1209,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
                 }
             }
             break;
-        case 2:
+        case H_MEMCARD_SLOT_SUBMIT_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
@@ -1219,7 +1231,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
                 sMemcardSeqMode = 3;
             }
             break;
-        case 3:
+        case H_MEMCARD_SLOT_POLL_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded == 0)
@@ -1272,7 +1284,10 @@ void H_Memcard_SetSlot(s32 slot)
     sMemcardSlot = slot;
 }
 
-// FUN_00191660. Scan one slot and report card status.
+/* Poll the selected slot: 0 while busy, 100 on probe code 0x2f or for a type-2 card with at least 78 KB free or an
+ * existing slot file. With less space a missing file gives -6. Other errors are negative. The search ignores
+ * FLG_MC_ALT_SAVE_ID. */
+// FUN_00191660
 s32 H_Memcard_StepSlotAreaCheck(void)
 {
     s32 command;
@@ -1330,7 +1345,7 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                 }
             }
             break;
-        case 2:
+        case H_MEMCARD_SLOT_SUBMIT_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == -1)
             {
                 if (gMcOtherGameSaveMode != 0)
@@ -1352,7 +1367,7 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                 sMemcardSeqMode = 3;
             }
             break;
-        case 3:
+        case H_MEMCARD_SLOT_POLL_FILE_COMMAND:
             if (H_Memcard_PollCommand(&command, &result, &succeeded) == 1)
             {
                 if (succeeded == 0)

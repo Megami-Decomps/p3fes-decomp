@@ -65,14 +65,14 @@ typedef enum CampPagePakFile
 /* facility/pss_battle.pak, pss_shuffle.pak, pss_combine.pak, pss_antique.pak and pss_book.pak (psStatusSpriteInit): entries 0..2 are the same
  * three files in all five (psStatusSpriteInit stores them to gCampResources slots 6, 8 and 10: the CampResourceSlot entries of the same names
  * '../camp/...'); entry 3 is the facility's status sheet (work->spriteA). Entry 4 is a different retail sheet per facility ('i_new_all_status_upup00.spr' for battle and shuffle,
- * 'upup01' for antique, stored as spriteB; 'i_new_camp_status03.spr' for combine and book, stored as spriteC) and has no name here: no retail name is common to the five and what the sheet
- * shows is unread (the 4s of psStatusSpriteInit stay literals; a provisional PSS_PAK_EXTRA_SHEET was proposed and is held for the owner's ruling on MEDIUM enumerators). */
+ * 'upup01' for antique, stored as spriteB; 'i_new_camp_status03.spr' for combine and book, stored as spriteC). Its name describes only the slot. */
 typedef enum PsStatusPakFile
 {
     PSS_PAK_MAIN03 = 0,      /* '../camp/main_all/i_new_camp_main03.spr' */
     PSS_PAK_MAIN05 = 1,      /* '../camp/main_all/i_new_camp_main05.spr' */
     PSS_PAK_STATUS02 = 2,    /* '../camp/status/i_new_camp_status02.spr' */
-    PSS_PAK_ALL_STATUS = 3   /* '../camp/status/i_new_all_status00 / 01 / 02 / 03.spr' (battle, shuffle, combine and book, antique) */
+    PSS_PAK_ALL_STATUS = 3,  /* '../camp/status/i_new_all_status00 / 01 / 02 / 03.spr' (battle, shuffle, combine and book, antique) */
+    PSS_PAK_EXTRA_SHEET = 4
 } PsStatusPakFile;
 
 /* battle/cutin/per_efc0_NN_00.bin (and the AGS_ variant), the Maestro per-effect-0 scene archive of H_Maestro_UpdatePerEfect0DrawTask: entries 0..2

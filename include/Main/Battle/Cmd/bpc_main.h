@@ -5,6 +5,32 @@
 #include "Main/Battle/Panel/bp_panelWork.h"
 #include "rw/rwplcore.h"
 
+/* Per-target entry, not the flags of the whole target selection. */
+typedef enum BpcEntryFlag
+{
+    BPC_ENTRY_THIRD_EYE_DEFENSE = 0x2,
+    BPC_ENTRY_ENTERING = 0x10,
+    BPC_ENTRY_EXITING = 0x20,
+    BPC_ENTRY_PROJECTION_FAILED = 0x40,
+    BPC_ENTRY_UNANALYZED = 0x80,
+    BPC_ENTRY_SINGLE_SELECTED = 0x400
+} BpcEntryFlag;
+
+typedef enum BpcFlag
+{
+    BPC_FLAG_ACTIVE = 0x1,
+    BPC_FLAG_SINGLE_TARGET = 0x2,
+    BPC_FLAG_SUPPORT_SCAN = 0x4,
+    BPC_FLAG_THIRD_EYE = 0x8,
+    BPC_FLAG_EXITING = 0x20
+} BpcFlag;
+
+#define BPC_MODE_ANALYZE 2
+
+/* BpcPanelWork.flags */
+#define BPM_FLAG_ACTIVE 0x1u
+#define BPM_FLAG_LAYOUT_UPDATED 0x2u
+
 typedef struct BpcUnitEntry
 {
     u32 flags;                  // 0x000

@@ -8,6 +8,7 @@
 #include "Main/Social/sfl_panel.h"
 #include "h_snd.h"
 #include "Main/Social/sfl_ids.h"
+#include "hsndIds.h"
 
 /* This owner begins at 0x0023D7A0; 0x0023F480 switches to bi_main.c/DAT_007CE31C. */
 
@@ -40,7 +41,7 @@ void sflPanelActivate(void)
     work = gSflPanelWork;
     work->mode = SFL_PANEL_MODE_IDLE;
     K_ASSERT(~work->flags & 1, 0x9c);
-    work->flags |= 1;
+    work->flags |= SFL_PANEL_FLAG_ACTIVE;
 }
 
 // FUN_0023D870
@@ -51,7 +52,7 @@ void sflPanelDeactivate(void)
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     work = gSflPanelWork;
     K_ASSERT(work->flags & 1, 0xa3);
-    work->flags &= 0xfffffffe;
+    work->flags &= ~(u32)SFL_PANEL_FLAG_ACTIVE;
 }
 
 /* Per-frame update of the info panel animation (mode 0 also dollies the camera). */
@@ -71,21 +72,21 @@ void sflPanelUpdate(void)
         if (work->frame < 0x32) {
             work->frame++;
         } else {
-            work->flags &= 0xfffffffd;
+            work->flags &= ~(u32)SFL_PANEL_FLAG_ANIMATING;
         }
         break;
     case SFL_PANEL_MODE_DOUBLE_UP_GLOW:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
-            work->flags &= 0xfffffffd;
+            work->flags &= ~(u32)SFL_PANEL_FLAG_ANIMATING;
         }
         break;
     case SFL_PANEL_MODE_LAST_CHANCE_GLOW:
         if (work->frame < 0x1e) {
             work->frame++;
         } else {
-            work->flags &= 0xfffffffd;
+            work->flags &= ~(u32)SFL_PANEL_FLAG_ANIMATING;
         }
         break;
     }
@@ -505,10 +506,10 @@ void sflPanelStartOpening(void)
 
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_OPENING;
-    work->flags |= 2;
+    work->flags |= SFL_PANEL_FLAG_ANIMATING;
     work->slot = selection;
     sflPanelUpdateQuads();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 0);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 0);
 }
 
 /* Starts the panel's glow animation, variant A (mode 1). */
@@ -575,7 +576,7 @@ void sflPanelStartDoubleUpGlow(void)
 
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_DOUBLE_UP_GLOW;
-    work->flags |= 2;
+    work->flags |= SFL_PANEL_FLAG_ANIMATING;
     sflPanelUpdateQuads();
 }
 
@@ -633,7 +634,7 @@ void sflPanelStartLastChanceGlow(void)
 
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_LAST_CHANCE_GLOW;
-    work->flags |= 2;
+    work->flags |= SFL_PANEL_FLAG_ANIMATING;
     sflPanelUpdateQuads();
 }
 
@@ -641,7 +642,7 @@ void sflPanelStartLastChanceGlow(void)
 u32 sflPanelIsAnimating(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
-    return gSflPanelWork->flags & 2;
+    return gSflPanelWork->flags & SFL_PANEL_FLAG_ANIMATING;
 }
 
 // Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick phase begins' bracket is known

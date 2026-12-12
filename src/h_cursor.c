@@ -88,7 +88,7 @@ KwlnTask* H_Cursor_CreateTask(KwlnTask* parent, f32 zOffset, RwV2d pos, RwRect r
 
     task = kwlnTaskCreate(parent,
                           "H CURSOR Draw",
-                          6335,
+                          KWLN_PRIO_ETC_DRAW,
                           H_Cursor_UpdateTask,
                           H_Cursor_DestroyTask,
                           work);

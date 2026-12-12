@@ -184,7 +184,7 @@ typedef char ComuRandomOuting_sizeof[(sizeof(ComuRandomOuting) == 5) ? 1 : -1];
 typedef char ComuOutingAgenda_sizeof[(sizeof(ComuOutingAgenda) == 0x20) ? 1 : -1];
 
 const ComuOutingAgenda* Comu_GetOutingAgenda(void);
-u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetDay);
+u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetDayOrCondition);
 u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 u32 Comu_GetPromptPlaceId(s32 promptIndex, const ComuSasoiCandidate* entry);
 

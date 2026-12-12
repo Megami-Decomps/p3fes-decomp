@@ -73,4 +73,10 @@ typedef enum NmHelpCategory
     NM_HELP_MIXRAID_HELP = 0x8
 } NmHelpCategory;
 
+/* Overlap test for shown or fading, not a fourth display state. */
+typedef enum NmCmdDisplayTest
+{
+    NMCMD_STATUS_SHOWN_OR_FADING_MASK = 0x5
+} NmCmdDisplayTest;
+
 #endif

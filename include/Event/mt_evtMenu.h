@@ -102,7 +102,7 @@ u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0);
 
 // Defined in mt_evtMisc.c (event numbers, resource mode).
 // The resource picker's table of ids, its count, the selected index and the pointer to the edit window's value slot.
-void evtMenuGetUnitPickState(u16** outTable, s32** outFirst, u32** outSecond, s32** outValue);
+void evtMenuGetUnitPickState(u16** outTable, s32** outFirst, u32** outSelected, s32** outValue);
 u32 evtGetMajorNo(EvtEventWork* work);
 u32 evtGetMinorNo(EvtEventWork* work);
 void evtCameraSnapshotSave(EvtEventWork* work, s32 slot);
@@ -114,7 +114,7 @@ void evtPoolBytesAdd(s32 pool, s32 size); // per-pool byte counter update
  // event start-up state: opens the menu windows
  // first state of the main event task
  // waits for the event window task, then starts the event
-void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task)); // starts an event with its update state
+void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*nextState)(KwlnTask* task)); // starts an event with its update state
  // show/hide the scene resources of the event nodes
 void evtMainRefreshResourcesPaused(EvtEventWork* work);
 void evtNodeBindResource(EvtNode* node, u16 resId, Resrc* resource); // bind a node to a resource

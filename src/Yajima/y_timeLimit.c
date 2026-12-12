@@ -34,7 +34,7 @@
 typedef struct YNameEntryLauncher {
     s32 phase;                  /* 0x00 */
     u32 pad_0004;                 /* 0x04 */
-    void *maestro;              /* 0x08 loaded maestro resource */
+    MaestroBlobNode* maestro;   /* 0x08 loaded maestro resource */
     s32 unused000c;                       /* 0x000c. unused: written 0 by Y_TimeLimit_UpdateMNameEntryTask phase 3, never read */
     KwlnTask *screen;           /* 0x10 name-entry screen task */
 } YNameEntryLauncher;
@@ -441,11 +441,6 @@ typedef struct {
 
 
 
-enum
-{
-    /* State 6 makes Y_StParts_UpdateTimeLimitDrawTask finish the time-limit task immediately. */
-    Y_TIME_LIMIT_STATE_FINISHED = 6,
-};
 
 
 
@@ -729,8 +724,8 @@ u32 yTimeTrackAppendKey(NameTweenState* track, s32 startX, s32 startY, s32 endX,
     state->frame = 0;
     state->timer = 0;
     state->total += entry->duration + entry->delay + entry->hold;
-    state->flags |= 1;
-    state->flags &= 0xfffffffd;
+    state->flags |= Y_NAME_TWEEN_ACTIVE;
+    state->flags &= ~Y_NAME_TWEEN_FINISHED;
     return 0;
 }
 
@@ -751,10 +746,10 @@ u32 yTimeTrackAdvance(NameTweenState* track)
         return 0xffffffff;
     }
     state = track;
-    if ((state->flags & 2) != 0) {
+    if ((state->flags & Y_NAME_TWEEN_FINISHED) != 0) {
         return 2;
     }
-    if ((state->flags & 1) == 0) {
+    if ((state->flags & Y_NAME_TWEEN_ACTIVE) == 0) {
         return 0;
     }
     if ((state->current == 0) && (state->frame == 0)) {
@@ -791,7 +786,7 @@ u32 yTimeTrackAdvance(NameTweenState* track)
                 state->frame = 0;
                 state->timer = 0;
                 state->current = state->current + -1;
-                state->flags = state->flags | 2;
+                state->flags = state->flags | Y_NAME_TWEEN_FINISHED;
                 return 2;
             }
             state->frame = 0;
@@ -832,7 +827,7 @@ s32 yTimeTrackIsNotDone(NameTweenState* track)
     notDone = 0;
   }
   else {
-    notDone = !((track->flags & 2) > 0);
+    notDone = !((track->flags & Y_NAME_TWEEN_FINISHED) > 0);
   }
   return notDone;
 }
@@ -847,7 +842,7 @@ s32 yTimeTrackIsIdle(NameTweenState* track)
     idle = 1;
   }
   else {
-    idle = !((track->flags & 1) > 0);
+    idle = !((track->flags & Y_NAME_TWEEN_ACTIVE) > 0);
   }
   return idle;
 }
@@ -938,14 +933,14 @@ void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY,
 #pragma push
 #pragma opt_propagation off
 // FUN_0045B830
-void yTimeLimitStartRowTransition(int task, s32 mode)
+void yTimeLimitStartRowTransition(KwlnTask* task, s32 mode)
 {
     YNameEntryWork *work;
     s32 x;
     s32 startY;
     s32 endY;
 
-    work = ((KwlnTask *)task)->workData;
+    work = task->workData;
     if (mode == 0) {
         x = 0xed;
         endY = 0x31;
@@ -1075,11 +1070,14 @@ void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
             sNameEntryCursor = 0xf;
         } else if (sNameEntryCursor == 8) {
             work->rowTransitionMode = 1;
-            yTimeLimitStartRowTransition((int)task, 1);
+            yTimeLimitStartRowTransition(task, 1);
         }
     }
 }
 
+/* Edit two rows of eight two-byte cells. Circle clears a cell or, on page 0, closes a gap. Cross writes a glyph on
+ * pages below 6; L1/R1 move the caret. Start requests confirmation (state 3) only on page 0 with both rows
+ * nonblank. */
 // FUN_0045BD90
 void yTimeLimitUpdateInput(KwlnTask* task)
 {
@@ -1200,7 +1198,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     }
     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE)) {
         switch (operation) {
-        case 10:
+        case Y_NAME_ERASE_PAGE_CELL:
             position = sNameEntryCursor;
             if (position < 8) {
                 FUN_00524828(sNameEntryRow0 + position * 2, "\200\200", 2);
@@ -1208,7 +1206,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
                 FUN_00524828(sNameEntryRow1 + (position - 8) * 2, "\200\200", 2);
             }
             break;
-        case 20:
+        case Y_NAME_ERASE_ROW0_SHIFT_LEFT:
             firstShiftIndex = sNameEntryCursor;
             firstShiftIndex += 1;
             text = sNameEntryRow0;
@@ -1219,10 +1217,10 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             }
             FUN_00524828(&sNameEntryRow0[14], "\200\200", 2);
             break;
-        case 21:
+        case Y_NAME_ERASE_ROW0_BLANK_CELL:
             FUN_00524828(sNameEntryRow0 + sNameEntryCursor * 2, "\200\200", 2);
             break;
-        case 30:
+        case Y_NAME_ERASE_ROW1_SHIFT_LEFT:
             secondShiftIndex = sNameEntryCursor - 8;
             secondShiftIndex += 1;
             text = sNameEntryRow1;
@@ -1233,7 +1231,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             }
             FUN_00524828(&sNameEntryRow1[14], "\200\200", 2);
             break;
-        case 31:
+        case Y_NAME_ERASE_ROW1_BLANK_CELL:
             FUN_00524828(sNameEntryRow1 + (sNameEntryCursor - 8) * 2, "\200\200", 2);
             break;
         default:
@@ -1271,7 +1269,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         sNameEntryCursor = previousPosition;
         if (previousPosition == 7) {
             work->rowTransitionMode = 2;
-            yTimeLimitStartRowTransition((s32)task, 2);
+            yTimeLimitStartRowTransition(task, 2);
         }
         work->selectionFlash[2] = 1;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
@@ -1288,7 +1286,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         sNameEntryCursor = nextPosition;
         if (nextPosition == 8) {
             work->rowTransitionMode = 1;
-            yTimeLimitStartRowTransition((s32)task, 1);
+            yTimeLimitStartRowTransition(task, 1);
         }
         work->selectionFlash[4] = 1;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
@@ -1597,7 +1595,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
     nameEntryDrawSprite(0x17, 229.0f, 150.0f, alpha);
     nameEntryDrawSprite(0x17, 229.0f, 182.0f, alpha);
     nameEntryDrawSpriteColor(0x1d, 412.0f, 179.0f, alpha, 0x33, 0x3a, 0x4a);
-    if (fieldWork->state != 3) {
+    if (fieldWork->state != Y_NAME_ENTRY_CONFIRM_AND_EXIT) {
         if (sNameEntryCursor < 8) {
             x = sNameEntryCursor * 0x1c + 0xe3;
             y = 0x97;
@@ -1618,7 +1616,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
         x = cellIndex / 6 * 0x94 + 0x1b;
         y = cellIndex % 6 * 25 + 0xe5;
         nameEntryDrawSprite(0x1b, (f32)x, (f32)y, 0xff);
-        if (work->state != 3) {
+        if (work->state != Y_NAME_ENTRY_CONFIRM_AND_EXIT) {
             if (selectedBlock != previousBlock && cellIndex == changedBlock) {
                 cell = &work->cells[cellIndex];
                 yTimeTrackClear(cell);
@@ -1636,7 +1634,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
         }
     }
     yTimeLimitDrawIdlePulse(task);
-    if (work->state != 3) {
+    if (work->state != Y_NAME_ENTRY_CONFIRM_AND_EXIT) {
         row = work->cursorRow;
         column = work->cursorColumn;
         x = nameEntryCellX(column);
@@ -1652,7 +1650,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
                 red = 0x2e;
                 green = 0x3c;
                 blue = 0x44;
-                if (work->state != 3 && x == work->cursorColumn && rowIndex == work->cursorRow) {
+                if (work->state != Y_NAME_ENTRY_CONFIRM_AND_EXIT && x == work->cursorColumn && rowIndex == work->cursorRow) {
                     red = 0xe0;
                     green = 0xe0;
                     blue = 0xe0;
@@ -1661,7 +1659,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
             }
         }
     }
-    if (work->state == 3 && work->transitionStarted == 0) {
+    if (work->state == Y_NAME_ENTRY_CONFIRM_AND_EXIT && work->transitionStarted == 0) {
         nameEntryDrawSprite(0xac, 0.0f, 102.0f, 0xff);
     }
     /* The widths the font returns are summed and the sum is never read (addu $s1,$s1,$v0 at 0x0045d894 and
@@ -1968,7 +1966,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
             work->state = 1;
             work->phase = 2;
             work->rowTransitionMode = 0;
-            yTimeLimitStartRowTransition((s32)task, 0);
+            yTimeLimitStartRowTransition(task, 0);
         }
         break;
     case 2:
@@ -1979,7 +1977,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
                 work->transitionStarted = 0;
                 work->mode = 0;
             }
-        } else if (work->state == 3) {
+        } else if (work->state == Y_NAME_ENTRY_CONFIRM_AND_EXIT) {
             if (work->transitionStarted == 0) {
                 answer = yTimeNameConfirm(task);
                 if (answer == 0) {
@@ -2022,7 +2020,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
             }
         }
         yTimeNameDrawKeyboard(task);
-        if (work->state == 3 && work->transitionStarted == 1) {
+        if (work->state == Y_NAME_ENTRY_CONFIRM_AND_EXIT && work->transitionStarted == 1) {
             alpha = (u8)((255.0f * (f32)work->timer) / 30.0f);
             H_Maestro_DrawFilledRect(0.0f, alpha, 0.0f, 0.0f, 640, 480);
         }
@@ -2096,8 +2094,8 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         work->maestro = campD8LoadSpritePack("camp/i_nameent01.spr");
         work->phase = 2;
         break;
-    case 2:
-        if (campD8IsSpritePackLoaded(work->maestro) == 1) {
+    case Y_NAME_LAUNCH_WAIT_PACK_AND_CREATE_SCREEN:
+        if (campD8IsSpritePackLoaded(&work->maestro->state) == 1) {
             sTimeLimitMaestro = work->maestro;
             screen = RwCalloc(1, sizeof(YNameEntryWork), rwMEMHINTDUR_GLOBAL);
             if (screen == NULL) {
@@ -2116,13 +2114,13 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         work->unused000c = 0;
         work->phase = 5;
         break;
-    case 5:
-        if (kwlnTaskGetState(work->screen) == 3 || kwlnTaskGetState(work->screen) == 0) {
+    case Y_NAME_LAUNCH_WAIT_SCREEN_END:
+        if (kwlnTaskGetState(work->screen) == KWLNTASK_STATE_DESTROY || kwlnTaskGetState(work->screen) == 0) {
             work->screen = NULL;
             work->phase = 6;
         }
         break;
-    case 6:
+    case Y_NAME_LAUNCH_STOP:
         sTimeLimitMaestro = NULL;
         return KWLNTASK_STOP;
     }
@@ -2155,7 +2153,7 @@ u32 Y_TimeLimit_CreateMNameEntryTask(void)
         task = NULL;
     } else {
         memset(work, 0, sizeof(YNameEntryLauncher));
-        task = kwlnTaskCreate(NULL, "M_NameEntry", 0x1488, Y_TimeLimit_UpdateMNameEntryTask, Y_TimeLimit_DestroyMNameEntryTask, work);
+        task = kwlnTaskCreate(NULL, "M_NameEntry", KWLN_PRIO_2D_DRAW_PRE_END_PLUS_25, Y_TimeLimit_UpdateMNameEntryTask, Y_TimeLimit_DestroyMNameEntryTask, work);
         datSetFlag(FLG_HIDE_DATE_HUD, 1);
     }
     sTimeLimitTask = task;
@@ -2168,7 +2166,7 @@ u32 Y_TimeLimit_IsMNameEntryDone(void)
     if (sTimeLimitTask == NULL) {
         return 1;
     }
-    if (kwlnTaskGetState(sTimeLimitTask) == 3) {
+    if (kwlnTaskGetState(sTimeLimitTask) == KWLNTASK_STATE_DESTROY) {
         sTimeLimitTask = NULL;
         return 1;
     }

@@ -5,8 +5,8 @@
 #include "rw/rwplcore.h"
 
 #define MTSCENE_FLAG_CACHE (1 << 0) // 0x01
-#define MTSCENE_FLAG_UNK02 (1 << 1) // 0x02
-#define MTSCENE_FLAG_UNK04 (1 << 2) // 0x04
+#define MTSCENE_FLAG_FIELD_VARIANT_CHANGED (1 << 1) // 0x02
+#define MTSCENE_FLAG_ALT_MINOR_CHANGED (1 << 2) // 0x04
 
 /* The ease mode of a timed resource move / rotate (Resrc::moveFlag and rotMode, the last argument of MT_Scene_BeginResTimedMoveById / BeginResRotate /
  * BeginResRotateById): 0 interpolates linearly, 1..5 go through MT_Scene_EvalEasing, i.e. row `mode` of the retail easing table 0x006a2af0
@@ -84,7 +84,7 @@ s32 MT_Scene_IsResEnabled(Resrc* res);
 ResrcManager* MT_Scene_GetResManager(void);
 u16 MT_Scene_CreateResType07(u16 resId);
 void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation);
-void MT_Scene_OffsetPointByRotation(f32* input, f32 scale, f32 angleY, f32 angleX,
+void MT_Scene_OffsetPointByRotation(f32* input, f32 scale, f32 angleX, f32 angleY,
                                     f32 angleZ, f32* output);
 u16 MT_Scene_CreateResModelCharDefault(u16 resId, Model* mdl);
 u16 MT_Scene_CreateResModelUnk(u16 resId, Model* mdl);

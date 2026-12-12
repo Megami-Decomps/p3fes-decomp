@@ -202,9 +202,8 @@ void bpIFontLayoutNumberCentered(void* glyphs, s32 capacity, u32 value, s32 font
  * Sets one quad's UVs from the glyph (character + 0xb) of the font, texture size and camera reciprocalDepth. */
 // Provisional name: sets one quad's UVs from glyph (character + 0xb) of the font; the +0xb glyph offset is unnamed
 // FUN_00238fd0
-void bpIFontSetDigitQuad(void* glyph, s32 character, s32 style)
+void bpIFontSetDigitQuad(BpFontQuad* quad, s32 character, s32 style)
 {
-    BpFontQuad* quad;
     RwCamera* camera;
     BpFont* fontData;
     BpFontGlyph* source;
@@ -215,7 +214,6 @@ void bpIFontSetDigitQuad(void* glyph, s32 character, s32 style)
     float x1;
     float y1;
 
-    quad = glyph;
     camera = kwlnGetMainCamera();
     inverseScale = 1.0f / camera->nearPlane;
     fontData = H_Maestro_GetCampFontSpritePack(style);

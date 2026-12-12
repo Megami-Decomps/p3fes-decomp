@@ -28,6 +28,7 @@ typedef struct HCdvd HCdvd;
 #define MDL_FLAG_FOG         (1 << 8)  // 0x100.  Enable fog for the model
 #define MDL_FLAG_UNK200 (1 << 9) // Neutral name, the proposed MDL_FLAG_ALPHA_TEST_BLEND is low and not applied: it would be medium with a second reader or the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x200. mdlDrawSpecialTransparent, with 0x400 clear, picks the alpha-blended test (ref 79 / 8 by alpha > 200) instead of the opaque one; nothing more is established
 #define MDL_FLAG_UNK400 (1 << 10) // Neutral name, the proposed MDL_FLAG_ENVMAP_PREPARE is low and not applied: it would be medium with the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x400. mdlDrawSpecialTransparent runs mdlClumpEnableEnvMapState when it is set
+#define MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS (1 << 11) // Special transparency renders only the visible atomics
 #define MDL_FLAG_STREAMDONE  (1 << 12) // 0x1000
 #define MDL_FLAG_STREAMUNK1  (1 << 13) // 0x2000
 #define MDL_FLAG_STREAMSYNC  (1 << 14) // 0x4000. Synchronous stream read
@@ -51,6 +52,7 @@ typedef struct HCdvd HCdvd;
 #define MDLLOOKAT_FLAG_UNK400  (1 << 10) // Neutral name, the proposed MDLLOOKAT_FLAG_STARTED is low and not applied: it would be medium with a setter other than the first run without a parent matrix. 0x400. set together with SNAP the first time the controller runs without a parent matrix; cleared when the look-at ends
 #define MDLLOOKAT_FLAG_UNK800 (1 << 11) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLDING_LIMIT is low and not applied: it would be medium with a second reader of the held-at-limit state. 0x800. set while the target is outside the angle limits and the rotation is held at targetRot (MDLLOOKAT_FLAG_UNK1000 enables holding)
 #define MDLLOOKAT_FLAG_UNK1000 (1 << 12) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLD_AT_LIMIT is low and not applied: it would be medium with a setter outside k_event.c (npc look-at) that shows the holding behaviour is the intent. 0x1000. with the target out of range the controller keeps the last in-range rotation instead of clamping. Was MDLLOOKAT_FLAG_UNK1000
+#define MDLLOOKAT_FLAG_LIMIT_ROTATION (1 << 13) // Apply the rotation limit when requested
 #define MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT (1 << 14) // Provisional name: the name describes the data flow (set / cleared by mdlAnimSlotUpdate, read by mdlDrawPlanarShadow), not a retail word. 0x4000. mdlAnimSlotUpdate sets it when the pose was built by the look-at variant and clears it otherwise; mdlDrawPlanarShadow reads it to build the shadow pose the same way
 
 /* Model::shadowFlags (mdlDrawPlanarShadow). Bit 0x10 is not used. */
@@ -416,7 +418,7 @@ void mdlDestroy(Model* mdl);
 void mdlUpdate(Model* mdl);
 void mdlDraw(Model* mdl);
 void mdlTransform(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
-void mdlSetEffectLayer(Model* mdl, u16 mode);
+void mdlSetEffectLayer(Model* mdl, u16 layer);
 u32 mdlAttachedWpnIsLoaded(Model* mdl, u16 wpnIdx);
 
 u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags);
@@ -459,7 +461,7 @@ void mdlLookAtSetTargetScale(Model* mdl, const RwV3d* scale);
 void mdlCreateAttachedWpnFromRmdMemory(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
 void mdlCreateAttachedWpnFromPath(Model* parent, u16 slotIdx, u16 type, u16 id, const char* path, u32 readMode);
 // Assembly-only. Retail callers: a0 the model, a1/a2/a3 the narrowed slot, type and id, t0 the read mode.
-void mdlCreateAttachedWpn(Model* mdl, u16 wpnIdx, u16 type, u16 id, u32 readMode);
+void mdlCreateAttachedWpn(Model* mdl, u16 slotIndex, u16 type, u16 id, u32 readMode);
 void mdlAttachedWpnSetHelperId(Model* mdl, u16 wpnIdx, s32 value);
 void mdlCreateAttachedWpnFromModel(Model* mdl, u16 wpnIdx, Model* src);
 void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
@@ -470,5 +472,31 @@ void mdlDraw(Model* mdl);
 u32 mdlUpdatePoseMatrices(Model* mdl);
 
 u32 mdlGetHelperCount(Model* mdl);
+
+#define MDL_ANIM_ENTRY_BORROWED 0x1
+
+#define MDL_ATTACHED_WPN_ENABLED 0x1
+
+/* RenderWare MatFX pipeline selectors used by the model material setup. */
+typedef enum MdlPipelineId
+{
+    MDL_PIPELINE_MATFX_DEFAULT = 0x10020,
+    MDL_PIPELINE_MATFX_BUMP_MAP = 0x10021,
+    MDL_PIPELINE_MATFX_ENV_MAP = 0x10022,
+    MDL_PIPELINE_MATFX_BUMP_ENV_MAP = 0x10023,
+    MDL_PIPELINE_MATFX_DUAL = 0x10024,
+    MDL_PIPELINE_MATFX_UV_TRANSFORM = 0x1002a,
+    MDL_PIPELINE_MATFX_DUAL_UV_TRANSFORM = 0x1002b
+} MdlPipelineId;
+
+typedef enum MdlStreamState
+{
+    MDL_STREAM_PARSE_CHUNKS = 2,
+    MDL_STREAM_WAIT_REQUESTS = 3,
+    MDL_STREAM_TEARDOWN = 4,
+    MDL_STREAM_DONE = 5
+} MdlStreamState;
+
+#define MDL_TRACK_ENTRY_BORROWED 0x1
 
 #endif

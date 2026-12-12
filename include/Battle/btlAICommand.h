@@ -4,6 +4,9 @@
 #include "Utils.h"
 #include "Battle/battle.h"
 
+/* Failure return of unit and element searches, passed to scrSetIntReturnVal as a full word. */
+#define BTLAI_SEARCH_NOT_FOUND 0xffffffffU
+
 /* The `options` argument of btlAICommandSelectCandidates (a bit mask). The four composites are the whole-word selectors the AI conditions pass. */
 typedef enum
 {

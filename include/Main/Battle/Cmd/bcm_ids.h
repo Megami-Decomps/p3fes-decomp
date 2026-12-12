@@ -90,4 +90,81 @@ typedef enum BcmSupportMessage
     BCM_SUPPORT_MSG_ORACLE_CANCEL_DONE = 0x11
 } BcmSupportMessage;
 
+/* availableCommands uses its own ordering; these are not the panelFlags bits. */
+typedef enum BcmAvailableCommand
+{
+    BCM_AVAILABLE_SKILL = 0x1,
+    BCM_AVAILABLE_ITEM = 0x2,
+    BCM_AVAILABLE_OPERATION = 0x4,
+    BCM_AVAILABLE_PERSONA = 0x8,
+    BCM_AVAILABLE_ESCAPE = 0x10,
+    BCM_AVAILABLE_ATTACK = 0x20,
+    BCM_AVAILABLE_WAIT = 0x40
+} BcmAvailableCommand;
+
+/* Resources queued for destruction by bcmUpdate. */
+typedef enum BcmDestroy
+{
+    BCM_DESTROY_SKILL_LIST = 0x1,
+    BCM_DESTROY_COMMAND_RESOURCES = 0x2,
+    BCM_DESTROY_OPERATION_LIST = 0x4
+} BcmDestroy;
+
+/* panelFlags disables commands on the wheel. */
+typedef enum BcmDisabledCommand
+{
+    BCM_DISABLE_ATTACK = 0x1,
+    BCM_DISABLE_SKILL = 0x2,
+    BCM_DISABLE_ITEM = 0x4,
+    BCM_DISABLE_PERSONA = 0x8,
+    BCM_DISABLE_ESCAPE = 0x10,
+    BCM_DISABLE_WAIT = 0x20,
+    BCM_DISABLE_OPERATION = 0x40
+} BcmDisabledCommand;
+
+typedef enum BcmFlag
+{
+    BCM_FLAG_ORACLE_REQUESTED = 0x8000,
+    BCM_FLAG_HELP_REQUESTED = 0x10000,
+    BCM_FLAG_ANALYZE_TIMER_AT_OPEN = 0x20000,
+    BCM_FLAG_ORACLE_TIMER_AT_OPEN = 0x40000,
+    BCM_FLAG_HELP_TIMER_AT_OPEN = 0x80000,
+    BCM_FLAG_ORACLE_USED = 0x100000,
+    BCM_FLAG_HELP_BLOCKED = 0x200000
+} BcmFlag;
+
+/* Local refresh mask in bcmUpdate. */
+typedef enum BcmRefresh
+{
+    BCM_REFRESH_WHEEL = 0x1,
+    BCM_REFRESH_SKILL = 0x2,
+    BCM_REFRESH_ITEM = 0x4,
+    BCM_REFRESH_PERSONA = 0x8,
+    BCM_REFRESH_OPERATION = 0x10,
+    BCM_REFRESH_TACTICS = 0x20,
+    BCM_REFRESH_SUPPORT = 0x40
+} BcmRefresh;
+
+#define BCM_SUPPORT_KIND_NONE 2
+
+/* BcmWork.supportSubState, separate from the outer menu state. */
+typedef enum BcmSupportState
+{
+    BCM_SUPPORT_STATE_WAIT_ANALYZE = 2,
+    BCM_SUPPORT_STATE_ANALYZE_CANCEL_CHOICE = 3,
+    BCM_SUPPORT_STATE_ANALYZE_CANCEL_DONE = 4,
+    BCM_SUPPORT_STATE_HELP_CANCEL_CHOICE = 5,
+    BCM_SUPPORT_STATE_HELP_CANCEL_DONE = 6,
+    BCM_SUPPORT_STATE_ORACLE_CANCEL_CHOICE = 7,
+    BCM_SUPPORT_STATE_ORACLE_CANCEL_DONE = 8,
+    BCM_SUPPORT_STATE_WAIT_OVERLAY_CLOSE = 9
+} BcmSupportState;
+
+typedef enum BcmTutorialFlag
+{
+    BCM_TUTORIAL_FUSION_SPELL = 0x1,
+    BCM_TUTORIAL_TACTICS = 0x2,
+    BCM_TUTORIAL_BASIC = 0x4
+} BcmTutorialFlag;
+
 #endif

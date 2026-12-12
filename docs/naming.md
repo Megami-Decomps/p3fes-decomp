@@ -914,3 +914,5 @@ lane's uncommitted work survive). `config/proto_names_baseline.txt` is re-keyed 
 the fields of a record with no tag are keyed `F:YUnitWork::(anonymous at include/Yajima/y_misc_internal.h:295:5).unitIndex` (repo-relative, forward slashes;
 `magic_owner.portable_spelling`), and a persisted identity that names a host fails `readability.py --gate` (`notes/recovery-inventory-88.md`).
 
+**Ratchet correction** (the only way a baseline count may rise): a baseline may rise only in a separate "ratchet correction" commit that reverts a reviewed-WRONG conversion to its literal, site for site: it raises exactly the `magic_key` / `magic_site` rows and identities those sites carry (each site listed in the commit message, nothing else rising, the lane's totals still falling) and carries no other change (`notes/recovery-inventory-99.md`).
+

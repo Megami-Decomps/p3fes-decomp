@@ -97,7 +97,7 @@ void edResUpdate(void)
         K_Assert("ed_res.c", 0x31);
     }
     work = (EdResWork*)gEdResWork;
-    if ((work->flags & 1) != 0 && H_Cdvd_IsFileLoaded(work->cdvd) != 0) {
+    if ((work->flags & ED_RES_REQUEST_PENDING) != 0 && H_Cdvd_IsFileLoaded(work->cdvd) != 0) {
         for (i = 0; i < 3; i++) {
             data = H_Cdvd_ArchiveGetFile(work->cdvd, i, &size);
             switch (i) {
@@ -142,14 +142,14 @@ void edResRequest(void)
     } else {
         work->cdvd = H_Cdvd_Request("oped/ed_sr_f.bin", 1);
     }
-    work->flags |= 1;
+    work->flags |= ED_RES_REQUEST_PENDING;
 }
 
 // FUN_0027af80
 u32 edResCheckRequest(void)
 {
     K_ASSERT(gEdResWork != NULL, 0x31);
-    return ((EdResWork*)gEdResWork)->flags & 1;
+    return ((EdResWork*)gEdResWork)->flags & ED_RES_REQUEST_PENDING;
 }
 
 // FUN_0027afd0

@@ -185,14 +185,14 @@ void gcResUpdate(void)
                 case 0:
                     K_ASSERT((~work->loadedFlags & 1) != 0, 0xcf);
                     work->cardRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
-                    work->loadedFlags |= 1;
+                    work->loadedFlags |= GC_RES_LOADED_CARD_RASTER;
                     H_Cdvd_Destroy(request->cdvd);
                     request->flags &= ~1u;
                     break;
                 case 1:
                     K_ASSERT((~work->loadedFlags & 2) != 0, 0xd6);
                     work->miscRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
-                    work->loadedFlags |= 2;
+                    work->loadedFlags |= GC_RES_LOADED_MISC_RASTER;
                     work->pendingCount = 1;
                     work->flags &= ~4u;
                     H_Cdvd_Destroy(request->cdvd);
@@ -258,15 +258,15 @@ void gcResShutdown(void)
 
     K_ASSERT(sGcRes != NULL, 0x7c);
     work = (GcResWork*)sGcRes;
-    if ((work->loadedFlags & 1) != 0)
+    if ((work->loadedFlags & GC_RES_LOADED_CARD_RASTER) != 0)
     {
         func_004cde90(work->cardRaster);
     }
-    if ((work->loadedFlags & 2) != 0)
+    if ((work->loadedFlags & GC_RES_LOADED_MISC_RASTER) != 0)
     {
         func_004cde90(work->miscRaster);
     }
-    if ((work->loadedFlags & 4) != 0)
+    if ((work->loadedFlags & GC_RES_LOADED_CARD_RESOURCES) != 0)
     {
         for (resourceIndex = 0; resourceIndex < 7; resourceIndex++)
         {
@@ -274,7 +274,7 @@ void gcResShutdown(void)
             func_004cde90(*resource);
         }
     }
-    if ((work->loadedFlags & 8) != 0)
+    if ((work->loadedFlags & GC_RES_LOADED_MISC_RESOURCES) != 0)
     {
         for (resourceIndex = 0; resourceIndex < 2; resourceIndex++)
         {
@@ -294,7 +294,7 @@ void gcResShutdown(void)
     for (rosterIndex = 0; rosterIndex < 0x10; rosterIndex++)
     {
         GcResPersona* persona = &work->personas[rosterIndex];
-        if ((~persona->flags & PERSONA_FLAG_VALID) == 0)
+        if ((~persona->flags & 1) == 0)
         {
             K_ASSERT((persona->flags & 2) != 0, 0x138);
             func_004cde90(persona->raster);
@@ -408,7 +408,7 @@ void gcResReleasePersonaCardTexture(s16 personaId)
         K_ASSERT((persona->flags & 2) != 0, 0x197);
         func_004cde90(persona->raster);
         persona->flags &= ~2u;
-        persona->flags &= ~PERSONA_FLAG_VALID;
+        persona->flags &= ~1u;
     }
 }
 
@@ -430,7 +430,7 @@ void gcResRequestMiscCardTexture(void)
         request->slot = 1;
         request->cdvd = H_Cdvd_Request("card/misc/w_c00.tmx", HCDVD_FILENORMAL);
         request->state = 1;
-        request->flags |= 1;
+        request->flags |= GC_REQUEST_PENDING;
     }
 }
 
@@ -481,20 +481,20 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     default:
         break;
     }
-    if (record->minorId < 0xb) {
+    if (record->minorId < GC_SUIT_RANK_SUFFIX_P) {
         sprintf(path, "card/sarcana/%s_c%02d.tmx", prefix, record->minorId);
     } else {
         switch (record->minorId) {
-        case 0xb:
+        case GC_SUIT_RANK_SUFFIX_P:
             suffix = 'p';
             break;
-        case 0xc:
+        case GC_SUIT_RANK_SUFFIX_N:
             suffix = 'n';
             break;
-        case 0xd:
+        case GC_SUIT_RANK_SUFFIX_Q:
             suffix = 'q';
             break;
-        case 0xe:
+        case GC_SUIT_RANK_SUFFIX_K:
             suffix = 'k';
             break;
         default:
@@ -504,7 +504,7 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     }
     request->cdvd = H_Cdvd_Request(path, HCDVD_FILENORMAL);
     request->state = 1;
-    request->flags |= 1;
+    request->flags |= GC_REQUEST_PENDING;
 }
 
 /* Requests the texture file of a persona card: adds a reference when already requested, otherwise takes a free
@@ -527,7 +527,7 @@ void gcResRequestPersonaCardTexture(s16 id)
     }
     index = gcResFindFreePersonaSlot();
     persona = &work->personas[index];
-    persona->flags |= PERSONA_FLAG_VALID;
+    persona->flags |= 1;
     persona->id = id;
     persona->raster = NULL;
     persona->refs = 1;
@@ -538,7 +538,7 @@ void gcResRequestPersonaCardTexture(s16 id)
     sprintf(path, "card/persona/i_prc%03x.tmx", (u32)((u16)id));
     request->cdvd = H_Cdvd_Request(path, HCDVD_FILENORMAL);
     request->state = 1;
-    request->flags |= 1;
+    request->flags |= GC_REQUEST_PENDING;
 }
 
 // FUN_0021AC90
@@ -808,9 +808,9 @@ void gcResLoadResourcePack(void* resourceData)
 
         *misc = bpTexCreateTmxRaster(resource + miscEntry->offset);
     }
-    work->loadedFlags |= 1;
-    work->loadedFlags |= 4;
-    work->loadedFlags |= 8;
+    work->loadedFlags |= GC_RES_LOADED_CARD_RASTER;
+    work->loadedFlags |= GC_RES_LOADED_CARD_RESOURCES;
+    work->loadedFlags |= GC_RES_LOADED_MISC_RESOURCES;
 }
 #pragma opt_loop_invariants reset
 

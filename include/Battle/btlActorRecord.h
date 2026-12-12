@@ -3,6 +3,8 @@
 
 #include "Battle/btlUnit.h"
 
+#define BTL_ENEMY_MODEL_FLAG_SECOND_PASS_VISIBLE_ATOMICS 0x10
+
 /* Per-actor battle parameter tables, indexed by held-weapon type (player), charId (party member) and enemy id.
  * Each record carries the model scale, the three animation-category pairs and the table that btlUnitInitFromCharId
  * hands to the unit. */

@@ -159,4 +159,60 @@ typedef enum RingKind
 #define MDL_EFFECT_PARTICLE_MAX        300 /* ParticleCreateFromSource / ParticleCreateFromParent cap the record count (P4: 'capped at 300') */
 #define MDL_EFFECT_OBJECT_PARTICLE_MAX 100 /* ObjectParticleCreateFromSource / DistortParticleCreateFromSource cap their record tables (P4 comments) */
 
+/* WaveSpawnEmitter: transform on draw rather than on spawn. */
+#define EFF_EMITTER_LOCAL_SPACE 0x1
+
+/* Strip and grid geometry: prelit vertices, optionally with texture coordinates. */
+#define EFF_GEOMETRY_FORMAT_BASE_PRELIT     0x48
+#define EFF_GEOMETRY_FORMAT_TEXTURED_PRELIT 0x4c
+
+/* RpGeometry.lockedSinceLastInst: the mesh index data changed. */
+#define EFF_GEOMETRY_LOCK_MESH 0x1
+
+/* PTank access, data streams and instance update bits are separate words. */
+#define EFF_PTANK_LOCK_WRITE 0x40000000
+
+#define EFF_PTANK_DATA_COLOR    0x2
+#define EFF_PTANK_DATA_SIZE     0x4
+#define EFF_PTANK_DATA_ROTATION 0x20
+#define EFF_PTANK_DATA_UV_PAIR  0x80
+
+#define EFF_PTANK_UPDATE_CONSTANT_UV 0x80000
+
+/* EffTrackPath.flags, independent of the emitter space flag. */
+#define EFF_TRACK_APPLY_PATH_TRANSFORM 0x1
+
+typedef enum MdlCameraTexturePhase
+{
+    MDL_CAMERA_TEXTURE_CAPTURE = 2,
+    MDL_CAMERA_TEXTURE_FADE = 3,
+    MDL_CAMERA_TEXTURE_RELEASE = 4
+} MdlCameraTexturePhase;
+
+/* The resource bound to a particle or track. Child trees have their own roots and nodes. */
+typedef enum MdlEffectBinding
+{
+    MDL_EFFECT_BIND_TRACK = 2,
+    MDL_EFFECT_BIND_CLUMP = 3,
+    MDL_EFFECT_BIND_TEXTURE_ID = 4,
+    MDL_EFFECT_BIND_CHILD_RECORDS = 5,
+    MDL_EFFECT_BIND_CHILD_TREES = 6,
+    MDL_EFFECT_BIND_TLP = 7
+} MdlEffectBinding;
+
+/* Effect state. The aim masks test for any of the selected bits. */
+#define MDL_EFFECT_FIX_ORIGIN_Y          0x4
+#define MDL_EFFECT_AIM_OFFSET_HORIZONTAL 0x10
+#define MDL_EFFECT_AIM_OFFSET_MASK       0x18
+#define MDL_EFFECT_AIM_ZERO_PITCH        0x40
+#define MDL_EFFECT_AIM_ORIENTATION_MASK  0x60
+#define MDL_EFFECT_SCALE_OFFSET          0x80
+#define MDL_EFFECT_VECTOR_SCALE          0x100
+#define MDL_EFFECT_TRANSFORMS_COMMITTED  0x80000000U
+
+/* GS CLAMP_1: region clamp U to 0..639 and V to 0..447. */
+#define MDL_GS_CLAMP_1_SCREEN_640X448 0x6fc009fc00a
+
+#define MDL_TRACK_GROUP 0x10000000
+
 #endif

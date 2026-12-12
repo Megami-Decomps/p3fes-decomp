@@ -5,7 +5,8 @@
 #include "Battle/battle.h"
 
 /* One record of the AI condition table (0x006971b0): the test of a condition kind (the script's packed condition is kind << 24 | value), the name
- * the AI script knows it by (MYHP, FRHP, ESCAPE, SUMMON, ...) and a flag word. Record 0 is empty. */
+ * the AI script knows it by (MYHP, FRHP, ESCAPE, SUMMON, ...) and a flag word. Predicate slots are 12 bytes;
+ * slot 0 is empty. The pick selector uses a separate bank of 8-byte slots; slot 0 is AI. See docs/data-tables-ai.md. */
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
 typedef struct BtlAiConditionEntry
 {
@@ -21,7 +22,7 @@ extern struct ScrHeader* gBtlEcAiScript; // 007ce4d0
 u32 btlAICommandSideIdQueryMyHp(void);
 u32 btlAICommandOppSideIdQueryMyHp(void);
 s32 btlAICommandPickItemOfElement(BtlAction* action, BtlAction* target, s16 category, s32 mode);
-u32 btlAICommandHasProcedure(void* object);
+u32 btlAICommandHasProcedure(BtlTarget* object);
 s32 btlAICommandScriptQueryEscape(void);
 s32 btlAICommandScriptQuerySummon(void);
 s32 btlAICommandScriptQuerySensei(void);

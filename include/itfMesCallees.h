@@ -16,11 +16,11 @@ void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 fram
 void fclBankManagerCloseAllAndFlush(void);
 
 /* Font list setters used on the lists built for window text. */
-void frFontSetListMode(FrFontLineLayout* list, u8 flags);
+void frFontSetListMode(FrFontLineLayout* list, u8 revealSpeed);
 void frFontSetListRevealStep(FrFontLineLayout* list, s16 nodeId);
 void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
 s32 frFontListIsFinished(FrFontLineLayout* list);
-void frFontSetListPalette(FrFontLineLayout* list, u8 aux);
+void frFontSetListPalette(FrFontLineLayout* line, u8 palette);
 const char* datGetItemName(s16 id, s16 rank);
 
 /* Font list builders and drawers. Floats travel in FPRs, the integers in a0..t3. */

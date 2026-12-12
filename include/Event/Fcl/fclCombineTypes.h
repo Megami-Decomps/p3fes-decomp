@@ -130,13 +130,13 @@ NmNode *fclCombineHelpNodeStart(FclCombineMain *owner);
 s32 fclCombineHelpNodeTakeResult(FclCombineMain *owner);
 s32 fclCombineFillStockSlots(FclCombineSlot *slots);
 s16 datFindSocialLinkByArcana(s16 arcana);
-s8 FUN_0016dba0(s16 index);
+s8 FUN_0016dba0(s16 socialLink);
 s32 fclCombineCalcSocialLinkBonusExp(s32 socialLink, s32 level);
 u8* fclCombineGetSocialLinkName(s32 socialLink);
 u32 fclCombineGetTrianglePartnerMask(FclCombineSlot *slots, s32 indexB, s32 indexC);
 u32 fclCombineHasUnlockedRecipe(FclCombineSlot *slots, s32 spread);
 u32 fclCombineHasCompleteRecipe(FclCombineSlot *slots, s32 spread);
-const char *fclCombineGetSpreadName(s32 spreadCount);
+const char *fclCombineGetSpreadName(s32 spread);
 char* fclCombineGetSkillRankMap(void);
 
 // Slot of the bank manager's table (0x14 bytes)
@@ -285,6 +285,8 @@ typedef char FclCombineResultSizeMustBe54[
     sizeof(FclCombineResult) == 0x54 ? 1 : -1
 ];
 
+/* Ingredient picker: picked points into embedded_values, one stock pointer per required ingredient.
+ * The active confirmation screen (confirm) borrows picked and copies the current result. */
 struct FclList {
     u32 flags;                         /* 0x000. FCL_LIST_* */
     s32 spread;                          /* 0x004. FclCombineSpread */
@@ -400,7 +402,7 @@ typedef char FclPanelMotionSizeCheck[(sizeof(FclPanelMotion) == 0x1c) ? 1 : -1];
 FclPanelNode *fclPanelStreamStartPanel(FclPanelStream *stream, s32 panelId, u32 extraSize);
 FclPanelNode *fclPanelStreamApplyRecord(FclPanelNode *node, FclPanelMotion *record);
 
-void fclCombineListPlayPanelGroup(FclList *work, u32 command, u32 mode);
+void fclCombineListPlayPanelGroup(FclList *work, u32 group, u32 mode);
 void fclCombineListBuildIngredientRows(FclList *work);
 void fclCombineListBuildRecipeRows(FclList *work);
 /* The visitor of fclPanelStreamForEach: called once per node of the panel stream with the node's payload and the caller's context. */

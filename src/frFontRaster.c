@@ -1,4 +1,5 @@
 #include "Kosaka/k_assert.h"
+#include "frFontIds.h"
 #include "temporary.h"
 #include "include_asm.h"
 #include "fr_font_internal.h"
@@ -27,6 +28,9 @@ void frFontRasterUploadGlyph(FrFontRasterEntry* entry,u8 *glyphData,int palette)
 /* Hoist the final-slot bound out of the free-list constructor loop (nd 7 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Call once with a positive count. Replace sFrFontRasterCache without freeing an old cache; allocation must
+ * succeed. Link all entries on the free list and create a 32x32 4-bit raster for each. Raster failure logs and
+ * retries the same entry. */
 // FUN_003B35E0
 void frFontRasterCreateCache(int entryCount)
 {
@@ -57,7 +61,7 @@ void frFontRasterCreateCache(int entryCount)
   sFrFontRasterCache->freeTail = node;
   current = sFrFontRasterCache->freeHead;
   while (current != NULL) {
-    raster = RwRasterCreate(0x20, 0x20, 4, 0x4504);
+    raster = RwRasterCreate(0x20, 0x20, 4, (rwRASTERTYPETEXTURE | rwRASTERFORMATPAL4 | rwRASTERFORMAT8888));
     current->texture = raster;
     if (raster == NULL) {
       printf("raster create false\n");
@@ -94,7 +98,7 @@ void frFontRasterEvictExpired(void)
   previous = 0;
   next = sFrFontRasterCache->activeHead;
   while ((current = next) != 0) {
-    if (((current->flags & 1) == 0) || (current->references == 0)) {
+    if (((current->flags & FRFONT_RASTER_KEEP_WHILE_REFERENCED) == 0) || (current->references == 0)) {
       current->age = current->age - 1;
     }
     if (current->age < 0) {
@@ -148,7 +152,7 @@ void frFontRasterEvictExpired(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_003B38F0
-u32 frFontRasterDrawGlyph(int x, int y, float depth, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 color)
+u32 frFontRasterDrawGlyph(int xFixed, int y, float depthBias, FrFontGlyphData *glyph, int palette, u32 width, u32 height, s32 color)
 {
     RwIm2DVertex vertices[4];
     f32 originX;
@@ -167,7 +171,7 @@ u32 frFontRasterDrawGlyph(int x, int y, float depth, FrFontGlyphData *glyph, int
     s32 greenShifted;
     s32 blueShifted;
 
-    originX = (f32)x / 16.0f;
+    originX = (f32)xFixed / 16.0f;
     originY = (f32)y / 8.0f;
     reciprocal = 1.0f / kwlnGetMainCamera()->nearPlane;
     opacity = color & 0xFF;
@@ -209,12 +213,12 @@ u32 frFontRasterDrawGlyph(int x, int y, float depth, FrFontGlyphData *glyph, int
                 glyph->raster = replacement;
                 raster = replacement->entry;
             }
-            raster->flags |= 1;
+            raster->flags |= FRFONT_RASTER_KEEP_WHILE_REFERENCED;
             if (opacity == 0) {
                 return 0;
             }
             memset(vertices, 0, 0x100);
-            depthZ = RwIm2DGetNearScreenZ() - depth;
+            depthZ = RwIm2DGetNearScreenZ() - depthBias;
             /* Unpacks the shifted color channels once; each byte is converted to float where it is stored. */
             vertexIndex = 0;
             redShifted = (u32)color >> 24;
@@ -289,18 +293,17 @@ u32 frFontRasterFindEntry(u32 key, int palette)
   for (entry = sFrFontRasterCache->activeHead; entry != NULL; entry = entry->next) {
     if (entry->key == key && entry->palette == palette) {
       entry->age = 1;
-      entry->flags |= 1;
+      entry->flags |= FRFONT_RASTER_KEEP_WHILE_REFERENCED;
       return (u32)entry;
     }
   }
   return 0;
 }
 
-/* Takes a free raster cache entry for a glyph: moves it to the active list, uploads the bitmap and palette to its
- * texture and records key and age. */
+/* Supply 512 readable glyph bytes. Return 0 if the free list is empty; otherwise move its head to the active tail,
+ * upload the glyph and palette and copy those bytes into the entry. Return its address with age 1 and zero
+ * references. */
 // FUN_003B3E60
-
-
 u32 frFontRasterAllocEntry(u32 glyphIndex,u32 glyphData,u32 palette)
 {
   FrFontRasterEntry* entry;
@@ -331,16 +334,14 @@ u32 frFontRasterAllocEntry(u32 glyphIndex,u32 glyphData,u32 palette)
   frFontRasterUploadGlyph(entry,(u8 *)glyphData,palette);
   entry->key = glyphIndex;
   entry->age = 1;
-  entry->flags = entry->flags | 1;
+  entry->flags = entry->flags | FRFONT_RASTER_KEEP_WHILE_REFERENCED;
   FUN_00521250(entry->bitmap,glyphData,0x200);
   entry->references = 0;
   return (u32)entry;
 }
-/* Uploads a 32x32 4-bit glyph bitmap into the entry's texture in the PS2 swizzled order (through a 128-entry offset
- * table), and copies the palette row `palette` into the texture's palette. */
+/* Swizzle a 32x32 4-bit glyph into the raster, low nibble first. Copy the selected 64-byte palette and store its
+ * index as a short. NULL glyph data logs, calls K_Assert and returns without changing the entry. */
 // FUN_003B3F90
-
-
 void frFontRasterUploadGlyph(FrFontRasterEntry* entry, u8* glyphData, int palette)
 
 {

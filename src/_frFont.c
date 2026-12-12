@@ -262,10 +262,9 @@ void frFontLoadDefaultFont(void)
 #undef frFontReleaseSlots
 /* W340 loop probe: opt_loop_invariants on; without nd=61/object=284, with nd=2/object=288; window=288. */
 #pragma opt_loop_invariants on
-/* Release the font slots at shutdown (prints "FONT SYS : Illegal style no error" for an invalid style). */
+/* Scan all nine font slots. For each with glyph data, zero unused18. Only if a CDVD allocation exists, destroy it
+ * and clear the allocation, resource and glyph data pointers. */
 // FUN_003AFE30
-
-
 void frFontReleaseSlots(void)
 {
   s32 i;
@@ -735,13 +734,13 @@ FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, 
 #pragma pop
 #undef frFontSetListMode
 // FUN_003B0BB0
-void frFontSetListMode(FrFontLineLayout* line, u8 mode)
+void frFontSetListMode(FrFontLineLayout* line, u8 revealSpeed)
 {
     if (line == NULL) {
         K_Assert("frFont.c", 0x818);
     }
     for (; line != NULL; line = line->prev) {
-        line->revealSpeed = mode;
+        line->revealSpeed = revealSpeed;
     }
 }
 #undef frFontSetListRevealStep
@@ -845,14 +844,13 @@ u16 frFontClearFlagBits(u16 bits)
     gFrFontGlyphFlags = gFrFontGlyphFlags & mask;
     return previousFlags;
 }
-/* Fade out the glyph nodes whose effect is FRFONT_EFFECT_FADE_OUT: lower their alpha by 8 and move them down by 0x10
- * per call; returns whether any node changed. */
 // Retail hoists the loop-invariant mask/type constants here; without
 // opt_loop_invariants this function measures nd102 at 136B instead of nd1 at 140B.
-// FUN_003B0EC0
 #pragma push
 #pragma opt_loop_invariants on
-
+/* Walk lines via prev. For each FRFONT_EFFECT_FADE_OUT glyph whose color low byte is nonzero, lower that byte by 8
+ * with a floor of zero and add 16 to y. Return 1 if any changed, including the step to zero, else 0. */
+// FUN_003B0EC0
 u32 frFontFadeNodes(FrFontLineLayout* line)
 {
   u32 result = 0;
@@ -1238,11 +1236,11 @@ void* frFontUpdateFontManTask(KwlnTask* task)
 
 #undef frFontAppendList
 #undef frFontLoadSystemSlot
-/* Links `secondList` after `firstList` (line links); mode 1 also places the appended line right after the previous
+/* Links `secondList` after `firstList` (line links); `moveAfter == 1` also places the appended line right after the previous
  * line at the same y. */
 // FUN_003B1920
 FrFontLineLayout *frFontAppendList(FrFontLineLayout *firstList,
-                                   FrFontLineLayout *secondList,int mode)
+                                   FrFontLineLayout *secondList,int moveAfter)
 {
     FrFontLineLayout* destination;
     FrFontLineLayout* source;
@@ -1260,7 +1258,7 @@ FrFontLineLayout *frFontAppendList(FrFontLineLayout *firstList,
     destination->next = source->line;
     source->line->prev = destination;
     source->line = destination->line;
-    if (mode == 1)
+    if (moveAfter == 1)
     {
         source->x = destination->x + destination->width * 0x10;
         source->y = destination->y;
@@ -1334,10 +1332,9 @@ void frFontSetLineSpacing(s32 pending)
 #undef frFontCountRuns
 /* Removing this loses frFontCountRuns (MATCH nd0 -> MISMATCH nd45) - measured W161. */
 #pragma opt_loop_invariants on
-/* Count the rows of a text list: lines whose y lies within 100 units of a row's first line belong to the same row. */
+/* Count nodes along the list head's next chain, not distinct y positions. The inner scan does not advance the
+ * outer iterator. Return zero for a null or empty list. */
 // FUN_003B1A90
-
-
 int frFontCountRuns(FrFontLineLayout *line)
 {
   int rowCount;
@@ -1366,11 +1363,9 @@ int frFontCountRuns(FrFontLineLayout *line)
 }
 #pragma opt_loop_invariants reset
 #undef frFontListRowWidth
-/* Width of row `row` of a font list: sum of glyph advances and line spacing over the lines of that row, in 1/16
- * pixel units. */
+/* Starting at the zero-based node, sum advances plus spacing until y reaches the starting y + 100. Return
+ * sixteenths of a pixel; a missing index uses the last node's width, or zero on an empty list. */
 // FUN_003B1B00
-
-
 int frFontListRowWidth(int row, FrFontLineLayout *line)
 {
   int lineWidth;
@@ -1418,11 +1413,9 @@ int frFontListRowWidth(int row, FrFontLineLayout *line)
 #undef frFontListRowPosition
 /* Removing this loses frFontListRowPosition (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 #pragma opt_loop_invariants on
-/* Store the x / y position of the first line of row `row` of a text list in outPosition (rows are the groups counted
- * by frFontCountRuns). */
+/* Write x and y of the zero-based layout node to two output words. An out-of-range index leaves the last node's
+ * position; a null or empty list leaves both words untouched. */
 // FUN_003B1BC0
-
-
 void frFontListRowPosition(u32 *outPosition, int row, FrFontLineLayout *line)
 {
   FrFontLineLayout *scan;
@@ -1483,11 +1476,10 @@ void frFontMoveListTo(int x, int y, FrFontLineLayout *line)
   return;
 }
 #undef frFontListCenterRows
-/* Place a text list: for every row, move its lines horizontally by x - (the row's first line x) minus half the row's
- * width (x16), so each row is centred on x, and vertically by y - (the first line y). */
+/* Shift the first run to y and apply the same vertical shift throughout. Group consecutive runs until one reaches
+ * the group's initial y + 100. Place each group's first x at x - (width / 2) * 16, dividing in whole pixels. A
+ * non-NULL list must have a first run. */
 // FUN_003B1C90
-
-
 void frFontListCenterRows(int x, int y, FrFontLineLayout *line)
 {
   int yDelta;
@@ -1795,7 +1787,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
     s32 token;
     char encoded[4]; /* One or two encoded glyph bytes and a terminator. */
 
-    if ((params->text[0] & 0xf0) != 0xf0 && params->text[1] == 8) {
+    if ((params->text[0] & FRFONT_TAG_PREFIX_MASK) != 0xf0 && params->text[1] == 8) {
         params->cursor += 4;
     }
     gFrFontStateFlags &= ~0xff;
@@ -1971,9 +1963,9 @@ FrFontLineLayout* frFontBuildTextEx(u32 x, u32 y, s32 width, u8 fontSlot,
 }
 #undef frFontMaskFlags
 // FUN_003B2A00
-u32 frFontMaskFlags(u32 value)
+u32 frFontMaskFlags(u32 mask)
 {
-    return (u32)gFrFontStateFlags & value;
+    return (u32)gFrFontStateFlags & mask;
 }
 #undef frFontSetTextSlot
 // FUN_003B2A10
@@ -1988,7 +1980,7 @@ u32 frFontRunTag(FrFontDrawParams* params, u32 requestedTag)
     s32 ch;
     s32 endOfText;
 
-    if ((params->text[0] & 0xf0) != 0xf0 && params->text[1] == 8) {
+    if ((params->text[0] & FRFONT_TAG_PREFIX_MASK) != 0xf0 && params->text[1] == 8) {
         params->cursor += 4;
     }
     gFrFontStateFlags &= ~0x3f;

@@ -37,7 +37,7 @@ static const RwV3d sKBattleForward = { 0.0f, 0.0f, 1.0f }; // 00683b88
 
 extern void* K_Encount_UpdateBattleTask(KwlnTask* task);
 extern void K_Encount_DestroyBattleTask(KwlnTask* task);
-extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genus);
+extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 
 
@@ -79,7 +79,7 @@ KwlnTask* K_Battle_CreateBattleTask(KwlnTask* parent, FldUnit* pc, FldUnit* ec)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "battle(kosaka)",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "battle(kosaka)",
                                           K_Encount_UpdateBattleTask, K_Encount_DestroyBattleTask, work);
     work->pc[0] = pc;
     work->pcCount = combatantsPerSide;

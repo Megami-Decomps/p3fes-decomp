@@ -54,4 +54,75 @@ void mcShowMessage(KwlnTask* task, s32 messageId);
 void mcCloseMessage(KwlnTask* task);
 s32 mcPollMessageAnswer(KwlnTask* task);
 
+/* Message node phases, independent of the parent window sequence. */
+typedef enum McMessageNodePhase
+{
+    MC_NODE_PHASE_BEGIN_OPEN_DELAY = 2,
+    MC_NODE_PHASE_OPEN_DELAY = 3,
+    MC_NODE_PHASE_BEGIN_CLOSE_DELAY = 4,
+    MC_NODE_PHASE_CLOSE_DELAY = 5,
+    MC_NODE_PHASE_ACTIVE = 6
+} McMessageNodePhase;
+
+/* Operation result consumed by mcUpdateWindowSequence, not a card probe result. */
+typedef enum McOperationResult
+{
+    MC_OP_RESULT_DECLINED = 2,
+    MC_OP_RESULT_RECHECK = 3,
+    MC_OP_RESULT_ERROR = 4
+} McOperationResult;
+
+/* McWindowWork.step inside the card operations. */
+typedef enum McOperationStep
+{
+    MC_STEP_CHECK_WAIT_CLOSE = 2,
+    MC_STEP_SHOW_OVERWRITE = 3,
+    MC_STEP_WAIT_OVERWRITE = 4,
+    MC_STEP_SHOW_FORMAT = 5,
+    MC_STEP_WAIT_FORMAT = 6,
+    MC_STEP_WAIT_SAVE_OK = 9,
+    MC_STEP_BEGIN_ERROR_WAIT = 10,
+    MC_STEP_WAIT_ERROR = 11,
+    MC_STEP_SHOW_FAILURE = 12,
+    MC_STEP_WAIT_FAILURE = 13,
+    MC_STEP_SHOW_LOAD_PROMPT = 14,
+    MC_STEP_WAIT_LOAD_PROMPT = 15,
+    MC_STEP_BEGIN_LOAD = 16,
+    MC_STEP_POLL_LOAD = 17,
+    MC_STEP_SHOW_LOAD_OK = 18,
+    MC_STEP_WAIT_LOAD_OK = 19,
+    MC_STEP_SHOW_CORRUPT = 20,
+    MC_STEP_WAIT_CORRUPT = 21
+} McOperationStep;
+
+/* McWindowWork.phase in mcUpdateWindowSequence. */
+typedef enum McWindowPhase
+{
+    MC_PHASE_BEGIN_CARD_CHECK = 2,
+    MC_PHASE_STEP_CARD_CHECK = 3,
+    MC_PHASE_OPEN_LIST = 4,
+    MC_PHASE_ENABLE_SELECTION = 5,
+    MC_PHASE_SELECT_SLOT = 6,
+    MC_PHASE_BEGIN_PREPARE_SLOT = 7,
+    MC_PHASE_STEP_PREPARE_SLOT = 8,
+    MC_PHASE_BEGIN_SAVE = 9,
+    MC_PHASE_STEP_SAVE = 11,
+    MC_PHASE_BEGIN_LOAD = 12,
+    MC_PHASE_STEP_LOAD = 13
+} McWindowPhase;
+
+/* McWindowWork.state of the enclosing task. */
+typedef enum McWindowState
+{
+    MC_WINDOW_WAIT_MC_PACK = 2,
+    MC_WINDOW_INIT_SPRITES = 3,
+    MC_WINDOW_LOAD_SPRITES = 4,
+    MC_WINDOW_REQUEST_ICON = 5,
+    MC_WINDOW_WAIT_ICON = 6,
+    MC_WINDOW_START_PANEL = 7,
+    MC_WINDOW_RUN_SEQUENCE = 8,
+    MC_WINDOW_WAIT_COVER = 9,
+    MC_WINDOW_STOP = 10
+} McWindowState;
+
 #endif

@@ -128,7 +128,7 @@ KwlnTask* btlFadeCreateTask(s32 fadeType)
         sBtlFadeWork.state = 2;
         sBtlFadeWork.fadeType = fadeType;
 
-        task = kwlnTaskCreate(NULL, "battle_encount_fade", 0x1cbf, btlFadeUpdate, NULL, &sBtlFadeWork);
+        task = kwlnTaskCreate(NULL, "battle_encount_fade", KWLN_PRIO_BATTLE_ENCOUNT_FADE, btlFadeUpdate, NULL, &sBtlFadeWork);
     }
 
     return task;

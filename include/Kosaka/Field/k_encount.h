@@ -121,9 +121,9 @@ extern EncounterGroup* gFldEncountGroups;       // 007ce4b8. Indexed by an area 
 
 u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId);
 u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId);
-u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 flag, u32 areaId);
+u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 minor, u32 areaId);
 u32 K_Encount_PickEnemyEncounter(u32 mapId, u16 flag, u32 areaId);
-EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 areaId);
+EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 minor, u32 area);
 extern RwV3d sEncountAxis; // 00683b38
 extern RwV3d sEncountForward; // 00683b48
 

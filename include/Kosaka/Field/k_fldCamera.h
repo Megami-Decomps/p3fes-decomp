@@ -101,7 +101,7 @@ void K_FldCamera_SetType(KwlnTask* fldCameraTask, u32 type);
 void K_FldCamera_RotateAroundUp(KwlnTask* fldCameraTask, f32 amount);
 void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask);
 void K_FldCamera_DestroyFieldCameraRotationTask(KwlnTask* cameraRotationTask);
-KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
+KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 headingOffset);
 KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 void K_FldCamera_SaveCmr(FldCameraRuntimeCmr* cmr, KwlnTask* fldCameraTask);
 void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* cmr);

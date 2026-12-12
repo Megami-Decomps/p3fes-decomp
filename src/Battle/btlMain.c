@@ -43,6 +43,8 @@
 #include "Graphics/Model/mdlManager.h"
 #include "Main/Battle/Data/datBuffIds.h"
 #include "GameIds/itemIds.h"
+#include "Battle/btlStartInfo.h"
+#include "rw/rwResourceStream.h"
 
 
 /* Result of the quaternion pair preparation FUN_004be310: the two endpoints, the angle between them
@@ -60,7 +62,7 @@ typedef struct BtlMainSlerpResult
   f32 angle;
   s32 mode;
 } BtlMainSlerpResult;
-void FUN_004be310(RtQuat* first, RtQuat* second, BtlMainSlerpResult* result);
+void FUN_004be310(RtQuat* first, RtQuat* second, BtlMainSlerpResult* cache);
 void FUN_0048d370(void* spline, s32 index, RwV3d* position);
 
 /* Recovered battle-misc support prelude */
@@ -180,7 +182,7 @@ u32 btlBossStart();
 u32 btlSoundIsRecordPlaying();
 void btlSoundStopBattleBgm();
 void btlMainDestroySceneAndDisableLights(void);
-void btlTimeLimitSetFrozen(s32 param_1);
+void btlTimeLimitSetFrozen(s32 frozen);
 
 u32 btlVoiceStartBattleStartEvent(BtlAction* action);
 void btlOrderStart();
@@ -391,8 +393,8 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         s32 applyDistress = 0;
         const BtlEncountTable* encounter = &gEncountTbl[battle->startInfo.enmUnits->encountId];
         u32 flags = encounter->flags;
-        if (flags & 0x20) {
-            if (flags & 0x10) {
+        if (flags & BTLENCOUNT_FLAG_20) {
+            if (flags & BTLENCOUNT_FLAG_ENEMY_FIRST) {
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
             } else {
                 btlBossReorderTurnOrder();
@@ -403,7 +405,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             switch (gBtl->openingSide) {
             case 0:
                 btlOrderRebuild();
-                if (gBtl->startInfo.openingFlags & 4) {
+                if (gBtl->startInfo.openingFlags & BTL_OPENING_EXISTING_SKIRMISH) {
                     u16 rotations = datCalcRand(12);
                     u32 j;
                     for (j = 0; j < rotations; j++) {
@@ -431,10 +433,10 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
                 break;
             }
         }
-        if (gBtl->startInfo.openingFlags & 8) {
+        if (gBtl->startInfo.openingFlags & BTL_OPENING_ENEMY_WILL_NOT_ENGAGE) {
             applyDistress = 1;
         }
-        if (applyDistress && !(encounter->flags & 0x100)) {
+        if (applyDistress && !(encounter->flags & BTLENCOUNT_FLAG_NO_OPENING_DISTRESS)) {
             u16 partyLevel = btlTargetGetAverageLevel(1, 0);
             s16 element = datCalcBadStatusFlagToElement(-1, UNIT_BADSTATUS_DISTRESS);
             for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != NULL; unit = unit->next) {
@@ -982,7 +984,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
         lastUid = packet->uid;
         if ((result.otherStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & 0x200)) {
-            packet = btlUnitCreateAnimPacket(unit, 0x13, 0, 1.0f, 0);
+            packet = btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_REVIVE, 0, 1.0f, 0);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
             packet->parentUID = move->uid;
             packet->actionUID = action->uid;
@@ -1030,7 +1032,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
     BtlAction* action;
     u16 revivalCount;
     action = gBtl->actionList.head;
-    if (btlPacketFindFirstByActionUID(action->uid, 0x3FFFFFFFFFFFFFFF) == ((void*)0))
+    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == ((void*)0))
     {
         revivalCount = datGetItemCount((s16)action->unit->datUnit->id, ITEM_PLUME_OF_DUSK);
         datSetItemCount((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
@@ -1105,7 +1107,7 @@ void btlMainInitStateWin(BtlStateWork* work)
         }
     }
 
-    packet = btlTargetCreateTargetPacket(winner, BTLSOUND_EVENT_WIN, 0, 0, 3);
+    packet = btlTargetCreateTargetPacket(winner, BTLSOUND_EVENT_WIN, 0, 0, (BTLSOUND_REQUEST_INTERRUPT | BTLSOUND_REQUEST_WAIT));
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1113,7 +1115,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    packet = btlUnitCreateAnimPacket(winner->unit, 0x14, 0, 1.0f, 2);
+    packet = btlUnitCreateAnimPacket(winner->unit, BTLUNIT_ANIM_WIN, 0, 1.0f, 2);
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
@@ -1340,7 +1342,7 @@ void btlMainInitStateFadeOut(BtlStateWork* work)
     gBtl->flags &= ~0x800;
     if (gBtl->endMode != BTL_END_LOST)
     {
-        if (gBtl->flags & 0x400)
+        if (gBtl->flags & BTL_FLAG_SHOW_RESULT)
         {
             brRootBeginFadeOut(gBtl->resultHandle);
         }
@@ -1416,17 +1418,17 @@ void btlMainInitStateEnd(BtlStateWork* work)
         {
             if ((flags & 1) != 0)
             {
-                datSetFlag(0x1001, 1);
+                datSetFlag(FLG_BTL_KILLED_REAPER, 1);
             }
-            if ((gBtl->resultBonusFlags & 2) != 0)
+            if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C2) != 0)
             {
                 datSetFlag(0x1002, 1);
             }
-            if ((gBtl->resultBonusFlags & 4) != 0)
+            if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C3) != 0)
             {
                 datSetFlag(0x1003, 1);
             }
-            if ((gBtl->resultBonusFlags & 8) != 0)
+            if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C4) != 0)
             {
                 datSetFlag(0x1004, 1);
             }
@@ -1482,7 +1484,7 @@ u32 btlMainUpdateStateEnd(BtlStateWork* work)
     btlMainDestroySceneAndDisableLights();
     kwlnTaskDestroyWithHierarchy(gBtl->btlPanelTask);
     btlTimeLimitSetFrozen(1);
-    if ((gBtl->flags & 0x400) && gBtl->endMode != BTL_END_LOST)
+    if ((gBtl->flags & BTL_FLAG_SHOW_RESULT) && gBtl->endMode != BTL_END_LOST)
     {
         return BTL_STATE_RESULT;
     }
@@ -1508,7 +1510,7 @@ u32 btlMainUpdateStateResult(BtlStateWork* work)
     }
     brRootDestroyBattleResult(gBtl->resultHandle);
     gBtl->resultHandle = ((void*)0);
-    if (gBtl->hasNoStartInfo == 1 && (gBtl->flags & 0x400))
+    if (gBtl->hasNoStartInfo == 1 && (gBtl->flags & BTL_FLAG_SHOW_RESULT))
     {
         H_Fade_FadeIn();
     }
@@ -2405,7 +2407,7 @@ u32 btlMainUpdateFadePacket(void* workData)
             {
                 unit->cols[2] = unit->cols[3];
                 unit->startLightColor = unit->lightColor;
-                if ((work->flags & 4) == 0 && (unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
+                if ((work->flags & BTL_LIGHT_FADE_SKIP_SHADOW) == 0 && (unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
                 {
                     unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                     unit->mdl->shadowFlags &= 0xeb;
@@ -2499,7 +2501,7 @@ u32 btlMainUpdateFadePacket(void* workData)
         gBtl->lightSets[1].directional.b = firstB + secondB;
         gBtl->lightSets[1].directional.a = firstA + secondA * ratio;
 
-        if ((work->flags & 2) == 0)
+        if ((work->flags & BTL_LIGHT_FADE_SKIP_UNIT_TINT) == 0)
         {
             for (genus = 0; genus < 4; genus++)
             {
@@ -2537,7 +2539,7 @@ u32 btlMainUpdateFadePacket(void* workData)
         *K_Scene_GetFldDirLightColor() = gBtl->lightSets[0].directional;
         gBtl->lightSets[1].ambient = gBtl->lightSets[2].ambient;
         gBtl->lightSets[1].directional = gBtl->lightSets[2].directional;
-        if ((work->flags & 2) == 0)
+        if ((work->flags & BTL_LIGHT_FADE_SKIP_UNIT_TINT) == 0)
         {
             color.r = 0.003921569f * (f32)gBtlCharTint.r;
             color.g = 0.003921569f * (f32)gBtlCharTint.g;
@@ -2552,7 +2554,7 @@ u32 btlMainUpdateFadePacket(void* workData)
                 }
             }
         }
-        if ((work->flags & 4) == 0)
+        if ((work->flags & BTL_LIGHT_FADE_SKIP_SHADOW) == 0)
         {
             for (genus = 0; genus < 4; genus++)
             {
@@ -3328,7 +3330,7 @@ u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rot
     }
     else
     {
-        FUN_0048d480(curve->spline, 0xa, curve->time, position, NULL);
+        FUN_0048d480(curve->spline, SPLINE_TIME_LINEAR, curve->time, position, NULL);
     }
     btlMainEvalSlerpRotation(curve, rotation, curve->time);
     return 1;
@@ -3401,14 +3403,14 @@ void btlCameraSetCurveDuration(BtlCamera* camera, float duration)
 {
     camera->curve.speed = (duration * 2.0f * 60.0f) / 2.0f;
     camera->curve.easeT = 0.5f;
-    camera->curve.flags = camera->curve.flags & 0xfffd;
-    camera->curve.flags = camera->curve.flags | 4;
+    camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_SMOOTHSTEP;
+    camera->curve.flags = camera->curve.flags | BTLCAMERA_CURVE_FLAG_EASE;
 }
 
 // FUN_002A3160
 void btlCameraSetCurveDurationLinear(BtlCamera* camera, float duration)
 {
     camera->curve.speed = (duration * 60.0f) / 2.0f;
-    camera->curve.flags = camera->curve.flags & 0xfffd;
-    camera->curve.flags = camera->curve.flags & 0xfffb;
+    camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_SMOOTHSTEP;
+    camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_EASE;
 }

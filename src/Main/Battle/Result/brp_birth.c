@@ -22,6 +22,7 @@
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 #include "Main/Battle/Panel/sfl_data.h"
+#include "hsndIds.h"
 #define BRP_RES_ALLOC(size, flags) \
     RwMalloc((size), (flags))
 #include "Utils.h"
@@ -46,7 +47,7 @@ extern void pscModelSetPersonaSpriteId(void* frame, u16 value);
 extern void pscModelDraw(void* frame);
 extern void gcResRequestPersonaCardTexture(s32 value);
 extern void mdlEffectDestroy(void* resource);
-extern void mdlEffectFlushInLayer(void* resource, s32 layer);
+extern void mdlEffectFlushInLayer(void* effect, s32 layer);
 extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 extern u32 psModelSetPersona(KwlnTask* task, u16 personaId);
 extern void brpResRequestBirthArchive(void);
@@ -136,7 +137,7 @@ void brpBirthBeginExit(void)
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
     H_Fade_FadeOut();
-    H_Fade_SetType(2);
+    H_Fade_SetType(HFADE_ANMAREA);
     H_Fade_FadeIn();
     work->flags |= 1;
     work->state = 8;
@@ -228,7 +229,7 @@ void brpBirthDestroy(void)
 
 extern void brpResUpdate(void);
 extern u32 psModelIsReady(KwlnTask* task);
-extern u32 psModelStartAnim(KwlnTask* task, u32 phase, u32 duration, u32 flags);
+extern u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags);
 extern void psModelAddFlags(KwlnTask* task, s32 flags);
 extern void brpResRequestCombineMessages(void);
 
@@ -297,7 +298,7 @@ void brpBirthUpdate(void)
             if (work->timer < 40) {
                 work->timer++;
             } else {
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 5);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 5);
                 work->timer = 0;
                 work->state = 4;
             }
@@ -323,7 +324,7 @@ void brpBirthUpdate(void)
                     origin.y = 100.0f;
                     origin.z = 0.0f;
                     mdlEffectSetChildPositionVec(work->objects[1], &origin.x);
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 6);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
                     work->flags &= ~1u;
                     work->state = 7;
                     break;
@@ -346,7 +347,7 @@ void brpBirthUpdate(void)
                 origin.y = 100.0f;
                 origin.z = -500.0f;
                 mdlEffectSetChildPositionVec(work->objects[0], &origin.x);
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 6);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
                 work->timer = 0;
                 work->state = 6;
             }

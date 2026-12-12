@@ -28,13 +28,13 @@ void FUN_003a3060(s32 stream);
 
 extern u8 *comuGetEventPlaceName(u32 placeId);
 extern u8 *comuDataGetUltimatePersonaName(int socialLink);
-void itfMesMngSetRowState(s32 stream, s32 enable);
-void itfMesMngCloseWindow(s32 stream);
-void itfMesMngReleaseRowText(s32 stream, s32 enable);
-void itfMesMngClearFlagBits(s32 stream, u32 mask);
+void itfMesMngSetRowState(s32 windowIndex, s32 state);
+void itfMesMngCloseWindow(s32 windowIndex);
+void itfMesMngReleaseRowText(s32 windowIndex, s32 releaseLabel);
+void itfMesMngClearFlagBits(s32 windowIndex, u32 mask);
 extern u8 *comuGetLinkTitle(int socialLink);
 extern u8 *h_campGetSocialLinkTitle(s32 socialLink, s32 rank);
-extern s8 FUN_0016dba0(s16 param_1);
+extern s8 FUN_0016dba0(s16 socialLink);
 extern u32 itfMesMngGetRecordCount(int windowIndex);
 extern void itfMesMngSetVariable(); // unprototyped in retail callers (arguments keep their own widths)
 extern s8 datGetSocialLinkLevel(s16 socialLink);
@@ -320,13 +320,13 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 window->requestState = 3;
             }
             break;
-        case 2:
+        case EVT_MESSAGE_REQUEST_WAIT_MESSAGE:
             status = itfMesMngGetRowState(handle);
             if (status < 0) {
                 window->requestState = 3;
             }
             break;
-        case 3:
+        case EVT_MESSAGE_REQUEST_REQUEST_CHOICE:
             if (window->pendingArgs[1] >= 0) {
                 itfMesMngSetChoiceCursor(handle, 0);
                 itfMesMngOpenChoice(handle, window->pendingArgs[1]);
@@ -335,7 +335,7 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 window->requestState = 5;
             }
             break;
-        case 4:
+        case EVT_MESSAGE_REQUEST_WAIT_CHOICE:
             status = itfMesMngGetChoiceState(handle);
             if (status < 0) {
                 selection = itfMesMngGetChoiceCursorAlt(handle);
@@ -347,7 +347,7 @@ void evtMessageWindowUpdate(EvtMessageWindow* window)
                 window->requestState = 5;
             }
             break;
-        case 5:
+        case EVT_MESSAGE_REQUEST_FINISH:
             if (evtMessageWindowOpenTest(window) != 0 && window->requestState != 0) {
                 itfMesMngSetRowState(handle, 0);
                 itfMesMngCloseWindow(handle);
@@ -612,11 +612,12 @@ void evtMessageDrawCardFlip(EvtMessageWork* work, f32* angle, s32 frame, u32* te
     evtDrawTexturedRect2D(position, size, uv0, uv1, texture, &color, 4.0f, card->depth, 0);
     *angle = 1.6363636f * frame;
 }
-/* Draw task of the Social Link card effect: fades the screen, draws the two card textures (front before 90 degrees of turn, back after) with
- * their turn animation and the split halves. */
 /* measured: evtMessageUpdateCardEffDrawProcTask opt_loop_invariants on: nd 2 -> 0 (the flipFrame address is formed turn + i * 4 once per iteration). */
 #pragma push
 #pragma opt_loop_invariants on
+/* While shown, draw the screen dimmer and the Social Link card. A nonzero splitAngle draws the halves instead of
+ * the normal turn. Otherwise draw the back below 90 degrees or the Arcana face at and above 90, and advance any
+ * active flip. Always continue. */
 // FUN_003A0220
 void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
 {
@@ -807,15 +808,15 @@ u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
       *dialogPhase = 1;
       break;
     case 1:
-      if (FUN_0016dba0(work->eventNo) == 0x0a) {
+      if (FUN_0016dba0(work->eventNo) == SOCIAL_LINK_MAX_LEVEL) {
         *dialogPhase = 7;
       }
       else {
         *dialogPhase = 3;
       }
       break;
-    case 2:
-    case 3:
+    case EVT_CARD_KIND_REVERSE:
+    case EVT_CARD_KIND_HAMETU:
       *dialogPhase = 0xf;
       break;
     }

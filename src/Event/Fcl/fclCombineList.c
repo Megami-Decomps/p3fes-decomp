@@ -15,7 +15,6 @@
 
 
 
-u32 RpRandom(void);
 
 
 
@@ -412,10 +411,10 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
     switch (work->state) {
     case 0:
     case 1:
-    case 2:
+    case FCL_PICKER_CLOSING:
         break;
 
-    case 3: {
+    case FCL_PICKER_SELECT: {
         FclTaskLink *selected;
         fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_EXIT);
         selected = (FclTaskLink *)nmCmdListGetConfirmed(list);
@@ -549,7 +548,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         }
         break;
     }
-    case 4:
+    case FCL_PICKER_ENTER_CONFIRM:
         if (fclPanelStreamIsSettled(work->panels) == 0) {
             break;
         }
@@ -558,7 +557,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         work->state = 5;
         fclCombineConfirmInit(work, &work->confirm);
         /* fall through */
-    case 5:
+    case FCL_PICKER_CONFIRM:
         switch (fclCombineConfirmUpdate(&work->confirm)) {
         case 1:
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
@@ -611,8 +610,8 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
             break;
         }
         break;
-    case 6:
-        if ((nmCmdListGetStatus(list) & 5) != 0) {
+    case FCL_PICKER_ENTER_DETAIL:
+        if ((nmCmdListGetStatus(list) & NMCMD_STATUS_SHOWN_OR_FADING_MASK) != 0) {
             break;
         }
         work->state = 7;
@@ -620,7 +619,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_EXIT);
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 8, FCL_PANEL_ENTER);
         /* fall through */
-    case 7:
+    case FCL_PICKER_DETAIL:
         if (fclCombineListPollDetailClose(work) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
             work->state = 3;
@@ -712,7 +711,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x1f, 0);
         return;
     }
-    case 5: {
+    case FCL_PICKER_PANEL_ROW_COUNT: {
         s16 alpha;
         u32 index;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
@@ -769,7 +768,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x46, 0);
         return;
     }
-    case 12: {
+    case FCL_PICKER_PANEL_HERO_LEVEL: {
         s32 alpha;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
@@ -787,7 +786,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawNumber(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
         return;
     }
-    case 13: {
+    case FCL_PICKER_PANEL_CAPACITY: {
         s32 rank;
         f32 scale;
         f32 rankValue;
@@ -803,7 +802,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
                      0.0f, (s16)frameAlpha, 0x2e, 0, 0, 0, 0.0f, scale, scale);
         return;
     }
-    case 14: {
+    case FCL_PICKER_PANEL_CAPACITY_ZOOM: {
         s32 alpha;
         u16 count;
         s32 rank;
@@ -829,7 +828,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSpriteEx(drawX, drawY, 0.0f, alpha, 0x2e, 0, 0, 0, 0.0f, scale, scale);
         return;
     }
-    case 15: {
+    case FCL_PICKER_PANEL_SPREAD: {
         s16 alpha;
         s32 spread;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
@@ -841,17 +840,17 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x0c, spread);
         return;
     }
-    case 16:
-    case 17:
-    case 18:
-    case 19: {
+    case FCL_PICKER_PANEL_PRE_PICK:
+    case FCL_PICKER_PANEL_ONE_PICKED:
+    case FCL_PICKER_PANEL_TWO_PICKED:
+    case FCL_PICKER_PANEL_RECIPE_PICK: {
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
         }
         fclDrawPackSprite(x, y, 1.0f, (s16)frameAlpha, 0x0d, mode - 0x10);
         return;
     }
-    case 20: {
+    case FCL_PICKER_PANEL_FIRST_CARD: {
         s16 alpha;
         const FclDb650TextData *textData;
         s32 personaId;
@@ -884,7 +883,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawNumber(x + 0x157, y + 0x34, 0.0f, cardAlpha, 3, firstLevelText, 1);
         return;
     }
-    case 21: {
+    case FCL_PICKER_PANEL_SECOND_CARD: {
         s16 alpha;
         const FclDb650TextData *textData;
         s32 personaId;
@@ -1019,7 +1018,7 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
 #pragma opt_propagation off
 /* Draws the ingredient list of a special recipe row: owned personas bright, missing ones dimmed by name. */
 // FUN_003DC700
-void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLink *link, s32 selected, s32 unavailable)
+void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTaskLink *link, s32 selected, s32 unused)
 {
     s16 nameFonts[2] = {6, 5};
     s16 numberFonts[2] = {3, 4};
@@ -1215,7 +1214,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
 /* Draws the decorative footer frame of the highlighted/other row. */
 // Provisional name: the sprite roles (frame vs footer) of frames 0x2f..0x53 are not identified; the name says frame because the sprites sit under the row | runev1 run, still open: whether the sprites are 'frame' or 'footer'
 // FUN_003DCFB0
-void fclCombineListDrawRowFrame(FclPanelStream *unused, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
+void fclCombineListDrawRowFrame(FclPanelStream *stream, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
 {
     s32 x = record->x + result->x_offset;
     s32 y = record->y + result->y_offset;
@@ -1234,7 +1233,7 @@ void fclCombineListDrawRowFrame(FclPanelStream *unused, FclDrawResult *result, F
         return;
     }
     if ((record->work->flags & FCL_LIST_LAST_OPEN) != 0) {
-        if ((record->flags & 2) != 0) {
+        if ((record->flags & FCL_CANDIDATE_UNAVAILABLE) != 0) {
             s16 opacity = alpha;
             fclDrawPackSprite(x, y, 0.0f, opacity, 0x31, 0);
             fclDrawPackSprite(x, y, 0.0f, opacity, 0x3d, 0);
@@ -1286,16 +1285,16 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
     y = record->y + yOffset;
     blendedAlpha = record->alpha * result->alpha_scale / 255;
     flags = record->flags;
-    if ((flags & 1) != 0) {
+    if ((flags & FCL_CANDIDATE_HIGHLIGHTED) != 0) {
         highlighted = 1;
     }
-    if ((flags & 2) != 0) {
+    if ((flags & FCL_CANDIDATE_UNAVAILABLE) != 0) {
         unavailable = 1;
     }
     alpha = blendedAlpha;
     if (alpha != 0) {
         switch (result->mode) {
-        case 11:
+        case FCL_PICKER_PANEL_ROW_FRAME:
             if ((record->work->flags & FCL_LIST_DRAW_FRONT) == 0) {
                 fclCombineListDrawRowFrame(stream, result, record, highlighted);
             }
@@ -1331,7 +1330,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
             break;
 
         case 3:
-            if ((flags & 2) == 0) {
+            if ((flags & FCL_CANDIDATE_UNAVAILABLE) == 0) {
                 if ((record->work->flags & FCL_LIST_DRAW_FRONT) != 0) {
                     fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x37, 0);
                     fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x38, highlighted);
@@ -1418,11 +1417,11 @@ void fclCombineListItemCallback(s32 x, s32 y, u32 alpha, void* context, void* no
     data = candidate->payload->data.node_data;
     detail = data->persona;
     if (candidate == (FclTaskLink *)owner->list.cursor) {
-        record.flags |= 1;
+        record.flags |= FCL_CANDIDATE_HIGHLIGHTED;
     }
     if (detail == NULL || ((work->flags & FCL_LIST_LAST_OPEN) != 0 && data->fusion.persona.id == 0) ||
         fclCombineLookupSelection(work, detail) != NULL) {
-        record.flags |= 2;
+        record.flags |= FCL_CANDIDATE_UNAVAILABLE;
     }
     record.x = x;
     record.y = y;
@@ -1443,8 +1442,8 @@ s32 fclCombineListShowDetail(FclList* list)
 
     data = ((FclTaskLink *)list->list->list.cursor)->payload->data.node_data;
     list->flags |= FCL_LIST_DETAIL_OPEN;
-    psStatusSetStateON(list->statusPanel, 4);
-    psStatusSetStateON(list->statusPanel, 8);
+    psStatusSetStateON(list->statusPanel, PS_STATUS_RESET_PERSONA);
+    psStatusSetStateON(list->statusPanel, PS_STATUS_FADE_IN);
     psStatusSetLabelMode(list->statusPanel, 0);
     psStatusSetPersonaTint(list->statusPanel, -1);
     psStatusSetPreview(list->statusPanel, data->persona, 0);
@@ -1460,7 +1459,7 @@ s32 fclCombineListPollDetailClose(FclList* work)
         (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CIRCLE) != 0) {
         enabled = 1;
         work->flags &= ~FCL_LIST_DETAIL_OPEN;
-        psStatusSetStateON(work->statusPanel, 0x10);
+        psStatusSetStateON(work->statusPanel, PS_STATUS_FADE_OUT);
     }
     return enabled;
 }
@@ -1502,22 +1501,23 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
     s32 social_link_index;
     s32 bonus_experience;
 
-    memset(selection, 0, 0xa8);
+    memset(selection, 0, sizeof(*selection));
     selection->flags |= FCL_CONFIRM_ACTIVE;
     selection->state = 0;
     selection->choice_list = list->picked;
     result_choice_index = list->ingredientCount;
     selection->result_choice_index = result_choice_index;
     selection->current_choice_index = result_choice_index;
-    memcpy(&selection->fusion, &list->fusion, 0x54);
-    memcpy(&selection->result_detail, &list->fusion.persona, 0x34);
+    memcpy(&selection->fusion, &list->fusion, sizeof(selection->fusion));
+    memcpy(&selection->result_detail, &list->fusion.persona, sizeof(selection->result_detail));
+    /* Only the detail copy backs out the natural stat gain. */
     for (i = 0; i < 5; i++) {
         selection->result_detail.naturalStats[i] -=
             list->fusion.statGain[i];
     }
     selection->statusPanel = list->statusPanel;
-    psStatusSetStateON(selection->statusPanel, 4);
-    psStatusSetStateON(selection->statusPanel, 8);
+    psStatusSetStateON(selection->statusPanel, PS_STATUS_RESET_PERSONA);
+    psStatusSetStateON(selection->statusPanel, PS_STATUS_FADE_IN);
     psStatusSetLabelMode(selection->statusPanel, 2);
     psStatusSetTabs(selection->statusPanel, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
@@ -1531,8 +1531,10 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
 }
 #pragma pop
 
-/* Update of the fusion confirm sub-screen: L1/R1 browse the ingredients and the result, CROSS on the result checks
- * level and ownership, shows the Social Link prompt and asks Yes/No (returns 1 accepted, 2 refused). */
+/* Fusion confirmation: L1/R1 browse the ingredients and result. CROSS on the result checks above-level first,
+ * then owned, then fusion mask 8 for a notice or a prompt by definition arcana (links can share one).
+ * On close, test selection->fusion.flags 0x10 first, not the selection->flags bit set by the notice. Only then,
+ * after both level and ownership notice checks, does choice 0 accept. Returns 1 accepted, 2 refused. */
 // FUN_003DDD20
 s32 fclCombineConfirmUpdate(FclSelection *selection)
 {
@@ -1545,16 +1547,16 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
     case 1:
         selection->state = 4;
         break;
-    case 2:
+    case FCL_CONFIRM_STATE_FINISH:
         selection->state = 3;
         selection->flags &= ~FCL_CONFIRM_ACTIVE;
-        psStatusSetStateON(selection->statusPanel, 0x10);
+        psStatusSetStateON(selection->statusPanel, PS_STATUS_FADE_OUT);
         if ((selection->flags & FCL_CONFIRM_ACCEPTED) != 0) {
             selection->flags &= ~FCL_CONFIRM_ACCEPTED;
             return 1;
         }
         return 2;
-    case 5:
+    case FCL_CONFIRM_STATE_START_PROMPT:
         selection->state = 7;
         break;
     case 6:
@@ -1563,7 +1565,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
             selection->state = 7;
         }
         break;
-    case 7:
+    case FCL_CONFIRM_STATE_PROMPT:
         if ((selection->fusion.flags & FCL_RESULT_ABOVE_LEVEL) != 0) {
             selection->flags |= FCL_CONFIRM_LEVEL_NOTICE;
             nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_LEVEL_TOO_HIGH);
@@ -1581,7 +1583,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         }
         selection->state = 8;
         /* fall through */
-    case 8:
+    case FCL_CONFIRM_STATE_WAIT_PROMPT:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             if ((selection->fusion.flags & 0x10) != 0) {
@@ -1601,7 +1603,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
             }
         }
         break;
-    case 4:
+    case FCL_CONFIRM_STATE_INPUT:
         allowInput = 1;
         break;
     }
@@ -1754,10 +1756,10 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
     switch (work->state) {
-    case 2:
+    case FCL_PICKER_CLOSING:
         break;
 
-    case 3:
+    case FCL_PICKER_SELECT:
         fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_EXIT);
         selection = (FclResourceNode*)nmCmdListGetConfirmed(task);
         if (selection != 0) {
@@ -1794,7 +1796,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         }
         break;
 
-    case 4:
+    case FCL_PICKER_ENTER_CONFIRM:
         if (fclPanelStreamIsSettled(work->panels) != 0) {
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_EXIT);
             fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_ENTER);
@@ -1803,7 +1805,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         } else {
             break;
         }
-    case 5:
+    case FCL_PICKER_CONFIRM:
         selection_state = fclCombineConfirmUpdate(&work->confirm);
         switch (selection_state) {
         case 1:
@@ -1970,12 +1972,12 @@ void fclCombineArcDraw(FclCombineArc* arc)
 
 // FUN_003dee80
 FclPanelNode* fclCombineArcAddItem(FclCombineArc* context, s32 value, s32 preset,
-                                          s32 source_value, s32 direction, s32 duration)
+                                          s32 itemId, s32 direction, s32 duration)
 {
     FclPanelNode* payload;
 
     payload = fclCombineArcAllocItem(context, 0);
-    fclCombineArcStartItemMotion(payload, value, preset, source_value, direction, duration);
+    fclCombineArcStartItemMotion(payload, value, preset, itemId, direction, duration);
     return payload;
 }
 
@@ -2012,7 +2014,7 @@ s32 fclCombineArcSwingToSelected(FclCombineArc* arc)
         return 0;
     while (node != 0) {
         FclPanelNode* payload = fclAnimationPayload(node);
-        if ((payload->flags & 4) != 0) {
+        if ((payload->flags & FCL_PANEL_FLAG_SETTLED) != 0) {
             s32 direction = selected->angle;
 
             fclCombineArcStartItemMotion(payload, payload->value, 1, payload->panelId,
@@ -2030,7 +2032,7 @@ s32 fclCombineArcIsSettled(FclCombineArc* context)
 
     if (fclCombineArcGetSelected(context) == 0) return 1;
     while (node != 0) {
-        if ((fclAnimationPayload(node)->flags & 4) == 0) return 0;
+        if ((fclAnimationPayload(node)->flags & FCL_PANEL_FLAG_SETTLED) == 0) return 0;
         node = node->next;
     }
     return 1;
@@ -2049,7 +2051,7 @@ FclPanelNode* fclCombineArcAllocItem(FclCombineArc* context,
     payload->link = link;
     if (extraSize != 0) payload->value_storage = &payload->inline_storage;
     payload->phase = FCL_PANEL_PHASE_NEW;
-    payload->flags |= 4;
+    payload->flags |= FCL_PANEL_FLAG_SETTLED;
     return payload;
 }
 
@@ -2083,7 +2085,7 @@ void fclCombineArcStartItemMotion(FclPanelNode *node, s32 value, s32 preset,
     if (node == NULL) {
         K_Assert("fclCombineList.c", 0xb1b);
     }
-    if ((node->flags & 4) == 0) {
+    if ((node->flags & FCL_PANEL_FLAG_SETTLED) == 0) {
         return;
     }
     switch (preset) {
@@ -2127,7 +2129,7 @@ void fclCombineArcStartItemMotion(FclPanelNode *node, s32 value, s32 preset,
         y = 464.0f * sinf(radians);
         node->endX = (s16)(320.0f + x);
         node->endY = (s16)(504.0f - y);
-        node->flags |= 2;
+        node->flags |= FCL_PANEL_FLAG_ARC;
         break;
     }
     }
@@ -2171,7 +2173,7 @@ u32 fclPanelStreamStepNode(void* context, void* nodeArg)
     case FCL_PANEL_PHASE_DELAY:
         if (--node->delay <= 0) {
             node->delay = 0;
-            if ((node->flags & 2) != 0) {
+            if ((node->flags & FCL_PANEL_FLAG_ARC) != 0) {
                 node->phase = FCL_PANEL_PHASE_ARC_START;
             } else {
                 node->phase = FCL_PANEL_PHASE_LINEAR_START;
@@ -2208,7 +2210,7 @@ u32 fclPanelStreamStepNode(void* context, void* nodeArg)
             node->alpha = node->endAlpha;
             node->elapsed = 0;
             node->phase = FCL_PANEL_PHASE_DONE;
-            node->flags |= 4;
+            node->flags |= FCL_PANEL_FLAG_SETTLED;
         }
         break;
     }
@@ -2244,7 +2246,7 @@ u32 fclPanelStreamStepNode(void* context, void* nodeArg)
             node->alpha = node->endAlpha;
             node->elapsed = 0;
             node->phase = FCL_PANEL_PHASE_DONE;
-            node->flags |= 4;
+            node->flags |= FCL_PANEL_FLAG_SETTLED;
         }
         break;
     }
@@ -2300,14 +2302,14 @@ void fclCombineArcDrawItem(FclCombineArc *context, FclPanelNode *node)
     angle = -(node->angle - 90);
     if (selected != 0) {
         fclCombineDrawNativeSprite(x, y, angle, alpha, 2, selected, 0x26, 0);
-        if ((node->flags & 2) == 0) {
+        if ((node->flags & FCL_PANEL_FLAG_ARC) == 0) {
             f32 radians;
             f32 offsetX;
             f32 offsetY;
             f32 rotatedX;
             f32 rotatedY;
 
-            if (source == 6) {
+            if (source == (FCL_MENU_TALK + 1)) {
                 offsetX = 36.0f - 68.0f * scale;
                 offsetY = -2.0f - scale;
             } else {
@@ -2324,7 +2326,7 @@ void fclCombineArcDrawItem(FclCombineArc *context, FclPanelNode *node)
             }
         }
         fclCombineDrawNativeSprite(x, y, angle, alpha, 6, (source - 1) * 2, 0x32, -0x60);
-        if (source != 6 && source != 7) {
+        if (source != (FCL_MENU_TALK + 1) && source != (FCL_MENU_EXIT + 1)) {
             fclCombineDrawNativeSprite(x, y, angle, alpha, 7, 0, 0x32, -0x71);
         }
     } else {
@@ -2363,7 +2365,7 @@ u32 fclPanelStreamIsSettled(FclPanelStream* stream)
     NmNode* link;
 
     for (link = stream->list->list.head; link != 0; link = link->next) {
-        if ((fclAnimationPayload(link)->flags & 4) == 0) {
+        if ((fclAnimationPayload(link)->flags & FCL_PANEL_FLAG_SETTLED) == 0) {
             return 0;
         }
     }
@@ -2407,7 +2409,7 @@ FclPanelNode *fclPanelStreamStartPanel(FclPanelStream *stream, s32 panelId, u32 
             node->value_storage = &node->inline_storage;
         }
         node->phase = FCL_PANEL_PHASE_NEW;
-        node->flags |= 4;
+        node->flags |= FCL_PANEL_FLAG_SETTLED;
     }
     node->phase = FCL_PANEL_PHASE_DELAY;
     node->flags &= ~4;
@@ -2532,10 +2534,10 @@ FclPanelNode* fclCombineListStartPanel(FclPanelStream* stream, s32 panel, s32 ph
         if (extraSize != 0)
             node->value_storage = &node->inline_storage;
         node->phase = FCL_PANEL_PHASE_NEW;
-        node->flags |= 4;
+        node->flags |= FCL_PANEL_FLAG_SETTLED;
     }
     node->phase = FCL_PANEL_PHASE_DELAY;
-    node->flags &= 0xfffffffb;
+    node->flags &= ~(u32)FCL_PANEL_FLAG_SETTLED;
     fclPanelStreamApplyRecord(node, &result);
     return node;
 }
@@ -2594,10 +2596,10 @@ FclPanelNode* fclRowMenuStartPanel(FclPanelStream* stream, s32 panel, s32 phase,
         if (extraSize != 0)
             node->value_storage = &node->inline_storage;
         node->phase = FCL_PANEL_PHASE_NEW;
-        node->flags |= 4;
+        node->flags |= FCL_PANEL_FLAG_SETTLED;
     }
     node->phase = FCL_PANEL_PHASE_DELAY;
-    node->flags &= 0xfffffffb;
+    node->flags &= ~(u32)FCL_PANEL_FLAG_SETTLED;
     fclPanelStreamApplyRecord(node, &result);
     return node;
 }
@@ -2640,10 +2642,10 @@ FclPanelNode* fclPanelStreamStartShopPartyListPanel(FclPanelStream* stream, s32 
         if (extraSize != 0)
             node->value_storage = &node->inline_storage;
         node->phase = FCL_PANEL_PHASE_NEW;
-        node->flags |= 4;
+        node->flags |= FCL_PANEL_FLAG_SETTLED;
     }
     node->phase = FCL_PANEL_PHASE_DELAY;
-    node->flags &= 0xfffffffb;
+    node->flags &= ~(u32)FCL_PANEL_FLAG_SETTLED;
     fclPanelStreamApplyRecord(node, &result);
     return node;
 }

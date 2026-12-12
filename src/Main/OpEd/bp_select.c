@@ -24,17 +24,6 @@
 void bpSelectUpdateQuad(void);
 void bpSelectUpdateQuad(void);
 
-/* 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result; the same layout as OpMenuFrame). */
-typedef struct BpSelectFrame
-{
-    u32 texture; // 0x00
-    u32 id; // 0x04
-    u32 rasterIndex; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} BpSelectFrame;
-
-
 
 
 
@@ -132,7 +121,7 @@ void bpSelectUpdateQuad(void)
     } ColorWorkspace;
     BpSelectWork* work;
     void*texture;
-    void*descriptor;
+    BpTexFrameData* descriptor;
     ColorWorkspace color;
     f32 values[4];
     f32 alpha;
@@ -143,10 +132,10 @@ void bpSelectUpdateQuad(void)
     descriptor = bpTexGetFrame(texture, 0x3a);
     values[0] = work->position.x;
     values[1] = work->position.y;
-    values[2] = (f32)((BpSelectFrame*)descriptor)->width;
-    values[3] = (f32)((BpSelectFrame*)descriptor)->height;
+    values[2] = (f32)descriptor->width;
+    values[3] = (f32)descriptor->height;
     bpTexSetQuadRect(&work->quad, values);
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & BP_SELECT_FLAG_HIDING) != 0) {
         if (work->timer < 0x14) {
             alpha = 1.0f - (f32)work->timer / 20.0f;
         } else {
@@ -201,7 +190,7 @@ void bpSelectShow(void)
     work->timer = 0;
     work->flags &= ~2u;
     bpSelectUpdateQuad();
-    work->flags |= 1;
+    work->flags |= BP_SELECT_FLAG_SHOWN;
 }
 
 // FUN_0027ba90
@@ -212,7 +201,7 @@ void bpSelectHide(void)
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
     work->timer = 0;
-    work->flags |= 2;
+    work->flags |= BP_SELECT_FLAG_HIDING;
 }
 
 // FUN_0027bae0
@@ -223,7 +212,7 @@ void bpSelectSetPosition(const BpSelectPosition* position)
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
     work->position = *position;
-    if ((work->flags & 1) != 0) {
+    if ((work->flags & BP_SELECT_FLAG_SHOWN) != 0) {
         bpSelectUpdateQuad();
     }
 }

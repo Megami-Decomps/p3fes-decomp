@@ -38,7 +38,7 @@ typedef struct CampPersonaTextureControlWork
     u32 state;                 // 0x00: asynchronous archive state
     u32 resourceId;            // 0x04: persona texture id
     HCdvd* cdvd;               // 0x08
-    void* archive;             // 0x0c
+    struct RwTexture* archive; // 0x0c: texture taken from parsedTexture
     void* parsedTexture;       // 0x10
     char path[256];            // 0x14
 } CampPersonaTextureControlWork;
@@ -132,7 +132,7 @@ typedef struct CampEquipmentWork
 } CampEquipmentWork;
 typedef char CampEquipmentWorkSize[(sizeof(CampEquipmentWork) == 0x2d70) ? 1 : -1];
 
-void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
+void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWork* work, s32 alpha);
 void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentWork* work, s32 fade);
 void h_campTradeDrawEquipmentList(s16 sourceId, CampPair position, CampEquipmentWork* work, s32 fade);
 void h_campTradeDrawEquipmentSwap(s16 sourceId, CampPair position, CampEquipmentWork* primary, CampEquipmentWork* other, s32 fade);
@@ -217,14 +217,14 @@ void h_campNoopRootDrawCallback(f32 x, f32 y, f32 depth, s16 cutoff, s32 scale);
 void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha);
 
 void h_campStartRootMenuEntryTransitions(CampRootDrawWork* work, f32 depth);
-void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 alpha);
+void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth);
 void h_campStartRootMenuEntryFadeIn(CampRootDrawWork* work, f32 depth);
-void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 alpha);
+void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth);
 void h_campStartRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth);
-void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 alpha);
+void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth);
 void h_campStartRootMenuEntryFadeOutTwin(CampRootDrawWork* work, f32 depth);
 void h_campUpdateRootMenuEntryFinish(CampRootDrawWork* work, f32 alpha);
-void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 alpha);
+void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth);
 u32 h_campGetRootMenuTransitionComplete(KwlnTask* task);
 u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command);
 

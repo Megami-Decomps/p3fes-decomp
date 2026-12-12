@@ -64,4 +64,9 @@ NmNode* nmCmdListCursorDown(NmContext* ctx);
 NmNode* nmCmdListPageDown(NmContext* ctx);
 void nmCmdListSelectNodeAtRow(NmContext* ctx, NmNode* node, s32 offset);
 
+typedef enum NmListFlags
+{
+    NM_LIST_WALKING = 0x2
+} NmListFlags;
+
 #endif

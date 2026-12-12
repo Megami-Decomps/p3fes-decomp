@@ -163,4 +163,11 @@ KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId);
 
 KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id);
 
+/* Movie table raster selector, not a GS pixel format. */
+typedef enum HSfdRasterKind
+{
+    HSFD_RASTER_640X448 = 5,
+    HSFD_RASTER_640X368 = 6
+} HSfdRasterKind;
+
 #endif

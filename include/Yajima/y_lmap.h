@@ -12,4 +12,15 @@ void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown);
 
 s32 Y_Misc_IsLmapProcDone(KwlnTask* task);
 
+/* The small-map fill and the four rectangles that mask its edges. */
+enum YBoxFillType {
+    Y_BOXFILL_SMAP_FILL = 2,
+    Y_BOXFILL_SMAP_MASK = 3,
+};
+
+/* Quarter cosine: zero slope at the start. Y_Misc_EaseVec2 applies the same curve to each coordinate. */
+enum YEaseMode {
+    Y_EASE_COSINE_IN = 2,
+};
+
 #endif

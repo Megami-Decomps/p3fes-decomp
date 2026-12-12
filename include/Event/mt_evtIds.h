@@ -181,6 +181,7 @@ typedef enum EvtParamUdStat {
 #define EVT_FLAG_SUPPRESS_COMMANDS 0x10    /* low: tested by the FADE, ADX_SE, ADX_BGM and MESSAGE players; no function in the tree sets it */
 #define EVT_FLAG_WAIT_MESSAGE     0x20     /* set by the WAIT node (operation 0) and by evtMainUpdateMessageNodes while a window shows; cleared when evtMessageWindowIsDone */
 #define EVT_FLAG_LOAD_REQUEST     0x80     /* set by evtRequestLoad, cleared at the end of the load state */
+#define EVT_FLAG_FIELD_EDIT_GO    0x100u   /* the editor choice requests field editing; cleared by the wait state */
 #define EVT_FLAG_KOMA0_BUSY       0x200    /* a KOMA node started slot 0; cleared when mtMiscGetKomaState(0) != 1 */
 #define EVT_FLAG_KOMA1_BUSY       0x400    /* the same for slot 1 */
 #define EVT_FLAG_KOMA2_BUSY       0x800    /* the same for slot 2 */
@@ -293,5 +294,45 @@ typedef enum EvtFlagBank
     EVT_FLAG_BANK_S = 0x2,
     EVT_FLAG_BANK_COUNT = 0x3
 } EvtFlagBank;
+
+/* mtMiscPlayEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role. */
+enum EvtAdxSeChannel {
+    EVT_ADXSE_CHANNEL_SECH1 = 4,
+};
+
+/* EvtShortQuad.source: the condition editor resets an out-of-range source to zero. */
+enum EvtConditionSource {
+    EVT_COND_SOURCE_GLOBAL_FLAG = 2,
+    EVT_COND_SOURCE_COUNT = 3,
+};
+
+/* The Start-button skip path checks E080_001 and E080_005. */
+enum EvtMajorNo {
+    EVT_MAJOR_GAME_OVER = 80,
+};
+
+/* The MESSAGE child selector (kindMessage.byte05) and its editor sources, not condition sources. */
+enum EvtMessageSource {
+    EVT_MESSAGE_SOURCE_REF1 = 2,
+    EVT_MESSAGE_SOURCE_REF2 = 3,
+    EVT_MESSAGE_SOURCE_REF3 = 4,
+    EVT_MESSAGE_SOURCE_REF4 = 5,
+    EVT_MESSAGE_SOURCE_JOUTYUU = 6,
+};
+
+/* Only the SLIGHT overlay uses byte22 for the resource target. */
+enum EvtSlightTarget {
+    EVT_SLIGHT_TARGET_RESOURCE = 3,
+};
+
+/* evtLoadBustUpNodes clears stored B_UP operations at or above this limit. */
+enum EvtBustUpRecordLimit {
+    EVT_BUP_RECORD_MODE_LIMIT = 4,
+};
+
+/* byte04Unit in the POS_CHANGE_D branch only. */
+enum EvtUnitPosMode {
+    EVT_UNIT_POS_DIRECT = 2,
+};
 
 #endif

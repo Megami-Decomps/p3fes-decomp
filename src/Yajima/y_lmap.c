@@ -29,6 +29,33 @@
  * tasks the lmap draws with. The 0x421760..0x423fe0 tail of what used to be src/sce/mc.c; the strings "field/script/lmap.bf",
  * "lmap/lmap_dat" and "y_lmap proc" are in its rodata. */
 
+/* YLmapMenuWork.state. */
+enum YLmapMenuState {
+    Y_LMAP_MENU_RESET_SLIDE = 2,
+    Y_LMAP_MENU_SLIDE_IN = 3,
+    Y_LMAP_MENU_PLACE_SPRITES = 4,
+    Y_LMAP_MENU_SELECT = 5,
+    Y_LMAP_MENU_COLLAPSE_TO_SELECTION = 6,
+    Y_LMAP_MENU_DRAW_COLLAPSED = 12,
+    Y_LMAP_MENU_STOP = 13,
+};
+
+/* YLmapProcWork.state. */
+enum YLmapProcState {
+    Y_LMAP_PROC_START_SCRIPT = 2,
+    Y_LMAP_PROC_WAIT_SCRIPT = 3,
+    Y_LMAP_PROC_LOAD_SCENE = 4,
+    Y_LMAP_PROC_WAIT_SCENE = 5,
+    Y_LMAP_PROC_SET_CAMERA_AND_BGM = 6,
+    Y_LMAP_PROC_CREATE_MODEL_AND_MENU = 7,
+    Y_LMAP_PROC_WAIT_CHILDREN = 8,
+    Y_LMAP_PROC_WAIT_FADE = 9,
+    Y_LMAP_PROC_SELECT_PLACE = 10,
+    Y_LMAP_PROC_WAIT_ROUTE_SCRIPT = 12,
+    Y_LMAP_PROC_BEGIN_QUIT = 14,
+    Y_LMAP_PROC_DONE = 15,
+};
+
 /* Work of the "y_lmap proc" task: a state machine that loads field/script/lmap.bf and lmap/lmap_dat (Y_Misc_UpdateLmapProcTask). */
 typedef struct YLmapProcWork
 {
@@ -155,7 +182,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             }
             work->dataRequest = H_Cdvd_Request("lmap/lmap_dat", 1);
             work->state = 2;
-        case 2:
+        case Y_LMAP_PROC_START_SCRIPT:
             if (H_Cdvd_IsFileLoaded(work->dataRequest) != 0)
             {
                 /* (u16): retail reads the file size with lhu for the allocation and the copy length (0x00421834, 0x00421864), with lw for the stored size. */
@@ -171,23 +198,23 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 work->state = 3;
             }
             break;
-        case 3:
+        case Y_LMAP_PROC_WAIT_SCRIPT:
             if (kwlnTaskExists(work->scriptTask) == 0)
             {
                 work->state = 4;
             }
             break;
-        case 4:
+        case Y_LMAP_PROC_LOAD_SCENE:
             MT_Scene_Load(FLD_MAJOR_CITY, 1);
             MT_Scene_SetAltMinorId(K_Fldrc_GetAltMinorId(FLD_MAJOR_CITY, 1));
             work->state = 5;
-        case 5:
+        case Y_LMAP_PROC_WAIT_SCENE:
             if (MT_Scene_TryLoadFinish() == 1)
             {
                 work->state = 6;
             }
             break;
-        case 6:
+        case Y_LMAP_PROC_SET_CAMERA_AND_BGM:
             matrix = *K_Scene_GetCameraResMatrix();
             K_View_SetFov(kwlnGetMainCamera(), K_Scene_GetCameraResFov());
             RwFrameTransform((RwFrame*)kwlnGetMainCamera()->object.object.parent, &matrix, rwCOMBINEREPLACE);
@@ -200,7 +227,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 H_Snd_PlayBgm(HSND_BGM_MEMORIES_OF_CITY, 1);
             }
             work->state = 7;
-        case 7:
+        case Y_LMAP_PROC_CREATE_MODEL_AND_MENU:
             if (work->mapTask != NULL)
             {
                 work->mapTask = NULL;
@@ -214,7 +241,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                                           gYScrCmdState->param[3], gYScrCmdState->param[4], gYScrCmdState->param[5], work->location);
             work->state = 8;
             break;
-        case 8:
+        case Y_LMAP_PROC_WAIT_CHILDREN:
             Y_Misc_SetLmapModelProcHighlight(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
             if (Y_Misc_IsLmapModelProcBusy(work->mapTask) != 1 && Y_Misc_IsLMapMenuReady(work->menuTask) != 0)
             {
@@ -227,7 +254,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 work->state = 9;
             }
             break;
-        case 9:
+        case Y_LMAP_PROC_WAIT_FADE:
             if (H_Fade_IsFadeOutDone() != 0)
             {
                 Y_Misc_StartLMapMenuSlideIn(work->menuTask);
@@ -238,7 +265,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 work->state = 10;
             }
             break;
-        case 10:
+        case Y_LMAP_PROC_SELECT_PLACE:
             Y_Misc_SetLmapModelProcHighlight(work->mapTask, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
             if (Y_Misc_IsLMapMenuPlaceChosen(work->menuTask) == 1)
             {
@@ -250,7 +277,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             break;
         case 11:
             work->state = 12;
-        case 12:
+        case Y_LMAP_PROC_WAIT_ROUTE_SCRIPT:
             if (kwlnTaskExists(work->scriptTask) == 0)
             {
                 work->location = Y_Misc_GetLMapMenuSelectedPlace(work->menuTask);
@@ -278,10 +305,10 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 }
             }
             break;
-        case 14:
+        case Y_LMAP_PROC_BEGIN_QUIT:
             work->state = 15;
             break;
-        case 15:
+        case Y_LMAP_PROC_DONE:
         case 16:
             break;
     }
@@ -334,7 +361,7 @@ KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2
 // FUN_00421EF0
 s32 Y_Misc_IsLmapProcDone(KwlnTask* task)
 {
-    return ((YLmapProcWork*)task->workData)->state == 0xf;
+    return ((YLmapProcWork*)task->workData)->state == Y_LMAP_PROC_DONE;
 }
 
 // FUN_00421F10
@@ -507,13 +534,13 @@ KwlnTask* Y_Misc_CreateBoxfillProcTask(KwlnTask* parent, YajimaVec2 position, s8
             task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, "y_boxfill proc", Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 1:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x1065, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_1, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 2:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a7, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_9, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
         case 3:
-            task = kwlnTaskCreate(parent, "y_boxfill proc", 0x18a6, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
+            task = kwlnTaskCreate(parent, "y_boxfill proc", KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_10, Y_Misc_UpdateBoxfillProcTask, Y_Misc_DestroyBoxfillProcTask, work);
             break;
     }
     work->state = 0;
@@ -656,7 +683,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 work->state = 2;
             }
             break;
-        case 2:
+        case Y_LMAP_MENU_RESET_SLIDE:
             work->slideInFrame = 0;
             work->alpha = 0;
             work->unused0162 = 0;
@@ -670,7 +697,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             work->state = 3;
             break;
-        case 3:
+        case Y_LMAP_MENU_SLIDE_IN:
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             if (work->slideInStarted == 0)
             {
@@ -739,12 +766,12 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                 }
             }
             break;
-        case 4:
+        case Y_LMAP_MENU_PLACE_SPRITES:
             Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             work->state = 5;
             break;
-        case 5:
+        case Y_LMAP_MENU_SELECT:
             if (gYScrCmdState->flag_09 != 1)
             {
                 if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0)
@@ -784,7 +811,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
-        case 6:
+        case Y_LMAP_MENU_COLLAPSE_TO_SELECTION:
             for (i = 0; i < work->count; i++)
             {
                 YajimaVec2 result;
@@ -821,11 +848,11 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
             Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
-        case 12:
+        case Y_LMAP_MENU_DRAW_COLLAPSED:
             Y_Misc_PlaceLMapMenuSprites(task);
             Y_LMAP_MENU_DRAW_BACKDROP(work, backdrop);
             break;
-        case 13:
+        case Y_LMAP_MENU_STOP:
             return KWLNTASK_STOP;
         case 7:
         case 8:

@@ -28,10 +28,10 @@ void mtMiscCreateEventDrawTasks(KwlnTask* parent);
 void* mtMiscUpdateKomaManagerTask(KwlnTask* task);
 void mtMiscDestroyKomaManagerTask(KwlnTask* task);
 void mtMiscCreateKomaManagerTask(KwlnTask* parent);
-void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 arg1);
+void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 bgmNo);
 void mtMiscRequestResourceAxes(EvtEventWork* work);
 EvtEffectTable* evtEffectTableCreate(void);
-void evtEffectSequenceReset(u32 *sequence);
+void evtEffectSequenceReset(EvtEffectTable* sequence);
 u32 evtEffectTableUpdateLoad(EvtEffectTable* table);
 void mtMiscAppendEntry(EvtEffectTable* table, void* resourceData);
 void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 param);
@@ -39,11 +39,10 @@ void mtMiscClearAllSlotRes(EvtEffectTable* table);
 void mtMiscEventReleaseNoop(void);
 void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low);
 void mtMiscDismissBustUp(int channel);
-s32 mtMiscGetSlotRes(int tableAddress, int slotIndex);
+s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex);
 void mtMiscClearSlotRes(int tableAddress, int slotIndex);
 void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWindow);
 
-typedef struct MtMiscMovieList MtMiscMovieList;
-void evtEffectTableRelease(MtMiscMovieList* table);
+void evtEffectTableRelease(EvtEffectTable* table);
 
 #endif

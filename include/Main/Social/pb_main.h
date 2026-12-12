@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 typedef struct DatUnit DatUnit;
-u32 pbTryAutoHeal(u8* event);
+u32 pbTryAutoHeal(u8* unit);
 int pbAddFriendExpFromEnemy(u8* event, DatUnit* target);
 void pbCollectHealSkillCards(u8* event, u32* result, s32* count);
 void pbUseSkillCard(u8* src, u8* dst, u32 skillId);

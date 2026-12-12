@@ -9,6 +9,7 @@
 
 #include "Utils.h"
 #include "Main/Social/gc_res.h"
+#include "Main/Battle/Result/brp_resource.h"
 
 /* This unit's retail view of memcpy: an int size (config/retail_view_allowlist.txt) */
 void* memcpy(void* dst, const void* src, int size);
@@ -44,7 +45,7 @@ void brpResShutdown(void)
 
     K_ASSERT(gBrpResWork != NULL, 0x39);
     work = gBrpResWork;
-    if ((work->loaded & 1) != 0)
+    if ((work->loaded & BRP_RES_BIRTH_ARCHIVE) != 0)
     {
         for (i = 0; i < 4; i++)
         {
@@ -54,7 +55,7 @@ void brpResShutdown(void)
             RwFree(*slot);
         }
     }
-    if ((work->loaded & 2) != 0)
+    if ((work->loaded & BRP_RES_COMBINE_MESSAGES) != 0)
     {
         RwFree(work->messageData);
     }
@@ -78,7 +79,7 @@ void brpResUpdate(void)
 
     K_ASSERT(gBrpResWork != NULL, 0x39);
     work = gBrpResWork;
-    if ((work->flags & 1) != 0)
+    if ((work->flags & BRP_RES_BIRTH_ARCHIVE) != 0)
     {
         if (H_Cdvd_IsFileLoaded(work->archive))
         {
@@ -117,19 +118,19 @@ void brpResUpdate(void)
                         break;
                 }
             }
-            work->loaded |= 1;
+            work->loaded |= BRP_RES_BIRTH_ARCHIVE;
             H_Cdvd_Destroy(work->archive);
             work->flags &= ~1;
         }
     }
 
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BRP_RES_COMBINE_MESSAGES) != 0)
     {
         if (H_Cdvd_IsFileLoaded(work->message))
         {
             work->messageData = BRP_RES_ALLOC(work->message->fileSize, 0x40000);
             memcpy(work->messageData, work->message->fileMemory, work->message->fileSize);
-            work->loaded |= 2;
+            work->loaded |= BRP_RES_COMBINE_MESSAGES;
             H_Cdvd_Destroy(work->message);
             work->flags &= ~2;
         }
@@ -146,7 +147,7 @@ void brpResRequestBirthArchive(void)
     K_ASSERT((~work->loaded & 1) != 0, 0xab);
     work->archive = H_Cdvd_Request(sBrpBirthArchivePath,
                                              HCDVD_FILEARCHIVE);
-    work->flags |= 1;
+    work->flags |= BRP_RES_BIRTH_ARCHIVE;
 }
 
 // Provisional name: ran once in the forced run (flip 11225, returns 0 one flip before brpBirthIsLoading goes 2 -> 0); only the 'done' sample was logged, the busy sample (1) of the earlier polls was not
@@ -154,7 +155,7 @@ void brpResRequestBirthArchive(void)
 u32 brpResIsBirthArchiveLoading(void)
 {
     K_ASSERT(gBrpResWork != NULL, 0x39);
-    return gBrpResWork->flags & 1;
+    return gBrpResWork->flags & BRP_RES_BIRTH_ARCHIVE;
 }
 
 
@@ -180,7 +181,7 @@ void brpResRequestCombineMessages(void)
     K_ASSERT((~work->loaded & 2) != 0, 0xc0);
     work->message = H_Cdvd_Request(sBrpCombineMessagePath,
                                              HCDVD_FILENORMAL);
-    work->flags |= 2;
+    work->flags |= BRP_RES_COMBINE_MESSAGES;
 }
 
 // Provisional name: never ran; returns flags & 2, set by the request and cleared by brpResUpdate when the file is copied: true while LOADING (brpBirthUpdate state 10 opens the window when it is 0)
@@ -188,7 +189,7 @@ void brpResRequestCombineMessages(void)
 u32 brpResIsCombineMessagesLoading(void)
 {
     K_ASSERT(gBrpResWork != NULL, 0x39);
-    return gBrpResWork->flags & 2;
+    return gBrpResWork->flags & BRP_RES_COMBINE_MESSAGES;
 }
 
 // FUN_0024c090

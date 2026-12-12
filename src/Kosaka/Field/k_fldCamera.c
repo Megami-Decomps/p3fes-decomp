@@ -58,7 +58,7 @@ typedef struct FldCameraResource
 
 extern void FUN_0048d270(void* curve, s32 index, RwV3d* dst);
 extern void FUN_0048d480(f32 time, void* curve, s32 mode, RwV3d* dst, void* aux);
-extern void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 flags);
+extern void FUN_004cb7f0(RwFrame* frame, const RwMatrix* matrix, u32 combineOp);
 extern void thunk_FUN_004c2330(RwMatrix* dst, const RwMatrix* src);
 static const RwRGBA sFldCameraPointRed = { 255, 0, 0, 200 }; // 00683a8c
 static const RwRGBA sFldCameraPointBlue = { 0, 0, 255, 200 }; // 00683a90
@@ -94,7 +94,7 @@ KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parentTask)
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parentTask,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "field camera controler",
                                           FldCamera_UpdateFieldCameraControlerTask,
                                           FldCamera_DestroyFieldCameraControlerTask,
@@ -326,10 +326,10 @@ extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 /* measured: K_FldCamera_CreateRotationToPlayerHeadingTask nd 244 -> 0 with opt_loop_invariants for the angle wraps. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Creates the 'field camera rotation' task; its angleDelta turns the camera to the hero's yaw (heading -1: snapped to
- * the nearest 0 / 90 / 180 / 270 degrees, otherwise yaw + heading) by the shorter way round. */
+/* Creates the 'field camera rotation' task; its angleDelta turns the camera to the hero's yaw (headingOffset -1: snapped to
+ * the nearest 0 / 90 / 180 / 270 degrees, otherwise yaw + headingOffset) by the shorter way round. */
 // FUN_001D6270
-KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading)
+KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s32 duration, s32 headingOffset)
 {
     KwlnTask* task;
     FldCameraRotationWork* work;
@@ -345,7 +345,7 @@ KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s3
         if (work == NULL) {
             return NULL;
         }
-        task = kwlnTaskCreateWithAutoPriority(parentTask, 10, "field camera rotation",
+        task = kwlnTaskCreateWithAutoPriority(parentTask, KWLN_PRIO_GAME_ROOT_BASE, "field camera rotation",
                                              K_FldCamera_UpdateFieldCameraRotationTask, K_FldCamera_DestroyFieldCameraRotationTask, work);
         work->duration = duration;
         desiredHeading = KDraw_MatrixYawDeg(mdlGetMatrix(gFldUnitsPc[0].mdl));
@@ -357,7 +357,7 @@ KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s3
         if (cameraHeading < 0.0f) {
             cameraHeading += 360.0f;
         }
-        if (heading == -1) {
+        if (headingOffset == -1) {
             if (desiredHeading < 45.0f || !(desiredHeading < 315.0f)) {
                 desiredHeading = 0.0f;
             } else if (desiredHeading < 135.0f && !(desiredHeading < 45.0f)) {
@@ -370,7 +370,7 @@ KwlnTask* K_FldCamera_CreateRotationToPlayerHeadingTask(KwlnTask* parentTask, s3
                 K_Assert("k_fldCamera.c", 0x34e);
             }
         } else {
-            desiredHeading += (f32)heading;
+            desiredHeading += (f32)headingOffset;
             while (desiredHeading > 360.0f) {
                 desiredHeading -= 360.0f;
             }
@@ -419,7 +419,7 @@ KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 dura
         {
             return NULL;
         }
-        task = kwlnTaskCreateWithAutoPriority(parentTask, 10,
+        task = kwlnTaskCreateWithAutoPriority(parentTask, KWLN_PRIO_GAME_ROOT_BASE,
                                               "field camera rotation",
                                               K_FldCamera_UpdateFieldCameraRotationTask,
                                               K_FldCamera_DestroyFieldCameraRotationTask,
@@ -890,15 +890,15 @@ u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId)
 }
 
 // FUN_001d77d0
-u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 flag, u32 areaId)
+u8 K_Encount_GetFloorObjectCount(u32 mapId, u16 minor, u32 areaId)
 {
     u8 result;
     int map;
 
     result = 0;
     map = mapId & 0xffff;
-    if ((0x14 <= map && map < 0x1d && flag == 0) ||
-        (0x28 <= map && map < 0x31 && flag == 0) ||
+    if ((0x14 <= map && map < 0x1d && minor == 0) ||
+        (0x28 <= map && map < 0x31 && minor == 0) ||
         (0x33 <= map && map <= 0x3a) ||
         (0x47 <= map && map < 0x4f))
     {

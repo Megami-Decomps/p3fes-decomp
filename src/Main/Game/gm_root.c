@@ -21,7 +21,7 @@ u32 datGetScenarioMode(void);
 void datSetScenarioIndex(u32 arg);
 u32 clndReturnZeroStub(void);
 void clndBeforeGameOverCalendarRestartStub(void);
-KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
+KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parentTask);
 
 void* gmRootUpdateTask(KwlnTask* gmRootTask);
 void gmRootDestroyTask(KwlnTask* gmRootTask);
@@ -131,7 +131,7 @@ static inline KwlnTask* createTask(KwlnTask* parent)
 
     work = RwMalloc(sizeof(GmRootWork), rwMEMHINTDUR_GLOBAL);
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "game root",
                                           gmRootUpdateTask,
                                           gmRootDestroyTask,

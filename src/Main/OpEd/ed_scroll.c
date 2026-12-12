@@ -537,13 +537,13 @@ void edScrollAdvanceStream(void)
     case 1:
         work->streamOffset = offset + 1;
         break;
-    case 2:
+    case EDSCROLL_CMD_CAPTION:
         work->streamOffset = offset + 1;
         break;
-    case 3:
+    case EDSCROLL_CMD_BLANK_LINES:
         work->streamOffset = offset + 2;
         break;
-    case 4:
+    case EDSCROLL_CMD_HALF_LINE:
         work->streamOffset = offset + 1;
         break;
     }

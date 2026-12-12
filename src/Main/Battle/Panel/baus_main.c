@@ -625,9 +625,9 @@ struct BattlePanelWork
     s32 rowCount;          // 0x2950
 };
 extern void bausLayoutRows(void);
-extern void bausLayoutNumber(void* dst, s32 capacity, s32 value, const f32* origin, f32 scale);
+extern void bausLayoutNumber(BcmPanelSlot* destination, s32 capacity, s32 value, const f32* origin, f32 scale);
 
-extern void bausSetNumber(void* dst, s32 capacity, s32 value);
+extern void bausSetNumber(BcmPanelSlot* destination, s32 capacity, s32 value);
 extern RwRaster* bausGetDigitRaster(void);
 
 // FUN_00208ad0
@@ -945,7 +945,7 @@ void bausDraw(void)
 /* Set the digit sprites of a number.
  * sprintf("%d"), asserts capacity >= length and sets one digit sprite per character through bausSetDigitSprite. */
 // FUN_00209940
-void bausSetNumber(void* destination, s32 capacity, s32 value)
+void bausSetNumber(BcmPanelSlot* destination, s32 capacity, s32 value)
 {
     char digits[256];
     s32 length;
@@ -955,7 +955,7 @@ void bausSetNumber(void* destination, s32 capacity, s32 value)
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1c8);
     for (i = 0; i < length; i++) {
-        bausSetDigitSprite((u8*)destination + (i << 8), digits[length - 1 - i] - 0x30);
+        bausSetDigitSprite(&destination[i], digits[length - 1 - i] - 0x30);
     }
 }
 
@@ -1002,7 +1002,7 @@ void bausSetNumber(void* destination, s32 capacity, s32 value)
  * sprintf("%d"), per digit layout rect origin.x + (length - 1 - i) * 15 with the digit frame (value + 0x2e) scaled,
  * zero-size rects for the unused slots. */
 // FUN_00209a00
-void bausLayoutNumber(void* destination, s32 capacity, s32 value, const f32* origin, f32 scale)
+void bausLayoutNumber(BcmPanelSlot* destination, s32 capacity, s32 value, const f32* origin, f32 scale)
 {
     f32 layout[4];
     char digits[256];
@@ -1021,14 +1021,14 @@ void bausLayoutNumber(void* destination, s32 capacity, s32 value, const f32* ori
         layout[1] = origin[1];
         layout[2] = (f32)frame->width * scale;
         layout[3] = (f32)frame->height * scale;
-        bpTexSetQuadRect((u8*)destination + (i << 8), layout);
+        bpTexSetQuadRect(&destination[i], layout);
     }
     for (; length < capacity; length++) {
         layout[0] = origin[0];
         layout[1] = origin[1];
         layout[2] = 0.0f;
         layout[3] = 0.0f;
-        bpTexSetQuadRect((u8*)destination + (length << 8), layout);
+        bpTexSetQuadRect(&destination[length], layout);
     }
 }
 

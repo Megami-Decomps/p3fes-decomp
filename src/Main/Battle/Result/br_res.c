@@ -9,6 +9,7 @@
 #include "g_flags.h"
 #include "Main/g_data.h"
 #include "pcId.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 
 
@@ -24,9 +25,9 @@ static BrRes* sBrRes; // puGpffffb61c
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* datGetItemName(s16 id, s16 rank);
-extern void bpTexSetQuadFrame(void* panel, void* source);
-extern void bpTexSetQuadRect(void* panel, const float* rect);
-extern void bpTexSetQuadColor(void* panel, const u8* color);
+extern void bpTexSetQuadFrame(void* panel, void* frameData);
+extern void bpTexSetQuadRect(void* destination, const float* rect);
+extern void bpTexSetQuadColor(void* destination, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);
@@ -57,7 +58,7 @@ void brResRequestBaseArchive(void)
     K_ASSERT((~res->loadMask & 1) != 0, 0x65);
     scenario = datGetScenarioMode();
     if (scenario != 0) {
-        scenario = datGetFlag(0x2f0);
+        scenario = datGetFlag(FLG_USE_AGS_ASSETS);
         if (scenario != 0) {
             res->request[0] = H_Cdvd_Request("battle/result/AGS_br_base.bin", 1);
         } else {
@@ -66,7 +67,7 @@ void brResRequestBaseArchive(void)
     } else {
         res->request[0] = H_Cdvd_Request("battle/result/br_base.bin", 1);
     }
-    res->loadMask |= 1;
+    res->loadMask |= BR_RES_REQUEST_BASE;
 }
 
 
@@ -74,7 +75,7 @@ void brResRequestBaseArchive(void)
 u32 brResIsBaseArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
-    return sBrRes->loadMask & 1;
+    return sBrRes->loadMask & BR_RES_REQUEST_BASE;
 }
 
 
@@ -87,7 +88,7 @@ void brResRequestLevelArchive(void)
     res = sBrRes;
     K_ASSERT((~res->loadMask & 2) != 0, 0x7e);
     res->request[1] = H_Cdvd_Request("battle/result/br_level.bin", 1);
-    res->loadMask |= 2;
+    res->loadMask |= BR_RES_REQUEST_LEVEL;
 }
 
 
@@ -95,7 +96,7 @@ void brResRequestLevelArchive(void)
 u32 brResIsLevelArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
-    return sBrRes->loadMask & 2;
+    return sBrRes->loadMask & BR_RES_REQUEST_LEVEL;
 }
 
 
@@ -113,7 +114,7 @@ void brResRequestLvhArchive(void)
     K_ASSERT((~res->readyMask & 0x10) != 0, 0x8d);
     scenario = datGetScenarioMode();
     if (scenario != 0) {
-        scenario = datGetFlag(0x2f0);
+        scenario = datGetFlag(FLG_USE_AGS_ASSETS);
         if (scenario != 0) {
             res->request[2] = H_Cdvd_Request("battle/result/AGS_br_lvh.bin", 1);
         } else {
@@ -122,7 +123,7 @@ void brResRequestLvhArchive(void)
     } else {
         res->request[2] = H_Cdvd_Request("battle/result/br_lvh.bin", 1);
     }
-    res->loadMask |= 4;
+    res->loadMask |= BR_RES_REQUEST_LVH;
 }
 
 
@@ -130,7 +131,7 @@ void brResRequestLvhArchive(void)
 u32 brResIsLvhArchiveLoading(void)
 {
     K_ASSERT(sBrRes != NULL, 0x52);
-    return sBrRes->loadMask & 4;
+    return sBrRes->loadMask & BR_RES_REQUEST_LVH;
 }
 
 
@@ -173,28 +174,28 @@ void brResShutdown(void)
 
     K_ASSERT(sBrRes != NULL, 0x52);
     res = sBrRes;
-    if (res->readyMask & 1) {
+    if (res->readyMask & BR_RES_READY_BASE_TEXTURE_0) {
         bpTexDestroy(res->texture[0]);
     }
-    if (res->readyMask & 2) {
+    if (res->readyMask & BR_RES_READY_BASE_TEXTURE_1) {
         bpTexDestroy(res->texture[1]);
     }
-    if (res->readyMask & 4) {
+    if (res->readyMask & BR_RES_READY_LEVEL_BUFFERS) {
         for (i = 0; i < 2; i++) {
             bufferSlot = &res->buffer[i];
             RwFree(*bufferSlot);
         }
     }
-    if (res->readyMask & 0x40) {
+    if (res->readyMask & BR_RES_READY_LEVEL_ICONS) {
         for (i = 0; i < 2; i++) {
             slot = &res->icon[i];
             bpTexDestroy(*slot);
         }
     }
-    if (res->readyMask & 0x20) {
+    if (res->readyMask & BR_RES_READY_LEVEL_DATA) {
         RwFree(res->data);
     }
-    if (res->readyMask & 0x10) {
+    if (res->readyMask & BR_RES_READY_LVH) {
         K_ASSERT(sBrRes != NULL, 0x52);
         res = sBrRes;
         K_ASSERT(res->readyMask & 0x10, 0xa5);
@@ -226,7 +227,7 @@ void brResUpdate(void)
 
     K_ASSERT(sBrRes != NULL, 0x52);
     work = sBrRes;
-    if (work->loadMask & 1) {
+    if (work->loadMask & BR_RES_REQUEST_BASE) {
         flags = work->readyMask;
         if (~flags & 1) {
             K_ASSERT((~flags & 2) != 0, 0xea);
@@ -235,11 +236,11 @@ void brResUpdate(void)
                     switch (i) {
                     case 0:
                         work->texture[0] = bpTexCreateFromSpr(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
-                        work->readyMask |= 1;
+                        work->readyMask |= BR_RES_READY_BASE_TEXTURE_0;
                         break;
                     case 1:
                         work->texture[1] = bpTexCreateFromSpr(H_Cdvd_ArchiveGetFile(work->request[0], i, &size));
-                        work->readyMask |= 2;
+                        work->readyMask |= BR_RES_READY_BASE_TEXTURE_1;
                         break;
                     default:
                         K_ASSERT(0, 0xfe);
@@ -250,11 +251,11 @@ void brResUpdate(void)
         } else {
             K_ASSERT((flags & 1) && (flags & 2), 0x109);
         }
-        if ((work->readyMask & 1) && (work->readyMask & 2)) {
+        if ((work->readyMask & BR_RES_READY_BASE_TEXTURE_0) && (work->readyMask & BR_RES_READY_BASE_TEXTURE_1)) {
             work->loadMask &= ~1;
         }
     }
-    if ((work->loadMask & 2) && H_Cdvd_IsFileLoaded(work->request[1])) {
+    if ((work->loadMask & BR_RES_REQUEST_LEVEL) && H_Cdvd_IsFileLoaded(work->request[1])) {
         for (i = 0; i < 5; i++) {
             switch (i) {
             case 0:
@@ -298,11 +299,11 @@ void brResUpdate(void)
                 K_ASSERT(0, 0x132);
             }
         }
-        work->readyMask |= 4;
+        work->readyMask |= BR_RES_READY_LEVEL_BUFFERS;
         H_Cdvd_Destroy(work->request[1]);
         work->loadMask &= ~2;
     }
-    if ((work->loadMask & 4) && H_Cdvd_IsFileLoaded(work->request[2])) {
+    if ((work->loadMask & BR_RES_REQUEST_LVH) && H_Cdvd_IsFileLoaded(work->request[2])) {
         for (i = 0; i < 6; i++) {
             void* archiveData;
             archiveData = H_Cdvd_ArchiveGetFile(work->request[2], i, &size);
@@ -330,7 +331,7 @@ void brResUpdate(void)
             }
         }
         H_Cdvd_Destroy(work->request[2]);
-        work->readyMask |= 0x10;
+        work->readyMask |= BR_RES_READY_LVH;
         work->loadMask &= ~4;
     }
 }
@@ -368,7 +369,7 @@ void brResSetIconTexture(s32 index, void* data)
     work = sBrRes;
     texture = bpTexCreateFromSpr(data);
     work->icon[index] = texture;
-    work->readyMask |= 0x40;
+    work->readyMask |= BR_RES_READY_LEVEL_ICONS;
 }
 
 // Provisional name: keeps a heap copy of a data block (readyMask 0x20); what the block is (persona birth data) is read from the getter's callers
@@ -384,7 +385,7 @@ void brResCopyData(void* data, u32 size)
     copy = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
     memcpy(copy, data, size);
     work->data = copy;
-    work->readyMask |= 0x20;
+    work->readyMask |= BR_RES_READY_LEVEL_DATA;
 }
 
 // Provisional name: returns the copy made by brResCopyData; callers are the persona birth sequence

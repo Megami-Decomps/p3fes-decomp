@@ -36,6 +36,7 @@
 #include "datCalendarCondition.h"
 #include "frFontIds.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "hsndIds.h"
 typedef struct
 {
     f32 x;
@@ -1386,8 +1387,8 @@ KwlnTask* clndCreateNewGameTask(void)
     H_SfdPlay_CreateTaskIdle(task);
     return task;
 }
-/* Creates the 'CalenderDraw' calendar task (priority 0x106f) in CLNDTASK_STATE_START_LOADED, which re-confirms the
- * date HUD and re-enters the saved location; on day 2 (4/7) it starts in DEBUG_WAIT_CLOSE instead. */
+/* On successful creation the 'CalenderDraw' task (priority 0x106f) first gets CLNDTASK_STATE_START_LOADED.
+ * On day 2 (4/7, daysSinceApr5 == 2), CLNDTASK_STATE_START overrides it. */
 // FUN_0017fb90
 KwlnTask* clndCreateTask(void)
 {
@@ -1514,7 +1515,7 @@ KwlnTask* clndStartDay(KwlnTask* clndTask)
     }
     datSetFlag(FLG_CLND_SKIP_EVENING_SEQ, false);
     datSetFlag(FLG_CLND_SKIP_LATE_NIGHT_SEQ, false);
-    datSetFlag(0xa04, false);
+    datSetFlag(FLG_DORM_SLEEP_SELECTED, false);
     table = Comu_GetFlagChangeTable();
     for (month = 2; month < 0xb; month++)
     {
@@ -2403,7 +2404,7 @@ typedef struct
 extern void* campD8LoadSpritePack(const char* path);
 extern void campD8FreeSpritePack(void* node);
 extern f32 sClndDayPartsOffsetX;
-extern void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* atlas, s32 tile, f32 x, f32 y,
+extern void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* atlas, s32 outputIndex, f32 x, f32 y,
                            u8 alpha, u8 red, u8 green, u8 blue, f32 depth);
 
 
@@ -3575,7 +3576,7 @@ void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
     work = task->workData;
     work->confirmed = confirmed;
     if (confirmed != 0) {
-        if (datGetFlag(0x14f) != 0) {
+        if (datGetFlag(FLG_EARLY_END_DAYPART_TRANSITION) != 0) {
             datSetFlag(FLG_CLND_ACTION_RUNNING, false);
             work->month = clndGetCurrentMonth();
             work->day = clndGetCurrentDay();
@@ -3938,7 +3939,7 @@ KwlnTask* clndCreateDayPartsDrawTask(KwlnTask* parent)
 
     task = kwlnTaskCreate(parent,
                           "H_DayPartsDraw",
-                          0x1cd5,
+                          KWLN_PRIO_DAY_PARTS,
                           clndUpdateDayPartsDrawTask,
                           clndDestroyDayPartsDrawTask,
                           work);
@@ -3956,7 +3957,7 @@ KwlnTask* clndCreateDayPartsDrawTask(KwlnTask* parent)
     {
         child = kwlnTaskCreate(task,
                                "H_DayPartsPos",
-                               0x1cd5,
+                               KWLN_PRIO_DAY_PARTS,
                                clndUpdateDayPartsPosTask,
                                clndDestroyDayPartsPosTask,
                                childWork);
@@ -4236,7 +4237,7 @@ KwlnTask* clndCreateDayChgDrawTask(KwlnTask* parent,
 
     task = kwlnTaskCreate(parent,
                           "h_DayChgDraw",
-                          0x18c0,
+                          KWLN_PRIO_ETC_DRAW_PLUS_1,
                           clndUpdateDayChgDrawTask,
                           clndDestroyDayChgDrawTask,
                           work);
@@ -4745,7 +4746,7 @@ KwlnTask* clndCreateTimeChgDrawTask(KwlnTask* parent, s32 currentValue, s32 targ
     }
     task = kwlnTaskCreate(parent,
                           "h_TimeChgDraw",
-                          0x18bf,
+                          KWLN_PRIO_ETC_DRAW,
                           clndUpdateTimeChgDrawTask,
                           clndDestroyTimeChgDrawTask,
                           work);
@@ -4922,7 +4923,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             if (kwlnTaskGetState(work->tasks[1]) == KWLNTASK_STATE_DESTROY)
             {
                 work->tasks[1] = NULL;
-                H_Snd_StopChannelNow(3, 0);
+                H_Snd_StopChannelNow(HSND_CHANNEL_EVENT_ADX, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -4964,7 +4965,7 @@ KwlnTask* clndCreateTime25ChgDrawTask(KwlnTask* parent)
     H_Snd_StopBgm();
     task = kwlnTaskCreate(parent,
                           "h_Time25ChgDraw",
-                          0x18c0,
+                          KWLN_PRIO_ETC_DRAW_PLUS_1,
                           clndUpdateTime25ChgDrawTask,
                           clndDestroyTime25ChgDrawTask,
                           work);
@@ -4972,7 +4973,7 @@ KwlnTask* clndCreateTime25ChgDrawTask(KwlnTask* parent)
     {
         return NULL;
     }
-    datSetFlag(0x1412, true);
+    datSetFlag(FLG_TIME25_FADE_PENDING, true);
     return task;
 }
 
@@ -5079,7 +5080,7 @@ KwlnTask* clndCreateConditionHelpDrawTask(KwlnTask* parent)
     }
     task = kwlnTaskCreate(parent,
                           "h_ConditionHelpDraw",
-                          0x18c1,
+                          KWLN_PRIO_ETC_DRAW_PLUS_2,
                           clndUpdateConditionHelpDrawTask,
                           clndDestroyConditionHelpDrawTask,
                           work);
@@ -5313,7 +5314,7 @@ KwlnTask* nowLoadingCreateTask(void)
     }
     task = kwlnTaskCreate(NULL,
                           "NOW LOADING",
-                          0x1cd6,
+                          KWLN_PRIO_NOW_LOADING,
                           nowLoadingUpdateTask,
                           nowLoadingDestroyTask,
                           work);
@@ -5459,7 +5460,7 @@ KwlnTask* clndCreateGojituDayPartsDrawTask(KwlnTask* parent, s32 month, s32 day,
     }
     task = kwlnTaskCreate(parent,
                           "GojituDayPartsDraw",
-                          0x18b2,
+                          KWLN_PRIO_GOJITU_DAY_PARTS_DRAW,
                           clndUpdateGojituDayPartsDrawTask,
                           clndDestroyGojituDayPartsDrawTask,
                           work);
@@ -5783,7 +5784,7 @@ void* clndUpdateGameClearDrawTask(KwlnTask* task)
 
         case GAMECLEAR_STATE_WAIT_SAVE_WINDOW:
             status = kwlnTaskGetState(work->transitionTask);
-            if (status == 3)
+            if (status == KWLNTASK_STATE_DESTROY)
             {
                 status = mcIsSaveCompleted(work->transitionTask);
                 if (status == 0)

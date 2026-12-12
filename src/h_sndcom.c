@@ -46,7 +46,7 @@ extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* ar
 #include "rw/rwplcore.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
-extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 extern void* func_0050b690(s32 mode, u32 size, s32 address);
 extern void func_0050b710(void* address);
 extern s32 func_0051dbc0(s32 command, ...);
@@ -173,7 +173,7 @@ typedef struct EeThreadStatus
     s32 status;
     u8 unused0004[0x2C]; /* part of a whole-struct copy; no code reads it */
 } EeThreadStatus;
-extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
+extern void* RwStreamOpen(s32 type, s32 mode, void* data);
 extern s32 RwStreamRead(void* stream, void* dst, u32 bytes);
 extern HSfdImage* func_004cbe00(u32 width, u32 height, u32 bits);
 extern void func_004cbf20(HSfdImage* image);
@@ -289,11 +289,11 @@ void H_SndCom_UpdateBankSlots(void)
         case 0:
             sSfdDecodeSlots[i].state = 1;
             break;
-        case 2:
+        case HSFD_DECODE_REQUEST_HD:
             sSfdDecodeSlots[i].request = H_Cdvd_Request(sSndBankFilePaths[sSfdDecodeSlots[i].fileIndex].path[0], 0);
             sSfdDecodeSlots[i].state = 3;
             break;
-        case 3:
+        case HSFD_DECODE_WAIT_HD:
             if (H_Cdvd_IsFileLoaded(sSfdDecodeSlots[i].request))
             {
                 u8* source;
@@ -314,11 +314,11 @@ void H_SndCom_UpdateBankSlots(void)
                 sSfdDecodeSlots[i].state = 4;
             }
             break;
-        case 4:
+        case HSFD_DECODE_REQUEST_BD:
             sSfdDecodeSlots[i].request = H_Cdvd_Request(sSndBankFilePaths[sSfdDecodeSlots[i].fileIndex].path[1], 0);
             sSfdDecodeSlots[i].state = 5;
             break;
-        case 5:
+        case HSFD_DECODE_WAIT_BD:
             if (H_Cdvd_IsFileLoaded(sSfdDecodeSlots[i].request))
             {
                 u8* destination;
@@ -358,11 +358,11 @@ void H_SndCom_UpdateBankSlots(void)
                 sSfdDecodeSlots[i].state = 6;
             }
             break;
-        case 6:
+        case HSFD_DECODE_REQUEST_SQ:
             sSfdDecodeSlots[i].request = H_Cdvd_Request(sSndBankFilePaths[sSfdDecodeSlots[i].fileIndex].path[2], 0);
             sSfdDecodeSlots[i].state = 7;
             break;
-        case 7:
+        case HSFD_DECODE_WAIT_SQ:
             if (H_Cdvd_IsFileLoaded(sSfdDecodeSlots[i].request))
             {
                 u8* source;
@@ -395,7 +395,7 @@ void H_SndCom_UpdateBankSlots(void)
                 sSfdDecodeSlots[i].state = sSfdDecodeSlots[i].status = 1;
             }
             break;
-        case 8:
+        case HSFD_DECODE_UPLOAD_MEMORY_BANK:
         {
             {
                 u8* source;
@@ -832,7 +832,7 @@ HSfdImage* tmxDecodeStream(u8* stream)
     s32 paletteFormat;
 
     source = stream + 0x40;
-    if (stream[0] != 2 || stream[1] != 0 ||
+    if (stream[0] != TMX_VERSION_2 || stream[1] != 0 ||
         stream[8] != 'T' || stream[9] != 'M' ||
         stream[10] != 'X' || stream[11] != '0')
     {
@@ -846,17 +846,17 @@ HSfdImage* tmxDecodeStream(u8* stream)
     case 1:
         depth = 24;
         break;
-    case 2:
-    case 10:
+    case TMX_PSMCT16:
+    case TMX_PSMCT16S:
         depth = 16;
         break;
-    case 0x13:
-    case 0x1B:
+    case TMX_PSMT8:
+    case TMX_PSMT8H:
         depth = 8;
         break;
-    case 0x14:
-    case 0x24:
-    case 0x2C:
+    case TMX_PSMT4:
+    case TMX_PSMT4HL:
+    case TMX_PSMT4HH:
         depth = 4;
         break;
     default:
@@ -882,8 +882,8 @@ HSfdImage* tmxDecodeStream(u8* stream)
         case 0:
             paletteBits = 32;
             break;
-        case 2:
-        case 10:
+        case TMX_PSMCT16:
+        case TMX_PSMCT16S:
             paletteBits = 16;
             break;
         default:
@@ -896,8 +896,8 @@ HSfdImage* tmxDecodeStream(u8* stream)
         case 0:
             tmxConvertPalette(image, source);
             break;
-        case 2:
-        case 10:
+        case TMX_PSMCT16:
+        case TMX_PSMCT16S:
         {
             u8* palette;
             s32 count;
@@ -935,12 +935,12 @@ HSfdImage* tmxDecodeStream(u8* stream)
     case 1:
         tmxConvertRgb24(image, source);
         break;
-    case 2:
-    case 10:
+    case TMX_PSMCT16:
+    case TMX_PSMCT16S:
         tmxConvertRgb555(image, source);
         break;
-    case 0x13:
-    case 0x1B:
+    case TMX_PSMT8:
+    case TMX_PSMT8H:
     {
         u8* output;
         s32 width;
@@ -962,9 +962,9 @@ HSfdImage* tmxDecodeStream(u8* stream)
         }
         break;
     }
-    case 0x14:
-    case 0x24:
-    case 0x2C:
+    case TMX_PSMT4:
+    case TMX_PSMT4HL:
+    case TMX_PSMT4HH:
         tmxUnpackNibbles(image, source);
         break;
     }
@@ -1031,10 +1031,11 @@ void* tmxImageWriteCallback(void* stream, void* output)
 #define HSND_DMA_SETTLE_POLL(status) \
     __asm__ volatile("nop\nnop\nnop" : : "r"(status) : "memory")
 
-/* Copy complete quadwords through the EE scratchpad, DMA9 then DMA8. */
 /* measured: tmxCopyViaScratchpad nd 413 -> 0; hoist the full-chunk register values. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Program DMA 9 into the EE scratchpad and DMA 8 out, in batches of up to 16 KiB. The count is size in bytes
+ * divided by 16, discarding any remainder. Even a count of zero programs the final transfers. */
 // FUN_0010E630
 void tmxCopyViaScratchpad(void* destination, const void* source, u32 size)
 {

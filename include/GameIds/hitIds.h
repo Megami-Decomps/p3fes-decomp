@@ -5,6 +5,8 @@
  * affinity class bits moved from bits 24..26 down to bits 8..10; the function tests the target's affinity word in the order repel, absorb, null
  * (AFFINITY_REPEL / AFFINITY_ABSORB / AFFINITY_NULL in elementIds.h; Tetrakarn / Makarakarn and the Counter skills also give REPEL). */
 #define BTL_HIT_OUTCOME_HIT    0x001 /* the skill lands */
+/* Outcome 0x002 is tested like MISS on reflected retry and damage clearing,
+ * but this roller does not produce it. Its meaning is unresolved. */
 #define BTL_HIT_OUTCOME_MISS   0x004
 #define BTL_HIT_OUTCOME_NULL   0x100 /* blocked: the target nulls the element */
 #define BTL_HIT_OUTCOME_REPEL  0x200 /* reflected back at the user */
@@ -17,5 +19,12 @@
 #define BTL_HIT_KIND_WEAK          0x04 /* the hit lands on the target's weakness (AFFINITY_WEAK) */
 #define BTL_HIT_KIND_DOUBLE_STRIKE 0x08 /* the weapon's double strike */
 #define BTL_HIT_KIND_REPEL         0x10 /* on the repel branch */
+
+/* Input modifiers of datCalcRollHitOutcome, not result bits. */
+typedef enum BtlHitCalcFlag
+{
+    BTL_HIT_CALC_ITEM = 0x1,
+    BTL_HIT_CALC_REPELLED = 0x2
+} BtlHitCalcFlag;
 
 #endif

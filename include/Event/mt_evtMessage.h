@@ -123,4 +123,65 @@ void evtMessageWindowResetTyped(EvtMessageWindow* window);
 
 void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 socialLink);
 
+/* Kinds passed from the card editor to evtCardEffectCreateTask. */
+enum EvtCardEffectKind {
+    EVT_CARD_KIND_REVERSE = 2,
+    EVT_CARD_KIND_HAMETU = 3,
+};
+
+/* Effect record slots for evtMessageCreateCardSceneEffect, in card scene order. */
+enum EvtCardFxSlot {
+    EVT_CARD_FX_CMY01_02_SECOND = 2,
+    EVT_CARD_FX_CMY04_06 = 3,
+    EVT_CARD_FX_FLASH = 5,
+    EVT_CARD_FX_CMY06_01 = 6,
+};
+
+/* EvtMessageCard.phase. */
+enum EvtCardPhase {
+    EVT_CARD_PHASE_LOAD_BACK_TEXTURE = 2,
+    EVT_CARD_PHASE_REQUEST_ARCANA = 3,
+    EVT_CARD_PHASE_LOAD_ARCANA_TEXTURE = 4,
+    EVT_CARD_PHASE_WAIT_TEXTURES = 5,
+    EVT_CARD_PHASE_OPEN_INTRO = 6,
+    EVT_CARD_PHASE_FLASH = 10,
+    EVT_CARD_PHASE_SLIDE_IN = 11,
+    EVT_CARD_PHASE_START_REVEAL = 12,
+    EVT_CARD_PHASE_SET_INITIAL_ANGLE = 13,
+    EVT_CARD_PHASE_FADE_IN = 14,
+    EVT_CARD_PHASE_TURN_TO_90 = 15,
+    EVT_CARD_PHASE_TURN_TO_180 = 16,
+    EVT_CARD_PHASE_WAIT_TURN = 17,
+    EVT_CARD_PHASE_CARD_DIALOG = 19,
+    EVT_CARD_PHASE_SELECT_OUTCOME = 20,
+    EVT_CARD_PHASE_REVERSE_TINT = 21,
+    EVT_CARD_PHASE_START_BREAK = 23,
+    EVT_CARD_PHASE_SPLIT = 24,
+    EVT_CARD_PHASE_FADE_BROKEN = 25,
+    EVT_CARD_PHASE_START_FADE_OUT = 26,
+    EVT_CARD_PHASE_FADE_OUT = 27,
+    EVT_CARD_PHASE_ATTACH_ACTOR_FX = 28,
+    EVT_CARD_PHASE_WAIT_ACTOR_FX = 29,
+    EVT_CARD_PHASE_SLIDE_OUT = 31,
+    EVT_CARD_PHASE_SHOW_RESULT = 32,
+    EVT_CARD_PHASE_WAIT_RESULT = 33,
+    EVT_CARD_PHASE_START_END_DELAY = 34,
+    EVT_CARD_PHASE_RESTORE_AUDIO_STOP = 35,
+};
+
+/* EvtMessageWindow.requestState. */
+enum EvtMessageRequestState {
+    EVT_MESSAGE_REQUEST_WAIT_MESSAGE = 2,
+    EVT_MESSAGE_REQUEST_REQUEST_CHOICE = 3,
+    EVT_MESSAGE_REQUEST_WAIT_CHOICE = 4,
+    EVT_MESSAGE_REQUEST_FINISH = 5,
+};
+
+/* EvtMessageWork.phase. */
+enum EvtCardTaskPhase {
+    EVT_CARD_TASK_CREATE_CARD_TASK = 2,
+    EVT_CARD_TASK_WAIT_CARD_TASK = 3,
+    EVT_CARD_TASK_STOP = 4,
+};
+
 #endif

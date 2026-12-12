@@ -12,6 +12,6 @@ s32 func_0050d3f0(void);
 void func_0051db00(s32 command, ...);
 
 /* A block call taking (destination, source) and returning a status. */
-s32 func_00566b08(void* dst, const void* src);
+s32 func_00566b08(void* volumeName, const void* directoryData);
 
 #endif

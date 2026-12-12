@@ -34,10 +34,13 @@ static KwlnTask* sStagedTaskHead;    // 007ce064
 static char sPrintIndent[64]; // 00847e50
 
 void kwlnTaskDestroy(KwlnTask* task);
-void kwlnTaskDetachAllChildren(KwlnTask* task);
+void kwlnTaskDetachAllChildren(KwlnTask* parentTask);
 void kwlnTaskDestroyHierarchy(KwlnTask* task);
 
-// FUN_001939d0. Remove a task from a list by its current state
+/* The task must be linked in the list for its state. Unlink it, repair endpoints and the successor's prevCopy,
+ * decrement the count and clear next and prev. Leave state and hierarchy unchanged. An invalid state calls K_Abort
+ * and returns without unlinking. */
+// FUN_001939d0
 void kwlnTaskRemoveFromList(KwlnTask* task)
 {
     KwlnTask* next;
@@ -434,7 +437,9 @@ inline void kwlnTaskDestroy(KwlnTask* task)
 }
 /* Removing this loses kwlnTaskSetFlagsRecursive (MATCH nd0 -> MISMATCH nd110) - measured W161. */
 #pragma optimization_level 1
-// FUN_001943B0. Set task flags recursively through the child hierarchy.
+/* Set the requested bits when enabled, or clear them otherwise, on the task and all descendants. Only bits 4
+ * through 27 are affected; the task state is preserved. */
+// FUN_001943B0
 void kwlnTaskSetFlagsRecursive(u32 enabled, KwlnTask* task, u32 flags)
 {
     KwlnTask* child;
@@ -444,15 +449,15 @@ void kwlnTaskSetFlagsRecursive(u32 enabled, KwlnTask* task, u32 flags)
 
     if (enabled != 0)
     {
-        task->stateAndFlags |= flags & 0x0ffffff0;
+        task->stateAndFlags |= flags & KWLNTASK_SETTABLE_FLAGS_MASK;
     }
     else
     {
-        task->stateAndFlags &= ~(flags & 0x0ffffff0);
+        task->stateAndFlags &= ~(flags & KWLNTASK_SETTABLE_FLAGS_MASK);
     }
 
     child = task->child;
-    maskedFlags = flags & 0x0ffffff0;
+    maskedFlags = flags & KWLNTASK_SETTABLE_FLAGS_MASK;
     clearFlags = ~maskedFlags;
     while (child != NULL)
     {
@@ -498,11 +503,11 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
 
             if (enabled != 0)
             {
-                task->stateAndFlags |= flags & 0x0ffffff0;
+                task->stateAndFlags |= flags & KWLNTASK_SETTABLE_FLAGS_MASK;
                 return;
             }
 
-            task->stateAndFlags &= ~(flags & 0x0ffffff0);
+            task->stateAndFlags &= ~(flags & KWLNTASK_SETTABLE_FLAGS_MASK);
             return;
 
         case KWLNTASK_SCOPE_ALL_OTHERS:
@@ -514,7 +519,7 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
 
         case KWLNTASK_SCOPE_ALL:
             listIndex = 0;
-            maskedFlags = flags & 0x0ffffff0;
+            maskedFlags = flags & KWLNTASK_SETTABLE_FLAGS_MASK;
             clearFlags = ~maskedFlags;
             for (; listIndex < 3; listIndex++)
             {
@@ -559,11 +564,11 @@ void kwlnTaskSetFlags(u32 enabled, KwlnTask* task, u32 flags, u32 scope)
 
             if (enabled != 0)
             {
-                task->stateAndFlags |= flags & 0x0ffffff0;
+                task->stateAndFlags |= flags & KWLNTASK_SETTABLE_FLAGS_MASK;
             }
             else
             {
-                task->stateAndFlags &= ~(flags & 0x0ffffff0);
+                task->stateAndFlags &= ~(flags & KWLNTASK_SETTABLE_FLAGS_MASK);
             }
 
             currentTask = task->child;
@@ -629,8 +634,10 @@ void kwlnTaskPrintRecursive(const KwlnTask* task, s32 indentDepth)
 }
 
 /* Removing this loses kwlnTaskPrintTrees (MATCH nd0 -> MISMATCH nd166) - measured W161. */
-// FUN_001948b0
 #pragma optimization_level 1
+/* Print an indented task tree for each parentless task, scanning staged, running and destruction lists in order.
+ * Each line includes priority and any suspension or disabled-pad markers. */
+// FUN_001948b0
 void kwlnTaskPrintTrees()
 {
     s32 i;
@@ -690,7 +697,10 @@ void kwlnTaskPrintTrees()
 }
 #pragma optimization_level 2
 
-// FUN_001949e0. Called every frame in the game main loop
+/* Count down staged tasks and promote those at zero, then update the running list. Count down destruction delays,
+ * including tasks just queued by updates. At zero, unlink the task, run its optional destructor, detach parent and
+ * children and free it. Return true. */
+// FUN_001949e0
 u32 kwlnTaskMain(void)
 {
     KwlnTask* nextTask;
@@ -816,7 +826,9 @@ KwlnTask* kwlnTaskCreateWithAutoPriority(KwlnTask* parentTask,
 }
 #pragma pop
 
-// FUN_00194c50. Init a new task. See 'kwlnTaskInitEx' for adjustable 'runningDelay' and 'destroyDelay'
+/* Supply a nonempty name of at most 23 bytes. Return a parentless task in running priority order with the supplied
+ * callbacks and work pointer, no start delay and a two-tick destroy delay. Return NULL if H_Malloc returns NULL. */
+// FUN_00194c50
 KwlnTask* kwlnTaskInit(const char* name,
                        u32 priority,
                        KwlnTaskUpdateFunc update,
@@ -882,7 +894,10 @@ KwlnTask* kwlnTaskInit(const char* name,
     return task;
 }
 
-// FUN_00194e10. Init a new task with adjustable 'runningDelay' and 'destroyDelay'
+/* Use a nonempty name of at most 23 bytes and nonnegative delays in scheduler ticks. Return a parentless task
+ * holding the supplied work pointer, or NULL if H_Malloc returns NULL. Zero runningDelay joins the running list
+ * immediately; otherwise the task starts staged. */
+// FUN_00194e10
 KwlnTask* kwlnTaskInitEx(const char* name,
                          u32 priority,
                          s32 runningDelay,
@@ -1110,7 +1125,9 @@ KwlnTask* kwlnTaskGetUpdating()
 #pragma push
 /* Removing this loses FUN_00195460 (MATCH nd0 -> MISMATCH nd41) - measured W161. */
 #pragma opt_loop_invariants on
-// FUN_00195460. Return true if 'task' is in a list
+/* Return true for tasks on the staged, running or destruction list, including those awaiting teardown. Null or
+ * unlinked pointers return false. */
+// FUN_00195460
 u32 kwlnTaskExists(KwlnTask* task)
 {
     s32 i;
@@ -1288,7 +1305,9 @@ u32 kwlnTaskIsPriorityGateBOpen(void)
     return sTaskPriorityGateB != 1;
 }
 
-// FUN_001957B0. Move a task immediately after another running task.
+/* Copy sourceTask's priority to task and splice task just after sourceTask. Use distinct running tasks and avoid
+ * moves that change the head or tail: only next and prev are rewired, not the list endpoints or prevCopy. */
+// FUN_001957B0
 void kwlnTaskMoveAfter(KwlnTask* sourceTask, KwlnTask* task)
 {
     KwlnTask* current;
@@ -1347,7 +1366,9 @@ void kwlnTaskMoveAfter(KwlnTask* sourceTask, KwlnTask* task)
         current2 = current2->next;
     }
 }
-// FUN_001958A0. Move a task immediately before another running task.
+/* Copy sourceTask's priority to task and splice task just before sourceTask. Use distinct running tasks and avoid
+ * moves that change the head or tail: only next and prev are rewired, not the list endpoints or prevCopy. */
+// FUN_001958A0
 void kwlnTaskMoveBefore(KwlnTask* sourceTask, KwlnTask* task)
 {
     KwlnTask* current;
@@ -1524,7 +1545,9 @@ void kwlnCameraResizeView(RwCamera* camera,
         RwCameraSetViewWindow(camera, &viewWindow);
     }
 }
-// FUN_00195C80. Create a camera with frame and optional z-buffer rasters.
+/* Return a camera with a frame and a width-by-height pixel raster, plus a matching depth raster if requested.
+ * Release partial allocations and return NULL on failure. */
+// FUN_00195C80
 RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 createZBuffer)
 {
     RwCamera* camera;

@@ -4,6 +4,25 @@
 #include "Utils.h"
 #include "rw/rtquat.h"
 
+/* Position branch of GcPoseState. */
+typedef enum GcPositionMode
+{
+    GC_POSITION_VECTOR = 2,
+    GC_POSITION_TRANSLATION = 3
+} GcPositionMode;
+
+/* Rotation branch of GcPoseState. */
+typedef enum GcRotationMode
+{
+    GC_ROTATION_VECTOR = 2,
+    GC_ROTATION_MOTION = 3,
+    GC_ROTATION_RANDOM = 4
+} GcRotationMode;
+
+#define GC_ROTATION_MOTION_RUNNING 0x1
+
+#define GC_TRANSLATION_RUNNING 0x1
+
 /*
  * Layout recovered from the widths, signedness, and offsets used by every
  * observed gcPose controller access in the source tree. Bytes 0x00-0x07 have
@@ -182,7 +201,7 @@ typedef struct GcPoseVectorController
 typedef char GcPoseVectorController_size_must_be_0x2c[
     sizeof(GcPoseVectorController) == 0x2c ? 1 : -1];
 /* Callers hold the vectors as float[3], RwV3d or raw bytes, and pass the position or the rotation controller alike. */
-void gcPoseGetPosition(void* pose, void* output);
+void gcPoseGetPosition(void* pose, RwV3d* output);
 void gcPoseStart(void* node);
 void gcPoseSetPosition(void* node, const void* source);
 void gcPoseRegister(void* node);

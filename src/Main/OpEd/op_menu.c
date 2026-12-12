@@ -1,4 +1,5 @@
 #include "rw/rwcore.h"
+#include "Main/OpEd/op_root.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
@@ -417,7 +418,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: id = 0; break;
                 case 1: id = 2; break;
-                case 2: id = 4; break;
+                case OPROOT_ITEM_CONFIG: id = 4; break;
                 case 3: id = 0x19; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
@@ -426,7 +427,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
-                case 2: poly[1] = 346.0f; break;
+                case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
                 case 3: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
@@ -441,7 +442,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: id = 1; break;
                 case 1: id = 3; break;
-                case 2: id = 5; break;
+                case OPROOT_ITEM_CONFIG: id = 5; break;
                 case 3: id = 0x1a; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
@@ -449,7 +450,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
-                case 2: poly[1] = 346.0f; break;
+                case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
                 case 3: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
@@ -464,7 +465,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: id = 6; break;
                 case 1: id = 7; break;
-                case 2: id = 8; break;
+                case OPROOT_ITEM_CONFIG: id = 8; break;
                 case 3: id = 0x1b; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
@@ -472,7 +473,7 @@ void opMenuUpdate(void)
                 switch (i) {
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
-                case 2: poly[1] = 346.0f; break;
+                case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
                 case 3: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
@@ -735,7 +736,7 @@ void opMenuDrawTitleSprite(void)
             {
                 case 0: id = 0; break;
                 case 1: id = 2; break;
-                case 2: id = 4; break;
+                case OPROOT_ITEM_CONFIG: id = 4; break;
                 case 3: id = 0x19; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
@@ -746,7 +747,7 @@ void opMenuDrawTitleSprite(void)
             {
                 case 0: id = 6; break;
                 case 1: id = 7; break;
-                case 2: id = 8; break;
+                case OPROOT_ITEM_CONFIG: id = 8; break;
                 case 3: id = 0x1b; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
@@ -763,7 +764,7 @@ void opMenuDrawTitleSprite(void)
             {
                 case 0: id = 1; break;
                 case 1: id = 3; break;
-                case 2: id = 5; break;
+                case OPROOT_ITEM_CONFIG: id = 5; break;
                 case 3: id = 0x1a; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
@@ -909,7 +910,7 @@ void opMenuStart(void)
         case 1:
             choice = 2;
             break;
-        case 2:
+        case OPROOT_ITEM_CONFIG:
             choice = 4;
             break;
         case 3:
@@ -926,7 +927,7 @@ void opMenuStart(void)
         case 1:
             choice = 3;
             break;
-        case 2:
+        case OPROOT_ITEM_CONFIG:
             choice = 5;
             break;
         case 3:
@@ -943,7 +944,7 @@ void opMenuStart(void)
         case 1:
             choice = 7;
             break;
-        case 2:
+        case OPROOT_ITEM_CONFIG:
             choice = 8;
             break;
         case 3:

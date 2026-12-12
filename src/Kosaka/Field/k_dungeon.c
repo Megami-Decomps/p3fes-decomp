@@ -232,7 +232,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
             }
             else if (room->models[i].type == 1)
             {
-                resId = MT_Scene_CreateResType11(K_Misc_FindNextFreeResId(0xb), room->models[i].effect);
+                resId = MT_Scene_CreateResType11(K_Misc_FindNextFreeResId(RESRC_TYPE_11), room->models[i].effect);
                 ((ResrcModelFld*)MT_Scene_GetRes(resId))->cellResource = cellRes;
             }
             SceneDraw_SetResVisible(resId, 1);
@@ -306,7 +306,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                     {
                         angle -= 360.0f;
                     }
-                    MT_Scene_CreateResType15(K_Misc_FindNextFreeResId(0xf), &altPos, angle);
+                    MT_Scene_CreateResType15(K_Misc_FindNextFreeResId(RESRC_TYPE_15), &altPos, angle);
                 }
                 i++;
                 point++;
@@ -329,7 +329,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                     {
                         angle -= 360.0f;
                     }
-                    MT_Scene_CreateResType16(K_Misc_FindNextFreeResId(0x10), &extraPos, angle);
+                    MT_Scene_CreateResType16(K_Misc_FindNextFreeResId(RESRC_TYPE_16), &extraPos, angle);
                 }
                 i++;
                 point++;
@@ -354,7 +354,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                         {
                             angle -= 360.0f;
                         }
-                        MT_Scene_CreateResType17(K_Misc_FindNextFreeResId(0x11), &extendedPos, angle);
+                        MT_Scene_CreateResType17(K_Misc_FindNextFreeResId(RESRC_TYPE_17), &extendedPos, angle);
                     }
                     i++;
                     point++;
@@ -388,7 +388,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                     {
                         angle -= 360.0f;
                     }
-                    lampIds[i] = K_Misc_FindNextFreeResId(0x12);
+                    lampIds[i] = K_Misc_FindNextFreeResId(RESRC_TYPE_18);
                     MT_Scene_CreateResType18(lampIds[i], &latePos, angle);
                     i++;
                     point++;
@@ -880,10 +880,10 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                 {
                     i = (RpRandom() & 7) + 1;
                     rotation = RpRandom() & 3;
-                    if ((i == 2 || i == 4) &&
+                    if ((i == DUNGEON_PATTERN_SLOT_THREE_WAY || i == DUNGEON_PATTERN_SLOT_FOUR_WAY) &&
                         K_Field_Get()->dungeonCells[fromY][fromX].occupied != 0 &&
                         (K_Field_Get()->dungeonCells[fromY][fromX].patternId == 1 ||
-                         K_Field_Get()->dungeonCells[fromY][fromX].patternId == 3))
+                         K_Field_Get()->dungeonCells[fromY][fromX].patternId == DUNGEON_CELL_PATTERN_FOUR_WAY))
                     {
                         continue;
                     }
@@ -966,10 +966,10 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                             case 1:
                                 K_FldDungeon_PlaceRoomsFrom(patternId, x + col - 1, y + row, x + col, y + row);
                                 break;
-                            case 2:
+                            case DUNGEON_DOOR_INDEX_DOWN:
                                 K_FldDungeon_PlaceRoomsFrom(patternId, x + col, y + row + 1, x + col, y + row);
                                 break;
-                            case 3:
+                            case DUNGEON_DOOR_INDEX_RIGHT:
                                 K_FldDungeon_PlaceRoomsFrom(patternId, x + col + 1, y + row, x + col, y + row);
                                 break;
                         }
@@ -1115,7 +1115,7 @@ void K_FldDungeon_UpdateCellVisibility(void)
     }
 
     fieldResource = MT_Scene_GetResListHead(RESRC_TYPE_FLD);
-    heroResource = (ResrcModelChar*)MT_Scene_GetRes(0x400);
+    heroResource = (ResrcModelChar*)MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELCHAR));
     modelFld = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
     modelNpc = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_11);
 
@@ -1430,7 +1430,7 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
     s32 choice;
     s32 i;
 
-    chance = (s32)datGetAuxData(0x3b);
+    chance = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN);
     currentFloor = K_FldDungeon_GetCurrentFloor();
     if (currentFloor >= datGetAuxData(0x0c))
     {
@@ -1438,23 +1438,23 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
     }
     if (chance - 1 < 0)
     {
-        datSetAuxData(0x3b, datGetAuxData(0x3a));
+        datSetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN, datGetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN_RELOAD));
     }
     else if (floorData->minorId == 0)
     {
         if (chance - 1 == 0)
         {
             random = (s32)(RpRandom() % 100);
-            lower = (s32)datGetAuxData(0x3c);
+            lower = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_CHANCE);
             if (random < lower)
             {
-                lower = (s32)datGetAuxData(0x3d);
-                upper = (s32)datGetAuxData(0x3e);
-                total = (s32)datGetAuxData(0x37);
-                i = (s32)datGetAuxData(0x36);
+                lower = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_WEIGHT_MORE_SHADOWS);
+                upper = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_WEIGHT_NO_SHADOWS);
+                total = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_WEIGHT_GOLD_SHADOWS);
+                i = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_WEIGHT_PARTY_SPLIT);
                 total += lower + upper;
                 choice = (s32)(RpRandom() % (i + total));
-                datSetAuxData(0x3b, datGetAuxData(0x3a));
+                datSetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN, datGetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN_RELOAD));
                 if (choice < lower)
                 {
                     return FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS;
@@ -1483,7 +1483,7 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
         }
         else
         {
-            datSetAuxData(0x3b, chance - 1);
+            datSetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN, chance - 1);
         }
     }
     return FLDDUNGEON_FLOOR_EFFECT_NONE;
@@ -1765,7 +1765,7 @@ KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 entryId)
     }
 
     gDungeonTask = dungeonTask = kwlnTaskCreateWithAutoPriority(parentTask,
-                                                                10,
+                                                                KWLN_PRIO_GAME_ROOT_BASE,
                                                                 "automatic dungeon ",
                                                                 K_FldDungeon_UpdateTask,
                                                                 K_FldDungeon_DestroyTask,
@@ -2531,7 +2531,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                 }
                                 else
                                 {
-                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask,
+                                    child = kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask,
                                                                            K_FldDungeon_DestroyRmdFadeCtlTask, modelWork);
                                     modelWork->modelFld = modelFld;
                                     modelWork->frames = 5;
@@ -2548,7 +2548,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                 modelWork = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                 if (modelWork != NULL)
                                 {
-                                    kwlnTaskCreateWithAutoPriority(task, 10, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask, K_FldDungeon_DestroyRmdFadeCtlTask,
+                                    kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "RMD fade CTL", K_FldDungeon_UpdateRmdFadeCtlTask, K_FldDungeon_DestroyRmdFadeCtlTask,
                                                                    modelWork);
                                     modelWork->modelFld = modelFld;
                                     modelWork->frames = 10;
@@ -2642,7 +2642,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 5;
                                                     nodeWorkA->goal = 0.0f;
@@ -2658,7 +2658,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkA = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkA != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
+                                                    kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkA);
                                                     nodeWorkA->node = node;
                                                     nodeWorkA->frames = 10;
                                                     nodeWorkA->goal = 1.0f;
@@ -2715,7 +2715,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 5;
                                                     nodeWorkB->goal = 0.0f;
@@ -2731,7 +2731,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkB = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkB != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
+                                                    kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkB);
                                                     nodeWorkB->node = node;
                                                     nodeWorkB->frames = 10;
                                                     nodeWorkB->goal = 1.0f;
@@ -2788,7 +2788,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 }
                                                 else
                                                 {
-                                                    child = kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
+                                                    child = kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 5;
                                                     nodeWorkC->goal = 0.0f;
@@ -2804,7 +2804,7 @@ void* K_FldDungeon_UpdateTransWallCtlTask(KwlnTask* task)
                                                 nodeWorkC = RwCalloc(1, 0x14, rwMEMHINTDUR_GLOBAL);
                                                 if (nodeWorkC != NULL)
                                                 {
-                                                    kwlnTaskCreateWithAutoPriority(task, 10, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
+                                                    kwlnTaskCreateWithAutoPriority(task, KWLN_PRIO_GAME_ROOT_BASE, "atomic fade CTL", K_FldDungeon_UpdateAtomicFadeCtlTask, K_FldDungeon_DestroyAtomicFadeCtlTask, nodeWorkC);
                                                     nodeWorkC->node = node;
                                                     nodeWorkC->frames = 10;
                                                     nodeWorkC->goal = 1.0f;
@@ -2896,7 +2896,7 @@ void K_FldDungeon_DestroyTransWallCtlTask(KwlnTask* transWallTask)
             if (fadeWork != NULL)
             {
                 kwlnTaskCreateWithAutoPriority(transWallTask,
-                                               10,
+                                               KWLN_PRIO_GAME_ROOT_BASE,
                                                "RMD fade CTL",
                                                K_FldDungeon_UpdateRmdFadeCtlTask,
                                                K_FldDungeon_DestroyRmdFadeCtlTask,
@@ -2929,7 +2929,7 @@ KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* co
     }
 
     task = kwlnTaskCreateWithAutoPriority(parentTask,
-                                          0x83d,
+                                          KWLN_PRIO_3D_DRAW_BEGIN_PLUS_11,
                                           "trans wall CTL",
                                           K_FldDungeon_UpdateTransWallCtlTask,
                                           K_FldDungeon_DestroyTransWallCtlTask,

@@ -216,7 +216,7 @@ void datClearRequestSlots(void);
 void datInitShopStockHistory(void);
 void K_FldEvent_ClearFieldGlobals(void);
 void func_004ac860(u32 size, u32 alignment);
-RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 zBuffer);
+RwCamera* kwlnCameraCreate(u32 width, u32 height, u32 createZBuffer);
 void func_0045f7d0(void);
 void func_004661b0(void);
 void func_00468c50(void);
@@ -260,7 +260,7 @@ void func_005417e0(u32 width, u32 height);
 void func_00547668(void* data);
 void func_0054cfe8(void);
 void func_00567820(void* data);
-void func_00569f60(u32 a0, u32 a1, u32 a2);
+void func_00569f60(u32 unused, u32 option, u32 enabled);
 void func_0057f768(void* data);
 void H_Cdvd_InitFileSystems(void);
 void H_Snd_Init(void);
@@ -782,6 +782,9 @@ void kwlnInitPS2Systems()
     sMainThreadId = GetThreadId();
 }
 
+/* Create a directional light of the supplied color with an identity frame or rotations of 25 degrees about X then
+ * 170 about Y. Return NULL on light or frame allocation failure, releasing any light already allocated. Otherwise
+ * call RpWorldAddLight for the current world and return the light without checking the add result. */
 static inline RpLight* kwlnCreateDirectionalLight(const RwRGBAReal* color, s32 useRotation)
 {
     RpWorld* world = sWorlds[gCurrWorldIdx];

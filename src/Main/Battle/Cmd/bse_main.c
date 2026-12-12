@@ -5,6 +5,7 @@
 #include "h_snd.h"
 #include "Main/Battle/Panel/bp_root.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 
@@ -36,7 +37,7 @@ void bseRequestSelection(u32 request)
     work = gBseMainWork;
     work->request = request;
     bpRootRequestSelection(request);
-    work->flags |= 1;
+    work->flags |= BSE_FLAG_SELECTION_PENDING;
     work->flags &= ~2u;
 }
 
@@ -44,7 +45,7 @@ void bseRequestSelection(u32 request)
 u32 bseIsSelectionPending(void)
 {
     K_ASSERT(gBseMainWork != NULL, 0x1e);
-    return gBseMainWork->flags & 1;
+    return gBseMainWork->flags & BSE_FLAG_SELECTION_PENDING;
 }
 
 // FUN_0021b740
@@ -55,7 +56,7 @@ u32 bseWasSelectionCancelled(void)
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
     K_ASSERT(~work->flags & 1, 0x47);
-    return work->flags & 2;
+    return work->flags & BSE_FLAG_CANCELLED;
 }
 
 // FUN_0021b7c0
@@ -77,7 +78,7 @@ void bseCancelSelection(void)
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
-    work->flags |= 2;
+    work->flags |= BSE_FLAG_CANCELLED;
     work->flags &= ~1u;
 }
 

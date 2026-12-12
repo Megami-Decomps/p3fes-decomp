@@ -147,4 +147,16 @@ void K_FldDungeon_RequestBattleEffectArchive(void);
 
 void K_FldDungeon_BeginNextFloor(void);
 
+/* Rows of the Journey and Answer pattern tables. Slots 2 and 4 carry pattern IDs 1 and 3 respectively. */
+enum DungeonPatternSlot {
+    DUNGEON_PATTERN_SLOT_THREE_WAY = 2,
+    DUNGEON_PATTERN_SLOT_FOUR_WAY = 4,
+};
+
+/* Direction indices into the high nibble of the cell connections byte. */
+enum DungeonDoorIndex {
+    DUNGEON_DOOR_INDEX_DOWN = 2,
+    DUNGEON_DOOR_INDEX_RIGHT = 3,
+};
+
 #endif

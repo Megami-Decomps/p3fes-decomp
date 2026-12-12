@@ -28,6 +28,6 @@ extern int sceWrite(int fd, const void *buf, int size);
 extern int sceLseek(int fd, int offset, int whence);
 extern int sceIoctl(int fd, int request, void *data);
 extern int sceRemove(const char *name);
-extern int sceSifLoadModule(const char *path, int arglen, const char *args);
+extern int sceSifLoadModule(const char *filename, int args, const char *argp);
 
 #endif /* CRI_SHIM_SIFDEV_H */

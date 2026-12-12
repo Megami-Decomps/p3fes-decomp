@@ -5,6 +5,12 @@
 #include "Battle/btlPacket.h"
 #include "rw/rtquat.h"
 
+typedef enum BtlFormationStateFlag
+{
+    BTLFORMATION_STATE_FLAG_LOADING = 0x1,
+    BTLFORMATION_STATE_FLAG_LOADED = 0x2
+} BtlFormationStateFlag;
+
 typedef struct BtlPacket BtlPacket;
 typedef struct BtlUnit BtlUnit;
 
@@ -24,6 +30,7 @@ typedef enum
     BTLEFFECT_PACKET_SELFEFFECT = 0x302,
     BTLEFFECT_PACKET_LOAD = 0x306,
     BTLEFFECT_PACKET_CROSSFADE = 0x308,
+    BTLEFFECT_PACKET_DISPATCH = 0x309,
     BTLEFFECT_PACKET_FADEOUT = 0x30a,
     BTLEFFECT_PACKET_NAMED = 0x400       // an effect formation loaded by path (btlFormationCreateNamedPacket)
 } BtlEffectPacket;
@@ -40,15 +47,26 @@ typedef enum
 typedef enum
 {
     BTLFORMATION_WORK_REPELLED = 0x1,        // The attack was repelled
-    BTLFORMATION_WORK_TARGET_SURVIVED = 0x80 // The target survived the hit
+    BTLFORMATION_WORK_ABSORB = 0x2,
+    BTLFORMATION_WORK_NULL = 0x4,
+    BTLFORMATION_WORK_MISS = 0x10,
+    BTLFORMATION_WORK_CRITICAL = 0x20,
+    BTLFORMATION_WORK_WEAK = 0x40,
+    BTLFORMATION_WORK_TARGET_SURVIVED = 0x80, // The target survived the hit
+    BTLFORMATION_WORK_FOLLOW_SOURCE = 0x100,
+    BTLFORMATION_WORK_SKIP_DRAW = 0x400,
+    BTLFORMATION_WORK_CUSTOM_LAYER = 0x8000,
 } BtlFormationWorkFlag;
 
 // BtlEffectNode.flags
 typedef enum
 {
+    BTLEFFECT_NODE_FLAG_DRAW = 0x10,
+    BTLEFFECT_NODE_FLAG_UPDATE = 0x20,
     BTLEFFECT_NODE_FLAG_FROZEN = 0x40,   // Frozen
     BTLEFFECT_NODE_FLAG_FADE_IN = 0x80,  // Fading in (btlEffectDrawAll)
-    BTLEFFECT_NODE_FLAG_FADE_OUT = 0x100 // Fading out
+    BTLEFFECT_NODE_FLAG_FADE_OUT = 0x100, // Fading out
+    BTLEFFECT_NODE_FLAG_ACTIVE = 0x200,
 } BtlEffectNodeFlag;
 
 // 4 bytes
@@ -170,9 +188,9 @@ struct BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner);
 struct BtlFormationState* btlFormationAllocState(u16 kind);
 void btlFormationReleaseState(struct BtlFormationState* state);
 void btlFormationCopyDefault(struct BtlFormationState* state);
-void btlFormationCopyRecord(struct BtlFormationState* state, u8* source);
+void btlFormationCopyRecord(struct BtlFormationState* destination, u8* source);
 void btlFormationSetSlot(struct BtlFormationState* state, void* resource);
-BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit* source, BtlUnit* target, u16 side, u32 flags);
+BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit* sourceUnit, BtlUnit* target, u16 side, u32 flags);
 BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 distance, u16 flags);
 BtlPacket* btlFormationCreateStepPacket(struct BtlAction* action, u32 moveActor, u32 rotateTargets);
 BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);

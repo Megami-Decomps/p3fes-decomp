@@ -29,6 +29,8 @@
 #include "Kosaka/Field/k_dungeon.h"
 #include "hsndIds.h"
 #include "Yajima/y_misc_internal.h"
+#include "Graphics/Model/mdlEffectIds.h"
+#include "g_flags.h"
 extern f32 acosf(f32 value);
 #include "Kosaka/Field/k_fldFilter.h"
 #include "rw/rwcore.h"
@@ -54,7 +56,7 @@ extern f32 acosf(f32 value);
  * dungeon / boss map ranges), adds up the weights (entries flagged 1 count double while the floor effect is 2),
  * asserts a non-zero total and returns the entry whose cumulative weight passes RpRandom() % total. */
 // FUN_001d78c0
-EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 areaId)
+EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 minor, u32 area)
 {
     s32 roll;
     EncounterGroupEntry* chosen;
@@ -70,17 +72,17 @@ EncounterGroupEntry* K_Encount_PickWeightedObjectEntry(u32 mapId, u16 flag, u32 
 
     chosen = NULL;
     map = mapId & 0xffff;
-    if ((0x14 <= map && map < 0x1d && flag == 0) ||
-        (0x28 <= map && map < 0x31 && flag == 0) ||
+    if ((0x14 <= map && map < 0x1d && minor == 0) ||
+        (0x28 <= map && map < 0x31 && minor == 0) ||
         (0x33 <= map && map <= 0x3a) ||
         (0x47 <= map && map < 0x4f))
     {
         areas = gFldEncountAreas;
-        group = gFldEncountGroups + areas[areaId & 0xffff].objectGroupId;
+        group = gFldEncountGroups + areas[area & 0xffff].objectGroupId;
     }
     else if (0x1f <= map && map < 0x28)
     {
-        group = gFldEncountGroups + gFldEncountMaps[map - 31].areas[(flag & 0xffff) - 1].objectGroupId;
+        group = gFldEncountGroups + gFldEncountMaps[map - 31].areas[(minor & 0xffff) - 1].objectGroupId;
     }
     else
     {
@@ -228,11 +230,11 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 
 #pragma pop
 #pragma opt_loop_invariants reset
-extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
 extern u32 pbTryAutoHeal(DatUnit* unit);
 extern u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
-extern void* K_FldFrame_StartEplSlot(KwlnTask* task, const RwV3d* position);
-extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* handle, u32 value);
+extern void* K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position);
+extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* index, u32 value);
 extern void K_FldFrame_StopEplSlot(KwlnTask* task, void* handle);
 
 /* The address of an enemy slot as a value (retail forms it base first at every use, and again after the calls of the removal loop). */
@@ -294,7 +296,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             center.y = center.y + 3.0f;
             center.z = center.z / 2.0f;
             work->effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], &center);
-            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], work->effectHandle, 3);
+            K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI], work->effectHandle, MDL_EFFECT_LAYER_FRONT);
             matrix = RwMatrixCreate();
             direction.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x - mdlGetMatrix(work->pc[0]->mdl)->pos.x;
             direction.y = mdlGetMatrix(work->ec[0]->mdl)->pos.y - mdlGetMatrix(work->pc[0]->mdl)->pos.y;
@@ -488,7 +490,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 selectedSlot = &work->pc[work->selectedFlatIndex];
                                 if (K_FldEvent_IsUnitWithinDistOfHero(*selectedSlot, 2400.0f) == 1)
                                 {
-                                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, 8);
+                                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, HSND_BSE_FIELD_ENEMY_DEFEAT);
                                 }
                                 K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));
@@ -597,7 +599,7 @@ void K_Encount_DestroyBattleTask(KwlnTask* task)
         FldUnit** slot = &work->pc[i];
         if ((*slot)->genusBase != NULL)
         {
-            if (datGetFlag(0xC22) == 0 &&
+            if (datGetFlag(FLG_SKIP_FIELD_BATTLE_FATIGUE_ROLL) == 0 &&
                 datGetScenarioMode() == 0 &&
                 RpRandom() % 100 < 50)
             {

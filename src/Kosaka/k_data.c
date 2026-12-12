@@ -25,10 +25,10 @@
  * ownership and lifetime rules observed in the original code.
  */
 
-extern u32 H_Snd_StreamTaskIsFinished(u32 request);
-extern u32 FUN_0010a770(u32 arg0, u32 arg1, void* buffer,
-                         u32 arg3, u32 arg4, u32 arg5);
-extern u32 FUN_0017e480(u32 major, u32 minor, u32 mode, u32 limit);
+extern u32 H_Snd_StreamTaskIsFinished(u32 task);
+extern u32 FUN_0010a770(u32 parent, u32 partitionId, void* buffer,
+                         u32 arg3, u32 namePart0, u32 namePart1);
+extern u32 FUN_0017e480(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 
 
 void* gFldScrMemory; // 007ce228
@@ -263,7 +263,7 @@ KwlnTask* K_Data_CreateReadStartupDataTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "read startup data",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "read startup data",
                                           K_Data_UpdateReadStartupDataTask, K_Data_DestroyReadStartupDataTask, work);
     work->scenarioMode = 0;
     return task;
@@ -281,7 +281,7 @@ KwlnTask* K_Data_CreateReadStartupDataAnswerTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "read startup data",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "read startup data",
                                           K_Data_UpdateReadStartupDataTask, K_Data_DestroyReadStartupDataTask, work);
     work->scenarioMode = 1;
     return task;
@@ -706,11 +706,11 @@ void K_Data_ReleaseModelDescriptor(FldModelDescriptor* descriptor)
     }
 }
 
-/* Returns the index-th empty record (id 0xffff) of the social link talk table sComuTable, scanning from the start (the record where the scan
- * stops). */
 #pragma push
 /* Removing this loses K_Data_GetEmptyComuRecord (MATCH nd0 -> MISMATCH nd20) - measured W161. */
 #pragma opt_loop_invariants on
+/* Return the start of zero-based talk group index, advancing past that many 0xffff separators. Index 0 starts at
+ * the table base; too few separators yield the end pointer, not null. */
 // FUN_001b8d60
 ResrcNpcTalkB* K_Data_GetEmptyComuRecord(u32 index)
 {

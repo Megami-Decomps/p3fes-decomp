@@ -4,6 +4,21 @@
 #include "Utils.h"
 #include "Kernel/Kwln/kwlnTask.h"
 
+/* Choice in BP_TUTORIAL.BIN buffer 2. */
+#define BTUTA_1S 3
+
+/* Choices in BP_TUTORIAL.BIN buffer 0. */
+typedef enum BpTutorialMessage
+{
+    BTUT_01S = 3,
+    BTUT_10S = 6,
+    BTUT_11S = 9,
+    BTUT_20S = 12,
+    BTUT_21S = 14,
+    BTUT_30S = 17,
+    BTUT_31S = 19
+} BpTutorialMessage;
+
 // 0x14 bytes. Work area of the battle tutorial window (BpRootWork.tutWork)
 typedef struct BpTutWork
 {

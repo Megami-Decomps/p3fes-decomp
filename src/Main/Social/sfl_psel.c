@@ -21,6 +21,7 @@
 #include "GameIds/arcanaIds.h"
 #include "Main/Social/sfl_ids.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Main/Battle/Cmd/bp_list.h"
 
 static SflPselWork* sSflPsel; // 007ce2f8
 extern char sSflPselNumberFormat[4]; /* "%d"; sized so it is gp-relative small data, as in retail */
@@ -70,7 +71,7 @@ void sflPselInit(SflPselWork* work)
 void sflPselShutdown(void)
 {
     K_ASSERT(sSflPsel != NULL, 0xcb);
-    if ((sSflPsel->flags & 1) != 0)
+    if ((sSflPsel->flags & SFL_PSEL_OPEN) != 0)
     {
         sflPselClose();
     }
@@ -129,7 +130,7 @@ void sflPselOpen(void)
     for (i = 0; i < work->entryCount; i++) {
         SflPselEntry* entry = &work->entries[i];
 
-        if ((entry->flags & 2) != 0) {
+        if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
             const DatPersonaTableEntry* row = &gPersonaTable[entry->id];
             entry->level = row->baseLevel;
         } else {
@@ -182,8 +183,8 @@ void sflPselOpen(void)
     bpTexSetQuadDepth(&work->scrollBarBottom, bpTexGetDepth(0x28));
     work->state = 0;
     work->subState = 0;
-    work->flags |= 0x20;
-    work->flags |= 1;
+    work->flags |= SFL_PSEL_RUNNING;
+    work->flags |= SFL_PSEL_OPEN;
 }
 #pragma pop
 
@@ -201,7 +202,7 @@ void sflPselUpdate(void)
     work = sSflPsel;
     sflPselAdvanceOpenFrames();
     if ((~work->flags & 1) == 0) {
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & SFL_PSEL_LIST_FADING) != 0) {
             switch (work->fadeDir) {
             case 0:
                 work->fadeFrame++;
@@ -264,8 +265,8 @@ void sflPselUpdate(void)
                 }
                 work->cursor.flags &= ~1;
                 bpListUpdate(&work->cursor);
-                if ((work->cursor.flags & 1) != 0) {
-                    refreshMask |= 3;
+                if ((work->cursor.flags & BPLIST_FLAG_SELECTION_CHANGED) != 0) {
+                    refreshMask |= SFL_PSEL_REFRESH_TEXT_AND_ROWS;
                 }
                 break;
             case 1:
@@ -290,7 +291,7 @@ void sflPselUpdate(void)
                             work->cursor.selected = 0;
                             work->cursor.scroll = 0;
                         }
-                        refreshMask |= 3;
+                        refreshMask |= SFL_PSEL_REFRESH_TEXT_AND_ROWS;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
@@ -305,14 +306,14 @@ void sflPselUpdate(void)
                             work->cursor.selected = work->cursor.total - 1;
                             work->cursor.scroll = work->cursor.total - work->cursor.shown;
                         }
-                        refreshMask |= 3;
+                        refreshMask |= SFL_PSEL_REFRESH_TEXT_AND_ROWS;
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     }
                 }
                 break;
-            case 2:
+            case SFL_PSEL_SUB_WAIT_PERSONA_EXIT:
                 if (sflPersonaIsTransitioning() == 0) {
                     sflPersonaDestroy();
                     switch (work->confirmChoice) {
@@ -333,7 +334,7 @@ void sflPselUpdate(void)
                 work->state = 2;
             }
             break;
-        case 2:
+        case SFL_PSEL_STATE_REMOVE_CHOICE:
             if (nmMesWindowLatchChoice() == 0) {
                 switch (nmMesWindowGetCurrentChoice()) {
                 case 0:
@@ -355,8 +356,8 @@ void sflPselUpdate(void)
                     work->cursor.scroll = 0;
                     work->cursor.shown = work->visibleCount;
                     work->cursor.total = work->activeCount;
-                    refreshMask |= 2;
-                    entry->flags |= 1;
+                    refreshMask |= SFL_PSEL_REFRESH_ROWS;
+                    entry->flags |= SFL_PSEL_ENTRY_REMOVED;
                     sflPselCreateRowTexts();
                     nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
                     nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONRM);
@@ -372,7 +373,7 @@ void sflPselUpdate(void)
                 }
             }
             break;
-        case 3:
+        case SFL_PSEL_STATE_REMOVED_MESSAGE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -387,7 +388,7 @@ void sflPselUpdate(void)
                 }
             }
             break;
-        case 4:
+        case SFL_PSEL_STATE_EQUIPPED_MESSAGE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -396,17 +397,17 @@ void sflPselUpdate(void)
                 work->state = 0;
             }
             break;
-        case 6:
+        case SFL_PSEL_STATE_WAIT_OVERLAY_CLOSE:
             if (sflPselOverlayIsAnimating() == 0) {
                 work->state = 5;
                 work->flags &= ~0x20;
             }
             break;
         }
-        if ((refreshMask & 1) != 0) {
+        if ((refreshMask & SFL_PSEL_REFRESH_TEXT) != 0) {
             sflPselRebuildRowTexts();
         }
-        if ((refreshMask & 2) != 0) {
+        if ((refreshMask & SFL_PSEL_REFRESH_ROWS) != 0) {
             sflPselRefreshRows();
         }
         sflPselLayoutScreen();
@@ -433,7 +434,7 @@ void sflPselClose(void)
 u32 sflPselIsRunning(void)
 {
     K_ASSERT(sSflPsel != NULL, 0xcb);
-    return sSflPsel->flags & 0x20;
+    return sSflPsel->flags & SFL_PSEL_RUNNING;
 }
 
 /* opt_lifetimes on: sflPselDraw nd777 -> nd716, object 1992 -> 1992/2000; measured W328. */
@@ -673,7 +674,7 @@ void sflPselAddIncomingPersona(u16 personaId)
     entry = &work->entries[work->entryCount];
     entry->flags = 0;
     entry->id = personaId;
-    entry->flags |= 2;
+    entry->flags |= SFL_PSEL_ENTRY_INCOMING;
     work->entryCount++;
 }
 
@@ -991,7 +992,7 @@ void sflPselStartListFadeIn(void)
     work = sSflPsel;
     work->fadeFrame = 0;
     work->fadeDir = 1;
-    work->flags |= 4;
+    work->flags |= SFL_PSEL_LIST_FADING;
 }
 
 /* Builds the sprites of one persona row (frame by selected / incoming / normal). */
@@ -1012,7 +1013,7 @@ void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
         frameIndex = 0x1b;
         value = 0x1c;
     }
-    else if ((entry->flags & 2) != 0)
+    else if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0)
     {
         frameIndex = 0x23;
         value = 0x24;
@@ -1031,7 +1032,7 @@ void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
     bpTexSetQuadDepth(destination + 0x200, bpTexGetDepth(0x28));
     if (selected != 0)
     {
-        if ((entry->flags & 2) != 0)
+        if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0)
             frameIndex = 0x3b;
         else
             frameIndex = 0x18;
@@ -1044,7 +1045,7 @@ void sflPselBuildPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
     bpTexSetQuadDepth(destination + 0x300, bpTexGetDepth(0x28));
     bpTexSetQuadFrame(destination + 0x400, sflPselGetArcanaFrame(entry->arcana));
     bpTexSetQuadDepth(destination + 0x400, bpTexGetDepth(0x28));
-    if ((entry->flags & 2) != 0)
+    if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0)
     {
         bpTexSetQuadFrame(destination + 0x500, bpTexGetFrame(texture, 0x25));
         bpTexSetQuadDepth(destination + 0x500, bpTexGetDepth(0x28));
@@ -1138,7 +1139,7 @@ void sflPselPlacePanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
         color[1] = 0x29;
         color[2] = 0x46;
     }
-    else if ((item->flags & 2) != 0)
+    else if ((item->flags & SFL_PSEL_ENTRY_INCOMING) != 0)
     {
         color[0] = 0xff;
         color[1] = 0xfe;
@@ -1152,7 +1153,7 @@ void sflPselPlacePanel(SflPselPanel* panel, const SflPselEntry* entry, s32 selec
     }
     color[3] = (u8)(alpha * 255.0f);
     bpTexSetQuadColor(&destination->arcanaIcon, color);
-    if ((item->flags & 2) != 0)
+    if ((item->flags & SFL_PSEL_ENTRY_INCOMING) != 0)
     {
         frame = bpTexGetFrame(texture, 0x25);
         rect[0] = x + 148.0f;
@@ -1242,7 +1243,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
         RpSkyRenderStateSet(2, (void*)0x44);
         frameId = 0x1b;
         labelFrame = 0x1c;
-    } else if ((entry->flags & 2) != 0) {
+    } else if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
         frameId = 0x23;
@@ -1266,7 +1267,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
     RpSkyRenderStateSet(3, (void*)0x717fb);
     RpSkyRenderStateSet(2, (void*)0x44);
     if (selected != 0) {
-        if ((entry->flags & 2) != 0) {
+        if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
             frameId = 0x3b;
         } else {
             frameId = 0x18;
@@ -1297,7 +1298,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
         RwIm2DRenderTriangle(digit->vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(digit->vertices, 4, 0, 2, 3);
     }
-    if ((entry->flags & 2) != 0) {
+    if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
         RpSkyRenderStateSet(3, (void*)0x71801);
         RpSkyRenderStateSet(2, (void*)0x48);
         frame = bpTexGetFrame(sprite, 0x25);
@@ -1382,7 +1383,7 @@ void sflPselConfirmEntry(void)
     work = sSflPsel;
     listIndex = work->cursor.selected;
     entry = &work->entries[work->orderIndices[listIndex]];
-    if ((entry->flags & 4) != 0)
+    if ((entry->flags & SFL_PSEL_ENTRY_EQUIPPED_NOTICE) != 0)
     {
         nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONEQUIP);
         work->state = 4;
@@ -1390,12 +1391,12 @@ void sflPselConfirmEntry(void)
     else
     {
         nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONRMCHK);
-        nmMesWindowQueueCurrentChoice(0x30);
+        nmMesWindowQueueCurrentChoice(SFL_MSG_PERSONRM_YN);
         K_ASSERT(sSflPsel != NULL, 0xcb);
         resetWork = sSflPsel;
         resetWork->fadeFrame = 0;
         resetWork->fadeDir = 0;
-        resetWork->flags |= 4;
+        resetWork->flags |= SFL_PSEL_LIST_FADING;
         sflPselOpenPreview();
         work->state = 1;
     }

@@ -1,5 +1,6 @@
 #include "Battle/btlAIPickTable.h"
 #include "Battle/btlSkillData.h"
+#include "Battle/btlMessageIds.h"
 #include "Battle/btlTarget.h"
 #include "Battle/btlTargetGeometry.h"
 #include "include_asm.h"
@@ -40,10 +41,11 @@
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
 #include "Main/Battle/Data/datBuffIds.h"
+#include "Battle/btlStartInfo.h"
 
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
-                         u16 commandId, u32 flags);
-extern f32 FUN_004c6af0(f32*);
+                         u16 skillId, u32 swapSides);
+extern f32 FUN_004c6af0(f32* vector);
 extern f32 FUN_0052e9e8(f32 value);
 extern f32 FUN_0052ea18(f32 x, f32 y);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
@@ -246,10 +248,10 @@ u32 btlScrCmdSetCameraStateAll(void)
   btlPacketRegister(value,0);
   return 1;
 }
-/* Script command 434 (6 floats): resets the formation placement and queues a camera move packet to the
- * position/look-at points given as six floats. */
+/* Script command 434. */
+/* Read camera position and target from six script floats. Flush pending resets, then queue a both-sides formation
+ * reset and a camera packet with identical start and end poses. Return 1 without waiting. */
 // FUN_002d0de0
-
 u32 btlScrCmdMoveCameraToPoints(void)
 {
   RwV3d start;
@@ -1838,9 +1840,8 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
     return 0;
 }
 
-/* Turns the node chain of a found route (goal back to start, linked by parent) into the smoothed route: the chain is thinned to the nodes
- * that see the previous point, corners that turn sharply get an extra pair of rounding points, and every span between consecutive points
- * becomes four points of a cubic curve (the point, then three points blended from its neighbours with four-point interpolation weights). */
+/* With three or more anchors, each span contributes its start and three points blended from its neighbours with
+ * four-point interpolation weights. */
 /* measured: btlTargetBuildSmoothedRoute structural distance 58 -> 9 (register-blind edit count) with opt_loop_invariants on, which hoists the address of
  * the last point and the first point's z out of the curve loop; 9 -> 0 with the goal node in its own local (`goal`, the Persona 4 twin's shape):
  * the copy `node = goal` at the head of the thinning loop is in the else arm while the jumps are chained, so the branch to that arm is not
@@ -1848,6 +1849,8 @@ u32 btlTargetRefreshUnitObstacle(BtlUnit* unit)
  * the order that gives them `$s2` and `$s3`. The pooled 0.35 is retail's `0x3EB33334` (`0.35000002f`), one ulp above `0.35f`. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Test shortcuts at half radius and write points in start-to-goal order, keeping just the endpoints for a clear
+ * path. Return 1 on success or 0 without changing the route if fewer than two anchors remain. */
 // FUN_002D41C0
 u32 btlTargetBuildSmoothedRoute(BtlTargetRoute* route, f32 radius)
 {
@@ -2432,7 +2435,7 @@ u16 btlTargetGetOpeningSide(void)
     if (encountFlags & BTLENCOUNT_FLAG_PARTY_FIRST) {
         return 1;
     }
-    if (battle->startInfo.openingFlags & 4) {
+    if (battle->startInfo.openingFlags & BTL_OPENING_EXISTING_SKIRMISH) {
         return 0;
     }
     for (unit = battle->unitLists[UNIT_GENUS_PC].tail; unit != NULL; unit = unit->prev) {
@@ -2456,7 +2459,7 @@ u16 btlTargetGetOpeningSide(void)
         return datCalcRand(DATCALC_RAND_PERCENT) < chance ? 0 : 2;
     }
     if (startFlags & 2) {
-        if (datGetFlag(FLG_DIFFICULTY_HARD) != 0 && !(gBtl->startInfo.openingFlags & 8)) {
+        if (datGetFlag(FLG_DIFFICULTY_HARD) != 0 && !(gBtl->startInfo.openingFlags & BTL_OPENING_ENEMY_WILL_NOT_ENGAGE)) {
             u16 chance = 20.0f * ((f32)enemyLevel / (f32)partyLevel);
             u32 roll = datCalcRand(DATCALC_RAND_PERCENT);
             return chance < roll ? 0 : 2;
@@ -2634,7 +2637,7 @@ u32 btlTargetIsAnswerMetis(BtlUnit* unit)
     {
         return 0;
     }
-    if (unit->datUnit->id != 9)
+    if (unit->datUnit->id != PC_SHINJIRO_OR_METIS)
     {
         return 0;
     }
@@ -3067,7 +3070,7 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     }
     if (fifth != 0)
     {
-        result = (s8)((action->unit->flags3 & 0x20U) != 0 ? 0x12 : 2);
+        result = (s8)((action->unit->flags3 & BTLUNIT_FLAG3_DEAD_POSE) != 0 ? 0x12 : 2);
     }
     if (((hit->otherStatusFlags & 0x80000U) != 0) &&
         datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DEAD) != 0 &&
@@ -3077,7 +3080,8 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     }
     return result;
 }
-/* Unprototyped here: retail's call at 002d7510 sets a second argument register that btlSkillGetUnusableMessageId never reads; btlAction.c calls it with one. */
+/* Unprototyped here: retail's call at 002d7510 sets a second argument register that btlSkillGetUnusableMessageId never reads; btlAction.c calls it with one.
+ * The extra register is not a second selector. */
 extern u32 btlSkillGetUnusableMessageId();
 
 /* measured: btlTargetCalcActionResults opt_loop_invariants on 221 -> 0 (retail hoists flags | 2 and the scaled skill index out of the target loop and
@@ -3139,14 +3143,14 @@ void btlTargetCalcActionResults(BtlAction* action)
     }
     if (action->target.commandId == BTL_COMMAND_ITEM)
     {
-        flags |= 1;
+        flags |= BTL_HIT_CALC_ITEM;
     }
     isAllOut = gBtlSkillTable[skillId].effectKind == BTL_SKILL_EFFECT_ALL_OUT;
     user = action->unit->datUnit;
     user->passiveTrigger = 0;
     if (action->target.commandId == BTL_COMMAND_ITEM && action->target.itemId > 0)
     {
-        flags |= 1;
+        flags |= BTL_HIT_CALC_ITEM;
     }
     element = datCalcGetSkillAttribute(user, skillId);
     action->resultCount = 0;
@@ -3158,23 +3162,25 @@ void btlTargetCalcActionResults(BtlAction* action)
     action->unusableReason = 0;
     action->messageId = 0;
     action->voiceEventId = -1;
-    if (!(flags & 1) && datCalcIsWeaponSkill(skillId) == 0)
+    if (!(flags & BTL_HIT_CALC_ITEM) && datCalcIsWeaponSkill(skillId) == 0)
     {
+        /* Cost failures 1/2 map to banners by genus. The DIZZY override is EC-only here;
+         * unusableReason is a stop flag, not the banner index. */
         switch (datCalcGetSkillUsability(user, skillId))
         {
         case 1:
             action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3a : 0x3b;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_HP_PC : BTLMSG_LOW_HP_EC;
             break;
         case 2:
             action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3c : 0x3d;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_SP_PC : BTLMSG_LOW_SP_EC;
             break;
         }
         if (action->unit->genus == UNIT_GENUS_EC && datCalcChkBadStatus(user, UNIT_BADSTATUS_DIZZY) != 0)
         {
             action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? 0x3e : 0x3f;
+            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_PANIC_ERROR_PC : BTLMSG_PANIC_ERROR_EC;
         }
     }
     if (action->unusableReason == 1)
@@ -3227,7 +3233,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             recipientAction = action;
             recipient = user;
-            outcome = datCalcRollHitOutcome(user, user, skillId, flags | 2);
+            outcome = datCalcRollHitOutcome(user, user, skillId, flags | BTL_HIT_CALC_REPELLED);
             switch (outcome)
             {
             case BTL_HIT_OUTCOME_REPEL:
@@ -3382,7 +3388,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             }
             if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_NO_HP_CHECK) != 0)
             {
-                target->results[hitIndex].flags |= 0x40;
+                target->results[hitIndex].flags |= BTL_RESULT_FLAG_NO_HP_CHECK_SKILL;
             }
             if (isAllOut)
             {
@@ -3400,16 +3406,18 @@ void btlTargetCalcActionResults(BtlAction* action)
                           datCalcChkBadStatus(recipient, UNIT_BADSTATUS_DOWN) != 0) ||
                          (target->repelled == 1 && datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DOWN) != 0))
                 {
-                    target->results[hitIndex].flags |= 1;
+                    target->results[hitIndex].flags |= BTL_RESULT_FLAG_CLEAR_DOWN;
                     if (target->repelled == 1 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB)
                     {
-                        target->results[hitIndex].flags |= 2;
+                        target->results[hitIndex].flags |= BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN;
                     }
                 }
                 if (stumbles != 0)
                 {
                     target->results[hitIndex].flags |= BTL_RESULT_FLAG_ATTACKER_STUMBLES;
                 }
+                /* Action summary mask 0x02 marks a non-HIT, repel or stumble == 1. Otherwise count a
+                 * knockdown toward successCount. */
                 if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || stumbles == 1)
                 {
                     resultFlags |= 2;
@@ -3419,6 +3427,9 @@ void btlTargetCalcActionResults(BtlAction* action)
                     successCount++;
                 }
             }
+            /* Even on repel, results stay on the selected target; the death test is for the recipient.
+             * A nonnegative guard return (including zero) goes to target->skillId and sets ENDURE. A negative
+             * return sets targetSurvived. Either way this is the last hit in the list. */
             if (dead)
             {
                 text = datCalcRollInstantKillGuard(recipientAction->unit->datUnit, skillId);
@@ -3462,6 +3473,7 @@ void btlTargetCalcActionResults(BtlAction* action)
         target->resultCount = hitCount;
         target->hitClass = hitClass;
     }
+    /* Set action summary mask 0x01 when counted knockdowns equal the target count. */
     if (action->target.targetedCount == successCount)
     {
         resultFlags |= 1;

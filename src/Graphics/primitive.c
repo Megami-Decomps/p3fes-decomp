@@ -123,7 +123,7 @@ typedef struct
 extern void LAB_0035aa10(void);
 s32 PrimGetSerializedEntriesSize(void* animation);
 extern void* FUN_004c33d0(void* matrix, const void* scale, int combineOp);
-extern void FUN_004c2f30(int dst, u8* a, float* b);
+extern void FUN_004c2f30(int dst, u8* left, float* right);
 extern long FUN_004c1750(void* stream, void* buf, int size);
 extern long FUN_004c17f0(void* stream, void* buf, int size);
 /* These two entry points take the stream handle in one register at every
@@ -1002,11 +1002,10 @@ void H_NoopOneArg(u32 unused)
 
 }
 
-/* Applies a compact relocation stream to a loaded data block: each control byte holds a 1-, 2- or 3-byte word offset
- * (low bits select the form) or a run of consecutive words; every addressed word gets `base` added. */
+/* Each control byte holds a 1-, 2- or 3-byte word offset (low bits select the form) or a run of consecutive words. */
+/* Apply relocSize bytes of BMD fixups in place. Add base to each selected word, advancing by encoded word deltas
+ * or runs of 2 to 33 consecutive words. */
 // FUN_0035AC90
-
-
 void itfMesApplyRelocs(int* data, s32 base, u8* relocs, s32 relocSize)
 {
     u8* cursor;

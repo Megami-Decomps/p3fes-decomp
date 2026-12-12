@@ -40,7 +40,7 @@ void bpTexDestroy(void* textureData);
 void* bpTexGetFrame(void* textureData, s32 index);
 RwRaster* bpTexGetFrameRaster(const BpTexFrameData* frameData);
 void bpTexGetFrameUv(void* frameData, f32* uv);
-void bpTexGetFrameUvMode(void* frame, f32* uv, u32 mode);
+void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode);
 void bpTexSetQuadFrame(void* destination, void* frameData);
 void bpTexSetQuadCorners(void* destination, const f32* vertices);
 void bpTexSetQuadRect(void* destination, const f32* rect);

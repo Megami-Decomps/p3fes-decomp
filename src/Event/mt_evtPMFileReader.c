@@ -19,7 +19,7 @@ typedef struct KwlnTask KwlnTask;
 void evtPMCounterStart(EvtPMCounter* counter, u32 limit);
 u32 evtPMCounterStep(EvtPMCounter* counter);
 
-extern u16 Comu_FindEventFlag(u32 a, u32 b);
+extern u16 Comu_FindEventFlag(u32 a, u32 variantId);
 extern void evtPoolBytesAdd(u32 slot, u32 size);
 
 
@@ -83,7 +83,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 7;
             }
             break;
-        case 7:
+        case EVT_PM_READER_READY:
         default:
             break;
         }
@@ -106,7 +106,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 2;
             }
             break;
-        case 2:
+        case EVT_PM_READER_REQUEST_PM2:
             if (reader->useAllocatedTables == 1)
             {
                 reader->ownedTableB = evtPMCreateDefaultPm2(&reader->tableB);
@@ -122,7 +122,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 3;
             }
             break;
-        case 3:
+        case EVT_PM_READER_WAIT_PM2:
             loaded = H_Cdvd_IsFileLoaded(reader->dirB);
             if (loaded == 1)
             {
@@ -132,7 +132,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 evtPoolBytesAdd(EVT_POOL_PM2, fileSize);
             }
             break;
-        case 4:
+        case EVT_PM_READER_REQUEST_PM3:
             if (reader->useAllocatedTables == 1)
             {
                 reader->ownedTableC = evtPMCreateDefaultPm3(&reader->tableC);
@@ -148,7 +148,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 reader->state = 5;
             }
             break;
-        case 5:
+        case EVT_PM_READER_WAIT_PM3:
             loaded = H_Cdvd_IsFileLoaded(reader->dirC);
             if (loaded == 1)
             {
@@ -158,7 +158,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
                 evtPoolBytesAdd(EVT_POOL_PM3, fileSize);
             }
             break;
-        case 6:
+        case EVT_PM_READER_SET_EVENT_FLAG:
             flag = Comu_FindEventFlag(reader->eventId, reader->variantId);
             reader->eventFlag = flag;
             if (reader->eventFlag > 0)
@@ -168,7 +168,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             reader->state = 7;
             printf("end PMFileReader\n");
             break;
-        case 7:
+        case EVT_PM_READER_READY:
             break;
         }
     }
@@ -238,7 +238,7 @@ KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
-    return kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
+    return kwlnTaskInitEx("evtPMFileReader", KWLN_PRIO_EVENT_VIEWER, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
 }
 
 // Provisional name: the only difference from evtPMFileReaderCreateTask is a second re-zeroing of loadDirectory through the task's work data; its sole caller is the event viewer's evtEventViewerProcessSceneRead (the field root uses the other)
@@ -255,7 +255,7 @@ KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 sub
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
     reader->loadDirectory = 0;
-    task = kwlnTaskInitEx("evtPMFileReader", 0xf, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
+    task = kwlnTaskInitEx("evtPMFileReader", KWLN_PRIO_EVENT_VIEWER, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
     reader = dds3GetProcessWorkData(task);
     reader->loadDirectory = 0;
     return task;
@@ -274,7 +274,7 @@ u32 evtPMFileReaderIsReady(KwlnTask* task)
     }
 
     reader = (EvtPMReaderWork*)kwlnTaskGetWorkData(task);
-    if (reader->state == 7)
+    if (reader->state == EVT_PM_READER_READY)
     {
         return 1;
     }
@@ -320,7 +320,7 @@ u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFieldMajor, s32* outFie
     }
 
     reader = (EvtPMReaderWork*)kwlnTaskGetWorkData(task);
-    if (reader->state != 7)
+    if (reader->state != EVT_PM_READER_READY)
     {
         return 0;
     }
@@ -375,7 +375,7 @@ u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task)
     }
 
     reader = (EvtPMReaderWork*)kwlnTaskGetWorkData(task);
-    if (reader->state != 7)
+    if (reader->state != EVT_PM_READER_READY)
     {
         K_Assert("mt_evtPMFileReader.c", 0x175);
     }

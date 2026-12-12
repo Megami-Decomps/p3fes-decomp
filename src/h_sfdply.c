@@ -36,7 +36,7 @@ extern void* RpClumpStreamRead(RwStream* stream);
 extern void* func_004b69b0(const char* path);
 extern void* func_00464540(RwStream* stream);
 extern void* func_0048d960(const char* path);
-extern void* func_004b79d0(u32 size, const void* source);
+extern void* func_004b79d0(u32 dictionaryDescriptor, const void* source);
 extern void* RwTexDictionaryStreamRead(RwStream* stream);
 extern void PS2RNA_Init(void);
 
@@ -227,7 +227,7 @@ extern void func_005030f0(s32 threadId);
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
 extern void func_004b6350(void);
-extern void FUN_004b7630(void* param1);
+extern void FUN_004b7630(void* dictionaryDescriptor);
 
 typedef struct EeThreadStatus
 {
@@ -433,11 +433,11 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 1);
             switch (gSfdMovieTable[work->id].rasterKind)
             {
-            case 5:
-                work->renderTarget = RwRasterCreate(640, 448, 0x20, 0x584);
+            case HSFD_RASTER_640X448:
+                work->renderTarget = RwRasterCreate(640, 448, 0x20, (rwRASTERTYPETEXTURE | rwRASTERDONTALLOCATE | rwRASTERFORMAT8888));
                 break;
-            case 6:
-                work->renderTarget = RwRasterCreate(640, 368, 0x20, 0x584);
+            case HSFD_RASTER_640X368:
+                work->renderTarget = RwRasterCreate(640, 368, 0x20, (rwRASTERTYPETEXTURE | rwRASTERDONTALLOCATE | rwRASTERFORMAT8888));
                 break;
             }
             datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 0);
@@ -476,7 +476,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             screenWidth = (f32)kwlnGetMainCamera()->frameBuffer->width;
             screenHeight = (f32)kwlnGetMainCamera()->frameBuffer->height;
             recipZ = 1.0f / kwlnGetMainCamera()->nearPlane;
-            if (gSfdMovieTable[work->id].rasterKind == 5)
+            if (gSfdMovieTable[work->id].rasterKind == HSFD_RASTER_640X448)
             {
                 work->quads[0].u.els.scrVertex.x = 0.0f;
                 work->quads[1].u.els.scrVertex.x = 0.0f;
@@ -533,14 +533,14 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
     case HSFD_STATE_FADE_IN:
     case HSFD_STATE_PLAYING:
     case HSFD_STATE_FADE_OUT:
-        if (work->id == 1 || work->id == 35)
+        if (work->id == 1 || work->id == HSFD_P3CTOP2)
         {
             if (gPads[HPAD_PORT_1].btn.justPressed & 0x9FF)
             {
                 work->state = HSFD_STATE_CLEANUP;
             }
         }
-        else if (work->id != 32 && work->id != 33 && work->id != 42)
+        else if (work->id != HSFD_STAFF_ROLL_A && work->id != HSFD_STAFF_ROLL_B && work->id != HSFD_STAFF_ROLL_F)
         {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_START)
             {
@@ -555,14 +555,14 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 if (gSfdMovieTable[work->id].fadeEnabled != 0 &&
                     frame.frameNumber >= gSfdMovieTable[work->id].fadeStartFrame)
                 {
-                    if (work->id == 24 || work->id == 28 || work->id == 41)
+                    if (work->id == HSFD_P3CT030_01 || work->id == HSFD_P3CT002_00 || work->id == HSFD_P3FCT006)
                     {
-                        H_Fade_SetType(8);
+                        H_Fade_SetType(HFADE_CUSTOM);
                         H_Fade_SetCustomColor(255, 255, 255);
                     }
-                    else if (work->id == 23 || work->id == 10 || work->id == 15)
+                    else if (work->id == HSFD_P3CT029 || work->id == HSFD_P3CT008 || work->id == HSFD_P3CT019_01)
                     {
-                        H_Fade_SetType(8);
+                        H_Fade_SetType(HFADE_CUSTOM);
                         H_Fade_SetCustomColor(15, 31, 40);
                     }
                     work->fadeOutFrame = 0;
@@ -660,9 +660,9 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             sSfdLastMovieId = sSfdPendingMovieId;
             sSfdPendingMovieId = -1;
         }
-        if (work->id == 24 || work->id == 28)
+        if (work->id == HSFD_P3CT030_01 || work->id == HSFD_P3CT002_00)
         {
-            H_Fade_SetType(8);
+            H_Fade_SetType(HFADE_CUSTOM);
             H_Fade_SetCustomColor(255, 255, 255);
         }
         if (work->isStart != 0)
@@ -782,7 +782,7 @@ KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId)
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_SfdPlay", 7383, H_SfdPlay_UpdateTask,
+    task = kwlnTaskCreate(parent, "H_SfdPlay", KWLN_PRIO_SFD_PLAY, H_SfdPlay_UpdateTask,
                           H_SfdPlay_DestroyTask, work);
     if (task == NULL)
     {
@@ -807,7 +807,7 @@ KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id)
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_SfdPlay", 7383, H_SfdPlay_UpdateTask,
+    task = kwlnTaskCreate(parent, "H_SfdPlay", KWLN_PRIO_SFD_PLAY, H_SfdPlay_UpdateTask,
                           H_SfdPlay_DestroyTask, work);
     if (task == NULL)
     {
@@ -832,7 +832,7 @@ KwlnTask* H_SfdPlay_CreateTaskIdle(KwlnTask* parent)
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_SfdPlay", 7383, H_SfdPlay_UpdateTask,
+    task = kwlnTaskCreate(parent, "H_SfdPlay", KWLN_PRIO_SFD_PLAY, H_SfdPlay_UpdateTask,
                           H_SfdPlay_DestroyTask, work);
     if (task == NULL)
     {
@@ -862,7 +862,7 @@ u32 H_SfdPlayCmd_CALL_MOVIE(void)
         newWork = RwCalloc(1, sizeof(HSfd), HSFD_STREAM_HINT);
         if (newWork != NULL)
         {
-            task = kwlnTaskCreate(NULL, "H_SfdPlay", 7383, H_SfdPlay_UpdateTask,
+            task = kwlnTaskCreate(NULL, "H_SfdPlay", KWLN_PRIO_SFD_PLAY, H_SfdPlay_UpdateTask,
                                   H_SfdPlay_DestroyTask, newWork);
             if (task != NULL)
             {

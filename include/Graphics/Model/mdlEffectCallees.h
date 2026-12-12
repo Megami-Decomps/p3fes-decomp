@@ -12,7 +12,7 @@ u32 func_00491880(void);
 
 u32 FUN_004920a0(u32 handle);
 
-u32 func_00493710(u32 a, u32 b, u32 c);
+u32 func_00493710(u32 a, u32 triangleCount, u32 format);
 
 u32 func_00494be0(void);
 

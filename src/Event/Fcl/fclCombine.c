@@ -29,6 +29,8 @@ u32 datGetScenarioMode(void);
 
 
 
+/* Executable templates, not new storage. In NmNodeDesc the init, destroy, update and draw
+ * callbacks precede workSize (+0x10) and key[16] (+0x14). See docs/data-tables.md#fusion. */
 extern const NmNodeDesc sFclCombineRootNodeDesc;
 extern u8 sFclCombineRootListNodeDesc[]; // buffer at 0x6a46e0, addressed absolutely
 extern const NmNodeDesc sFclCombineSpreadNodeDesc;
@@ -178,7 +180,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
         case 0:
             switch (step->asset) {
             case FCL_LOAD_PSSTATUS:
-                bank->personaPanel = psStatusStart(bank->mainTask, 2, 5, 5);
+                bank->personaPanel = psStatusStart(bank->mainTask, PS_STATUS_FACILITY_COMBINE, 5, 5);
                 break;
             case FCL_LOAD_SPRITE_PACK: {
                 const FclShopSpritePackFile *pack = fclShopGetSpritePackFile(FCL_SHOP_VELVET_ROOM);
@@ -322,7 +324,7 @@ s32 fclCombineRootNodeTakeResult(FclCombineMain* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((nmNodeObject(task)->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
         fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 4, FCL_PANEL_EXIT);
         work = (s32*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_ROOT - 1] = 0;
@@ -383,6 +385,8 @@ s32 fclCombineRootNodeDraw(void)
 }
 
 /* Creates the 'RootList' node (the radial fusion-type menu); returns the address of its work pointer.
+ * The RootList descriptor at 0x6a46e0 is 0x24 bytes. Each copy transfers two 16-byte chunks and the last word:
+ * the float transfer copies the tail of the key, not a float parameter.
  * The node descriptor reaches nmSeqCreateNode through two stack copies, as in retail (zero-filled, copied from the template,
  * copied again). Measured: a plain struct copy `NmNodeDesc desc = sFclCombineRootListNodeDesc;` nd 91 (a zeroed descriptor
  * assigned from a temporary copy nd 63): the 128-bit block copy stays. */
@@ -564,7 +568,8 @@ u32 fclCombineRootListNodeInit(NmContext *unused, NmNode *node)
         s32 choice = *choiceEntry;
         s32 payloadSize;
 
-        /* The ordinary menu entries carry one animation node pointer. */
+        /* On EE the animation pointer payload size is 4, also FCL_MENU_HEXAGON. The last comparison assigns
+         * the size used by ordinary entries. Node IDs are choice + 1. */
         if (choice == FCL_MENU_CROSS || choice == FCL_MENU_PENTAGON || choice == (payloadSize = sizeof(FclPanelNode *))) {
             if (unlocked != 0 && fclCombineHasUnlockedRecipe(slots, spreads[i]) != 0) {
                 nmCmdListAddItem(list, choice + 1, sizeof(FclPanelNode *), labels[i]);
@@ -773,7 +778,7 @@ s32 fclCombineSpreadNodeTakeResult(FclCombineMain* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((nmNodeObject(task)->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
         work = (s32*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_SPREAD - 1] = 0;
         return *work;
@@ -877,6 +882,9 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         printf(sFclFieldVisibleText);
         H_Dbprt_FmtLog(sFclFieldVisibleLog);
         return nmStepDone;
+    /* Result messages read session flags. Ingredient success forwards only ACCIDENT even if the list also
+     * marked WILD_CARD. Recipe success checks WILD_CARD inside ACCIDENT, but the recipe roll uses mode 2
+     * and does not itself set WILD_CARD. */
     case FCL_SPREAD_STATE_INGREDIENT_PICK_START:
         work->state = FCL_SPREAD_STATE_INGREDIENT_PICK;
         /* fall through */
@@ -931,7 +939,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         work->state = FCL_SPREAD_STATE_EFFECT_WAIT;
         work->effectTask = fclCmbEffCreate(&work->summary);
         H_Fade_FadeOut();
-        H_Fade_SetType(5);
+        H_Fade_SetType(HFADE_TRANSITION2);
         H_Fade_SetDuration(0xA);
         fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 0, FCL_PANEL_EXIT);
         fclCmbEffQueueScript(work->effectTask, 0);
@@ -1041,6 +1049,8 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         fclCmbEffQueueScript(work->effectTask, 3);
         /* fall through */
     case FCL_SPREAD_STATE_EFFECT_LINK_WAIT:
+        /* Once the link effect finishes, state 22 goes directly to 27, not 23. With no link, closing the
+         * missing-link message leads to fade-out instead. */
         if (fclCmbEffIsBusy(work->effectTask) == 0) {
             work->state = FCL_SPREAD_STATE_LEVEL_UP_MESSAGE;
         }
@@ -1097,7 +1107,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             levelUpShade = sFclLevelUpShade;
             psModelFadeColor((KwlnTask *)fclCmbEffGetModelTask(work->effectTask), &levelUpShade, 5);
             work->initialBonusExp = work->bonusExp;
-            psStatusSetStateON(bank->personaPanel, 8);
+            psStatusSetStateON(bank->personaPanel, PS_STATUS_FADE_IN);
             psStatusSetLabelMode(bank->personaPanel, 0);
         }
         break;
@@ -1107,6 +1117,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         u32 nextLevelExp;
         s32 targetExp;
         s32 expStep;
+        /* EXP processing looks up stock again by result ID. This does not prove the earlier commit succeeded. */
         work->state = FCL_SPREAD_STATE_EXP_ANIM;
         persona = datPersonaGetHeroPersonaById(work->resultPersona.id);
         previousExp = datPersonaGetExp(persona);
@@ -1124,7 +1135,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->expStep = 0x2D;
         }
         work->expFrame = 0;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 0xA);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_FUSION_EXP_START);
         /* fall through */
     }
     case FCL_SPREAD_STATE_EXP_ANIM: {
@@ -1156,7 +1167,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             levelUpScene.param.unitId = 1;
             levelUpScene.param.personaId = work->resultPersona.id;
             levelUpScene.personaPanel = bank->personaPanel;
-            psStatusSetStateON(levelUpScene.personaPanel, 8);
+            psStatusSetStateON(levelUpScene.personaPanel, PS_STATUS_FADE_IN);
             psStatusSetLabelMode(bank->personaPanel, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 0);
             psStatusSetFadeOutFrames(bank->personaPanel, 0);
@@ -1170,7 +1181,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->brpBaseRequest = NULL;
             work->state = FCL_SPREAD_STATE_FADE_OUT;
             nmMesWindowOpenCurrent(bank->message);
-            psStatusSetStateON(bank->personaPanel, 0x10);
+            psStatusSetStateON(bank->personaPanel, PS_STATUS_FADE_OUT);
             bank->flags &= ~FCL_COMBINE_MAIN_LEVELUP_ACTIVE;
         }
         break;
@@ -1185,14 +1196,14 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         work->state = FCL_SPREAD_STATE_FADE_IN;
         H_Fade_FadeOut();
         H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
-        H_Fade_SetType(8);
+        H_Fade_SetType(HFADE_CUSTOM);
         H_Fade_SetDuration(0xA);
         /* fall through */
     case FCL_SPREAD_STATE_FADE_IN:
         if (H_Fade_IsFadeOutDone() != 0) {
             H_Fade_FadeIn();
             H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
-            H_Fade_SetType(8);
+            H_Fade_SetType(HFADE_CUSTOM);
             H_Fade_SetDuration(0x1E);
             work->state = FCL_SPREAD_STATE_EFFECT_REVEAL_START;
         }
@@ -1291,7 +1302,7 @@ s32 fclCombineHelpNodeTakeResult(FclCombineMain* owner)
     if (task == 0 || task->obj == 0) {
         return -1;
     }
-    if ((nmNodeObject(task)->flags & 8) != 0) {
+    if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
         work = (s32*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_HELP - 1] = 0;
         fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_EXIT);
@@ -1345,7 +1356,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
     switch (work->flags) {
     case 0:
         break;
-    case 2:
+    case FCL_HELP_ENTER:
         fclCombineSetFieldVisible(1);
         printf(sFclFieldVisibleFormat, sFclFieldVisibleFile, 0x22);
         printf(sFclFieldVisibleText);
@@ -1360,7 +1371,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         printf(sFclFieldHiddenText);
         H_Dbprt_FmtLog(sFclFieldHiddenLog);
         /* fall through */
-    case 3:
+    case FCL_HELP_WAIT_MENU:
         if (fclPanelStreamIsSettled(work->task->result) == 0) {
             break;
         }
@@ -1368,7 +1379,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         work->flags = 4;
         nmCmdListUnlockInput(owner);
         /* fall through */
-    case 4:
+    case FCL_HELP_SELECT:
         if (nmCmdListGetConfirmed(owner) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             nmCmdListLockInput(owner);
@@ -1383,7 +1394,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
             fclRowMenuPlayHelpLeavePanels(work->task);
         }
         break;
-    case 5: {
+    case FCL_HELP_WAIT_TOPIC: {
         FclShopGatedNode *selected;
         if (fclPanelStreamIsSettled(work->task->result) == 0) {
             break;
@@ -1393,7 +1404,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         nmMesWindowRequestCurrentMessage(selected->row->messageId);
         /* fall through */
     }
-    case 6:
+    case FCL_HELP_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->flags = 3;

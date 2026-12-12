@@ -16,19 +16,17 @@ u32 gHeapAllocCount;     // 007ce044
 u32 gHeapCursor;         // 007ce040
 
 // FUN_001919c0. Initialize the retail heap allocation table.
-void H_Malloc_Init(void* table, u32 size)
+void H_Malloc_Init(HHeapAlloc* memory, u32 size)
 {
     u32 i;
-    HHeapAlloc* entries;
 
-    gHeapAllocs = (HHeapAlloc*)table;
-    gHeapEnd = (u32)table + size;
+    gHeapAllocs = memory;
+    gHeapEnd = (u32)memory + size;
     gHeapAllocCount = 500;
-    entries = (HHeapAlloc*)table;
     for (i = 0; i < gHeapAllocCount; i++)
     {
-        entries[i].memory = NULL;
-        entries[i].size = 0;
+        memory[i].memory = NULL;
+        memory[i].size = 0;
     }
     gHeapCursor = 0;
 }

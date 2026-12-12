@@ -144,12 +144,12 @@ typedef struct FclRowMenu {
     NmContext *task;    /* 0x0c. List that presents the results */
 } FclRowMenu;
 
-void fclRowMenuPlayPanel(FclRowMenu *task, u32 index, u32 mode);
-void fclRowMenuPlayEnterPanels(FclRowMenu *task);
-void fclRowMenuPlayLeavePanels(FclRowMenu *task);
-void fclRowMenuPlayHelpLeavePanels(FclRowMenu *task);
-void fclRowMenuPlayTopicSelectedPanels(FclRowMenu *task);
-void fclRowMenuPlayTopicDonePanels(FclRowMenu *task);
+void fclRowMenuPlayPanel(FclRowMenu *menu, u32 index, u32 mode);
+void fclRowMenuPlayEnterPanels(FclRowMenu *work);
+void fclRowMenuPlayLeavePanels(FclRowMenu *work);
+void fclRowMenuPlayHelpLeavePanels(FclRowMenu *work);
+void fclRowMenuPlayTopicSelectedPanels(FclRowMenu *work);
+void fclRowMenuPlayTopicDonePanels(FclRowMenu *work);
 
 typedef char FclRowMenuSizeCheck[(sizeof(FclRowMenu) == 0x10) ? 1 : -1];
 
@@ -188,15 +188,15 @@ void fclRowMenuDestroy(FclRowMenu *work);
 u32 fclRowMenuUpdate(FclRowMenu *work);
 void fclRowMenuDraw(FclRowMenu *work);
 void fclShopBookListDestroy(NmContext *ctx);
-u32 fclShopBookRegistListUpdate(NmContext *ctx);
-void fclShopRequestListDestroy(NmContext *ctx);
+u32 fclShopBookRegistListUpdate(NmContext *owner);
+void fclShopRequestListDestroy(NmContext *owner);
 s32 fclShopAcceptRequest(u32 requestId);
 u32 fclShopRefreshRequestRow(NmContext *ctx, NmNode *link);
 void fclShopBookListOpenDetail(NmContext *ctx);
 void fclShopBookListSetSortMode(NmContext *ctx, s32 mode);
 u32 fclShopBookListUpdate(NmContext *ctx);
 u32 fclShopRequestListUpdate(NmContext *ctx);
-u32 fclShopRefreshOfferRows(NmContext *ctx);
+u32 fclShopRefreshOfferRows(NmContext *owner);
 u32 fclShopTradeListStep(NmContext *ctx);
 u32 fclShopListShowCursor(NmContext *ctx);
 u32 fclShopListHideCursor(NmContext *ctx);
@@ -350,10 +350,10 @@ typedef struct FclShopCalendar {
 } FclShopCalendar;
 
 int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
-u32 H_Maestro_IsAnimationFinished(KwlnTask *task);
+u32 H_Maestro_IsAnimationFinished(KwlnTask *hmaestroTask);
 
 u32 fclShopGetPendingDeliveryState(FclShopCalendar *calendar);
-u32 fclShopRequestRequirementMet(s16 personaId);
+u32 fclShopRequestRequirementMet(s16 requestId);
 s32 fclShopPickTalkMessage(s32 shopIndex);
 s32 fclShopGetRequestDeadlineState(s16 slot);
 void fclShopCancelRequest(s32 requestId);

@@ -67,16 +67,10 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 /* Removing this loses brDataHasUpcomingSkill (MATCH nd0 -> MISMATCH nd78) - measured W161. */
 
 // Retail uses separate 12-entry effect/skill result arrays and passes their counts to the selected dispatcher.
-/* Field auto-heal decision of a party member (a follower in the field brawl): collects its usable healing skills
- * (pbCollectHealSkills) and healing skill cards (pbCollectHealSkillCards), then uses a card first when its HP is at
- * or below 30 % of the maximum and a card exists, else casts the best skill (pbUseBestHealSkill), else uses the best
- * card (pbUseBestHealSkillCard); returns 1 when it healed and 0 when it had nothing to heal with.
- * The two HP operands of the 30 % tests are not loaded in the current source, so the rule rests on the shape of the
- * tests and the traced behaviour. */
+/* Return 1 after dispatching a self-heal skill or card; 0 lets the field combatant attack instead. The early exit
+ * and card preference read uninitialized values in this decompilation. No HP threshold is established. */
 // FUN_001FC720
-
-
-u32 pbTryAutoHeal(u8* event)
+u32 pbTryAutoHeal(u8* unit)
 {
     s32 in_v1;
     s32 in_s0;
@@ -89,24 +83,24 @@ u32 pbTryAutoHeal(u8* event)
     if (in_v1 / 3 < in_v1)
         return 0;
 
-    if ((~*(u16*)event & 4) == 0)
+    if ((~*(u16*)unit & 4) == 0)
         K_Assert("pb_main.c", 0xaa);
 
-    pbCollectHealSkills((PbPersonaEvent*)event, effectResults, &effectCount);
-    pbCollectHealSkillCards(event, skillResults, &skillCount);
+    pbCollectHealSkills((PbPersonaEvent*)unit, effectResults, &effectCount);
+    pbCollectHealSkillCards(unit, skillResults, &skillCount);
     if (in_s0 <= in_s0 * 30 / 100 && skillCount != 0)
     {
-        pbUseBestHealSkillCard(event, skillResults, skillCount);
+        pbUseBestHealSkillCard(unit, skillResults, skillCount);
         result = 1;
     }
     else if (effectCount != 0)
     {
-        pbUseBestHealSkill(event, effectResults, effectCount);
+        pbUseBestHealSkill(unit, effectResults, effectCount);
         result = 1;
     }
     else if (in_s0 >= in_s0 * 30 / 100 && skillCount != 0)
     {
-        pbUseBestHealSkillCard(event, skillResults, skillCount);
+        pbUseBestHealSkillCard(unit, skillResults, skillCount);
         result = 1;
     }
     else
@@ -116,11 +110,10 @@ u32 pbTryAutoHeal(u8* event)
 
     return result;
 }
-/* Adds friend experience to a party member from an enemy's experience value, scaled by the level difference (enemy
- * level - member level, clamped -10..+10, table sPbLevelDiffRates) and at least 1 (brfAddFriendExperience); returns
- * the amount given. */
+/* Scale enemy EXP by sPbLevelDiffRates using enemy level minus the member's Persona level, clamped to -10..+10.
+ * Truncate the result to whole EXP, with a minimum of 1; award it via brfAddFriendExperience and return that
+ * amount. */
 // FUN_001FC870
-
 int pbAddFriendExpFromEnemy(u8* event, DatUnit* target)
 {
     PbPersonaEvent* ev;
@@ -151,12 +144,9 @@ int pbAddFriendExpFromEnemy(u8* event, DatUnit* target)
     brfAddFriendExperience(ev->pcId, (s32)amount);
     return (s32)amount;
 }
-/* Collects the party member's skills that can be used outside battle and heal HP (Dia, Diarama, Diarahan with a
- * positive HP preview and skill kind 0) into result[] and *count (pbCollectHealSkills); prints the previews and the
- * count (debug text). */
+/* List usable Dia, Diarama and Diarahan IDs in skill order and write the count. Require camp use, kind 0 and a
+ * positive self-heal preview; log previews and count without casting. */
 // FUN_001FC980
-
-
 void pbCollectHealSkills(PbPersonaEvent* event, u16* result, s32* count)
 {
     DatPersonaWork* persona;

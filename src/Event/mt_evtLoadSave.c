@@ -95,8 +95,7 @@ extern s32 evtWorkCountNodesOfKind(s32 kind, EvtEventWork* work);
 extern s32 evtWorkCountNodes(EvtEventWork* work);
 extern s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
 
-/* Editor save: computes and writes the section table of a PM2-format file from the event's nodes.
- * measured: opt_lifetimes on splits the node/child cursors of the thirteen numbering loops into short ranges ($a0/$v1 instead of saved registers,
+/* measured: opt_lifetimes on splits the node/child cursors of the thirteen numbering loops into short ranges ($a0/$v1 instead of saved registers,
  * 638 -> 191 edits) and opt_loop_invariants on keeps each loop's kind constant in a register (191 -> 79). The remaining differences were three
  * spellings: the running size starts as `totalSize = 0; totalSize += 0x20;` (an `= 0x20` folds to one instruction), the file's path-block size is
  * formed before the switch, and `sectionCount++` (not `= 3`) after the first section. The version byte is `(s8)mode + '0'`: retail narrows the mode to
@@ -104,6 +103,8 @@ extern s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Index child effects and paths, then write the 32-byte PMD header and 16-byte directory entries with
+ * file-relative byte offsets. PM2 lists scene sections, PM3 only child records. PM1 asserts and returns. */
 // Provisional name: the full 479-line section-table writer was only partly string-backed (retail string "path data no=%d\n")
 // FUN_0038DAD0
 void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
@@ -984,7 +985,7 @@ void evtLoadChildFromRecord(EvtSceneSource* source, EvtChildNode* child, s32 ind
             break;
         }
         break;
-    case 2:
+    case EVT_UNIT_MODE_MOTION_CHANGE:
         if (child->payload.h00366eb0.half18 < 10 || child->payload.h00366eb0.half18 > 500) {
             child->payload.h00366eb0.half18 = 100;
         }
@@ -1213,7 +1214,7 @@ void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
                 payload = &source->records[i].payload;
             }
             child->payload.init.word0c = payload->init.word0c;
-            if (child->payload.choices.operation >= 4) {
+            if (child->payload.choices.operation >= EVT_BUP_RECORD_MODE_LIMIT) {
                 child->payload.init.word00 = 0;
                 child->payload.init.word04 = 0;
                 child->payload.init.word08 = 0;
@@ -1329,7 +1330,7 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
     s32 format;
     s32 i;
 
-    if (((EvtEffectTable*)work->effectTable)->count <= 0) {
+    if (work->effectTable->count <= 0) {
         return;
     }
     node = (EvtNode*)evtNodeCreate(EVT_NODE_KIND_P3EFF, work);
@@ -1476,7 +1477,7 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
             child->payload.init.word14 = payload->init.word14;
             switch (child->payload.choices.operation) {
             case 0:
-            case 5:
+            case EVT_CEVENT_UWAKI_HAKKAKU:
                 record = &source->records[i];
                 blockIndex = record->blockIndex;
                 if (child->ownedPath == NULL) {
@@ -2253,12 +2254,12 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 evtMessageWindowSetTextArg(&work->messageWindow, 6, name);
             }
         }
-        if (evtGetMajorNo(work) == 0x328 && evtGetMinorNo(work) == 1) {
+        if (evtGetMajorNo(work) == COMU_EVENT_NO_HOLIDAY_WAKEUP && evtGetMinorNo(work) == 1) {
             comuId = datGetSecondComuEvent(&comuIdOut);
             if (comuId != NULL) {
                 evtMessageWindowSetTextArg(&work->messageWindow, 0, comuGetLinkShortName(*comuId));
             }
-        } else if (evtGetMajorNo(work) == 0x329 && evtGetMinorNo(work) == 1) {
+        } else if (evtGetMajorNo(work) == COMU_EVENT_NO_INVITATION && evtGetMinorNo(work) == 1) {
             request = comuSasoiGetPreparedInvitation();
             if (request != NULL) {
                 socialLink = datGetActiveSocialLink();
@@ -2284,7 +2285,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(timerState->prompts[0].placeId));
             }
-        } else if (evtGetMajorNo(work) == 0x38e && evtGetMinorNo(work) == 1) {
+        } else if (evtGetMajorNo(work) == COMU_EVENT_NO_MOVIE_INVITATION && evtGetMinorNo(work) == 1) {
             socialLink = datGetActiveSocialLink();
             if (datIsSocialLinkIdValid(socialLink) == 0) {
                 K_Assert("mt_evtLoadSave.c", 0xd14);
@@ -2626,7 +2627,7 @@ typedef struct {
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*update)(KwlnTask* task));
+void evtRequestLoad(EvtEventWork* work, u32 eventNo, u32 partNo, u32 sequenceIndex, u32 arg, void* (*nextState)(KwlnTask* task));
 void evtStartNpcLoad(EvtEventWork* work, u32 pending);
 
 

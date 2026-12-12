@@ -38,6 +38,8 @@
 #include "GameIds/aiTactic.h"
 #include "Battle/btlMessageIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "hsndIds.h"
+#include "Main/Battle/Cmd/bp_list.h"
 
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
@@ -170,31 +172,31 @@ void bcmBeginCommandInput(void)
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    if (work->panelFlags & 1)
+    if (work->panelFlags & BCM_DISABLE_ATTACK)
         printf("ATTACK : OFF\n");
     else
         printf("ATTACK : ON\n");
-    if (work->panelFlags & 2)
+    if (work->panelFlags & BCM_DISABLE_SKILL)
         printf("SKILL : OFF\n");
     else
         printf("SKILL : ON\n");
-    if (work->panelFlags & 4)
+    if (work->panelFlags & BCM_DISABLE_ITEM)
         printf("ITEM : OFF\n");
     else
         printf("ITEM : ON\n");
-    if (work->panelFlags & 8)
+    if (work->panelFlags & BCM_DISABLE_PERSONA)
         printf("PERSONA : OFF\n");
     else
         printf("PERSONA : ON\n");
-    if (work->panelFlags & 0x10)
+    if (work->panelFlags & BCM_DISABLE_ESCAPE)
         printf("ESCAPE : OFF\n");
     else
         printf("ESCAPE : ON\n");
-    if (work->panelFlags & 0x20)
+    if (work->panelFlags & BCM_DISABLE_WAIT)
         printf("WAIT : OFF\n");
     else
         printf("WAIT : ON\n");
-    if (work->panelFlags & 0x40)
+    if (work->panelFlags & BCM_DISABLE_OPERATION)
         printf("OPERATION : OFF\n");
     else
         printf("OPERATION : ON\n");
@@ -232,18 +234,18 @@ void bcmBeginCommandInput(void)
     bcmCheckEscapeCommandUsable();
     bcmCheckWaitCommandUsable();
     work->tutorialFlags = 0;
-    if (bcmIsFusionSpellMessagePending()) work->tutorialFlags |= 1;
-    if (bcmIsTacticsTutorialPending()) work->tutorialFlags |= 2;
-    if (bcmCanStartBasicTutorial()) work->tutorialFlags |= 4;
-    if (work->tutorialFlags & 2)
+    if (bcmIsFusionSpellMessagePending()) work->tutorialFlags |= BCM_TUTORIAL_FUSION_SPELL;
+    if (bcmIsTacticsTutorialPending()) work->tutorialFlags |= BCM_TUTORIAL_TACTICS;
+    if (bcmCanStartBasicTutorial()) work->tutorialFlags |= BCM_TUTORIAL_BASIC;
+    if (work->tutorialFlags & BCM_TUTORIAL_TACTICS)
     {
         bcmStartTacticsTutorial();
     }
-    else if (work->tutorialFlags & 4)
+    else if (work->tutorialFlags & BCM_TUTORIAL_BASIC)
     {
         bcmStartBasicTutorial();
     }
-    else if (work->tutorialFlags & 1)
+    else if (work->tutorialFlags & BCM_TUTORIAL_FUSION_SPELL)
     {
         bcmStartFusionSpellMessage();
     }
@@ -284,7 +286,7 @@ void bcmEndCommandInput(void)
             }
         }
     }
-    if (work->flags & 0x20000)
+    if (work->flags & BCM_FLAG_ANALYZE_TIMER_AT_OPEN)
     {
         if (~work->flags & BCM_FLAG_ANALYZE_MESSAGE)
         {
@@ -296,16 +298,16 @@ void bcmEndCommandInput(void)
         btlSetPreloadTarget(work->analyzeTargetUnitId);
         btlActionArmTurnTimer(2);
     }
-    if (work->flags & 0x40000)
+    if (work->flags & BCM_FLAG_ORACLE_TIMER_AT_OPEN)
     {
         if (~work->flags & 0x8000) btlActionDisarmTurnTimer(1);
     }
-    else if (work->flags & 0x8000) btlActionArmTurnTimer(1);
-    if (work->flags & 0x80000)
+    else if (work->flags & BCM_FLAG_ORACLE_REQUESTED) btlActionArmTurnTimer(1);
+    if (work->flags & BCM_FLAG_HELP_TIMER_AT_OPEN)
     {
         if (~work->flags & 0x10000) btlActionDisarmTurnTimer(0);
     }
-    else if (work->flags & 0x10000) btlActionArmTurnTimer(0);
+    else if (work->flags & BCM_FLAG_HELP_REQUESTED) btlActionArmTurnTimer(0);
     if (work->flags & BCM_FLAG_OWNED_RESOURCE) bcmDestroyOwnedResourceImpl();
     if (work->flags & BCM_FLAG_SUPPORT_LIST) bcmDestroySupportList();
     if (work->flags & BCM_FLAG_TACTICS_LIST) bcmDestroyTacticsList();
@@ -377,15 +379,15 @@ void bcmUpdate(void)
     }
     work->panel.weight = (f32)work->panelFadeFrame / 16.0f;
     refresh = 0;
-    if ((work->pendingDestroy & 1) && (bcmPanelIsTransitioning() == 0)) {
+    if ((work->pendingDestroy & BCM_DESTROY_SKILL_LIST) && (bcmPanelIsTransitioning() == 0)) {
         bcmDestroySkillList();
         work->pendingDestroy &= ~1;
     }
-    if ((work->pendingDestroy & 2) && (bcmPanelIsTransitioning() == 0)) {
+    if ((work->pendingDestroy & BCM_DESTROY_COMMAND_RESOURCES) && (bcmPanelIsTransitioning() == 0)) {
         bcmDestroyCommandResources();
         work->pendingDestroy &= ~2;
     }
-    if ((work->pendingDestroy & 4) && (bcmPanelIsTransitioning() == 0)) {
+    if ((work->pendingDestroy & BCM_DESTROY_OPERATION_LIST) && (bcmPanelIsTransitioning() == 0)) {
         bcmDestroyOperationList();
         work->pendingDestroy &= ~4;
     }
@@ -406,7 +408,7 @@ void bcmUpdate(void)
     case BCM_STATE_BASIC_TUTORIAL:
         if (bpTutaIsActive() == 0) {
             bppMainShowForCommand();
-            if (work->tutorialFlags & 1) {
+            if (work->tutorialFlags & BCM_TUTORIAL_FUSION_SPELL) {
                 bcmStartFusionSpellMessage();
             } else {
                 bcmOpenCommandWheel();
@@ -424,7 +426,7 @@ void bcmUpdate(void)
             if (!(flags & BCM_FLAG_REFRESHED) && (work->pendingDestroy == 0)) {
                 K_ASSERT((~flags & BCM_FLAG_SKILL_LIST) != 0, 0x2b5);
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L1) {
-                    if ((work->availableCommands & 4) && (bpMiscGetSupportKind() != 2)) {
+                    if ((work->availableCommands & BCM_AVAILABLE_OPERATION) && (bpMiscGetSupportKind() != 2)) {
                         bseRequestSelection(1);
                         work->state = BCM_STATE_SUPPORT_LIST;
                         work->supportSubState = 1U;
@@ -462,7 +464,7 @@ void bcmUpdate(void)
                             } else {
                                 bcmDestroyOwnedResourceThunk();
                                 bcmCreateSkillList();
-                                refresh |= 3;
+                                refresh |= (BCM_REFRESH_WHEEL | BCM_REFRESH_SKILL);
                             }
                             break;
                         case BCM_WHEEL_ITEM:
@@ -475,7 +477,7 @@ void bcmUpdate(void)
                             } else {
                                 bcmDestroyOwnedResourceThunk();
                                 bcmCreateItemList();
-                                refresh |= 5;
+                                refresh |= (BCM_REFRESH_WHEEL | BCM_REFRESH_ITEM);
                             }
                             break;
                         case BCM_WHEEL_OPERATION:
@@ -491,7 +493,7 @@ void bcmUpdate(void)
                             } else {
                                 bcmDestroyOwnedResourceThunk();
                                 bcmCreateOperationList();
-                                refresh |= 0x11;
+                                refresh |= (BCM_REFRESH_WHEEL | BCM_REFRESH_OPERATION);
                             }
                             break;
                         case BCM_WHEEL_PERSONA:
@@ -504,7 +506,7 @@ void bcmUpdate(void)
                             } else {
                                 bcmDestroyOwnedResourceThunk();
                                 bcmCreatePersonaList();
-                                refresh |= 9;
+                                refresh |= (BCM_REFRESH_WHEEL | BCM_REFRESH_PERSONA);
                             }
                             break;
                         case BCM_WHEEL_ESCAPE:
@@ -530,7 +532,7 @@ void bcmUpdate(void)
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) && (work->commandMessageIndex != BCM_WHEEL_ATTACK)) {
                         work->commandMessageIndex = BCM_WHEEL_ATTACK;
                         bcmPanelResetCursor();
-                        refresh |= 1;
+                        refresh |= BCM_REFRESH_WHEEL;
                     } else {
                         forward = 0;
                         backward = 0;
@@ -558,7 +560,7 @@ void bcmUpdate(void)
                             }
                             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             bcmPanelMoveCursorDown(work->commandMessageIndex);
-                            refresh |= 1;
+                            refresh |= BCM_REFRESH_WHEEL;
                         } else if (backward != 0) {
                             command = work->commandMessageIndex;
                             if (command > BCM_WHEEL_ATTACK) {
@@ -568,7 +570,7 @@ void bcmUpdate(void)
                             }
                             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             bcmPanelMoveCursorUp(work->commandMessageIndex);
-                            refresh |= 1;
+                            refresh |= BCM_REFRESH_WHEEL;
                         }
                     }
                 }
@@ -579,7 +581,7 @@ void bcmUpdate(void)
         if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
-                refresh |= 1;
+                refresh |= BCM_REFRESH_WHEEL;
             } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 if (!(work->rows[work->rowList.selected].flags & 1)) {
                     bcmConfirmSkill();
@@ -587,8 +589,8 @@ void bcmUpdate(void)
             } else {
                 work->rowList.flags &= ~1u;
                 bpListUpdate(&work->rowList);
-                if (work->rowList.flags & 1) {
-                    refresh |= 2;
+                if (work->rowList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                    refresh |= BCM_REFRESH_SKILL;
                 }
             }
         }
@@ -597,14 +599,14 @@ void bcmUpdate(void)
         if ((bcmIsInputLocked() == 0) && !(work->flags & BCM_FLAG_REFRESHED)) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                 bcmFinishPanelTransition();
-                refresh |= 1;
+                refresh |= BCM_REFRESH_WHEEL;
             } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 bcmConfirmItem();
             } else {
                 work->itemList.flags &= ~1u;
                 bpListUpdate(&work->itemList);
-                if (work->itemList.flags & 1) {
-                    refresh |= 4;
+                if (work->itemList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                    refresh |= BCM_REFRESH_ITEM;
                 }
             }
         }
@@ -616,7 +618,7 @@ void bcmUpdate(void)
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     bcmDestroyPersonaList();
                     bcmFinishPanelTransition();
-                    refresh |= 1;
+                    refresh |= BCM_REFRESH_WHEEL;
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) {
                     bpPersonaLoad(work->personaRows[work->personaList.selected].id);
                     bcmSetPanelFadeOutRequest();
@@ -635,8 +637,8 @@ void bcmUpdate(void)
                 } else {
                     work->personaList.flags &= ~1u;
                     bpListUpdate(&work->personaList);
-                    if (work->personaList.flags & 1) {
-                        refresh |= 8;
+                    if (work->personaList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                        refresh |= BCM_REFRESH_PERSONA;
                     }
                 }
             }
@@ -656,7 +658,7 @@ void bcmUpdate(void)
                     } else {
                         work->personaList.scroll = work->personaList.selected - 2;
                     }
-                    refresh |= 8;
+                    refresh |= BCM_REFRESH_PERSONA;
                     work->personaSubState = 0;
                 } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                     DatPersonaWork* current = datPersonaGetByPcId(PC_HERO);
@@ -704,11 +706,11 @@ void bcmUpdate(void)
                     case BCM_ROW_ALL_MEMBERS:
                     case BCM_ROW_MEMBER:
                         bcmCreateTacticsList();
-                        refresh |= 0x20;
+                        refresh |= BCM_REFRESH_TACTICS;
                         break;
                     case BCM_ROW_SUPPORT:
                         bcmCreateSupportList();
-                        refresh |= 0x40;
+                        refresh |= BCM_REFRESH_SUPPORT;
                         break;
                     }
                     switch (action->type) {
@@ -728,12 +730,12 @@ void bcmUpdate(void)
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
                     bcmCommitTactics();
                     bcmFinishPanelTransition();
-                    refresh |= 1;
+                    refresh |= BCM_REFRESH_WHEEL;
                 }
                 work->operationList.flags &= ~1u;
                 bpListUpdate(&work->operationList);
-                if (work->operationList.flags & 1) {
-                    refresh |= 0x10;
+                if (work->operationList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                    refresh |= BCM_REFRESH_OPERATION;
                 }
             }
         }
@@ -745,12 +747,12 @@ void bcmUpdate(void)
                 bcmReturnToOperationList();
             } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) {
                 bcmConfirmTactic();
-                refresh |= 0x10;
+                refresh |= BCM_REFRESH_OPERATION;
             } else {
                 work->tacticsList.flags &= ~1u;
                 bpListUpdate(&work->tacticsList);
-                if (work->tacticsList.flags & 1) {
-                    refresh |= 0x20;
+                if (work->tacticsList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                    refresh |= BCM_REFRESH_TACTICS;
                 }
             }
             break;
@@ -768,7 +770,7 @@ void bcmUpdate(void)
                 } else {
                     work->selectionResult = bseGetSelectionResult();
                     bcmConfirmTacticTarget();
-                    refresh |= 0x10;
+                    refresh |= BCM_REFRESH_OPERATION;
                     bcmReturnToOperationList();
                 }
             }
@@ -785,12 +787,12 @@ void bcmUpdate(void)
             } else {
                 work->supportList.flags &= ~1u;
                 bpListUpdate(&work->supportList);
-                if (work->supportList.flags & 1) {
-                    refresh |= 0x40;
+                if (work->supportList.flags & BPLIST_FLAG_SELECTION_CHANGED) {
+                    refresh |= BCM_REFRESH_SUPPORT;
                 }
             }
             break;
-        case 9:
+        case BCM_SUPPORT_STATE_WAIT_OVERLAY_CLOSE:
             if (bcmPanelIsOverlayAnimating() == 0) {
                 bcmDestroySupportList();
                 work->state = BCM_STATE_OPERATION_LIST;
@@ -823,10 +825,10 @@ void bcmUpdate(void)
                         btlSoundCloseRecord();
                         switch (btlGetEncountId()) {
                         case BTLENCOUNT_EMPRESS_EMPEROR:
-                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0x88);
+                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ANALYZE_EMPRESS_EMPEROR);
                             break;
                         default:
-                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0x87);
+                            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ANALYZE_START);
                             break;
                         }
                         flags = work->flags;
@@ -840,7 +842,7 @@ void bcmUpdate(void)
                 }
             }
             break;
-        case 2:
+        case BCM_SUPPORT_STATE_WAIT_ANALYZE:
             if (basIsAnalyzePending() == 0) {
                 flags = work->flags;
                 if (!(flags & BCM_FLAG_SUPPORT_SHORTCUT)) {
@@ -851,7 +853,7 @@ void bcmUpdate(void)
                 }
             }
             break;
-        case 3:
+        case BCM_SUPPORT_STATE_ANALYZE_CANCEL_CHOICE:
             nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
@@ -885,7 +887,7 @@ void bcmUpdate(void)
                 }
             }
             break;
-        case 4:
+        case BCM_SUPPORT_STATE_ANALYZE_CANCEL_DONE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -893,7 +895,7 @@ void bcmUpdate(void)
                 bcmCloseSupportList();
             }
             break;
-        case 5:
+        case BCM_SUPPORT_STATE_HELP_CANCEL_CHOICE:
             nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
@@ -920,7 +922,7 @@ void bcmUpdate(void)
                 }
             }
             break;
-        case 6:
+        case BCM_SUPPORT_STATE_HELP_CANCEL_DONE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -928,7 +930,7 @@ void bcmUpdate(void)
                 bcmCloseSupportList();
             }
             break;
-        case 7:
+        case BCM_SUPPORT_STATE_ORACLE_CANCEL_CHOICE:
             nmMesWindowUpdateCurrent(0);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(0);
@@ -953,7 +955,7 @@ void bcmUpdate(void)
                 }
             }
             break;
-        case 8:
+        case BCM_SUPPORT_STATE_ORACLE_CANCEL_DONE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -965,25 +967,25 @@ void bcmUpdate(void)
         break;
     }
 
-    if (refresh & 1) {
+    if (refresh & BCM_REFRESH_WHEEL) {
         bcmRefreshCommandWheel();
     }
-    if (refresh & 2) {
+    if (refresh & BCM_REFRESH_SKILL) {
         bcmUpdateSkillListPanel();
     }
-    if (refresh & 4) {
+    if (refresh & BCM_REFRESH_ITEM) {
         bcmUpdateItemListPanel();
     }
-    if (refresh & 8) {
+    if (refresh & BCM_REFRESH_PERSONA) {
         bcmUpdatePersonaListPanel();
     }
-    if (refresh & 0x10) {
+    if (refresh & BCM_REFRESH_OPERATION) {
         bcmUpdateOperationListPanel();
     }
-    if (refresh & 0x20) {
+    if (refresh & BCM_REFRESH_TACTICS) {
         bcmUpdateTacticsListPanel();
     }
-    if (refresh & 0x40) {
+    if (refresh & BCM_REFRESH_SUPPORT) {
         bcmUpdateSupportListPanel();
     }
     flags = work->flags;
@@ -1104,25 +1106,25 @@ void bcmRefreshCommandWheel(void)
         switch (selector)
         {
         case BCM_WHEEL_ATTACK:
-            if (work->availableCommands & 0x20) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_ATTACK) loopRequest = 1;
             break;
         case BCM_WHEEL_SKILL:
-            if (work->availableCommands & 1) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_SKILL) loopRequest = 1;
             break;
         case BCM_WHEEL_ITEM:
-            if (work->availableCommands & 2) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_ITEM) loopRequest = 1;
             break;
         case BCM_WHEEL_OPERATION:
-            if (work->availableCommands & 4) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_OPERATION) loopRequest = 1;
             break;
         case BCM_WHEEL_PERSONA:
-            if (work->availableCommands & 8) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_PERSONA) loopRequest = 1;
             break;
         case BCM_WHEEL_ESCAPE:
-            if (work->availableCommands & 0x10) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_ESCAPE) loopRequest = 1;
             break;
         case BCM_WHEEL_WAIT:
-            if (work->availableCommands & 0x40) loopRequest = 1;
+            if (work->availableCommands & BCM_AVAILABLE_WAIT) loopRequest = 1;
             break;
         }
         if (loopRequest)
@@ -1153,7 +1155,7 @@ void bcmOpenCommandWheel(void)
     bcmRefreshCommandWheel();
     work->flags |= BCM_FLAG_REFRESHED;
     bcmPanelOpen(work->commandMessageIndex);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0x11);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, HSND_BSE_COMMAND_WHEEL_OPEN);
     work->state = BCM_STATE_WHEEL;
 }
 
@@ -1386,7 +1388,7 @@ void bcmCheckSkillCommandUsable(void)
 {
     DatPersonaWork* persona;
     u16* skills;
-    void* special;
+    const DatCalcRecipeRow* special;
     s32 count;
     s32 i;
     BcmWork* work;
@@ -1408,9 +1410,9 @@ void bcmCheckSkillCommandUsable(void)
     {
         work->flags |= BCM_FLAG_NO_SKILL_USABLE;
     }
-    else if ((work->panelFlags & 2) == 0)
+    else if ((work->panelFlags & BCM_DISABLE_SKILL) == 0)
     {
-        work->availableCommands |= 1;
+        work->availableCommands |= BCM_AVAILABLE_SKILL;
     }
 }
 
@@ -1430,7 +1432,7 @@ void bcmCreateSkillList(void)
     s32 out;
     u32 selectedSkill;
     s32 visible;
-    u16* special;
+    const DatCalcRecipeRow* special;
     BcmPanelRecordA* row;
     BcmPanelRecordA* rowBase;
     BtlUnit* misc;
@@ -1445,11 +1447,11 @@ void bcmCreateSkillList(void)
     count = datPersonaCountValidSkills(persona);
     skills = datPersonaGetSkills(persona);
     out = 0;
-    special = (u16*)datCalcGetAvailableFusionSpell();
+    special = datCalcGetAvailableFusionSpell();
     if (special != NULL)
     {
         p->rows[0].flags = 0;
-        p->rows[0].id = *special;
+        p->rows[0].id = special->result;
         p->rows[0].flags |= 2;
         if (datCalcGetSkillUsability(misc->datUnit, p->rows[0].id))
         {
@@ -1827,9 +1829,9 @@ void bcmCheckItemCommandUsable(void)
     {
         p->flags |= BCM_FLAG_NO_ITEM_USABLE;
     }
-    else if ((p->panelFlags & 4) == 0)
+    else if ((p->panelFlags & BCM_DISABLE_ITEM) == 0)
     {
-        p->availableCommands |= 2;
+        p->availableCommands |= BCM_AVAILABLE_ITEM;
     }
 }
 
@@ -2170,8 +2172,8 @@ void bcmCheckPersonaCommandUsable(void)
         work->flags |= BCM_FLAG_NO_PERSONA_SWITCH;
         return;
     }
-    if ((work->panelFlags & 8) == 0)
-        work->availableCommands |= 8;
+    if ((work->panelFlags & BCM_DISABLE_PERSONA) == 0)
+        work->availableCommands |= BCM_AVAILABLE_PERSONA;
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
@@ -2449,22 +2451,22 @@ void bcmBuildOperationRows(void)
     {
         switch (partyIds[i])
         {
-        case 2:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-            if (datGetScenarioMode() != 0 && partyIds[i] == 9 && tactics[i] == 10)
+        case PC_YUKARI:
+        case PC_MITSURU:
+        case PC_JUNPEI:
+        case PC_FUUKA:
+        case PC_AKIHIKO:
+        case PC_KEN:
+        case PC_SHINJIRO_OR_METIS:
+        case PC_KOROMARU:
+            if (datGetScenarioMode() != 0 && partyIds[i] == PC_SHINJIRO_OR_METIS && tactics[i] == AI_TACTIC_ORGIA_MODE)
                 continue;
             break;
         case 1:
             K_ASSERT(0, 0xbaf);
             break;
-        case 3:
-            if (tactics[i] == 10)
+        case PC_AIGIS:
+            if (tactics[i] == AI_TACTIC_ORGIA_MODE)
                 continue;
             break;
         }
@@ -2485,7 +2487,7 @@ void bcmBuildOperationRows(void)
         row->icon = unitIds[j];
         row->id = partyIds[j];
         row->value = tactics[j];
-        if (tactics[j] == 10)
+        if (tactics[j] == AI_TACTIC_ORGIA_MODE)
             row->flags |= 2;
         rowCount++;
     }
@@ -2502,40 +2504,40 @@ void bcmBuildOperationRows(void)
         if (btlActionIsTurnTimerRunning(2) != 0)
         {
             work->flags |= BCM_FLAG_ANALYZE_MESSAGE;
-            work->flags |= 0x20000;
+            work->flags |= BCM_FLAG_ANALYZE_TIMER_AT_OPEN;
         }
         if (btlActionIsTurnTimerRunning(1) != 0)
         {
-            work->flags |= 0x8000;
-            work->flags |= 0x40000;
+            work->flags |= BCM_FLAG_ORACLE_REQUESTED;
+            work->flags |= BCM_FLAG_ORACLE_TIMER_AT_OPEN;
         }
         if (btlActionIsTurnTimerRunning(0) != 0)
         {
-            work->flags |= 0x10000;
-            work->flags |= 0x80000;
+            work->flags |= BCM_FLAG_HELP_REQUESTED;
+            work->flags |= BCM_FLAG_HELP_TIMER_AT_OPEN;
         }
         work->flags &= ~0x100000;
         if (datGetFlag(FLG_ORACLE_USED) != 0)
-            work->flags |= 0x100000;
+            work->flags |= BCM_FLAG_ORACLE_USED;
         work->flags &= ~0x200000;
         if (btlActionGetReinforcementRosterState() != 0)
-            work->flags |= 0x200000;
+            work->flags |= BCM_FLAG_HELP_BLOCKED;
         work->requestHelpBlockedReason = (u16)btlActionGetReinforcementRosterState();
         work->operationRows[rowCount].flags = 0;
         work->operationRows[rowCount].type = BCM_ROW_SUPPORT;
         rowCount++;
         break;
-    case 2:
+    case BCM_SUPPORT_KIND_NONE:
         break;
     }
     work->operationTotal = rowCount;
     work->operationShown = rowCount;
     if (rowCount > 7)
         work->operationShown = 7;
-    if (!(work->panelFlags & 0x40))
+    if (!(work->panelFlags & BCM_DISABLE_OPERATION))
     {
         if (rowCount != 0)
-            work->availableCommands |= 4;
+            work->availableCommands |= BCM_AVAILABLE_OPERATION;
         else
             work->flags |= BCM_FLAG_NO_OPERATION_ROWS;
     }
@@ -2734,7 +2736,7 @@ void bcmCreateOperationRowTexts(void)
             work->operationLabels[i].second = handle;
             break;
         case BCM_ROW_SUPPORT:
-            if (work->supportKind == 2)
+            if (work->supportKind == BCM_SUPPORT_KIND_NONE)
                 K_ASSERT(0, 0xcd6);
             switch (work->supportKind)
             {
@@ -2802,7 +2804,7 @@ void bcmCommitTactics(void)
             break;
         }
     }
-    work->pendingDestroy |= 4;
+    work->pendingDestroy |= BCM_DESTROY_OPERATION_LIST;
 }
 
 /* measured: opt_loop_invariants on shares the indexed pair base across the calls
@@ -3000,7 +3002,7 @@ void bcmRefreshOperationRowTexts(void)
                 work->operationLabels[j].second = handle;
                 break;
             case BCM_ROW_SUPPORT:
-                if (work->supportKind == 2)
+                if (work->supportKind == BCM_SUPPORT_KIND_NONE)
                     K_ASSERT(0, 0xde2);
                 switch (work->supportKind)
                 {
@@ -3143,24 +3145,24 @@ u32 bcmIsItemBattleListEligible(s32 id)
 void bcmCheckAttackCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    if ((gBcmWork->panelFlags & 1) == 0)
-        gBcmWork->availableCommands |= 0x20;
+    if ((gBcmWork->panelFlags & BCM_DISABLE_ATTACK) == 0)
+        gBcmWork->availableCommands |= BCM_AVAILABLE_ATTACK;
 }
 
 // FUN_00205700
 void bcmCheckEscapeCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    if ((gBcmWork->panelFlags & 0x10) == 0)
-        gBcmWork->availableCommands |= 0x10;
+    if ((gBcmWork->panelFlags & BCM_DISABLE_ESCAPE) == 0)
+        gBcmWork->availableCommands |= BCM_AVAILABLE_ESCAPE;
 }
 
 // FUN_00205760
 void bcmCheckWaitCommandUsable(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    if ((gBcmWork->panelFlags & 0x20) == 0)
-        gBcmWork->availableCommands |= 0x40;
+    if ((gBcmWork->panelFlags & BCM_DISABLE_WAIT) == 0)
+        gBcmWork->availableCommands |= BCM_AVAILABLE_WAIT;
 }
 
 #pragma push
@@ -3793,17 +3795,17 @@ void bcmCreateSupportList(void)
                 work->panel.overlay.entries[entryIndex].kind = 0;
             break;
         case BCM_SUPPORT_REQUEST_HELP:
-            if (work->flags & 0x200000)
+            if (work->flags & BCM_FLAG_HELP_BLOCKED)
                 work->panel.overlay.entries[entryIndex].kind = 1;
-            else if (work->flags & 0x10000)
+            else if (work->flags & BCM_FLAG_HELP_REQUESTED)
                 work->panel.overlay.entries[entryIndex].kind = 2;
             else
                 work->panel.overlay.entries[entryIndex].kind = 0;
             break;
         case BCM_SUPPORT_ROW_2:
-            if (work->flags & 0x100000)
+            if (work->flags & BCM_FLAG_ORACLE_USED)
                 work->panel.overlay.entries[entryIndex].kind = 1;
-            else if (work->flags & 0x8000)
+            else if (work->flags & BCM_FLAG_ORACLE_REQUESTED)
                 work->panel.overlay.entries[entryIndex].kind = 2;
             else
                 work->panel.overlay.entries[entryIndex].kind = 0;
@@ -3995,11 +3997,11 @@ void bcmConfirmSupportCommand(void)
                 {
                 case BTLENCOUNT_EMPRESS_EMPEROR:
                     nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_ASK_EMPRESS_EMPEROR);
-                    nmMesWindowQueueCurrentChoice(7);
+                    nmMesWindowQueueCurrentChoice(BCM_SUPPORT_MSG_ANALYZE_CANCEL_YES_NO_EMPRESS_EMPEROR);
                     break;
                 default:
                     nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ANALYZE_CANCEL_ASK_KIND1);
-                    nmMesWindowQueueCurrentChoice(4);
+                    nmMesWindowQueueCurrentChoice(BCM_SUPPORT_MSG_ANALYZE_CANCEL_YES_NO_KIND1);
                     break;
                 }
                 break;
@@ -4016,21 +4018,21 @@ void bcmConfirmSupportCommand(void)
         }
         break;
     case BCM_SUPPORT_REQUEST_HELP:
-        if (work->flags & 0x200000)
+        if (work->flags & BCM_FLAG_HELP_BLOCKED)
         {
             switch (work->requestHelpBlockedReason)
             {
             case 1:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbc);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_HELP_TOO_FAR);
                 break;
             case 2:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbd);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_HELP_IN_BATTLE);
                 break;
             case 3:
                 btlSoundStopRecord();
-                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xbe);
+                btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_HELP_UNCONSCIOUS);
                 break;
             default:
                 K_ASSERT(0, 0x126e);
@@ -4038,7 +4040,7 @@ void bcmConfirmSupportCommand(void)
             }
             bcmCloseSupportList();
         }
-        else if (work->flags & 0x10000)
+        else if (work->flags & BCM_FLAG_HELP_REQUESTED)
         {
             btlSoundStopRecord();
             nmMesWindowOpenCurrent(bpResGetSupportMessage());
@@ -4046,11 +4048,11 @@ void bcmConfirmSupportCommand(void)
             {
             case 0:
                 nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_HELP_CANCEL_ASK);
-                nmMesWindowQueueCurrentChoice(0xa);
+                nmMesWindowQueueCurrentChoice(BCM_SUPPORT_MSG_HELP_CANCEL_YES_NO);
                 break;
             case 1:
                 nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_CALL_CANCEL_ASK);
-                nmMesWindowQueueCurrentChoice(0xd);
+                nmMesWindowQueueCurrentChoice(BCM_SUPPORT_MSG_CALL_CANCEL_YES_NO);
                 break;
             default:
                 K_ASSERT(0, 0x1288);
@@ -4061,19 +4063,19 @@ void bcmConfirmSupportCommand(void)
         else
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xb8);
-            work->flags |= 0x10000;
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_REQUEST_HELP);
+            work->flags |= BCM_FLAG_HELP_REQUESTED;
             bcmCloseSupportList();
         }
         break;
     case BCM_SUPPORT_ROW_2:
-        if (work->flags & 0x100000)
+        if (work->flags & BCM_FLAG_ORACLE_USED)
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xb0);
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ORACLE_UNAVAILABLE);
             bcmCloseSupportList();
         }
-        else if (work->flags & 0x8000)
+        else if (work->flags & BCM_FLAG_ORACLE_REQUESTED)
         {
             btlSoundStopRecord();
             nmMesWindowOpenCurrent(bpResGetSupportMessage());
@@ -4081,7 +4083,7 @@ void bcmConfirmSupportCommand(void)
             {
             case 1:
                 nmMesWindowRequestCurrentMessage(BCM_SUPPORT_MSG_ORACLE_CANCEL_ASK);
-                nmMesWindowQueueCurrentChoice(0x10);
+                nmMesWindowQueueCurrentChoice(BCM_SUPPORT_MSG_ORACLE_CANCEL_YES_NO);
                 break;
             default:
             case 0:
@@ -4093,8 +4095,8 @@ void bcmConfirmSupportCommand(void)
         else
         {
             btlSoundStopRecord();
-            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, 0xaf);
-            work->flags |= 0x8000;
+            btlSoundArmRecordRequest(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ORACLE_REQUEST);
+            work->flags |= BCM_FLAG_ORACLE_REQUESTED;
             bcmCloseSupportList();
         }
         break;
@@ -4105,14 +4107,14 @@ void bcmConfirmSupportCommand(void)
 // FUN_002078A0
 void bcmStartFusionSpellMessage(void)
 {
-    u16* values;
+    const DatCalcRecipeRow* recipe;
     BcmWork* work;
 
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
-    values = (u16*)datCalcGetAvailableFusionSpell();
-    K_ASSERT(values != NULL, 0x12d0);
-    bpeStartFusionSpellMessage(values[0], values[1], values[2]);
+    recipe = datCalcGetAvailableFusionSpell();
+    K_ASSERT(recipe != NULL, 0x12d0);
+    bpeStartFusionSpellMessage(recipe->result, recipe->first, recipe->second);
     work->state = BCM_STATE_FUSION_SPELL_MESSAGE;
 }
 
@@ -4145,49 +4147,49 @@ u32 bcmGetSkillIconIndex(u32 id)
 void bcmDisableAttackCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 1;
+    gBcmWork->panelFlags |= BCM_DISABLE_ATTACK;
 }
 
 // FUN_00207a10
 void bcmDisableSkillCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 2;
+    gBcmWork->panelFlags |= BCM_DISABLE_SKILL;
 }
 
 // FUN_00207A60
 void bcmDisableItemCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 4;
+    gBcmWork->panelFlags |= BCM_DISABLE_ITEM;
 }
 
 // FUN_00207AB0
 void bcmDisablePersonaCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 8;
+    gBcmWork->panelFlags |= BCM_DISABLE_PERSONA;
 }
 
 // FUN_00207B00
 void bcmDisableEscapeCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 0x10;
+    gBcmWork->panelFlags |= BCM_DISABLE_ESCAPE;
 }
 
 // FUN_00207B50
 void bcmDisableWaitCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 0x20;
+    gBcmWork->panelFlags |= BCM_DISABLE_WAIT;
 }
 
 // FUN_00207BA0
 void bcmDisableOperationCommand(void)
 {
     K_ASSERT(gBcmWork != NULL, 0x164);
-    gBcmWork->panelFlags |= 0x40;
+    gBcmWork->panelFlags |= BCM_DISABLE_OPERATION;
 }
 
 /* Enable the Attack command of the wheel (panelFlags bit 0x1 cleared).
@@ -4351,11 +4353,11 @@ u32 bcmIsWaitRequested(void)
 // FUN_00208010
 u32 bcmIsFusionSpellMessagePending(void)
 {
-    void* unit;
+    const DatCalcRecipeRow* recipe;
 
-    unit = datCalcGetAvailableFusionSpell();
-    if (unit != NULL) {
-        return bpeIsFusionSpellMessagePending(*(u16*)unit);
+    recipe = datCalcGetAvailableFusionSpell();
+    if (recipe != NULL) {
+        return bpeIsFusionSpellMessagePending(recipe->result);
     }
     return 0;
 }
@@ -4426,9 +4428,9 @@ u32 bcmCanStartBasicTutorial(void)
     } else {
         status = (u64)(datGetBadStatusNoDown(PC_AIGIS) & UNIT_BADSTATUS_STATUS_MASK);
     }
-    if (status == 1 || status == 2 || status == 4 || status == 8 ||
-        status == 0x10 || status == 0x20 || status == 0x40 ||
-        status == 0x80000 || status == 0x100000) {
+    if (status == 1 || status == UNIT_BADSTATUS_DISTRESS || status == UNIT_BADSTATUS_DIZZY || status == UNIT_BADSTATUS_FEAR ||
+        status == UNIT_BADSTATUS_RAGE || status == UNIT_BADSTATUS_FREEZE || status == UNIT_BADSTATUS_SHOCK ||
+        status == UNIT_BADSTATUS_DEAD || status == UNIT_BADSTATUS_DOWN) {
         return 0;
     }
     return 1;
@@ -4485,11 +4487,11 @@ void bcmFinishPanelTransition(void)
     state = work->state;
     switch (state) {
     case BCM_STATE_SKILL_LIST:
-        work->pendingDestroy |= 1;
+        work->pendingDestroy |= BCM_DESTROY_SKILL_LIST;
         bcmPanelCloseList();
         break;
     case BCM_STATE_ITEM_LIST:
-        work->pendingDestroy |= 2;
+        work->pendingDestroy |= BCM_DESTROY_COMMAND_RESOURCES;
         bcmPanelCloseList();
         break;
     case BCM_STATE_PERSONA_LIST:
@@ -4587,13 +4589,13 @@ u32 bcmIsCommandInputReady(void)
     return 0;
 }
 
-/* Collect the party ids of the type-1 rows of the action list (the party members the Tactics list shows) and play the
- * confirmation voice of one chosen at random through bcmPlayPartyVoiceForUnit. */
 /* Removing the schedule pragma below loses FUN_00208790 (MATCH nd0 -> MISMATCH nd117) - measured W161. */
-// FUN_00208790
 #pragma push
 #pragma optimization_level 3
 #pragma schedule off
+/* For an All Members tactic, pick a random member row and request that unit's voice. Include locked rows in the
+ * draw. The list must contain one to four members. */
+// FUN_00208790
 void bcmPlayRandomPartyVoice(void)
 {
     u32 ids[4];
@@ -4640,59 +4642,59 @@ void bcmPlayPartyVoiceForUnit(u32 unitId)
     case 0:
     case 1:
         break;
-    case 2:
+    case PC_YUKARI:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0xa2);
         } else {
             btlVoicePlayActionVoice(0xa3);
         }
         break;
-    case 3:
+    case PC_AIGIS:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0xf3);
         } else {
             btlVoicePlayActionVoice(0xf4);
         }
         break;
-    case 4:
+    case PC_MITSURU:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0x158);
         } else {
             btlVoicePlayActionVoice(0x159);
         }
         break;
-    case 5:
+    case PC_JUNPEI:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0x1a1);
         } else {
             btlVoicePlayActionVoice(0x1a2);
         }
         break;
-    case 6:
+    case PC_FUUKA:
         K_ASSERT(0, 0x149a);
         break;
-    case 7:
+    case PC_AKIHIKO:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0x1ea);
         } else {
             btlVoicePlayActionVoice(0x1eb);
         }
         break;
-    case 8:
+    case PC_KEN:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0x233);
         } else {
             btlVoicePlayActionVoice(0x234);
         }
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() == 0) {
             btlVoicePlayActionVoice(0x279);
         } else {
             btlVoicePlayActionVoice(0x46b);
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         if (btlSupportIsCharEventFlagSet(unitId) == 0) {
             btlVoicePlayActionVoice(0x2bd);
         } else {

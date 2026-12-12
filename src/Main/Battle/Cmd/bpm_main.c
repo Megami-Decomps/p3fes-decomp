@@ -31,7 +31,7 @@ void bpmInit(BpcPanelWork *work)
 void bpmShutdown(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
-    if ((sBpc324->flags & 1u) != 0) {
+    if ((sBpc324->flags & BPM_FLAG_ACTIVE) != 0) {
         bpmReleaseLabel();
     }
     sBpc324 = NULL;
@@ -51,7 +51,7 @@ void bpmShutdown(void)
 void bpmShowMessage(void* destination)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
-    if ((sBpc324->flags & 1u) != 0) {
+    if ((sBpc324->flags & BPM_FLAG_ACTIVE) != 0) {
         bpmReleaseLabel();
     }
     bpmSetLabel(bpmCreateLabel(destination));
@@ -61,7 +61,7 @@ void bpmShowMessage(void* destination)
 void bpmShowArchiveMessage(s32 handle, s32 recordIndex)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
-    if ((sBpc324->flags & 1u) != 0) {
+    if ((sBpc324->flags & BPM_FLAG_ACTIVE) != 0) {
         bpmReleaseLabel();
     }
     bpmSetLabel(itfMesMngBuildRecordTextWithSlots(100, 100, 0.0f, -1, 2, 6, handle, recordIndex));
@@ -101,7 +101,7 @@ void bpmUpdateLayout(void)
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
     atlas = bpResGetTexture(1);
-    if (work->flags & 1) {
+    if (work->flags & BPM_FLAG_ACTIVE) {
         timer = work->state;
         if (timer < 45) {
             work->state = timer + 1;
@@ -113,7 +113,7 @@ void bpmUpdateLayout(void)
     if ((~work->flags & 1u) != 0) {
         return;
     }
-    work->flags |= 2;
+    work->flags |= BPM_FLAG_LAYOUT_UPDATED;
 
     width = 0.0f;
     for (line = work->font; line != NULL; line = line->prev) {
@@ -319,7 +319,7 @@ void bpmSetLabel(FrFontLineLayout* label)
     bpTexSetQuadFrame(&work->glyphs[4], frame);
     bpTexSetQuadFrame(&work->glyphs[5], frame);
     work->state = 0;
-    flags = work->flags | 1u;
+    flags = work->flags | BPM_FLAG_ACTIVE;
     work->flags = flags;
     work->flags = flags & ~2u;
 }
@@ -328,7 +328,7 @@ void bpmSetLabel(FrFontLineLayout* label)
 u32 bpmIsActive(void)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
-    return sBpc324->flags & 1u;
+    return sBpc324->flags & BPM_FLAG_ACTIVE;
 }
 
 // FUN_00249180
@@ -338,7 +338,7 @@ void bpmHide(void)
 
     K_ASSERT(sBpc324 != NULL, 0x3d);
     work = sBpc324;
-    if (work->flags & 1)
+    if (work->flags & BPM_FLAG_ACTIVE)
     {
         bpmReleaseLabel();
         work->flags &= ~1;

@@ -50,9 +50,9 @@ extern u32 sKskListL2HoldFrames;
 extern u32 sKskListR2HoldFrames;
 extern char gFalseText; /* "FALSE", read through a sized object so the access is gp-relative */
 static RwRGBA sKskWindowTint = { 0, 84, 0, 168 }; // 007cc1b4
-extern void func_00494cc0(void* colorData);
+extern void func_00494cc0(void* material);
 extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
-extern void* K_SceneDraw_CreateScreenQuads(s32 count, u32 flags);
+extern void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags);
 extern void* func_00494be0(void);
 extern u32 func_00195790(void);
 // Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced; runev2 poked the colour word to opaque red and shot the Koromaru party-talk menu: identical, because that window is the message manager's, not the KSK window (no KSK window / list box notice was on screen); the poke of the judged object would not count as evidence either way
@@ -99,7 +99,7 @@ extern void* func_004d1170(void* manager, void* object);
 extern void* func_004d11f0(void);
 extern char* strcpy(char* destination, const char* source);
 extern int printf(const char* format, ...);
-extern void mdlEffectFlushInLayer(Model* mdl, s32 param);
+extern void mdlEffectFlushInLayer(Model* effect, s32 layer);
 s32 K_SceneDraw_DrawTransFldObjects(KwlnTask* task);
 s32 K_SceneDraw_DrawTransFldObjPreChar(KwlnTask* task);
 s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* charPtr2);
@@ -1003,18 +1003,18 @@ KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask)
 {
     KwlnTask* sceneDrawTask;
 
-    sceneDrawTask = kwlnTaskCreateWithAutoPriority(rootProcTask, 10, "scene draw CTL", NULL, NULL, NULL);
+    sceneDrawTask = kwlnTaskCreateWithAutoPriority(rootProcTask, KWLN_PRIO_GAME_ROOT_BASE, "scene draw CTL", NULL, NULL, NULL);
 
     K_FldShadow_CreateShadowMapTask(sceneDrawTask);
     kwlnTaskCreate(sceneDrawTask, "draw opac field", 2070, K_SceneDraw_UpdateDrwOpcFldTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw opac field object", 2071, K_SceneDraw_UpdateDrwOpcFldObjTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw character model", 2084, K_SceneDraw_UpdateDrwChrMdlTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans field obj preChar", 2095, K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw persona model", 4168, K_SceneDraw_UpdateDrwPrsnaMdlTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans field object", 4172, K_SceneDraw_UpdateDrwTrnsFldObjTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans field", 4173, K_SceneDraw_UpdateDrwTrnsFldTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans field(sort)", 4183, K_SceneDraw_UpdateDrwTrnsFldSrtTask, NULL, NULL);
-    kwlnTaskCreate(sceneDrawTask, "draw trans NPC(sort)", 4183, K_SceneDraw_UpdateDrwTrnsNpcSrtTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw opac field object", KWLN_PRIO_FIELD_OPAQUE_OBJECT, K_SceneDraw_UpdateDrwOpcFldObjTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw character model", KWLN_PRIO_DRAW_CHARACTER_MODEL, K_SceneDraw_UpdateDrwChrMdlTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans field obj preChar", KWLN_PRIO_EFFECT_ATTACH, K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw persona model", KWLN_PRIO_DRAW_PERSONA_MODEL, K_SceneDraw_UpdateDrwPrsnaMdlTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans field object", KWLN_PRIO_FIELD_TRANS_OBJECT, K_SceneDraw_UpdateDrwTrnsFldObjTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans field", KWLN_PRIO_FIELD_TRANS, K_SceneDraw_UpdateDrwTrnsFldTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans field(sort)", KWLN_PRIO_FIELD_TRANS_SORT, K_SceneDraw_UpdateDrwTrnsFldSrtTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw trans NPC(sort)", KWLN_PRIO_FIELD_TRANS_SORT, K_SceneDraw_UpdateDrwTrnsNpcSrtTask, NULL, NULL);
 
     return sceneDrawTask;
 }
@@ -2066,7 +2066,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->horizontalOffset = work->horizontalOffset + (f32)work->rect.w / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
-    case 2:
+    case K_WINDOW_DRAW_RIGHT_EDGE:
         RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
         if (!(work->verticalOffset < (f32)work->rect.h))
         {
@@ -2086,7 +2086,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->verticalOffset = work->verticalOffset + (f32)work->rect.h / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
-    case 3:
+    case K_WINDOW_DRAW_BOTTOM_EDGE:
         RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
         if (!(work->horizontalInset < (f32)work->rect.w))
         {
@@ -2106,7 +2106,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->horizontalInset = work->horizontalInset + (f32)work->rect.w / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
-    case 4:
+    case K_WINDOW_DRAW_LEFT_EDGE:
         RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
         if (!(work->verticalInset < (f32)work->rect.h))
         {
@@ -2126,7 +2126,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         work->verticalInset = work->verticalInset + (f32)work->rect.h / 2.0f;
         RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
         break;
-    case 5:
+    case K_WINDOW_FADE_IN:
         i = (u8)work->alphaStep; /* target alpha shares the scratch int; a separate local hoists the colorB.a load above the conversion */
         if (work->colorB.a < i)
         {
@@ -2140,10 +2140,10 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         }
         work->colorDataB->color = work->colorB;
         break;
-    case 6:
+    case K_WINDOW_LAYOUT:
         K_SceneDraw_LayoutKskWindow(task, &work->rect);
         break;
-    case 7:
+    case K_WINDOW_FADE_OUT:
         if (work->colorB.a > 0)
         {
             work->colorB.a--;
@@ -2159,7 +2159,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
             work->state++;
         }
         break;
-    case 8:
+    case K_WINDOW_STOP:
         return KWLNTASK_STOP;
     }
     if (work->fieldOfView != K_View_GetFov(kwlnGetMainCamera()))
@@ -2237,7 +2237,7 @@ u32 K_SceneDraw_IsKskWindowAnimating(const KwlnTask* task)
     const KWindowTaskWork* work;
 
     work = (const KWindowTaskWork*)task->workData;
-    if (work->state == 6 || work->state == 8)
+    if (work->state == K_WINDOW_LAYOUT || work->state == K_WINDOW_STOP)
     {
         return 0;
     }
@@ -2268,7 +2268,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
 
     localRect = *rect;
     work = (KWindowTaskWork*)task->workData;
-    if (work->state != 6)
+    if (work->state != K_WINDOW_LAYOUT)
     {
         return;
     }
@@ -2615,14 +2615,14 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
         manager->state++;
         break;
-    case 2:
+    case K_LIST_BOX_WAIT_WINDOW:
         if (K_SceneDraw_IsKskWindowAnimating(manager->windowTask) != 1)
         {
             K_SceneDraw_LayoutKskWindow(manager->windowTask, (RwRect*)&manager->x);
             manager->state++;
         }
         break;
-    case 3:
+    case K_LIST_BOX_INPUT:
         if (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_L2)
         {
             sKskListL2HoldFrames++;
@@ -2948,7 +2948,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         break;
     case 4: /* a table entry of its own in retail's jump table */
         break;
-    case 5:
+    case K_LIST_BOX_STOP:
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;

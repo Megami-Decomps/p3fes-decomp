@@ -113,7 +113,7 @@ typedef enum PerEfect2State
 } PerEfect2State;
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 #define HSFD_TABLE(base, index) ((u8*)(base) + ((index) * 0x28))
-extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
 #define HSFD_DECODE_SLOTS 6
@@ -864,7 +864,7 @@ KwlnTask* h_perefect2CreatePerEfect2DrawTask(KwlnTask* parent, const u32* config
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_PerEfect2Draw", 0x18bf,
+    task = kwlnTaskCreate(parent, "H_PerEfect2Draw", KWLN_PRIO_ETC_DRAW,
                           h_perefect2UpdatePerEfect2DrawTask, h_perefect2DestroyPerEfect2DrawTask, work);
     if (task == NULL)
     {
@@ -967,7 +967,7 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
         }
         break;
 
-    case 2:
+    case MAESTRO_MARK_SWING_UP:
         {
             GsTransition* anim;
             MaestroRenderNode* node;
@@ -991,7 +991,7 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
         }
         break;
 
-    case 3:
+    case MAESTRO_MARK_SWING_BACK:
         {
             GsTransition* anim;
             MaestroRenderNode* node;
@@ -1015,7 +1015,7 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
         }
         break;
 
-    case 4:
+    case MAESTRO_MARK_HOLD_AND_FADE:
         {
             GsTransition* anim;
             MaestroRenderNode* node;
@@ -1052,7 +1052,7 @@ void h_perefect2DestroySMark2SprDrawTask(KwlnTask* task)
 
 /* W318 measured: opt_loop_invariants on changes e0d0 nd689->672; object1064/window1072. */
 // FUN_00119960
-KwlnTask* h_perefect2CreateSMark2SprDrawTask(KwlnTask* parent, s32 effectType, void* blob)
+KwlnTask* h_perefect2CreateSMark2SprDrawTask(KwlnTask* parent, s32 effectType, MaestroBlobNode* blob)
 {
     MaestroMarkSpriteWork* work;
     KwlnTask* task;
@@ -1062,7 +1062,7 @@ KwlnTask* h_perefect2CreateSMark2SprDrawTask(KwlnTask* parent, s32 effectType, v
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_sMark2SprDraw", 0x18c1,
+    task = kwlnTaskCreate(parent, "H_sMark2SprDraw", KWLN_PRIO_ETC_DRAW_PLUS_2,
                           h_perefect2UpdateSMark2SprDrawTask, h_perefect2DestroySMark2SprDrawTask, work);
     if (task == NULL)
     {
@@ -1093,7 +1093,7 @@ void* h_perefect2GetCampResource(s32 resourceIndex)
 
 /* W318 measured: opt_loop_invariants on changes e630 nd411->330; object524/window592. */
 // FUN_00119A80
-void h_perefect2SetCampResource(s32 resourceIndex, void* resource)
+void h_perefect2SetCampResource(s32 resourceIndex, MaestroBlobNode* resource)
 {
     gCampResources[resourceIndex] = resource;
 }
@@ -1246,7 +1246,7 @@ KwlnTask* h_perefect2CreateCampSprSetupFileTask(KwlnTask* parent, u32 initialize
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_CampSprSetupFile", 0x18bf,
+    task = kwlnTaskCreate(parent, "H_CampSprSetupFile", KWLN_PRIO_ETC_DRAW,
                           h_perefect2UpdateCampSprSetupFileTask, h_perefect2DestroyCampSprSetupFileTask, work);
     if (task == NULL)
     {

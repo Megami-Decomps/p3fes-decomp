@@ -112,4 +112,14 @@ u32 K_Clump_HasBlendPassEntries(const KClumpFreeState* state);
 void K_Clump_FreeState(KClumpFreeState* state);
 u32 K_Clump_StateFlagIsSet(const KClumpFreeState* state);
 
+/* Atomic categories queued by K_Clump_AddAtomicCategory and drawn by the sorted transparency pass. */
+enum KClumpMaterialKind {
+    K_CLUMP_MAT_DUAL_PASS = 2,
+    K_CLUMP_MAT_ALPHA48 = 3,
+    K_CLUMP_MAT_ALPHA42 = 4,
+    K_CLUMP_MAT_PRIMARY_NO_ZWRITE = 7,
+    K_CLUMP_MAT_PRIMARY_ZWRITE = 8,
+    K_CLUMP_MAT_SECONDARY = 9,
+};
+
 #endif

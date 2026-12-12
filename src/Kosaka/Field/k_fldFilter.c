@@ -15,6 +15,7 @@
 #include "h_cdvd.h"
 #include "temporary.h"
 #include "rwEngineCalls.h"
+#include "rw/rwResourceStream.h"
 
 #define FLDFILTER_FILE_SIZE 74752 // in bytes
 
@@ -639,7 +640,7 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
                 {
                     weight = 0.0f;
                 }
-                FUN_0048d480(K_Field_Get()->rcRes[0]->curve, 10, weight, &dir, NULL);
+                FUN_0048d480(K_Field_Get()->rcRes[0]->curve, SPLINE_TIME_LINEAR, weight, &dir, NULL);
                 K_Draw_SetPointCenter(work->pointTask0, &dir);
                 K_Draw_SetPointCenter(work->pointTask1, &work->cameraPoints[lower]);
                 K_Draw_SetPointCenter(work->pointTask2, &work->cameraPoints[upper]);

@@ -268,4 +268,16 @@ void K_FldUnit_LoadEnemyTable(void);
 #define K_FldEnemy_InstallTable K_FldEnemy_InstallTable
 void K_FldUnit_ResetPcModelSlots(void);
 
+/* Collision mover animation exclusions during idle restoration. These are not universal clip IDs. */
+enum FldActorAnimation {
+    FLD_ANIM_ENEMY_STRIKE = 3,
+    FLD_ANIM_PC_ATTACK = 4,
+    FLD_ANIM_PC_KNOCKED_OUT = 21,
+};
+
+/* Field model FC_13; this is not another player character ID. */
+enum FldCharacterModelId {
+    FLD_CHAR_RYOJI_MODEL = 13,
+};
+
 #endif

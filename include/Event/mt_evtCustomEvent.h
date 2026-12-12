@@ -339,4 +339,156 @@ s32 evtCustomEventResId(s32 object);
 
 KwlnTask* evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId);
 
+/* EvtCustomBasho2SasoiWork.phase. */
+enum EvtBasho2Phase {
+    EVT_BASHO2_SHOW_INTRO = 2,
+    EVT_BASHO2_WAIT_INTRO = 3,
+    EVT_BASHO2_ASK = 4,
+    EVT_BASHO2_WAIT_CHOICE = 5,
+    EVT_BASHO2_SET_MODE_REPLY = 6,
+    EVT_BASHO2_WAIT_REPLY = 7,
+    EVT_BASHO2_STOP = 8,
+};
+
+/* EvtCustomMovieTaskWork.phase. */
+enum EvtGameOverPhase {
+    EVT_GAME_OVER_TAKE_TEXTURE = 2,
+    EVT_GAME_OVER_FADE_IN = 3,
+    EVT_GAME_OVER_INPUT = 4,
+    EVT_GAME_OVER_FADE_OUT_SET_CHOICE = 5,
+    EVT_GAME_OVER_STOP = 8,
+};
+
+/* Gift point tiers: the middle and high tiers select different messages and jumps. */
+enum EvtGiftOutcome {
+    EVT_GIFT_OUTCOME_MIDDLE = 2,
+    EVT_GIFT_OUTCOME_HIGH = 3,
+};
+
+/* EvtCustomWorkCD60.phase. */
+enum EvtGiftPhase {
+    EVT_GIFT_ASK_GIVE = 2,
+    EVT_GIFT_CHECK_GIVE = 3,
+    EVT_GIFT_ASK_CATEGORY = 4,
+    EVT_GIFT_WAIT_CATEGORY = 5,
+    EVT_GIFT_LIST_ITEMS = 6,
+    EVT_GIFT_CHECK_ITEM = 7,
+    EVT_GIFT_NO_ITEMS = 8,
+    EVT_GIFT_WAIT_NO_ITEMS = 9,
+    EVT_GIFT_SHOW_REACTION = 10,
+    EVT_GIFT_WAIT_REACTION = 11,
+    EVT_GIFT_JUMP_STOP = 12,
+};
+
+/* EvtCustomWorkB830.phase. */
+enum EvtHanDenwaPhase {
+    EVT_HAN_DENWA_START_CALL = 3,
+    EVT_HAN_DENWA_ASK_AVAILABLE = 4,
+    EVT_HAN_DENWA_CHECK_AVAILABLE = 5,
+    EVT_HAN_DENWA_BUSY = 6,
+    EVT_HAN_DENWA_WAIT_BUSY = 7,
+    EVT_HAN_DENWA_OFFER = 8,
+    EVT_HAN_DENWA_CHECK_OFFER = 9,
+    EVT_HAN_DENWA_OFFER_WITH_PERSONA = 10,
+    EVT_HAN_DENWA_ASK_WITH_PERSONA = 11,
+    EVT_HAN_DENWA_CHECK_CONFLICT = 12,
+    EVT_HAN_DENWA_DECLINE = 13,
+    EVT_HAN_DENWA_WAIT_DECLINE = 14,
+    EVT_HAN_DENWA_SHOW_LINK = 15,
+    EVT_HAN_DENWA_LIST_PERSONAS = 16,
+    EVT_HAN_DENWA_SHOW_PERSONA = 19,
+    EVT_HAN_DENWA_WAIT_PERSONA = 20,
+    EVT_HAN_DENWA_ASK_REPLACE = 23,
+    EVT_HAN_DENWA_CHECK_REPLACE = 24,
+    EVT_HAN_DENWA_SHOW_ORIGINAL_LINK = 25,
+    EVT_HAN_DENWA_SHOW_ORIGINAL_PERSONA = 26,
+    EVT_HAN_DENWA_WAIT_ORIGINAL_PERSONA = 27,
+    EVT_HAN_DENWA_LIST_ORIGINAL_PERSONAS = 28,
+    EVT_HAN_DENWA_COMMIT_INVITATION = 31,
+    EVT_HAN_DENWA_WAIT_CONFIRMATION = 32,
+    EVT_HAN_DENWA_STOP = 33,
+};
+
+/* EvtCustomDialogTaskWork.phase. */
+enum EvtHidukePhase {
+    EVT_HIDUKE_SHOW = 2,
+    EVT_HIDUKE_WAIT = 3,
+    EVT_HIDUKE_STOP = 4,
+};
+
+/* EvtCustomWork9830.phase. */
+enum EvtHiruPhase {
+    EVT_HIRU_OPEN_WINDOW = 2,
+    EVT_HIRU_NEXT_CANDIDATE = 3,
+    EVT_HIRU_SELECT_APPROACH = 4,
+    EVT_HIRU_START_NPC_PATH = 5,
+    EVT_HIRU_WAIT_PATH_PAUSE = 6,
+    EVT_HIRU_NPC_INTRO = 7,
+    EVT_HIRU_NPC_WAIT_ANSWER = 8,
+    EVT_HIRU_NPC_REPLY = 9,
+    EVT_HIRU_WAIT_RULE_REPLY = 10,
+    EVT_HIRU_RESUME_PATH = 19,
+    EVT_HIRU_WAIT_PATH_END = 20,
+    EVT_HIRU_REMOVE_NPC = 21,
+    EVT_HIRU_HERO_ALERT = 22,
+    EVT_HIRU_WAIT_HERO_ALERT = 23,
+    EVT_HIRU_HERO_INTRO = 24,
+    EVT_HIRU_HERO_WAIT_ANSWER = 25,
+    EVT_HIRU_HERO_REPLY = 26,
+    EVT_HIRU_STORE_PENDING = 40,
+    EVT_HIRU_STOP = 41,
+};
+
+/* EvtCustomHolyHogoWork.phase. */
+enum EvtHolyHogoPhase {
+    EVT_HOLY_HOGO_SHOW_NOTICE = 2,
+    EVT_HOLY_HOGO_WAIT_NOTICE = 3,
+    EVT_HOLY_HOGO_SHOW_TEXT = 4,
+    EVT_HOLY_HOGO_WAIT_TEXT = 5,
+    EVT_HOLY_HOGO_STOP = 6,
+};
+
+/* EvtCustomMessageTaskWork.phase. */
+enum EvtLinkMessagePhase {
+    EVT_LINK_MESSAGE_SHOW = 2,
+    EVT_LINK_MESSAGE_WAIT = 3,
+    EVT_LINK_MESSAGE_STOP = 4,
+};
+
+/* EvtCustomWorkA560.phase. */
+enum EvtParamUdPhase {
+    EVT_PARAM_UD_SHOW_CHANGE = 2,
+    EVT_PARAM_UD_WAIT_CHANGE = 3,
+    EVT_PARAM_UD_CHECK_LEVEL = 4,
+    EVT_PARAM_UD_WAIT_LEVEL = 5,
+    EVT_PARAM_UD_STOP = 8,
+};
+
+/* EvtCustomWorkE130.phase. */
+enum EvtPerukoePhase {
+    EVT_PERUKOE_SHOW_PERSONA = 2,
+    EVT_PERUKOE_WAIT_PERSONA = 3,
+    EVT_PERUKOE_STOP = 6,
+};
+
+/* EvtCustomWorkC3E0.phase. */
+enum EvtReceiveGiftPhase {
+    EVT_RECEIVE_GIFT_OPEN_WINDOW = 2,
+    EVT_RECEIVE_GIFT_SHOW_ITEM = 3,
+    EVT_RECEIVE_GIFT_WAIT_GIVE_ITEM = 4,
+    EVT_RECEIVE_GIFT_FINISH = 5,
+};
+
+/* EvtCustomWorkC090.phase. */
+enum EvtUwakiPhase {
+    EVT_UWAKI_NEXT_LINK = 2,
+    EVT_UWAKI_START_NPC_PATH = 3,
+    EVT_UWAKI_WAIT_NPC = 4,
+    EVT_UWAKI_START_REVERSE = 11,
+    EVT_UWAKI_WAIT_REVERSE = 12,
+    EVT_UWAKI_START_RETURN = 13,
+    EVT_UWAKI_WAIT_RETURN = 14,
+    EVT_UWAKI_STOP = 15,
+};
+
 #endif // MT_EVT_CUSTOM_EVENT_H

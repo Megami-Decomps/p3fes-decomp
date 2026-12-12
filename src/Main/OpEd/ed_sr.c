@@ -30,7 +30,7 @@ typedef struct EdResTailWork
     void* parent;         // 0x0004
     u8  pad_08[0x1244]; // 0x0008
     s32 mode;             // 0x124c
-    void* task;           // 0x1250
+    KwlnTask* task;       // 0x1250
     u32 frame;         // 0x1254 // Provisional name: the counter is only set and incremented and nothing reads it so frame is the counting role and not a named use of the value
 } EdResTailWork;
 
@@ -104,7 +104,7 @@ void edSrUpdate(void)
     case EDSR_MODE_CREDITS:
         work->frame++;
         if (edScrollIsRunning() == 0 &&
-            kwlnTaskExists((KwlnTask*)work->task) == 0) {
+            kwlnTaskExists(work->task) == 0) {
             H_Fade_FadeOut();
             work->mode = EDSR_MODE_FADE_OUT;
         }
@@ -126,14 +126,14 @@ void edSrStartCredits(void)
 {
     EdResTailWork* work;
     u32 id;
-    void* task;
+    KwlnTask* task;
 
     if (gEdSrWork == NULL) {
         K_Assert("ed_sr.c", 0x3d);
     }
     work = (EdResTailWork*)gEdSrWork;
     if (datGetScenarioMode() == 0) {
-        if (datGetFlag(0xb8e) != 0) {
+        if (datGetFlag(FLG_STAFF_ROLL_A) != 0) {
             id = 0x20;
         } else {
             id = 0x21;
@@ -196,15 +196,15 @@ void edSrDestroyEdsrTask(KwlnTask* task)
 u32 edSrRunCredits(void)
 {
     u32* root;
-    void* task;
+    KwlnTask* task;
     void* resource;
 
     if (gEdSrTask == NULL) {
         root = RwMalloc(0x1258, rwMEMHINTDUR_GLOBAL);
-        task = kwlnTaskCreateWithAutoPriority(NULL, 10, "edsr",
+        task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_GAME_ROOT_BASE, "edsr",
                                               edSrUpdateEdsrTask,
                                               edSrDestroyEdsrTask, root);
-        resource = kwlnTaskInitEx("edsr draw", 0x1cd8, 1, 2,
+        resource = kwlnTaskInitEx("edsr draw", KWLN_PRIO_EDSR_DRAW, 1, 2,
                                   edSrUpdateEdsrDrawTask, NULL, NULL);
         root[2] = (u32)resource;
         kwlnTaskAddChild(task, resource);

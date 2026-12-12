@@ -8,6 +8,13 @@
 #define PERSONA_FLAG_HEART_ITEM (1 << 2)
 
 #define PERSONA_MAX_SKILLS 8
+#define PERSONA_SKILL_SLOT_EMPTY 0 /* empty instance slot, not a global skill ID */
+#define PERSONA_PARTY_LEARN_SLOTS 32
+#define PERSONA_NORMAL_LEARN_SLOTS 16
+
+/* Definition flags that skip registration, not instance flags. */
+#define DAT_PERSONA_DEF_SKIP_REGISTER_08 0x08
+#define DAT_PERSONA_DEF_SKIP_REGISTER_20 0x20
 
 
 typedef enum
@@ -116,7 +123,8 @@ typedef struct DatPersonaWork
     u16 skills[PERSONA_MAX_SKILLS];    // 0x0c See enum 'SkillId'
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x1c stats gained naturally. See enum PersonaStats
     u8 bonusStats[PERSONA_STAT_MAX];   // 0x21 stats gained through incense cards. See enum PersonaStats
-    u8 stats3[PERSONA_STAT_MAX];       // 0x26 temporary stat modifiers. See enum PersonaStats
+    u8 stats3[PERSONA_STAT_MAX];       // 0x26. Third stat layer: cleared on initialization, receives fusion stat carry and is copied on accident.
+                                       //       Evolution can copy the old bonusStats here. Lifetime outside these paths unresolved.
     u8 pad_2b;                         // 0x2b
     u32 unused002c;                        // 0x2c
     u32 unused0030;                        // 0x30

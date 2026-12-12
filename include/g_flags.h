@@ -168,6 +168,32 @@
 #define FLG_SICK_RECOVERY_60_BASE               2624 // idx 82 (1 << 0). pc 2..10: FLG_SICK_RECOVERY_60_BASE - pcId, 60 faster (the hero uses FLG_HERO_SICK_RECOVERY_60)
 #define FLG_FUSION_SPELL_FIRST                  5072 // idx 158 (1 << 16). Fusion spell n's unlock flag is FLG_FUSION_SPELL_FIRST + n: the camp's fusion spell list (h_campSystemDrawFusionSpellRecord) shows row n only when it is set
 
+#define FLG_EARLY_END_DAYPART_TRANSITION       335  // idx 10 (1 << 15). The early return in clndDayPartsStartTransition clears CLND_ACTION_RUNNING after caching date/time.
+#define FLG_ANSWER_DNG07_DORM_VARIANT          728  // idx 22 (1 << 24). For Answer dorm selects minor +300 rather than +200.
+#define FLG_USE_AGS_ASSETS                     752  // idx 23 (1 << 16). Answer branch chooses AGS rather than AGS2 panel and result; model path also switches bc001f vs bc001f_c9.
+#define FLG_DORM_SLEEP_SELECTED                2564 // idx 80 (1 << 4). comu_bed_in sets this for the sleep choice; clndStartDay clears it.
+#define FLG_EXAM_SCORE_CREDIT                  2576 // idx 80 (1 << 16). After E900_010, siken_002 checks this bit, adds five to aux 116 and clears it.
+#define FLG_STAFF_ROLL_A                       2958 // idx 92 (1 << 14). Selects staff roll 0x20 rather than 0x21 and the white rather than dark clear.
+#define FLG_HARVEST_SPOILS_ROLL                3032 // idx 94 (1 << 24). Replaces spoils roll limit 200 with 200/3; script setter god_of_harvests.
+#define FLG_HARVEST_FUSION_ACCIDENT_ROLL       3037 // idx 94 (1 << 29). Selects alternate accidentMode rolls; script setter god_of_harvests.
+#define FLG_SKIP_FIELD_BATTLE_FATIGUE_ROLL     3106 // idx 97 (1 << 2). set_tartaros toggles flag; bypasses 50% datUnitUpdatePcFatigue call after field fight.
+#define FLG_SANADA_EVENT_MODEL_VARIANT         3119 // idx 97 (1 << 15). call_sanada_event sets, mall init clears; selects model 0x500 plus matching idle/walk/run variants.
+#define FLG_SHUFFLE_SKIP_CHANCE_C              3168 // idx 99 (1 << 0). set_member clears then conditionally sets; bypasses chanceC roll in card builder.
+#define FLG_DORM_EVENT_VARIANT                 3584 // idx 112 (1 << 0). The dorm variant changes BGM and selects hero model 0x105.
+#define FLG_MONORAIL_EVE147_CUE                3641 // idx 113 (1 << 25). Monorail only: EVE_719 vs 720.
+#define FLG_SCHOOL_EVENT_VARIANT               3680 // idx 115 (1 << 0). The school variant changes ambience and selects hero model 0x104.
+#define FLG_F033_DEEP_BREATH_BGM               3823 // idx 119 (1 << 15). f033_001_init sets and set_tartaros clears; StartFieldBgm chooses HSND_BGM_DEEP_BREATH.
+#define FLG_BTL_KILLED_REAPER                  4097 // idx 128 (1 << 1). Defeating charId 0xc1 sets resultBonusFlags bit 0, latched here at battle end.
+#define FLG_VELVET_REQUESTS_INTRO_SEEN         4612 // idx 144 (1 << 4). comu_velvet_room tests flag==0 then COMM 0 rows 89/90 before setting the flag.
+#define FLG_VELVET_COMPENDIUM_INTRO_SEEN       4614 // idx 144 (1 << 6). comu_velvet_room tests flag==0 then COMM 0 row 92 or 91 before setting the flag.
+#define FLG_COMPANY_SHOP_HIDE_DATE             4639 // idx 144 (1 << 31). npc_company brackets the flag; shop sets HIDE_DATE_HUD entering, clears on release.
+#define FLG_MONORAIL_WIN_EVE149                4960 // idx 155 (1 << 0). Inside override returns 0x1bc unless eve_151 flag wins.
+#define FLG_MONORAIL_WIN_EVE151                4961 // idx 155 (1 << 1). First override returns 0x1ba when set by eve_151.
+#define FLG_MONORAIL_WIN_OVERRIDE              4962 // idx 155 (1 << 2). Gates the two result-index overrides.
+#define FLG_TIME25_FADE_PENDING                5138 // idx 160 (1 << 18). Time25 task creation sets it; Dark Hour fade-in clears and requests 40-frame HFADE_DAY.
+#define FLG_KEEP_SMAP_MARKED_CELLS             5140 // idx 160 (1 << 20). Suppresses clearing the 256 marked cells only, not all markers.
+#define FLG_EREBUS_VOICE_SCENE_SEEN            5631 // idx 175 (1 << 31). Scene 1B4 tests then latches before first-only packet sequence.
+
 #define FLG_MAX 5632
 
 #define FLG_ARR_SIZE (FLG_MAX / 32)

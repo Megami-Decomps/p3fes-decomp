@@ -88,7 +88,7 @@ typedef struct FldrcRes
     RwV3d colorA;         // 0xa20
     RwV3d colorB;         // 0xa2c
     HCdvd* hbnRequest;    // 0xa38. Field hit/light archive request
-    void* hbnBuffer;      // 0xa3c. Loaded .HBN payload
+    struct HbnHeader* hbnBuffer;      // 0xa3c. Loaded .HBN payload
     FldrcPayload* payload; // 0xa40
     HCdvd* fbnRequest;    // 0xa44. Field data archive request
     void* fbnBuffer;      // 0xa48. Cached .FBN payload
@@ -114,7 +114,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId);
 u32 K_Fldrc_Init(void);
 void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource);
 /* For an already cached .ENV, the request is the sentinel (HCdvd*)1. */
-HCdvd* K_Fldrc_RequestEnv(s32 variant);
+HCdvd* K_Fldrc_RequestEnv(s32 altMinorId);
 /* Applies the .ENV record of the field being loaded; 0 while the request is still loading. */
 u32 K_Fldrc_ApplyEnv(HCdvd* request, s32 archiveEntry);
 
@@ -186,5 +186,14 @@ void K_Fldrc_SetFilterIndex(KwlnTask* task, s32 value);
 void K_Fldrc_SetFilterType(KwlnTask* task, u32 value);
 void K_Fldrc_SetFilterDuration(KwlnTask* task, s32 value);
 void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value);
+
+/* The global fobj path, as opposed to a model under the current field major. */
+enum FldrcModelType {
+    FLDRC_MODEL_TYPE_GLOBAL_MODEL = 2,
+};
+
+/* FldrcRes.flags: select the collision world for camera and light attachment during transparent drawing. */
+#define FLDRC_FLAG_RENDER_SHADOW 0x40000000
+#define FLDRC_FLAG_RENDER_STATIC 0x80000000u
 
 #endif

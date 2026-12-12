@@ -14,6 +14,7 @@
 #include "libm.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "hsndIds.h"
 
 
 
@@ -40,12 +41,10 @@ void bpoShutdown(void)
     gBpoMainWork = NULL;
 }
 
-/* Start the 30-flip turn popup: quads get atlas frame 0x39 (mode 0) or 0x3a (mode 1), stream sound (1, 0xf, 2, 0xf),
- * timer 0, flags |= 3.
- * r2 attack run: bpoAnimateQuads runs the 31 flips after it. */
+/* r2 attack run: bpoAnimateQuads runs the 31 flips after it. */
+/* Restart the One More popup at timer 0 and play its sound. Set all three quads to atlas frame 0x39 for
+ * UNIT_GENUS_PC (mode 0) or 0x3a otherwise (mode 1). The popup fades to zero by frame 30. */
 // FUN_00251F40
-
-
 void bpoStartTurnPopup(s32 mode)
 {
     u32 flags;
@@ -69,7 +68,7 @@ void bpoStartTurnPopup(s32 mode)
     bpTexSetQuadFrame(work->quads[0], frame);
     bpTexSetQuadFrame(work->quads[1], frame);
     bpTexSetQuadFrame(work->quads[2], frame);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, 0xf);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, HSND_BSE_TURN_POPUP);
     work->timer = 0;
     flags = work->flags | 1;
     work->flags = flags;

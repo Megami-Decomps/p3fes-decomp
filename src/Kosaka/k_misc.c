@@ -132,7 +132,7 @@ KwlnTask* K_Misc_CreateDelayMdlFreeTask(Model* mdlToDestroy)
     }
 
     task = kwlnTaskCreateWithAutoPriority(NULL,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "delay model free",
                                           K_Misc_UpdateDelayMdlFreeTask,
                                           K_Misc_DestroyDelayMdlFreeTask,
@@ -251,7 +251,7 @@ KwlnTask* K_Misc_CreateScrShutdownTask(KwlnTask* scrTask)
     }
 
     task = kwlnTaskCreateWithAutoPriority(NULL, 
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "script shutdown(kosaka)",
                                           K_Misc_UpdateScrShutdownTask,
                                           K_Misc_DestroyScrShutdownTask,

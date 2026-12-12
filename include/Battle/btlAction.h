@@ -2,7 +2,7 @@
 #define BTLACTION_H
 
 #include "Battle/btlTarget.h"
-
+#include "Battle/btlActionHitFlags.h"
 typedef struct BtlUnit BtlUnit;
 
 // 28 bytes
@@ -107,14 +107,14 @@ struct KwlnTask;
 // `statusMask` leaves usable; bit 0x80000 of `statusMask` also requires the unit alive.
 BtlAction* btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMask);
 
-// 64 bytes. Candidate actions a target selection gathered (lives at BtlAction+0x88)
+// 64 bytes at BtlAction+0x88. Collection clears entries, count, selected and flags, but not targetUid or the tail.
 typedef struct BtlTargetSelection
 {
     BtlAction* entries[12]; // 0x00
     u64 targetUid;          // 0x30. Uid of the selected action, 0 when none
     u16 count;              // 0x38
     u16 selected;           // 0x3a. Index of the entry whose uid is targetUid
-    u8 flags;               // 0x3c
+    u8 flags;               // 0x3c. Bit 0 is set on collection and when physical or virtual directional input changes the selection.
     u8 unkData1[0x03];
 } BtlTargetSelection;
 
@@ -148,7 +148,7 @@ struct BtlAction
     u8 unkData3b[0x01];
     u16 hitOutcome;          // 0xcc. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
     u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
-    u32 targetSurvived;              // 0xd0. Nonzero while the action still has a live target // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
+    u32 targetSurvived;              // 0xd0. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
     u32 unusableReason;              // 0xd8 // Provisional name: runev2 fa1-* and btlTargetCalcActionResults hooks: +0xd8 was 0 in every one of ~160 calls and watcher samples; no unusable skill was chosen in any route
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
@@ -176,11 +176,34 @@ struct BtlAction
     BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
     u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: runev2 fa1-*: 0 in all 4 all-out attacks (skill ids 0x141 in 3, 0x140 in 1; never the 0x14b+n 'L' variant that a 1 selects), InitRoundUp never ran in the relent run; BtlAction.targetSurvived (itself provisional) feeds it
     u16 stateAfterEvt;       // 0x49c
-    u32 (*evtFunc)();        // 0x4a0
+    u32 (*evtFunc)(void);    // 0x4a0
     BtlAction* next;         // 0x4a4
     BtlAction* prev;         // 0x4a8
     s32 pad_04ac;             // 0x4ac
 };
+
+#define BTLACTION_ACTIVE_REWARDED 0x20
+
+#define BTLACTION_FLAG_ESCAPE_CANCELLED 0x80
+#define BTLACTION_FLAG_ASSIST_READY 0x100
+#define BTLACTION_FLAG_RESET_LOOKAT_ON_END 0x200
+#define BTLACTION_FLAG_PERSONA_COMMAND_ENABLED 0x400
+
+/* Skip this action slot in a condition row. */
+#define BTLAI_CONDITION_ACTION_SKIP 8
+
+typedef enum BtlAnalyzeStep
+{
+    BTL_ANALYZE_STEP_WAIT_OPEN = 2,
+    BTL_ANALYZE_STEP_WAIT_DISMISS = 3,
+    BTL_ANALYZE_STEP_REQUEST_SOUND = 4,
+    BTL_ANALYZE_STEP_WAIT_CLOSE = 5,
+    BTL_ANALYZE_STEP_FINISH = 6
+} BtlAnalyzeStep;
+
+/* EFFECT.TBL command flags used when scheduling formation packets. */
+#define BTL_COMMAND_FLAG_DELAY_REPEL_PACKETS 0x8
+#define BTL_COMMAND_FLAG_BIND_FORMATION_TO_ACTION 0x80
 
 /* Conditions occupy the high byte; the low 24 bits are their argument. */
 // 20 bytes

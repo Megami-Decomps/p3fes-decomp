@@ -189,13 +189,13 @@ def parse_defines(header, prefix):
 
 
 class Family:
-    def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False, compose=False):
+    def __init__(self, name, names, include, bounds=None, skip=(), zero_ok=False, compose=False, numeric_ids=False):
         self.name, self.include, self.zero_ok, self.compose = name, include, zero_ok, compose
         self.all_names = dict(names)    # every constant of the source, also the skipped ones (the --check row lookup)
         self.decl_only = False          # constants no site can carry (a command table, script ids): --check needs no rule for its rows
         self.by_value = {}
         for n, v in names.items():
-            if n.endswith("_COUNT") or n in skip or PLACEHOLDER.match(n) or n.endswith("_UNK_29"):
+            if n.endswith("_COUNT") or n in skip or (PLACEHOLDER.match(n) and not numeric_ids) or n.endswith("_UNK_29"):
                 continue
             self.by_value.setdefault(v, n)
         self.bounds = bounds or {}
@@ -451,13 +451,19 @@ def load_families():
         ("brcardstate", "Main/Battle/Result/br_cardIds.h", "BrCardState"),
         ("brrootstate", "Main/Battle/Result/br_cardIds.h", "BrRootState"),
     ):
-        f[fname] = Family(fname, parse_enum("include/" + hdr, tag), hdr, zero_ok=True)
+        # The result-state rules include stores. Only the older values were reviewed
+        # there; the tier-B additions have their own switch-only rules.
+        names = parse_enum("include/" + hdr, tag)
+        legacy = {"brcardstate": (0, 1, 2, 3, 4, 0x11, 0x16, 0x17), "brrootstate": (0, 1, 3, 6, 7, 0xd)}
+        if fname in legacy:
+            names = {n: v for n, v in names.items() if v in legacy[fname]}
+        f[fname] = Family(fname, names, hdr, zero_ok=True)
     for fname, hdr, prefix in (
         ("bcmflag", "Main/Battle/Cmd/bcm_ids.h", "BCM_FLAG_"),
         ("bprootflag", "Main/Battle/Panel/bp_rootIds.h", "BP_ROOT_FLAG_"),
         ("bcmpanellist", "Main/Battle/Panel/bp_rootIds.h", "BCM_PANEL_LIST_"),
         ("bppmainflag", "Main/Battle/Panel/bp_rootIds.h", "BPP_MAIN_FLAG_"),
-        ("brcardflag", "Main/Battle/Result/br_cardIds.h", "BR_CARD_FLAG_"),
+        ("brcardflag", "Main/Battle/Result/br_cardIds.h", "BR_CARD_FLAG_(?!DOUBLE_DRAW)"),
     ):
         f[fname] = Family(fname, parse_defines("include/" + hdr, prefix), hdr)
     FCL2 = "Event/Fcl/fclRound2Ids.h"
@@ -1833,15 +1839,15 @@ rule("r2-geom-kind-source", "flagbits", "r2geomkind", "GeometryCloneBlock and Ge
 RULE_FILE = os.path.join(ROOT, "config", "enum_rules.txt")
 RULE_KINDS = ("call", "cmp", "assign", "orassign", "mask", "bound", "sub", "index", "ladder", "bswitch", "pairminor", "getcmp", "ret", "selector",
               "flagbits", "switchexpr", "affinity")
-_R_SCALAR = ("kind", "family", "evidence", "recv", "not_recv", "files", "func", "guard", "switch_guard", "param", "member", "table", "arglit")
-_R_BOOL = ("signed", "usuffix", "callchain")
+_R_SCALAR = ("kind", "family", "evidence", "recv", "not_recv", "files", "func", "guard", "switch_guard", "after", "param", "member", "table", "arglit", "block_guard")
+_R_BOOL = ("signed", "usuffix", "callchain", "positive_only", "indirect", "bitexpr", "indexed")
 _R_LIST = ("names", "ands", "andcalls", "getters", "not_funcs")
 _R_ORDER = ("kind", "family", "calls", "param", "not_funcs", "names", "ands", "andcalls", "getters", "marks", "switchexprs", "recv", "not_recv",
-            "files", "func", "guard", "switch_guard", "member", "table", "arglit", "argpat", "bounds", "min_value", "invert", "signed", "usuffix",
-            "callchain", "evidence")
-_F_ATTRS = ("enum", "defines", "values", "include", "zero_ok", "compose", "skip", "bounds", "declaration_only")
+            "files", "func", "guard", "switch_guard", "after", "member", "table", "arglit", "argpat", "bounds", "min_value", "invert", "signed", "usuffix",
+            "callchain", "positive_only", "indirect", "bitexpr", "indexed", "block_guard", "evidence")
+_F_ATTRS = ("enum", "defines", "values", "include", "zero_ok", "compose", "skip", "bounds", "declaration_only", "numeric_ids")
 #: regex-valued attributes (compiled at load: a bad pattern is a problem, not a silent no-match)
-_R_REGEX = ("recv", "not_recv", "files", "func", "guard", "switch_guard", "arglit")
+_R_REGEX = ("recv", "not_recv", "files", "func", "guard", "switch_guard", "after", "arglit", "block_guard")
 #: what each kind of rule must select with (find_* functions read these attributes; a rule without them can never match)
 _R_NEEDS = {"call": ("calls", "param"), "cmp": ("names",), "assign": ("names",), "orassign": ("names",), "bound": ("names",), "sub": ("names",),
             "index": ("names",), "mask": ("calls", "param", "ands", "andcalls"), "getcmp": ("getters",), "affinity": ("getters",),
@@ -1968,6 +1974,14 @@ def _build_rule(rec, bad):
             bad("missing `%s`" % k)
     if r.get("kind") and r["kind"] not in RULE_KINDS:
         bad("kind `%s` is not one of %s" % (r["kind"], ", ".join(RULE_KINDS)))
+    if r.get("kind") != "flagbits" and (r.get("positive_only") or r.get("indirect")):
+        bad("positive_only and indirect are flagbits options")
+    if r.get("bitexpr") and not all(r.get(k) for k in ("positive_only", "recv", "files", "func")):
+        bad("bitexpr needs positive_only and explicit recv, files and func guards")
+    if r.get("indexed") and r.get("kind") != "cmp":
+        bad("indexed is a cmp option")
+    if r.get("positive_only") and r.get("invert"):
+        bad("positive_only excludes inverted masks; cannot combine with invert")
     needs = _R_NEEDS.get(r.get("kind"))
     if needs and not any(r.get(k) for k in needs):
         bad("a `%s` rule selects with %s" % (r["kind"], " or ".join("`%s`" % k for k in needs)))
@@ -2012,7 +2026,7 @@ def _build_family(rec, bad):
             once.add("include")
         elif key == "compose" and val.strip().isdigit():
             f[key] = int(val)                   # `compose: 8`: a flag word may be named as an OR of up to 8 constants (default limit 3)
-        elif key in ("zero_ok", "compose", "declaration_only"):
+        elif key in ("zero_ok", "compose", "declaration_only", "numeric_ids"):
             if val.lower() not in ("yes", "no", "true", "false"):
                 err("want yes or no")
             f[key] = val.lower() in ("yes", "true")
@@ -2030,6 +2044,8 @@ def _build_family(rec, bad):
     srcs = [k for k in ("enum", "defines", "values") if k in f]
     if len(srcs) != 1:
         bad("exactly one of `enum`, `defines`, `values` names the constants (got %s)" % (", ".join(srcs) or "none"))
+    if f.get("numeric_ids") and "values" not in f:
+        bad("numeric_ids requires explicitly listed values, not an entire header")
     if "include" not in once:
         bad("missing `include:` (the header a rewritten file includes; `-` when the unit defines the constants itself)")
     return f
@@ -2067,7 +2083,7 @@ def make_declared_families(specs, taken=()):
             if texts and not any(re.search(r"\b%s\b" % re.escape(nm.split("(")[0]), x) for x in texts):
                 problems.append("%s: bounds name %s is not in the header" % (where, nm))
         out[spec["name"]] = Family(spec["name"], names, inc, bounds=spec["bounds"], skip=tuple(spec["skip"]), zero_ok=spec.get("zero_ok", False),
-                                   compose=spec.get("compose", False))
+                                   compose=spec.get("compose", False), numeric_ids=spec.get("numeric_ids", False))
         out[spec["name"]].decl_only = spec.get("declaration_only", False)
         FAMILY_INCLUDE[spec["name"]] = inc
     return out, problems
@@ -2309,7 +2325,8 @@ def find_cmp(path, t, m, rules):
         elif kind == "bound":
             pat1 = re.compile(r"(?<![\w])((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*(?:<=|>=|<|>)\s*%s(?![\w.])" % (ident, L))
             for mm in pat1.finditer(m):
-                if chain_ok(r, mm.group(1)):
+                if chain_ok(r, mm.group(1)) and (not r.get("guard") or
+                                                 re.search(r["guard"], m[max(0, mm.start() - 240):mm.start(2)])):
                     yield r, mm.start(2), mm.end(2), mm.group(2)
 
 
@@ -2326,22 +2343,44 @@ def find_flagbits(path, t, m, rules):
         base = dict(r, invert=0) if inv else r
         member = re.escape(r.get("member", "flags"))
         L = r"((?:0[xX][0-9a-fA-F]+|\d+)[uU]?)(?![\w.])"
-        if r.get("callchain"):  # receivers spelled through an accessor: `nmContextManager(ctx)->flags`
-            chain = r"((?:\w+(?:\[[^\]]*\]|\([^()]*\))?(?:->|\.))*)"
-        else:
-            chain = r"((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)"
+        # Keep the entire receiver in group 1 for both `recv` and the long-OR backreference.
+        indirect = r"(?:\(\s*\*\s*\w+\s*\)->)?" if r.get("indirect") else ""
+        suffix = r"(?:\[[^\]]*\]|\([^()]*\))?" if r.get("callchain") else r"(?:\[[^\]]*\])?"
+        receiver = r"%s(?:\w+%s(?:->|\.))*" % (indirect, suffix)
+        chain = "(" + receiver + ")"
+        if r.get("bitexpr"):
+            # Positive flag expressions, including casts of task->workData, flags[i],
+            # flags | BIT in a call, and parentheses around the literal itself.
+            wrapped = r"(?:\((?:\(\w+\s*\*\)\s*)?\w+(?:->\w+)*\)->)?"
+            lhs = r"(?<![\w.>])(" + wrapped + receiver + ")" + member + r"(?:\[[^\]]+\])?"
+            op = r"\s*(?:&|\|=?)\s*"
+            for mm in re.finditer(lhs + op + r"(\(\s*)?" + L + r"(?(2)\s*\))", m):
+                prev = mm.start() - 1
+                while prev >= 0 and m[prev].isspace():
+                    prev -= 1
+                if chain_ok(r, mm.group(1)) and (prev < 0 or m[prev] != "~"):
+                    yield r, mm.start(3), mm.end(3), mm.group(3)
+            continue
         long_clear = set()   # `x = x & MASK` under `invert: 32`: the literal is a clear mask, not a bit test
         if inv == 32:
             long_clear = {mm.start(2) for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*&\s*" + L, m)
                           if chain_ok(r, mm.group(1))}
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*(?:&|\|=)\s*" + L, m):
+            if r.get("positive_only"):  # ~x->flags & BIT is not a positive test
+                prev = mm.start() - 1
+                while prev >= 0 and m[prev].isspace():
+                    prev -= 1
+                if prev >= 0 and m[prev] == "~":
+                    continue
             if chain_ok(r, mm.group(1)) and mm.start(2) not in long_clear:
-                yield base, mm.start(2), mm.end(2), mm.group(2)
-        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*~\s*" + L, m):
-            if chain_ok(r, mm.group(1)):
                 yield base, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*=\s*\1" + member + r"\s*\|\s*" + L, m):
             if chain_ok(r, mm.group(1)):  # `x->flags = x->flags | BIT` (the long spelling of `|=`)
+                yield base, mm.start(2), mm.end(2), mm.group(2)
+        if r.get("positive_only"):
+            continue
+        for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*~\s*" + L, m):
+            if chain_ok(r, mm.group(1)):
                 yield base, mm.start(2), mm.end(2), mm.group(2)
         for mm in re.finditer(r"(?<![\w])" + chain + member + r"\s*&=\s*" + L, m):  # the inverted mask: 0xfffeffff == ~0x10000
             if chain_ok(r, mm.group(1)) and (lit_value(mm.group(2)) >= 0xff000000 or inv):
@@ -2444,7 +2483,8 @@ def case_labels(m, i, signed=False):
 
 
 def find_switch(path, t, m, r, ident):
-    for sw in re.finditer(r"\bswitch\s*\(\s*(?:\(\w+\)\s*)?((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)\s*\)\s*\{" % ident, m):
+    index = r"\s*\[[^\]]+\]" if r.get("indexed") else ""
+    for sw in re.finditer(r"\bswitch\s*\(\s*(?:\(\w+\)\s*)?((?:\w+(?:\[[^\]]*\])?(?:->|\.))*)(?:%s)%s\s*\)\s*\{" % (ident, index), m):
         if not chain_ok(r, sw.group(1)):
             continue
         if r.get("guard") and not re.search(r.get("switch_guard", r["guard"]), m[max(0, sw.start() - 500):sw.start()]):
@@ -2657,6 +2697,19 @@ def s_in_call(r, t, a):
     return bool(re.search(r"(?:%s)\s*\([^;]*$" % "|".join(fn for fn, _ in r["calls"]), before)) and not re.search(r"&\s*$", before)
 
 
+def block_prefix(m, end):
+    """Masked text since the innermost open brace, including any completed inner blocks."""
+    depth = 0
+    for i in range(end - 1, -1, -1):
+        if m[i] == "}":
+            depth += 1
+        elif m[i] == "{":
+            if depth == 0:
+                return m[i + 1:end]
+            depth -= 1
+    return m[:end]
+
+
 def scan(path, only=None):
     t = read(path)
     m = mask_text(t)
@@ -2668,6 +2721,11 @@ def scan(path, only=None):
                 find_getcmp(path, t, m, rules), find_index(path, t, m, rules), find_selector(path, t, m, rules),
                 find_flagbits(path, t, m, rules), find_returns(path, t, m, rules), find_switchexpr(path, t, m, rules)):
         for r, a, b, s in gen:
+            # Check the literal's right context before resolving competing rules (e.g. a paired minor ID test).
+            if r.get("after") and not re.compile(r["after"]).match(m, b):
+                continue
+            if r.get("block_guard") and not re.search(r["block_guard"], block_prefix(m, a)):
+                continue
             found.append((r, a, b, s))
     if only is None or any(k in only for k in TABLE_FAMILY):
         for tr, node_ in table_sites(path, t, m):
@@ -2993,7 +3051,8 @@ def rule_covers_key(r, key):
             bool(r.get("param")) and int(pos) in proto_index().get(r["param"], {}).get(callee, ()))
     elif key[0] == "L":
         fn, local = base.split(":")[:2]
-        hit = local in names and (not r.get("func") or bool(re.search(r["func"], fn)))
+        hit = (local in names or (r["kind"] == "flagbits" and r.get("member", "flags") == local)) and (
+            not r.get("func") or bool(re.search(r["func"], fn)))
     elif key[0] == "G":
         hit = base in names
     else:

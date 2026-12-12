@@ -555,34 +555,34 @@ f32 datPsModelGetStartAnimation(u32 group, u32 personaId)
 
 
 // FUN_0016BC80
-void datPsModelGetAmbientColor(u32 group, u32 personaId, f32* outColor)
+void datPsModelGetAmbientColor(u32 group, u32 personaId, RwRGBAReal* outColor)
 {
     if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0xa5);
     }
-    outColor[0] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->r = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].ambientColor >> 24) & 0xff) / 255.0f;
-    outColor[1] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->g = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].ambientColor >> 16) & 0xff) / 255.0f;
-    outColor[2] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->b = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].ambientColor >> 8) & 0xff) / 255.0f;
-    outColor[3] = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
+    outColor->a = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].ambientColor & 0xff) / 255.0f;
 }
 
 // FUN_0016BDB0
-void datPsModelGetDirectionalColor(u32 group, u32 personaId, f32* outColor)
+void datPsModelGetDirectionalColor(u32 group, u32 personaId, RwRGBAReal* outColor)
 {
     if (gDatPsModelTable == NULL) {
         K_Assert("g_data.c", 0xaf);
     }
-    outColor[0] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->r = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].directionalColor >> 24) & 0xff) / 255.0f;
-    outColor[1] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->g = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].directionalColor >> 16) & 0xff) / 255.0f;
-    outColor[2] = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
+    outColor->b = (f32)(s32)(((s32)gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].directionalColor >> 8) & 0xff) / 255.0f;
-    outColor[3] = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
+    outColor->a = (f32)(s32)(gDatPsModelTable->groups[group & 0xffff]
         .records[personaId & 0xffff].directionalColor & 0xff) / 255.0f;
 }
 
@@ -4683,13 +4683,13 @@ s32 datHasPendingSocialLinkRankUp(s32 socialLink)
 
 // Provisional name: whether 'valid' means 'in use', the all-0 / all-0xff placeholder test is read from the body and the caller names the parameter a prompt | runev1 run, still open: the placeholder (false) case
 // FUN_00172750
-s32 datIsComuEventRecordValid(const DatSocialEventRecord* record)
+s32 datIsComuEventRecordValid(const DatSocialEventRecord* prompt)
 {
-    if (record->kind == 0xFF && record->id == 0 && record->flagA == 0 && record->flagB == 0)
+    if (prompt->kind == 0xFF && prompt->id == 0 && prompt->flagA == 0 && prompt->flagB == 0)
     {
         return false;
     }
-    if (record->kind == 0 && record->id == 0 && record->flagA == 0 && record->flagB == 0)
+    if (prompt->kind == 0 && prompt->id == 0 && prompt->flagA == 0 && prompt->flagB == 0)
     {
         return false;
     }

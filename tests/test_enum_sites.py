@@ -552,6 +552,7 @@ class Replacer(unittest.TestCase):
         MC = "include/Kernel/h_memcard.h"
         res = E.parse_enum(MC, "H_MemcardResult")
         self.assertEqual(sorted(res.values()), [-9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 4, 5, 100])
+        self.assertEqual(E.parse_defines(MC, "H_MEMCARD_RESULT_")["H_MEMCARD_RESULT_PROBE_9003"], 3)
         self.assertEqual(res["H_MEMCARD_RESULT_ERROR_NEG7"], -7)  # low: neutral name; w6rev-sys: no verification step exists in StepSave
         for proposed in ("H_MEMCARD_RESULT_SAVE_VERIFY_FAILED", "H_MEMCARD_RESULT_SAVE_ERROR", "H_MEMCARD_RESULT_CARD_CHANGED"):  # low rows are not applied under their proposed names
             self.assertNotIn(proposed, res)
@@ -561,14 +562,19 @@ class Replacer(unittest.TestCase):
         snd = "include/hsndIds.h"
         self.assertEqual(sorted(E.parse_enum(snd, "HsndBank").values()), [0, 1, 2])
         self.assertEqual(sorted(E.parse_enum(snd, "HsndBankSlotState").values()), [0, 1, 2, 3])
-        self.assertEqual(sorted(E.parse_enum(snd, "HsndChannelIndex").values()), [0, 2, 4])  # channel 3 (low) has no name
+        self.assertEqual(sorted(E.parse_enum(snd, "HsndChannelIndex").values()), [0, 2, 4])  # channel 3 has a role-specific name only
+        self.assertEqual(E.parse_defines(snd, "HSND_CHANNEL_")["HSND_CHANNEL_EVENT_ADX"], 3)
         self.assertEqual(sorted(E.parse_enum("include/h_sfd_async.h", "HSfdAsyncKind").values()), list(range(10)))
         movies = E.parse_enum("include/h_sfdply.h", "HSfdId")
         self.assertEqual(sorted(v for k, v in movies.items() if k != "HSFD_ORPHEUSAWAKENING"), list(range(44)))
         self.assertEqual(movies["HSFD_ORPHEUSAWAKENING"], movies["HSFD_P3CT005"])  # the older alias of id 7
         self.assertEqual(E.FAMILIES["hsfdid"].name_of(7), "HSFD_P3CT005")
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
-        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [4196, 4207, 5231, 5241, 5243, 5245, 5276, 6320, 6323, 6335, 6336, 7379, 7396])
+        self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [
+            5, 10, 14, 15, 16, 20, 100, 110, 1034, 2068, 2069, 2071, 2081, 2083, 2084, 2095, 2097, 2098, 2109, 3133,
+            4167, 4168, 4169, 4170, 4171, 4172, 4173, 4174, 4182, 4183, 4185, 4186, 4196, 4197, 4207, 5231, 5241, 5242,
+            5243, 5245, 5256, 5266, 5276, 6310, 6311, 6315, 6320, 6321, 6322, 6323, 6324, 6325, 6326, 6327, 6334, 6335,
+            6336, 6337, 7359, 7364, 7369, 7379, 7380, 7381, 7382, 7383, 7384, 7396, 7407])
         self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
         self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
         self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])
@@ -796,6 +802,114 @@ class DeclarativeRules(unittest.TestCase):
         # `other->state` is another receiver; case 9 has no constant: both stay literals
         self.assertEqual(got, [(2, "3", "FOO_KIND_RUN"), (2, "7", "FOO_KIND_STOP"), (4, "7", "FOO_KIND_STOP"), (4, "9", None),
                                (5, "0x20", "FOO_FLAG_B"), (6, "0x400", "FOO_FLAG_C")])
+
+    def test_positive_flagbits_exclude_complemented_tests_and_clears_only_when_requested(self):
+        src = ("void fooUpdate(void) {\n"
+               "    work->flags |= 1;\n"
+               "    if (work->flags & 1) {}\n"
+               "    work->flags = work->flags | 0x20;\n"
+               "    if (~ /* gap */ work->flags & 1) {}\n"
+               "    work->flags &= ~1;\n"
+               "    work->flags &= 0xffffffdf;\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        self.assertEqual(self.install(self.RULES_TEXT), [])
+        self.assertEqual([line for line, _, _ in self.sites({"foo-flag-bits"})], [2, 3, 4, 5, 6, 7])
+        opts = self.RULES_TEXT + "  positive_only: yes\n"
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual([line for line, _, _ in self.sites({"foo-flag-bits"})], [2, 3, 4])
+        self.assertTrue(any("cannot combine" in msg for msg in E.parse_rule_text(opts + "  invert: 32\n")[2]))
+
+    def test_indirect_flagbits_keep_receiver_and_long_or_backreference(self):
+        src = ("void fooUpdate(void) {\n"
+               "    (*work)->flags |= 1;\n"
+               "    (*work)->flags = (*work)->flags | 0x20;\n"
+               "    (*other)->flags |= 1;\n"
+               "    (*work)->flags = (*other)->flags | 1;\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT.replace("^work->$", r"^\(\*work\)->$")
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual(self.sites({"foo-flag-bits"}), [])
+        self.assertEqual(self.install(opts + "  indirect: yes\n  positive_only: yes\n"), [])
+        self.assertEqual(self.sites({"foo-flag-bits"}), [(2, "1", "FOO_FLAG_A"), (3, "0x20", "FOO_FLAG_B")])
+        rule = E.RULES[-1]
+        self.assertEqual(E.parse_rule_text(E.rule_to_text(rule))[1], [rule])
+
+    def test_bound_guard_distinguishes_multidimensional_receivers(self):
+        src = "void f(void) { if (a[y][x].kind < 3 || b[y][x].kind < 3 || a[y][x].kind > 3) {} }"
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT + r'''
+rule foo-bound
+  kind: bound
+  family: foo
+  names: kind
+  bounds: 3 FOO_KIND_RUN
+  guard: a\[y\]\[x\]\.kind\s*<\s*$
+  evidence: Only the lower bound of the first array is meaningful.
+'''
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual(self.sites({"foo-bound"}), [(1, "3", "FOO_KIND_RUN")])
+
+    def test_after_guard_requires_the_paired_getter_at_this_literal(self):
+        src = ("void fooUpdate(void) {\n"
+               "    if (major(w) == 3 && minor(w) == 1) {}\n"
+               "    if (major(w) == 3 && minor(w) == 10) {}\n"
+               "    if (major(w) == 3 || (major(w) == 7 /* note */ && minor(w) == 1)) {}\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT + r'''
+rule foo-pair
+  kind: getcmp
+  family: foo
+  getters: major
+  after: \s*&&\s*minor\(w\)\s*==\s*1\b
+  evidence: Only entries of the first minor variant are named.
+'''
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual(self.sites({"foo-pair"}), [(2, "3", "FOO_KIND_RUN"), (4, "7", "FOO_KIND_STOP")])
+        rule = E.RULES[-1]
+        self.assertEqual(E.parse_rule_text(E.rule_to_text(rule))[1], [rule])
+        self.assertTrue(E.parse_rule_text(opts.replace(r"\s*&&", "("))[2])
+
+    def test_positive_bit_expressions_preserve_receivers_and_parentheses(self):
+        src = ("void fooUpdate(void) {\n"
+               "    use(work->flags | (1));\n"
+               "    if (((FooWork*)task->workData)->flags & 0x20) {}\n"
+               "    if (((Other*)task->workData)->flags & 0x20) {}\n"
+               "    work->flags[i] |= 0x400;\n"
+               "    if (~work->flags & 1) {}\n"
+               "    other->work->flags |= 1;\n"
+               "    other->flags |= 1;\n"
+               "    work->flags &= ~1;\n"
+               "    use(work->flags | (1 + 1));\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT.replace("^work->$", r"^(?:work|\(\(FooWork\*\)task->workData\))->$")
+        opts += "  bitexpr: yes\n  positive_only: yes\n"
+        self.assertTrue(E.parse_rule_text(opts)[2])  # missing file guard
+        self.assertEqual(self.install(opts + "  files: ^src/foo\\.c$\n"), [])
+        self.assertEqual(self.sites({"foo-flag-bits"}), [(2, "1", "FOO_FLAG_A"), (3, "0x20", "FOO_FLAG_B"), (5, "0x400", "FOO_FLAG_C")])
+        self.assertTrue(E.rule_covers_key(E.RULES[-1], "L:fooUpdate:flags"))
+        self.assertFalse(E.rule_covers_key(E.RULES[-1], "L:other:flags"))
+
+    def test_block_guard_disambiguates_shadowed_receivers(self):
+        src = ("void fooUpdate(void) {\n"
+               "    { Foo* work = first; if (f()) { /* } */ } work->flags |= 1; }\n"
+               "    { Other* work = second; work->flags |= 1; }\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT + r"  block_guard: ^\s*Foo\* work\b" + "\n"
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual(self.sites({"foo-flag-bits"}), [(2, "1", "FOO_FLAG_A")])
+
+    def test_indexed_switch_and_explicit_numeric_identity(self):
+        src = ("void fooUpdate(void) {\n"
+               "    switch (work->state[i]) { case 3: break; }\n"
+               "    switch (work->state) { case 3: break; }\n}\n")
+        (self.root / "src/foo.c").write_text(src, encoding="latin-1")
+        opts = self.RULES_TEXT.replace("  names: state", "  names: state\n  indexed: yes")
+        opts = opts.replace("  enum: include/Test/fooIds.h FooKind", "  values: CHAR_003=3")
+        self.assertEqual(self.install(opts), [])
+        self.assertEqual(self.sites({"foo-state-cmp"}), [(2, "3", None)])
+        self.assertEqual(self.install(opts.replace("family foo\n", "family foo\n  numeric_ids: yes\n")), [])
+        self.assertEqual(self.sites({"foo-state-cmp"}), [(2, "3", "CHAR_003")])
+        self.assertTrue(E.parse_rule_text(self.RULES_TEXT.replace("family foo\n", "family foo\n  numeric_ids: yes\n"))[2])
 
     def test_the_file_rules_come_after_the_python_rules(self):
         self.install(self.RULES_TEXT)

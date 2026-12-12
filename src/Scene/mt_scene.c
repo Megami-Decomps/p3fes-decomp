@@ -153,9 +153,9 @@ void MT_Scene_SetFieldVariant(s16 variant)
     Resrc* res;
     s32 wait;
 
-    if ((gMtScene->flags & 1) != 0) {
+    if ((gMtScene->flags & MTSCENE_FLAG_CACHE) != 0) {
         if (gMtScene->fieldVariant != variant) {
-            gMtScene->flags |= 2;
+            gMtScene->flags |= MTSCENE_FLAG_FIELD_VARIANT_CHANGED;
             gMtScene->fieldVariant = variant;
             wait = 0x1e;
             K_Field_Get()->rcLoadState = wait;
@@ -174,13 +174,13 @@ void MT_Scene_SetAltMinorId(short altMinorId)
 {
     int timer;
 
-    if ((gMtScene->flags & 1) != 0) {
+    if ((gMtScene->flags & MTSCENE_FLAG_CACHE) != 0) {
         if (gMtScene->altMinorId == altMinorId) {
             return;
         }
-        gMtScene->flags |= 4;
+        gMtScene->flags |= MTSCENE_FLAG_ALT_MINOR_CHANGED;
         gMtScene->altMinorId = altMinorId;
-        if ((gMtScene->flags & 2) != 0) {
+        if ((gMtScene->flags & MTSCENE_FLAG_FIELD_VARIANT_CHANGED) != 0) {
             return;
         }
         timer = 0x28;
@@ -201,7 +201,7 @@ u32 MT_Scene_TryLoadFinish()
     }
 
     if (gMtScene->flags & MTSCENE_FLAG_CACHE && 
-        !(gMtScene->flags & (MTSCENE_FLAG_UNK02 | MTSCENE_FLAG_UNK04)))
+        !(gMtScene->flags & (MTSCENE_FLAG_FIELD_VARIANT_CHANGED | MTSCENE_FLAG_ALT_MINOR_CHANGED)))
     {
         return true;
     }
@@ -1190,10 +1190,9 @@ void MT_Scene_ApplyResTransform(Resrc *res, RwV3d *position, RwV3d *rotation, Rw
         }
     }
 }
-/* Looks a resource up by type id and applies the given position and rotation to it. */
+/* Store non-null position and rotation vectors (Euler angles in degrees), keeping the previous scale. Reapply the
+ * pose to supported model and effect handles. A missing manager or resource is a no-op. */
 // FUN_003B78B0
-
-
 void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation)
 {
     Resrc* res;
@@ -1212,10 +1211,9 @@ void MT_Scene_SetResPlacement(u16 resId, RwV3d* position, RwV3d* rotation)
     }
 }
 
-/* Looks a resource up by type id and applies the given scale to it. */
+/* Store a non-null scale on the resource without changing its position or rotation. Supported models reapply the
+ * transform even for a null scale; the effect pose ignores scale. A missing manager or resource is a no-op. */
 // FUN_003B7930
-
-
 void MT_Scene_SetResScale(u16 resId, RwV3d* scale)
 {
     Resrc* res;

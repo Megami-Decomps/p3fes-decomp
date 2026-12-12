@@ -173,4 +173,27 @@ typedef enum ItfMesFarewellVariant
     FAREWELL_HASTA_LA_VISTA = 3 /* medium: retail string table at 0x6a24d0, row 0: [3] = "Hasta la vista" (rows 1..7 are filled with 'Big surprise') */
 } ItfMesFarewellVariant;
 
+typedef enum ItfArgumentByte
+{
+    ITF_ARG_ZERO_HIGH_BYTE = 255
+} ItfArgumentByte;
+
+typedef enum ItfChoiceButtonIndex
+{
+    ITF_CHOICE_BUTTON_CROSS = 6,
+    ITF_CHOICE_BUTTON_UP    = 12,
+    ITF_CHOICE_BUTTON_DOWN  = 14
+} ItfChoiceButtonIndex;
+
+typedef enum ItfChoicePalette
+{
+    ITF_CHOICE_PALETTE_SELECTED = 6
+} ItfChoicePalette;
+
+typedef enum ItfFrameAnimPhase
+{
+    ITF_FRAME_ANIM_OPEN    = 2,
+    ITF_FRAME_ANIM_CLOSING = 3
+} ItfFrameAnimPhase;
+
 #endif

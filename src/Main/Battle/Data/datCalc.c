@@ -3,6 +3,7 @@
 #include "Main/g_data.h"
 #include "Main/Battle/Data/datPersonaGetByPcId.h"
 #include "Battle/btlSkillData.h"
+#include "Battle/btlMessageIds.h"
 #include "Kosaka/k_assert.h"
 #include "Graphics/Effect/effMisc.h"
 #include "datCalendar.h"
@@ -1652,10 +1653,8 @@ static inline s32 datCalcAddBonus(s32 value, s32 bonus)
     return value + bonus;
 }
 
-/* Calculate the damage or healing of one hit of a skill from a source unit on a target (per channel).
- * The damage/heal calculation of a skill hit: (skillId, source, target, hitCount, outcome, hitKind, options, channel)
- * with channel 1 = physical and 2 = magic terms, effect-kind switch (REDUCE_TO_POWER, ALL_OUT, HEAL_FORMULA ...),
- * passives, buff multipliers ... */
+/* Calculate damage or healing for one skill hit. Channel 1 selects the HP effect and power, channel 2 the SP
+ * effect and power. The physical/magic distinction is separate from the choice of channel. */
 // FUN_00303130
 s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel)
 {
@@ -1745,7 +1744,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             healing = datScriptRunFormula(1, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            healing = datScriptRunFormula(3, source, target, skillId, channel);
+            healing = datScriptRunFormula(DATFORMULA_MAGIC_HEALING, source, target, skillId, channel);
             break;
         default:
             K_Assert(__FILE__, 0x710);
@@ -1801,7 +1800,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             damage = datScriptRunFormula(1, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
-            damage = datScriptRunFormula(2, source, target, skillId, channel);
+            damage = datScriptRunFormula(DATFORMULA_MAGIC_DAMAGE, source, target, skillId, channel);
             break;
         default:
             K_Assert(__FILE__, 0x759);
@@ -1844,7 +1843,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         break;
     case BTL_SKILL_EFFECT_ALL_OUT:
-        damage = datCalcAddBonus(datScriptRunFormula(15, source, target, skillId, channel), bonus);
+        damage = datCalcAddBonus(datScriptRunFormula(DATFORMULA_ALL_OUT_DAMAGE, source, target, skillId, channel), bonus);
         if (damage <= 0)
         {
             damage = 1;
@@ -1920,7 +1919,9 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         }
         if (datCalcChkBadStatus(source, UNIT_BADSTATUS_RAGE) && datCalcHasSkill(source, SKILL_RAGING_TIGER))
         {
-            source->passiveTrigger = 0x121f;
+            /* Rage with this passive queues a skill-name candidate, not a message row.
+             * Explicit result messages take priority. */
+            source->passiveTrigger = BTLMSG_SKILL_NAME_BASE + SKILL_RAGING_TIGER;
             passive *= 2.0f;
         }
         if (datCalcIsWeaponSkill(skillId) && !(source->flags & UNIT_FLAG_ENEMY))
@@ -1997,6 +1998,9 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             datGetScenarioMode();
             status *= 1.5f;
         }
+        /* Critical multiplies attack by 1.8 (2.2 for an enemy on Hard); double strike by 1.5. Status is separate:
+         * source rage x1.5, target rage or overheat x3 each; target distress x1.2 or x1.5 on Hard, DOWN x1.2 or
+         * x1.4 on Hard. */
         if (hitKind == BTL_HIT_KIND_CRITICAL)
         {
             if (!(source->flags & UNIT_FLAG_ENEMY))
@@ -2047,19 +2051,19 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
                 attack *= 0.75f;
             }
         }
-        if (datCalcUnitPhysicalCondition(source) == 3)
+        if (datCalcUnitPhysicalCondition(source) == PHYSICAL_CONDITION_TIRED)
         {
             status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.8f : 0.7f;
         }
-        else if (datCalcUnitPhysicalCondition(source) == 5)
+        else if (datCalcUnitPhysicalCondition(source) == PHYSICAL_CONDITION_SICK)
         {
             status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.8f : 0.5f;
         }
-        if (datCalcUnitPhysicalCondition(target) == 3)
+        if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_TIRED)
         {
             status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.5f : 1.8f;
         }
-        else if (datCalcUnitPhysicalCondition(target) == 5)
+        else if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SICK)
         {
             status *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 1.5f : 2.0f;
         }
@@ -2088,11 +2092,11 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             u16 condition;
 
             condition = datCalcUnitPhysicalCondition(source);
-            if (condition == 1)
+            if (condition == PHYSICAL_CONDITION_GOOD)
             {
                 attack *= 1.5f;
             }
-            else if (condition == 2)
+            else if (condition == PHYSICAL_CONDITION_GREAT)
             {
                 attack *= 2.0f;
             }
@@ -2103,15 +2107,15 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             u16 condition;
 
             condition = datCalcUnitPhysicalCondition(source);
-            if (condition == 3)
+            if (condition == PHYSICAL_CONDITION_TIRED)
             {
                 attack *= 1.5f;
             }
-            else if (condition == 4)
+            else if (condition == PHYSICAL_CONDITION_SLIGHTLY_SICK)
             {
                 attack *= 1.875f;
             }
-            else if (condition == 5)
+            else if (condition == PHYSICAL_CONDITION_SICK)
             {
                 attack *= 2.2f;
             }
@@ -2486,7 +2490,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
     }
     if (fixed == 0 && healing > 0 && !(options & 1))
     {
-        if (datCalcUnitPhysicalCondition(target) == 5)
+        if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SICK)
         {
             datGetFlag(FLG_DIFFICULTY_HARD);
             status *= 0.5f;
@@ -2626,7 +2630,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
         death = statuses & 0x80000;
         if (death == 0)
         {
-            if (datCalcUnitPhysicalCondition(target) == 5 || datCalcUnitPhysicalCondition(target) == 4)
+            if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SICK || datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SLIGHTLY_SICK)
             {
                 multiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.5f;
             }
@@ -2702,7 +2706,7 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
     }
     else
     {
-        rate = datScriptRunFormula(0x10, source, target, skillId, statuses);
+        rate = datScriptRunFormula(DATFORMULA_AILMENT_RATE, source, target, skillId, statuses);
         rate = (s32)(rate * multiplier);
         if (rate > 99)
         {
@@ -3868,12 +3872,12 @@ u32 datCalcGetUnitSkillSlotCount(void)
 u16* datCalcGetUnitSkills(DatUnit* unit)
 {
   if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
-    if (unit->id >= 0xb) {
+    if (unit->id >= PC_MAX) {
       K_Assert("datCalc.c", 0x1051);
     }
     return datPersonaGetSkillsByPcId(unit->id);
   } else {
-    if (unit->id >= 0x150) {
+    if (unit->id >= CHAR_COUNT) {
       K_Assert("datCalc.c", 0x1054);
     }
     return gBtlEnemyDataTable[unit->id].skills;
@@ -4285,17 +4289,17 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     hitMultiplier = 1.0f;
     evadeBonus = 0;
     trigger = 0;
-    if (datCalcUnitPhysicalCondition(source) == 5 || datCalcUnitPhysicalCondition(source) == 4)
+    if (datCalcUnitPhysicalCondition(source) == PHYSICAL_CONDITION_SICK || datCalcUnitPhysicalCondition(source) == PHYSICAL_CONDITION_SLIGHTLY_SICK)
     {
         evadeMultiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 0.5f : 0.4f;
     }
-    if (datCalcUnitPhysicalCondition(target) == 5 || datCalcUnitPhysicalCondition(target) == 4)
+    if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SICK || datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SLIGHTLY_SICK)
     {
         evadeMultiplier *= datCalcFlagClear(FLG_DIFFICULTY_HARD) ? 2.0f : 2.2f;
     }
-    else if (datCalcUnitPhysicalCondition(target) != 1)
+    else if (datCalcUnitPhysicalCondition(target) != PHYSICAL_CONDITION_GOOD)
     {
-        if (datCalcUnitPhysicalCondition(target) == 2)
+        if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_GREAT)
         {
             evadeMultiplier *= 0.9f;
         }
@@ -4586,8 +4590,9 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
 
 
 
-/* Whether a physical hit turns critical (2), is absorbed by the target's affinity (4), earns a second weapon swing (8)
- * or stays a plain hit (1). The skill record is written out at each use: the critical rate compared twice gives
+/* Roll hit kind, not outcome: 1 plain, 2 critical, 4 weakness, 8 a second weapon strike. Absorb is outcome 0x400
+ * and can convert damage to healing.
+ * The skill record is written out at each use: the critical rate compared twice gives
  * retail's `(table + 0x25) + offset` address (0030a9a8), and the offset is kept for the expanded datCalcIsWeaponSkill.
  * `options` is never read: the call at 002d6a50 (btlTargetCalcActionResults) sets $a4 from the action's option word, and the
  * outcome travels as the u16 it is there (an s32 parameter adds an andi per call). */
@@ -4682,9 +4687,9 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
             base += 100;
             break;
         }
-        if (datCalcUnitPhysicalCondition(source) != 1)
+        if (datCalcUnitPhysicalCondition(source) != PHYSICAL_CONDITION_GOOD)
         {
-            if (datCalcUnitPhysicalCondition(source) == 2)
+            if (datCalcUnitPhysicalCondition(source) == PHYSICAL_CONDITION_GREAT)
             {
                 base += 15;
             }
@@ -4866,8 +4871,8 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
                 return 0;
             }
             break;
-        case 2:
-        case 3:
+        case PC_YUKARI:
+        case PC_AIGIS:
             return 0;
         }
     }
@@ -4911,7 +4916,7 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
  * datCalcGetUnitAffinity. */
 // Provisional name: how it differs from datCalcGetUnitAffinity: it repeats that function's element -1 / non-damage prelude with its own asserts and then calls it
 // FUN_0030b4b0
-u32 datCalcGetUnitElementAffinity(DatUnit* attacker, s16 element)
+u32 datCalcGetUnitElementAffinity(DatUnit* unit, s16 element)
 {
   u32 result;
   u32 mask;
@@ -4934,7 +4939,7 @@ u32 datCalcGetUnitElementAffinity(DatUnit* attacker, s16 element)
       result = 100;
     } else {
       {
-        result = datCalcGetUnitAffinity(attacker, element);
+        result = datCalcGetUnitAffinity(unit, element);
       }
     }
   }
@@ -5086,9 +5091,8 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
 
 
 
-/* Number of hits a skill performs this time.
- * Weapon skills use the weapon's hit count (datCalcGetWeaponHitCountForKind), others datCalcRand between BtlSkillData.minHits and
- * maxHits (asserts both > 0). */
+/* Weapon skills return 1 for enemies, otherwise datCalcGetWeaponHitCountForKind. For other skills both bounds
+ * must be positive: return minHits if minHits >= maxHits, otherwise draw in [minHits, maxHits). */
 // FUN_0030b9a0
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect)
 {
@@ -5153,7 +5157,7 @@ u32 datCalcGetEnemyExperience(DatUnit* unit)
   u32 exp;
   BtlEnemyData* enemy;
 
-  if (unit->id >= 0x150) {
+  if (unit->id >= CHAR_COUNT) {
     K_Assert("datCalc.c", 0x165b);
   }
   enemy = &gBtlEnemyDataTable[unit->id];
@@ -5198,7 +5202,7 @@ u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
     {
         K_Assert("datCalc.c", 0x167b);
     }
-    if (unit->id >= 0x150)
+    if (unit->id >= CHAR_COUNT)
     {
         K_Assert("datCalc.c", 0x167c);
     }
@@ -5231,7 +5235,7 @@ u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
             }
         }
         limit = 200;
-        if (datGetFlag(0xbd8) == 1)
+        if (datGetFlag(FLG_HARVEST_SPOILS_ROLL) == 1)
         {
             limitScale = 200.0f / 3.0f;
             limit = limitScale;
@@ -5277,9 +5281,9 @@ u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
 /* The fusion spell the hero can cast now (equipped persona + a stocked partner), or NULL.
  * NULL in scenario mode (The Answer); otherwise looks for a row of gDatFusionSpellRecipes (32 rows) whose
  * first/second persona is the equipped hero persona (datPersonaGetEquippedHeroPersonaId) and whose partner is in the
- * stock (datPersonaGetHeroPersona) and returns a pointer to ... */
+ * stock (datPersonaGetHeroPersona) and returns the matching recipe row. */
 // FUN_0030c0c0
-void* datCalcGetAvailableFusionSpell(void)
+const DatCalcRecipeRow* datCalcGetAvailableFusionSpell(void)
 {
     u16 current;
     u16 count;
@@ -5375,7 +5379,7 @@ u32 datCalcEnemyHasTableFlag(DatUnit* unit)
   if ((unit->flags & UNIT_FLAG_ENEMY) == 0) {
     result = 0;
   } else {
-    if (unit->id >= 0x150) {
+    if (unit->id >= CHAR_COUNT) {
       K_Assert("datCalc.c", 0x174d);
     }
     if ((gBtlEnemyDataTable[unit->id].flags & 4) != 0) {

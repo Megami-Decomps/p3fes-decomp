@@ -19,6 +19,9 @@ static u32 sScrNo;        // 007ce57c
 void scrDestroyTask(KwlnTask* scrTask);
 void* scrScriptProcess(KwlnTask* scrTask);
 
+/* Return NULL for a missing header, entries, procedures or instructions, an out-of-range procedure index or a NULL
+ * context allocation. Otherwise append a context borrowing the sections, with PC at the procedure, zeroed stack
+ * and locals, and a dialog handle if msg is supplied. Local allocations must succeed. No task is created here. */
 // FUN_0035b570
 ScrData* scrStartScript(ScrHeader* header,
                         ScrContentEntry* entries,
@@ -264,12 +267,12 @@ KwlnTask* scrCreateTaskFromHeader(u32 priority, ScrHeader* header, u32 prcdIdx)
 KwlnTask* scrCreateTaskFromScriptMemory(u32 priority, void* scrMemory, const u32 scriptSize, u32 prcdIdx)
 {
     ScrData* scr;
-    void* script = H_Malloc(scriptSize);
+    ScrHeader* script = H_Malloc(scriptSize);
     KwlnTask* scrTask;
 
     memset(script, 0, scriptSize);
     memcpy(script, scrMemory, scriptSize);
-    scr = scrStartScript2((ScrHeader*)script, prcdIdx);
+    scr = scrStartScript2(script, prcdIdx);
     K_ASSERT(scr != NULL, 704);
 
     scr->scriptMemory = script;

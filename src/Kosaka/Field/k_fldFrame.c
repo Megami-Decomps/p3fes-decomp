@@ -24,6 +24,18 @@
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
 #include "hsndIds.h"
+#include "rw/rwResourceStream.h"
+#include "g_flags.h"
+
+/* FldFrameMoveWork.state. */
+enum FldFrameMoverState {
+    FLDFRAME_MOVER_PLAN_MOVE = 2,
+    FLDFRAME_MOVER_ROTATE_FOR_MOVE = 3,
+    FLDFRAME_MOVER_MOVE_FORWARD = 4,
+    FLDFRAME_MOVER_WAIT = 5,
+    FLDFRAME_MOVER_PLAN_TURN = 6,
+    FLDFRAME_MOVER_ROTATE_IN_PLACE = 7,
+};
 
 
 /* RenderWare's retail globals place memFuncs at absolute offset 0x178. */
@@ -94,8 +106,8 @@ extern void* FldFrame_RaycastSector(const RwV3d* line, void* unused,
                            const void* triangle, FldFrameRaycast* raycast);
 extern void* FldFrame_RaycastAtomicCallback(void* collisionWorld, FldFrameRaycast* raycast);
 extern void func_00464020(void* collision, void* intersection, void* callback, void* param);
-extern void func_00464120(void* collision, void* state, void* callback, void* param);
-extern void RpClumpForAllAtomics(void* collisionWorld, void* callback, void* param);
+extern void func_00464120(void* collision, void* intersection, void* callback, void* context);
+extern void RpClumpForAllAtomics(void* clump, void* callback, void* data);
 extern RwV3d* func_004c6ca0(RwV3d* out, const RwV3d* in,
                             u32 count, const RwMatrix* matrix);
 
@@ -155,7 +167,7 @@ extern void* FUN_0048dab0(s32 count, s32 type, RwV3d* points);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 extern void FUN_0048da30(void* curve);
 extern f32 func_001a5aa0(RwMatrix* matrix);
-extern void K_Draw_SetPositionColor(KwlnTask* task, const RwRGBA* color);
+extern void K_Draw_SetPositionColor(KwlnTask* positionTask, const RwRGBA* color);
 extern void K_Draw_SetPositionPos(KwlnTask* task, const RwV3d* position);
 typedef struct FldFrameCollisionTriangle
 {
@@ -285,11 +297,11 @@ typedef struct KClumpUserDataContext
     u32 count;
 } KClumpUserDataContext;
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
-extern void* mdlEffectFlushInLayer(void* data, u16 value);
-extern u32 FUN_0017e480(u32 a, u32 b, u32 c, u32 d);
+extern void* mdlEffectFlushInLayer(void* effect, u16 layer);
+extern u32 FUN_0017e480(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
-extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
+extern s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 
 /* qsort comparator: orders two nodes by their distance to the main camera (left minus right). */
 // FUN_001a89c0
@@ -347,7 +359,7 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
                 RwRenderStateSet(8, 1);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RpSkyRenderStateSet(3, (void*)0x72001);
-                if (item->kind == 2)
+                if (item->kind == K_CLUMP_MAT_DUAL_PASS)
                 {
                     ((FldFrameRenderable*)item->object)->renderCallBack(item->object);
                 }
@@ -355,19 +367,19 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
                 RwRenderStateSet(8, 0);
                 switch (item->kind)
                 {
-                case 2:
+                case K_CLUMP_MAT_DUAL_PASS:
                 {
                     RpSkyRenderStateSet(2, (void*)0x44);
                     RpSkyRenderStateSet(3, (void*)0x717fb);
                 }
                     break;
-                case 4:
+                case K_CLUMP_MAT_ALPHA42:
                 {
                     RpSkyRenderStateSet(2, (void*)0x42);
                     RpSkyRenderStateSet(3, (void*)0x71801);
                 }
                     break;
-                case 3:
+                case K_CLUMP_MAT_ALPHA48:
                 {
                     RpSkyRenderStateSet(2, (void*)0x48);
                     RpSkyRenderStateSet(3, (void*)0x71801);
@@ -514,7 +526,7 @@ KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 durat
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "epl(kosaka)", 0x14,
+    task = kwlnTaskCreate(parent, "epl(kosaka)", KWLN_PRIO_KOSAKA_EPL,
                           K_FldFrame_UpdateEplTask,
                           K_FldFrame_DestroyEplTask, work);
     if (cdvd == NULL)
@@ -544,13 +556,13 @@ u32 K_FldFrame_IsEplLoaded(const KwlnTask* task)
 /* Starts one instance of the loaded effect at a position: with the first instance running it takes the next free of
  * eight queued slots (returns its index), otherwise it uses the main stream (returns -1); sets the task's state to 2. */
 // FUN_001a91b0
-s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
+s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
 {
     KClumpStreamWork* work;
     s32 index;
     void* stream;
 
-    work = (KClumpStreamWork*)task->workData;
+    work = (KClumpStreamWork*)eplTask->workData;
     index = -1;
     if (work->mode == 1)
     {
@@ -585,7 +597,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data)
 }
 
 // FUN_001a92d0
-void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, void* data)
+void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, void* pos)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
     void* stream;
@@ -595,12 +607,12 @@ void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, void* data)
         stream = work->queuedStreams[index];
         if (stream != NULL)
         {
-            mdlEffectSetChildPositionVec(stream, data);
+            mdlEffectSetChildPositionVec(stream, pos);
         }
     }
     else
     {
-        mdlEffectSetChildPositionVec(work->stream, data);
+        mdlEffectSetChildPositionVec(work->stream, pos);
     }
 }
 
@@ -772,7 +784,7 @@ KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "epl delay(kosaka)",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "epl delay(kosaka)",
                                           K_FldFrame_UpdateEplDelayTask,
                                           K_FldFrame_DestroyEplDelayTask, work);
     work->delay = 0x14;
@@ -934,12 +946,12 @@ void K_FldFrame_StartFieldBgm(void)
                 return;
             }
         }
-        if (datGetFlag(0xe00) == 1)
+        if (datGetFlag(FLG_DORM_EVENT_VARIANT) == 1)
         {
             H_Snd_PlayBgm(HSND_BGM_SHADOW, 1);
             return;
         }
-        if (datGetFlag(0xe60) == 1)
+        if (datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
         {
             H_Snd_StopBgmFade(0x14);
             return;
@@ -949,7 +961,7 @@ void K_FldFrame_StartFieldBgm(void)
             H_Snd_PlayBgm(HSND_BGM_DEEP_BREATH, 1);
             return;
         }
-        if (datGetFlag(0xeef) == 1)
+        if (datGetFlag(FLG_F033_DEEP_BREATH_BGM) == 1)
         {
             H_Snd_PlayBgm(HSND_BGM_DEEP_BREATH, 1);
             return;
@@ -1151,7 +1163,7 @@ void K_FldFrame_StartFieldAmbience(void)
         return;
     }
 
-    if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
+    if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_008.ADX");
         return;
@@ -1194,7 +1206,7 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x22);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_RUNNING);
             work->timer = 0;
         }
     }
@@ -1202,13 +1214,13 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x21);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_NEAR);
             work->timer = 0;
         }
     }
     else if (work->timer > 0xb4)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, 0x20);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_FAR);
         work->timer = 0;
     }
     work->timer++;
@@ -1250,7 +1262,7 @@ KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "death se",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "death se",
                                           K_FldFrame_UpdateDeathSeTask,
                                           K_FldFrame_DestroyDeathSeTask, work);
     work->unit = unit;
@@ -2624,7 +2636,7 @@ KwlnTask* K_FldFrame_CreateCtlTask(KwlnTask* parent, u32 resTypeId, s32 unused, 
     }
 
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "collision controler",
                                           K_FldFrame_UpdateCtlTask,
                                           K_FldFrame_DestroyCtlTask,
@@ -3037,7 +3049,7 @@ KwlnTask* K_FldFrame_CreateCollisSphereTask(KwlnTask* parent)
 
     return kwlnTaskCreate(parent,
                           "collis sphere",
-                          4174,
+                          KWLN_PRIO_FIELD_TRANS_PLUS_1,
                           K_FldFrame_UpdateCollisSphereTask,
                           K_FldFrame_DestroyCollisSphereTask,
                           work);
@@ -3178,13 +3190,13 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             animationId = mdlAnimGetId(work->resource->mdl, 0);
             if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
             {
-                if (animationId != 4 && animationId != 0x15 && animationId != K_Support_GetIdleAnimId(work->animation))
+                if (animationId != FLD_ANIM_PC_ATTACK && animationId != FLD_ANIM_PC_KNOCKED_OUT && animationId != K_Support_GetIdleAnimId(work->animation))
                 {
                     mdlAnimSet(work->resource->mdl, 0, K_Support_GetIdleAnimId(work->animation), 8, 1);
                     mdlAnimSetSpeed(work->resource->mdl, 0, 1.0f);
                 }
             }
-            else if (animationId != 3 && animationId != 0)
+            else if (animationId != FLD_ANIM_ENEMY_STRIKE && animationId != 0)
             {
                 mdlAnimSet(work->resource->mdl, 0, 0, 8, 1);
                 mdlAnimSetSpeed(work->resource->mdl, 0, 1.0f);
@@ -3195,7 +3207,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             work->idleDelay--;
         }
         break;
-    case 2:
+    case FLDFRAME_MOVER_PLAN_MOVE:
         if (work->pendingPointCount > 0)
         {
             if (work->pendingPointCount < 3)
@@ -3246,7 +3258,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                 step = 1.0f / (f32)(work->pendingPointCount * 4);
                 for (k = 1; k < work->pendingPointCount * 4; k++)
                 {
-                    FUN_0048d480(curve, 10, (f32)k * step, &work->points[work->pointCount].position, NULL);
+                    FUN_0048d480(curve, SPLINE_TIME_LINEAR, (f32)k * step, &work->points[work->pointCount].position, NULL);
                     work->points[work->pointCount].duration = work->pendingPoints[work->pendingPointCount / 4].duration;
                     work->points[work->pointCount].kind = FLDFRAME_MOVEPOINT_WALK;
                     if ((work->flags & 0x80000000) != 0)
@@ -3316,7 +3328,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         }
         work->state = 3;
         /* fallthrough */
-    case 3:
+    case FLDFRAME_MOVER_ROTATE_FOR_MOVE:
         if (work->frame < work->turnMode)
         {
             RwV3d axis = {0.0f, 1.0f, 0.0f};
@@ -3330,7 +3342,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         K_FldFrame_CtlUpdateMdlMat(work->resource->collisCtlTask, work->drawMatrix);
         work->state = 4;
         /* fallthrough */
-    case 4:
+    case FLDFRAME_MOVER_MOVE_FORWARD:
         if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
         {
             animationId = mdlAnimGetId(work->resource->mdl, 0);
@@ -3367,7 +3379,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             }
         }
         break;
-    case 5:
+    case FLDFRAME_MOVER_WAIT:
         if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
         {
             pitch = 180.0f * fabsf(sinf((6.2831855f * (f32)work->frameCount) / work->points[0].duration)) - 90.0f;
@@ -3384,7 +3396,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
             work->state = 1;
         }
         break;
-    case 6:
+    case FLDFRAME_MOVER_PLAN_TURN:
         work->startPosition = mdlGetMatrix(work->resource->mdl)->pos;
         work->direction.x = work->points[0].position.x - work->startPosition.x;
         work->direction.y = work->points[0].position.y - work->startPosition.y;
@@ -3417,7 +3429,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         work->currentAngle = heading;
         work->state = 7;
         /* fallthrough */
-    case 7:
+    case FLDFRAME_MOVER_ROTATE_IN_PLACE:
         if (work->frame < (s32)work->points[0].duration)
         {
             RwV3d axis = {0.0f, 1.0f, 0.0f};
@@ -3468,7 +3480,7 @@ KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* res
         return NULL;
     }
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           "collis mover",
                                           K_FldFrame_UpdateCollisMoverTask,
                                           K_FldFrame_DestroyCollisMoverTask,
@@ -3727,9 +3739,9 @@ void K_FldFrame_SetMovePathMode(KwlnTask* task, s32 mode)
 }
 
 // FUN_001b0250
-void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnMode)
+void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnFrames)
 {
-    ((FldFrameMoveWork*)task->workData)->turnMode = turnMode;
+    ((FldFrameMoveWork*)task->workData)->turnMode = turnFrames;
 }
 
 // FUN_001b0260

@@ -64,7 +64,7 @@ FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 glyphIndex);
 void frFontInitLine(FrFontLineLayout *line);
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
 int frFontKerningOffset(FrFontGlyphData *glyph);
-void frFontSetListMode(FrFontLineLayout* line, u8 mode);
+void frFontSetListMode(FrFontLineLayout* line, u8 revealSpeed);
 void frFontSetListRevealStep(FrFontLineLayout* line, u16 nodeId);
 void frFontEnableList(FrFontLineLayout *node);
 void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
@@ -79,19 +79,19 @@ int frFontListRowWidth(int row, FrFontLineLayout *line);
 void frFontListRowPosition(u32 *outPosition, int row, FrFontLineLayout *line);
 void frFontMoveListTo(int x, int y, FrFontLineLayout *line);
 void frFontListCenterRows(int x, int y, FrFontLineLayout *line);
-void frFontLayoutSlotText(u32 glyph, ItfMesCmdCtx* ctx);
+void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx);
 void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx);
 void frFontFlushPendingLayout(ItfMesCmdCtx* ctx);
 void frFontContextNewLine(ItfMesCmdCtx* ctx);
 FrFontLineLayout* frFontBuildText(FrFontDrawParams* params);
 FrFontLineLayout* frFontBuildTextEx(u32 x, u32 y, s32 width, u8 fontSlot, u8 palette, u8 effect, u8 revealSpeed, u8* text, FrFontLineLayout* layout);
 s8 frFontRunTagInText(u8* text, FrFontLineLayout* unusedLayout, u32 tag);
-FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayout *secondList,int mode);
+FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayout *secondList,int moveAfter);
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 u32 frFontFadeNodes(FrFontLineLayout* line);
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
 void frFontLoadSystemSlot(u32 fontDataAddress);
-u32 frFontMaskFlags(u32 value);
+u32 frFontMaskFlags(u32 mask);
 int frFontNodeWidth(FrFontLineLayout *node);
 /* ---- end canonical prototypes ---- */
 
@@ -153,10 +153,9 @@ u32 itfMesCmdInsertClubName(u32 arg, ItfMesCmdCtx* ctx)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Message tag handler: set the label (speaker name) text of the window from the tag arguments. */
+/* Copy label bytes through the next newline, skipping over encoded tags and two-byte glyphs when scanning. The
+ * span must fit 128 bytes. Replace the newline with NUL, advance the cursor, flag the label and return 0. */
 // FUN_003AE650
-
-
 u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
 {
   int index;
@@ -338,7 +337,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     data = itfMesCmdData(ctx);
     low = data[0] - 1;
     high = data[1];
-    if (high == 0xff) {
+    if (high == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high--;
@@ -348,7 +347,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
     high = data[1];
-    if (high == 0xff) {
+    if (high == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high--;
@@ -358,7 +357,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 4;
     low = data[0] - 1;
     high = data[1];
-    if (high == 0xff) {
+    if (high == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high--;
@@ -368,7 +367,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 6;
     low = data[0] - 1;
     high = data[1];
-    if (high == 0xff) {
+    if (high == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high--;
@@ -378,7 +377,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 8;
     low = data[0] - 1;
     high = data[1];
-    if (high == 0xff) {
+    if (high == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high--;
@@ -599,7 +598,7 @@ u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
     data = itfMesCmdData(ctx);
     low = data[0] - 1;
     rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    if (rawHigh == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high = rawHigh - 1;
@@ -609,7 +608,7 @@ u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
     rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    if (rawHigh == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high = rawHigh - 1;
@@ -619,7 +618,7 @@ u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 4;
     low = data[0] - 1;
     rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    if (rawHigh == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high = rawHigh - 1;
@@ -629,7 +628,7 @@ u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
     data = ctx->cursor + ctx->text + 6;
     low = data[0] - 1;
     rawHigh = data[1];
-    if (rawHigh == 0xff) {
+    if (rawHigh == ITF_ARG_ZERO_HIGH_BYTE) {
         high = 0;
     } else {
         high = rawHigh - 1;
@@ -837,11 +836,12 @@ u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
   gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_AUTO_ADVANCE_TIMED;
   return 0;
 }
-/* Message tag 0x47: with the auto-advance option on, the page advances when the voice clip has ended. */
+/* Message tag 0x47. */
+/* With flag 0x185 set, mark a pending command changed, store the wait tag and decoded frame delay (negative
+ * becomes zero), and set FRFONT_STATE_AUTO_ADVANCE_VOICE. Otherwise leave the layout and flags alone. Return 0 in
+ * both cases. */
 // Provisional name: tag 0x47 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (with the auto-advance option on, the page advances when the ...) is read from the body, not seen
 // FUN_003AF660
-
-
 u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
 {
   u8 lowByte;

@@ -118,15 +118,15 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
     partyMember = pcId;
     printf("friend %d\n", partyMember);
     switch (partyMember) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
+    case PC_YUKARI:
+    case PC_AIGIS:
+    case PC_MITSURU:
+    case PC_JUNPEI:
+    case PC_FUUKA:
+    case PC_AKIHIKO:
+    case PC_KEN:
+    case PC_SHINJIRO_OR_METIS:
+    case PC_KOROMARU:
         break;
     default:
         K_ASSERT(false, 0x6f);

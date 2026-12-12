@@ -1,4 +1,5 @@
 #include "rw/rwcore.h"
+#include "Event/Fcl/fclCombineIds.h"
 #include "Main/datAuxData.h"
 #include "h_pad.h"
 #include "include_asm.h"
@@ -46,9 +47,12 @@
 #include "GameIds/itemIds.h"
 #include "pcId.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "hsndIds.h"
+#include "Kernel/Kwln/kwlnTask.h"
+#include "Scene/resrcManager.h"
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
-extern u32 psModelStartAnim(KwlnTask* task, u32 phase, u32 duration, u32 flags);
+extern u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags);
 extern u8 psModelIsAnimEnded(KwlnTask* task);
 u32 fclCmbEffCmdSetItemFlags(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 u32 fclCmbEffCmdSetRotation(FclCmbEffWork *work, FclCmbEffCmdNode *node);
@@ -132,7 +136,7 @@ static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
 RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
 extern FclCmbEffScript sFclCmbEffScripts[];
-extern void sdkSndStartStream(int bank, int stream, int variant, int pan);
+extern void sdkSndStartStream(int bank, int cueSlot, int variant, int pan);
 
 // FUN_00417160
 KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)
@@ -149,11 +153,11 @@ KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)
     work->pool = fclCmbEffPoolCreate();
     work->cameraFrame = (RwFrame *)kwlnGetMainCamera()->object.object.parent;
     work->queue = nmListAllocContext(0, NULL, NULL, NULL);
-    task = kwlnTaskCreate(NULL, "fclCmbEffCalc", 10, Y_Misc_UpdateFclCmbEffCalcTask, Y_Misc_DestroyFclCmbEffCalcTask, work);
-    work->drawTask = kwlnTaskCreate(task, "fclCmbEffDraw", 0x18a6, Y_Misc_UpdateFclCmbEffDrawTask, NULL, work);
-    work->draw3DTask = kwlnTaskCreate(task, "fclCmbEffDraw3D", 0x83d, Y_Misc_UpdateFclCmbEffDraw3DTask, NULL, work);
-    work->draw2DLowTask = kwlnTaskCreate(task, "fclCmbEffDraw2DLow", 0x106f, Y_Misc_UpdateFclCmbEffDraw2DLowTask, NULL, work);
-    work->drawSPTask = kwlnTaskCreate(task, "fclCmbEffDrawSP", 0x147a, Y_Misc_UpdateFclCmbEffDrawSpTask, NULL, work);
+    task = kwlnTaskCreate(NULL, "fclCmbEffCalc", KWLN_PRIO_GAME_ROOT_BASE, Y_Misc_UpdateFclCmbEffCalcTask, Y_Misc_DestroyFclCmbEffCalcTask, work);
+    work->drawTask = kwlnTaskCreate(task, "fclCmbEffDraw", KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_10, Y_Misc_UpdateFclCmbEffDrawTask, NULL, work);
+    work->draw3DTask = kwlnTaskCreate(task, "fclCmbEffDraw3D", KWLN_PRIO_3D_DRAW_BEGIN_PLUS_11, Y_Misc_UpdateFclCmbEffDraw3DTask, NULL, work);
+    work->draw2DLowTask = kwlnTaskCreate(task, "fclCmbEffDraw2DLow", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, Y_Misc_UpdateFclCmbEffDraw2DLowTask, NULL, work);
+    work->drawSPTask = kwlnTaskCreate(task, "fclCmbEffDrawSP", KWLN_PRIO_FCL_COMBINE_DRAW_SP, Y_Misc_UpdateFclCmbEffDrawSpTask, NULL, work);
     work->sceneHandle = psModelCreateTask(task, 0);
     work->flags |= FCLCMBEFF_WORK_LOADING;
     return task;
@@ -212,17 +216,17 @@ void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task)
         }
         work->state = 2;
         work->flags &= ~FCLCMBEFF_WORK_LOADING;
-    case 2:
+    case FCLCMBEFF_STATE_WAIT_SCRIPT:
         if (fclCmbEffHasQueuedScript(work) == 0) {
             break;
         }
         work->state = 3;
-    case 3:
+    case FCLCMBEFF_STATE_START_SCRIPT:
         fclCmbEffStartNextScript(work);
         work->state = 4;
         work->flags |= FCLCMBEFF_WORK_RUNNING;
         work->flags |= FCLCMBEFF_WORK_PLAYING;
-    case 4:
+    case FCLCMBEFF_STATE_RUN_SCRIPT:
         if (fclCmbEffRunScript(work, work->script) != 0) {
             work->state = 2;
             work->flags &= ~FCLCMBEFF_WORK_RUNNING;
@@ -380,7 +384,7 @@ extern void pscModelSetCameraFrame(void *panel, RwFrame *frame);
 extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
 extern void psModelSetPersona(u32 object, u32 value);
-extern u32 psModelIsReady(u32 object);
+extern u32 psModelIsReady(u32 task);
 /* measured: fclCmbEffUpdateLoad nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -708,7 +712,7 @@ u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         }
         break;
     case FCLCMBEFF_ITEM_SCENE:
-        if (cmd->key.sub == 3) {
+        if (cmd->key.sub == FCLCMBEFF_SCENE_PERSONA_MODEL) {
             if ((cmd->arg0 & 1) != 0) {
                 psModelAddFlags(work->sceneHandle, 1);
             } else if ((cmd->arg1 & 1) != 0) {
@@ -747,7 +751,7 @@ u32 fclCmbEffCmdSetPosition(FclCmbEffWork* work, FclCmbEffCmdNode* node)
     position.x = (f32)(command->arg0 / 0xffff);
     position.y = (f32)(command->arg1 / 0xffff);
     position.z = (f32)(command->arg2 / 0xffff);
-    if (command->flags & 4) {
+    if (command->flags & FCLCMBEFF_TRANSFORM_SCREEN_POSITION) {
         RwCamera* camera = kwlnGetMainCamera();
         const RwMatrix* cameraMatrix;
         f32 depth;
@@ -771,10 +775,10 @@ u32 fclCmbEffCmdSetPosition(FclCmbEffWork* work, FclCmbEffCmdNode* node)
         mdlEffectSetChildPositionVec(item->object, &position.x);
         break;
     case FCLCMBEFF_ITEM_MESH:
-        fclCmbEffMeshTranslate(item->object, &position, modes.mode[command->flags & 3]);
+        fclCmbEffMeshTranslate(item->object, &position, modes.mode[command->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
         break;
     case FCLCMBEFF_ITEM_MODEL:
-        mdlTranslate(item->object, &position, modes.mode[command->flags & 3]);
+        mdlTranslate(item->object, &position, modes.mode[command->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
         break;
     case FCLCMBEFF_ITEM_PANEL:
         {
@@ -790,9 +794,9 @@ u32 fclCmbEffCmdSetPosition(FclCmbEffWork* work, FclCmbEffCmdNode* node)
     case FCLCMBEFF_ITEM_SCENE:
         switch (command->key.sub) {
         case 1:
-            RwFrameTranslate(frame, &position, modes.mode[command->flags & 3]);
+            RwFrameTranslate(frame, &position, modes.mode[command->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
             break;
-        case 2:
+        case FCLCMBEFF_SCENE_NPC_MODEL:
             break;
         }
         break;
@@ -829,23 +833,23 @@ u32 fclCmbEffCmdSetRotation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         mdlEffectSetEulerRotation(item->object, (f32)(cmd->arg0 / 0xffff), (f32)(cmd->arg1 / 0xffff), (f32)(cmd->arg2 / 0xffff));
         break;
     case FCLCMBEFF_ITEM_MESH:
-        fclCmbEffMeshTransform(item->object, &matrix, modes[cmd->flags & 3]);
+        fclCmbEffMeshTransform(item->object, &matrix, modes[cmd->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
         break;
     case FCLCMBEFF_ITEM_MODEL:
-        mdlTransform(item->object, &matrix, modes[cmd->flags & 3]);
+        mdlTransform(item->object, &matrix, modes[cmd->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
         break;
     case FCLCMBEFF_ITEM_PANEL:
         /* retail reloads the panel's object around the call: no cached sprite pointer */
         RtQuatConvertToMatrix(&((FclCmbEffSprite *)item->object)->rotation, &quatMatrix);
-        RwMatrixTransform(&quatMatrix, &matrix, modes[cmd->flags & 3]);
+        RwMatrixTransform(&quatMatrix, &matrix, modes[cmd->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
         RtQuatConvertFromMatrix(&((FclCmbEffSprite *)item->object)->rotation, &quatMatrix);
         break;
     case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
-            RwFrameTransform(frame, &matrix, modes[cmd->flags & 3]);
+            RwFrameTransform(frame, &matrix, modes[cmd->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
             break;
-        case 2:
+        case FCLCMBEFF_SCENE_NPC_MODEL:
             break;
         }
         break;
@@ -894,7 +898,7 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             case 1:
                 node->base = frame->modelling.pos;
                 break;
-            case 2:
+            case FCLCMBEFF_SCENE_NPC_MODEL:
                 break;
             }
             break;
@@ -932,7 +936,7 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             matrix.pos = *(RwV3d *)position;
             RwFrameTransform(frame, &matrix, 0);
             break;
-        case 2:
+        case FCLCMBEFF_SCENE_NPC_MODEL:
             break;
         }
         break;
@@ -972,7 +976,7 @@ u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             case 1:
                 node->matrix = frame->modelling;
                 break;
-            case 2:
+            case FCLCMBEFF_SCENE_NPC_MODEL:
                 break;
             }
             break;
@@ -991,7 +995,7 @@ u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     axis.z = 1.0f;
     RwMatrixRotate(&matrix, &axis, (f32)(cmd->arg2 / 0xffff), rwCOMBINEPOSTCONCAT);
     start = node->matrix;
-    RwMatrixTransform(&start, &matrix, modes[cmd->flags & 3]);
+    RwMatrixTransform(&start, &matrix, modes[cmd->flags & FCLCMBEFF_TRANSFORM_COMBINE_MASK]);
     RtQuatConvertFromMatrix(&targetQuat, &start);
     RtQuatConvertFromMatrix(&startQuat, &node->matrix);
     /* retail snapshots both quaternions into scratch slots (memcpy calls) around the slerp */
@@ -1015,7 +1019,7 @@ u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             RwMatrixTranslate(&matrix, &frame->modelling.pos, rwCOMBINEPOSTCONCAT);
             RwFrameTransform(frame, &matrix, rwCOMBINEREPLACE);
             break;
-        case 2:
+        case FCLCMBEFF_SCENE_NPC_MODEL:
             break;
         }
         break;
@@ -1041,13 +1045,13 @@ u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         switch (cmd->key.sub) {
         case 1:
             break;
-        case 2:
+        case FCLCMBEFF_SCENE_NPC_MODEL:
             res = (ResrcModelChar *)MT_Scene_GetRes(RESRC_MAKE_TYPEID(cmd->arg0, RESRC_TYPE_MODELNPC));
             if (res != NULL) {
                 mdlAnimSet(res->mdl, 0, (s16)(cmd->arg0 >> 16), cmd->arg1 & 0xffff, cmd->arg1 >> 16 & 0xffff);
             }
             break;
-        case 3: {
+        case FCLCMBEFF_SCENE_PERSONA_MODEL: {
             s16 phase = cmd->arg0 >> 16;
             u16 duration = (u16)cmd->arg1;
             u16 flags = (u16)(cmd->arg1 >> 16);
@@ -1206,7 +1210,7 @@ u32 fclCmbEffCmdLoadSceneCamera(FclCmbEffWork *work)
     if (work->cameraFrame == NULL) {
         return 1;
     }
-    res = (FclCmbEffCameraRes *)MT_Scene_GetResListHead(0x14);
+    res = (FclCmbEffCameraRes *)MT_Scene_GetResListHead(RESRC_TYPE_20);
     if (res != NULL) {
         RwFrameTransform(work->cameraFrame, res->matrix, 0);
         K_View_SetFov(kwlnGetMainCamera(), res->fov);
@@ -1238,7 +1242,7 @@ u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     switch (cmd->key.kind) {
     case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
-        case 3:
+        case FCLCMBEFF_SCENE_PERSONA_MODEL:
             switch (mode) {
             case 0:
                 colorBytes[0] = (u8)color[0];
@@ -1375,7 +1379,7 @@ u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 
     if (node->frame == 0) {
         sdkSndStartStream(HSND_BANK_BATTLE_SE, 10, 7, 0);
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 1);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 1);
     }
     for (i = 0; i < panels->count; i++) {
         panel = &panels->panel[i];
@@ -1429,7 +1433,7 @@ u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 
         if (node->frame == startFrame) {
             panels->visibleMask |= 1U << i;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)i, 6, 3);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)i, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_MEDIUM);
         }
         mask = 1U << i;
         if ((panels->visibleMask & mask) != 0) {
@@ -1587,7 +1591,7 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
     NmlistNode *node;
 
     if (work->pool->frame == 0) {
-        H_Snd_PlayFile(3, "SOUND2/EVENT/EVE_177.ADX");
+        H_Snd_PlayFile(HSND_CHANNEL_EVENT_ADX, "SOUND2/EVENT/EVE_177.ADX");
         K_Scene_SetFieldResVisible(1, 1);
         SceneDraw_SetResVisible(0xc00, 1);
         SceneDraw_SetResVisible(0xc01, 1);
@@ -1597,7 +1601,7 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
         H_Dbprt_FmtLog(gFclFieldVisibleLog);
     }
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) && work->pool->frame < 0x15e) {
-        H_Snd_StopChannelNow(3, 0);
+        H_Snd_StopChannelNow(HSND_CHANNEL_EVENT_ADX, 0);
         work->pool->frame = 0x563;
     }
     pool = work->pool;
@@ -1611,7 +1615,7 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
         return 1;
     }
     if (pool->frame == 400 || (pool->flags & FCLCMBEFF_POOL_FINISHED) != 0) {
-        H_Snd_StopChannelNow(3, 0);
+        H_Snd_StopChannelNow(HSND_CHANNEL_EVENT_ADX, 0);
         return 1;
     }
     return 0;
@@ -2064,13 +2068,13 @@ void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
 
 // Provisional name: The unit boundary (fclCombineEffect.c placement vs the mc.c consumers) is unproven and the cast hides the retail argument mapping; atlas frames 0x1c/0x1d not seen
 // FUN_0041C140
-void mcDrawSlotNumberGlyph(u32 arg0, u32 arg1, u8 arg2, s32 index)
+void mcDrawSlotNumberGlyph(u32 x, u32 y, u8 alpha, s32 index)
 {
     /* Two ints, not floats: 0x007CDAE0 holds 0x1c and 0x1d.  b210 copies a two-word local initialiser with lwc1/swc1
      * (0x0041c148) and the selected one goes to the callee as a plain word. */
     s32 ids[2] = { 0x1c, 0x1d };
 
-    fclDrawPackSprite(arg0, arg1, arg2, ids[index]);
+    fclDrawPackSprite(x, y, alpha, ids[index]);
 }
 
 /* 006B3F60: entry/exit poses of the six result panels; the initializer supplies the node ID and start delay of each command. */

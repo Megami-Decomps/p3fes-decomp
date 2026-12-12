@@ -17,6 +17,7 @@
 #include "sce/eekernel.h"
 #include "libc.h"
 #include "rwEngineCalls.h"
+#include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 s32 FldShadow_PollIntcBit13(void);
 extern f32 cosf(f32 x);
@@ -184,7 +185,7 @@ KwlnTask* K_FldShadow_CreateRenderTexTask(KwlnTask* parent, u16 resTypeId, u16 s
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "renderTex for shadow", 4171, K_SPipe_UpdateRenderTexForShadowTask, K_SPipe_DestroyRenderTexForShadowTask, shadow);
+    task = kwlnTaskCreate(parent, "renderTex for shadow", KWLN_PRIO_RENDER_TEX_FOR_SHADOW, K_SPipe_UpdateRenderTexForShadowTask, K_SPipe_DestroyRenderTexForShadowTask, shadow);
     shadow->resTypeId = resTypeId;
     mode = &shadow->mode;
     *mode = shadowParam;
@@ -506,8 +507,8 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                 gFldShadowRenderActive = true;
                                 /* Retail compares the model id with 7 twice. */
                                 if (character->mdl->type == MODEL_TYPE_BTLCHAR &&
-                                    (character->mdl->id == 2 || character->mdl->id == 4 || character->mdl->id == 5 ||
-                                     character->mdl->id == 7 || character->mdl->id == 7 || character->mdl->id == 8))
+                                    (character->mdl->id == PC_YUKARI || character->mdl->id == PC_MITSURU || character->mdl->id == PC_JUNPEI ||
+                                     character->mdl->id == PC_AKIHIKO || character->mdl->id == PC_AKIHIKO || character->mdl->id == PC_KEN))
                                 {
                                     gFldShadowCharRenderGuard = false;
                                 }
@@ -522,7 +523,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                     for (i = 0; i < 5; i++)
                                     {
                                         MdlAttachedWpn* wpn = &character->mdl->attachedWpns[i];
-                                        wpn->flags |= 1;
+                                        wpn->flags |= MDL_ATTACHED_WPN_ENABLED;
                                     }
                                 }
                                 mdlSetColor(character->mdl, &originalColor);
@@ -656,7 +657,7 @@ void* K_FldShadow_UpdateShadowMapTask(KwlnTask* fldShadowMapTask)
                                     for (i = 0; i < 5; i++)
                                     {
                                         MdlAttachedWpn* wpn = &npc->mdl->attachedWpns[i];
-                                        wpn->flags |= 1;
+                                        wpn->flags |= MDL_ATTACHED_WPN_ENABLED;
                                     }
                                 }
                                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, false);
@@ -720,7 +721,7 @@ KwlnTask* K_FldShadow_CreateShadowMapTask(KwlnTask* fldSceneDrawTask)
         return NULL;
     }
 
-    return kwlnTaskCreate(fldSceneDrawTask, "shadow map camera", 2068, K_FldShadow_UpdateShadowMapTask, K_FldShadow_DestroyShadowMapTask, fldShadowMap);
+    return kwlnTaskCreate(fldSceneDrawTask, "shadow map camera", KWLN_PRIO_SHADOW_MAP_CAMERA, K_FldShadow_UpdateShadowMapTask, K_FldShadow_DestroyShadowMapTask, fldShadowMap);
 }
 
 /* Interrupt handler body: reads INTC_STAT (0x12001000), returns -1 when bit 13 is clear and 0 when set, executing

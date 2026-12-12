@@ -237,7 +237,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work);
 s32 mcStepCheckOperation(McWindowWork* work);
 void mcDrawPanelNode(FclPanelStream* stream, void* payload, void* context);
 void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
-void mcDrawSlotNumberGlyph(u32 arg0, u32 arg1, u8 arg2, s32 index);
+void mcDrawSlotNumberGlyph(u32 x, u32 y, u8 alpha, s32 index);
 void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void mcDrawAnimatedRotatedSpritePair(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
@@ -341,10 +341,10 @@ s32 mcStepCheckOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 10:
+        case MC_STEP_BEGIN_ERROR_WAIT:
             work->step = 11;
             H_Memcard_SetAbort();
-        case 11:
+        case MC_STEP_WAIT_ERROR:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 done = 1;
@@ -364,7 +364,7 @@ s32 mcStepCheckOperation(McWindowWork* work)
         case 1:
             work->step = 2;
             work->frame = 0;
-        case 2:
+        case MC_STEP_CHECK_WAIT_CLOSE:
             work->frame = work->frame + 1;
             if (work->frame >= 15)
             {
@@ -407,18 +407,18 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 10:
+        case MC_STEP_BEGIN_ERROR_WAIT:
             work->step = 11;
-        case 11:
+        case MC_STEP_WAIT_ERROR:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
             }
             break;
-        case 12:
+        case MC_STEP_SHOW_FAILURE:
             work->step = 13;
             mcShowMessage(work->listTask, MC_MSG_SAVE_FAILED);
-        case 13:
+        case MC_STEP_WAIT_FAILURE:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
@@ -508,11 +508,11 @@ s32 mcStepSaveOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 3:
+        case MC_STEP_SHOW_OVERWRITE:
             work->step = 4;
             mcShowMessage(work->listTask, MC_MSG_OVERWRITE_PROMPT);
             H_Memcard_SetAbort();
-        case 4:
+        case MC_STEP_WAIT_OVERWRITE:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case MC_ANSWER_YES:
@@ -534,12 +534,12 @@ s32 mcStepSaveOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 5:
+        case MC_STEP_SHOW_FORMAT:
             work->step = 6;
             work->saveFlags |= 1;
             mcShowMessage(work->listTask, MC_MSG_FORMAT_PROMPT);
             H_Memcard_SetAbort();
-        case 6:
+        case MC_STEP_WAIT_FORMAT:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case MC_ANSWER_YES:
@@ -560,16 +560,16 @@ s32 mcStepSaveOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 9:
+        case MC_STEP_WAIT_SAVE_OK:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 1;
             }
             break;
-        case 10:
+        case MC_STEP_BEGIN_ERROR_WAIT:
             work->step = 11;
             H_Memcard_SetAbort();
-        case 11:
+        case MC_STEP_WAIT_ERROR:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
@@ -577,12 +577,12 @@ s32 mcStepSaveOperation(McWindowWork* work)
             switch (H_Memcard_CheckCard())
             {
                 case H_MEMCARD_RESULT_UNFORMATTED:
-                case 3:
+                case H_MEMCARD_RESULT_PROBE_9003:
                     work->step = 12;
                     break;
             }
             break;
-        case 12:
+        case MC_STEP_SHOW_FAILURE:
             work->step = 13;
             H_Memcard_SetAbort();
             if ((work->saveFlags & 1) != 0)
@@ -595,7 +595,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             work->saveFlags &= ~1;
             RwFree(work->saveBuffer);
-        case 13:
+        case MC_STEP_WAIT_FAILURE:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
@@ -603,7 +603,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             switch (H_Memcard_CheckCard())
             {
                 case H_MEMCARD_RESULT_UNFORMATTED:
-                case 3:
+                case H_MEMCARD_RESULT_PROBE_9003:
                     return 4;
             }
             break;
@@ -627,11 +627,11 @@ s32 mcStepLoadOperation(McWindowWork* work)
 
     switch (work->step)
     {
-        case 14:
+        case MC_STEP_SHOW_LOAD_PROMPT:
             work->step = 15;
             mcShowMessage(work->listTask, MC_MSG_LOAD_PROMPT);
             H_Memcard_SetAbort();
-        case 15:
+        case MC_STEP_WAIT_LOAD_PROMPT:
             switch (mcPollMessageAnswer(work->listTask))
             {
                 case MC_ANSWER_YES:
@@ -651,14 +651,14 @@ s32 mcStepLoadOperation(McWindowWork* work)
                     return 4;
             }
             break;
-        case 16:
+        case MC_STEP_BEGIN_LOAD:
             work->step = 17;
             slot = work->list->list.cursor->id - 1;
             buffer = RwCalloc(1, sizeof(McSaveBuffer), rwMEMHINTDUR_GLOBAL);
             buffer->data = buffer->storage;
             H_Memcard_BeginLoad(slot, buffer->data, &buffer->size);
             work->saveBuffer = buffer;
-        case 17:
+        case MC_STEP_POLL_LOAD:
             switch (H_Memcard_StepLoad())
             {
                 case H_MEMCARD_RESULT_DONE:
@@ -700,20 +700,20 @@ s32 mcStepLoadOperation(McWindowWork* work)
                     break;
             }
             break;
-        case 18:
+        case MC_STEP_SHOW_LOAD_OK:
             work->step = 19;
             mcShowMessage(work->listTask, MC_MSG_LOAD_OK);
-        case 19:
+        case MC_STEP_WAIT_LOAD_OK:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 1;
             }
             break;
-        case 20:
+        case MC_STEP_SHOW_CORRUPT:
             work->step = 21;
             mcShowMessage(work->listTask, MC_MSG_DATA_CORRUPT);
             H_Memcard_SetAbort();
-        case 21:
+        case MC_STEP_WAIT_CORRUPT:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 work->step = 12;
@@ -721,16 +721,16 @@ s32 mcStepLoadOperation(McWindowWork* work)
             switch (H_Memcard_CheckCard())
             {
                 case H_MEMCARD_RESULT_UNFORMATTED:
-                case 3:
+                case H_MEMCARD_RESULT_PROBE_9003:
                     work->step = 12;
                     break;
             }
             break;
-        case 12:
+        case MC_STEP_SHOW_FAILURE:
             work->step = 13;
             H_Memcard_SetAbort();
             mcShowMessage(work->listTask, MC_MSG_LOAD_FAILED);
-        case 13:
+        case MC_STEP_WAIT_FAILURE:
             if (mcPollMessageAnswer(work->listTask) != 0)
             {
                 return 4;
@@ -797,11 +797,11 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             work->phase = 2;
             work->flags |= MC_WIN_REVEALING;
             break;
-        case 2:
+        case MC_PHASE_BEGIN_CARD_CHECK:
             work->phase = 3;
             mcStartOperation(work, MC_OP_CHECK_CARD);
             mcPlayWindowPanelMotion(work, 5, 0);
-        case 3:
+        case MC_PHASE_STEP_CARD_CHECK:
             result = mcStepOperation(work);
             switch (result)
             {
@@ -809,27 +809,27 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->phase = 4;
                     mcPlayWindowPanelMotion(work, 5, 1);
                     break;
-                case 3:
+                case MC_OP_RESULT_RECHECK:
                     work->phase = 2;
                     mcPlayWindowPanelMotion(work, 5, 1);
                     break;
-                case 4:
+                case MC_OP_RESULT_ERROR:
                     work->phase = 1;
                     mcPlayWindowPanelMotion(work, 5, 1);
                     break;
             }
             break;
-        case 4:
+        case MC_PHASE_OPEN_LIST:
             work->phase = 5;
             nmCmdListRequestOpen(work->list);
             nmCmdListUnlockInput(work->list);
-        case 5:
+        case MC_PHASE_ENABLE_SELECTION:
             work->phase = 6;
             H_Memcard_SetAbort();
             nmCmdListUnlockInput(work->list);
             mcPlayWindowPanelMotion(work, 6, 0);
             mcPlayWindowPanelMotion(work, 4, 0);
-        case 6:
+        case MC_PHASE_SELECT_SLOT:
             if (nmCmdListGetConfirmed(work->list) != 0)
             {
                 if ((work->flags & MC_WIN_SAVE_MODE) != 0)
@@ -873,29 +873,29 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     break;
             }
             break;
-        case 7:
+        case MC_PHASE_BEGIN_PREPARE_SLOT:
             work->phase = 8;
             mcPlayWindowPanelMotion(work, 6, 1);
             mcPlayWindowPanelMotion(work, 4, 1);
             mcPlayWindowPanelMotion(work, 5, 0);
             mcStartOperation(work, MC_OP_PREPARE_SLOT);
-        case 8:
+        case MC_PHASE_STEP_PREPARE_SLOT:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
                     work->phase = 9;
                     break;
-                case 4:
+                case MC_OP_RESULT_ERROR:
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
             }
             break;
-        case 9:
+        case MC_PHASE_BEGIN_SAVE:
             work->phase = 11;
             mcStartOperation(work, MC_OP_SAVE);
-        case 11:
+        case MC_PHASE_STEP_SAVE:
             result = mcStepOperation(work);
             switch (result)
             {
@@ -903,23 +903,23 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->phase = 1;
                     work->flags |= MC_WIN_SAVED;
                     break;
-                case 2:
+                case MC_OP_RESULT_DECLINED:
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 5;
                     break;
-                case 4:
+                case MC_OP_RESULT_ERROR:
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
             }
             break;
-        case 12:
+        case MC_PHASE_BEGIN_LOAD:
             work->phase = 13;
             mcPlayWindowPanelMotion(work, 6, 1);
             mcPlayWindowPanelMotion(work, 4, 1);
             mcPlayWindowPanelMotion(work, 5, 0);
             mcStartOperation(work, MC_OP_LOAD);
-        case 13:
+        case MC_PHASE_STEP_LOAD:
             result = mcStepOperation(work);
             switch (result)
             {
@@ -927,11 +927,11 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 1;
                     break;
-                case 2:
+                case MC_OP_RESULT_DECLINED:
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 5;
                     break;
-                case 4:
+                case MC_OP_RESULT_ERROR:
                     mcPlayWindowPanelMotion(work, 5, 1);
                     work->phase = 2;
                     break;
@@ -956,23 +956,23 @@ void* mcUpdateProcTask(KwlnTask* task)
         case 1:
             work->state = 2;
             work->cdvd = H_Cdvd_Request("facility/mc.pak", 1);
-        case 2:
+        case MC_WINDOW_WAIT_MC_PACK:
             if (H_Cdvd_IsFileLoaded(work->cdvd) != 0)
             {
                 work->state = 3;
             }
             break;
-        case 3:
+        case MC_WINDOW_INIT_SPRITES:
             work->state = 4;
             fclSpritePackInit(fclMcGetSpritePackFile(), 0);
-        case 4:
+        case MC_WINDOW_LOAD_SPRITES:
             if (fclSpritePackLoadCurrent() != 0)
             {
                 work->state = 5;
                 work->flags |= MC_WIN_SHOWN;
             }
             break;
-        case 5:
+        case MC_WINDOW_REQUEST_ICON:
             if (datGetScenarioMode() != 0)
             {
                 work->archive = H_Cdvd_Request("camp/AGS_icon.bin", 1);
@@ -982,28 +982,28 @@ void* mcUpdateProcTask(KwlnTask* task)
                 work->archive = H_Cdvd_Request("camp/icon.bin", 1);
             }
             work->state = 6;
-        case 6:
+        case MC_WINDOW_WAIT_ICON:
             if (H_Cdvd_IsFileLoaded(work->archive) != 0)
             {
                 work->state = 7;
             }
             break;
-        case 7:
+        case MC_WINDOW_START_PANEL:
             work->state = 8;
             mcPlayWindowPanelMotion(work, 0, 0);
-        case 8:
+        case MC_WINDOW_RUN_SEQUENCE:
             if (mcUpdateWindowSequence(work) != 0)
             {
                 work->state = 9;
             }
             break;
-        case 9:
+        case MC_WINDOW_WAIT_COVER:
             if (work->fadeAlpha == 0xff)
             {
                 work->state = 10;
             }
             break;
-        case 10:
+        case MC_WINDOW_STOP:
             return KWLNTASK_STOP;
     }
     if ((work->flags & MC_WIN_REVEALING) != 0)
@@ -1274,9 +1274,9 @@ void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node
     fclDrawPackSprite(x - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(x + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(x + 0x79, y + 0xe, 0.0f, color, selected, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     sprintf(text, "%d", day);
-    fclDrawNumberWithGlyphCallback(x + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(x + 0xa9, y + 0xe, 0.0f, color, selected, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(x - 0x25, y, 0.0f, shade, selected + 0x24, 0);
@@ -1299,7 +1299,7 @@ located:
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     frFontDrawTextSpaced(x + 0xbc, y + 0x1f, 0.0f, nameColor, 5, 0, slot->secondName, 1, -1);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
@@ -1360,16 +1360,16 @@ void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNod
     fclDrawPackSprite(left - 2, y, 0.0f, shade, selected + 0x1e, 0);
     sprintf(text, "%d", month);
     color = (shade & 0xff) | 0xffffff00;
-    fclDrawNumberWithGlyphCallback(left + 0x79, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(left + 0x79, y + 0xe, 0.0f, color, selected, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(left, y, 0.0f, shade, selected + 0x20, 0);
     sprintf(text, "%d", day);
-    fclDrawNumberWithGlyphCallback(left + 0xa9, y + 0xe, 0.0f, color, selected, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(left + 0xa9, y + 0xe, 0.0f, color, selected, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x22, 0);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x26, week);
     fclDrawPackSprite(left - 0x25, y, 0.0f, shade, selected + 0x24, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2b, 0);
     sprintf(text, "%d", slot->level);
-    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, 2, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
+    fclDrawNumberWithGlyphCallback(x + 0x9b, y + 0x2d, 0.0f, color, 0, text, FCL_NUMBER_ALIGN_CENTER, 0x10, (FclShopFontCallback)mcDrawSlotNumberGlyph);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2c, 0);
     fclDrawPackSprite(x, y, 0.0f, shade, 0x2d, 0);
     sprintf(text, "%d", hours);
@@ -1547,8 +1547,8 @@ KwlnTask* mcCreateProcTask(KwlnTask* parent, u32 mode)
     {
         work->flags |= MC_WIN_SAVE_MODE;
     }
-    task = kwlnTaskCreate(parent, "mcProc", 10, mcUpdateProcTask, mcDestroyProcTask, work);
-    work->drawTask = kwlnTaskCreate(task, "mcProcDraw", 0x1cc4, mcUpdateProcDrawTask, NULL, work);
+    task = kwlnTaskCreate(parent, "mcProc", KWLN_PRIO_GAME_ROOT_BASE, mcUpdateProcTask, mcDestroyProcTask, work);
+    work->drawTask = kwlnTaskCreate(task, "mcProcDraw", KWLN_PRIO_MC_PROC_DRAW, mcUpdateProcDrawTask, NULL, work);
     work->listTask = mcCreateWndProcTask(task, 0);
     return task;
 }
@@ -1752,10 +1752,10 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                     node->choice = 1;
                     break;
             }
-        case 2:
+        case MC_NODE_PHASE_BEGIN_OPEN_DELAY:
             node->phase = 3;
             node->frame = 0;
-        case 3:
+        case MC_NODE_PHASE_OPEN_DELAY:
             node->frame = node->frame + 1;
             if (node->frame >= 10)
             {
@@ -1763,7 +1763,7 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                 node->phase = 6;
             }
             break;
-        case 6:
+        case MC_NODE_PHASE_ACTIVE:
             switch (mcMenuRowKind(node->slot))
             {
                 case MC_MSGKIND_AUTO:
@@ -1800,10 +1800,10 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                 mcStartMessagePanels(node, 1, 1);
             }
             break;
-        case 4:
+        case MC_NODE_PHASE_BEGIN_CLOSE_DELAY:
             node->phase = 5;
             node->frame = 0;
-        case 5:
+        case MC_NODE_PHASE_CLOSE_DELAY:
             node->frame = node->frame + 1;
             if (node->frame >= 10)
             {
@@ -1885,8 +1885,8 @@ KwlnTask* mcCreateWndProcTask(KwlnTask* parent, s32 mode)
     work->context = context;
     work->resultStream = fclPanelStreamCreate(work);
     work->mode = mode;
-    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", 10, mcUpdateWndProcTask, mcDestroyWndProcTask, work),
-                              "mcWNDProcDraw", 0x1cc9, mcUpdateWndProcDrawTask, NULL, work);
+    drawTask = kwlnTaskCreate(kwlnTaskCreate(parent, "mcWNDProc", KWLN_PRIO_GAME_ROOT_BASE, mcUpdateWndProcTask, mcDestroyWndProcTask, work),
+                              "mcWNDProcDraw", KWLN_PRIO_MC_WND_PROC_DRAW, mcUpdateWndProcDrawTask, NULL, work);
     work->drawTask = drawTask;
     return drawTask;
 }

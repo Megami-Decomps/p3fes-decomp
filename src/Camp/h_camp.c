@@ -1,4 +1,6 @@
 #include "h_pad.h"
+#include "Camp/campIds.h"
+#include "GameIds/equipTypes.h"
 #include "h_cutin.h"
 #include "include_asm.h"
 #include "h_sfd_async.h"
@@ -99,9 +101,9 @@ extern void* datGetSkillCardRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priority);
 extern s32 h_campFrStatusIsFlashDrawLoaded(KwlnTask* task);
-extern u32 FUN_0012ac60(f32, RwV2d, void*, s32);
-extern u32 FUN_0012a560(f32, RwV2d, void*, s32);
-extern u32 FUN_00129b30(f32, RwV2d, void*, s32);
+extern u32 FUN_0012ac60(f32 depth, RwV2d position, void* personaData, s32 alpha);
+extern u32 FUN_0012a560(f32 depth, RwV2d position, void* personaData, s32 frame);
+extern u32 FUN_00129b30(f32 depth, RwV2d position, void* persona, s32 frame);
 extern u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command);
 extern void H_Pad_StopRumble(void);
 
@@ -227,7 +229,7 @@ void* h_campUpdateTask(KwlnTask* task)
             createStatus = -1;
         } else {
             spriteWork = sCampSpriteSetupTask->workData;
-            if (spriteWork->state == 3) {
+            if (spriteWork->state == CAMP_SPRITE_SETUP_READY) {
                 createStatus = 1;
             } else {
                 createStatus = 0;
@@ -250,7 +252,7 @@ void* h_campUpdateTask(KwlnTask* task)
             waitStatus = -1;
         } else {
             spriteWork = sCampSpriteSetupTask->workData;
-            if (spriteWork->state == 3) {
+            if (spriteWork->state == CAMP_SPRITE_SETUP_READY) {
                 waitStatus = 1;
             } else {
                 waitStatus = 0;
@@ -261,7 +263,7 @@ void* h_campUpdateTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_TASK_PREPARE_ROOT:
         if (sCampRootDrawTask != NULL) {
             h_campBeginRootClose(sCampRootDrawTask);
         } else {
@@ -270,9 +272,9 @@ void* h_campUpdateTask(KwlnTask* task)
         work->rootStarted = 1;
         work->state = 3;
         break;
-    case 3:
+    case CAMP_TASK_ROOT_COMMAND:
         switch (h_campGetRootCommand(sCampRootDrawTask)) {
-        case -2:
+        case CAMP_ROOT_CMD_CLOSE:
             h_campBeginRootScreenExit(sCampRootDrawTask);
             h_campRequestRootMenuTransition(work->menuTask, CAMP_PAGE_CLOSE);
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
@@ -289,79 +291,79 @@ void* h_campUpdateTask(KwlnTask* task)
             sCampSelectedEntry = 1;
             work->state = 17;
             break;
-        case 2:
+        case CAMP_ROOT_CMD_PERSONA:
             sCampSelectedEntry = 2;
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_PERSONA_LIST);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_PERSONA_LIST);
             h_campBeginRootItemExit(sCampRootDrawTask);
             work->state = 11;
             break;
-        case 3:
+        case CAMP_ROOT_CMD_EQUIP:
             sCampSelectedEntry = 3;
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_EQUIP_CATEGORIES);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_EQUIP_CATEGORIES);
             h_campBeginRootItemExit(sCampRootDrawTask);
             work->state = 5;
             break;
-        case 4:
+        case CAMP_ROOT_CMD_STATUS:
             sCampSelectedEntry = 4;
             work->state = 9;
             break;
-        case 5:
+        case CAMP_ROOT_CMD_SOCIAL:
             sCampSelectedEntry = 5;
             h_campBeginRootItemExit(sCampRootDrawTask);
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_SOCIAL_LIST);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_SOCIAL_LIST);
             work->state = 13;
             break;
-        case 6:
+        case CAMP_ROOT_CMD_SYSTEM:
             sCampSelectedEntry = 6;
             h_campBeginRootItemExit(sCampRootDrawTask);
             work->state = 15;
             break;
         }
         break;
-    case 4:
+    case CAMP_TASK_WAIT_ROOT_EXIT:
         if (sCampRootDrawTask == NULL) {
             return KWLNTASK_STOP;
         }
         break;
-    case 5:
+    case CAMP_TASK_START_EQUIP:
         position.x = 50.0f;
         position.y = 50.0f;
         work->screenTask = h_campEquipCreateSoubi1DrawTask(task, 0x18be, position, 1, 0.0f);
         work->state = 6;
         break;
-    case 6:
+    case CAMP_TASK_WAIT_EQUIP:
         if (kwlnTaskGetState(work->screenTask) == KWLNTASK_STATE_DESTROY) {
             work->screenTask = NULL;
             work->state = 2;
         }
         break;
-    case 9:
+    case CAMP_TASK_START_STATUS:
         work->screenTask = h_campStatusCreatePcStatusRootTask(task, 0x18be, 1);
         work->state = 10;
         break;
-    case 10:
+    case CAMP_TASK_WAIT_STATUS:
         if (kwlnTaskGetState(work->screenTask) == KWLNTASK_STATE_DESTROY) {
             work->screenTask = NULL;
             work->state = 2;
         }
         break;
-    case 11:
+    case CAMP_TASK_START_PERSONA:
         position.x = 50.0f;
         position.y = 50.0f;
         work->activeScreenTask = h_campStatusCreatePersonaDrawTask(task, 0x18be, position, 1);
         work->state = 12;
         break;
-    case 12:
+    case CAMP_TASK_WAIT_PERSONA:
         if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
         }
         break;
-    case 13:
+    case CAMP_TASK_START_SOCIAL:
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_SOCIAL_LIST);
         h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_SOCIAL_LIST);
         position.x = 50.0f;
@@ -369,31 +371,31 @@ void* h_campUpdateTask(KwlnTask* task)
         work->activeScreenTask = h_campComuCreateDrawTask(task, 0x18be, position);
         work->state = 14;
         break;
-    case 14:
+    case CAMP_TASK_WAIT_SOCIAL:
         if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
         }
         break;
-    case 15:
+    case CAMP_TASK_START_SYSTEM:
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_SYSTEM);
         h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_SYSTEM);
         work->activeScreenTask = h_campSystemCreateMenuDrawTask(task, 0x18be);
         work->state = 16;
         break;
-    case 16:
+    case CAMP_TASK_WAIT_SYSTEM:
         if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
             work->state = 2;
         }
         break;
-    case 17:
+    case CAMP_TASK_START_ITEM:
         work->activeScreenTask = h_campCreateNewItemTask(task, 0x18be);
         work->state = 18;
         break;
-    case 18:
+    case CAMP_TASK_WAIT_ITEM:
         if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) != 0) {
                 return KWLNTASK_STOP;
@@ -403,11 +405,11 @@ void* h_campUpdateTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 19:
+    case CAMP_TASK_START_SKILL:
         work->activeScreenTask = h_campSkillCreateSkillDrawTask(task, 0x18be);
         work->state = 20;
         break;
-    case 20:
+    case CAMP_TASK_WAIT_SKILL:
         if (kwlnTaskGetState(work->activeScreenTask) == KWLNTASK_STATE_DESTROY) {
             work->activeScreenTask = NULL;
             work->needsRootRedraw = 1;
@@ -442,7 +444,7 @@ KwlnTask* h_campCreateTask(KwlnTask* parent)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_CampDraw", 0x18BF, h_campUpdateTask,
+    task = kwlnTaskCreate(parent, "H_CampDraw", KWLN_PRIO_ETC_DRAW, h_campUpdateTask,
                           h_campDestroyTask, work);
     if (task == NULL) {
         return NULL;
@@ -526,7 +528,7 @@ void* h_campUpdateSpriteSetupTask(KwlnTask* task)
         }
         work->state = 3;
         break;
-    case 3:
+    case CAMP_SPRITE_SETUP_READY:
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -728,7 +730,7 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
         work->parsedTexture = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
         work->state = 2;
         break;
-    case 2:
+    case CAMP_PERSONA_TEXTURE_WAIT_PARSE:
         work->archive = hsfdAsyncTakeResult(work->parsedTexture, &complete, 0);
         if (complete != 0) {
             work->parsedTexture = NULL;
@@ -737,7 +739,7 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 3:
+    case CAMP_PERSONA_TEXTURE_READY:
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -781,7 +783,7 @@ KwlnTask* h_campCreatePersonaTextureControlTask(KwlnTask* parent, u32 resourceId
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "CampPersonaTexControl", 0x18BF,
+    task = kwlnTaskCreate(parent, "CampPersonaTexControl", KWLN_PRIO_ETC_DRAW,
                           h_campUpdatePersonaTextureControlTask,
                           h_campDestroyPersonaTextureControlTask, work);
     if (task == NULL) {
@@ -840,12 +842,12 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
         work->selectedEntry = sCampSelectedEntry;
         work->state = 2;
         break;
-    case 2:
+    case CAMP_ROOT_DRAW_REQUEST_ROOT:
         h_campRequestRootMenuTransition(work->menuTask, CAMP_PAGE_ROOT);
         work->ribbonY = 200;
         work->state = 3;
         break;
-    case 3:
+    case CAMP_ROOT_DRAW_WAIT_TRANSITION:
         if (h_campGetRootMenuTransitionComplete(work->menuTask) != 0) {
             work->frame = 0;
             switch (work->menuMode) {
@@ -862,26 +864,26 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_ROOT);
         }
         break;
-    case 4:
+    case CAMP_ROOT_DRAW_ENTRY_EFFECT:
         if (++work->frame == 21) {
             work->state = 6;
         }
         h_campUpdateRootMenuEntryEffect(work, 100.0f);
         break;
-    case 5:
+    case CAMP_ROOT_DRAW_ENTRY_TRANSITION:
         if (++work->frame == 10) {
             work->state = 6;
         }
         h_campUpdateRootMenuEntryTransition(work, 110.0f);
         break;
-    case 7:
+    case CAMP_ROOT_DRAW_FADE_OUT:
         if (--work->frame != 0) {
             h_campUpdateRootMenuEntryFadeOut(work, 100.0f);
         } else {
             return KWLNTASK_STOP;
         }
         break;
-    case 8:
+    case CAMP_ROOT_DRAW_FAST_FADE_OUT:
         work->frame -= 4;
         if (work->frame > 0) {
             h_campUpdateRootMenuEntryFadeOut(work, 100.0f);
@@ -890,7 +892,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 9:
+    case CAMP_ROOT_DRAW_FINISH:
         if (++work->frame < 14) {
             h_campUpdateRootMenuEntryFinish(work, 100.0f);
         } else {
@@ -898,7 +900,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 6:
+    case CAMP_ROOT_DRAW_INPUT:
         buttons = gPads[HPAD_PORT_1].btn.pressed;
         if ((buttons & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
@@ -916,11 +918,11 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                 moveDown = 0;
             }
             if (moveDown) {
-                if (work->selectedEntry != 6) {
+                if (work->selectedEntry != CAMP_ROOT_CMD_SYSTEM) {
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->transitionKind = 5;
                     work->selectedEntry++;
-                    if (datGetScenarioMode() != 0 && work->selectedEntry == 5) {
+                    if (datGetScenarioMode() != 0 && work->selectedEntry == CAMP_ROOT_CMD_SOCIAL) {
                         work->selectedEntry = 6;
                     }
                     work->timer = 1;
@@ -948,7 +950,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                         work->timer = 1;
                         work->selectionReady = 0;
                         work->selectedEntry--;
-                        if (datGetScenarioMode() != 0 && work->selectedEntry == 5) {
+                        if (datGetScenarioMode() != 0 && work->selectedEntry == CAMP_ROOT_CMD_SOCIAL) {
                             work->selectedEntry = 4;
                         }
                     } else {
@@ -968,7 +970,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
         }
         h_campUpdateRootMenuSelectionEffect(work, 100.0f);
         break;
-    case 10:
+    case CAMP_ROOT_DRAW_HOLD_COMMAND:
         work->frame = 22;
         h_campUpdateRootMenuEntryTransition(work, 100.0f);
         break;
@@ -1039,7 +1041,7 @@ KwlnTask* h_campCreateRootDrawTask(KwlnTask* parent, KwlnTask* menuTask, u32 men
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_CampRootDraw", 0x18BF,
+    task = kwlnTaskCreate(parent, "H_CampRootDraw", KWLN_PRIO_ETC_DRAW,
                           h_campUpdateRootDrawTask, h_campDestroyRootDrawTask, work);
     if (task == NULL) {
         return NULL;
@@ -1230,7 +1232,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
         sprintf(text, "%d", datGetMoney());
-        fclDrawNumber((s32)(x - 2.0f), (s32)(3.0f + y), alpha, 0xff - fade, 4, text, 9);
+        fclDrawNumber((s32)(x - 2.0f), (s32)(3.0f + y), alpha, 0xff - fade, 4, text, (FCL_NUMBER_ALIGN_RIGHT | FCL_NUMBER_GROUP_THOUSANDS));
     }
 }
 #pragma opt_loop_invariants reset
@@ -1332,7 +1334,7 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
                 texture = NULL;
             } else {
                 textureWork = sCampPersonaControlTask->workData;
-                if (textureWork->state == 3) {
+                if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                     texture = textureWork->archive;
                 } else {
                     texture = NULL;
@@ -1355,7 +1357,7 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
             texture = NULL;
         } else {
             textureWork = sCampPersonaControlTask->workData;
-            if (textureWork->state == 3) {
+            if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                 texture = textureWork->archive;
             } else {
                 texture = NULL;
@@ -1499,7 +1501,7 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == 3) {
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
             texture = textureWork->archive;
         } else {
             texture = NULL;
@@ -1617,7 +1619,7 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == 3) {
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
             texture = textureWork->archive;
         } else {
             texture = NULL;
@@ -1752,7 +1754,7 @@ void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == 3) {
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
             texture = textureWork->archive;
         } else {
             texture = NULL;
@@ -2137,21 +2139,21 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 2:
+    case CAMP_MENU_RUN_OPEN_ROOT:
         h_campUpdateMainMenuAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 3:
+    case CAMP_MENU_START_OPEN_STATUS:
         work->state = 4;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 4:
+    case CAMP_MENU_RUN_OPEN_STATUS:
         h_campUpdateStatusMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
@@ -2163,314 +2165,314 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         break;
     case 6:
         return KWLNTASK_STOP;
-    case 7:
+    case CAMP_MENU_START_OPEN_STATUS_PERSONA:
         work->state = 8;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 8:
+    case CAMP_MENU_RUN_OPEN_STATUS_PERSONA:
         h_campUpdateStatusDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 9:
+    case CAMP_MENU_START_BACK_TO_STATUS:
         work->state = 10;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 10:
+    case CAMP_MENU_RUN_BACK_TO_STATUS:
         h_campUpdateStatusPersonaAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 11:
+    case CAMP_MENU_START_RETURN_ROOT:
         work->state = 12;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 12:
+    case CAMP_MENU_RUN_RETURN_ROOT:
         h_campUpdateStatusExitTransition(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 13:
+    case CAMP_MENU_START_CLOSE:
         work->state = 14;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 14:
+    case CAMP_MENU_RUN_CLOSE:
         h_campUpdateStatusFadeTransition(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 15:
+    case CAMP_MENU_START_OPEN_ITEM_TABS:
         work->state = 16;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 16:
+    case CAMP_MENU_RUN_OPEN_ITEM_TABS:
         h_campUpdateItemMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 17:
+    case CAMP_MENU_START_OPEN_ITEM_TARGETS:
         work->state = 18;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 18:
+    case CAMP_MENU_RUN_OPEN_ITEM_TARGETS:
         h_campUpdateItemDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 19:
+    case CAMP_MENU_START_BACK_TO_ITEMS:
         work->state = 20;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 20:
+    case CAMP_MENU_RUN_BACK_TO_ITEMS:
         h_campUpdateItemAnimationBlend(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 21:
+    case CAMP_MENU_START_ITEMS_TO_EQUIPMENT:
         work->state = 22;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 22:
+    case CAMP_MENU_RUN_ITEMS_TO_EQUIPMENT:
         h_campUpdateItemsToEquipmentAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 23:
+    case CAMP_MENU_START_EQUIPMENT_TO_ITEMS:
         work->state = 24;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 24:
+    case CAMP_MENU_RUN_EQUIPMENT_TO_ITEMS:
         h_campUpdateEquipmentToItemsAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 25:
+    case CAMP_MENU_START_ITEMS_TO_KEY_ITEMS:
         work->state = 26;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 26:
+    case CAMP_MENU_RUN_ITEMS_TO_KEY_ITEMS:
         h_campUpdateItemsToKeyItemsAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 29:
+    case CAMP_MENU_START_KEY_ITEMS_TO_ITEMS:
         work->state = 30;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 30:
+    case CAMP_MENU_RUN_KEY_ITEMS_TO_ITEMS:
         h_campUpdateKeyItemsToItemsAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 27:
+    case CAMP_MENU_START_EQUIPMENT_TO_KEY_ITEMS:
         work->state = 28;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 28:
+    case CAMP_MENU_RUN_EQUIPMENT_TO_KEY_ITEMS:
         h_campUpdateEquipmentToKeyItemsAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 31:
+    case CAMP_MENU_START_KEY_ITEMS_TO_EQUIPMENT:
         work->state = 32;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 32:
+    case CAMP_MENU_RUN_KEY_ITEMS_TO_EQUIPMENT:
         h_campUpdateKeyItemsToEquipmentAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 33:
+    case CAMP_MENU_START_OPEN_SOCIAL_LIST:
         work->state = 34;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 34:
+    case CAMP_MENU_RUN_OPEN_SOCIAL_LIST:
         h_campUpdateSocialMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 35:
+    case CAMP_MENU_START_OPEN_SOCIAL_DETAIL:
         work->state = 36;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 36:
+    case CAMP_MENU_RUN_OPEN_SOCIAL_DETAIL:
         h_campUpdateSocialDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 37:
+    case CAMP_MENU_START_BACK_TO_SOCIAL_LIST:
         work->state = 38;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 38:
+    case CAMP_MENU_RUN_BACK_TO_SOCIAL_LIST:
         h_campUpdateSocialTransition(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 39:
+    case CAMP_MENU_START_OPEN_SKILL_LIST:
         work->state = 40;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 40:
+    case CAMP_MENU_RUN_OPEN_SKILL_LIST:
         h_campUpdateSkillMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 41:
+    case CAMP_MENU_START_OPEN_SKILL_TARGETS:
         work->state = 42;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 42:
+    case CAMP_MENU_RUN_OPEN_SKILL_TARGETS:
         h_campUpdateSkillDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 43:
+    case CAMP_MENU_START_BACK_TO_SKILL_LIST:
         work->state = 44;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 44:
+    case CAMP_MENU_RUN_BACK_TO_SKILL_LIST:
         h_campUpdateSkillEquipBlend(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 45:
+    case CAMP_MENU_START_OPEN_EQUIP_ANIMATION:
         work->state = 46;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 46:
+    case CAMP_MENU_RUN_OPEN_EQUIP_ANIMATION:
         h_campUpdateEquipMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 47:
+    case CAMP_MENU_START_OPEN_EQUIP_ITEMS:
         work->state = 48;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 48:
+    case CAMP_MENU_RUN_OPEN_EQUIP_ITEMS:
         h_campUpdateEquipDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 49:
+    case CAMP_MENU_START_BACK_TO_EQUIP_CATEGORIES:
         work->state = 50;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 50:
+    case CAMP_MENU_RUN_BACK_TO_EQUIP_CATEGORIES:
         h_campUpdateSkillEquipExitBlend(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 51:
+    case CAMP_MENU_START_OPEN_PERSONA_ANIMATION:
         work->state = 52;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 52:
+    case CAMP_MENU_RUN_OPEN_PERSONA_ANIMATION:
         h_campUpdatePersonaMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 53:
+    case CAMP_MENU_START_OPEN_PERSONA_DETAIL:
         work->state = 54;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 54:
+    case CAMP_MENU_RUN_OPEN_PERSONA_DETAIL:
         h_campUpdatePersonaDetailAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 55:
+    case CAMP_MENU_START_BACK_TO_PERSONA_LIST:
         work->state = 56;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 56:
+    case CAMP_MENU_RUN_BACK_TO_PERSONA_LIST:
         h_campUpdatePersonaBlend(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
         break;
-    case 57:
+    case CAMP_MENU_START_OPEN_SYSTEM:
         work->state = 58;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 58:
+    case CAMP_MENU_RUN_OPEN_SYSTEM:
         h_campUpdateSystemMainAnimation(task);
-        if (work->animationState != 999) {
+        if (work->animationState != CAMP_ANIM_DONE) {
             break;
         }
         work->state = 0;
@@ -2505,7 +2507,7 @@ KwlnTask* h_campCreateMenuTask(KwlnTask* parent)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_camp_flash_control", 0x18BF,
+    task = kwlnTaskCreate(parent, "h_camp_flash_control", KWLN_PRIO_ETC_DRAW,
                           h_campUpdateMenuTask, h_campDestroyMenuTask, work);
     if (task == NULL) {
         return NULL;
@@ -2550,7 +2552,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
         work->timer = count;
         if (count == 0) {
@@ -2566,7 +2568,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2591,12 +2593,12 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/status/anm/if_c_sta01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -2607,7 +2609,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_TIMED_FINISH:
         count = work->timer - 1;
         work->timer = count;
         if (count == 0) {
@@ -2628,7 +2630,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2665,7 +2667,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
         work->timer = count;
         if (count == 0) {
@@ -2685,7 +2687,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2722,7 +2724,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
         work->timer = count;
         if (count == 0) {
@@ -2742,7 +2744,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2774,7 +2776,7 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
         func_001958a0(sCampMenuTask, work->childTasks[0]);
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         found = 0;
         count = work->timer;
         count--;
@@ -2807,7 +2809,7 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
             }
         }
         H_Maestro_SetAlphaMult(work->childTasks[0], progress);
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2837,7 +2839,7 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
         work->timer = count;
         if (count == 20) {
@@ -2865,7 +2867,7 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
             }
         }
         H_Maestro_SetAlphaMult(work->childTasks[0], progress);
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2889,12 +2891,12 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/item/anm/i_c_ite01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -2905,7 +2907,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -2923,7 +2925,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2954,7 +2956,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
@@ -2973,7 +2975,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
             work->transitionComplete = 1;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -2998,15 +3000,15 @@ void h_campUpdateItemAnimationBlend(KwlnTask* task)
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.6f);
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_BLEND_TO_40:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.4f);
         work->animationState = 3;
-    case 3:
+    case CAMP_ANIM_BLEND_TO_20:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.2f);
         work->animationState = 4;
-    case 4:
+    case CAMP_ANIM_BLEND_TO_ZERO:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.0f);
         kwlnTaskDestroyWithHierarchy(work->childTasks[2]);
@@ -3014,7 +3016,7 @@ void h_campUpdateItemAnimationBlend(KwlnTask* task)
         work->transitionComplete = 1;
         work->animationState = 999;
         return;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3045,7 +3047,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3059,7 +3061,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3091,7 +3093,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3105,7 +3107,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3136,7 +3138,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3150,7 +3152,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3181,7 +3183,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3195,7 +3197,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3226,7 +3228,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3240,7 +3242,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3271,7 +3273,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
@@ -3285,7 +3287,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3317,7 +3319,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3335,7 +3337,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3368,7 +3370,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3387,7 +3389,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3414,7 +3416,7 @@ void h_campUpdateSocialTransition(KwlnTask* task)
         func_001958a0(sCampMenuTask, work->childTasks[1]);
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
         return;
-    case 2:
+    case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
         work->timer = count;
         if (count == 5) {
@@ -3432,7 +3434,7 @@ void h_campUpdateSocialTransition(KwlnTask* task)
             return;
         }
         H_Maestro_SetAlphaMult(work->childTasks[1], (f32)count / 5.0f);
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3455,12 +3457,12 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/skill/anm/if_c_skl01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -3471,7 +3473,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3489,7 +3491,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3513,12 +3515,12 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/EQUIP/anm/if_c_equ01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -3529,7 +3531,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3547,7 +3549,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3578,7 +3580,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
@@ -3597,7 +3599,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
             work->transitionComplete = 1;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3628,7 +3630,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
@@ -3647,7 +3649,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
             work->transitionComplete = 1;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3671,15 +3673,15 @@ void h_campUpdateSkillEquipBlend(KwlnTask* task)
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.6f);
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_BLEND_TO_40:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.4f);
         work->animationState = 3;
-    case 3:
+    case CAMP_ANIM_BLEND_TO_20:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.2f);
         work->animationState = 4;
-    case 4:
+    case CAMP_ANIM_BLEND_TO_ZERO:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.0f);
         kwlnTaskDestroyWithHierarchy(work->childTasks[2]);
@@ -3687,7 +3689,7 @@ void h_campUpdateSkillEquipBlend(KwlnTask* task)
         work->transitionComplete = 1;
         work->animationState = 999;
         return;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3711,15 +3713,15 @@ void h_campUpdateSkillEquipExitBlend(KwlnTask* task)
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.6f);
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_BLEND_TO_40:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.4f);
         work->animationState = 3;
-    case 3:
+    case CAMP_ANIM_BLEND_TO_20:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.2f);
         work->animationState = 4;
-    case 4:
+    case CAMP_ANIM_BLEND_TO_ZERO:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.0f);
         kwlnTaskDestroyWithHierarchy(work->childTasks[2]);
@@ -3727,7 +3729,7 @@ void h_campUpdateSkillEquipExitBlend(KwlnTask* task)
         work->transitionComplete = 1;
         work->animationState = 999;
         return;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3750,12 +3752,12 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/persona/anm/if_c_per01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -3766,7 +3768,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3784,7 +3786,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3816,7 +3818,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
         work->animationState = 2;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
-    case 2:
+    case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
@@ -3835,7 +3837,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
             work->transitionComplete = 1;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3859,15 +3861,15 @@ void h_campUpdatePersonaBlend(KwlnTask* task)
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.6f);
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_BLEND_TO_40:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.4f);
         work->animationState = 3;
-    case 3:
+    case CAMP_ANIM_BLEND_TO_20:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.2f);
         work->animationState = 4;
-    case 4:
+    case CAMP_ANIM_BLEND_TO_ZERO:
         H_Maestro_SetAlphaMult(work->childTasks[1], 1.0f);
         H_Maestro_SetAlphaMult(work->childTasks[2], 0.0f);
         kwlnTaskDestroyWithHierarchy(work->childTasks[2]);
@@ -3875,7 +3877,7 @@ void h_campUpdatePersonaBlend(KwlnTask* task)
         work->transitionComplete = 1;
         work->animationState = 999;
         return;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -3898,12 +3900,12 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
     case 1:
         work->animationState = 2;
         return;
-    case 2:
+    case CAMP_ANIM_ENTRY_CREATE:
         work->activeAnimation = H_Maestro_CreateTask(
             task, KWLN_PRIO_MAESTRO_18BD, "camp/system/anm/if_c_sys01.anm");
         work->animationState = 3;
         return;
-    case 3:
+    case CAMP_ANIM_ENTRY_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->activeAnimation) != 1) {
             return;
         }
@@ -3914,7 +3916,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         work->animationState = 4;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
         return;
-    case 4:
+    case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
@@ -3932,7 +3934,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
             work->animationState = 999;
         }
         break;
-    case 999:
+    case CAMP_ANIM_DONE:
         return;
     }
 }
@@ -4133,7 +4135,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         work->state = 2;
         work->timer = 0;
         break;
-    case 2:
+    case CAMP_PC_PANEL_ENTER:
         if (++work->timer == 21) {
             work->state = 0;
         }
@@ -4155,14 +4157,14 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         work->state = 0;
         work->visible = 1;
         break;
-    case 5:
+    case CAMP_PC_PANEL_START_SLIDE_OUT_LEFT:
         position.x = 30.0f;
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
         work->timer = 0;
         work->state = 6;
         break;
-    case 6:
+    case CAMP_PC_PANEL_SLIDE_OUT_LEFT:
         if (++work->timer == 8) {
             work->visible = 0;
             work->state = 0;
@@ -4172,11 +4174,11 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, frame * 255 / 8);
         break;
-    case 7:
+    case CAMP_PC_PANEL_START_SLIDE_IN_LEFT:
         work->timer = 0;
         work->state = 8;
         break;
-    case 8:
+    case CAMP_PC_PANEL_SLIDE_IN_LEFT:
         if (++work->timer == 8) {
             work->visible = 1;
             work->state = 0;
@@ -4186,11 +4188,11 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 255 - frame * 255 / 8);
         break;
-    case 9:
+    case CAMP_PC_PANEL_START_FADE_IN:
         work->state = 10;
         work->timer = 0;
         break;
-    case 10:
+    case CAMP_PC_PANEL_FADE_IN:
         if (++work->timer == 20) {
             work->visible = 1;
             work->state = 0;
@@ -4200,7 +4202,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, fade);
         break;
-    case 11:
+    case CAMP_PC_PANEL_START_FADE_OUT:
         if (work->visible == 0) {
             work->state = 0;
         } else {
@@ -4211,7 +4213,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
             work->state = 12;
         }
         break;
-    case 12:
+    case CAMP_PC_PANEL_FADE_OUT:
         if (++work->timer == 10) {
             work->visible = 0;
             work->state = 0;
@@ -4220,7 +4222,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, work->timer * 255 / 10);
         break;
-    case 13:
+    case CAMP_PC_PANEL_START_EXIT_RIGHT:
         if (work->visible == 0) {
             work->state = 0;
         } else {
@@ -4231,7 +4233,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
             work->state = 14;
         }
         break;
-    case 14:
+    case CAMP_PC_PANEL_EXIT_RIGHT:
         frame = ++work->timer;
         if (frame == 8) {
             work->visible = 0;
@@ -4262,7 +4264,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task);
 extern void h_campPersonaDispCtlSetPersona(KwlnTask* task, u32 personaId, u32 tint);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, DatPersonaWork* persona,
+extern void h_campStatusDrawPersonaLevel(CampVec2 position, f32 depth, DatPersonaWork* personaData,
                          s32 fade);
 extern void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, DatPersonaWork* persona,
                          s32 fade);
@@ -4300,9 +4302,9 @@ void h_campStatusRenderStatIcon(CampVec2 position, f32 scale,
                                 s32 stat, s32 alpha);
 void h_campStatusDrawStatLabels(CampVec2 position, f32 scale,
                                 DatPersonaWork* persona, s32 alpha);
-void h_campStatusDrawStatValues(CampVec2 position, f32 scale,
+void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                                 const CampStatPreview* bonus, DatPersonaWork* persona, s32 alpha);
-void h_campStatusDrawSkillValues(CampVec2 position, f32 scale,
+void h_campStatusDrawSkillValues(CampVec2 position, f32 depth,
                                 const CampStatPreview* bonus, DatPersonaWork* persona, s32 alpha);
 void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row,
                                s32 value, s32 extra, s32 alpha);
@@ -4321,7 +4323,7 @@ void h_campStatusDrawStatus(CampVec2 position, CampVec2 unused,
                              f32 alpha, s16 pcId, s32 fade);
 void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha,
                                        s16 pcId, s32 phase);
-void h_campStatusDrawSp(CampVec2 position, f32 alpha, s32 pcId,
+void h_campStatusDrawSp(CampVec2 position, f32 depth, s32 pcId,
                         s32 barOffset, s32 fade);
 
 /* opt_common_subs off: default/on nd767/1048B -> off nd765/1040B; retained. */
@@ -4428,7 +4430,7 @@ void h_campStatusDrawTransition(CampVec2 position, f32 scale,
 void h_campStatusDrawEntering(CampVec2 position, f32 scale,
                               void* persona, s32 frame);
 void h_campStatusDrawSteady(CampVec2 position, f32 scale,
-                            void* persona, s32 alpha);
+                            void* personaData, s32 alpha);
 
 
 
@@ -4517,7 +4519,7 @@ KwlnTask* h_campCreatePcKaniControlTask(KwlnTask* parent)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_camp_pc_kani_control", 0x18C1,
+    task = kwlnTaskCreate(parent, "h_camp_pc_kani_control", KWLN_PRIO_ETC_DRAW_PLUS_2,
                           h_campUpdatePanelTransition, h_campDestroyPcKaniControlTask, work);
     if (task == NULL) {
         return NULL;
@@ -4718,7 +4720,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         work->state = 2;
         work->timer = 0;
         break;
-    case 2:
+    case CAMP_PERSONA_PANEL_ENTER:
         if (++work->timer == 30) {
             work->screen = 0;
             work->state = 0;
@@ -4728,11 +4730,11 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         h_campStatusDrawPersona(position, position, 100.0f, work->persona, 0, work->timer, 0);
         work->visible = 1;
         break;
-    case 3:
+    case CAMP_PERSONA_PANEL_START_FADE_IN:
         work->state = 4;
         work->timer = 0;
         break;
-    case 4:
+    case CAMP_PERSONA_PANEL_FADE_IN:
         if (++work->timer == 20) {
             work->visible = 1;
             work->state = 0;
@@ -4743,7 +4745,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         break;
-    case 5:
+    case CAMP_PERSONA_PANEL_START_FADE_OUT:
         if (work->visible == 0) {
             work->state = 0;
         } else {
@@ -4754,7 +4756,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             work->state = 6;
         }
         break;
-    case 6:
+    case CAMP_PERSONA_PANEL_FADE_OUT:
         if (++work->timer == 20) {
             work->visible = 0;
             work->state = 0;
@@ -4764,7 +4766,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         position.y = 219.0f;
         h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, work->timer * 255 / 20);
         break;
-    case 7:
+    case CAMP_PERSONA_PANEL_START_EXIT_RIGHT:
         if (work->visible == 0) {
             work->state = 0;
         } else {
@@ -4775,7 +4777,7 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             work->state = 8;
         }
         break;
-    case 8:
+    case CAMP_PERSONA_PANEL_EXIT_RIGHT:
         frame = ++work->timer;
         if (frame == 8) {
             work->visible = 0;
@@ -4796,11 +4798,11 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
             h_campStatusDrawPersona(position, basePosition, 100.0f, work->persona, 1, 0, fade);
         }
         break;
-    case 9:
+    case CAMP_PERSONA_PANEL_START_DETAIL_IN:
         work->state = 10;
         work->timer = 0;
         /* fall through */
-    case 10:
+    case CAMP_PERSONA_PANEL_DETAIL_IN:
         if (++work->timer == 10) {
             work->visible = 1;
             work->state = 0;
@@ -4812,11 +4814,11 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         position.y = 96.0f;
         h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, fade);
         break;
-    case 11:
+    case CAMP_PERSONA_PANEL_START_DETAIL_OUT:
         work->state = 12;
         work->timer = 0;
         /* fall through */
-    case 12:
+    case CAMP_PERSONA_PANEL_DETAIL_OUT:
         if (++work->timer == 10) {
             work->visible = 0;
             work->state = 0;
@@ -4827,11 +4829,11 @@ void* h_campUpdatePersonaKaniControlTask(KwlnTask* task)
         position.y = 96.0f;
         h_campStatusDrawPersona(position, position, 100.0f, work->persona, 1, 0, frame * 255 / 10);
         break;
-    case 13:
+    case CAMP_PERSONA_PANEL_START_RETURN_CROSSFADE:
         work->state = 14;
         work->timer = 0;
         /* fall through */
-    case 14:
+    case CAMP_PERSONA_PANEL_RETURN_CROSSFADE:
         if (++work->timer == 20) {
             work->visible = 1;
             work->state = 0;
@@ -4867,7 +4869,7 @@ KwlnTask* h_campPersonaCreateKaniControlTask(KwlnTask* parent, DatPersonaWork* p
     if (workData == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_camp_persona_kani_control", 0x18c1, h_campUpdatePersonaKaniControlTask, h_campPersonaDestroyKaniControlTask, workData);
+    task = kwlnTaskCreate(parent, "h_camp_persona_kani_control", KWLN_PRIO_ETC_DRAW_PLUS_2, h_campUpdatePersonaKaniControlTask, h_campPersonaDestroyKaniControlTask, workData);
     if (task == NULL) {
         return NULL;
     }

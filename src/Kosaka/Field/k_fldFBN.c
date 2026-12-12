@@ -107,7 +107,7 @@ static inline void FbnCreateModels(void* file)
     count = 0;
     for (; i < header->recordCount; i++, record++)
     {
-        if (record->modelMajorId == MODEL_TYPE_FLD && record->modelMinorId == 0xffff)
+        if (record->modelMajorId == MODEL_TYPE_FLD && record->modelMinorId == FLDFBN_EDITOR_MODEL_ID)
         {
             if (sFbnEditorMode == 1)
             {
@@ -138,7 +138,7 @@ static inline void FbnCreateModels(void* file)
                     match = (FieldRuntimeResourceNode*)header->records;
                     for (j = 0; j < header->recordCount; j++, match++)
                     {
-                        if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == 0xffff &&
+                        if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == FLDFBN_EDITOR_MODEL_ID &&
                             match->resourceId == (u16)RESRC_MAKE_TYPEID(talkA->id, RESRC_TYPE_MODELNPC))
                         {
                             if (talkA->areaId != 0 || talkA->roomId != 0)
@@ -166,7 +166,7 @@ static inline void FbnCreateModels(void* file)
                 match = (FieldRuntimeResourceNode*)header->records;
                 for (j = 0; j < header->recordCount; j++, match++)
                 {
-                    if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == 0xffff &&
+                    if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == FLDFBN_EDITOR_MODEL_ID &&
                         match->resourceId == (u16)RESRC_MAKE_TYPEID(talkB->id, RESRC_TYPE_MODELNPC))
                     {
                         if (talkB->areaId != 0 || talkB->roomId != 0)
@@ -314,7 +314,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         mdlScale(resource->baseMdl, &scale, rwCOMBINEPOSTCONCAT);
         mdlTranslate(resource->baseMdl, &record->matrix.pos, rwCOMBINEPOSTCONCAT);
         mdlUpdate(resource->baseMdl);
-        if (record->flags & 1)
+        if (record->flags & FLDFBN_NPC_FLAG_CUSTOM_LIGHT)
         {
             resource->base.flags |= RESRC_FLAG_CUSTOM_LIGHT;
         }

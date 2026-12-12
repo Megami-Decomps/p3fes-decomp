@@ -7,6 +7,7 @@
 #include "Main/Battle/Cmd/bp_tuta.h"
 #include "nmCmdList.h"
 #include "Event/Fcl/fclPublic.h"
+#include "Main/Battle/Cmd/bp_tut.h"
 
 
 
@@ -15,7 +16,7 @@
 
 /* Recovered battle-misc support prelude */
 void bpTutaClose(void);
-void nmMesWindowUpdateCurrent(s32 mode);
+void nmMesWindowUpdateCurrent(s32 release);
 u32 nmMesWindowCloseCurrent(s32 close);
 
 
@@ -31,13 +32,10 @@ void bpTutaInit(BpTutaWork* work)
     gBpTutaWork = work;
 }
 
-/* Per-flip state machine of the second battle tutorial window (BpTutaWork phases): waits for the tutorial archive,
- * opens message 0 (5 in The Answer) with a one-choice prompt, then steps through the pages by the player's answer
- * until the window closes and the buffers are freed. */
 /* Recovered battle-misc harvest: 0x00251A80-0x00251ED0 */
+/* Step the basic tutorial after its archive loads. Choice 0 opens or repeats the middle page; 1 advances to the
+ * last. Nonzero scenario mode adds popup 8 before cleanup and clearing the active flag. */
 // FUN_00251A80
-
-
 void bpTutaUpdate(void)
 {
     u32 state;
@@ -85,7 +83,7 @@ void bpTutaUpdate(void)
                             selection = 2;
                         }
                         nmMesWindowRequestCurrentMessage(selection);
-                        nmMesWindowQueueCurrentChoice(3);
+                        nmMesWindowQueueCurrentChoice(BTUTA_1S);
                         work->step = 1;
                         break;
 
@@ -117,7 +115,7 @@ void bpTutaUpdate(void)
                             selection = 2;
                         }
                         nmMesWindowRequestCurrentMessage(selection);
-                        nmMesWindowQueueCurrentChoice(3);
+                        nmMesWindowQueueCurrentChoice(BTUTA_1S);
                         nmMesWindowSetCurrentDefaultChoice(1);
                         work->step = 1;
                         break;

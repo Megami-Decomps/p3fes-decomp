@@ -92,8 +92,8 @@ typedef struct BtlSkillData
     u8 pad_000b;
     u16 effectId;   // 0x0c
     u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills
-    u8 minHits;     // 0x0f. Fewest hits of the skill (datCalcRollHitCount: a random count from minHits to maxHits)
-    u8 maxHits;     // 0x10. Most hits of the skill
+    u8 minHits;     // 0x0f. Nonweapon hits: return minHits when minHits >= maxHits; otherwise draw in [minHits, maxHits).
+    u8 maxHits;     // 0x10. Exclusive upper bound for that draw. Weapons take a separate path (datCalcRollHitCount).
     u8 effectKind;  // 0x11. HP effect kind of datCalcCalcDamage (5 heal, 9 heal % of current, 0xb heal % of max, 4/8/10/13 fixed damage kinds, 1/12/14 formula damage)
     s16 power;      // 0x12. HP power of datCalcCalcDamage
     u8 spEffectKind; // 0x14. SP effect kind of datCalcCalcDamage

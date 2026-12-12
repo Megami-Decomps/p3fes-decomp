@@ -175,16 +175,16 @@ typedef struct RuntimeCommandWork
 
 
 
-extern void func_00492d10(void* manager, void* frame);
-extern void func_00491a80(void* manager);
+extern void func_00492d10(void* atomic, void* frame);
+extern void func_00491a80(void* atomic);
 
 
 
 
 extern void* func_00491880(void);
-extern void func_004919b0(void* manager, void* geometry, s32 index);
+extern void func_004919b0(void* atomic, void* geometry, s32 flags);
 extern void func_00493b60(void* geometry);
-extern void func_00494cc0(void* object);
+extern void func_00494cc0(void* material);
 extern void* func_00494be0(void);
 extern void func_00494d50(void* material, void* texture);
 extern void* func_004caf10(void);
@@ -196,7 +196,7 @@ extern void* gAfPackRenderTask;
 extern RwTexture* gAfPackTexture;
 extern void AfPackUpdate(RuntimeRenderCollection* work);
 extern void effAfterResetCommand(RuntimeResetWork* work);
-extern void effAfterRunCommands(RuntimeCommandWork* work, u32* result);
+extern void effAfterRunCommands(RuntimeCommandWork* work, u32* unused);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
@@ -353,14 +353,15 @@ typedef struct AfPackTiming
     s32 end;
 } AfPackTiming;
 
-/* Binds the sections of a packed afterimage resource: records each table's pointer, then copies them into a relocated node.
- * The colour kind is read through `materialRecords[recordIndex]` at its use, not through the `record` cached for the texture kind: the block then holds two
+/* The colour kind is read through `materialRecords[recordIndex]` at its use, not through the `record` cached for the texture kind: the block then holds two
  * occurrences of `recordIndex * 4` and forms its own temporary (retail's second `sll $v0,$s3,2` after the assert call); with the cached `record` the singleton
  * shared the first block's temporary, which stayed in $s3 across the call (16 edits; matching-levers F.16). */
 #pragma push
 /* measured: AfPackBindResource needs opt_loop_invariants and opt_lifetimes (P4 twin AfPackBindResource). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Build the afterimage pack in one allocation, copying commands and timing and resolving section references to
+ * pointers. Parameter, material and section counts must each fit 16 slots; IDs must resolve. */
 // FUN_001EE2E0
 RuntimeWork* AfPackBindResource(const void* resourceData)
 {
@@ -654,7 +655,9 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
 #pragma push
 /* measured: AfPackCreateInstance nd 4 -> 0 with opt_loop_invariants on. */
 #pragma opt_loop_invariants on
-// FUN_001EEB90. Build the render node for a field pack: allocate the record arrays, then per entry create its vector buffers, material, ribbon geometry and atomic.
+/* Return a render node that retains the bound pack and creates a trail, material and framed ribbon atomic for each
+ * section. Material flag 1 selects the pack texture. */
+// FUN_001EEB90
 RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
 {
     AfPack* pack;
@@ -696,7 +699,7 @@ RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
             effAfterInitTrail(&node->entries[i], &pack->sections[i]);
             node->renderObjects[i].material = func_00494be0();
             material = node->entries[i].config->material;
-            if ((material->flags & 1) != 0)
+            if ((material->flags & AFTER_RIBBON_TEXTURED) != 0)
             {
                 func_00494d50(node->renderObjects[i].material, material->texture);
             }
@@ -751,7 +754,7 @@ void AfPackCreateAfterEffectRenderTask(void)
     gAfPackNodeHead = NULL;
     gAfPackNodeTail = NULL;
     gAfPackRenderTask = kwlnTaskInitEx(
-        "after effect render", 0x104a, 1, 2, AfPackUpdateAfterEffectRenderTask, NULL, 0);
+        "after effect render", KWLN_PRIO_AFTER_EFFECT_RENDER, 1, 2, AfPackUpdateAfterEffectRenderTask, NULL, 0);
 }
 
 // FUN_001EEFC0
@@ -792,7 +795,7 @@ s32 AfPackIsActive(RuntimeListNode* node)
     {
         return 0;
     }
-    return !(node->flags & 8);
+    return !(node->flags & AFTER_NODE_RELEASED);
 }
 
 // Update, retire, and render every active field runtime node.
@@ -808,11 +811,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
 
     for (node = gAfPackNodeHead; node != NULL; node = node->next)
     {
-        if ((node->flags & 8) != 0)
+        if ((node->flags & AFTER_NODE_RELEASED) != 0)
         {
             AfPackUpdate((RuntimeRenderCollection*)node);
         }
-        else if ((node->flags & 2) != 0)
+        else if ((node->flags & AFTER_NODE_REQUEST_UPDATE) != 0)
         {
             AfPackUpdate((RuntimeRenderCollection*)node);
             node->flags &= ~2;
@@ -878,11 +881,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
     RwCameraBeginUpdate(context);
     for (node = gAfPackNodeHead; node != NULL; node = node->next)
     {
-        if ((node->flags & 8) != 0)
+        if ((node->flags & AFTER_NODE_RELEASED) != 0)
         {
             AfPackDraw(node);
         }
-        else if ((node->flags & 4) != 0)
+        else if ((node->flags & AFTER_NODE_REQUEST_DRAW) != 0)
         {
             AfPackDraw(node);
             node->flags &= ~4;

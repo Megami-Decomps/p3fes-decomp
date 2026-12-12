@@ -143,7 +143,9 @@ void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ)
     );
 }
 
-// FUN_00357fd0. [0;16777215]
+/* Advance the four-word generator in place and return the new 32-bit word. NULL selects the shared effect state;
+ * the float wrapper masks to 24 bits. */
+// FUN_00357fd0
 u32 effMiscRand(EffRandState* state)
 {
     u32 x0;

@@ -40,7 +40,7 @@ extern RwGlobals rwGlobals;
 #define KWLN_ALLOC2(size, flags) RwMalloc((size), (flags))
 #define KWLN_FREE(memory) RwFree(memory)
 #define KWLN_ALLOC3(count, size, flags) RwCalloc((count), (size), (flags))
-void* func_004c9ed0(RwCamera* camera, u32 param_2, u32 param_3);
+void* func_004c9ed0(RwCamera* camera, u32 dev, u32 flags);
 int func_004c4d20(void);
 void* func_004cdc70(void* image, RwRaster* raster);
 void func_004c7cf0(s32 value);
@@ -98,7 +98,7 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             gKwlnRootUnused12c = 0;
             work->state++;
             break;
-        case 2:
+        case KWLN_ROOT_TRY_CREATE_GAME_ROOT:
             if (work->hmallocTask == NULL)
             {
                 kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, 0);
@@ -107,21 +107,21 @@ void* kwlnRootUpdateTask(KwlnTask* rootTask)
             }
             work->state = 3;
             break;
-        case 3:
+        case KWLN_ROOT_WATCH_HMALLOC_TASK:
             if (work->hmallocTask != NULL && kwlnTaskExists(work->hmallocTask) == 0)
             {
                 work->hmallocTask = NULL;
                 work->state = 2;
             }
             break;
-        case 4:
+        case KWLN_ROOT_STOP:
             return KWLNTASK_STOP;
-        case 5:
+        case KWLN_ROOT_START_CHOICE_DATA:
             kwlnSetFlags(KWLN_FLAG_HOLD_DRAW_TASKS, 0);
             work->hmallocTask = hmallocCreateChoiceDataFileSetupTask();
             work->state = 6;
             break;
-        case 6:
+        case KWLN_ROOT_WAIT_CHOICE_DATA:
             if (kwlnTaskExists(work->hmallocTask) == 0)
             {
                 kwlnInitGameData();

@@ -334,6 +334,12 @@ typedef char DatNameWork_size_must_be_0x2c8[sizeof(DatNameWork) == 0x2c8 ? 1 : -
 extern DatNameWork gDatNameWork; // 00833bb0
 
 extern DatGlobal gGlobalWork;
+/* Retail gPcs[2] and gPartyPcs[0] both start at 0x834010, not two rosters.
+ * Yukari's HP/SP are at 0x83401c/0x83401e. */
+typedef char DatPc_size_364[sizeof(DatPc) == 0x364 ? 1 : -1];
+typedef char DatPc_unit_at_4[offsetof(DatPc, unit) == 4 ? 1 : -1];
+typedef char DatUnit_hp_at_8[offsetof(DatUnit, hp) == 8 ? 1 : -1];
+typedef char DatUnit_sp_at_a[offsetof(DatUnit, sp) == 0xa ? 1 : -1];
 extern DatPc gPcs[PC_MAX];
 extern DatPc gPartyPcs[10]; // 00834010. The ten party records (pcId 2..11); gPcs is this array biased by two entries
 // pcId -1: the shared equipment bag, 20 slots (the 400 byte save chunk). Sits in the unused PC slot 1.
@@ -423,11 +429,11 @@ void datClearFlagAll();
 u16 datGetEquipmentId(s16 pcId, s32 equipmentIdx);
 void* datGetWeaponRecord(s16 itemId);
 void* datGetArmorRecord(s16 itemId);
-void* datGetFootwearRecord(s16 itemId);
+void* datGetFootwearRecord(s16 bootsId);
 void* datGetAccessoryRecord(s16 itemId);
 s16 datGetItemIndexInCategory(s16 itemId);
 u32 datGetItemCategory(s16 itemId);
-void datSaveWornEquipment(u32 pcId, s32 dstSlot, s32 srcSlot);
+void datSaveWornEquipment(u32 pcId, s32 dstSlot, s32 srcIndex);
 void datMarkPartyEquipmentPlayerSupplied(s32 pcId, s32 slot);
 void datClearPartyEquipmentPlayerSupplied(s32 pcId, s32 slot);
 u32 datIsPartyEquipmentPlayerSupplied(s32 pcId, s32 slot);
@@ -512,7 +518,7 @@ void datRemoveLastSocialLinkDate(void);
 const char* datGetBagItemName(u16 id);
 u32 datIsStatBoostSkill(u16 id);
 u8 datGetStatBoostAmount(s32 id, s32 field);
-void datGetShopStockResult(s32 index, s32 slot, void* date);
+void datGetShopStockResult(s32 index, s32 slot, FclShopStockResult* date);
 void datClearCharIdBit(u32 charId);
 
 /* Arcana id (1..22) of each of the 30 social links. */

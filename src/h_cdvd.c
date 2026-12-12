@@ -6,6 +6,7 @@
 #include "rw/ps2/rtfs_abi.h"
 #include "temporary.h"
 #include "rw/std/stddef.h"
+#include "cri/ps2/sifdev.h"
 
 typedef struct HCdvdFileContext HCdvdFileContext;
 /* The 'hdd:' RtFileSystem record (0x5c bytes, vendor rtfsyst.h): the callback slots carry the vendor names. HCdvdStreamContext is the same record seen by the 'pak:' file system. */
@@ -211,7 +212,7 @@ extern s32 func_00508cb8(s32 fd, const void* dst, u32 size);
 extern s32 func_00508f28(s32 fd, void* dst, u32 size);
 extern void func_0050a888(const char* path, void* unused);
 extern void func_00505e48(const char* message, ...);
-extern s32 func_00566b08(void* output, const void* source);
+extern s32 func_00566b08(void* volumeName, const void* directoryData);
 extern void func_00580378(void* handle, const char* name);
 extern void func_00584290(void* handle, const char* name);
 
@@ -1581,26 +1582,26 @@ s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags)
     }
     if ((flags & RTFS_OPEN_READ) != 0 && (flags & RTFS_OPEN_WRITE) != 0)
     {
-        openFlags |= 3;
+        openFlags |= SCE_RDWR;
     }
     else
     {
         if ((flags & RTFS_OPEN_READ) != 0)
         {
-            openFlags |= 1;
+            openFlags |= SCE_RDONLY;
         }
         if ((flags & RTFS_OPEN_WRITE) != 0)
         {
-            openFlags |= 2;
+            openFlags |= SCE_WRONLY;
         }
     }
     if ((flags & RTFS_OPEN_CREATE) != 0)
     {
-        openFlags |= 0x200;
+        openFlags |= SCE_CREAT;
     }
     if ((flags & RTFS_OPEN_WRITE) != 0 && (flags & RTFS_OPEN_NO_TRUNCATE) == 0)
     {
-        openFlags |= 0x400;
+        openFlags |= SCE_TRUNC;
     }
 
     openSlot->state30 = 0;

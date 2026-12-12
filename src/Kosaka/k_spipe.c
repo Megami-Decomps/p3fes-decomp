@@ -56,15 +56,15 @@ extern void* func_004d0be0(void* texture, RwRaster* raster);
 extern void mdlDraw(Model* model);
 extern void* func_004ca030(void* camera);
 extern RwSphere* func_004912b0(void* atomic);
-extern void* func_00464120(void* atomic, void* geometry, void* callback, void* context);
+extern void* func_00464120(void* atomic, void* intersection, void* callback, void* context);
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
 extern RwRGBA gFldShadowRingColor;
-extern void* func_00494cc0(void* colorData);
-extern void* func_00491a80(void* renderObject);
+extern void* func_00494cc0(void* material);
+extern void* func_00491a80(void* atomic);
 extern void func_003176c0(Model* model);
 extern RpMaterial* func_00494be0(void);
-extern RpGeometry* func_00493710(s32 numVertices, s32 numTriangles, u32 format);
+extern RpGeometry* func_00493710(s32 numVertices, s32 triangleCount, u32 format);
 extern RpGeometry* func_00493210(RpGeometry* geometry, RpTriangle* triangle, RwUInt16 vertex1, RwUInt16 vertex2, RwUInt16 vertex3);
 extern RpGeometry* func_00493230(RpGeometry* geometry, RpTriangle* triangle, RpMaterial* material);
 extern RwSphere* func_00492e20(RpMorphTarget* morphTarget, RwSphere* sphere);
@@ -163,7 +163,7 @@ KwlnTask* K_SPipe_Create3DDrwTask(KwlnTask* rootTask)
         return NULL;
     }
 
-    gDraw3DTask = kwlnTaskCreate(rootTask, "3D Draw", 5, NULL, K_SPipe_Destroy3DDrwTask, work);
+    gDraw3DTask = kwlnTaskCreate(rootTask, "3D Draw", KWLN_PRIO_3D_DRAW, NULL, K_SPipe_Destroy3DDrwTask, work);
     work->rasterA = gShowRasterRasterB;
     work->rasterB = gShowRasterRasterA;
     K_SPipe_CreateShadowNodeTask(gDraw3DTask);
@@ -211,13 +211,13 @@ void* K_SPipe_Update3DDrwEndTask(KwlnTask* draw3DEndTask)
 // FUN_001996c0
 KwlnTask* K_SPipe_Create3DDrwBeginTask(KwlnTask* draw3DTask)
 {
-    return kwlnTaskCreate(draw3DTask, "3D Draw Begin", 2098, K_SPipe_Update3DDrwBeginTask, NULL, NULL);
+    return kwlnTaskCreate(draw3DTask, "3D Draw Begin", KWLN_PRIO_3D_DRAW_BEGIN, K_SPipe_Update3DDrwBeginTask, NULL, NULL);
 }
 
 // FUN_00199700
 KwlnTask* K_SPipe_Create3DDrwEndTask(KwlnTask* draw3DTask)
 {
-    return kwlnTaskCreate(draw3DTask, "3D Draw End", 4167, K_SPipe_Update3DDrwEndTask, NULL, NULL);
+    return kwlnTaskCreate(draw3DTask, "3D Draw End", KWLN_PRIO_3D_DRAW_END, K_SPipe_Update3DDrwEndTask, NULL, NULL);
 }
 
 /* Per frame: clears the main camera (colour and Z) and empties the field clump blend list (gKClumpBlendList) before
@@ -251,7 +251,7 @@ void* K_SPipe_UpdateShadowNodeTask(KwlnTask* shadowNodeTask)
 // FUN_001997a0
 KwlnTask* K_SPipe_CreateShadowNodeTask(KwlnTask* draw3DTask)
 {
-    return kwlnTaskCreate(draw3DTask, "shadow node(camera all clear)", 2069, K_SPipe_UpdateShadowNodeTask, NULL, NULL);
+    return kwlnTaskCreate(draw3DTask, "shadow node(camera all clear)", KWLN_PRIO_SHADOW_NODE, K_SPipe_UpdateShadowNodeTask, NULL, NULL);
 }
 
 /* Draws a screen-aligned gradient quad (top colour to bottom colour) between the given corners at the given depth
@@ -305,6 +305,8 @@ u32 K_FldShadow_Draw(f32 xLeft, f32 yTop,
     return true;
 }
 
+/* Tear down a partially built shadow camera, detaching and destroying its frame and depth raster but only
+ * detaching its color raster. Null is safe. */
 // FUN_00199c60
 void FldShadow_DestroyCamera(RwCamera* camera)
 {
@@ -356,6 +358,8 @@ void* FldShadow_AccumulateAtomicBounds(void* atomic, FldShadowBoundsAccum* accum
     return atomic;
 }
 
+/* Cull by facing and projection bounds, then append three offset vertices with shadow UVs and optional depth fade,
+ * flushing a full batch first. Return the input triangle even when culled. */
 // FUN_00199d90
 void* FldShadow_ProjectTriangle(void* ignored1,
                     void* ignored2,
@@ -535,6 +539,8 @@ void* FldShadow_ProjectTriangle(void* ignored1,
 // (xLeft, yBot)  [1] --------- [3]  (xRight, yBot)
 /* measured: retail needs loop-invariant motion enabled here. */
 #pragma opt_loop_invariants on
+/* Transform the atomic's vertices by its frame, but use the supplied normal for culling and offset. Batch
+ * surviving triangles with projected UVs and optional depth fade; always return the input triangle. */
 // FUN_0019a420
 void* FldShadow_ProjectSkinnedTriangle(void* ignored,
                     const FldShadowTriangle* triangle,
@@ -724,10 +730,8 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 
 
 
-/* Draws the projected shadow: the camera's inverse matrix scaled into texture space, the triangles of the field's collision
- * world (kind 0) or of the clumps around the player's dungeon cell (kind 1) through the two callbacks, then the buffered
- * vertices. (P4 sibling FldShadow_DrawProjection.)
- * measured: FldShadow_ProjectOntoWorld edits 70 -> 0 with opt_loop_invariants on and 36 -> 0 with opt_lifetimes on. What closed the last 56:
+/* P4 sibling FldShadow_DrawProjection. */
+/* measured: FldShadow_ProjectOntoWorld edits 70 -> 0 with opt_loop_invariants on and 36 -> 0 with opt_lifetimes on. What closed the last 56:
  * - RwRenderStateSet instead of a pointer local to the device slot (56 -> 19);
  * - the dungeon ranges as `>= 0x33 && <= 0x3a` (k_fldrc's spelling; retail's `slti $at` at 0x0019AE1C), read from gMtScene per term;
  * - FldShadowField::clumps is an array in the record (retail indexes the record address and loads at 0x18, 0x0019B100);
@@ -735,6 +739,8 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
  * - the camera matrix address is formed before the at-vector copy (0x0019AC9C). */
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Project the shadow raster onto world triangles (kind 0) or scene atomics (1). Opacity sign selects blending;
+ * magnitude sets alpha. Change render state, flush the batch and record triangleCount; return 1 even if empty. */
 // FUN_0019AB80
 s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s32 collisionKind, void* intersection, f32 opacity, f32 depth,
                   s32 fadeWithDepth, FldShadowProjectionWork* projection)
@@ -810,7 +816,7 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
         if (K_Scene_IsRandomDungeonFloor() == 1 || (gMtScene->fldMajorId >= FLD_MAJOR_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_BOSS_LAST) ||
             (gMtScene->fldMajorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
         {
-            tile = (ResrcModelChar*)MT_Scene_GetRes(0x400);
+            tile = (ResrcModelChar*)MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELCHAR));
             xGrid = K_FldFrame_CtlGetXGrid(tile->collisCtlTask);
             zGrid = K_FldFrame_CtlGetZGrid(tile->collisCtlTask);
             ids[0] = K_Field_Get()->dungeonCells[zGrid][xGrid].resourceId;
@@ -982,8 +988,8 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 shadow->state++;
             }
             break;
-        case 4:
-        case 3:
+        case FLD_SHADOW_PROJECTED_RING:
+        case FLD_SHADOW_RING:
             if (mdlStreamRead(shadow->model) != 0)
             {
                 RpGeometry* geometry;
@@ -1099,7 +1105,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
         }
         case 2:
             break;
-        case 4:
+        case FLD_SHADOW_PROJECTED_RING:
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != 0)
             {
                 RwV3d clearedOrigin = {0.0f, 0.0f, 0.0f}; /* retail clears these 12 bytes in a byte loop (0x0019b948) and never reads them */
@@ -1143,7 +1149,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }
             /* fall through */
-        case 3:
+        case FLD_SHADOW_RING:
         {
             RwV3d position;
 
@@ -1277,8 +1283,8 @@ void K_SPipe_DestroyRenderTexForShadowTask(KwlnTask* renderTexTask)
     }
     /* fallthrough */
 
-    case 4:
-    case 3:
+    case FLD_SHADOW_PROJECTED_RING:
+    case FLD_SHADOW_RING:
     default:
         break;
     }

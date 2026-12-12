@@ -141,4 +141,14 @@ typedef enum
     FLD_MINOR_ARQA_BOSS_1
 } FldMinorIdArqaBoss;
 
+/* F004_010: the hit table connects the entrance, TV, doors and stairs. */
+enum FldMinorIdAnswerDorm {
+    FLD_MINOR_ANSWER_DORM_LOUNGE = 10,
+};
+
+/* F010_002: the mahjong room and shot bar. More than one minor uses the Outskirts label. */
+enum FldMinorIdStation {
+    FLD_MINOR_STATION_OUTSKIRTS_02 = 2,
+};
+
 #endif

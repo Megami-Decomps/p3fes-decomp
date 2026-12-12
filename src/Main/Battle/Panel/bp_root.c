@@ -33,6 +33,7 @@
 #include "Main/Battle/Cmd/bcm_ids.h"
 #include "Main/Battle/Panel/bp_rootIds.h"
 #include "GameIds/btlCommandIds.h"
+#include "pcId.h"
 
 void FUN_00215770();
 void bpResShutdown();
@@ -51,7 +52,7 @@ void bausDraw(void);
 void bpcDrawEntries(void);
 void biSlotSetFirstValue(void* work, u32 value);
 void biSlotSetSecondValue(void* work, u32 value);
-void func_002453d0(s32);
+void func_002453d0(s32 skillId);
 u32 bcmIsAllOutAttackRequested(void);
 u32 bcmIsWaitRequested(void);
 void bpSelectSetPosition();
@@ -100,7 +101,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task);
 void bcmInit(void* work);
 void biMainInit(void* work);
 void bpDialogInit(void* work);
-void FUN_00266eb0(void*);
+void FUN_00266eb0(void* work);
 void bpSelectInit(void* work);
 void bppMainEnable(void);
 void bpRushSetup(void);
@@ -120,10 +121,10 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     workData = RwMalloc(sizeof(*workData), 0x40000);
     workData->flags = 0;
     workData->unused0004 = 0;
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "battle panel",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "battle panel",
                                           bpRootUpdateBattlePanelTask, bpRootDestroyTask,
                                           workData);
-    drawTask = kwlnTaskInitEx("battle panel draw", 0x106f, 1, 2,
+    drawTask = kwlnTaskInitEx("battle panel draw", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, 1, 2,
                               bpRootUpdateBattlePanelDrawTask, NULL, workData);
     workData->drawTask = drawTask;
     kwlnTaskAddChild(task, drawTask);
@@ -167,7 +168,7 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     bpResUpdate();
     baiMainUpdate();
     bpRushUpdate();
-    if (work->flags & 0x400) {
+    if (work->flags & BP_ROOT_FLAG_LOADING_RESOURCES) {
         if (bpResIsLoading() == 0) {
             bpdLoadSlots();
             work->flags &= ~0x400;
@@ -196,7 +197,7 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     }
     bpoUpdate();
     bpeUpdate();
-    if ((work->flags & 0x1000) && (bpeIsActive() == 0)) {
+    if ((work->flags & BP_ROOT_FLAG_FUSION_SPELL_MESSAGE) && (bpeIsActive() == 0)) {
         work->flags &= ~0x1000;
     }
     bpmUpdateLayout();
@@ -392,7 +393,7 @@ void bpRootGetCommandResult(void* out)
     work = (BpRootWork*)sBtlPanelTask->workData;
     K_ASSERT((work->flags & BP_ROOT_FLAG_COMMAND_INPUT) != 0, 0x1e9);
     result->flags = 0;
-    if (work->flags & 0x2000)
+    if (work->flags & BP_ROOT_FLAG_ANALYZE_REQUESTED)
     {
         result->state = BTL_COMMAND_ANALYZE;
         result->unitId = work->analyzeUnitId;
@@ -524,7 +525,7 @@ void bpRootBeginAnalyze(u32 unitId)
     bppMainHideForAnalyze();
     bcmSetPanelFadeOutHold();
     bsaMainBeginAnalyze(&work->analyze, 0, unitId);
-    work->flags |= 0x100;
+    work->flags |= BP_ROOT_FLAG_ANALYZE_OPEN;
 }
 
 
@@ -538,7 +539,7 @@ void bpRootBeginFullAnalysis(u32 unitId)
     bppMainHideForAnalyze();
     bcmSetPanelFadeOutHold();
     bsaMainBeginAnalyze(&work->analyze, 1, unitId);
-    work->flags |= 0x100;
+    work->flags |= BP_ROOT_FLAG_ANALYZE_OPEN;
 }
 
 
@@ -629,7 +630,7 @@ void bpRootRequestResources(void)
 // FUN_001fe630
 u32 bpRootIsLoadingResources(void)
 {
-    return ((BpRootWork*)sBtlPanelTask->workData)->flags & 0x400;
+    return ((BpRootWork*)sBtlPanelTask->workData)->flags & BP_ROOT_FLAG_LOADING_RESOURCES;
 }
 
 
@@ -651,14 +652,14 @@ void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor)
         return;
     }
     resource = biMainAllocSlot();
-    if (desc->flags & 1) biSlotSetMode(resource, 0);
-    else if (desc->flags & 2) biSlotSetMode(resource, 1);
+    if (desc->flags & BP_EFFECT_CRITICAL) biSlotSetMode(resource, 0);
+    else if (desc->flags & BP_EFFECT_WEAK) biSlotSetMode(resource, 1);
     else if (desc->flags & 4) biSlotSetMode(resource, 3);
     else if (desc->flags & 8) biSlotSetMode(resource, 2);
     biSlotSetUnit(resource, desc->unitId);
-    if (desc->flags & 0x10) biSlotSetFirstValue(resource, desc->value0);
-    if (desc->flags & 0x20) biSlotSetSecondValue(resource, desc->value1);
-    if (desc->flags & 0x40) biSlotEnableGlyphOverlay(resource);
+    if (desc->flags & BP_EFFECT_HP_DELTA) biSlotSetFirstValue(resource, desc->value0);
+    if (desc->flags & BP_EFFECT_SP_DELTA) biSlotSetSecondValue(resource, desc->value1);
+    if (desc->flags & BP_EFFECT_DOWN_GLYPH) biSlotEnableGlyphOverlay(resource);
     level = desc->level;
     if (level > 1)
     {
@@ -790,14 +791,14 @@ u32 bpRootIsFusionSpellMessagePending(void)
 // FUN_001FEAB0
 void bpRootStartFusionSpellMessage(void)
 {
-    u16* values;
+    const DatCalcRecipeRow* recipe;
     BpRootWork* work;
 
     work = (BpRootWork*)sBtlPanelTask->workData;
-    values = (u16*)datCalcGetAvailableFusionSpell();
-    K_ASSERT(values != NULL, 0x371);
-    bpeStartFusionSpellMessage(values[0], values[1], values[2]);
-    work->flags |= 0x1000;
+    recipe = datCalcGetAvailableFusionSpell();
+    K_ASSERT(recipe != NULL, 0x371);
+    bpeStartFusionSpellMessage(recipe->result, recipe->first, recipe->second);
+    work->flags |= BP_ROOT_FLAG_FUSION_SPELL_MESSAGE;
 }
 
 
@@ -805,7 +806,7 @@ void bpRootStartFusionSpellMessage(void)
 // FUN_001feb30
 u32 bpRootIsFusionSpellMessageActive(void)
 {
-    return ((BpRootWork*)sBtlPanelTask->workData)->flags & 0x1000;
+    return ((BpRootWork*)sBtlPanelTask->workData)->flags & BP_ROOT_FLAG_FUSION_SPELL_MESSAGE;
 }
 
 
@@ -1110,10 +1111,10 @@ void bpRootShowRoundUpDialog(u32 id)
 
     switch ((u16)id)
     {
-    case 2:
+    case PC_YUKARI:
         first = 0xe3; second = 0xe4; third = 0xe5;
         break;
-    case 3:
+    case PC_AIGIS:
         if (datGetFlag(0xdf) == 0)
         {
             first = 0xe6;
@@ -1124,19 +1125,19 @@ void bpRootShowRoundUpDialog(u32 id)
         }
         second = 0xe8; third = 0xe9;
         break;
-    case 4:
+    case PC_MITSURU:
         first = 0xea; second = 0xeb; third = 0xec;
         break;
-    case 5:
+    case PC_JUNPEI:
         first = 0xed; second = 0xee; third = 0xef;
         break;
-    case 7:
+    case PC_AKIHIKO:
         first = 0xf0; second = 0xf1; third = 0xf2;
         break;
-    case 8:
+    case PC_KEN:
         first = 0xf3; second = 0xf4; third = 0xf5;
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() == 0)
         {
             first = 0xf6; second = 0xf7; third = 0xf8;
@@ -1146,7 +1147,7 @@ void bpRootShowRoundUpDialog(u32 id)
             first = 0xfc; second = 0xfd; third = 0xfe;
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         first = 0xf9; second = 0xfa; third = 0xfb;
         break;
     default:
@@ -1185,25 +1186,25 @@ void bpRootShowEscapeDialog(u32 id)
 
     switch ((u16)id)
     {
-    case 2:
+    case PC_YUKARI:
         first = 0xff; second = 0x100; third = 0x101;
         break;
-    case 3:
+    case PC_AIGIS:
         first = 0x102; second = 0x103; third = 0x104;
         break;
-    case 4:
+    case PC_MITSURU:
         first = 0x105; second = 0x106; third = 0x107;
         break;
-    case 5:
+    case PC_JUNPEI:
         first = 0x108; second = 0x109; third = 0x10a;
         break;
-    case 7:
+    case PC_AKIHIKO:
         first = 0x10b; second = 0x10c; third = 0x10d;
         break;
-    case 8:
+    case PC_KEN:
         first = 0x10e; second = 0x10f; third = 0x110;
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() == 0)
         {
             first = 0x111; second = 0x112; third = 0x113;
@@ -1213,7 +1214,7 @@ void bpRootShowEscapeDialog(u32 id)
             first = 0x117; second = 0x118; third = 0x119;
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         first = 0x114; second = 0x115; third = 0x116;
         break;
     default:

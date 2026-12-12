@@ -7,6 +7,8 @@
 #include "rw/rtquat.h"
 
 #define BTLUNIT_FLAG_FADE (1 << 0) // 0x01
+#define BTLUNIT_FLAG_CAMERA_FADE 0x2
+#define BTLUNIT_FLAG_OVERRIDE_FADE 0x4
 
 #define BTLUNIT_FLAG2_UNK01  (1 << 0)  // 0x01
 #define BTLUNIT_FLAG2_UPDATE (1 << 1)  // 0x02
@@ -17,6 +19,7 @@
 #define BTLUNIT_FLAG3_OBSTACLE (1 << 2) // 0x04. The unit's footprint is linked into the path search (btlTargetAddUnitObstacle sets it, btlTargetRemoveUnitObstacle clears it)
 #define BTLUNIT_FLAG3_IN_BATTLE (1 << 3) // 0x08. The unit takes part in the battle: set at creation, cleared at exit, tested wherever targets are collected
 #define BTLUNIT_FLAG3_ENDURE (1 << 4) // 0x10
+#define BTLUNIT_FLAG3_DEAD_POSE 0x20u
 #define BTLUNIT_FLAG3_UNK40  (1 << 6) // 0x40
 #define BTLUNIT_FLAG3_UNK1000 (1 << 12) // 0x1000
 #define BTLUNIT_FLAG3_UNK800 (1 << 11) // 0x800
@@ -129,7 +132,7 @@ struct BtlUnit
     u16 lookAtMode;               // 0xb0. See enum 'BtlUnitLookAtMode'
     u32 lookAtTargetId;           // 0xb4
     RwV3d lookAtTargetPos;        // 0xb8
-    u32 stateFlags;                   // 0xc4. The flag word of the unit's move packet: see BtlMovePacketFlags
+    u32 stateFlags;                   // 0xc4. Move or rotate packet options; see BtlMovePacketFlags and BtlUnitRotateFlag
     u16 movementFlags;            // 0xc8. See 'BTLUNIT_MOVEMENTFLAGS_*'
     u8 unkData2[0x02];
     f32 movementStep;             // 0xcc. Distance to traverse per update
@@ -208,6 +211,38 @@ typedef enum
     BTLUNIT_PACKET_POSROTCOL = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 27)
 } BtlUnitPacket;
 
+#define BTL_MOVE_WAIT_MOTION 3
+
+/* Initial colors for the unit fade packet. */
+typedef enum BtlUnitColorFadeFlag
+{
+    BTLUNIT_COLORFADE_START_OPAQUE = 0x2,
+    BTLUNIT_COLORFADE_START_TRANSPARENT_BLACK = 0x4,
+    BTLUNIT_COLORFADE_START_OPAQUE_WHITE = 0x8
+} BtlUnitColorFadeFlag;
+
+#define BTLUNIT_COLORFADE_RGB_THEN_ALPHA 2
+
+/* Model setup packet flags, not the enclosing BtlPacket flags. */
+typedef enum BtlUnitModelLoadFlag
+{
+    BTLUNIT_MODEL_LOAD_FULL_SHADOW = 0x2,
+    BTLUNIT_MODEL_LOAD_REGISTER_SCENE = 0x4,
+    BTLUNIT_MODEL_LOAD_START_INVISIBLE = 0x8,
+    BTLUNIT_MODEL_LOAD_ADD_OBSTACLE = 0x40,
+    BTLUNIT_MODEL_LOAD_ZERO_SHADOW_ALPHA = 0x100
+} BtlUnitModelLoadFlag;
+
+/* SNAP applies to both turns. Only ordinary Rotate uses bit 0x20 for the opposing formation focus. */
+typedef enum BtlUnitRotateFlag
+{
+    BTLUNIT_ROTATE_FLAG_SNAP = 0x2,
+    BTLUNIT_ROTATE_FLAG_DEFAULT_FOCUS = 0x20
+} BtlUnitRotateFlag;
+
+/* RotateTowardUnit uses bit 0x20 for the target home position instead. */
+#define BTLUNIT_ROTATE_TOWARD_FLAG_TARGET_HOME 0x20
+
 /* BtlUnit.animFlags */
 typedef enum
 {
@@ -215,10 +250,11 @@ typedef enum
     BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for the modes that chain animations 7 and 15) */
 } BtlUnitAnimFlag;
 
-/* BtlUnit.stateFlags is the flag word of the unit's move packet (btlUnitCreateMovePacket's `flags`), not a state word. */
+/* BtlUnit.stateFlags during movement (btlUnitCreateMovePacket's `flags`). */
 typedef enum
 {
     MOVE_PACKET_TELEPORT = 1,
+    MOVE_PACKET_DOUBLE_WALK_ANIM_SPEED = 0x4,
     MOVE_PACKET_DIRECT = 8,
     MOVE_PACKET_USE_ANCHOR = 0x10
 } BtlMovePacketFlags;
@@ -229,10 +265,17 @@ typedef enum
     BTLUNIT_ANIM_ENMDODGE = -4,
     BTLUNIT_ANIM_RESNULLIFIED = -2, /* R5-U review (partly, medium): the packet is a sideways shake on status / buff changes and the poison tick, not a nullified hit; rename pending, see docs/notes/recovery-inventory-81.md */
     BTLUNIT_ANIM_IDLE_AILMENT = 3,  /* the idle pose of a unit with a bad status (btlUnitUpdateIdleAnimFromStatus) */
+    BTLUNIT_ANIM_ATTACK_1 = 4,
+    BTLUNIT_ANIM_ATTACK_2 = 5,
+    BTLUNIT_ANIM_ATTACK_3 = 6,
+    BTLUNIT_ANIM_IDLE_DOWN = 9,
+    BTLUNIT_ANIM_CAST_START = 12,
     BTLUNIT_ANIM_IDLEWEAPON = 16,
     BTLUNIT_ANIM_IDLE_LOWHP = 17,   /* the idle pose of a unit with low HP */
     BTLUNIT_ANIM_DEAD = 18,         /* the dead pose */
 
+    BTLUNIT_ANIM_REVIVE = 19,
+    BTLUNIT_ANIM_WIN = 20,
     BTLUNIT_ANIM_MAX = 26
 } BtlUnitAnim;
 
@@ -240,7 +283,12 @@ typedef enum
 typedef enum
 {
     BTLUNIT_ANIM_MODE_ONCE,
-    BTLUNIT_ANIM_MODE_LOOP
+    BTLUNIT_ANIM_MODE_LOOP,
+    BTLUNIT_ANIM_MODE_ONCE_FREEZE = 3,
+    BTLUNIT_ANIM_MODE_ONCE_THEN_13 = 4,
+    BTLUNIT_ANIM_MODE_ONCE_THEN_15 = 5,
+    BTLUNIT_ANIM_MODE_ONCE_THEN_24 = 6,
+    BTLUNIT_ANIM_MODE_ONCE_THEN_25 = 7,
 } BtlUnitAnimMode;
 
 // 16 bytes
@@ -278,7 +326,7 @@ typedef struct BtlUnitPacketRotate
 {
     BtlUnit* unit; // 0x00
     RwV3d rot;     // 0x04
-    u32 flags;     // 0x10
+    u32 flags;     // 0x10. BtlUnitRotateFlag
     u32 timer;     // 0x14
 } BtlUnitPacketRotate;
 
@@ -287,7 +335,7 @@ typedef struct BtlUnitPacketRotateTowardUnit
 {
     BtlUnit* unit;       // 0x00
     BtlUnit* targetUnit; // 0x04
-    u32 flags;           // 0x08
+    u32 flags;           // 0x08. SNAP and BTLUNIT_ROTATE_TOWARD_FLAG_TARGET_HOME
     u32 timer;           // 0x0c
 } BtlUnitPacketRotateTowardUnit;
 
@@ -381,7 +429,7 @@ s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id);
 s16 btlUnitGetAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 u32 btlUnitGetPersonaAlphaColor(BtlUnit* unit);
 s16 btlUnitGetAnimBlendFrames(BtlUnit* unit, u16 id);
-s16 btlUnitGetAnimHoldFrames(BtlUnit* unit, u16 id, f32 scale);
+s16 btlUnitGetAnimHoldFrames(BtlUnit* unit, u16 animationId, f32 scale);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame);
 void btlUnitInitFromCharId(BtlUnit* unit, u32 id);

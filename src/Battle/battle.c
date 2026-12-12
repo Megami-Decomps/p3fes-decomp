@@ -76,6 +76,9 @@ typedef struct BtlResDesc
     BtlResSlot slot[20];    /* 0x08 */
 } BtlResDesc;
 
+/* SLUS 0x692d40: eight 0xa8 descriptors. Path 0/1 selects the file. Each non-null slot
+ * receives one length-prefixed block; the file supplies the size, not the slot's second word.
+ * Reload replaces the pointers. See docs/data-tables-battle.md. */
 extern const BtlResDesc gBtlResDescs[];
 extern u32 gBtlResPoolUsed;
 extern HCdvd* gBtlResCdvd;
@@ -218,6 +221,8 @@ void btlClearDatFlagBlock(void)
     }
 }
 
+/* Allocate and zero gBtl, reset battle IDs and subsystems, open the message handle, clear flags 0x1540-0x15ff and
+ * hide the date HUD. Activation follows in btlStart. */
 // FUN_0027ced0
 void btlCreate()
 {
@@ -328,6 +333,8 @@ u32 btlDestroy()
 #pragma opt_propagation reset
 #pragma pop
 
+/* Create the battle, draw and panel tasks, mark the battle active and return its root task. Shallow-copy non-NULL
+ * startInfo for INIT, retaining its unit pointers. With NULL, select MC if FLG_BATTLE_MC is set, otherwise TEST. */
 // FUN_0027d1d0
 KwlnTask* btlStart(BtlStartInfo* startInfo)
 {
@@ -337,26 +344,26 @@ KwlnTask* btlStart(BtlStartInfo* startInfo)
 
     gBtl->btlTask = kwlnTaskCreate(NULL,
                                    "battle",
-                                   10,
+                                   KWLN_PRIO_GAME_ROOT_BASE,
                                    btlUpdateTask,
                                    btlDestroyTask,
                                    NULL);
 
     kwlnTaskCreate(gBtl->btlTask,
                    "battle_draw_3d",
-                   2081,
+                   KWLN_PRIO_BATTLE_DRAW_3D,
                    btlUpdateDraw3DTask,
                    NULL,
                    NULL);
     kwlnTaskCreate(gBtl->btlTask,
                    "battle_draw_3d_front",
-                   4169,
+                   KWLN_PRIO_BATTLE_DRAW_3D_FRONT,
                    btlUpdateDraw3DFrontTask,
                    NULL,
                    NULL);
     kwlnTaskCreate(gBtl->btlTask,
                    "battle_draw_2d",
-                   4207,
+                   KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,
                    btlUpdateDraw2DTask,
                    NULL,
                    NULL);
@@ -477,7 +484,7 @@ u32 btlCheckBattleEnd(void)
 // FUN_0027D560
 u32 btlCanReviveOnDefeat(void)
 {
-    if ((gBtl->flags & 0x800000) == 0)
+    if ((gBtl->flags & BTL_FLAG_REVIVAL_OFFER) == 0)
     {
         return false;
     }
@@ -895,7 +902,7 @@ KwlnTask* btlCreateTableReloadTask(KwlnTask* parent)
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;
     gBtlResLoadIndex = 0;
-    return kwlnTaskCreate(parent, "btlTableReload", 10, btlUpdateTableReloadTask, NULL, NULL);
+    return kwlnTaskCreate(parent, "btlTableReload", KWLN_PRIO_GAME_ROOT_BASE, btlUpdateTableReloadTask, NULL, NULL);
 }
 
 // FUN_0027E2C0
@@ -904,6 +911,6 @@ KwlnTask* btlCreateAnswerTableReloadTask(KwlnTask* parent)
     gBtlResPoolUsed = 0;
     gBtlResCdvd = NULL;
     gBtlResLoadIndex = 0;
-    return kwlnTaskCreate(parent, "btlTableReload", 10, btlUpdateTableReloadTask, NULL, NULL);
+    return kwlnTaskCreate(parent, "btlTableReload", KWLN_PRIO_GAME_ROOT_BASE, btlUpdateTableReloadTask, NULL, NULL);
 }
 

@@ -48,7 +48,7 @@ static HmallocImportedSocialStats* sHmallocResourceA;
 static DatPersonaWork* sHmallocResourceB;
 static u32* sHmallocResourceC;
 static void* sHmallocResourceD;
-static void* sHmallocControllerTask;
+static KwlnTask* sHmallocControllerTask;
 
 extern s32 func_00510e30(void);
 extern s32 func_00509ed0(const char* path);
@@ -460,7 +460,7 @@ static void hmallocDestroyHikitugiDataProcTask(KwlnTask* task)
 static s32 hmallocCmdStartCarryOverImport(void)
 {
     void* work;
-    void* task;
+    KwlnTask* task;
 
     work = HMALLOC_ENGINE_ALLOC(1, 0xc, 0x40000);
     if (work == NULL)
@@ -493,7 +493,7 @@ static s32 hmallocCmdPollCarryOverImport(void)
         sHmallocControllerTask = NULL;
         return 1;
     }
-    work = (HFileSetupControllerWork*)((KwlnTask*)sHmallocControllerTask)->workData;
+    work = (HFileSetupControllerWork*)sHmallocControllerTask->workData;
     state = work->state;
     if (state == 1)
     {
@@ -534,10 +534,10 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
             work->pending = 0;
             break;
 
-        case 2:
+        case HFILE_DISC_IDLE:
             break;
 
-        case 3:
+        case HFILE_DISC_CHECK_SLPM_664_45:
         {
             u8 entryB[272];
             u8 entryA[64];
@@ -550,7 +550,7 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                 }
                 else if (work->pending != 0)
                 {
-                    if (status == 0x14)
+                    if (status == HFILE_DISC_SCAN_ROOT)
                     {
                         work->pending = 0;
                         file = func_00509ed0("cdrom0:\\");
@@ -593,13 +593,13 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
             break;
         }
 
-        case 4:
+        case HFILE_DISC_RESET_FOR_SECOND_DISC:
             work->state = 5;
             work->found = 0;
             work->busy = 0;
             break;
 
-        case 5:
+        case HFILE_DISC_CHECK_SLPM_666_89:
         {
             u8 entryB[272];
             u8 entryA[64];
@@ -610,7 +610,7 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
             }
             else if (work->pending != 0)
             {
-                if (status == 0x14)
+                if (status == HFILE_DISC_SCAN_ROOT)
                 {
                     work->pending = 0;
                     file = func_00509ed0("cdrom0:\\");

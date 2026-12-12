@@ -18,9 +18,11 @@
 #include "Main/Battle/Data/datCalc.h"
 #include "pcId.h"
 #include "itfMesIds.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
-extern void func_00474640(void* resource, void** buffer, s32 type, u32 flags);
-extern void func_00492d10(void* resource, void* model);
+extern void func_00474640(void* resource, void** lock, s32 type, u32 flags);
+extern void func_00492d10(void* atomic, void* frame);
 extern void func_004747f0(void* resource);
 extern u32 DAT_007ce770;
 #define BPE_ICON_NODE(icon) (*RWPLUGINOFFSET(BpeIconNode*, (icon)->object, DAT_007ce770))
@@ -91,7 +93,7 @@ typedef struct BpeIconWork
 extern void* bpResGetFusionSpellMessage(s32 index);
 extern void nmMesWindowOpenCurrent(void* resource);
 extern void nmMesWindowCloseCurrent(s32 mode);
-extern void nmMesWindowUpdateCurrent(s32 mode);
+extern void nmMesWindowUpdateCurrent(s32 release);
 extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, s32 format);
 /* The window's numbered text slots: 0 and 1 hold the actor and target persona names, 2 the result value (format 5). */
 #define BPE_VALUE_SLOT_RESULT 2
@@ -100,7 +102,7 @@ extern void fclDestroyMessage(void);
  * datPersonaGetRow(s32) would drop the narrowing. */
 extern const char* func_00173220(u16 value);
 extern void fclMiscCreatePopupWindow(void* resource);
-extern void fclMiscShowMessage(s32 mode);
+extern void fclMiscShowMessage(s32 recordIndex);
 #include "Main/Social/sfl_res.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
@@ -160,7 +162,7 @@ void bpeInit(BpeWork* work)
 void bpeShutdown(void)
 {
     K_ASSERT(gBpeWork != NULL, 0x37);
-    if (gBpeWork->flags & 1)
+    if (gBpeWork->flags & BPE_FLAG_ACTIVE)
     {
         fclDestroyMessage();
     }
@@ -213,14 +215,14 @@ void bpeUpdate(void)
 
 /* Open the tutorial message for the unit (result, actor, target ids) and set its seen flag.
  * Opens the first message (hero's name) the first time (datGetFlag(0x1301) clear) else the second with the
- * actor/target/result texts, and sets the 'seen' flags datSetFlag(unit + 0x12c0) and 0x1301; flags |= 1. */
+ * actor/target/result texts, and sets the 'seen' flags datSetFlag(recipe->result + 0x12c0) and 0x1301; flags |= 1. */
 // FUN_00249420
 void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
 {
     BpeWork* work;
     void* first;
     void* second;
-    u16* unit;
+    const DatCalcRecipeRow* recipe;
     s32 firstMessage;
 
     K_ASSERT(gBpeWork != NULL, 0x37);
@@ -228,9 +230,9 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
     first = bpResGetFusionSpellMessage(0);
     second = bpResGetFusionSpellMessage(1);
     firstMessage = !(datGetFlag(FLG_BTL_FUSION_SPELL_MESSAGE_SEEN) != 0);
-    unit = datCalcGetAvailableFusionSpell();
-    K_ASSERT(unit != NULL, 0x8c);
-    datSetFlag(*unit + 0x12c0, 1);
+    recipe = datCalcGetAvailableFusionSpell();
+    K_ASSERT(recipe != NULL, 0x8c);
+    datSetFlag(recipe->result + 0x12c0, 1);
     datSetFlag(FLG_BTL_FUSION_SPELL_MESSAGE_SEEN, 1);
     if (firstMessage) {
         fclMiscCreatePopupWindow(first);
@@ -248,14 +250,14 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
     work->result = result;
     work->actor = actor;
     work->target = target;
-    work->flags |= 1u;
+    work->flags |= BPE_FLAG_ACTIVE;
 }
 
 // FUN_00249600
 u32 bpeIsActive(void)
 {
     K_ASSERT(gBpeWork != NULL, 0x37);
-    return gBpeWork->flags & 1;
+    return gBpeWork->flags & BPE_FLAG_ACTIVE;
 }
 
 // FUN_00249650
@@ -303,13 +305,12 @@ void sflEffIconDestroy(void* work)
 
 
 
-/* Build the Shuffle Time ground effect's particle sprites (sflEffIconBuild: a 128-sprite atomic, positions random in
- * a +-150 cube around the camera, white colours, texture mdlEffectGetTexture(1)); prints 'sfl_eff: max %d' (retail
- * debug string; the value is a field of the plugin node).
- * r2 attack run: runs once at flip 3257, with the card scene's setup. */
+/* r2 attack run: runs once at flip 3257, with the card scene's setup. */
+#pragma opt_loop_invariants on
+/* Create a 128-particle tank using effect texture 1. Seed white 20-by-20 particles at random offsets of -150 to
+ * 150 per axis and save the world position of camera-local (0, 0, 100) as the center. */
 // Provisional name: whether the background cards are built here at all (bpTexSetQuadRotated removal hides them)
 // FUN_002496E0
-#pragma opt_loop_invariants on
 void sflEffIconBuild(void* work)
 {
     struct Buffer {
@@ -362,7 +363,7 @@ void sflEffIconBuild(void* work)
     node = BPE_ICON_NODE(icon);
     memcpy(node->uv, local.uv, sizeof(local.uv));
     node = BPE_ICON_NODE(icon);
-    node->flags |= 0x80000;
+    node->flags |= EFF_PTANK_UPDATE_CONSTANT_UV;
     local.dimensions.x = 20.0f;
     local.dimensions.y = 20.0f;
     node = BPE_ICON_NODE(icon);
@@ -389,8 +390,8 @@ void sflEffIconBuild(void* work)
     BPE_ICON_NODE(icon)->dstBlend = 9;
     node = BPE_ICON_NODE(icon);
     node->flags |= 0x10000000;
-    func_00474640(icon->object, (void**)&local.colors.data, 2, 0x40000000);
-    func_00474640(icon->object, (void**)&local.positions.data, 1, 0x40000000);
+    func_00474640(icon->object, (void**)&local.colors.data, EFF_PTANK_DATA_COLOR, EFF_PTANK_LOCK_WRITE);
+    func_00474640(icon->object, (void**)&local.positions.data, 1, EFF_PTANK_LOCK_WRITE);
     color = local.colors.data;
     for (j = 0; j < 0x80; j++) {
         color[0] = 0xff;
@@ -488,8 +489,8 @@ void sflEffIconUpdate(void* work)
     deltaY = transformed.y - icon->center.y;
     deltaZ = transformed.z - icon->center.z;
     RwFrameTranslate(frame, &transformed, 0);
-    func_00474640(icon->object, (void**)&colors.data, 2, 0x40000000);
-    func_00474640(icon->object, (void**)&positions.data, 1, 0x40000000);
+    func_00474640(icon->object, (void**)&colors.data, EFF_PTANK_DATA_COLOR, EFF_PTANK_LOCK_WRITE);
+    func_00474640(icon->object, (void**)&positions.data, 1, EFF_PTANK_LOCK_WRITE);
 
     /* The strides are the RpPTank lock results of func_00474640 (BpeStream.stride, a runtime value that depends on the atomic's vertex format), so the streams are stepped as byte cursors. */
     positionData = positions.data;

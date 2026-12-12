@@ -35,12 +35,12 @@ void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
 s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 
 KwlnTask* K_Encount_FindTaskOfUnit(struct FldUnit* unit);
-f32 opTitleSinf(f32 value);
+f32 opTitleSinf(f32 angle);
 f32 opTitleCosf(f32 value);
-void FUN_00269a10(void *, void *);
+void FUN_00269a10(void *mesh, void *callback);
 void MT_Scene_DestroyRes(u16 resTypeId);
-int FUN_00524670(u64, u8 (*)[16], u32);
-void FUN_00524828(void *, void *, int);
+int FUN_00524670(u64 left, u8 (*right)[16], u32 size);
+void FUN_00524828(void *dst, void *src, int size);
 f32 FUN_0052ea18(f32 x, f32 y);
 
 /* Screen mapping: eases a position pair between two endpoints (mode 0 linear, 1 sine, 2 cosine). */
@@ -55,7 +55,7 @@ s8 Y_Misc_IsLmapModelProcBusy(KwlnTask* task);
 KwlnTask** Y_Misc_GetLmapMoveTaskSlot(void);
 
 /* Screen mapping offset of a pair of halfword extents (mode 0 half of the first pair, 1 centre between the pairs, 2 difference of the halves). */
-YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 a, s16 b, s16 c, s16 d);
+YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 c, s16 d);
 
 /* Eases `from` towards `to` after `time` of `duration` frames (mode 0 linear, 1 sine, 2 cosine); the callee narrows the
  * mode. Retail's callers evaluate the mode before the position operands, i.e. it is the first parameter. */
@@ -63,9 +63,9 @@ f32 fclEaseInterpolate(char mode, f32 from, f32 to, f32 time, f32 duration);
 
 /* Distance test of two positions against a radius (retail evaluates the radius last), and the effect cue task of a party unit. */
 s16 Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB);
-void Y_StParts_UpdateEneChaseStates(char slot);
+void Y_StParts_UpdateEneChaseStates(char enemyRow);
 void Y_StParts_UpdateEneChaseStatesAlt(char slot);
-u32 Y_StParts_ReplanRouteChase(char slot, char pcSlot);
+u32 Y_StParts_ReplanRouteChase(char enemyRow, char partySlot);
 void Y_StParts_StepEneAroundTarget(char slot, char target);
 
 /* Field controls and character helpers shared by the party and enemy unit tasks. */
@@ -113,7 +113,7 @@ void Y_Misc_DrawTmxQuad(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 heigh
 void Y_Misc_UpdateSmapFloorTilePositions(KwlnTask *task);
 
 
-u32 FUN_001acc30(void *, void *);
+u32 FUN_001acc30(void *line, void *hitPointDst);
 
 u32 K_Scene_IsBossFloor(void);
 
@@ -123,20 +123,20 @@ u32 K_Scene_IsBossFloor(void);
 void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* nm list library (comuData.c) called through the Yajima NmlistManager view of its context. */
-NmlistManager *nmListAllocContext(s32 payloadSize, s32 (*onInsert)(), s32 (*onRemove)(), s32 (*onUpdate)());
-NmlistNode *nmListAppendNewNode(NmlistManager *manager, s32 owner, s32 payloadSize);
-NmlistNode *nmListFindNodeById(NmlistManager *manager, NmlistList *list, s32 owner);
-void nmListDestroyContext(NmlistManager *manager);
-NmlistNode *nmListRemoveAndFreeNode(NmlistManager *manager, NmlistList *list, NmlistNode *node);
-void nmListClear(NmlistManager *manager, NmlistList *list);
+NmlistManager *nmListAllocContext(s32 payloadSize, s32 (*onInsert)(), s32 (*onDestroy)(), s32 (*onCheck)());
+NmlistNode *nmListAppendNewNode(NmlistManager *ctx, s32 id, s32 payloadSize);
+NmlistNode *nmListFindNodeById(NmlistManager *ctx, NmlistList *list, s32 id);
+void nmListDestroyContext(NmlistManager *ctx);
+NmlistNode *nmListRemoveAndFreeNode(NmlistManager *ctx, NmlistList *list, NmlistNode *node);
+void nmListClear(NmlistManager *ctx, NmlistList *list);
 
 void FUN_00521250(void *destination, const void *source, u32 size);
 
-u32 FUN_00524388(const char *);
+u32 FUN_00524388(const char *string);
 
 f32 FUN_0052e878(f32 angle);
 
-s32 K_FldFrame_StartEplSlot(KwlnTask *task, void *position);
+s32 K_FldFrame_StartEplSlot(KwlnTask *eplTask, void *position);
 
 
 #endif

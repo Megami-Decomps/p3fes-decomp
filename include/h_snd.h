@@ -198,7 +198,7 @@ u8 H_Snd_StartMemoryStream(s16 channelIndex, void* streamData, s16 parameter);
 u8 H_Snd_StartAfsTrack(u32 bank, u32 channelIndex, u32 id);
 u8 H_Snd_PlayFile(s16 channel, const char* name);
 u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name);
-void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
+void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
 s32 H_Snd_IsChannelPlaying(s16 channel);
 void* H_Snd_StreamTaskUpdate(KwlnTask* task);
 void H_Snd_StreamTaskDestroy(KwlnTask* task);

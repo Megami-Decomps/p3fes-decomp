@@ -18,7 +18,7 @@
 
 
 
-void bpTexSetQuadFrame(void* destination, void* frame);
+void bpTexSetQuadFrame(void* destination, void* frameData);
 
 // FUN_00252e60
 void bpdInit(BpdPanelWork* work)

@@ -51,6 +51,8 @@ u32 datScriptIsWeaponSkill(void);
  * numbers. The recovery slots are the cure rolls of btlActionRollBadStatusCures: slot 8 + the bit index of the ailment (charm bit 0 .. shock bit 6). */
 typedef enum
 {
+    DATFORMULA_MAGIC_DAMAGE = 0x2,
+    DATFORMULA_MAGIC_HEALING = 0x3,
     DATFORMULA_HIT_RATE = 4,         /* datCalcRollHitOutcome */
     DATFORMULA_CRITICAL = 5,         /* datCalcRollHitKind */
     DATFORMULA_ESCAPE = 7,           /* datCalcRollEscape */
@@ -60,7 +62,9 @@ typedef enum
     DATFORMULA_RECOVER_FEAR = 0xb,
     DATFORMULA_RECOVER_RAGE = 0xc,
     DATFORMULA_RECOVER_FREEZE = 0xd,
-    DATFORMULA_RECOVER_SHOCK = 0xe
+    DATFORMULA_RECOVER_SHOCK = 0xe,
+    DATFORMULA_ALL_OUT_DAMAGE = 0xf,
+    DATFORMULA_AILMENT_RATE = 0x10,
 } DatFormulaId;
 
 /* Runs calculation script `handler` for a command of `source` on `target` and returns its published result. */

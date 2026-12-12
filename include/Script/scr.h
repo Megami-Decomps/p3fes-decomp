@@ -47,7 +47,7 @@ typedef union /* tagged: ScrData.stackTypes */
 typedef struct
 {
     char name[24]; // 0x00
-    u32 addr;      // 0x18. Offset in bytes from which the label/procedure starts by instructions base address
+    u32 addr;      // 0x18. Instruction index, not a byte offset: fetch instrContent[pc]. File offset = instruction block start + 4 * addr.
     s32 pad_001c;    // 0x1c
 } ScrLblPrcd;
 

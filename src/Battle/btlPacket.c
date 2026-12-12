@@ -189,6 +189,8 @@ BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
 
 
 
+/* Search queues in type order from each head. Return the first packet with BTLPACKET_FLAG_WAIT_TARGET set and
+ * (packet->actionUID & mask) equal to actionUID, or NULL. */
 // FUN_0027e390
 BtlPacket* btlPacketFindFirstByActionUID(u64 actionUID, u64 mask)
 {
@@ -219,6 +221,7 @@ BtlPacket* btlPacketFindFirstByActionUID(u64 actionUID, u64 mask)
     return NULL;
 }
 
+/* Return the total number of packets still linked across all four battle queues, regardless of state or flags. */
 // FUN_0027e410
 u32 btlPacketCount()
 {
@@ -247,6 +250,8 @@ u32 btlPacketCount()
     return total;
 }
 
+/* Count packets across all queues whose full stored ID equals the low 16 bits of id. Packet state and wait-target
+ * flags do not affect the count. */
 // FUN_0027e470
 u32 btlPacketCountById(u32 id)
 {
@@ -279,6 +284,8 @@ u32 btlPacketCountById(u32 id)
     return total;
 }
 
+/* Mark auto-destroy packets for deferred teardown. The scan follows prev from each queue head, so normally only
+ * the head of each queue is examined. */
 // FUN_0027e4d0
 void btlPacketRequestDestroyAutoDestroy()
 {
@@ -347,6 +354,10 @@ static inline BtlPacket* btlPacketFindWaitTargetById(u16 id)
     return NULL;
 }
 
+/* Nonzero passes a wait. Frame waits test frameCount >= (s32)value. Searches take the first
+ * BTLPACKET_FLAG_WAIT_TARGET match, masking stored UIDs to 62 bits. Updating and callback waits pass if absent.
+ * Otherwise the former requires BTLPACKET_STATE_UPDATE; the latter returns conditionFunc(workData) or 0 without a
+ * callback. */
 // FUN_0027e530
 u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCount)
 {
@@ -500,6 +511,9 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
 #pragma opt_loop_invariants off
 /* Removing this loses btlPacketCreate (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 #pragma opt_loop_invariants on
+/* Supply a nonnegative work size in bytes; allocation must succeed. Return an unregistered packet with the given
+ * ID. workData points to zeroed trailing storage or is NULL for size zero. All four waits initially pass; flags
+ * start at 0x31 (auto-destroy, bit 4 and wait targeting). */
 // FUN_0027ec10
 BtlPacket* btlPacketCreate(u32 id, s32 workDataSize)
 {
@@ -533,6 +547,8 @@ BtlPacket* btlPacketCreate(u32 id, s32 workDataSize)
 }
 #pragma opt_loop_invariants off
 
+/* Assign and return a fresh UID, reset timing and start at the pre-update waits. Mark the packet registered and
+ * run its optional initializer on workData before appending it to the selected queue. */
 // FUN_0027ed20
 u64 btlPacketRegister(BtlPacket* packet, u8 type)
 {
@@ -585,6 +601,8 @@ static inline u32 btlPacketWaitsMet(BtlPacketWaitCondition* waits, s32 frameCoun
     return 1;
 }
 
+/* Call the optional destroy hook on workData, unlink a registered packet from its type queue, repair the head and
+ * tail as needed, then free the packet and its inline work storage. */
 static inline void btlPacketTeardown(BtlPacket* packet)
 {
     if (packet->destroyFunc != NULL)
@@ -765,6 +783,8 @@ u32 btlPacketUpdatePostUpdatePacket()
 }
 /* Removing this loses FUN_0027f2f0 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 #pragma opt_loop_invariants on
+/* Return an unregistered 0xff00 timing packet with no work data. Its update succeeds immediately, so callers
+ * control its lifetime with waits and delays and can use its UID to sequence other packets. */
 // FUN_0027f2f0
 BtlPacket* btlPacketCreatePostUpdatePacket(void)
 {
@@ -813,6 +833,8 @@ static u32 btlPacketInvokeCallback(void* work)
 
 /* Removing this loses FUN_0027f410 (MATCH nd0 -> MISMATCH nd18) - measured W161. */
 #pragma opt_loop_invariants on
+/* Return an unregistered 0xff01 packet that stores the callback and data pointer without copying the pointed-to
+ * data. Updates call callback(data) until it returns nonzero. */
 // FUN_0027f410
 BtlPacket* btlPacketCreateCallbackPacket(BtlPacketUpdateFunc callback, void* data)
 {
@@ -854,6 +876,8 @@ BtlPacket* btlPacketCreateCallbackPacket(BtlPacketUpdateFunc callback, void* dat
 #pragma opt_loop_invariants off
 
 
+/* Set unit scale to 1, position and offset to zero and rotation to identity. Set color slots 0, 1, 3 and 4 to
+ * opaque white, clear the fade timer and reset the effect light to the origin with color (0, 0, 0, 0.5). */
 // FUN_0027F530
 void btlPacketResetUnit(BtlUnit* unit)
 {

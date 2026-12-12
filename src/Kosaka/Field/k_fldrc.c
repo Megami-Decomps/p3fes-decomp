@@ -33,6 +33,7 @@
 #include "Kosaka/Field/k_majorIds.h"
 #include "Kosaka/Field/k_minorIds.h"
 #include "Graphics/Model/mdlEffectIds.h"
+#include "g_flags.h"
 
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 
@@ -64,8 +65,8 @@ extern u32 FUN_0048da30();
 extern u32 FUN_0048ee70();
 extern u32 FUN_0048eed0();
 extern f32 FUN_0048ef60();
-extern void FUN_0048efa0(int param_1, int param_2, u32 param_3);
-extern void FUN_0048efc0(int param_1, int param_2, f32 param_3);
+extern void FUN_0048efa0(int userData, int index, u32 value);
+extern void FUN_0048efc0(int userData, int index, f32 value);
 extern u32 RpClumpForAllAtomics();
 extern void FUN_004932c0();
 extern u32 FUN_0049a290();
@@ -367,7 +368,7 @@ void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
         if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
         {
             base = majorId - 0x1E;
-            K_Field_Get()->flags38 |= 0x80000000;
+            K_Field_Get()->flags38 |= FIELD_FLAG_QUEUE_FPC;
             K_Field_Get()->dungeonDataRequest = K_VPad_RequestMap(majorId, minorId);
             if (gDungeonTpMdl == NULL)
             {
@@ -378,7 +379,7 @@ void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
         {
             base = majorId;
         }
-        if (K_Field_Get()->flags38 & 0x80000000)
+        if (K_Field_Get()->flags38 & FIELD_FLAG_QUEUE_FPC)
         {
             if (sFldFpcCdvd == NULL)
             {
@@ -484,7 +485,7 @@ u32 K_Fldrc_Init(void)
     RwMatrix cameraMatrix;
     RwV3d angles;
     RwV3d cameraOffset;
-    void* dungeonHbn;
+    HbnHeader* dungeonHbn;
     f32 cameraFov;
     u32 cameraType;
     f32 xzDeadZone;
@@ -515,7 +516,7 @@ u32 K_Fldrc_Init(void)
         FldRc_QueuePackChunks(K_Field_Get()->rcRes[K_Field_Get()->rcResCount]);
         K_Field_Get()->rcLoadState = 2;
         /* fall through */
-    case 2: {
+    case FLDRC_LOAD_POLL_PAYLOADS: {
         s32 i;
         if (!FldRc_PollPayloadReaders(K_Field_Get()->rcRes[K_Field_Get()->rcResCount])) {
             return false;
@@ -535,7 +536,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 3;
     }
         /* fall through */
-    case 3: {
+    case FLDRC_LOAD_FINISH_MODELS: {
         s32 errors = 0;
         s32 i;
         for (i = 0; i < K_Field_Get()->rcResCount; i++) {
@@ -553,7 +554,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 4;
     }
         /* fall through */
-    case 4:
+    case FLDRC_LOAD_REQUEST_PACK_AND_SCRIPTS:
         if (K_Field_Get()->dungeonModels[0] != NULL && !mdlStreamRead(K_Field_Get()->dungeonModels[0])) {
             return false;
         }
@@ -569,7 +570,7 @@ u32 K_Fldrc_Init(void)
         sFldrcLoadRequests[2] = K_Data_RequestNsScript();
         K_Field_Get()->rcLoadState = 5;
         /* fall through */
-    case 5:
+    case FLDRC_LOAD_INSTALL_SCRIPTS_REQUEST_FBN:
         if (!K_Data_InstallPackData(sFldrcLoadRequests[0])) {
             return false;
         }
@@ -594,7 +595,7 @@ u32 K_Fldrc_Init(void)
         }
         K_Field_Get()->rcLoadState = 6;
         /* fall through */
-    case 6: {
+    case FLDRC_LOAD_START_NPC_MODELS: {
         s32 i;
         s32 errors = 0;
         if (K_Scene_IsBossFloor() == 1) {
@@ -618,7 +619,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 7;
     }
         /* fall through */
-    case 7: {
+    case FLDRC_LOAD_PLACE_NPCS_REQUEST_HBN: {
         s32 i;
         s32 errors = 0;
         s32 majorId = gMtScene->fldMajorId;
@@ -655,7 +656,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 8;
     }
         /* fall through */
-    case 8: {
+    case FLDRC_LOAD_READ_HBN: {
         s32 majorId = gMtScene->fldMajorId;
         if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) {
             s32 i;
@@ -716,7 +717,7 @@ u32 K_Fldrc_Init(void)
                 MT_Scene_CreateResFld(0, K_Field_Get()->rcRes[0]);
                 for (i = 0; i < K_Field_Get()->rcRes[0]->modelCount; i++) {
                     matrix = RwFrameGetLTM(fldrc_primary_model(i)->frame);
-                    if (fldrc_primary_model(i)->type == 0 || fldrc_primary_model(i)->type == 2) {
+                    if (fldrc_primary_model(i)->type == 0 || fldrc_primary_model(i)->type == FLDRC_MODEL_TYPE_GLOBAL_MODEL) {
                         handle = MT_Scene_CreateResModelFld(K_Field_Get()->rcRes[0]->models[i].resourceId,
                                                                 K_Field_Get()->rcRes[0]->models[i].mdl);
                         if (handle == 0) {
@@ -769,7 +770,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 9;
     }
         /* fall through */
-    case 9:
+    case FLDRC_LOAD_APPLY_ENV_REQUEST_CAMERA:
         if (K_Fldrc_ApplyEnv(gMtScene->envCmrRequest, gMtScene->altMinorId)) {
             gMtScene->envCmrRequest = K_FldCamera_RequestCmr();
             if (gMtScene->envCmrRequest != NULL) {
@@ -782,7 +783,7 @@ u32 K_Fldrc_Init(void)
             return false;
         }
         /* fall through */
-    case 10:
+    case FLDRC_LOAD_READ_CAMERA:
         if (K_FldCamera_ReadCmr(gMtScene->envCmrRequest, &cameraMatrix, &cameraFov, &cameraType,
                           &cameraOffset, &xzDeadZone, &yDeadZone)) {
             MT_Scene_CreateResType20(0, cameraType, cameraFov, &cameraMatrix, &cameraOffset, xzDeadZone, yDeadZone);
@@ -790,9 +791,9 @@ u32 K_Fldrc_Init(void)
             break;
         }
         return false;
-    case 30: {
+    case FLDRC_LOAD_RELOAD_REQUEST_FBN: {
         Resrc* npc = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
-        Resrc* character = MT_Scene_GetResListHead(8);
+        Resrc* character = MT_Scene_GetResListHead(RESRC_TYPE_08);
         while (npc != NULL) {
             Resrc* next = npc->next;
             MT_Scene_DestroyRes(npc->resTypeId);
@@ -816,7 +817,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 31;
     }
         /* fall through */
-    case 31: {
+    case FLDRC_LOAD_RELOAD_START_NPCS: {
         s32 i;
         s32 errors = 0;
         if (K_Scene_IsBossFloor() == 1) {
@@ -840,7 +841,7 @@ u32 K_Fldrc_Init(void)
         K_Field_Get()->rcLoadState = 32;
     }
         /* fall through */
-    case 32: {
+    case FLDRC_LOAD_RELOAD_PLACE_NPCS: {
         s32 i;
         s32 errors = 0;
         if (K_Scene_IsBossFloor() == 1) {
@@ -861,7 +862,7 @@ u32 K_Fldrc_Init(void)
         if (errors != 0) {
             return false;
         }
-        if (gMtScene->flags & 4) {
+        if (gMtScene->flags & MTSCENE_FLAG_ALT_MINOR_CHANGED) {
             K_Field_Get()->rcLoadState = 40;
         } else {
             K_Field_Get()->rcLoadState = 999;
@@ -869,11 +870,11 @@ u32 K_Fldrc_Init(void)
         }
     }
         /* fall through */
-    case 40:
+    case FLDRC_LOAD_RELOAD_REQUEST_ENV:
         gMtScene->envCmrRequest = K_Fldrc_RequestEnv(gMtScene->altMinorId);
         K_Field_Get()->rcLoadState = 41;
         /* fall through */
-    case 41:
+    case FLDRC_LOAD_RELOAD_APPLY_ENV:
         if (K_Fldrc_ApplyEnv(gMtScene->envCmrRequest, gMtScene->altMinorId)) {
             K_Field_Get()->rcLoadState = 999;
             break;
@@ -1497,7 +1498,7 @@ void FldRc_Destroy(FldrcRes* resource)
     }
     for (secondIndex = 0; secondIndex < resource->modelCount; secondIndex++)
     {
-        if ((resource->models[secondIndex].type == 0) || (resource->models[secondIndex].type == 2))
+        if ((resource->models[secondIndex].type == 0) || (resource->models[secondIndex].type == FLDRC_MODEL_TYPE_GLOBAL_MODEL))
         {
             mdlDestroy(resource->models[secondIndex].mdl);
         }
@@ -1742,9 +1743,9 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
 
     if (field->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
         RpWorldRemoveCamera(kwlnGetWorld(gCurrWorldIdx), camera);
-        if (field->flags & 0x80000000) {
+        if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
             RpWorldAddCamera(field->staticCollision, camera);
-        } else if (field->flags & 0x40000000) {
+        } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
             RpWorldAddCamera(field->shadowCollision, camera);
         } else {
             RpWorldAddCamera(field->collisionWorld, camera);
@@ -1753,10 +1754,10 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         RpWorldRemoveLight(world, kwlnGetAmbientLight());
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldRemoveLight(world, kwlnGetDirectionalLight());
-        if (field->flags & 0x80000000) {
+        if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
             RpWorldAddLight(field->staticCollision, kwlnGetAmbientLight());
             RpWorldAddLight(field->staticCollision, kwlnGetDirectionalLight());
-        } else if (field->flags & 0x40000000) {
+        } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
             RpWorldAddLight(field->shadowCollision, kwlnGetAmbientLight());
             RpWorldAddLight(field->shadowCollision, kwlnGetDirectionalLight());
         } else {
@@ -1776,12 +1777,12 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         kwlnSetFlags(KWLN_FLAG_3DDRAW, 1);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
-        if (field->flags & 0x80000000) {
+        if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
             void* fieldRender = field->staticCollision;
             if (fieldRender != NULL) {
                 K_Clump_DrawBlendPass(fieldRender, 1);
             }
-        } else if (field->flags & 0x40000000) {
+        } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
             void* fieldRender = field->shadowCollision;
             if (fieldRender != NULL) {
                 K_Clump_RenderVisibleAtomics(fieldRender);
@@ -1790,7 +1791,7 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
     } else {
         K_Assert("k_fldrc.c", 0x846);
     }
-    if (!(field->flags & 0xc0000000)) {
+    if (!(field->flags & (FLDRC_FLAG_RENDER_STATIC | FLDRC_FLAG_RENDER_SHADOW))) {
         u32 index;
         for (index = 0; index < field->entryCount; index++) {
             void* entryRender = field->entryRender[index];
@@ -1801,10 +1802,10 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
     }
     RwCameraEndUpdate(camera);
     if (field->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
-        if (field->flags & 0x80000000) {
+        if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
             RpWorldRemoveLight(field->staticCollision, kwlnGetAmbientLight());
             RpWorldRemoveLight(field->staticCollision, kwlnGetDirectionalLight());
-        } else if (field->flags & 0x40000000) {
+        } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
             RpWorldRemoveLight(field->shadowCollision, kwlnGetAmbientLight());
             RpWorldRemoveLight(field->shadowCollision, kwlnGetDirectionalLight());
         } else {
@@ -1815,9 +1816,9 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         RpWorldAddLight(world, kwlnGetAmbientLight());
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldAddLight(world, kwlnGetDirectionalLight());
-        if (field->flags & 0x80000000) {
+        if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
             RpWorldRemoveCamera(field->staticCollision, camera);
-        } else if (field->flags & 0x40000000) {
+        } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
             RpWorldRemoveCamera(field->shadowCollision, camera);
         } else {
             RpWorldRemoveCamera(field->collisionWorld, camera);
@@ -1959,7 +1960,7 @@ void FldRc_RotateY(FldrcRes* resource, f32 angle)
     }
     for (i = 0; i < resource->modelCount; i++)
     {
-        if ((resource->models[i].type == 0) || (resource->models[i].type == 2))
+        if ((resource->models[i].type == 0) || (resource->models[i].type == FLDRC_MODEL_TYPE_GLOBAL_MODEL))
         {
             mdlRotate(resource->models[i].mdl, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
@@ -2017,7 +2018,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
     copy->modelCount = resource->modelCount;
     for (j = 0; j < resource->modelCount; j++) {
         copy->models[j] = resource->models[j];
-        if (resource->models[j].type == 0 || resource->models[j].type == 2) {
+        if (resource->models[j].type == 0 || resource->models[j].type == FLDRC_MODEL_TYPE_GLOBAL_MODEL) {
             copy->models[j].mdl = mdlClone(resource->models[j].mdl);
         } else if (resource->models[j].type == 1) {
             copy->models[j].effect = mdlEffectClone(resource->models[j].effect);
@@ -2117,7 +2118,7 @@ KwlnTask* K_Fldrc_CreateFilterTask(KwlnTask* parent)
 
     task = kwlnTaskCreate(parent,
                           "field filter",
-                          4197,
+                          KWLN_PRIO_2D_DRAW_BEGIN_PLUS_1,
                           K_Fldrc_UpdateFilterTask,
                           K_Fldrc_DestroyFilterTask,
                           work);
@@ -2325,7 +2326,7 @@ void FldRc_ScaleWorldSurfaceProps(u32 value, const void* scale)
     FUN_0049a7c0(value, (void (*)())FldRc_ScaleMaterialSurfaceProps, scale);
 }
 // FUN_001b6100
-HCdvd* K_Fldrc_RequestEnv(s32 id)
+HCdvd* K_Fldrc_RequestEnv(s32 altMinorId)
 {
     char path[128];
     HCdvd* request;
@@ -2337,7 +2338,7 @@ HCdvd* K_Fldrc_RequestEnv(s32 id)
     }
     if (K_Fldrc_GetFldPacCdvd() == NULL)
     {
-        sprintf(path, sFieldEnvFEnvPathFmt, gMtScene->fldMajorId, id);
+        sprintf(path, sFieldEnvFEnvPathFmt, gMtScene->fldMajorId, altMinorId);
         current = (s32)gMtScene->fldMajorId;
         if (current >= 0x33 && current < 0x3b)
         {
@@ -2471,7 +2472,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
              (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_4F) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_MEETING_ROOM) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_HALLWAY_5F) ||
              (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_14) || (majorId == FLD_MAJOR_DORM && minorId == FLD_MINOR_DORM_VACANT_ROOM_15) || majorId == FLD_MAJOR_PAULOWNIA_MALL ||
              (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_FAST_FOOD) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_04) || (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_RAMEN) ||
-             (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_06) || (majorId == FLD_MAJOR_STATION && minorId == 2) || (majorId == FLD_MAJOR_GODAIGO && minorId == FLD_MINOR_GODAIGO_FLOOR_1) ||
+             (majorId == FLD_MAJOR_STRIP_MALL && minorId == FLD_MINOR_STRIP_MALL_MALL_06) || (majorId == FLD_MAJOR_STATION && minorId == FLD_MINOR_STATION_OUTSKIRTS_02) || (majorId == FLD_MAJOR_GODAIGO && minorId == FLD_MINOR_GODAIGO_FLOOR_1) ||
              (majorId == FLD_MAJOR_HOSPITAL && minorId == 1) || (majorId == 0x10 && minorId == 4) || (majorId == 0x10 && minorId == 5)) &&
             (clndIsDateInRange(CALENDAR_MONTH_APRIL, 0x1B, CALENDAR_MONTH_DECEMBER, 0x1F) == 1 || clndIsDateInRange(CALENDAR_MONTH_JANUARY, 1, CALENDAR_MONTH_FEBRUARY, 0x1C) == 1))
         {
@@ -2511,7 +2512,7 @@ s32 K_Fldrc_GetAltMinorId(u16 majorId, u16 minorId)
     if (majorId == FLD_MAJOR_ANSWER_DORM)
     {
         result = minorId + 200;
-        if (datGetFlag(0x2D8) != 0)
+        if (datGetFlag(FLG_ANSWER_DNG07_DORM_VARIANT) != 0)
         {
             result = minorId + 300;
         }
@@ -2573,7 +2574,7 @@ KwlnTask* K_Fldrc_CreateEverydayScriptTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, sEverydayScriptTaskName,
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, sEverydayScriptTaskName,
                                           K_Fldrc_UpdateEverydayScriptTask, K_Fldrc_DestroyEverydayScriptTask, work);
     work->request = (HCdvd*)H_Cdvd_Request(sFieldScriptEverydayBfPath, 0);
     return task;

@@ -73,4 +73,11 @@ u32 sdkLboxAddEntry(KwlnTask* task, const char* name);
 char* sdkLboxGetEntryName(KwlnTask* task, s32 id);
 void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
 
+/* KWindowManagerWork.state. */
+enum KListBoxState {
+    K_LIST_BOX_WAIT_WINDOW = 2,
+    K_LIST_BOX_INPUT = 3,
+    K_LIST_BOX_STOP = 5,
+};
+
 #endif

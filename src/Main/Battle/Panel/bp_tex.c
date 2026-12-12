@@ -8,6 +8,7 @@
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
 #include "rwEngineCalls.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 #define BCM_29_STATE(state, value) (*setStatePtr)((state), (void *)(value))
 #define BCM_29_QUAD(vertices, count, a, b, c) (*setQuadPtr)((RwIm2DVertex *)(vertices), (count), (a), (b), (c))
@@ -21,7 +22,7 @@
 extern f32 sinf(f32 value);
 extern f32 FUN_0052e6d8(f32 value);
 
-extern f32 func_0052ea18(f32 x, f32 y);
+extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sqrtf(f32 value);
 
 typedef struct BpTexTexture
@@ -250,13 +251,11 @@ void bpTexGetFrameUv(void* frameData, f32* uv)
  * Like bpTexGetFrameUv with a mode argument that flips/swaps the rectangle. */
 // Provisional name: the 8 modes (flip/rotate selectors) are not named
 // FUN_0021cec0
-void bpTexGetFrameUvMode(void* frameData, f32* uv, u32 mode)
+void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
 {
-    BpTexFrameData* frame;
     BpTexTexture* texture;
     RwRaster* raster;
 
-    frame = (BpTexFrameData*)frameData;
     texture = frame->texture;
     raster = texture->rasters[frame->rasterIndex];
     {
@@ -838,17 +837,17 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
         case 1:
             decodedDepth = 0x18;
             break;
-        case 2:
-        case 10:
+        case TMX_PSMCT16:
+        case TMX_PSMCT16S:
             decodedDepth = 0x10;
             break;
-        case 19:
-        case 27:
+        case TMX_PSMT8:
+        case TMX_PSMT8H:
             decodedDepth = 8;
             break;
-        case 20:
-        case 36:
-        case 44:
+        case TMX_PSMT4:
+        case TMX_PSMT4HL:
+        case TMX_PSMT4HH:
             decodedDepth = 4;
             break;
         }
@@ -864,36 +863,36 @@ RwRaster* bpTexCreateTmxRaster(void* tmxMemory)
     case 8:
         paletteView.colors = (const u32*)source;
         source += (u32)header->paletteCount << 10;
-        paletteView.flags |= 1;
+        paletteView.flags |= BP_PALETTE_FLAG_HAS_COLORS;
         break;
     case 4:
         paletteView.colors = (const u32*)source;
         source += (u32)header->paletteCount << 6;
-        paletteView.flags |= 1;
+        paletteView.flags |= BP_PALETTE_FLAG_HAS_COLORS;
         break;
     }
     rasterFlags = 0;
-    rasterFlags |= 4;
+    rasterFlags |= rwRASTERTYPETEXTURE;
     switch (depth)
     {
     case 0x20:
-        rasterFlags |= 0x500;
+        rasterFlags |= rwRASTERFORMAT8888;
         break;
     case 0x18:
-        rasterFlags |= 0x600;
+        rasterFlags |= rwRASTERFORMAT888;
         break;
     case 8:
-        rasterFlags |= 0x2500;
+        rasterFlags |= (rwRASTERFORMATPAL8 | rwRASTERFORMAT8888);
         break;
     case 4:
-        rasterFlags |= 0x4500;
+        rasterFlags |= (rwRASTERFORMATPAL4 | rwRASTERFORMAT8888);
         break;
     default:
         K_ASSERT(false, 0x8d);
         break;
     }
     raster = RwRasterCreate(header->width, header->height, depth, rasterFlags);
-    if (paletteView.flags & 1)
+    if (paletteView.flags & BP_PALETTE_FLAG_HAS_COLORS)
     {
         const u32* colors = paletteView.colors;
         paletteOut = (u8*)func_004cdf30(raster, 1);

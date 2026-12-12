@@ -1,4 +1,5 @@
 #include "Main/Battle/Panel/bs_root.h"
+#include "Event/Fcl/fclStatusIds.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "h_cdvd.h"
 #include "rw/rwcore.h"
@@ -89,7 +90,7 @@ void bpPersonaLoad(u32 persona)
     work->window = psStatusStart(0, 0, 5, 0);
     psStatusSetPreview(work->window, message, 0);
     psStatusSetPersonaTint(work->window, -1);
-    psStatusSetStateON(work->window, 8);
+    psStatusSetStateON(work->window, PS_STATUS_FADE_IN);
     if ((u16)datPersonaCountHeroPersonas() > 1)
     {
         psStatusSetLabelMode(work->window, 1);

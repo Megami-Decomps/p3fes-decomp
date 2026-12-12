@@ -1,5 +1,12 @@
 /* The facility menu, shop and fusion code compiles as one retail unit. */
 #include "g_flags.h"
+#include "Event/Fcl/fclCombineIds.h"
+#include "Event/Fcl/fclRound2Ids.h"
+#include "Event/Fcl/fclShopBgIds.h"
+#include "Event/Fcl/fclShopIds.h"
+#include "Event/Fcl/fclStatusIds.h"
+#include "GameIds/equipTypes.h"
+#include "nmCmdListIds.h"
 #include "Event/Fcl/fclShopPacks.h"
 #include "Event/Fcl/fclNmPredicates.h"
 #include "Event/Fcl/fclRetailCalls.h"
@@ -54,10 +61,10 @@ s32 datGetEquipmentId();
 #include "Script/scrTraceCode.h"
 #include "rw/rwplcore.h"
 
-extern u8 datGetEquipmentEffect(s16 pcId, s32 slot);
+extern u8 datGetEquipmentEffect(s16 pcId, s32 equipmentIdx);
 extern u16 datGetEquipmentAttack(s16 pcId, s32 slot);
 extern u16 datGetEquipmentAccuracy(s16 pcId, s32 slot);
-extern u16 datGetEquipmentDefense(s16 pcId, s32 slot);
+extern u16 datGetEquipmentDefense(s16 pcId, s32 equipmentIdx);
 extern u16 datGetEquipmentEvasion(s16 pcId, s32 slot);
 
 /* Shared declarations for the retail facility translation unit. */
@@ -287,7 +294,7 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request);
 u8 fclMiscCreateAssistWindow(NmMesWindow* handle, BmdHeader* resource);
 u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 position, u32 size);
 void fclMiscApplyMessageLayout(s32 window);
-u8 fclMiscShowMessage(u32 resource);
+u8 fclMiscShowMessage(u32 recordIndex);
 int psStatusUpdateNop(void);
 
 
@@ -339,19 +346,19 @@ u32 fclCombineIsResultAllowed(u32 personaId);
 
 s32 fclCombineGetSocialLinkPromptMessage(u32 personaId);
 u8 fclCombineGetTriangleArcana(DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
-u8 fclCombineFuseSpecial(DatPersonaWork *result, s32 spread, u16 *ids, s32 count);
+u8 fclCombineFuseSpecial(DatPersonaWork *result, s32 spread, u16 *ids, s32 materialCount);
 u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId);
 u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPersonaWork *second, DatPersonaWork *third);
 DatPersonaWork* datPersonaGetHeroPersona(s16 heroPersonaIdx);
 u8 fclCombineFuse(DatPersonaWork* persona, s32 kind, FclCombineEntry** inputs);
 u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** inputs);
-u32 fclCombineRollAccident(s32 spread);
+u32 fclCombineRollAccident(s32 accidentMode);
 s32 fclCombineCarryInheritedSkills(FclCombineResult* result, FclCombineResult* source);
 
 u32 fclCombineRollHeartItem(DatPersonaWork *persona);
 void fclCombineInheritSkills(DatPersonaWork *persona, DatPersonaWork **inputs, s32 count);
-u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *party);
-u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *party);
+u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *ingredientIds);
+u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *ingredientIds);
 
 u32 fclCombineGetNormalPartnerMask(FclCombineSlot* slots, s32 index);
 
@@ -359,7 +366,7 @@ u32 fclPanelStreamStepNode(void* context, void* nodeArg);
 FclPanelNode *fclCombineArcGetSelected(FclCombineArc *context);
 void fclCombineArcDrawItem(FclCombineArc *context, FclPanelNode *node);
 
-void fclCombineListGetPanelPreset(FclPanelMotion* out, s32 row, s32 column, s32 flags);
+void fclCombineListGetPanelPreset(FclPanelMotion* out, s32 row, s32 column, s32 delay);
 
 void fclShopStart(s32 mode);
 void fclShopCreateTasks(u32 mode);
@@ -459,8 +466,8 @@ u32 fclShopMakeItemFromEquipSlot(s32 pcId, FclShopItem *item, s32 slot);
 s32 fclShopMakeItemFromConsumable(FclShopItem *item, s32 itemId);
 u32 fclShopApplyStockDiscount(NmContext *owner, const FclShopStockRow *stock);
 u32 fclShopReadOfferFlags(void);
-u32 fclShopAddStockRowItems(NmContext *owner, const FclShopStockRow *row, u32 listFlags);
-u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *entries, s32 count, u32 flags);
+u32 fclShopAddStockRowItems(NmContext *owner, const FclShopStockRow *stock, u32 listFlags);
+u32 fclShopAddEntryListItems(NmContext *owner, const FclShopListEntry *stockEntries, s32 count, u32 flags);
 
 u32 fclShopRefreshRowState(FclShopListOwner *owner, FclShopListLink *link);
 u32 fclShopHasBuyableItems(NmContext *owner, s32 shopIndex, u32 options);
@@ -581,16 +588,16 @@ u32 fclShopEquipSlotMatches(s32 packedItem, s32 equipType, u32 flags, s32 slot);
 u32 fclShopGiveEquipmentReward(int item,int quantity,u32 mode);
 void fclShopSetRequestMessageVariables(s16 slot);
 void fclShopSetRequestCurrentMessageVariables(s16 slot);
-s16 fclShopPrepareRequestCompleteMessage(u16 slot);
-s16 fclShopPrepareRequestReportMessage(u16 slot);
+s16 fclShopPrepareRequestRewardMessage(u16 slot);
+s16 fclShopPrepareRequestFeedbackMessage(u16 slot);
 
 
 u32 fclShopHasExpiredRequest(void);
 s32 fclShopRemoveExpiredRequests(void);
 s16 fclShopGetRequestTitleMessageId(s16 slot);
 s16 fclShopGetRequestDescriptionMessageId(s16 slot);
-s16 fclShopGetRequestCompleteMessageId(s16 slot);
-s16 fclShopGetRequestReportMessageId(s16 slot);
+s16 fclShopGetRequestRewardMessageId(s16 slot);
+s16 fclShopGetRequestFeedbackMessageId(s16 slot);
 FclShopAvailability * fclShopGetRequestAvailability(s16 requestId);
 FclShopRequirement * fclShopGetRequestRequirement(s16 requestId);
 u32 fclShopGetRequestRewardMoney(s16 requestId);
@@ -763,13 +770,13 @@ void fclCombineListPreviewResults(FclList *work, const FclNodeData *unused);
 s32 fclCombineListUpdateIngredientList(FclList *work);
 void fclCombineListUpdateCallback(void* context);
 void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* context);
-void fclCombineListDrawCallback(s32 unused0, s32 unused1, u32 unused2, void* context);
-void fclCombineListDrawStockRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 alternate_layout);
-void fclCombineListDrawRecipeRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 unused_alternate);
+void fclCombineListDrawCallback(s32 unused0, s32 unused1, u32 alpha, void* context);
+void fclCombineListDrawStockRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style, s32 unavailable);
+void fclCombineListDrawRecipeRow(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* link, s32 selected_style, s32 unused);
 void fclCombineListDrawSlotMask(s32 base_x, s32 base_y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected_style);
 void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext* owner, FclTaskLink* source_link, s32 selected);
-void fclCombineListDrawRowFrame(FclPanelStream* callback_target, FclDrawResult* result, FclDrawCallbackRecord* record, s32 selected);
-void fclCombineListDrawRowPanel(FclPanelStream* callback_target, void* payload, void* context);
+void fclCombineListDrawRowFrame(FclPanelStream* stream, FclDrawResult* result, FclDrawCallbackRecord* record, s32 selected);
+void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* context);
 void fclCombineListItemCallback(s32 x, s32 y, u32 alpha, void* context, void* node);
 s32 fclCombineListShowDetail(FclList* list);
 s32 fclCombineListPollDetailClose(FclList* work);
@@ -780,7 +787,7 @@ s32 fclCombineConfirmRefresh(FclSelection* selection);
 
 s32 fclCombineListUpdateRecipeList(FclList* work);
 void fclCombineListCopyRecipeIngredients(FclList* work);
-void fclCombineListRecipeDrawCallback(s32 unused0, s32 unused1, u32 unused2, void* context);
+void fclCombineListRecipeDrawCallback(s32 unused0, s32 y, u32 unused2, void* context);
 void fclCombineListRecipeItemCallback(s32 x, s32 y, u32 alpha, void* context, void* nodeArg);
 
 void fclCombineArcDraw(FclCombineArc* context);
@@ -790,7 +797,7 @@ s32 fclCombineArcGetItemAngle(s32 width, s32 count, s32 index);
 s32 fclCombineArcIsSettled(FclCombineArc* context);
 FclPanelNode* fclCombineArcAllocItem(FclCombineArc* context, s32 extraSize);
 
-void fclCombineArcStartItemMotion(FclPanelNode* node, s32 value, s32 preset, s32 source_value, s32 direction, s32 duration);
+void fclCombineArcStartItemMotion(FclPanelNode* node, s32 value, s32 preset, s32 source_value, s32 direction, s32 delay);
 static inline s32 fclCombineListGetValue(FclList* work, s32 index);
 
 u32 fclCombineRollWildCard(s32 accidentMode);

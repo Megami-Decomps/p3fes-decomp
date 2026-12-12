@@ -16,6 +16,8 @@
 #include "h_sfd_async.h"
 #include "h_snd.h"
 #include "Main/datSocialLink.h"
+#include "hsndIds.h"
+#include "Event/mt_evtIds.h"
 
 // Message work helpers defined in this unit.
 
@@ -29,7 +31,7 @@ extern void MT_Scene_DestroyRes(u16 resTypeId);
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
 void evtMessageWindowSetLinkTitleArg(EvtMessageWindow* window, u32 slot, s32 socialLink);
 void evtMessageWindowSetLinkArcanaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink);
-void evtMessageWindowSetLinkRankTitleArg(EvtMessageWindow* window, s32 channel, s32 eventNo, s32 arcana);
+void evtMessageWindowSetLinkRankTitleArg(EvtMessageWindow* window, s32 slot, s32 socialLink, s32 rank);
 void evtMessageWindowSetUltimatePersonaNameArg(EvtMessageWindow* window, s32 slot, s32 socialLink);
 s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 void* evtCardEffectCreateEffTask(KwlnTask* task);
@@ -61,21 +63,21 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   window = &work->windowA;
   switch (card->phase) {
   case 0:
-    kwlnTaskCreate(task, "CardEff DrawProc", 0x106f, evtMessageUpdateCardEffDrawProcTask, NULL, work);
+    kwlnTaskCreate(task, "CardEff DrawProc", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, evtMessageUpdateCardEffDrawProcTask, NULL, work);
     card->phase = 1;
     break;
   case 1:
     work->textureArchives[0] = H_Cdvd_Request("event/sys/arc_back.tmx", 0);
     card->phase = 2;
     break;
-  case 2:
+  case EVT_CARD_PHASE_LOAD_BACK_TEXTURE:
     if (H_Cdvd_IsFileLoaded(work->textureArchives[0]) == 1) {
       work->textureRequests[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "event/sys/arc_back.tmx", 0, 0, 0, 0, 0, 0, 0, 0, __FILE__, 0x340);
       work->loadCount = 1;
       card->phase = 3;
     }
     break;
-  case 3: {
+  case EVT_CARD_PHASE_REQUEST_ARCANA: {
     char path[0x40];
 
     sprintf(path, "event/sys/arc_c%03d.tmx", datGetSocialLinkArcana(work->eventNo));
@@ -83,7 +85,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     card->phase = 4;
     break;
   }
-  case 4: {
+  case EVT_CARD_PHASE_LOAD_ARCANA_TEXTURE: {
     char path[0x40];
 
     if (H_Cdvd_IsFileLoaded(work->textureArchives[1]) == 1) {
@@ -94,7 +96,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     }
     break;
   }
-  case 5:
+  case EVT_CARD_PHASE_WAIT_TEXTURES:
     if (evtMessageCardTexturesReady(work) == 1) {
       card->tint.g = 0xff;
       card->tint.b = 0xff;
@@ -105,8 +107,8 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       case 1:
         card->phase = 6;
         break;
-      case 2:
-      case 3:
+      case EVT_CARD_KIND_REVERSE:
+      case EVT_CARD_KIND_HAMETU:
         card->phase = 10;
         break;
       }
@@ -119,17 +121,17 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
           mtMiscPlayCue(0x56);
         }
         break;
-      case 2:
+      case EVT_CARD_KIND_REVERSE:
         mtMiscPlayCue(0x27);
         break;
-      case 3:
+      case EVT_CARD_KIND_HAMETU:
         mtMiscPlayCue(0x27);
         break;
       }
       card->shown = 1;
     }
     break;
-  case 6:
+  case EVT_CARD_PHASE_OPEN_INTRO:
     evtMessageWindowRequest(window, 0, -1, -1);
     card->phase = 7;
     break;
@@ -142,13 +144,13 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case 9:
     card->phase = 10;
     break;
-  case 10:
-    evtMessageCreateCardSceneEffect(work, 5);
+  case EVT_CARD_PHASE_FLASH:
+    evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_FLASH);
     sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 4);
     card->slide = 0;
     card->phase = 11;
     break;
-  case 11:
+  case EVT_CARD_PHASE_SLIDE_IN:
     card->slide += 4;
     if (card->slide > 0x80) {
       card->slide = 0x80;
@@ -159,58 +161,58 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       }
     }
     break;
-  case 13:
+  case EVT_CARD_PHASE_SET_INITIAL_ANGLE:
     switch (work->kind) {
     case 0:
       card->angle = 0.0f;
       break;
     case 1:
-    case 2:
-    case 3:
+    case EVT_CARD_KIND_REVERSE:
+    case EVT_CARD_KIND_HAMETU:
       card->angle = 180.0f;
       break;
     }
     card->phase = 12;
     break;
-  case 12:
+  case EVT_CARD_PHASE_START_REVEAL:
     if (evtPMCounterStep(&card->timer) != 0) {
-      mtMiscPlayEventAdx(0, 0x1f5, 4);
+      mtMiscPlayEventAdx(0, 0x1f5, EVT_ADXSE_CHANNEL_SECH1);
       evtMessageCreateCardSceneEffect(work, 0);
-      evtMessageCreateCardSceneEffect(work, 6);
+      evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_CMY06_01);
       evtPMCounterStart(&card->timer, 0x1e);
       card->phase = 14;
     }
     break;
-  case 14:
+  case EVT_CARD_PHASE_FADE_IN:
     if (evtPMCounterStep(&card->timer) != 0) {
       card->alpha += 3;
       if (card->alpha > 0xff) {
         card->alpha = 0xff;
         switch (work->kind) {
         case 0:
-          mtMiscPlayEventAdx(0, 0xb0, 3);
+          mtMiscPlayEventAdx(0, 0xb0, HSND_CHANNEL_EVENT_ADX);
           card->phase = 15;
           break;
         case 1:
           card->flipFrame[0] = 1;
           card->phase = 19;
           break;
-        case 2:
-        case 3:
+        case EVT_CARD_KIND_REVERSE:
+        case EVT_CARD_KIND_HAMETU:
           card->phase = 19;
           break;
         }
       }
     }
     break;
-  case 15:
+  case EVT_CARD_PHASE_TURN_TO_90:
     card->angle += 8.0f;
     if (!(card->angle <= 90.0f)) {
       card->angle = 90.0f;
       card->phase = 16;
     }
     break;
-  case 16:
+  case EVT_CARD_PHASE_TURN_TO_180:
     card->angle += 4.0f;
     if (!(card->angle < 180.0f)) {
       card->angle = 180.0f;
@@ -220,17 +222,17 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       card->phase = 17;
     }
     break;
-  case 17:
+  case EVT_CARD_PHASE_WAIT_TURN:
     if (evtPMCounterStep(&card->timer) != 0) {
       card->phase = 19;
     }
     break;
-  case 19:
+  case EVT_CARD_PHASE_CARD_DIALOG:
     if (evtMessageUpdateCardDialog(work) == 1) {
       card->phase = 20;
     }
     break;
-  case 20:
+  case EVT_CARD_PHASE_SELECT_OUTCOME:
     switch (work->kind) {
     case 0:
       card->phase = 26;
@@ -238,16 +240,16 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     case 1:
       card->phase = 26;
       break;
-    case 2:
+    case EVT_CARD_KIND_REVERSE:
       card->phase = 21;
-      mtMiscPlayEventAdx(0, 0x1f6, 3);
+      mtMiscPlayEventAdx(0, 0x1f6, HSND_CHANNEL_EVENT_ADX);
       break;
-    case 3:
+    case EVT_CARD_KIND_HAMETU:
       card->phase = 23;
       break;
     }
     break;
-  case 21:
+  case EVT_CARD_PHASE_REVERSE_TINT:
     if (card->tint.g > 20) {
       card->tint.g -= 6;
       card->tint.b = card->tint.g;
@@ -276,21 +278,21 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       }
     }
     break;
-  case 23:
+  case EVT_CARD_PHASE_START_BREAK:
     if (evtPMCounterStep(&card->timer) != 0) {
-      mtMiscPlayEventAdx(0, 0x1f8, 3);
-      evtMessageCreateCardSceneEffect(work, 3);
+      mtMiscPlayEventAdx(0, 0x1f8, HSND_CHANNEL_EVENT_ADX);
+      evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_CMY04_06);
       card->phase = 24;
     }
     break;
-  case 24:
+  case EVT_CARD_PHASE_SPLIT:
     card->splitAngle += 16;
     if (card->splitAngle >= 180) {
       card->splitAngle = 180;
       card->phase = 25;
     }
     break;
-  case 25:
+  case EVT_CARD_PHASE_FADE_BROKEN:
     card->alpha -= 4;
     if (card->alpha < 0) {
       card->alpha = 0;
@@ -298,23 +300,23 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       card->phase = 32;
     }
     break;
-  case 26:
+  case EVT_CARD_PHASE_START_FADE_OUT:
     if (evtPMCounterStep(&card->timer) != 0) {
       switch (work->kind) {
       case 0:
       case 1:
-        mtMiscPlayEventAdx(0, 0x1f5, 4);
-        evtMessageCreateCardSceneEffect(work, 2);
+        mtMiscPlayEventAdx(0, 0x1f5, EVT_ADXSE_CHANNEL_SECH1);
+        evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_CMY01_02_SECOND);
         break;
-      case 2:
-      case 3:
+      case EVT_CARD_KIND_REVERSE:
+      case EVT_CARD_KIND_HAMETU:
         break;
       }
       card->flag3c = 1;
       card->phase = 27;
     }
     break;
-  case 27:
+  case EVT_CARD_PHASE_FADE_OUT:
     card->alpha -= 4;
     if (card->alpha <= 0) {
       card->alpha = 0;
@@ -323,20 +325,20 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       case 1:
         card->phase = 28;
         break;
-      case 2:
-      case 3:
+      case EVT_CARD_KIND_REVERSE:
+      case EVT_CARD_KIND_HAMETU:
         card->phase = 32;
         break;
       }
     }
     break;
-  case 28:
+  case EVT_CARD_PHASE_ATTACH_ACTOR_FX:
     evtMessageAttachSceneEffect(work, 4, work->actorId);
-    mtMiscPlayEventAdx(0, 3, 3);
+    mtMiscPlayEventAdx(0, 3, HSND_CHANNEL_EVENT_ADX);
     evtPMCounterStart(&card->timer, 60);
     card->phase = 29;
     break;
-  case 29:
+  case EVT_CARD_PHASE_WAIT_ACTOR_FX:
     if (evtPMCounterStep(&card->timer) != 0) {
       card->phase = 32;
     }
@@ -344,7 +346,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case 30:
     card->phase = 31;
     break;
-  case 31:
+  case EVT_CARD_PHASE_SLIDE_OUT:
     if (card->slide < 4) {
       card->slide = 0;
       card->phase = 34;
@@ -365,7 +367,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       card->slide -= 2;
     }
     break;
-  case 32:
+  case EVT_CARD_PHASE_SHOW_RESULT:
     switch (work->kind) {
     case 0:
       evtMessageWindowRequest(window, 2, -1, -1);
@@ -377,25 +379,25 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
         evtMessageWindowRequest(window, 3, -1, -1);
       }
       break;
-    case 2:
+    case EVT_CARD_KIND_REVERSE:
       evtMessageWindowRequest(window, 5, -1, -1);
       break;
-    case 3:
+    case EVT_CARD_KIND_HAMETU:
       evtMessageWindowRequest(window, 6, -1, -1);
       break;
     }
     card->phase = 33;
     break;
-  case 33:
+  case EVT_CARD_PHASE_WAIT_RESULT:
     if (evtMessageWindowIsDone(window) == 1) {
       card->phase = 30;
     }
     break;
-  case 34:
+  case EVT_CARD_PHASE_START_END_DELAY:
     evtPMCounterStart(&card->timer, 5);
     card->phase = 35;
     break;
-  case 35:
+  case EVT_CARD_PHASE_RESTORE_AUDIO_STOP:
     if (evtPMCounterStep(&card->timer) != 0) {
       if (work->cueId != -1) {
         mtMiscPlayCue(work->cueId);
@@ -479,18 +481,18 @@ void* evtCardEffectCreateEffTask(KwlnTask* task)
       work->phase = 2;
     }
     break;
-  case 2:
-    task90 = kwlnTaskCreate(task, "CardEff", 0x10, evtCardEffectUpdateEffTask, NULL, work);
+  case EVT_CARD_TASK_CREATE_CARD_TASK:
+    task90 = kwlnTaskCreate(task, "CardEff", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCardEffectUpdateEffTask, NULL, work);
     evtMessageSaveSceneModelStates(work);
     work->task90 = task90;
     work->phase = 3;
     break;
-  case 3:
+  case EVT_CARD_TASK_WAIT_CARD_TASK:
     if (kwlnTaskExists(work->task90) == 0) {
       work->phase = 4;
     }
     break;
-  case 4:
+  case EVT_CARD_TASK_STOP:
     return KWLNTASK_STOP;
   }
   return 0;
@@ -553,6 +555,6 @@ KwlnTask* evtCardEffectCreateTask(KwlnTask* parent, s32 eventNo, s32 kind, u16 a
   work->eventNo = eventNo;
   work->kind = kind;
   work->actorId = actorId;
-  return kwlnTaskCreate(parent, "Card Effect", 0x10,
+  return kwlnTaskCreate(parent, "Card Effect", KWLN_PRIO_EVENT_VIEWER_PLUS_1,
                         evtCardEffectCreateEffTask, evtCardEffectDestroyTask, work);
 }

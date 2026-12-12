@@ -1,4 +1,5 @@
 #include "rw/rwcore.h"
+#include "Main/Social/sfl_ids.h"
 #include "Main/Social/sfl_count.h"
 #include "libm.h"
 #include "Main/datAuxData.h"
@@ -178,13 +179,13 @@ void sflCursorDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        texture = sflResGetBaseRaster(4);
+        texture = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_MAIN);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
         RwIm2DRenderTriangle(work->primary, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->primary, 4, 0, 2, 3);
         RwIm2DRenderTriangle(work->secondary, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->secondary, 4, 0, 2, 3);
-        texture = sflResGetGroundRaster(2);
+        texture = sflResGetGroundRaster(SFL_GROUND_RASTER_CURSOR_PARTICLES);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
         RwIm2DRenderTriangle(work->tertiary, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->tertiary, 4, 0, 2, 3);
@@ -202,7 +203,7 @@ void sflCursorDraw(void)
                 drawSelection = 1;
             }
             if (drawSelection) {
-                texture = sflResGetBaseRaster(2);
+                texture = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_HIGHLIGHT);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
                 RwIm2DRenderTriangle(entry->highlight, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->highlight, 4, 0, 2, 3);
@@ -232,7 +233,7 @@ void sflCursorStart(void)
     work->flags = 0;
 
     {
-        SflCursorTexture* tex = sflResGetBaseRaster(4);
+        SflCursorTexture* tex = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_MAIN);
         width = (f32)tex->width;
         height = (f32)tex->height;
         rect[0] = 1.0f / width;
@@ -247,7 +248,7 @@ void sflCursorStart(void)
         bpTexSetQuadUvRect(work->secondary, rect);
     }
     {
-        SflCursorTexture* tex = sflResGetGroundRaster(2);
+        SflCursorTexture* tex = sflResGetGroundRaster(SFL_GROUND_RASTER_CURSOR_PARTICLES);
         width = (f32)tex->width;
         height = (f32)tex->height;
         rect[0] = 0.0f / width;
@@ -262,7 +263,7 @@ void sflCursorStart(void)
         entry->alpha = 0;
         entry->overlayAlpha = 0;
         {
-            SflCursorTexture* tex = sflResGetBaseRaster(2);
+            SflCursorTexture* tex = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_HIGHLIGHT);
             width = (f32)tex->width;
             height = (f32)tex->height;
             rect[0] = 0.0f / width;
@@ -335,7 +336,7 @@ void sflCursorLayout(void)
 
     K_ASSERT(gSflCursorWork != NULL, 0x47);
     work = gSflCursorWork;
-    sflResGetBaseRaster(4);
+    sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_MAIN);
     rect[0] = 42.0f;
     rect[1] = 40.0f;
     rect[2] = 117.0f;
@@ -367,7 +368,7 @@ void sflCursorLayout(void)
     color[3] = (u8)(255.0f * alpha);
     bpTexSetQuadColor(work->primary, color);
     bpTexSetQuadColor(work->secondary, color);
-    sflResGetGroundRaster(2);
+    sflResGetGroundRaster(SFL_GROUND_RASTER_CURSOR_PARTICLES);
     rect[0] = 547;
     rect[1] = 406.0f;
     rect[2] = 63.0f;
@@ -389,7 +390,7 @@ void sflCursorLayout(void)
             selected = 1;
         }
         if (selected) {
-            tex = sflResGetBaseRaster(2);
+            tex = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_HIGHLIGHT);
             width = (f32)tex->width;
             height = (f32)tex->height;
             if ((work->flags & SFL_CURSOR_TRANSITIONING) && work->state == SFL_CURSOR_CHANGE_SELECTION) {
@@ -511,8 +512,8 @@ void datInitShufflePickCounter(void)
 
   limit = 0x18;
   limit += (u32)RpRandom() % 5;
-  datSetAuxData(0x39,0);
-  datSetAuxData(0x38,limit);
+  datSetAuxData(DATAUX_SHUFFLE_COUNTER,0);
+  datSetAuxData(DATAUX_SHUFFLE_COUNTER_LIMIT,limit);
 }
 
 

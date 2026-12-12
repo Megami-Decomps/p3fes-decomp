@@ -88,7 +88,7 @@ void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst);
 void H_Cdvd_SelectDirectory(const char* dir);
 s32 H_Cdvd_StreamAttachCacheEntry(void* unused, void* slot, uintptr_t pathOrMode);
 u32 H_Cdvd_StreamReadChunk(void* slot, void* dst, u32 size);
-void H_Cdvd_StreamSeek(void* result, void* slot, u32 amount, s32 mode);
+void H_Cdvd_StreamSeek(void* result, void* slotData, u32 amount, s32 mode);
 void H_Cdvd_StreamContextFree(void* context);
 s32 H_Cdvd_IsCached(void* unused, const char* path);
 void* H_Cdvd_CreateArchiveFileSystem(s32 count, void* slotSource, s32 slotStride,
@@ -116,7 +116,7 @@ s32 H_Cdvd_SlotRead(void* slot, void* dst, u32 size);
 s32 H_Cdvd_SlotWrite(void* slot, void* dst, u32 size);
 void H_Cdvd_SlotSeek(void* result, void* slot, s32 amount, s32 mode);
 s32 H_Cdvd_HddFileExists(void* unused, const char* path);
-void* H_Cdvd_FileContextSlot(void* context, u32 index);
+void* H_Cdvd_FileContextSlot(void* contextData, u32 index);
 void H_Cdvd_FileContextFree(void* context);
 void* H_Cdvd_CreateHddFileSystem(s32 count, void* slotSource, s32 slotStride,
                     void* prefix, void* name);

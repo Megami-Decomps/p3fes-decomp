@@ -12,13 +12,11 @@ void bpListPlaySound(BpListWork* state, s32 mode);
 
  // bp_root.c
 
-/* Cursor logic shared by the command lists (BpListWork): Down/Up with auto-repeat move `selected` and wrap from the
- * last row to the first and the reverse, R2 / L2 jump one page, `scroll` is kept so the cursor stays inside the
- * `shown` rows, the cursor sound is played (bpListPlaySound: 0 down, 1 up, 3 R2, 7 L2, 4 / 5 wrap down / up) and flag
- * 1 is set when the selection changed; flag 2 is set when the cursor lands on the first or last row and ignores the
- * d-pad until it is released, so a held direction stops at the list end instead of wrapping. */
-// FUN_0024A260
 #pragma tailcall off
+/* Enter with flag 1 clear. Up/Down step or wrap; L2/R2 page without wrapping. Moves update selection and scroll,
+ * set flag 1 and request the configured sound. Reaching an end without wrapping sets flag 2, blocking all
+ * navigation until directional input is released. */
+// FUN_0024A260
 void bpListUpdate(BpListWork* state)
 {
     BpListWork* state_p = state;
@@ -30,7 +28,7 @@ void bpListUpdate(BpListWork* state)
 
     K_ASSERT(~state->flags & 1, 0x15);
 
-    if ((state->flags & 2) &&
+    if ((state->flags & BPLIST_FLAG_WAIT_DIRECTION_RELEASE) &&
         ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DIRECTIONS) || (gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DIRECTIONS)))
     {
         return;
@@ -62,13 +60,13 @@ void bpListUpdate(BpListWork* state)
             {
                 state_p->selected = 0;
                 state_p->scroll = 0;
-                bpListPlaySound(state_p, 4);
+                bpListPlaySound(state_p, BPLIST_SOUND_WRAP_TO_FIRST);
             }
             if (state->selected == state->total - 1)
             {
-                state->flags |= 2;
+                state->flags |= BPLIST_FLAG_WAIT_DIRECTION_RELEASE;
             }
-            state_p->flags = state_p->flags | (1);
+            state_p->flags = state_p->flags | (BPLIST_FLAG_SELECTION_CHANGED);
     }
     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP))
     {
@@ -91,13 +89,13 @@ void bpListUpdate(BpListWork* state)
             {
                 state_p->selected = count - 1;
                 state->scroll = state->total - state_p->shown;
-                bpListPlaySound(state_p, 5);
+                bpListPlaySound(state_p, BPLIST_SOUND_WRAP_TO_LAST);
             }
             if (state->selected == 0)
             {
-                state_p->flags |= 2;
+                state_p->flags |= BPLIST_FLAG_WAIT_DIRECTION_RELEASE;
             }
-            state_p->flags |= 1;
+            state_p->flags |= BPLIST_FLAG_SELECTION_CHANGED;
         }
     }
     else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R2)
@@ -121,12 +119,12 @@ void bpListUpdate(BpListWork* state)
                     state_p->selected = selection;
                     state_p->scroll = state->total - state_p->shown;
                 }
-                bpListPlaySound(state_p, 3);
+                bpListPlaySound(state_p, BPLIST_SOUND_PAGE_DOWN);
                 if (state->selected == state_p->total - 1)
                 {
-                    state->flags = state->flags | (2);
+                    state->flags = state->flags | (BPLIST_FLAG_WAIT_DIRECTION_RELEASE);
                 }
-                state_p->flags = state_p->flags | (1);
+                state_p->flags = state_p->flags | (BPLIST_FLAG_SELECTION_CHANGED);
             }
         }
     }
@@ -146,12 +144,12 @@ void bpListUpdate(BpListWork* state)
                 state_p->selected = 0;
                 state_p->scroll = 0;
             }
-            bpListPlaySound(state_p, 7);
+            bpListPlaySound(state_p, BPLIST_SOUND_PAGE_UP);
             if (state->selected == 0)
             {
-                state->flags |= 2;
+                state->flags |= BPLIST_FLAG_WAIT_DIRECTION_RELEASE;
             }
-            state_p->flags |= 1;
+            state_p->flags |= BPLIST_FLAG_SELECTION_CHANGED;
         }
     }
 }

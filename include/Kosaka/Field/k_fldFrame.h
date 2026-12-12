@@ -99,7 +99,7 @@ void K_FldFrame_StartFieldBgm(void);
 void K_FldFrame_UpdateCollisGrid(KwlnTask* collisCtlTask);
 void K_FldFrame_SnapToGround(KwlnTask* collisCtlTask);
 void K_FldFrame_SetMovePathMode(KwlnTask* task, s32 mode);
-void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnMode);
+void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnFrames);
 u32* K_FldFrame_GetMovePoint(KwlnTask* task, s32 index);
 
 s32 K_FldFrame_GetEplSlotFrame(const KwlnTask* task, s32 index);

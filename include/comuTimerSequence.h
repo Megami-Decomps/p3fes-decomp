@@ -57,6 +57,7 @@ typedef enum ComuEventNo {
     COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT = 0x32a, // Provisional name: the cancellation path is known, but E810's presentation as a text was not independently verified.
     COMU_EVENT_NO_HOLIDAY_HIDUKE_MESSAGE = 0x32b, // E811_001: holiday date announcements.
     COMU_EVENT_NO_LUNCH_INVITATION = 0x32c,       // Provisional name: comuTimerStepHiruSasoi requests variant 2; E812_001 is only a wrapper.
+    COMU_EVENT_NO_MOVIE_INVITATION = 0x38e,       // E910_001: invitation with link title, Arcana and rank.
 } ComuEventNo;
 
 // 28 bytes. Payload of adminiChangeSeq(ADMINI_SEQ_FIELD2): starts a social link event (K_Seq_CallField2 reads 0x0c/0x10/0x14 as the event reader's arguments)

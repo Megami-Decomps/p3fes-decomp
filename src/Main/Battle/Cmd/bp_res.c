@@ -8,6 +8,8 @@
 #include "Kosaka/k_assert.h"
 #include "rw/rwplcore.h"
 #include "libc.h"
+#include "g_flags.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 void bpResNoOp(void);
 
@@ -35,7 +37,7 @@ void bpResRequestPanelArchive(void)
 
     if (datGetScenarioMode() != 0)
     {
-        if (datGetFlag(752))
+        if (datGetFlag(FLG_USE_AGS_ASSETS))
         {
             work->bpAllCdvd = H_Cdvd_Request("snd_benc/panel/AGS_bp_all.bin", HCDVD_FILEARCHIVE);
         }
@@ -64,7 +66,7 @@ void bpResRequestPanelArchive(void)
         work->unused002c[j] = 0;
     }
 
-    work->requestFlags |= 1;
+    work->requestFlags |= BP_RES_REQUEST_PANEL;
 }
 #pragma pop
 
@@ -73,7 +75,7 @@ void bpResRequestPanelArchive(void)
 u32 bpResIsLoading(void)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
-    return gBpResWork->requestFlags & 1;
+    return gBpResWork->requestFlags & BP_RES_REQUEST_PANEL;
 }
 
 // Provisional name: what the stored word means: the caller (itself provisional) passes the battle intro mode, but no reader of the member exists so the name only says which member is written
@@ -102,7 +104,7 @@ void bpResShutdown(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    if ((work->destroyFlags & 1) != 0)
+    if ((work->destroyFlags & BP_RES_READY_PANEL) != 0)
     {
         for (i = 0; i < 7; i++)
         {
@@ -115,23 +117,23 @@ void bpResShutdown(void)
             RwFree(*buf);
         }
     }
-    if ((work->destroyFlags & 0x80) != 0)
+    if ((work->destroyFlags & BP_RES_READY_TMX) != 0)
     {
         bpResNoOp();
     }
-    if ((work->destroyFlags & 0x100) != 0)
+    if ((work->destroyFlags & BP_RES_READY_TUTORIAL) != 0)
     {
         bpResFreeTutorialBuffers();
     }
-    if ((work->destroyFlags & 0x10) != 0)
+    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_0) != 0)
     {
         bpTexDestroy(work->partyTextures[0]);
     }
-    if ((work->destroyFlags & 0x20) != 0)
+    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_1) != 0)
     {
         bpTexDestroy(work->partyTextures[1]);
     }
-    if ((work->destroyFlags & 0x40) != 0)
+    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_2) != 0)
     {
         bpTexDestroy(work->partyTextures[2]);
     }
@@ -161,7 +163,7 @@ void bpResUpdate(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    if ((work->requestFlags & 1) != 0)
+    if ((work->requestFlags & BP_RES_REQUEST_PANEL) != 0)
     {
         if ((~work->destroyFlags & 1) != 0 &&
             H_Cdvd_IsFileLoaded(work->bpAllCdvd) != 0)
@@ -265,7 +267,7 @@ void bpResUpdate(void)
                     work->destroyFlags |= flags;
                 }
             }
-            work->destroyFlags |= 1;
+            work->destroyFlags |= BP_RES_READY_PANEL;
             H_Cdvd_Destroy(work->bpAllCdvd);
         }
         flags = work->destroyFlags;
@@ -292,16 +294,16 @@ void bpResUpdate(void)
             }
         }
     }
-    if ((work->requestFlags & 2) != 0 &&
+    if ((work->requestFlags & BP_RES_REQUEST_TMX) != 0 &&
         H_Cdvd_IsFileLoaded(work->tmxCdvd) != 0)
     {
         work->requestFlags &= ~2u;
         K_ASSERT((~work->destroyFlags & 0x80) != 0, 0x15b);
         work->tmxRaster = bpTexCreateTmxRaster(work->tmxCdvd->fileMemory);
-        work->destroyFlags |= 0x80;
+        work->destroyFlags |= BP_RES_READY_TMX;
         H_Cdvd_Destroy(work->tmxCdvd);
     }
-    if ((work->requestFlags & 4) != 0 &&
+    if ((work->requestFlags & BP_RES_REQUEST_TUTORIAL) != 0 &&
         H_Cdvd_IsFileLoaded(work->subCdvd) != 0)
     {
         work->requestFlags &= ~4u;
@@ -333,7 +335,7 @@ void bpResUpdate(void)
                 break;
             }
         }
-        work->destroyFlags |= 0x100;
+        work->destroyFlags |= BP_RES_READY_TUTORIAL;
         H_Cdvd_Destroy(work->subCdvd);
     }
 }
@@ -472,7 +474,7 @@ void bpResRequestTutorialArchive(void)
     work = gBpResWork;
     work->subCdvd = H_Cdvd_Request(
         "battle/panel/bp_tutorial.bin", HCDVD_FILENORMAL);
-    work->requestFlags |= 4;
+    work->requestFlags |= BP_RES_REQUEST_TUTORIAL;
 }
 
 // Provisional name: never ran; requestFlags bit 4 is set by the tutorial-archive request (bp_tutorial.bin)
@@ -480,7 +482,7 @@ void bpResRequestTutorialArchive(void)
 u32 bpResIsTutorialArchiveLoading(void)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
-    return gBpResWork->requestFlags & 4;
+    return gBpResWork->requestFlags & BP_RES_REQUEST_TUTORIAL;
 }
 
 // Provisional name: never ran; returns subBuffers[index] of the bp_tutorial.bin load

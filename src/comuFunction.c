@@ -203,12 +203,10 @@ ComuTableRef* Comu_GetFlagChangeTable(void)
 #pragma push
 /* opt_loop_invariants on: measured off nd 43, object 236/240; on nd 0, object 236/240 (MATCH); retain on. */
 #pragma opt_loop_invariants on
-/* Looks up the sound cue of an event in ComuTable.lookups: the row with the same event id and variant whose
- * sub-variant equals the requested one (0xff in the table matches any). No row: 0 for event ids below 500 and
- * 990..999, -1 for every other id. */
+/* Return the first row's cue matching both event ID and variant and either the requested subvariant or a table
+ * wildcard 0xff. A wildcard can win over a later exact match. On a miss return 0 for IDs 0-499 or 990-999,
+ * otherwise -1. */
 // FUN_003BD8B0
-
-
 u32 Comu_FindEventCue(u32 id, u32 variant, s32 subVariant)
 {
   int index = 0;
@@ -464,7 +462,7 @@ void Comu_AdvanceReverseCountdowns(void)
   extern s32 datIsSocialLinkReversedOrPending(s32 socialLink);
   extern s8 FUN_0016dba0(s16 socialLink);
   extern s16 datGetSocialLinkDaysToReverse(s32 socialLink);
-  extern void datSetSocialLinkReversedFlag(s32 socialLink,s32 value);
+  extern void datSetSocialLinkReversedFlag(s32 socialLink,s32 enabled);
 
   char kind;
 
@@ -505,12 +503,10 @@ void Comu_AdvanceReverseCountdowns(void)
 
 }
 
-/* Returns which ComuEventKind a link's next event is: rank 10 -> MAX_RANK, broken -> BROKEN, reversed or pending ->
- * REVERSED, a waiting rank-up -> RANKUP_RECORD when the next rank's record flag is unseen else RANKUP, anything else
- * HANGOUT. */
+/* Max rank takes priority over broken status, then datIsSocialLinkReversedOrPending. If none applies, return
+ * COMU_EVENT_HANGOUT unless a rank-up is pending. A rank-up gives COMU_EVENT_RANKUP_RECORD if the next rank has a
+ * pending record, otherwise COMU_EVENT_RANKUP. */
 // FUN_003BDED0
-
-
 u32 Comu_GetLinkEventKind(s32 socialLink)
 {
   u32 maxLevel;
@@ -987,10 +983,10 @@ void Comu_ClearLinkCalledFlags(void)
 
 /* Lists the links that may phone the hero today: for every dated schedule row of today whose rank window contains the
  * link's rank (rank 9 only when no rank-up is pending), that was not flagged as already called and may invite,
- * appends the link id to out[]; returns the count (0 when no free holiday is left). */
-// Provisional name: run (c2-dayse / c2-dayja): returns count 1 with out[0] = 6 on 9/12 t7 and the invitation of link 6 is committed the same evening (event_248 filled at flip 7842, appointment 9/13), link 8 on 1/15 -> invited 1/16 for 1/17; 0 on days without a scheduled row; that the invitation reaches the hero as a phone 'call' (the word of the name) is not shown on screen
+ * appends the link id to links[]; returns the count (0 when no free holiday is left). */
+// Provisional name: run (c2-dayse / c2-dayja): returns count 1 with links[0] = 6 on 9/12 t7 and the invitation of link 6 is committed the same evening (event_248 filled at flip 7842, appointment 9/13), link 8 on 1/15 -> invited 1/16 for 1/17; 0 on days without a scheduled row; that the invitation reaches the hero as a phone 'call' (the word of the name) is not shown on screen
 // FUN_003BECA0
-s32 Comu_CollectCallLinks(u32* out)
+s32 Comu_CollectCallLinks(u32* links)
 {
     ComuScheduleRow* schedule;
     s32 scheduleCount;
@@ -1025,7 +1021,7 @@ s32 Comu_CollectCallLinks(u32* out)
         level = datGetSocialLinkLevel((s16)id);
         if (minLevel <= level && maxLevel >= level && (level != 9 || datHasPendingSocialLinkRankUp(id) != 1)) {
             if (Comu_IsLinkCalled(id) != 1 && comuSasoiCanInvite(id) != 0) {
-                out[found] = id;
+                links[found] = id;
                 found++;
             }
         }
@@ -1106,10 +1102,9 @@ s16* Comu_ListArcanaPersonas(s32 socialLink, s32* count)
 }
 #pragma pop
 
-/* True once the requested admini sequence has finished: no current and no next sequence id. */
+/* Return 1 only when the current sequence ID is 0 and the next ID is -1, otherwise 0. The event runner uses this
+ * test to allow answers in state 2. */
 // FUN_003BF130
-
-
 u32 Comu_IsSequenceIdle(void)
 
 
@@ -1160,12 +1155,10 @@ void Comu_StartFieldEventSeq(u32 eventId,u32 variantId,u32 subVariantId)
   return;
 }
 
-/* True when (month, day) equals the target date, or, when the target month is 0xff, when the date meets the calendar
- * condition number given as the target day. */
+/* Return 1 for an exact month/day match, else 0. Target month 0xff instead treats the target day as a calendar
+ * condition ID and matches only if clndIsDateConditionMet returns exactly 1. */
 // FUN_003BF200
-
-
-u32 Comu_DateMatchesOrCondition(s32 majorNo, s32 minorNo, s32 targetMajor, s32 targetMinor)
+u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetDayOrCondition)
 
 
 
@@ -1177,15 +1170,15 @@ u32 Comu_DateMatchesOrCondition(s32 majorNo, s32 minorNo, s32 targetMajor, s32 t
 
   
 
-  if (targetMajor == 0xff) {
+  if (targetMonth == 0xff) {
 
-    result = clndIsDateConditionMet(targetMinor,majorNo,minorNo);
+    result = clndIsDateConditionMet(targetDayOrCondition,month,day);
 
     match = result == 1;
 
   }
 
-  else if ((majorNo == targetMajor) && (minorNo == targetMinor)) {
+  else if ((month == targetMonth) && (day == targetDayOrCondition)) {
 
     match = 1;
 

@@ -1,4 +1,6 @@
 #include "rw/rwcore.h"
+#include "Event/Fcl/fclStatusIds.h"
+#include "Main/Social/sfl_ids.h"
 #include "Utils.h"
 #include "Kosaka/k_assert.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -10,7 +12,7 @@
 static SflPersonaWork* sSflPersona; // 007ce3e8
 
 
-extern void* datPersonaGetHeroPersonaById(u32 id);
+extern void* datPersonaGetHeroPersonaById(u32 personaId);
 extern void datPersonaInit(void* dst, u32 id);
 
 // FUN_0027BB50
@@ -25,7 +27,7 @@ void sflPersonaInit(SflPersonaWork* work)
 void sflPersonaShutdown(void)
 {
     K_ASSERT(sSflPersona != NULL, 0x29);
-    if ((sSflPersona->flags & 1u) != 0) {
+    if ((sSflPersona->flags & (u32)SFL_PERSONA_ACTIVE) != 0) {
         sflPersonaDestroy();
     }
     sSflPersona = NULL;
@@ -50,10 +52,10 @@ void sflPersonaLoad(u32 id)
     work->resource = psStatusStart(NULL, 0, 5, 5);
     psStatusSetPreview(work->resource, data, NULL);
     psStatusSetPersonaTint(work->resource, (u32)-1);
-    psStatusSetStateON(work->resource, 8);
+    psStatusSetStateON(work->resource, PS_STATUS_FADE_IN);
     psStatusSetLabelMode(work->resource, 1);
-    work->flags |= 2;
-    work->flags |= 1;
+    work->flags |= SFL_PERSONA_LOADING;
+    work->flags |= SFL_PERSONA_ACTIVE;
 }
 
 // FUN_0027BD10
@@ -76,7 +78,7 @@ void sflPersonaSetPersona(u32 id)
         data = fallback;
     }
     psStatusSetPreview(work->resource, data, NULL);
-    work->flags |= 2;
+    work->flags |= SFL_PERSONA_LOADING;
 }
 
 // FUN_0027BDF0
@@ -100,19 +102,19 @@ void sflPersonaUpdate(void)
     K_ASSERT(sSflPersona != NULL, 0x29);
     work = sSflPersona;
     if (((~work->flags) & 1) == 0) {
-        if ((work->flags & 2) != 0 && psStatusIsLoaded(work->resource) != 0) {
+        if ((work->flags & SFL_PERSONA_LOADING) != 0 && psStatusIsLoaded(work->resource) != 0) {
             work->flags &= ~2u;
             work->timer = 0;
-            work->flags |= 4;
+            work->flags |= SFL_PERSONA_ENTERING;
         }
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & SFL_PERSONA_ENTERING) != 0) {
             if ((s32)work->timer < 5) {
                 work->timer++;
             } else {
                 work->flags &= ~4u;
             }
         }
-        if ((work->flags & 8) != 0) {
+        if ((work->flags & SFL_PERSONA_EXITING) != 0) {
             if ((s32)work->timer < 5) {
                 work->timer++;
             } else {
@@ -126,7 +128,7 @@ void sflPersonaUpdate(void)
 u32 sflPersonaIsLoading(void)
 {
     K_ASSERT(sSflPersona != NULL, 0x29);
-    return sSflPersona->flags & 2;
+    return sSflPersona->flags & SFL_PERSONA_LOADING;
 }
 
 // FUN_0027BFB0
@@ -136,9 +138,9 @@ void sflPersonaStartExitTransition(void)
 
     K_ASSERT(sSflPersona != NULL, 0x29);
     work = sSflPersona;
-    psStatusSetStateON(work->resource, 0x10);
+    psStatusSetStateON(work->resource, PS_STATUS_FADE_OUT);
     work->timer = 0;
-    work->flags |= 8;
+    work->flags |= SFL_PERSONA_EXITING;
 }
 
 // FUN_0027C020

@@ -1,4 +1,6 @@
 #include "rw/rwcore.h"
+#include "Event/Fcl/fclStatusIds.h"
+#include "Main/OpEd/brp_ids.h"
 #include "Main/OpEd/op_fade_mid.h"
 #include "Main/Battle/Result/br_res.h"
 #include "Main/Battle/Result/brp_param.h"
@@ -16,7 +18,7 @@
 
 /* Retail helpers used by the opening/ending result state. */
 
-extern void *datPersonaGetHeroPersonaById(u16 id);
+extern void *datPersonaGetHeroPersonaById(u16 personaId);
 extern void psStatusSetPreviewPersona(struct KwlnTask *task, void *persona);
 extern void psStatusSetStateOFF(struct KwlnTask *task, u32 flags);
 extern void brLvpnlDisableDrawing(void);
@@ -86,12 +88,12 @@ void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     psStatusSetPreviewPersona(statusTask, datPersonaGetHeroPersonaById(personaId));
-    psStatusSetStateON(statusTask, 8);
+    psStatusSetStateON(statusTask, PS_STATUS_FADE_IN);
     psStatusSetPersonaTint(statusTask, -1);
     work->personaId = (s16)personaId;
     work->handle = statusTask;
-    work->flags |= 8;
-    work->flags |= 1;
+    work->flags |= BRP_PERSONA_LOADING;
+    work->flags |= BRP_PERSONA_OPEN;
 }
 
 // Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 0x10 while the birth scene ...), the function never ran in the traced routes
@@ -102,7 +104,7 @@ void brpPersonaSetStateBit10(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x59);
-    psStatusSetStateON(work->handle, 0x10);
+    psStatusSetStateON(work->handle, PS_STATUS_FADE_OUT);
     work->flags |= 4;
 }
 
@@ -114,7 +116,7 @@ void brpPersonaSetStateBit8(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x62);
-    psStatusSetStateON(work->handle, 8);
+    psStatusSetStateON(work->handle, PS_STATUS_FADE_IN);
     work->flags &= ~4u;
 }
 
@@ -125,7 +127,7 @@ void brpPersonaSetStateBit2(void)
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x6b);
-    psStatusSetStateON(work->handle, 2);
+    psStatusSetStateON(work->handle, PS_STATUS_HIDE_VALUES);
     work->flags |= 2;
 }
 
@@ -145,7 +147,7 @@ void brpPersonaClearStateBit2(void)
 u32 brpPersonaIsLoading(void)
 {
     OP_MATCH_ASSERT(gBrpPersonaWork != NULL, 0x25);
-    return gBrpPersonaWork->flags & 8;
+    return gBrpPersonaWork->flags & BRP_PERSONA_LOADING;
 }
 
 

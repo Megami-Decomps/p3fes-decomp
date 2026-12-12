@@ -68,7 +68,7 @@ extern KwlnTask* nowLoadingCreateTask(void);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* parent);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern void K_FldFrame_StartFieldAmbience(void);
-extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parent, KwlnTask* collisCtlTask);
+extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
 extern u32 K_Support_IsSupporterReady(KwlnTask* task);
 // Provisional name: could equally be a literal aggregate {32.0f, 251.0f} in the caller (MWCC keeps such initialisers in small data); the name states the role, not the type
@@ -213,7 +213,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->state++;
             // fall through
-        case 2:
+        case FLDROOT_STATE_WAIT_FIELD_PACK:
             if (K_Fldrc_IsFldPacLoaded() == 0)
             {
                 break;
@@ -221,7 +221,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->scriptRequest = K_VPad_RequestFieldScript(work->majorId);
             work->state++;
             // fall through
-        case 3:
+        case FLDROOT_STATE_INSTALL_FIELD_SCRIPT:
             if (K_VPad_InstallFieldScript(work->scriptRequest, work->majorId) == 0)
             {
                 break;
@@ -245,7 +245,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->state++;
             // fall through
-        case 4:
+        case FLDROOT_STATE_LOAD_SCENE:
             if (work->sceneResource == 0 && work->loadRequest != 0 && kwlnTaskExists(work->loadRequest) == 1)
             {
                 break;
@@ -265,7 +265,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->nowLoadingTask = nowLoadingCreateTask();
             work->state++;
             // fall through
-        case 5:
+        case FLDROOT_STATE_WAIT_SCENE_LOADED:
             if (K_FldEvent_InstallTableData((void*)work->tableRequest) == 0)
             {
                 break;
@@ -293,7 +293,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->state++;
             // fall through
-        case 6:
+        case FLDROOT_STATE_CREATE_CAMERA_AND_PC_UNITS:
             if (work->loadRequest != 0 && kwlnTaskExists(work->loadRequest) == 1)
             {
                 break;
@@ -306,7 +306,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->state++;
             // fall through
-        case 7:
+        case FLDROOT_STATE_SETUP_PC_UNITS:
             if (K_FldUnit_SetupPcUnits() == 0)
             {
                 break;
@@ -340,7 +340,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             break;
 
-        case 8:
+        case FLDROOT_STATE_START_PARTY_READY_SCRIPT:
             sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
@@ -367,7 +367,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             work->state++;
             // fall through
-        case 9:
+        case FLDROOT_STATE_CREATE_FIELD_TASKS:
             if (work->sceneResource == 0 && work->loadRequest != 0 && kwlnTaskExists(work->loadRequest) == 1)
             {
                 break;
@@ -396,7 +396,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sField.mapTask = Y_Misc_CreateSmapDrawProcTask(fldRootTask, sSmapWindowOrigin);
             work->state++;
             // fall through
-        case 10:
+        case FLDROOT_STATE_WAIT_READY_FADE_IN:
             if (K_FldUnit_IsEnemyPopReady(sField.reaperTask) == 0)
             {
                 break;
@@ -454,7 +454,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             break;
 
-        case 11:
+        case FLDROOT_STATE_START_FIELD_SCRIPT:
             if (H_Fade_IsFadeOutDone() == 0)
             {
                 break;
@@ -486,7 +486,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             break;
 
-        case 12:
+        case FLDROOT_STATE_START_CONTROL:
             if (work->loadRequest != 0)
             {
                 if (kwlnTaskExists(work->loadRequest) == 1)
@@ -530,7 +530,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             break;
 
-        case 14:
+        case FLDROOT_STATE_WAIT_EVENT_SCENE:
             if (kwlnTaskExists(work->transitionTask) == 1)
             {
                 break;
@@ -557,7 +557,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             break;
 
-        case 15:
+        case FLDROOT_STATE_SETUP_PC_AFTER_EVENT:
             if (K_FldUnit_SetupPcUnits() == 0)
             {
                 break;
@@ -573,7 +573,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state = 0x10;
             break;
 
-        case 16:
+        case FLDROOT_STATE_WAIT_SCRIPT_AFTER_EVENT:
             if (work->loadRequest != 0 && kwlnTaskExists(work->loadRequest) == 1)
             {
                 break;
@@ -584,7 +584,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state = 0xb;
             break;
 
-        case 17:
+        case FLDROOT_STATE_FADE_OUT_CHANGE_SEQ:
             if (H_Fade_IsFadeOutDone() == 0)
             {
                 break;
@@ -593,7 +593,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             break;
 
-        case 18:
+        case FLDROOT_STATE_STOP:
             return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;
@@ -690,7 +690,7 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
     }
 
     fldRootTask = kwlnTaskCreateWithAutoPriority(
-        parentTask, 10, "field root", K_Field_UpdateRootTask, K_Field_DestroyRootTask,
+        parentTask, KWLN_PRIO_GAME_ROOT_BASE, "field root", K_Field_UpdateRootTask, K_Field_DestroyRootTask,
         workData);
     sField.rootTask = fldRootTask;
     if (eventId >= 1)
@@ -766,7 +766,7 @@ void K_Field_RequestShutdown(void)
     u32 otherFlags;
 
     resource = (ResrcModelNpc*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
-    other = MT_Scene_GetResListHead(0x0b);
+    other = MT_Scene_GetResListHead(RESRC_TYPE_11);
     Y_TimeLimit_Stop();
     K_Scene_SetFieldResVisible(0, 1);
     while (resource != NULL)
@@ -774,7 +774,7 @@ void K_Field_RequestShutdown(void)
         resource->base.flags &= ~2u;
         if (resource->unkTask != NULL)
         {
-            kwlnTaskEnableFlags(resource->unkTask, 0x20, KWLNTASK_SCOPE_SELF);
+            kwlnTaskEnableFlags(resource->unkTask, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_SELF);
         }
         resource = (ResrcModelNpc*)resource->base.next;
     }
@@ -827,7 +827,7 @@ void K_Field_RequestTransition(KwlnTask* fldRootTask, u16 majorId, u16 minorId, 
     work->transitionFieldVariant = 0;
     work->transitionAltMinorId = 0;
     H_Fade_FadeOut();
-    H_Fade_SetType(2);
+    H_Fade_SetType(HFADE_ANMAREA);
     work->state = 0x11;
 }
 

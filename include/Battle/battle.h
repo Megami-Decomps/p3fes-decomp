@@ -15,6 +15,12 @@
 #define BTL_FLAG_ACTIVE     (1 << 0)  // 0x01. Currently in a battle. Destroy 'battle' task if not set
 #define BTL_FLAG_UNK04      (1 << 2)  // 0x04
 #define BTL_FLAG_UNK08      (1 << 3)  // 0x08. Part of the default flag word btlCreate stores at battle start and never cleared (btlOrder tests it)
+#define BTL_FLAG_APPLY_HP_SP 0x10
+#define BTL_FLAG_APPLY_STATUS 0x20
+#define BTL_FLAG_ACTION_NAME_BANNERS 0x200
+#define BTL_FLAG_SHOW_RESULT 0x400
+#define BTL_FLAG_REVIVAL_OFFER 0x800000
+#define BTL_FLAG_COMBO_ATTACKS 0x4000000
 #define BTL_FLAG_UNK40      (1 << 6)  // 0x40
 #define BTL_FLAG_UNK8000    (1 << 15) // 0x8000
 #define BTL_FLAG_MULTIENEMY (1 << 16) // 0x10000. More than one enemy in the battle
@@ -37,6 +43,7 @@ typedef enum
 #define BTL_FLAG2_UNK04 (1 << 2) // 0x04
 #define BTL_FLAG2_UNK08 (1 << 3) // 0x08
 #define BTL_FLAG2_LIST_MENU_OPEN (1 << 25) // 0x2000000. A list menu (skill / item / persona) is open: btlEffect's menu records draw and take input while it is set
+#define BTL_FLAG2_LOOSE_EFFECT_FILES 0x4000000
 
 // Battle.pendingResetFlags: resets btlActionFlushPendingResets turns into one packet each at the start of the next action state.
 typedef enum
@@ -56,12 +63,16 @@ typedef enum
     BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE = 0x2, // The last enemy's death plays a scripted scene (BTL_STATE_ENEMYDEAD) instead of the plain win
     BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS = 0x8, // Units that are neither user nor target stay visible during skills (btlMainUpdateOtherUnitsFadeOutPacket returns at once)
     BTL_SCRIPT_FLAG_BOSS_CAMERAS = 0x10,    // btlBossGetCameraStateEntry may override the camera (set together with Battle.bossCameraSet)
+    BTL_SCRIPT_FLAG_NO_ONE_MORE_POPUP = 0x20,
 } BtlScriptFlag;
 
 // Battle.resultBonusFlags: bonus conditions reached, set per defeated enemy by btlTargetAddEnemyRewards; on a win btlMainInitStateEnd turns the bits into script flags 0x1001..0x1004.
 typedef enum
 {
     BTL_RESULT_BONUS_KILLED_REAPER = 0x1, // Enemy 0xc1, the Reaper, was defeated
+    BTL_RESULT_BONUS_KILLED_0C2 = 0x2,
+    BTL_RESULT_BONUS_KILLED_0C3 = 0x4,
+    BTL_RESULT_BONUS_KILLED_0C4 = 0x8,
 } BtlResultBonus;
 
 // Battle.soundRecordFlags
@@ -93,6 +104,8 @@ typedef enum
     BTLENCOUNT_FLAG_PARTY_FIRST = 0x800,    // btlTargetGetOpeningSide returns 1: the party takes the first turn
     BTLENCOUNT_FLAG_1000 = 0x1000, // Identify the record-header field tested by btlSoundRequestRecord to decode this filter.
 } BtlEncountFlag;
+#define BTLENCOUNT_FLAG_IGNORE_EXP_LEVEL_DIFFERENCE 0x80
+#define BTLENCOUNT_FLAG_NO_OPENING_DISTRESS 0x100
 
 #define BTL_UIDMAX  0x3FFFFFFFFFFFFFFF
 

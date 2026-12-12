@@ -11,7 +11,7 @@ typedef struct MdlCue {
     u16 type; /* +0x08 */
     u16 id; /* +0x0A */
     u16 mode; /* +0x0C */
-    u16 flags; /* +0x0E: 1 = playing, 2 = requested, 4 = ramping */
+    u16 flags; /* +0x0E: MDL_CUE_* readiness and bank flags */
     struct HCdvd *request; /* +0x10 */
     u8 pad14[0xC];
 } MdlCue;
@@ -49,5 +49,26 @@ extern MdlCueRow gMdlWeaponCueRows[][26]; /* per held weapon type */
 extern MdlCueRow gMdlVoiceCueRows[][23];  /* per battle voice character; the second set is used once its flag is unlocked */
 extern MdlCueRow gMdlEnemyCueRows[][19];  /* per enemy */
 extern s32 gMdlVoiceUnlockFlags[];        /* unlock flag of each battle voice character */
+
+/* Mode 2 cue channels select bank cache entries. Mode 1 stores a file pointer. */
+typedef enum MdlCueBank
+{
+    MDL_CUE_BANK_CACHE_0 = 3,
+    MDL_CUE_BANK_CACHE_1 = 4,
+    MDL_CUE_BANK_CACHE_2 = 5
+} MdlCueBank;
+
+/* MdlCue.flags track readiness and loading, not playback or owner state. */
+#define MDL_CUE_READY             0x1
+#define MDL_CUE_REQUESTED         0x2
+#define MDL_CUE_BANK_READY        0x4
+#define MDL_CUE_BANK_LOAD_STARTED 0x8
+
+/* MdlCueOwner.flags, not the cue load state in MdlCue.flags. */
+typedef enum MdlCueOwnerFlag
+{
+    MDL_CUE_OWNER_ENABLE_ANIM_CUES = 0x10,
+    MDL_CUE_OWNER_ENABLE_START_IDS = 0x20
+} MdlCueOwnerFlag;
 
 #endif

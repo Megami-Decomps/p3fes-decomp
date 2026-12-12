@@ -153,4 +153,11 @@ typedef struct NmSeqWork
 
 typedef char NmManagerSizeCheck[(sizeof(NmManager) == 0x48) ? 1 : -1];
 
+/* Sequence list membership and retirement, not the result flags in the task work. */
+typedef enum NmObjectFlags
+{
+    NM_OBJECT_DELAYED  = 0x4,
+    NM_OBJECT_FINISHED = 0x8
+} NmObjectFlags;
+
 #endif

@@ -30,6 +30,7 @@
 #include "pcId.h"
 #include "g_flags.h"
 #include "Graphics/Effect/effAfterIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
 
 #pragma pack(push)
 #pragma pack(2)
@@ -652,7 +653,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
 
     queue = (RuntimeInterpolation*)work;
     flags = 0x4a;
-    if ((((RuntimeInterpolation*)work)->config->material->flags & 1) != 0)
+    if ((((RuntimeInterpolation*)work)->config->material->flags & AFTER_RIBBON_TEXTURED) != 0)
     {
         flags |= 4;
     }
@@ -854,7 +855,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
         break;
         }
         cfg = queue->config;
-        if ((cfg->material->flags & 1) != 0)
+        if ((cfg->material->flags & AFTER_RIBBON_TEXTURED) != 0)
         {
             switch (queue->mode)
             {
@@ -1143,7 +1144,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
     RwV3d ctrl[4];
 
     RpGeometryLock(*geometry, 0x1a);
-    if ((queue->flags & 1) != 0 || (~queue->flags & 2) != 0)
+    if ((queue->flags & AFTER_INTERP_REQUESTED) != 0 || (~queue->flags & 2) != 0)
     {
         switch (queue->mode)
         {
@@ -1275,7 +1276,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             }
         }
         }
-        queue->flags = queue->flags | 2;
+        queue->flags = queue->flags | AFTER_INTERP_COLORS_BUILT;
     }
     if (queue->count < 2)
     {
@@ -1770,7 +1771,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
         }
     }
     RpGeometryUnlock(*geometry);
-    (*geometry)->lockedSinceLastInst = (*geometry)->lockedSinceLastInst | 1;
+    (*geometry)->lockedSinceLastInst = (*geometry)->lockedSinceLastInst | EFF_GEOMETRY_LOCK_MESH;
     bound.center.x = 0.0f;
     bound.center.y = 0.0f;
     bound.center.z = 0.0f;
@@ -1877,7 +1878,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
                 {
                     duration.value = ((RuntimeDurationCommand*)cursor)->duration;
                 }
-                work->flags |= 1;
+                work->flags |= AFTER_COMMAND_WAITING;
                 work->elapsed = 0;
             }
             else
@@ -1903,7 +1904,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             }
             break;
         case AFTER_CMD_TRAIL_ON:
-            work->flags |= 2;
+            work->flags |= AFTER_COMMAND_PUSH_TRAIL;
             cursor++;
             break;
         case AFTER_CMD_TRAIL_OFF:
@@ -1947,7 +1948,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             cursor += 3;
             break;
         case AFTER_CMD_MODEL_SPACE:
-            work->flags |= 8;
+            work->flags |= AFTER_COMMAND_DIRECT_ENDPOINTS;
             cursor++;
             break;
         }

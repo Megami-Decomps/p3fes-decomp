@@ -9,6 +9,7 @@
 #include "libm.h"
 #include "Graphics/Model/mdlEffect.h"
 #include "h_cutin.h"
+#include "g_flags.h"
 
 
 
@@ -23,7 +24,7 @@ static inline f32 MaestroBig2_mulFirst(f32 left, f32 right)
     return right * left;
 }
 
-extern void mdlEffectFlushInLayer(FadeDayEpl* epl, s32 layer);
+extern void mdlEffectFlushInLayer(FadeDayEpl* effect, s32 layer);
 
 static s16 sFadeType;                  // 007cdf08
 static s16 sFadeCounter;               // 007cdf04
@@ -803,9 +804,9 @@ u32 H_Fade_FadeIn()
         sFadeActive = true;
         sFadeState = HFADE_STATE_INIT_IN;
 
-        if (datGetTime() == CALENDAR_TIME_DARK_HOUR && datGetFlag(5138))
+        if (datGetTime() == CALENDAR_TIME_DARK_HOUR && datGetFlag(FLG_TIME25_FADE_PENDING))
         {
-            datSetFlag(5138, false);
+            datSetFlag(FLG_TIME25_FADE_PENDING, false);
 
             sFadeDuration = 40;
             sFadeCounter = 40;

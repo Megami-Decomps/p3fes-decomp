@@ -4,6 +4,47 @@
 #include "Utils.h"
 #include "Battle/battle.h"
 
+/* Command to voice bank mapping in btlEfficacyGetResultIndexForNyxSceneCue. */
+typedef enum BtlNyxSceneCue
+{
+    BTL_NYX_CUE_BANK_2 = 0x1cf,
+    BTL_NYX_CUE_BANK_3 = 0x1d0,
+    BTL_NYX_CUE_BANK_4 = 0x1d1,
+    BTL_NYX_CUE_BANK_5 = 0x1d2,
+    BTL_NYX_CUE_BANK_7 = 0x1d3,
+    BTL_NYX_CUE_BANK_8 = 0x1d4,
+    BTL_NYX_CUE_BANK_9 = 0x1d5,
+    BTL_NYX_CUE_BANK_10 = 0x1d6,
+    BTL_NYX_CUE_BANK_6 = 0x1d7
+} BtlNyxSceneCue;
+
+/* Direct support voice record indices, not BtlSoundEvent selectors. */
+typedef enum BtlSoundRecord
+{
+    BTLSOUND_RECORD_ONE_ENEMY_LEFT_PRAISE = 0x17,
+    BTLSOUND_RECORD_CHARIOT_JUSTICE_SPLIT = 0x1f,
+    BTLSOUND_RECORD_WHEEL_FIRST = 0x26,
+    BTLSOUND_RECORD_WHEEL_171 = 0x28,
+    BTLSOUND_RECORD_WHEEL_172 = 0x29,
+    BTLSOUND_RECORD_HANGED_MAN_IN_REACH = 0x31,
+    BTLSOUND_RECORD_ANALYZE_START = 0x87,
+    BTLSOUND_RECORD_ANALYZE_EMPRESS_EMPEROR = 0x88,
+    BTLSOUND_RECORD_ORACLE_REQUEST = 0xaf,
+    BTLSOUND_RECORD_ORACLE_UNAVAILABLE = 0xb0,
+    BTLSOUND_RECORD_REQUEST_HELP = 0xb8,
+    BTLSOUND_RECORD_HELP_TOO_FAR = 0xbc,
+    BTLSOUND_RECORD_HELP_IN_BATTLE = 0xbd,
+    BTLSOUND_RECORD_HELP_UNCONSCIOUS = 0xbe,
+    BTLSOUND_RECORD_EREBUS_ATTACK_STOPPED = 0x1de
+} BtlSoundRecord;
+
+/* Flags passed with a voice request, separate from its record ID. */
+typedef enum BtlSoundRequestFlag
+{
+    BTLSOUND_REQUEST_WAIT = 0x1,
+    BTLSOUND_REQUEST_INTERRUPT = 0x2
+} BtlSoundRequestFlag;
+
 // Sound-record selector indices at 0x006978f0, used by btlSoundRequestRecord.
 // 8, 9, 16-18, and 31 stay numeric until a battle trace ties each request to its cue or scene.
 typedef enum

@@ -52,8 +52,18 @@ EvtPMReaderWork* evtPMFileReaderGetWork(KwlnTask* task);
 
 u32 evtPMFileReaderIsReady(KwlnTask* task);
 
-u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFirst, s32* outSecond, s32* outByte, s32* outHalf);
+u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFirst, s32* outFieldMinor, s32* outFieldArg2, s32* outHalf);
 
 u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task);
+
+/* EvtPMReaderWork.state. */
+enum EvtPMReaderState {
+    EVT_PM_READER_REQUEST_PM2 = 2,
+    EVT_PM_READER_WAIT_PM2 = 3,
+    EVT_PM_READER_REQUEST_PM3 = 4,
+    EVT_PM_READER_WAIT_PM3 = 5,
+    EVT_PM_READER_SET_EVENT_FLAG = 6,
+    EVT_PM_READER_READY = 7,
+};
 
 #endif

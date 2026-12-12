@@ -17,7 +17,7 @@ void campD8SetSprite(MaestroRenderNode* sprite, u32 setStates);
 void campD8FreeSpritePack(void* node);
 void campD8DrawSpriteTintedScaled(MaestroRenderNode* node, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u16 scale, u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth);
 
-void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 param2);
+void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 personaId);
 
 u32 H_Maestro_IsPerEfect0Ready(KwlnTask* task);
 

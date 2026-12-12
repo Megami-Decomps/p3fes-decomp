@@ -17,7 +17,7 @@ FclPanelNode *fclCombineListStartPanel(FclPanelStream *stream, s32 panel, s32 ph
 
 FclCombineArc *fclCombineArcCreate(NmContext *owner);
 FclPanelNode *fclCombineArcAddItem(FclCombineArc *context, s32 value, s32 preset,
-                                       s32 sourceValue, s32 direction, s32 duration);
+                                       s32 itemId, s32 direction, s32 duration);
 void fclCombineArcDestroy(FclCombineArc* context);
 void fclCombineArcUpdate(FclCombineArc* context);
 s32 fclCombineArcIsSettled(FclCombineArc *context);

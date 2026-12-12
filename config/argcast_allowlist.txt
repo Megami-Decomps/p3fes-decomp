@@ -4,7 +4,6 @@
 # parameter, the local, the field or the callee so that the cast is not needed. Never grandfathered; a line whose cast is gone fails the gate and the
 # list may only shrink.
 #     file | FUN address or inline:file:name | cast expression as written | reason
-src/Battle/btlAIScript.c | 002c6e30 | return (BtlAiWeightedCommand*)&gBtlAiDefaultCommand | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct BtlAiWeightedCommand *'
 src/Battle/btlAIScript.c | 002ce170 | (u32)target | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002ce170 | (u32)unit | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
 src/Battle/btlAIScript.c | 002cf7e0 | (u32)target | removing the cast: illegal implicit conversion from 'struct BtlAction *' to 'unsigned int'
@@ -100,7 +99,7 @@ src/Event/Fcl/fclMisc.c | 003ca230 | (char*)&gTraceLineFormat | removing the cas
 src/Event/Fcl/fclShopMisc.c | 003fe690 | (FclShopListOwner*)task | removing the cast: pointer/array required
 src/Event/Fcl/fclShopMisc.c | 0040e4f0 | (u32*)fileSize | removing the cast: illegal implicit conversion from 'unsigned char[4]' to 'unsigned int *'
 src/Event/Fcl/fclShopMisc.c | 0040e4f0 | (void*)file | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
-src/Event/mt_evtMain.c | 00365cd0 | (int)work->effectTable | removing the cast: illegal implicit conversion from 'void *' to 'int'
+src/Event/mt_evtMain.c | 00365cd0 | (int)work->effectTable | mtMiscClearSlotRes still takes an integer address: a typed table with &table->slots[slotIndex] changes 00396910 at +0x3a and +0x3b
 src/Event/mt_evtMain.c | 00366540 | (u32*)&scratch | removing the cast: illegal implicit conversion from 'int *' to 'unsigned int *'
 src/Event/mt_evtMain.c | 0036db20 | (void*)2 | removing the cast: illegal implicit conversion from 'int' to 'void *'
 src/Event/mt_evtMain.c | 0036f260 | (void*)work->type | removing the cast: illegal implicit conversion from 'unsigned int' to 'void *'
@@ -112,7 +111,7 @@ src/Event/mt_evtMessage.c | 003a0220 | (u32*)work->textures[1] | removing the ca
 src/Event/mt_evtMisc.c | 0038ab00 | (ResrcMenuPayload*)res | removing the cast: illegal implicit conversion from 'struct Resrc *' to 'struct ResrcMenuPayload *'
 src/Event/mt_evtMisc.c | 0038ca80 | (Resrc*)found | removing the cast: illegal implicit conversion from 'struct EvtResNode *' to 'struct Resrc *'
 src/Event/mt_evtMisc.c | 0038ca80 | (Resrc*)node | removing the cast: illegal implicit conversion from 'struct EvtResNode *' to 'struct Resrc *'
-src/Event/mt_evtMisc.c | 0038d910 | (int)res | removing the cast: illegal implicit conversion from 'struct ResrcModelNpc *' to 'int'
+src/Event/mt_evtMisc.c | 0038d910 | (int)npc | removing the cast: illegal implicit conversion from 'struct ResrcModelNpc *' to 'int'
 src/Graphics/Effect/eff_afpack.c | 001ee2e0 | return (RuntimeWork*)node | removing the cast: illegal implicit conversion from 'struct RuntimePack *' to 'struct RuntimeWork *'
 src/Graphics/Effect/eff_afpack.c | 001eeb90 | (RuntimeWork*)&node->entries[i] | removing the cast: illegal implicit conversion from 'struct RuntimeRenderEntry *' to 'struct RuntimeWork *'
 src/Graphics/Effect/eff_afpack.c | 001eeb90 | return (RuntimeWork*)node | removing the cast: illegal implicit conversion from 'struct RuntimeRenderNode *' to 'struct RuntimeWork *'
@@ -190,8 +189,8 @@ src/Graphics/Model/mdlEffect.c | 00332b30 | (int)path | removing the cast: illeg
 src/Graphics/Model/mdlEffect.c | 00332f10 | (u8*)instance | removing the cast: illegal implicit conversion from 'int *' to 'unsigned char *'
 src/Graphics/Model/mdlEffect.c | 003330b0 | (u16*)((EffTrackInstance*)instance)->path | removing the cast: illegal implicit conversion from 'unsigned char *' to 'unsigned short *'
 src/Graphics/Model/mdlEffect.c | 00337a60 | (u8*)effect | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned char *'
-src/Graphics/Model/mdlEffect.c | 00337c10 | return (u32)ThunderInstanceCreate((u16)((EffThunderInstance*)source)->kind,((EffThunderInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned int'
-src/Graphics/Model/mdlEffect.c | 003395a0 | return (u32)RingCreateInstance((u16)((MdlEffectVectorInstance*)source)->kind,((MdlEffectVectorInstance*)source)->parameters) | removing the cast: illegal implicit conversion from 'struct MdlEffectVectorInstance *' to 'unsigned int'
+src/Graphics/Model/mdlEffect.c | 00337c10 | return (u32)ThunderInstanceCreate((u16)source->kind,source->parameters) | removing the cast: illegal implicit conversion from 'struct EffThunderInstance *' to 'unsigned int'
+src/Graphics/Model/mdlEffect.c | 003395a0 | return (u32)RingCreateInstance((u16)source->kind,source->parameters) | removing the cast: illegal implicit conversion from 'struct MdlEffectVectorInstance *' to 'unsigned int'
 src/Graphics/Model/mdlEffect.c | 003397d0 | (u32)block->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 0033a3e0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
 src/Graphics/Model/mdlEffect.c | 0033b0d0 | (u32)geometryBlock->atomic->geometry->morphTarget->verts | (u32) pointer->integer conversion, the same spelling in all 9 sibling geometry updaters; the only form that reproduces retail's re-load of geometry->morphTarget->verts for the call (per-file integer view does not compile; pointer views and the uncast K&R call give nd 17)
@@ -368,8 +367,6 @@ src/Main/Battle/Cmd/bpe_main.c | 002496e0 | (void**)&local.positions.data | remo
 src/Main/Battle/Cmd/bpe_main.c | 00249c10 | (void**)&colors.data | removing the cast: illegal implicit conversion from 'unsigned char **' to 'void **'
 src/Main/Battle/Cmd/bpe_main.c | 00249c10 | (void**)&positions.data | removing the cast: illegal implicit conversion from 'unsigned char **' to 'void **'
 src/Main/Battle/Data/datCalc.c | 00302d40 | (DatUnit*)unit | the parameter is a u32 and the casts are measured: typing the parameter as DatUnit* with the casts kept is identical, dropping the casts then changes the function by 4 words (nd 4)
-src/Main/Battle/Panel/baus_main.c | 00209940 | (u8*)destination | removing the cast: illegal operands 'void *' + 'int'
-src/Main/Battle/Panel/baus_main.c | 00209a00 | (u8*)destination | removing the cast: illegal operands 'void *' + 'int'
 src/Main/Battle/Panel/bcm_panel.c | 00221b60 | (RwIm2DVertex*)(destination) | removing the cast: illegal implicit conversion from 'unsigned int *' to 'struct RwSky2DVertex *'
 src/Main/Battle/Panel/bcm_panel.c | 00227800 | (RwIm2DVertex*)record | removing the cast: illegal implicit conversion from 'struct BcmPanelSlot *' to 'struct RwSky2DVertex *'
 src/Main/Battle/Panel/bcm_panel.c | 002289b0 | (RwIm2DVertex*)((u32*)(work+0x3430)) | removing the cast: illegal implicit conversion from 'unsigned int *' to 'struct RwSky2DVertex *'
@@ -404,7 +401,7 @@ src/Main/OpEd/op_root.c | 00265c20 | (OpResWork*)work->resWork | removing the ca
 src/Main/OpEd/op_root.c | 00265c20 | (const RwRGBA*)color | removing the cast: illegal implicit conversion from 'unsigned char[4]' to 'const struct RwRGBA *'
 src/Main/Social/bi_main.c | 00242540 | (const u8*)&color | removing the cast: illegal implicit conversion from 'struct RwRGBA *' to 'const unsigned char *'
 src/Main/Social/gc_model.c | 0020b250 | (const PanelTransform*)model | removing the cast: illegal implicit conversion from 'struct PscModel *' to 'const struct PanelTransform *'
-src/Main/Social/pb_main.c | 001fc720 | (PbPersonaEvent*)event | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct PbPersonaEvent *'
+src/Main/Social/pb_main.c | 001fc720 | (PbPersonaEvent*)unit | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct PbPersonaEvent *'
 src/Main/Social/pb_main.c | 001fce20 | (DatUnit*)persona | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct DatUnit *'
 src/Main/Social/pb_main.c | 001fd350 | (DatUnit*)persona | removing the cast: illegal implicit conversion from 'unsigned char *' to 'struct DatUnit *'
 src/Main/Social/sfl_camera.c | 0024d4c0 | (GcPoseController*)&node->positionPose | removing the cast: illegal implicit conversion from 'struct GcPosePositionController *' to 'struct GcPoseController *'
@@ -439,9 +436,6 @@ src/Yajima/y_misc.c | 004302b0 | (void*)gSmapMiniMapSprites | removing the cast:
 src/Yajima/y_stparts.c | 0043ca30 | (void*)work->spriteSet | removing the cast: illegal implicit conversion from 'struct MaestroBlobNode *' to 'short *'
 src/Yajima/y_stparts.c | 0043ca30 | (void*)work->spriteSet2 | removing the cast: illegal implicit conversion from 'struct MaestroBlobNode *' to 'short *'
 src/Yajima/y_stparts.c | 0045a020 | (void*)work->handle | removing the cast: illegal implicit conversion from 'struct MaestroBlobNode *' to 'short *'
-src/Yajima/y_timeLimit.c | 0045bcb0 | (int)task | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'int'
-src/Yajima/y_timeLimit.c | 0045bd90 | (s32)task | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'int'
-src/Yajima/y_timeLimit.c | 0045e3e0 | (s32)task | removing the cast: illegal implicit conversion from 'struct KwlnTask *' to 'int'
 src/_frFont.c | 003afc70 | (u32)fontData | removing the cast: illegal implicit conversion from 'void *' to 'int'
 src/_frFont.c | 003b0430 | (u32)buffer | removing the cast: illegal implicit conversion from 'unsigned char *' to 'unsigned int'
 src/_frFontEx.c | 003b2f90 | (const char*)text | removing the cast: illegal implicit conversion from 'unsigned char *' to 'const char *'
@@ -470,7 +464,6 @@ src/itfMesManager.c | 003a4010 | (const void*)flag | removing the cast: illegal 
 src/itfMesManager.c | 003a5100 | return (ItfMesRecordTail*)(offset+(s32)bmd+BMD_ENTRIES_OFFSET) | removing the cast: illegal implicit conversion from 'int' to 'struct ItfMesRecordTail *'
 src/itfMesManager.c | 003a5980 | (ItfMesTextRecord*)row->record | removing the cast: illegal implicit conversion from 'struct BmdHeader *' to 'struct ItfMesTextRecord *'
 src/itfMesManager.c | 003a6060 | (u8*)text | removing the cast: illegal implicit conversion from 'const void *' to 'unsigned char *'
-src/itfMesManager.c | 003a6b00 | (ItfMesFrameTask*)handle | removing the cast: illegal implicit conversion from 'unsigned int' to 'struct ItfMesFrameTask *'
 src/mc.c | 00420f60 | (FclPanelStream*)nmNodeObject(node)->params[0] | removing the cast: illegal implicit conversion from 'unsigned int' to 'struct FclPanelStream *'
 src/nmCmdList.c | 003c6ce0 | return (u32)ctx->list.cursor | removing the cast: illegal implicit conversion from 'struct NmNode *' to 'unsigned int'
 src/nmCmdList.c | 003c6d10 | return (u32)ctx->list.cursor | removing the cast: illegal implicit conversion from 'struct NmNode *' to 'unsigned int'

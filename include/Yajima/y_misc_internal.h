@@ -1030,4 +1030,164 @@ extern YScrCmdState* gYScrCmdState; /* filled by the Yajima script commands; fre
 extern s8 gYLmapQuitRequest; /* set by Y_Misc_ScrCmd_LMAP_REQUEST_QUIT, cleared by Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES; read by the y_lmap proc (y_misc.c defines it) */
 extern KwlnTask* gYTimerTask; /* the "y_TimeLimit draw" task (Y_StParts_CreateTimeLimitDrawTask); defined in y_misc.c */
 
+/* First step away from an occupied cell. These ordinals differ from the eight-way wander directions. */
+enum YEneEscapeStep {
+    Y_ENE_ESCAPE_STEP_LEFT = 2,
+    Y_ENE_ESCAPE_STEP_RIGHT = 3,
+    Y_ENE_ESCAPE_STEP_DOWN = 4,
+};
+
+/* Eight-way wander choices, shared by the grid and open-field movers. */
+enum YEneWanderDirection {
+    Y_ENE_WANDER_DOWN = 2,
+    Y_ENE_WANDER_RIGHT = 3,
+    Y_ENE_WANDER_UP_RIGHT = 4,
+    Y_ENE_WANDER_DOWN_RIGHT = 5,
+    Y_ENE_WANDER_UP_LEFT = 6,
+    Y_ENE_WANDER_DOWN_LEFT = 7,
+};
+
+/* Patrol slots, not PcIds. */
+enum YKyotoNpcSlot {
+    Y_KYOTO_SLOT_FUUKA = 2,
+    Y_KYOTO_SLOT_AIGIS = 3,
+};
+
+/* YLmapModelWork.state. */
+enum YLmapModelState {
+    Y_LMAP_MODEL_READY = 2,
+};
+
+/* YMapMemberWork.state. */
+enum YStratumState {
+    Y_STRATUM_LOAD_TERMINAL = 4,
+    Y_STRATUM_CREATE_TERMINAL_SPRITES = 5,
+    Y_STRATUM_LOAD_BLOCK = 6,
+    Y_STRATUM_WAIT_BLOCK = 7,
+    Y_STRATUM_LOAD_FONT = 8,
+    Y_STRATUM_WAIT_FONT = 9,
+    Y_STRATUM_REQUEST_TEXTURES = 11,
+    Y_STRATUM_TAKE_TILE1 = 12,
+    Y_STRATUM_TAKE_TILE2 = 13,
+    Y_STRATUM_TAKE_TILE3 = 14,
+    Y_STRATUM_TAKE_TILE4 = 15,
+    Y_STRATUM_TAKE_TILE5 = 16,
+    Y_STRATUM_TAKE_TILE6 = 17,
+    Y_STRATUM_TAKE_TILE1U = 18,
+    Y_STRATUM_TAKE_TILE2U = 19,
+    Y_STRATUM_TAKE_TILE3U = 20,
+    Y_STRATUM_TAKE_TILE4U = 21,
+    Y_STRATUM_TAKE_TILE5U = 22,
+    Y_STRATUM_TAKE_BG1 = 23,
+    Y_STRATUM_TAKE_F_TAR1 = 24,
+    Y_STRATUM_START_ENTRY_SCRIPT = 45,
+    Y_STRATUM_WAIT_FADE_STOP = 47,
+    Y_STRATUM_DELAY_STOP = 48,
+};
+
+/* YNpcThinkWork.followState. */
+enum YFollowState {
+    Y_FOLLOW_READ_ROUTE_CELL = 3,
+    Y_FOLLOW_QUEUE_ROUTE_POINT = 4,
+    Y_FOLLOW_WAIT_FINAL_MOVE = 6,
+    Y_FOLLOW_GATHER_SETUP = 7,
+    Y_FOLLOW_GATHER_MOVE = 9,
+    Y_FOLLOW_FILE_SETUP = 10,
+    Y_FOLLOW_FILE_MOVE = 12,
+    Y_FOLLOW_APPROACH_NEAREST_MARKER = 13,
+    Y_FOLLOW_WAIT_MARKER_MOVE = 15,
+};
+
+/* YPartyLoadWork.state. */
+enum YKyotoLoadState {
+    Y_KYOTO_LOAD_SETUP_YUKARI = 2,
+    Y_KYOTO_LOAD_CREATE_MITSURU = 3,
+    Y_KYOTO_LOAD_SETUP_MITSURU = 4,
+    Y_KYOTO_LOAD_CREATE_FUUKA = 5,
+    Y_KYOTO_LOAD_SETUP_FUUKA = 6,
+    Y_KYOTO_LOAD_CREATE_AIGIS = 7,
+    Y_KYOTO_LOAD_SETUP_AIGIS = 8,
+    Y_KYOTO_LOAD_STOP = 9,
+};
+
+/* YSmapDrawWork.state. */
+enum YSmapDrawState {
+    Y_SMAP_CREATE_CELL_MASK = 2,
+    Y_SMAP_CREATE_FILL_AND_MASK = 12,
+    Y_SMAP_CREATE_CELL_SPRITES = 13,
+    Y_SMAP_DRAW_CELLS = 14,
+    Y_SMAP_REQUEST_FLOOR_FILES = 15,
+    Y_SMAP_LOAD_FLOOR_TEXTURES = 16,
+    Y_SMAP_CREATE_FLOOR_SPRITES = 17,
+    Y_SMAP_DRAW_FLOOR = 18,
+    Y_SMAP_STOP = 19,
+};
+
+/* The time-limit task stops immediately in FINISHED; y_timeLimit.c can set it directly. */
+enum YTimeLimitState {
+    Y_TIME_LIMIT_STATE_WAIT_START = 2,
+    Y_TIME_LIMIT_STATE_GROW = 3,
+    Y_TIME_LIMIT_STATE_COUNTDOWN = 4,
+    Y_TIME_LIMIT_STATE_FINISHED = 6,
+};
+
+/* YUnitCtlWork.chaseState. */
+enum YEneChaseState {
+    Y_ENE_CHASE_READ_ROUTE_CELL = 13,
+    Y_ENE_CHASE_QUEUE_ROUTE_POINT = 14,
+    Y_ENE_CHASE_WAIT_ROUTE = 15,
+    Y_ENE_CHASE_FIND_ACTIVE_PC = 18,
+    Y_ENE_CHASE_READ_TARGET_ROUTE = 20,
+    Y_ENE_CHASE_QUEUE_TARGET_STEP = 21,
+    Y_ENE_CHASE_WAIT_WANDER_RESET = 25,
+};
+
+/* Grid route states. The open-field callback has empty labels for these slots. */
+enum YEneWanderState {
+    Y_ENE_WANDER_STEP_GRID_QUEUE_MOVE = 3,
+    Y_ENE_WANDER_STEP_GRID_WAIT = 4,
+    Y_ENE_WANDER_STEP_GRID_QUEUE_POINT = 7,
+    Y_ENE_WANDER_STEP_GRID_WAIT_ROUTE = 8,
+};
+
+/* YUnitFxWork.phase. */
+enum YKyotoNpcPhase {
+    Y_KYOTO_NPC_PHASE_TURN_TO_ANCHOR = 2,
+    Y_KYOTO_NPC_PHASE_WAIT_TURN = 3,
+    Y_KYOTO_NPC_PHASE_SHOW_ICON = 4,
+    Y_KYOTO_NPC_PHASE_WAIT_ICON_BEAT = 5,
+    Y_KYOTO_NPC_PHASE_RESTORE_PATH = 7,
+};
+
+/* YUnitFxWork.state. */
+enum YKyotoNpcState {
+    Y_KYOTO_NPC_PATROL_POINTS = 2,
+    Y_KYOTO_NPC_START_ROUND_SCRIPT = 3,
+};
+
+/* YUnitWork.exploreState. */
+enum YExploreState {
+    Y_EXPLORE_STEP_SET_CELL_TARGET = 2,
+    Y_EXPLORE_STEP_QUEUE_CELL_MOVE = 3,
+    Y_EXPLORE_STEP_WAIT_MOVES = 5,
+    Y_EXPLORE_STEP_APPROACH_OBJECT = 6,
+    Y_EXPLORE_STEP_HANDLE_CHEST = 7,
+    Y_EXPLORE_STEP_WAIT_TREASURE_FREE = 8,
+};
+
+/* Order of direction checks in follower exploration. The low bit swaps the side preference. */
+enum YExplorePreference {
+    Y_EXPLORE_STRAIGHT_THEN_RIGHT = 2,
+    Y_EXPLORE_STRAIGHT_THEN_LEFT = 3,
+};
+
+/* YUnitWork.soloBattleState. */
+enum YSoloBattleState {
+    Y_SOLO_START_OR_JOIN = 2,
+    Y_SOLO_WAIT_BATTLE = 3,
+    Y_SOLO_REPORT_CONDITION = 4,
+    Y_SOLO_FIND_EXISTING_BATTLE = 5,
+    Y_SOLO_WAIT_EXISTING_BATTLE = 6,
+};
+
 #endif

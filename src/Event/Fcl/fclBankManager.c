@@ -26,7 +26,7 @@
 
 
 s32 fclBankManagerCloseSameSide(FclBankSlot* slot);
-void H_Chrdsp_Release(s16 id);
+void H_Chrdsp_Release(s16 index);
 
 
 /* Region call-cast macros */
@@ -422,11 +422,11 @@ void fclBankManagerUpdateSlots(void)
             case 1:
                 slot->state = 2;
                 slot->flags |= FCL_BANK_SHOWN;
-                slot->flags |= 0x10;
+                slot->flags |= FCL_BANK_FADING;
                 slot->flags &= ~FCL_BANK_READY;
                 slot->fadeFrame = 0;
                 /* fall through */
-            case 2: {
+            case FCL_BANK_STATE_FADE_IN: {
                 s16 flags;
                 s32 x;
 
@@ -457,16 +457,16 @@ void fclBankManagerUpdateSlots(void)
                 }
                 break;
             }
-            case 3:
+            case FCL_BANK_STATE_SHOWN:
                 H_Chrdsp_StartDraw(slot->id, 0);
                 break;
-            case 4:
+            case FCL_BANK_STATE_START_FADE_OUT:
                 slot->state = 5;
-                slot->flags |= 0x10;
+                slot->flags |= FCL_BANK_FADING;
                 slot->flags &= ~FCL_BANK_READY;
                 slot->fadeFrame = 0;
                 /* fall through */
-            case 5: {
+            case FCL_BANK_STATE_FADE_OUT: {
                 s16 frame = ++slot->fadeFrame;
                 H_Chrdsp_SetAlpha(slot->id, 255 - frame * 255 / 5);
                 H_Chrdsp_StartDraw(slot->id, 0);
@@ -539,7 +539,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
                 }
             }
             if ((slot->flags & FCL_BANK_PENDING) == 0 && (slot->flags & FCL_BANK_READY) != 0) {
-                if ((slot->flags & 0x200) != 0) {
+                if ((slot->flags & FCL_BANK_OPEN) != 0) {
                     if ((slot->flags & FCL_BANK_SHOWN) != 0) {
                         slot->flags &= ~0x200;
                     } else if (fclBankManagerCloseSameSide(slot) != 0) {
@@ -574,7 +574,7 @@ void* fclBankManagerUpdateTask(KwlnTask* task)
                         slot->flags &= ~FCL_BANK_USED;
                         H_Chrdsp_Release(slot->id);
                     }
-                } else if ((slot->flags & 0x1000) != 0) {
+                } else if ((slot->flags & FCL_BANK_KILL) != 0) {
                     printf(gFclBankAssertFormat, "fclBankManager.c", 0x2bb);
                     printf("KILL\n");
                     H_Dbprt_FmtLog("KILL\n");
@@ -667,9 +667,9 @@ FclCombineMain* fclCombineCreateContext(void)
     if (gFclCombineContext != 0) {
         return NULL;
     }
-    gFclCombineContext = nmSeqAllocContext(fclCombineUpdateSequence, 0xe0);
+    gFclCombineContext = nmSeqAllocContext(fclCombineUpdateSequence, sizeof(FclCombineMain));
     work = nmSeqGetExtra(gFclCombineContext);
-    work->state = 1;
+    work->state = FCL_COMBINE_STATE_INIT;
     work->panelStream = fclPanelStreamCreate(work);
     fclCombineFillStockSlots(work->slots);
     return work;
@@ -793,7 +793,7 @@ void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase)
             FCL_BANK_APPLY_MOTION(1, FCL_PANEL_EXIT, motion1End);
         }
         break;
-    case 10:
+    case FCL_FUSION_PRESET_ROOT_PAIR:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(2, FCL_PANEL_ENTER, motion2Start);
             FCL_BANK_APPLY_MOTION(3, FCL_PANEL_ENTER, motion3Start);
@@ -802,42 +802,42 @@ void fclCombinePlayScreenPanel(FclCombineMain *bank, s32 preset, s32 phase)
             FCL_BANK_APPLY_MOTION(3, FCL_PANEL_EXIT, motion3End);
         }
         break;
-    case 4:
+    case FCL_FUSION_PRESET_ROOT:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(4, FCL_PANEL_ENTER, motion4Start);
         } else if (phase == FCL_PANEL_EXIT) {
             FCL_BANK_APPLY_MOTION(4, FCL_PANEL_EXIT, motion4End);
         }
         break;
-    case 5:
+    case FCL_FUSION_PRESET_INGREDIENTS:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(5, FCL_PANEL_ENTER, motion5Start);
         } else if (phase == FCL_PANEL_EXIT) {
             FCL_BANK_APPLY_MOTION(5, FCL_PANEL_EXIT, motion5End);
         }
         break;
-    case 6:
+    case FCL_FUSION_PRESET_RECIPES:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(6, FCL_PANEL_ENTER, motion6Start);
         } else if (phase == FCL_PANEL_EXIT) {
             FCL_BANK_APPLY_MOTION(6, FCL_PANEL_EXIT, motion6End);
         }
         break;
-    case 7:
+    case FCL_FUSION_PRESET_HELP:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(7, FCL_PANEL_ENTER, motion7Start);
         } else if (phase == FCL_PANEL_EXIT) {
             FCL_BANK_APPLY_MOTION(7, FCL_PANEL_EXIT, motion7End);
         }
         break;
-    case 8:
+    case FCL_FUSION_PRESET_DETAIL:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(8, FCL_PANEL_ENTER, motion8Start);
         } else if (phase == FCL_PANEL_EXIT) {
             FCL_BANK_APPLY_MOTION(8, FCL_PANEL_EXIT, motion8End);
         }
         break;
-    case 9:
+    case FCL_FUSION_PRESET_CONFIRM:
         if (phase == FCL_PANEL_ENTER) {
             FCL_BANK_APPLY_MOTION(9, FCL_PANEL_ENTER, motion9Start);
         } else if (phase == FCL_PANEL_EXIT) {
@@ -885,20 +885,20 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
             fclDrawPackSprite(x, y, 0.0f, alpha, 1, 0);
         }
         break;
-    case 4:
+    case FCL_FUSION_PRESET_ROOT:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
-    case 5:
+    case FCL_FUSION_PRESET_INGREDIENTS:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 357, y + 415, 0.0f, alpha, sprites[2], 0);
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
-    case 6:
+    case FCL_FUSION_PRESET_RECIPES:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 498, y + 412, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
@@ -915,7 +915,7 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
-    case 9:
+    case FCL_FUSION_PRESET_CONFIRM:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
@@ -982,7 +982,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         if (notice != 0) {
             nmMesWindowRequestCurrentMessage(notice);
         } else {
-            option = fclShopPickGreetingMessage(7);
+            option = fclShopPickGreetingMessage(FCL_SHOP_VELVET_ROOM);
             if (option != -1) {
                 nmMesWindowRequestCurrentMessage(option);
             } else {
@@ -1125,7 +1125,7 @@ s32 fclCombineLoadNodeTakeResult(FclCombineMain* owner)
     if (node == 0 || (obj = node->obj) == 0) {
         return -1;
     }
-    if ((obj->flags & 8) != 0) {
+    if ((obj->flags & NM_OBJECT_FINISHED) != 0) {
         work = nmSeqNodeGetWork(node);
         owner->nodes[FCL_NODE_LOAD - 1] = 0;
         return work->result;

@@ -20,6 +20,8 @@
 #include "Event/Fcl/fclCombineTypes.h"
 #include "pcId.h"
 #include "datCalendarCondition.h"
+#include "Kernel/Kwln/kwlnTask.h"
+#include "hsndIds.h"
 typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -1144,7 +1146,7 @@ u32 comuTimerCreateProcessTask(KwlnTask* parent, u32 timeSlot)
     work = RwMalloc(sizeof(ComuTimerWork), rwMEMHINTDUR_GLOBAL);
     K_ASSERT(work != NULL, 0x836);
     memset(work, 0, sizeof(ComuTimerWork));
-    return (u32)(work->task = kwlnTaskCreate(parent, "comuTimerProcess", 0xe, step,
+    return (u32)(work->task = kwlnTaskCreate(parent, "comuTimerProcess", KWLN_PRIO_COMU_TIMER, step,
                                               comuTimerDestroyProcessTask, work));
 }
 #pragma pop
@@ -1218,7 +1220,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         break;
     case 7:
         MT_Scene_SetModelIconById(work->sceneResourceId, 0x11);
-        mtMiscPlayEventAdx(0, 0x65, 3);
+        mtMiscPlayEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
         work->timer = 0;
         work->timerMax = 50;
         work->state = 8;
@@ -1326,5 +1328,5 @@ KwlnTask* comuTimerCreateRevMailSeqTask(KwlnTask* parent, u16 sceneResourceId)
     work = RwMalloc(sizeof(RevMailSeqWork), rwMEMHINTDUR_GLOBAL);
     memset(work, 0, sizeof(RevMailSeqWork));
     work->sceneResourceId = sceneResourceId;
-    return kwlnTaskCreate(parent, "RevMailSeq", 0x10, comuTimerUpdateRevMailSeqTask, comuTimerDestroyRevMailSeqTask, work);
+    return kwlnTaskCreate(parent, "RevMailSeq", KWLN_PRIO_EVENT_VIEWER_PLUS_1, comuTimerUpdateRevMailSeqTask, comuTimerDestroyRevMailSeqTask, work);
 }

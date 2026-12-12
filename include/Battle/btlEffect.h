@@ -31,10 +31,26 @@ struct FormationMenuState {
   FormationMenuState* child;                  // 0x24
 };
 
+typedef enum BtlDpadDir
+{
+    BTL_DPAD_UP = 2,
+    BTL_DPAD_DOWN = 3
+} BtlDpadDir;
+
+/* The command calculator returns its task state, not the selected BtlCommandId. */
+typedef enum BtlMenuState
+{
+    BTL_CMD_CALC_TARGET = 3,
+    BTL_CMD_CALC_READY = 5,
+    BTL_MENU_RESUME_LIST = 6, /* resume command input on the next frame */
+    BTL_CMD_CALC_ANALYZE = 7,
+    BTL_CMD_CALC_AUTO = 8
+} BtlMenuState;
+
 /* Work of the battle command menu task. */
 typedef struct BtlMenuTask
 {
-    u16 state;                 // 0x00
+    u16 state;                 // 0x00. See BtlMenuState
     u8 pad_02[2];
     BtlAction* action;         // 0x04
     FormationMenuState* menu;  // 0x08
@@ -58,13 +74,17 @@ typedef enum
 /* Packet ids of the message module (module 5) */
 typedef enum
 {
+    BTLMESSAGE_PACKET_UNITCOUNTER = 0x500,
+    BTLMESSAGE_PACKET_HPRATIO = 0x501,
     BTLMESSAGE_PACKET_SKILLNAME = 0x504,
     BTLMESSAGE_PACKET_TEXT = 0x505,
     BTLMESSAGE_PACKET_CAST = 0x506,
     BTLMESSAGE_PACKET_COMMANDNAME = 0x507,
     BTLMESSAGE_PACKET_BATTLEPANELLOAD = 0x508,
+    BTLMESSAGE_PACKET_HITPOPUP = 0x50a,
     BTLMESSAGE_PACKET_FUSIONSPELL = 0x50b,
-    BTLMESSAGE_PACKET_FINISHEFFECT = 0x50c
+    BTLMESSAGE_PACKET_FINISHEFFECT = 0x50c,
+    BTLMESSAGE_PACKET_HIDE_PARTY_PANELS = 0x50d,
 } BtlMessagePacket;
 
 /* The `options` argument of btlAICommandAnySideUnitMatches (a bit mask) */

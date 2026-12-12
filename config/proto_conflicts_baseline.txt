@@ -23,7 +23,6 @@ K_Data_SelectNpcTalkMessage | 1
 K_Draw_CreateColorBoxTask | 1
 K_Field_CreateRootTask | 1
 K_FldDungeon_GetCellMarkerPos | 2
-K_FldFrame_CreateCollisMoverTask | 1
 K_FldFrame_Raycast | 1
 K_FldFrame_SetEplSlotMatrix | 1
 K_FldFrame_SetEplSlotPosition | 1
@@ -102,8 +101,6 @@ datHasSavedEquipment | 1
 datIsComuEventRecordValid | 1
 datPersonaGetHeroPersonaById | 5
 datPersonaInit | 1
-datPsModelGetAmbientColor | 1
-datPsModelGetDirectionalColor | 1
 evtStartNpcLoad | 1
 fclDestroyMessage | 5
 fclMiscCreatePopupWindow | 2

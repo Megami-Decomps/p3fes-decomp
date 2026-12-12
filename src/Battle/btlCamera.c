@@ -54,13 +54,13 @@ u32 btlCameraCommandHasFlag4000(BtlCamera* camera);
 u32 btlCameraAnyTargetIsDead(BtlCamera* camera);
 /* Target-local ABI aliases for btlCameraInitStateWin. */
 void btlCameraClearUnitFadeFlags(void);
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, RwV3d* up);
+void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up);
 extern u8 gBtlAttackDownCameraScriptShinjiroMetisDefault[];
 void btlCameraClearUnitFadeFlags(void);
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, RwV3d* up);
+void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up);
 /* b6070 exact call signatures */
 
-extern void btlCameraAdvanceKeyframes(BtlCamera* camera, f32 step);
+extern void btlCameraAdvanceKeyframes(BtlCamera* curve, f32 step);
 typedef struct F32Vec4 {
     f32 x;
     f32 y;
@@ -69,7 +69,7 @@ typedef struct F32Vec4 {
 } F32Vec4;
 extern u32 FUN_0048dab0(int count, int type, void* points);
 extern void btlMainBlendCameraKeyFrames(f32* out, f32* start, f32* end, f32 t);
-extern f32 tanf(f32 angle);
+extern f32 tanf(f32 x);
 extern f32 func_002d1de0(RtQuat* out, const RwV3d* a, const RwV3d* b);
 
 
@@ -322,11 +322,10 @@ u32 btlCameraIsFusionSpell(BtlCamera* camera)
   return result;
 }
 
-/* Limits a key frame offset: when |x| or |z| of its position exceeds 1500 it moves the destination back along the
- * frame's forward axis; returns 1 when clamped. */
+/* Test X then Z, returning 1 if either magnitude exceeds 1500, even without a write. For each excess, write the
+ * position shifted along rotated +Z if destination and that direction component are nonzero. In place, Z uses the
+ * position after the X step. */
 // FUN_002A3590
-
-
 u32 btlCameraClampOffsetToLimit(BtlCameraKeyFrame *offset,RwV3d *destination)
 {
   f32 tmp[3];
@@ -613,9 +612,9 @@ u32 btlCameraUpdateMoveToPacket(void* work)
         (60.0f * (2.0f * packet->duration)) / 2.0f;
     battle->camera.curve.easeT = 0.5f;
     battle->camera.curve.flags =
-        (u16)(battle->camera.curve.flags & 0xfffd);
+        (u16)(battle->camera.curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_SMOOTHSTEP);
     battle->camera.curve.flags =
-        (u16)(battle->camera.curve.flags | 4);
+        (u16)(battle->camera.curve.flags | BTLCAMERA_CURVE_FLAG_EASE);
 
     return 1;
 }
@@ -699,12 +698,12 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
         radius = 0.0f;
     }
     entry = battle->actionList.tail;
-    revealAll = mode & 0x40;
+    revealAll = mode & BTLCAMERA_GEOMETRY_REVEAL_ALL;
     retainAlpha = mode & 0x10;
     revealLeader = mode & 4;
-    revealActor = mode & 1;
-    revealTargets = mode & 2;
-    revealSameGenus = mode & 8;
+    revealActor = mode & BTLCAMERA_GEOMETRY_REVEAL_ACTOR;
+    revealTargets = mode & BTLCAMERA_GEOMETRY_REVEAL_TARGETS;
+    revealSameGenus = mode & BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS;
     preserveHiddenAlpha = mode & 0x20;
     unlockGeometry = mode & 0x80;
 
@@ -713,15 +712,15 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
             unit = entry->unit;
             if ((unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0) {
                 if (revealAll != 0) {
-                    btlUnitClearFlags(unit, 2);
+                    btlUnitClearFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
                     if (retainAlpha == 0) {
                         unit->cols[1].a = 0xff;
                     }
                     continue;
                 }
                 if (entry == gBtl->actionList.head && revealLeader != 0) {
-                    btlUnitClearFlags(unit, 2);
-                    btlUnitSetFlags(unit, 4);
+                    btlUnitClearFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
+                    btlUnitSetFlags(unit, BTLUNIT_FLAG_OVERRIDE_FADE);
                     if (retainAlpha == 0) {
                         unit->cols[1].a = 0xff;
                     }
@@ -729,8 +728,8 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
                 }
                 if (action != NULL) {
                     if (entry == action && revealActor != 0) {
-                        btlUnitClearFlags(unit, 2);
-                        btlUnitSetFlags(unit, 4);
+                        btlUnitClearFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
+                        btlUnitSetFlags(unit, BTLUNIT_FLAG_OVERRIDE_FADE);
                         if (retainAlpha == 0) {
                             unit->cols[1].a = 0xff;
                         }
@@ -739,8 +738,8 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
                     if (revealTargets != 0) {
                         for (i = 0; i < action->target.targetedCount; i++) {
                             if (entry == action->target.targetedActions[i]) {
-                                btlUnitClearFlags(unit, 2);
-                                btlUnitSetFlags(unit, 4);
+                                btlUnitClearFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
+                                btlUnitSetFlags(unit, BTLUNIT_FLAG_OVERRIDE_FADE);
                                 if (retainAlpha == 0) {
                                     unit->cols[1].a = 0xff;
                                 }
@@ -752,7 +751,7 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
                         }
                     }
                     if (unit->genus == action->unit->genus && revealSameGenus != 0) {
-                        btlUnitClearFlags(unit, 2);
+                        btlUnitClearFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
                         if (retainAlpha == 0) {
                             unit->cols[1].a = 0xff;
                         }
@@ -777,12 +776,12 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
                     distance = 0.0f;
                 }
                 if (distance <= radius) {
-                    btlUnitSetFlags(unit, 2);
+                    btlUnitSetFlags(unit, BTLUNIT_FLAG_CAMERA_FADE);
                     if (preserveHiddenAlpha == 0) {
                         unit->cols[1].a = 0;
                     }
                     if (unlockGeometry != 0) {
-                        btlUnitClearFlags(unit, 4);
+                        btlUnitClearFlags(unit, BTLUNIT_FLAG_OVERRIDE_FADE);
                     }
                 }
             }
@@ -802,7 +801,7 @@ void btlCameraClearUnitFadeFlags(void)
     BtlUnitList* list = &gBtl->unitLists[(u16)index];
     node = list->head;
     while (node != NULL) {
-      btlUnitClearFlags(node, 7);
+      btlUnitClearFlags(node, (BTLUNIT_FLAG_FADE | BTLUNIT_FLAG_CAMERA_FADE | BTLUNIT_FLAG_OVERRIDE_FADE));
       node = node->next;
     }
   }
@@ -875,7 +874,7 @@ void btlCameraKeyFrameCopy3(BtlCameraKeyFrame *destination, const BtlCameraKeyFr
 // FUN_002A4530
 
 
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, RwV3d* up)
+void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up)
 {
   RwV3d diff;
   RwV3d cross1;
@@ -899,12 +898,12 @@ void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, RwV3d
   return;
 }
 // FUN_002A4690
-void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config)
+void btlCameraLookAtQuat(void* out, const void* first, const void* second, const RwV3d* config)
 {
   u8 matrix[64];
 
   btlCameraBuildLookAtFrame((RwMatrix*)matrix, (RwV3d*)second, (RwV3d*)first,
-               (RwV3d*)config);
+               config);
   RtQuatConvertFromMatrix((RtQuat*)out, (const RwMatrix*)matrix);
 }
 /* Main per-frame battle camera function: selects the boss or default camera state entry, runs the state's update,
@@ -1048,7 +1047,7 @@ void btlCameraFreeze(void)
 /* Old-style on purpose: the call sites pass RtQuat*, f32* and the unit-local blend structs (BtlCameraQuatBlend, a work.values array) to the three slerp parameters; rtquat.h and rwplcore.c type them as RtQuat/RtQuatSlerpCache/float*. */
 extern void FUN_004be310();
 extern void FUN_004c6b20(void* out, const void* in);
-extern f32 FUN_0052e930(f32 x);
+extern f32 FUN_0052e930(f32 angle);
 /* This no-argument declaration is caller-specific; the state-table callback uses a camera pointer. */
 
 typedef struct BtlCameraQuatBlend
@@ -2461,16 +2460,16 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     btlCameraSetCurveDuration(camera, 10.0f);
 }
 
-/* Frames an action whose unit has a persona: the end pose looks at the midpoint of the unit and its persona (or at the persona alone when the persona's
- * character record says it stays put), seen from a point 37.5 or 70 degrees to the side of the line to the camera, kept at least 25 units above the floor.
- * NOTIFY plays the camera cue, DISTINCTPOSES = 0 makes the start pose a copy of the end pose. */
 /* measured: btlCameraFrameActionPersona 11 words -> 0 with opt_lifetimes on and the second distance held in `f` (the first of its two lengths) instead of
  * its own local: `f` then has several webs and b210 numbers the later webs after the shared temporaries (matching-levers F.10/F.14), which is what
  * colours the second distance `$f20` before the re-read midpoint values; a separate local stays one web numbered with the declared locals. The
  * second length of the pair is its own local (`topLength`); `f` is reused by the persona-only arm too. */
-// FUN_002a8150
 #pragma push
 #pragma opt_lifetimes on
+/* Build a 2.5-second shot. Even items and fusion spells require personaUnit but frame the actor. Otherwise bit 0
+ * of the Persona's character flags selects a Persona end view (draw flag 1) over a joint view (0). Zero
+ * distinctPoses holds the end pose; notify requests a crossfade. */
+// FUN_002a8150
 void btlCameraFrameActionPersona(BtlCamera* camera, int notify, int distinctPoses)
 {
     RwV3d mid;
@@ -4048,18 +4047,16 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
   case 5:
     btlCameraSkillExecPcBuildFrames(camera,flag1,flag2);
     break;
-  case 6:
+  case BTLCAMERA_SKILL_TARGETING:
     btlCameraFrameActionTargeting(camera, 1);
   }
   return;
 }
 
-/* Update of the SKILL_EXEC_PC camera: by sub-state, once the action's animation flag is set and
- * btlCameraUnitAnimFinished reports the framed unit's animation over, stores camera->animId (0 or 1) into that unit
- * with btlUnitSetPersonaDrawFlag; sub-states 3 and 4 also keep the action geometry set up
- * (btlCameraSetupActionGeometry). */
+/* With a unit in substates 2-6, apply animId to the Persona draw flag when btlCameraUnitAnimFinished succeeds.
+ * Refresh framing in 3 and 5 at framesUntilUpdate == 0. Nonstationary 4 requires a sole target matching
+ * phaseTarget for either the flag update or framing refresh. */
 // FUN_002AC6E0
-
 void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
 {
     BtlAction* action;
@@ -4128,7 +4125,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
     case 5:
         btlCameraSkillExecPcUpdateAnim(camera);
         break;
-    case 6:
+    case BTLCAMERA_SKILL_TARGETING:
         action = camera->action;
         if (action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)
         {
@@ -4510,10 +4507,9 @@ void btlCameraSkillExecEcBuildFramesAlt(BtlCamera* camera, s32 unused)
 #pragma opt_dead_assignments reset
 #pragma opt_loop_invariants reset
 
-/* Camera SKILL_EXEC_EC init: picks the camera mode (btlCameraSelectMode) and builds the frames with btlCameraSkillExecEcBuildFrames /
- * btlCameraSkillExecEcBuildFramesAlt, or the orbit frames btlCameraBuildActorFacingFrames / targeting frames. */
+/* Store the enemy skill camera mode in subState and build the corresponding shot: actor view for 1, standard
+ * frames for 2 or 4, alternate frames for 3 or 5, targeting view for 6. */
 // FUN_002AD680
-
 void btlCameraInitStateSkillExecEc(BtlCamera* camera)
 {
   u16 mode;
@@ -4536,7 +4532,7 @@ void btlCameraInitStateSkillExecEc(BtlCamera* camera)
   case 5:
     btlCameraSkillExecEcBuildFramesAlt(camera,1);
     break;
-  case 6:
+  case BTLCAMERA_SKILL_TARGETING:
     btlCameraFrameActionTargeting(camera, 1);
   }
   return;
@@ -4565,7 +4561,7 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
           unit->sphereRadius * unit->scale * 0.5f, 0x31);
     }
     break;
-  case 6:
+  case BTLCAMERA_SKILL_TARGETING:
     if (((camera->action != NULL) && ((camera->action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0))
        && (btlCameraUnitAnimFinished(camera,camera->animUnit) != 0)) {
       btlUnitSetPersonaDrawFlag(camera->animUnit,camera->animId);
@@ -4784,10 +4780,9 @@ u32 btlCameraBuildCommandFramePair(BtlCamera* camera, u32 mode, BtlCameraKeyFram
 #pragma pop
 #pragma opt_propagation reset
 
-/* Camera COMMAND init: builds the command view key frames with btlCameraBuildCommandFramePair, starts the model crossfade and the
- * curve. */
+/* Ease into the command view over 1.25 seconds from TARGET, ORDER, ENCOUNT or CHANGEFORM if the turn is at most 90
+ * degrees. Otherwise request a crossfade and reset the curve to the final pose. */
 // FUN_002AE150
-
 void btlCameraInitStateCommand(BtlCamera* camera)
 {
   u16 st;
@@ -5369,7 +5364,7 @@ void btlCameraTargetBuildFramesB(BtlCamera* camera, int snapToTarget)
     }
 }
 
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, void* target, u16 skillId, u32 keepSides);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, void* target, u16 skillId, u32 swapSides);
 extern u16 FUN_002c09f0(void* target);
 
 // FUN_002AF7F0
@@ -6249,19 +6244,19 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
   if (((action != NULL) && (action->target.targetedCount == 1)) &&
       (camera->attackCombTarget == action->target.targetedActions[0])) {
     flags = action->activeFlags;
-    if (((flags & 1) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
+    if (((flags & BTLACTION_ACTIVE_HAS_UNIT) != 0) && (action->unit->genus == UNIT_GENUS_PC)) {
       if (((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) ||
           (gBtl->startInfo.enmUnits->encountId != BTLENCOUNT_EREBUS)) {
         switch (gBtl->camera.sameStateCount) {
         case 0:
-          if ((action != NULL) && ((flags & 1) != 0)) {
+          if ((action != NULL) && ((flags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
             btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
                 camera->focus.radius, 0x33);
           }
           break;
         case 1:
         default:
-          if ((action != NULL) && ((flags & 1) != 0)) {
+          if ((action != NULL) && ((flags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
             btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
                 camera->focus.radius, 0x33);
           }
@@ -6585,10 +6580,10 @@ void btlCameraUpdateStateAttackDownE(BtlCamera* camera)
  * read produces 1372/1376 and normalized_diff 0.  Volatile-cast staging was
  * also tested (1384/1376, normalized_diff 653) and is over-window; do not
  * reintroduce it. */
-/* Init of the ATTACK_SLIP camera: frames the target and the attacker from their sphere centres and radii (which one
- * is higher decides the side) and builds the key frames of the stumble shot. */
+/* Reset the stumble shot to one pose, aiming 40 percent of the way from the first target's adjusted sphere center
+ * toward the attacker's adjusted sphere center. Use target radius and camera FOV for distance and keep eye Y at
+ * least 25. */
 // FUN_002b2940
-
 void btlCameraInitStateAttackSlip(BtlCamera* camera)
 {
     struct
@@ -6875,9 +6870,10 @@ void btlCameraUpdateStateFree(void)
 {
 }
 
-/* Camera RESET init: returns the camera to the default battle view from the grid sphere centres and the group centre. */
+/* Reset the curve and current pose to a grid view of both sides. Use the actor or, without an action, the leader.
+ * If centered, take the viewing direction from the leader. Apply the X/Z limit check and request all units be
+ * shown. */
 // FUN_002b3340
-
 void btlCameraInitStateReset(BtlCamera* camera)
 {
     BtlUnit* unit;
@@ -6970,10 +6966,9 @@ void btlCameraUpdateStateReset(void)
 {
 }
 
-/* Init of the ENCOUNT camera: builds two key frames from the group bounds of the sides and the lead unit's grid
- * centre (raised by 0.75 of its height) for the battle-opening shot. */
+/* Build a 1.725-second opening shot looking at the enemy group from the leader's side. Rotate the start by 30
+ * degrees for a group or increase the final distance for a solo party. */
 // FUN_002b3690
-
 void btlCameraInitStateEncount(BtlCamera* camera)
 {
     BtlUnit* unit;
@@ -7038,10 +7033,9 @@ void btlCameraInitStateEncount(BtlCamera* camera)
 
 /* measured: btlCameraInitStateWin MATCH only with opt_loop_invariants on (MISMATCH nd 560 without). */
 #pragma opt_loop_invariants on
-/* Camera WIN init: builds the victory camera key frames from a unit's sphere centre, with a random choice
- * (datCalcRand) and a rotated offset. */
+/* Frame the winner on a six-second, four-pose curve. Randomly start at +60 or -60 degrees, turn 30 degrees per
+ * pose across the unit's front and increase distance by 37.5 units each step. */
 // FUN_002b3980
-
 void btlCameraInitStateWin(BtlCamera* camera)
 {
     struct B3980Scratch {
@@ -7116,9 +7110,9 @@ void btlCameraInitStateWin(BtlCamera* camera)
 }
 #pragma opt_loop_invariants reset
 
-/* Camera CONDITION init: builds the key frames that show a unit's condition (status change) with a rotated offset. */
+/* Frame the unit whose physical condition changed on a ten-second curve. The four poses turn from 65 to -10
+ * degrees in 25-degree steps. Increase the offset length by 25 units per step before flooring eye Y at 5. */
 // FUN_002b3c60
-
 void btlCameraInitStateCondition(BtlCamera* camera)
 {
   RwV3d center;
@@ -7194,9 +7188,9 @@ void btlCameraInitStateCondition(BtlCamera* camera)
   btlCameraSetCurveDuration(camera, 10.0f);
 }
 
-/* Camera ORDER init: frames the turn-order display from the grid sphere centres and the group centre. */
+/* Ease from the current pose to an elevated turn-order view over 0.75 seconds. Bias the group focus toward the
+ * acting unit's grid position and apply the camera limits to both endpoints. */
 // FUN_002b3f80
-
 void btlCameraInitStateOrder(BtlCamera* camera)
 {
   struct Scratch {
@@ -7490,7 +7484,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
 
   state = unit->idleAnimId;
   switch (state) {
-  case 3:
+  case BTLUNIT_ANIM_IDLE_AILMENT:
     *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
     *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
     break;
@@ -7498,7 +7492,7 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
     *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim9First;
     *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim9Second;
     break;
-  case 0x11:
+  case BTLUNIT_ANIM_IDLE_LOWHP:
     if (datCalcEnemyHasTableFlag(unit->datUnit) != 0) {
       *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
       *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
@@ -8221,7 +8215,7 @@ u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
             work->secondAction != NULL && btlActionFindByUnit(work->secondAction->unit) != 0)
         {
             entry = &script->entries[next];
-            if (!(work->flags & 0x10))
+            if (!(work->flags & BTLCAMERA_B64_FLAG_SPHERE_AXIS))
             {
                 func_002d1de0(&rotation, &work->firstAction->unit->pos, &work->secondAction->unit->pos);
             }
@@ -8339,7 +8333,7 @@ u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
         }
         else
         {
-            work->flags &= 0xfffe;
+            work->flags &= (u16)~BTLCAMERA_B64_FLAG_RUNNING;
         }
     }
     else
@@ -8378,8 +8372,8 @@ void btlCameraB64InitWork(B64CameraWork *seq,BtlAction *owner,BtlAction *target,
   if ((mask & 4) != 0) {
     seq->flags = seq->flags | 8;
   }
-  if ((mask & 8) != 0) {
-    seq->flags = seq->flags | 0x10;
+  if ((mask & BTLCAMERA_B64_INIT_SPHERE_AXIS) != 0) {
+    seq->flags = seq->flags | BTLCAMERA_B64_FLAG_SPHERE_AXIS;
   }
   return;
 }

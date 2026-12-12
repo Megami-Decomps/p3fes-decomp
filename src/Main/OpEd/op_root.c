@@ -22,7 +22,7 @@ void opRootStartConfigMenu(void);
 void opRootEnterMainMenu(void);
 u32 clndReturnZeroStub(void);
 void clndBeforeGameOverCalendarRestartStub(void);
-KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
+KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parentTask);
 void* opRootUpdateTask(KwlnTask* task);
 void* opRootUpdateDrawTask(KwlnTask* task);
 void opRootDestroyTask(KwlnTask* task);
@@ -63,15 +63,6 @@ typedef enum OpRootMode
     OPROOT_MODE_GAME_SELECT      = 17, /* the 2-item list: 0 The Journey (Honpen file setup), 1 The Answer (Gojitudan) */
     OPROOT_MODE_GAME_SELECT_WAIT = 18 /* waits for the file setup task, kwlnInitGameData, back to the main menu */
 } OpRootMode;
-
-/* OpRootWork::selectedItem while the root is in OPROOT_MODE_MAIN_MENU: the row of the 4-item list (named from the action each one runs; the row sprites were not read). */
-typedef enum OpRootMenuItem
-{
-    OPROOT_ITEM_LOAD_GAME       = 0, /* Cross -> BGM stop + fade, opRootStartLoadGame (the memory card window in load mode); named from the action (the row sprites were not read) */
-    OPROOT_ITEM_NEW_GAME        = 1, /* Cross -> gmRootSetResult(0) + fade-out + mode 7; gm_root: result 0 = clndCreateNewGameTask / Aiges calendar with datSetScenarioIndex(0) */
-    OPROOT_ITEM_CONFIG          = 2, /* Cross -> mode 15 opRootStartConfigMenu (h_campSystemCreateConfigMenuDrawTask) */
-    OPROOT_ITEM_RETURN_TO_TITLE = 3 /* medium: Cross -> the 2-item game list again (opMenuShowGameList + select 0, mode 0x11); the w5 README's u-title route calls it RETURN TO TITLE */
-} OpRootMenuItem;
 
 /* OpRootWork::selectedItem while the root is in OPROOT_MODE_GAME_SELECT: the row of the 2-item list. */
 typedef enum OpRootGameItem
@@ -158,7 +149,7 @@ void opMenuUpdate(void);
 void opFadeUpdate(void);
 void opRootRestartOpening(void);
 void opRootEnterGameSelectMenu(void);
-void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
+void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
 /* Buttons that end the title's idle wait: every face and shoulder button, SELECT and START. */
 #define OPROOT_TITLE_BUTTONS (HPAD_BTN_L2 | HPAD_BTN_R2 | HPAD_BTN_L1 | HPAD_BTN_R1 | HPAD_BTN_TRIANGLE | HPAD_BTN_CIRCLE | \
                               HPAD_BTN_CROSS | HPAD_BTN_SQUARE | HPAD_BTN_SELECT | HPAD_BTN_START)
@@ -176,11 +167,11 @@ void opRootUpdateMode(void)
     work = sOpRoot;
     if ((~work->flags & 1) == 0)
     {
-        if ((work->flags & 2) && kwlnTaskExists(work->memcardTask) == 0)
+        if ((work->flags & OPROOT_FLAG_MEMCARD_TASK) && kwlnTaskExists(work->memcardTask) == 0)
         {
             work->flags &= ~2;
         }
-        if ((work->flags & 4) && kwlnTaskExists(work->configMenuTask) == 0)
+        if ((work->flags & OPROOT_FLAG_CONFIG_TASK) && kwlnTaskExists(work->configMenuTask) == 0)
         {
             work->flags &= ~4;
         }
@@ -323,13 +314,13 @@ void opRootUpdateMode(void)
                 case OPROOT_ITEM_NEW_GAME:
                     gmRootSetResult(0);
                     H_Fade_FadeOut();
-                    H_Fade_SetType(5);
+                    H_Fade_SetType(HFADE_TRANSITION2);
                     H_Fade_SetDuration(0x14);
                     work->mode = OPROOT_MODE_EXIT_NEW_GAME;
                     break;
                 case OPROOT_ITEM_LOAD_GAME:
                     H_Fade_FadeOut();
-                    H_Fade_SetType(5);
+                    H_Fade_SetType(HFADE_TRANSITION2);
                     H_Fade_SetDuration(0x14);
                     H_Snd_StopBgm();
                     work->mode = OPROOT_MODE_LOAD_START;
@@ -350,7 +341,7 @@ void opRootUpdateMode(void)
             {
                 work->idleFrames = 0;
             }
-            if (!(work->flags & 8) ||
+            if (!(work->flags & OPROOT_FLAG_MENU_KEY_LATCH) ||
                 (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_UP) &&
                  !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DOWN)))
             {
@@ -364,7 +355,7 @@ void opRootUpdateMode(void)
                             work->selectedItem--;
                             if (work->selectedItem == 0)
                             {
-                                work->flags |= 8;
+                                work->flags |= OPROOT_FLAG_MENU_KEY_LATCH;
                             }
                         }
                         else
@@ -381,7 +372,7 @@ void opRootUpdateMode(void)
                             work->selectedItem++;
                             if (work->selectedItem == 3)
                             {
-                                work->flags |= 8;
+                                work->flags |= OPROOT_FLAG_MENU_KEY_LATCH;
                             }
                         }
                         else
@@ -414,7 +405,7 @@ void opRootUpdateMode(void)
             }
             break;
         case OPROOT_MODE_LOAD_WAIT:
-            if (!(work->flags & 2))
+            if (!(work->flags & OPROOT_FLAG_MEMCARD_TASK))
             {
                 if (gMcSaveLoaded != 0)
                 {
@@ -424,7 +415,7 @@ void opRootUpdateMode(void)
                 else
                 {
                     H_Fade_FadeIn();
-                    H_Fade_SetType(5);
+                    H_Fade_SetType(HFADE_TRANSITION2);
                     H_Fade_SetDuration(0x14);
                     work->mode = OPROOT_MODE_LOAD_RETURN;
                 }
@@ -440,7 +431,7 @@ void opRootUpdateMode(void)
             opRootStartConfigMenu();
             break;
         case OPROOT_MODE_CONFIG_WAIT:
-            if (!(work->flags & 4))
+            if (!(work->flags & OPROOT_FLAG_CONFIG_TASK))
             {
                 work->mode = OPROOT_MODE_CONFIG_RETURN;
             }
@@ -492,7 +483,7 @@ void opRootUpdateMode(void)
             {
                 work->idleFrames = 0;
             }
-            if (!(work->flags & 8) ||
+            if (!(work->flags & OPROOT_FLAG_MENU_KEY_LATCH) ||
                 (!(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_UP) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_UP) &&
                  !(gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_DOWN) && !(gPads[HPAD_PORT_1].virtualBtn.pressed & HPAD_BTN_DOWN)))
             {
@@ -506,7 +497,7 @@ void opRootUpdateMode(void)
                             work->selectedItem--;
                             if (work->selectedItem == 0)
                             {
-                                work->flags |= 8;
+                                work->flags |= OPROOT_FLAG_MENU_KEY_LATCH;
                             }
                         }
                         else
@@ -523,7 +514,7 @@ void opRootUpdateMode(void)
                             work->selectedItem++;
                             if (work->selectedItem == 1)
                             {
-                                work->flags |= 8;
+                                work->flags |= OPROOT_FLAG_MENU_KEY_LATCH;
                             }
                         }
                         else
@@ -568,7 +559,7 @@ void opRootStartLoadGame(void)
     gMcSaveLoaded = 0;
     gMcOtherGameSaveMode = 0;
     work->memcardTask = mcCreateProcTask(work->task, 0);
-    work->flags |= 2;
+    work->flags |= OPROOT_FLAG_MEMCARD_TASK;
     work->mode = OPROOT_MODE_LOAD_WAIT;
 }
 
@@ -580,7 +571,7 @@ void opRootStartConfigMenu(void)
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
     work->configMenuTask = h_campSystemCreateConfigMenuDrawTask(work->task);
-    work->flags |= 4;
+    work->flags |= OPROOT_FLAG_CONFIG_TASK;
     work->mode = OPROOT_MODE_CONFIG_WAIT;
 }
 
@@ -596,9 +587,9 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
     u8 color[4];
 
     work = (OpRootWork*)H_Malloc(0x4530);
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "op",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "op",
                         opRootUpdateTask, opRootDestroyTask, work);
-    child = kwlnTaskInitEx("op draw", 0x106f, 1, 2,
+    child = kwlnTaskInitEx("op draw", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, 1, 2,
                          opRootUpdateDrawTask, 0, 0);
     work->drawTask = child;
     kwlnTaskAddChild(task, child);
@@ -622,11 +613,11 @@ KwlnTask* opRootCreateTask(KwlnTask* parent)
     opFadeSetColor((const RwRGBA*)color);
     opFadeIn();
     H_Fade_FadeIn();
-    H_Fade_SetType(5);
+    H_Fade_SetType(HFADE_TRANSITION2);
     H_Fade_SetDuration(10);
     opResRequestLogo();
     root->mode = OPROOT_MODE_LOGO;
-    root->flags |= 1;
+    root->flags |= OPROOT_FLAG_RUNNING;
     return task;
 }
 
@@ -635,7 +626,7 @@ void* opRootUpdateTask(KwlnTask* task)
 {
     opRootUpdateMode();
     K_ASSERT(sOpRoot != NULL, 0x9a);
-    if ((sOpRoot->flags & 1) != 0) {
+    if ((sOpRoot->flags & OPROOT_FLAG_RUNNING) != 0) {
         return KWLNTASK_CONTINUE;
     }
     return KWLNTASK_STOP;
@@ -696,12 +687,12 @@ void opRootRestartOpening(void)
     state = (s32)root->stage;
     switch (state)
     {
-        case 8:
+        case OPROOT_MODE_TITLE:
             opWaitStop();
             opTitleStop();
             break;
-        case 9:
-        case 0x11:
+        case OPROOT_MODE_MAIN_MENU:
+        case OPROOT_MODE_GAME_SELECT:
             opWaitStop();
             opTitleStop();
             opMenuStop();

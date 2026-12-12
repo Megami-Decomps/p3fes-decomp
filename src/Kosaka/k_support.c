@@ -32,6 +32,25 @@
 #include "Kosaka/Field/k_minorIds.h"
 #include "hsndIds.h"
 #include "Yajima/y_misc_internal.h"
+#include "Graphics/Model/mdlEffectIds.h"
+#include "pcId.h"
+
+/* FldEffectDrawWork.kind. */
+enum FldIconKind {
+    FLD_ICON_ICON04_PULSE = 2,
+    FLD_ICON_ICON05_FADE = 3,
+    FLD_ICON_ICON06_PULSE = 4,
+    FLD_ICON_ICON07_FADE = 5,
+};
+
+/* Variant argument of K_Footstep_Play outside the hero branch, not a stream ID. */
+enum FldFootstepVariant {
+    FLD_FOOTSTEP_VARIANT_NON_HERO = 5,
+};
+
+enum FldSpecialFloor {
+    FLD_SPECIAL_FLOOR_THEBEL_2F = 400,
+};
 
 typedef struct
 {
@@ -69,16 +88,16 @@ extern const char gFldAreaNames[][0x1A];
 #include "Kosaka/k_assert.h"
 #include "Script/scrScriptProcess.h"
 #include "libm.h"
-extern s32 K_FldFrame_StartEplSlot(KwlnTask* task, void* data);
+extern s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genus);
+extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 
 
 
 extern s32 K_Support_GetWalkAnimId(s32 charId);
-extern void sdkSndStartStream(s32 bank, s16 stream, s32 variant, s16 pan);
+extern void sdkSndStartStream(s32 bank, s16 cueSlot, s32 variant, s16 pan);
 static const RwV3d sKFootstepDir = { 0.0f, 1.0f, 0.0f }; // 00683bb8
 void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 static u32 sFootstepCounters[RESRC_ID_MASK + 1]; // 00875a50: per resource id, the footstep sound variant counter
@@ -286,7 +305,7 @@ KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent)
     {
         return NULL;
     }
-    return kwlnTaskCreateWithAutoPriority(parent, 10, "supporter proc",
+    return kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "supporter proc",
                                           K_Support_UpdateSupporterProcTask, K_Support_DestroySupporterProcTask, work);
 }
 // Provisional name: 'Supporter' / 'Ready': PeriodicWork.state > 0 = the task has run its first update; true when the task is NULL
@@ -340,7 +359,7 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
     frame = mdlAnimGetCurrentFrame(mdl, 0);
     if (gMtScene->fldMajorId < FLD_MAJOR_BATTLE_FIELD_BASE) {
         position = &mdlGetMatrix(mdl)->pos;
-        resource = (ResrcFldHit*)MT_Scene_GetResListHead(0x15);
+        resource = (ResrcFldHit*)MT_Scene_GetResListHead(RESRC_TYPE_21);
         major = gMtScene->fldMajorId;
         minor = gMtScene->fldMinorId;
         if (major >= 0x14 && major < 0x1d && minor >= 0x32) {
@@ -428,160 +447,160 @@ void K_Footstep_Update(Model* mdl, u16 charId, u16 resTypeId)
                 }
             }
             break;
-        case 2:
+        case PC_YUKARI:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 3:
+        case PC_AIGIS:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 4:
+        case PC_MITSURU:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 5:
+        case PC_JUNPEI:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 6:
+        case PC_FUUKA:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 7:
+        case PC_AKIHIKO:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 8:
+        case PC_KEN:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
-        case 9:
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() == 0) {
                 if (type == MODEL_TYPE_FLDCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                        K_Footstep_Play(resTypeId, material, 5);
+                        K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                     }
                 } else if (type == MODEL_TYPE_BTLCHAR) {
                     matrix = mdlGetMatrix(mdl);
                     if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                        K_Footstep_Play(resTypeId, material, 5);
+                        K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                     }
                 }
             } else {
                 if (type == MODEL_TYPE_FLDCHAR) {
                     if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                        K_Footstep_Play(resTypeId, material, 5);
+                        K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                     }
                 } else if (type == MODEL_TYPE_BTLCHAR) {
                     matrix = mdlGetMatrix(mdl);
                     if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 6.0f && frame < 7.0f) || (frame > 14.0f && frame < 15.0f))) {
-                        K_Footstep_Play(resTypeId, material, 5);
+                        K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                     }
                 }
             }
             break;
-        case 10:
+        case PC_KOROMARU:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
         case 11:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
         case 12:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
         case 13:
             if (type == MODEL_TYPE_FLDCHAR) {
                 if ((animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             } else if (type == MODEL_TYPE_BTLCHAR) {
                 matrix = mdlGetMatrix(mdl);
                 if ((K_FldEvent_ArePosWithinDist(&matrix->pos, &mdlGetMatrix(gFldUnitsPc[0].mdl)->pos, 1600.0f) != 0) && (animId == K_Support_GetRunAnimId(charId)) && ((frame > 8.0f && frame < 9.0f) || (frame > 18.0f && frame < 19.0f))) {
-                    K_Footstep_Play(resTypeId, material, 5);
+                    K_Footstep_Play(resTypeId, material, FLD_FOOTSTEP_VARIANT_NON_HERO);
                 }
             }
             break;
@@ -608,7 +627,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
             RwV3d pos;
             pos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
             pos.y += 240.0f;
-            K_FldFrame_SetEplSlotStatus(work->eplTask, K_FldFrame_StartEplSlot(work->eplTask, &pos), 5);
+            K_FldFrame_SetEplSlotStatus(work->eplTask, K_FldFrame_StartEplSlot(work->eplTask, &pos), MDL_EFFECT_LAYER_2D);
             work->timer = 0;
             work->state++;
         }
@@ -633,7 +652,7 @@ void* K_Support_UpdateTraestProcTask(KwlnTask* task)
                 {
                     H_Fade_FadeOut();
                     H_Fade_SetDuration(1);
-                    H_Fade_SetType(6);
+                    H_Fade_SetType(HFADE_WHITE);
                     work->state++;
                 }
             }
@@ -668,7 +687,7 @@ KwlnTask* K_Support_CreateTraestProcTask(KwlnTask* parent, u32 mode)
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "traest proc",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "traest proc",
                                           K_Support_UpdateTraestProcTask, K_Support_DestroyTraestProcTask, work);
     work->mode = mode;
     if (mode == 0)
@@ -772,8 +791,8 @@ void* K_Support_UpdateFieldIconDrawTask(KwlnTask* task)
     switch (work->kind)
     {
     case 0:
-    case 3:
-    case 5:
+    case FLD_ICON_ICON05_FADE:
+    case FLD_ICON_ICON07_FADE:
         work->anim -= 10;
         alpha = work->anim;
         left = work->screenX;
@@ -794,8 +813,8 @@ void* K_Support_UpdateFieldIconDrawTask(KwlnTask* task)
         right = (32.0f + work->screenX) - (f32)inset;
         bottom = (32.0f + work->screenY) - (f32)inset;
         break;
-    case 2:
-    case 4:
+    case FLD_ICON_ICON04_PULSE:
+    case FLD_ICON_ICON06_PULSE:
         if (++work->anim > 4)
         {
             work->anim = 0;
@@ -891,14 +910,14 @@ void* K_Support_UpdateFieldIconDrawTask(KwlnTask* task)
     {
     case 0:
     case 1:
-    case 2:
-    case 3:
+    case FLD_ICON_ICON04_PULSE:
+    case FLD_ICON_ICON05_FADE:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sFieldIconTextures[0]->raster);
         break;
-    case 4:
+    case FLD_ICON_ICON06_PULSE:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sFieldIconTextures[7]->raster);
         break;
-    case 5:
+    case FLD_ICON_ICON07_FADE:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sFieldIconTextures[8]->raster);
         break;
     }
@@ -1010,7 +1029,7 @@ u32 K_Support_FieldHasPartyPanel(void)
     {
         result = 1;
     }
-    if ((majorId == FLD_MAJOR_ANSWER_DORM && gMtScene->fldMinorId == 10) ||
+    if ((majorId == FLD_MAJOR_ANSWER_DORM && gMtScene->fldMinorId == FLD_MINOR_ANSWER_DORM_LOUNGE) ||
         (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
         (majorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
@@ -1117,7 +1136,7 @@ const char* K_Support_GetCurrentAreaName(void)
     }
     switch (floor)
     {
-    case 0x190:
+    case FLD_SPECIAL_FLOOR_THEBEL_2F:
         return "Thebel 2F";
     case 0x191:
         return "Arqa ???F";
@@ -1248,12 +1267,12 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             }
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(FLG_DORM_EVENT_VARIANT) == 1)
         {
             result = 0;
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
         {
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
             {
@@ -1306,7 +1325,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             result = 1;
         }
         break;
-    case 2:
+    case PC_YUKARI:
         if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 0;
@@ -1326,13 +1345,13 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             result = 0;
         }
         break;
-    case 5:
+    case PC_JUNPEI:
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
             break;
         }
-        if (datGetFlag(0xC2F) == 1)
+        if (datGetFlag(FLG_SANADA_EVENT_MODEL_VARIANT) == 1)
         {
             result = 0;
             break;
@@ -1351,7 +1370,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             result = 0;
         }
         break;
-    case 7:
+    case PC_AKIHIKO:
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
@@ -1371,7 +1390,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             result = 0;
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
@@ -1386,7 +1405,7 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             result = 0;
         }
         break;
-    case 13:
+    case FLD_CHAR_RYOJI_MODEL:
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 0;
@@ -1473,12 +1492,12 @@ s32 K_Support_GetWalkAnimId(s32 charId)
             }
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(FLG_DORM_EVENT_VARIANT) == 1)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
         {
             result = 3;
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET) != 0)
@@ -1519,7 +1538,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 2:
+    case PC_YUKARI:
         if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 1;
@@ -1534,13 +1553,13 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 5:
+    case PC_JUNPEI:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
-        else if (datGetFlag(0xC2F) == 1)
+        else if (datGetFlag(FLG_SANADA_EVENT_MODEL_VARIANT) == 1)
         {
             result = 1;
         }
@@ -1554,7 +1573,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 7:
+    case PC_AKIHIKO:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1570,7 +1589,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 10:
+    case PC_KOROMARU:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1582,7 +1601,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 13:
+    case FLD_CHAR_RYOJI_MODEL:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1594,7 +1613,7 @@ s32 K_Support_GetWalkAnimId(s32 charId)
         }
         break;
 
-    case 6:
+    case PC_FUUKA:
         if (gMtScene->fldMajorId == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
@@ -1702,12 +1721,12 @@ s32 K_Support_GetRunAnimId(s32 charId)
             }
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xe00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(FLG_DORM_EVENT_VARIANT) == 1)
         {
             result = 1;
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xe60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
         {
             result = 5;
             if (datGetFlag(FLG_HERO_HANDS_IN_POCKET))
@@ -1748,7 +1767,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 2:
+    case PC_YUKARI:
         if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL || gMtScene->fldMajorId == FLD_MAJOR_DORM)
         {
             result = 2;
@@ -1763,13 +1782,13 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 5:
+    case PC_JUNPEI:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
             result = 1;
         }
-        else if (datGetFlag(0xc2f) == 1)
+        else if (datGetFlag(FLG_SANADA_EVENT_MODEL_VARIANT) == 1)
         {
             result = 2;
         }
@@ -1783,7 +1802,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 7:
+    case PC_AKIHIKO:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1799,7 +1818,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 10:
+    case PC_KOROMARU:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1811,7 +1830,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 13:
+    case FLD_CHAR_RYOJI_MODEL:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1823,7 +1842,7 @@ s32 K_Support_GetRunAnimId(s32 charId)
         }
         break;
 
-    case 6:
+    case PC_FUUKA:
         major = gMtScene->fldMajorId;
         if (major == FLD_MAJOR_GODAIGO && gMtScene->fldMinorId == FLD_MINOR_GODAIGO_BIG_HOT_SPRING)
         {
@@ -1882,11 +1901,11 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
         {
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(0xE00) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_DORM && datGetFlag(FLG_DORM_EVENT_VARIANT) == 1)
         {
             break;
         }
-        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(0xE60) == 1)
+        if (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && datGetFlag(FLG_SCHOOL_EVENT_VARIANT) == 1)
         {
             result = RpRandom() % 3 + 6;
             break;
@@ -2112,7 +2131,7 @@ void K_Support_DestroySetFreeCameraProcTask(KwlnTask* task)
 }
 
 // FUN_001e0510
-KwlnTask* K_Support_CreateSetFreeCameraProcTask(KwlnTask* parent, void* resource)
+KwlnTask* K_Support_CreateSetFreeCameraProcTask(KwlnTask* parent, RwCamera* resource)
 {
     FldEffectResourceWork* work;
     KwlnTask* task;
@@ -2121,7 +2140,7 @@ KwlnTask* K_Support_CreateSetFreeCameraProcTask(KwlnTask* parent, void* resource
     {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "set free camera proc",
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "set free camera proc",
                                           K_Support_UpdateSetFreeCameraProcTask, K_Support_DestroySetFreeCameraProcTask, work);
     work->camera = resource;
     return task;

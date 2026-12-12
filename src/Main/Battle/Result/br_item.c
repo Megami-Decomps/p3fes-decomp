@@ -521,12 +521,10 @@ void brItemDrawStockOverBg(void)
     }
 }
 
-/* Create the 'stock over bg' task of the item-stock-overflow overlay: allocate the BrItemWork, register the task
- * (priority 0x18b5, update/destroy callbacks) as a child of `parent` and place the full-screen (640 x 448) fade quad
- * with depth order 10 and its colour. */
+/* Create and return the item-discard background task under parent. Initialize a transparent 640-by-448 fade quad
+ * and start the overlay, retaining the battle_data sprite pack. The destroy callback clears the shared work and
+ * task slots sBrItem and sBrItem374. */
 // FUN_0025F370
-
-
 KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
 {
     BrItemWork* work;
@@ -535,7 +533,7 @@ KwlnTask* brItemCreateStockOverBgTask(KwlnTask* parent, void* battle_data)
     u8 color[4];
 
     work = RwMalloc(sizeof(*work), rwMEMHINTDUR_GLOBAL);
-    task = kwlnTaskInitEx("stock over bg", 0x18b5, 1, 2,
+    task = kwlnTaskInitEx("stock over bg", KWLN_PRIO_ETC_DRAW_MINUS_10, 1, 2,
                           brItemUpdateStockOverBgTask,
                           brItemDestroyStockOverBgTask, work);
     kwlnTaskAddChild(parent, task);

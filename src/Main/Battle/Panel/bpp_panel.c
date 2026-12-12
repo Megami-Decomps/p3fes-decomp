@@ -10,6 +10,7 @@
 #include "libm.h"
 #include "libc.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "Main/g_data.h"
 
 void bppPanelAnimateParameterLayout(BppPanelWork* work);
 void bppPanelSetDigits(BppDigit* digits, u32 value);
@@ -28,7 +29,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work);
  * Flags = 0, originX = originY = 100, partyId = the pc id, portrait frames of bpResGetPartyTexture(pcId) set into
  * frameQuad[], condition/HP/SP quads. */
 // FUN_0022c720
-void bppPanelInit(BppPanelWork* object, u32 style)
+void bppPanelInit(BppPanelWork* object, u32 pcId)
 {
     void*table;
     void*resource;
@@ -37,8 +38,8 @@ void bppPanelInit(BppPanelWork* object, u32 style)
     table = bpResGetTexture(3);
     object->originX = 100.0f;
     object->originY = 100.0f;
-    object->partyId = (u16)style;
-    resource = bpResGetPartyTexture(style);
+    object->partyId = (u16)pcId;
+    resource = bpResGetPartyTexture(pcId);
     bpTexSetQuadFrame(&object->frameQuad[0],
                  bpTexGetFrame(resource, 0));
     resource = bpTexGetFrame(resource, 1);
@@ -51,7 +52,7 @@ void bppPanelInit(BppPanelWork* object, u32 style)
     bpTexSetQuadFrame(&object->meterShadeQuad, resource);
     object->primaryAnimation = 0;
     object->secondaryAnimation = 0;
-    object->flags |= 1;
+    object->flags |= BPP_PANEL_FLAG_INITIALIZED;
 }
 
 // FUN_0022C850
@@ -476,7 +477,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[3] = 0xff;
     }
     bpTexSetQuadColor(&work->spGauge, color.rgba);
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPP_PANEL_FLAG_SHOW_CONDITION) != 0)
     {
         frame = bpTexGetFrame(table3, bppPanelGetConditionFrame(work->condition));
         rect[0] = 116.0f + posX;
@@ -499,16 +500,16 @@ void bppPanelUpdateLayout(BppPanelWork* work)
                  * shape (docs/matching-levers.md F.10). */
                 colorIndex = 0;
                 break;
-            case 2:
+            case PHYSICAL_CONDITION_GREAT:
                 colorIndex = 1;
                 break;
-            case 3:
+            case PHYSICAL_CONDITION_TIRED:
                 colorIndex = 2;
                 break;
-            case 4:
+            case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                 colorIndex = 3;
                 break;
-            case 5:
+            case PHYSICAL_CONDITION_SICK:
                 colorIndex = 4;
                 break;
             }
@@ -621,7 +622,7 @@ void bppPanelRenderQuads(BppPanelWork* work)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(work->spGauge.vertex, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->spGauge.vertex, 4, 0, 2, 3);
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPP_PANEL_FLAG_SHOW_CONDITION) != 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table3, bppPanelGetConditionFrame(work->condition))));
         RwIm2DRenderTriangle(work->conditionQuad.vertex, 4, 0, 1, 2);
@@ -651,14 +652,14 @@ void bppPanelSetCondition(BppPanelWork* panel, u32 command)
         panel->flags &= ~2u;
         break;
     case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case PHYSICAL_CONDITION_GREAT:
+    case PHYSICAL_CONDITION_TIRED:
+    case PHYSICAL_CONDITION_SLIGHTLY_SICK:
+    case PHYSICAL_CONDITION_SICK:
         mapped = bppPanelGetConditionFrame(panel->condition);
         bpTexSetQuadFrame(&panel->conditionQuad,
                      bpTexGetFrame(table, mapped));
-        panel->flags |= 2;
+        panel->flags |= BPP_PANEL_FLAG_SHOW_CONDITION;
         break;
     }
 }
@@ -669,13 +670,13 @@ u32 bppPanelGetConditionFrame(u32 command)
     switch (command) {
     case 1:
         return 0xd;
-    case 2:
+    case PHYSICAL_CONDITION_GREAT:
         return 0xc;
-    case 3:
+    case PHYSICAL_CONDITION_TIRED:
         return 0xe;
-    case 4:
+    case PHYSICAL_CONDITION_SLIGHTLY_SICK:
         return 0xf;
-    case 5:
+    case PHYSICAL_CONDITION_SICK:
         return 0x10;
     default:
         K_ASSERT(0, 0x42d);
@@ -832,49 +833,49 @@ void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
     }
     if ((event & 0x80000) != 0) {
         work->badStatusLayout = 8;
-        work->flags |= 4;
+        work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
     } else {
         code = ((u64)event << 0x2c) >> 0x2c;
         switch (code) {
         case UNIT_BADSTATUS_CHARM:
             work->badStatusLayout = 0;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_DISTRESS:
             work->badStatusLayout = 1;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_DIZZY:
             work->badStatusLayout = 2;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_FEAR:
             work->badStatusLayout = 3;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_RAGE:
             work->badStatusLayout = 4;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_FREEZE:
             work->badStatusLayout = 5;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_SHOCK:
             work->badStatusLayout = 6;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_POISON:
             work->badStatusLayout = 7;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         case UNIT_BADSTATUS_OVERHEAT:
             work->badStatusLayout = 10;
-            work->flags |= 4;
+            work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
         }
     }
-    if ((work->flags & 4) != 0) {
+    if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0) {
         bppPanelBuildParameterLayout(work);
     }
 }

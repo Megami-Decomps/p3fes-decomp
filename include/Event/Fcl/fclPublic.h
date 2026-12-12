@@ -9,7 +9,7 @@ struct FclShopReward;
 void fclShopDrawRequestTitle(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 void fclShopDrawRequestDescription(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 s32 fclShopGetRequestState(s16 requestId);
-s16 fclShopGetRequestSortKey(s16 slot);
+s16 fclShopGetRequestSortKey(s16 requestId);
 s32 fclShopGetRequestEndMonth(s16 requestId);
 s32 fclShopGetRequestEndDay(s16 requestId);
 struct FclShopReward *fclShopGetRequestReward(s16 requestId);
@@ -21,7 +21,7 @@ typedef struct RwRGBAReal RwRGBAReal;
 
 u32 fclMiscCreatePopupWindow(BmdHeader* bmd);
 
-u8 fclMiscShowMessage(u32 resource);
+u8 fclMiscShowMessage(u32 recordIndex);
 
 void fclMiscCreateMsgAssistTask(void);
 

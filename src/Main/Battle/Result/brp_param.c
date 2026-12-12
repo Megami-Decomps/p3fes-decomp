@@ -974,7 +974,7 @@ void edSrInitScrollWork(EdScrollWork* work)
     work->color.g = 0xff;
     work->color.b = 0xff;
     work->color.a = 0xff;
-    dark = datGetFlag(0xb8e);
+    dark = datGetFlag(FLG_STAFF_ROLL_A);
     if (dark != 0) {
         kwlnSetClearColor(0xff, 0xff, 0xff, 0xff);
     } else {

@@ -3,6 +3,13 @@
 
 #include "Utils.h"
 
+/* BrpResWork request and loaded bits. */
+typedef enum BrpResource
+{
+    BRP_RES_BIRTH_ARCHIVE = 0x1,
+    BRP_RES_COMBINE_MESSAGES = 0x2
+} BrpResource;
+
 /* Entry of the persona-grow resource pack: where the entry's data starts (from the pack's start) and its size. */
 typedef struct BrpResourceEntry
 {

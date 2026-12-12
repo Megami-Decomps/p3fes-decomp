@@ -8,6 +8,12 @@ typedef struct KwlnTask KwlnTask;
 #include "Main/Battle/Result/br_res.h"
 #include "Main/OpEd/op_fade_mid.h"
 
+typedef enum BrpRootFlag
+{
+    BRP_ROOT_RUNNING = 0x1,
+    BRP_ROOT_LEVEL_MESSAGE_PENDING = 0x2
+} BrpRootFlag;
+
 typedef enum
 {
     OPFADE_STATE_START,
@@ -57,5 +63,10 @@ void opFadeIn();
 void opFadeOut();
 
 u32 opFadeIsRunning(void);
+
+typedef enum OpFadeFlags
+{
+    OP_FADE_RUNNING = 0x1
+} OpFadeFlags;
 
 #endif

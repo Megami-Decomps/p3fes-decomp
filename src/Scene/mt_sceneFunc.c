@@ -67,7 +67,7 @@ extern const char* const gMtSceneIconEffectPaths[26]; // 25 paths followed by a 
 extern f64 acos(f64 value);
 void MT_Scene_StopShake(void);
 void MT_Scene_DrawEffectsSorted(Resrc* head);
-void mdlEffectFlushInLayer(Model* mdl, s32 type);
+void mdlEffectFlushInLayer(Model* effect, s32 layer);
 void MT_Scene_UpdateShake(void);
 void MT_Scene_ApplyCameraResource(ResrcType07* res);
 
@@ -140,7 +140,7 @@ u32 MT_Scene_SetResRenderTexShadowMode(Resrc* res, int enable);
 u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId,int enable);
 void MT_Scene_UnlinkCameraRes(u16 resId);
 
-void MT_Scene_GetCameraResPosition(RwV3d* outVec, ResrcType07* anchor, f32 scale);
+void MT_Scene_GetCameraResPosition(RwV3d* outVec, ResrcType07* cameraRes, f32 distance);
 void MT_Scene_WrapObjectAngles(int object);
 void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut);
 extern void MT_Scene_GetAngleDelta(float *from, float *to, float *deltaOut);
@@ -1063,7 +1063,7 @@ static inline void mtSceneQueueIconRelease(void** slot, void* effect)
 
     if (effect != NULL) {
         timer = RwCalloc(1, sizeof(*timer), rwMEMHINTDUR_GLOBAL);
-        if (kwlnTaskCreate(NULL, "IconEplDestroyDell", 0x1cef, MT_Scene_UpdateIconEplDestroyDellTask, MT_Scene_DestroyIconEplDestroyDellTask, timer) != NULL) {
+        if (kwlnTaskCreate(NULL, "IconEplDestroyDell", KWLN_PRIO_ICON_EPL_DESTROY, MT_Scene_UpdateIconEplDestroyDellTask, MT_Scene_DestroyIconEplDestroyDellTask, timer) != NULL) {
             timer->framesLeft = 2;
             timer->effect = effect;
         }
@@ -1358,8 +1358,8 @@ void MT_Scene_UnlinkCameraRes(u16 cameraResId)
  * by the X, Y and Z angles (degrees): the position of a camera that looks at `input` with that orientation from that
  * distance. */
 // FUN_003BB450
-void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, float angle_x,
-                 float angle_z, float *result)
+void MT_Scene_OffsetPointByRotation(float *input, float scale, float angleX, float angleY,
+                 float angleZ, float *result)
 {
   RwV3d axis0 __attribute__((aligned(8)));
   RwV3d transformed;
@@ -1391,9 +1391,9 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angle_y, fl
   matrix.pos.x = 0.0f;
   matrix.flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
 
-  RwMatrixRotate(&matrix, axisPointer, angle_x, 1);
-  RwMatrixRotate(&matrix, &axis1, angle_y, 1);
-  RwMatrixRotate(&matrix, &axis3, angle_z, 1);
+  RwMatrixRotate(&matrix, axisPointer, angleY, 1);
+  RwMatrixRotate(&matrix, &axis1, angleX, 1);
+  RwMatrixRotate(&matrix, &axis3, angleZ, 1);
   RwV3dTransformVector(&transformed, &axis0, &matrix);
 
   source = *(RwV3d *)input;
@@ -1501,10 +1501,9 @@ void MT_Scene_ApplyCameraResource(ResrcType07* res)
 #pragma push
 /* Removing this loses FUN_003bb9b0 (MATCH nd0 -> MISMATCH nd143) - measured W161. */
 #pragma opt_loop_invariants on
-/* Wraps the three Euler angles into the range 0 <= angle < 360 degrees. */
+/* Wrap three Euler angles in place, in degrees. For each axis subtract 360 while at least 360, then add 360 while
+ * negative. The upper bound is not rechecked after addition. */
 // FUN_003BB9B0
-
-
 void MT_Scene_WrapAngles(float *angles)
 
 
@@ -1553,10 +1552,9 @@ void MT_Scene_WrapObjectAngles(int object)
 #pragma push
 /* opt_loop_invariants on: measured off nd 95, object 236/240; on nd 0, object 228/240 (MATCH); retain on. */
 #pragma opt_loop_invariants on
-/* Per axis, the shortest signed angle (in -180..180 degrees) from one rotation to another. */
+/* Write the shortest signed rotation from each source angle to its destination, in degrees. Each of the three
+ * results lies in (-180, 180], with half-turn ties resolved to +180. */
 // FUN_003BBAA0
-
-
 void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut)
 {
   int axis;
@@ -1611,11 +1609,10 @@ void MT_Scene_GetDirectionYaw(const float* direction, float* angles)
     angles[2] = 0.0f;
   }
 }
-/* Evaluates a cubic Bezier at t for the four control values per axis in x[], y[], z[] (Bernstein weights) and stores the point in outX / outY /
- * outZ. */
+/* Cubic Bezier (Bernstein weights). */
+/* Read four control points from separate x, y and z arrays and write the three coordinates at t. The endpoints are
+ * t = 0 and 1; the parameter is not clamped. */
 // FUN_003BBC90
-
-
 void MT_Scene_EvalCubicBezier(float t, float *x, float *y, float *z, float *outX,
                   float *outY, float *outZ)
 {
@@ -1734,10 +1731,9 @@ float MT_Scene_EvalEasing(u32 easeMode, float length, float elapsed)
   MT_Scene_SampleCurve(&sample, elapsed, &sample.outX);
   return sample.outY * length;
 }
-/* Length of the part of one Bezier segment between parameters t0 and t1: evaluates both end points (MT_Scene_EvalCubicBezier), stores them in
- * start / end and returns their distance. */
+/* Write the two XYZ samples at t0 and t1 and return their straight-line distance in path units, not the arc length
+ * between them. */
 // FUN_003BBFD0
-
 float MT_Scene_GetCurveSegmentLength(float t0, float t1, float* cx, float* cy,
                                      float* cz, float* start, float* end)
 {
@@ -1764,10 +1760,11 @@ float MT_Scene_GetCurveSegmentLength(float t0, float t1, float* cx, float* cy,
   end[2] = secondZ;
   return length;
 }
-/* Length of a Bezier path: for every segment sums 20 straight steps (parameter step gSceneCurveStep) of MT_Scene_GetCurveSegmentLength. */
 /* measured: MT_Scene_GetCurveLength nd 190 -> 0 with opt_loop_invariants on (segment base formed once per segment). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Approximate total path length in coordinate units by summing 20 chords per cubic segment. Adjacent segments
+ * share an endpoint; an empty path returns zero. */
 // FUN_003BC0E0
 float MT_Scene_GetCurveLength(ScenePath* path)
 {
@@ -2250,7 +2247,7 @@ void* MT_SceneFunc_UpdateSceneMngDrawTask(KwlnTask* sceneMngDrawTask)
     Resrc* res;
     ResrcEffect* effect;
 
-    res = MT_Scene_GetResListHead(6);
+    res = MT_Scene_GetResListHead(RESRC_TYPE_06);
     MT_Scene_DrawEffectsSorted(res);
     for (; res != NULL; res = res->next)
     {
@@ -2279,7 +2276,7 @@ KwlnTask* MT_SceneFunc_CreateTasks()
 
     sceneMngTask = kwlnTaskCreate(NULL,
                                   "SceneManager Task",
-                                  110,
+                                  KWLN_PRIO_SCENE_MANAGER,
                                   MT_SceneFunc_UpdateSceneMngTask,
                                   MT_SceneFunc_DestroySceneMngTask,
                                   NULL);
@@ -2287,7 +2284,7 @@ KwlnTask* MT_SceneFunc_CreateTasks()
 
     kwlnTaskCreate(sceneMngTask,
                    "SceneManager Draw",
-                   2109,
+                   KWLN_PRIO_3D_DRAW_BEGIN_PLUS_11,
                    MT_SceneFunc_UpdateSceneMngDrawTask,
                    NULL,
                    NULL);

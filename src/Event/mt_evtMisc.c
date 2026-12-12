@@ -54,9 +54,9 @@ extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 
 extern EvtChildNode gEvtEaseClipboard; // the child copied by evtEaseClipboardCopy
 extern EvtRecordTable gEvtChildTemplateTable[];
-extern void FUN_00359380(f32 param_1,void *param_2,int param_3);
-extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *category,int *variant);
-extern u32 MT_Scene_SetResActive(int param_1,int enabled);
+extern void FUN_00359380(f32 length,void *mat,int saveAndRestoreRenderState);
+extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *outPcId,int *outVariant);
+extern u32 MT_Scene_SetResActive(int res,int enabled);
 // Provisional name: it duplicates EvtLightBurst.count; the release uses the global, so it is a last-created count, not a per-burst one; "LightBurst" is itself a provisional (editor-only) name
 extern u32 sEvtLightBurstRowCount;
 extern u32 gEvtEaseClipboardKind;
@@ -72,7 +72,7 @@ struct EvtMiscWork;
 struct Resrc;
 void evtApplyLightSlotToResource(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *sourceResource);
 int mtMiscQueuedSoundNoop();
-s32 mdlFileDecodePcModelId(u16 type, u16 id, u32 *visible, s32 *state);
+s32 mdlFileDecodePcModelId(u16 type, u16 id, u32 *outPcId, s32 *outVariant);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern SceneLightSlot gSceneLightSlots[];
 
@@ -1011,12 +1011,12 @@ void evtChildTemplateFree(void)
     }
     RwFree(gEvtChildTemplateTable[0].entries);
     pool = count * (s32)sizeof(*records);
-    if (pool < 13 && pool >= 0 && pool != 9) {
+    if (pool < 13 && pool >= 0 && pool != EVT_POOL_LIGHT_BLOCK) {
       switch (pool) {
       case 0:
-      case 4:
-      case 5:
-      case 6:
+      case EVT_POOL_PM1:
+      case EVT_POOL_PM2:
+      case EVT_POOL_PM3:
         gEvtAllocationPoolBytes[pool] = 0;
         break;
       default:
@@ -1099,14 +1099,10 @@ float evtMenuLayerDepth(int layer)
 }
 
 
-/* Editor text helper: formats a string with the given style at (x, y) and depth, drawing it as 8-pixel characters,
- * with the extra-column advance kept in the work block. */
+/* Queue an editor line at pixel coordinates (x, y) with the given depth. The formatted text must fit 256 bytes
+ * including NUL and be safe as a second format string with no arguments. Avoid styles 2 and 3: they leave the
+ * color unset. */
 // FUN_0038A260
-
-
-
-
-
 void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
 {
   va_list args;
@@ -1199,10 +1195,10 @@ u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* 
 
   switch (type) {
   case 1:
-  case 2:
-  case 3:
-  case 4:
-  case 5:
+  case EVT_MESSAGE_SOURCE_REF1:
+  case EVT_MESSAGE_SOURCE_REF2:
+  case EVT_MESSAGE_SOURCE_REF3:
+  case EVT_MESSAGE_SOURCE_REF4:
     resolved = 0;
     if (evtCutinGetSequenceValue(work, record->selector - 1, &resolved) == 1) {
       if (resolved == 0xffff) {
@@ -1215,7 +1211,7 @@ u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* 
     }
     break;
 
-  case 6:
+  case EVT_MESSAGE_SOURCE_JOUTYUU:
     return 0;
 
   default:
@@ -2175,10 +2171,10 @@ static inline s32 evtCutFlagKeyIsActive(EvtEventWork* work, const EvtChildNode* 
     u16 resolved;
     switch (data->selector) {
     case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case EVT_MESSAGE_SOURCE_REF1:
+    case EVT_MESSAGE_SOURCE_REF2:
+    case EVT_MESSAGE_SOURCE_REF3:
+    case EVT_MESSAGE_SOURCE_REF4:
         resolved = 0;
         if (evtCutinGetSequenceValue(work, data->selector - 1, &resolved) == 1) {
             if (resolved != 0xffff)
@@ -2186,7 +2182,7 @@ static inline s32 evtCutFlagKeyIsActive(EvtEventWork* work, const EvtChildNode* 
             return 0;
         }
         return 0;
-    case 6:
+    case EVT_MESSAGE_SOURCE_JOUTYUU:
         return 0;
     default:
         break;
@@ -2589,7 +2585,7 @@ void evtClearQueuedSounds(EvtEventWork *work)
 // FUN_0038D790
 void evtChildEnsurePathBlock(EvtChildNode* child)
 {
-    void* block;
+    EvtBezierPath* block;
 
     if (child->ownedPath == NULL) {
         block = RwCalloc(1, 0x130, 0x40000);
@@ -2639,7 +2635,7 @@ void evtBezierPathToCurve(const EvtBezierPath *source, MtSceneCurve *destination
 #pragma opt_propagation reset
 #pragma pop
 // FUN_0038D910
-void evtNpcDeactivateIfHidden(ResrcModelNpc* res)
+void evtNpcDeactivateIfHidden(ResrcModelNpc* npc)
 {
   Model *mdl;
   u32 visible;
@@ -2647,9 +2643,9 @@ void evtNpcDeactivateIfHidden(ResrcModelNpc* res)
 
   visible = 0;
   state = 0;
-  mdl = res->mdl;
+  mdl = npc->mdl;
   if ((mdlFileDecodePcModelId(mdl->type,mdl->id,&visible,&state) == 1) && (visible == 0)) {
-    MT_Scene_SetResActive((int)res,0);
+    MT_Scene_SetResActive((int)npc,0);
   }
 }
 

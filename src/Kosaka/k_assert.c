@@ -7,7 +7,7 @@ void K_Assert(const char* file, s32 line)
 }
 
 // FUN_0019d400
-void K_Abort(const char* str, const char* file, s32 line)
+void K_Abort(const char* message, const char* file, s32 line)
 {
     // stub func in retail
 

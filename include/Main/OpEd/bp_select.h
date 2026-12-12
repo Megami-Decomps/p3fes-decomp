@@ -8,4 +8,10 @@ void bpSelectDraw(void);
 void bpSelectShow(void);
 void bpSelectHide(void);
 
+typedef enum BpSelectFlags
+{
+    BP_SELECT_FLAG_SHOWN  = 0x1,
+    BP_SELECT_FLAG_HIDING = 0x2
+} BpSelectFlags;
+
 #endif

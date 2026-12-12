@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Main/Social/sfl_ids.h"
 #include "Main/Social/sfl_cursor.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
@@ -66,7 +67,7 @@ void sflScriptStartQueuedCommands(void)
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     work = gSflScriptWork;
     work->executeCursor = work->bufferStart;
-    work->flags |= 1;
+    work->flags |= SFL_SCRIPT_FLAG_RUNNING;
 }
 
 // FUN_00259690
@@ -85,15 +86,12 @@ void sflScriptConfigureCommandBuffer(u32 buffer, u32 capacity)
 u32 sflScriptIsRunning(void)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    return gSflScriptWork->flags & 1;
+    return gSflScriptWork->flags & SFL_SCRIPT_FLAG_RUNNING;
 }
 
-/* Runs the queued shuffle script: for each command at executeCursor calls its handler
- * (gSflScriptCommands[opcode].handler) with the parameter block, advancing the cursor past the aligned parameters,
- * until a handler returns 0 (it must wait). */
+/* Run queued shuffle commands while active, passing 4-byte-aligned parameters or NULL. Advance to the next 16-bit
+ * opcode only on a nonzero handler result; zero leaves the cursor in place for a wait or END. */
 // FUN_00259740
-
-
 void sflScriptDispatchCommands(void)
 
 
@@ -230,7 +228,7 @@ void sflScriptQueueCloseCommand(s32 first, s32 count)
     }
     params[0] = first;
     params[1] = count;
-    sflScriptAppendCommand(3, params);
+    sflScriptAppendCommand(SFL_SCRIPT_CLOSE, params);
 }
 
 // FUN_00259b00
@@ -240,7 +238,7 @@ void sflScriptQueueWaitCommand(u16 frames)
 
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     arg = frames;
-    sflScriptAppendCommand(2, &arg);
+    sflScriptAppendCommand(SFL_SCRIPT_WAIT, &arg);
 }
 
 // FUN_00259b60
@@ -250,14 +248,14 @@ void sflScriptQueueOpenCommand(u16 index)
 
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     arg = index;
-    sflScriptAppendCommand(4, &arg);
+    sflScriptAppendCommand(SFL_SCRIPT_OPEN, &arg);
 }
 
 // FUN_00259bc0
 void sflScriptQueueWaitForActionsCommand(void)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    sflScriptAppendCommand(5, 0);
+    sflScriptAppendCommand(SFL_SCRIPT_WAIT_FOR_ACTIONS, 0);
 }
 
 
@@ -267,7 +265,7 @@ void sflScriptQueueWaitForActionsCommand(void)
 void sflScriptQueueStartActionsCommand(void)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    sflScriptAppendCommand(6, 0);
+    sflScriptAppendCommand(SFL_SCRIPT_START_ACTIONS, 0);
 }
 
 // FUN_00259c60
@@ -277,14 +275,14 @@ void sflScriptQueueSetCardValueCommand(s32 value)
 
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     arg = value;
-    sflScriptAppendCommand(7, &arg);
+    sflScriptAppendCommand(SFL_SCRIPT_SET_CARD_VALUE, &arg);
 }
 
 // FUN_00259cc0
 void sflScriptQueueShuffleCommand(void)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    sflScriptAppendCommand(8, 0);
+    sflScriptAppendCommand(SFL_SCRIPT_SHUFFLE, 0);
 }
 
 
@@ -405,7 +403,7 @@ u32 sflScriptHandleWaitCommand(s16* params)
             return 1;
         }
     }
-    work->flags |= 2;
+    work->flags |= SFL_SCRIPT_FLAG_WAIT_STARTED;
     return 0;
 }
 

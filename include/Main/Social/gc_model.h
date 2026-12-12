@@ -43,4 +43,15 @@ void pscModelGetSpritePosition(const void* work, f32* value);
 void pscModelScreenPosHalfPixel(void* unused, const f32* source, f32 scale, void* viewport);
 void pscPanelSetColor(void* work, const RwRGBA* color);
 
+typedef enum PscModelFlags
+{
+    PSC_MODEL_ROTATING_OVERLAY = 0x2,
+    PSC_MODEL_REFRESH_COLORS   = 0x4
+} PscModelFlags;
+
+typedef enum PscModelMode
+{
+    PSC_MODEL_MODE_QUAD = 2
+} PscModelMode;
+
 #endif

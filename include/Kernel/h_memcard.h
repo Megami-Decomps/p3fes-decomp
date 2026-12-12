@@ -35,6 +35,9 @@ typedef enum H_MemcardResult
     H_MEMCARD_RESULT_DONE = 100           /* the operation finished: mcStepSaveOperation shows the save-OK message, mcStepCheckOperation logs 'MEMCARD_CHECK OK', bootupCheckMemcardUpdateTask closes its window */
 } H_MemcardResult;
 
+/* CheckCard only: raw probe result 0x9003. Not a general step result. */
+#define H_MEMCARD_RESULT_PROBE_9003 3
+
 /* The raw result of sceMc2CheckAsync (low 16 bits) that the step functions switch on. 0x6f is also tested next to the others and has no name. */
 typedef enum H_MemcardIoResult
 {
@@ -94,5 +97,12 @@ s32 H_Memcard_StepSlotAreaCheck(void);
 void func_0018f2a0(void);
 void func_0018f2b0(void);
 s32 H_Memcard_StepSave(void);
+
+/* Load and slot/area checks only. StepSave interprets the same variable differently. */
+typedef enum HMemcardSlotStep
+{
+    H_MEMCARD_SLOT_SUBMIT_FILE_COMMAND = 2,
+    H_MEMCARD_SLOT_POLL_FILE_COMMAND = 3
+} HMemcardSlotStep;
 
 #endif

@@ -18,6 +18,6 @@ typedef char FldEnemyTableSizeCheck[(sizeof(FldEnemyTable) == 0x240) ? 1 : -1];
 extern FldEnemyTable gFldEnemyTableBuffer; // 00871ec0. Both loaders copy the whole file here (cdvd->fileSize = 0x240)
 
 HCdvd* K_FldEnemy_RequestTable(void);
-u32 K_FldEnemy_InstallTable(void* object);
+u32 K_FldEnemy_InstallTable(HCdvd* cdvd);
 
 #endif

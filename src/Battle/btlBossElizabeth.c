@@ -615,7 +615,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_PRIESTESS:
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
                     }
@@ -649,7 +649,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_HIEROPHANT:
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
                     }
@@ -666,7 +666,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_LOVERS:
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
                     }
@@ -686,7 +686,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_HERMIT:
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
                     }
@@ -724,7 +724,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_HANGED_MAN:
                             action->activeFlags &= ~BTLACTION_ACTIVE_IN_BATTLE;
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
                         case CHAR_STATUE:
@@ -748,7 +748,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_CHIDORI:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= 0x80;
                             break;
                     }
@@ -772,7 +772,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_JIN_10F:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= 0x80;
                             break;
                     }
@@ -796,7 +796,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_TAKAYA_110:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= 0x80;
                             break;
                     }
@@ -819,7 +819,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_NYX_AVATAR:
                             unit->flags3 |= 0x100;
-                            unit->flags3 |= 0x40;
+                            unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             *(u16*)unit->datUnit |= 0x40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             btlOrderAddAction(action);
@@ -920,7 +920,7 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
                 {
                     switch (unit->charId)
                     {
-                        case 0x115:
+                        case CHAR_115:
                             if (phase == 1)
                             {
                                 btlVoiceQueueScene(btlBossVoiceScene1A4Char115Init, btlBossVoiceScene1A4Char115Update, action);
@@ -1138,7 +1138,7 @@ void btlBossOnUnitLoad(void)
         {
             switch (unit->charId)
             {
-            case 0xf2:
+            case CHAR_0F2:
                 btlTargetRemoveUnitObstacle(unit);
                 btlUnitUpdateIdleAnimFromStatus(unit, 0);
                 resumeMode = unit->idleAnimMode;
@@ -1397,7 +1397,7 @@ static inline s16 btlBoss1a4GetAnimation(BtlUnit* unit, u16 id)
             return kBtlBossAnimsChar105[id];
         case CHAR_JUSTICE:
             return kBtlBossAnimsChar106[id];
-        case 0x115:
+        case CHAR_115:
             return kBtlBossAnimsChar115[id];
     }
     return -1;
@@ -1450,9 +1450,9 @@ static inline s16 btlBoss1a6GetAnimation(BtlUnit* unit, u16 id)
             switch (id)
             {
                 case 0:
-                case 3:
-                case 0x11:
-                case 9:
+                case BTLUNIT_ANIM_IDLE_AILMENT:
+                case BTLUNIT_ANIM_IDLE_LOWHP:
+                case BTLUNIT_ANIM_IDLE_DOWN:
                     if (gBtl->bossSlots[3].value == 1)
                     {
                         return 6;
@@ -1462,13 +1462,13 @@ static inline s16 btlBoss1a6GetAnimation(BtlUnit* unit, u16 id)
             return kBtlBossAnimsChar109[id];
         case CHAR_STRENGTH:
             return kBtlBossAnimsChar10a[id];
-        case 0xe2:
-        case 0xe3:
-        case 0xe4:
-        case 0xe5:
-        case 0xe6:
-        case 0xe7:
-        case 0xe8:
+        case CHAR_0E2:
+        case CHAR_0E3:
+        case CHAR_0E4:
+        case CHAR_0E5:
+        case CHAR_0E6:
+        case CHAR_0E7:
+        case CHAR_0E8:
             return -1;
     }
     return -1;
@@ -1638,7 +1638,7 @@ static inline s16 btlBoss1b0GetAnimation(BtlUnit* unit, u16 id)
     }
     switch (unit->charId)
     {
-        case 0xea:
+        case CHAR_0EA:
             return kBtlBossAnimsChar0ea[id];
     }
     return -1;
@@ -1797,7 +1797,7 @@ f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode
             return target->sphereRadius * target->scale + 500.0f;
         }
     }
-    if (mode != 11 && mode != 6 && mode != 5 && mode != 4) {
+    if (mode != 11 && mode != BTLUNIT_ANIM_ATTACK_3 && mode != BTLUNIT_ANIM_ATTACK_2 && mode != BTLUNIT_ANIM_ATTACK_1) {
         return -1.0f;
     }
     switch (target->charId) {
@@ -1814,7 +1814,7 @@ f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode
         return target->sphereRadius * target->scale + 150.0f;
     case CHAR_JUSTICE:
         return target->sphereRadius * target->scale + 175.0f;
-    case 0x115:
+    case CHAR_115:
         return target->sphereRadius * target->scale + 50.0f;
     case CHAR_HERMIT:
         return target->sphereRadius * target->scale + 125.0f;
@@ -1858,11 +1858,10 @@ f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode
 }
 
 /* Recovered battle-misc harvest: 0x002FCAA0-0x002FED10 */
-/* Boss override: the formation records Takaya / Jin use for a skill. */
+/* For a matching encounter and enemy character, copy boss formation slots 0-2 into the three cast-effect outputs
+ * and return 1. Otherwise return 0 without touching the outputs. */
 // Provisional name: runev2 forced boss runs (FORCED reachability only): returns 1 in exactly 0x1a7 (TAKAYA_JIN), 0x1a9 (CHIDORI), 0x1aa (JIN), 0x1ab (TAKAYA) and 0x1ae (ELIZABETH) and 0 in the other forced Journey encounters; the body (btlBossElizabeth.c:1866) returns 1 with gBtl->bossSlots[0..2] only when the acting unit is the boss and also has cases for METIS and 1B0-1B3 (Answer, not reached); what the three slots hold was not logged
 // FUN_002FCAA0
-
-
 u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** outSlots)
 {
     u16 encounterId;
@@ -2034,7 +2033,7 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
             {
                 switch (action->unit->charId)
                 {
-                case 0xea:
+                case CHAR_0EA:
                     *outSlots = gBtl->bossSlots[0].formation;
                     outSlots[1] = gBtl->bossSlots[1].formation;
                     outSlots[2] = gBtl->bossSlots[2].formation;
@@ -2087,10 +2086,9 @@ u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** 
     return result;
 }
 
-/* Boss override: the formation record Elizabeth uses for her Persona command. */
+/* For an enemy action by Elizabeth in her encounter or by character 0xea in encounter 0x1b0, return the formation
+ * in boss slot 3. Otherwise return NULL so the Persona change uses the default effect. */
 // FUN_002FCF50
-
-
 struct BtlFormationState* btlBossGetPersonaFormation(BtlAction* action)
 {
     u16 encounterId;
@@ -2133,7 +2131,7 @@ struct BtlFormationState* btlBossGetPersonaFormation(BtlAction* action)
             {
                 switch (action->unit->charId)
                 {
-                case 0xea:
+                case CHAR_0EA:
                     caseResult = gBtl->bossSlots[3].object;
                     break;
                 default:
@@ -2150,10 +2148,9 @@ struct BtlFormationState* btlBossGetPersonaFormation(BtlAction* action)
     }
     return result;
 }
-/* Boss override: the formation record Nyx uses for a skill. */
+/* Return boss slot 0 for Nyx or Erebus acting as an enemy in its own encounter, or NULL to use the standard skill
+ * self-effect. */
 // FUN_002FD060
-
-
 struct BtlFormationState* btlBossGetSkillFormation(BtlAction* action)
 {
     u16 encounterId;
@@ -2204,10 +2201,9 @@ struct BtlFormationState* btlBossGetSkillFormation(BtlAction* action)
     return result;
 }
 
-/* Boss override: the formation record the Nyx Avatar uses for an attack. */
+/* For a repelling target, return boss slot 0 only if it is an enemy in the Nyx Avatar encounter with a positive
+ * Moonless Gown level. Otherwise return NULL for the default repel effect. */
 // FUN_002FD160
-
-
 struct BtlFormationState* btlBossGetAttackFormation(BtlAction* action)
 {
     s8 helperResult;
@@ -2612,7 +2608,7 @@ void btlBossOnActionIdle(BtlAction* action)
             {
                 switch (data->charId)
                 {
-                case 0xea:
+                case CHAR_0EA:
                     btlActionIdleWeaponAnim(action);
                     break;
                 default:
@@ -2920,10 +2916,11 @@ typedef struct BtlBossCamera {
 } BtlBossCamera;
 
 
-/* Draw the display-buffer texture over the full screen or a centered, tinted quad. */
 /* measured: btlScreenFadeDrawQuad nd 39 -> 0 with opt_propagation off; retain the render-state callback address. */
 #pragma push
 #pragma opt_propagation off
+/* Draw the display raster as a tinted quad with the supplied filter, blend and test modes. Scale 0 covers 640 by
+ * 448 pixels; other scales center it at (319.5, 223.5). Unbind the raster afterward. */
 // Provisional name: runev2 forced boss runs (FORCED reachability only): 4 calls at flip 1526 in all 15 forced runs (the encounter's intro fade: arguments (1.0, 7cc970, 0x44) and (1.0333, ffffd558, 0x44)), not boss-specific; no picture, so 'full-screen quad versus circular fan' is not decided
 // FUN_002FE0B0
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter)

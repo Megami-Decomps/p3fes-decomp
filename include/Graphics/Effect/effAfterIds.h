@@ -34,4 +34,21 @@ typedef enum AfterRibbonLayout
     AFTER_RIBBON_LAYOUT_2 = 2  /* Neutral name, the proposed AFTER_RIBBON_TRIPLE_B is low and not applied: it would be medium with the difference of layout 2 from layout 1 in effAfterCreateRibbon / RebuildTrailMesh (the vertex counts are equal). the same vertex count as TRIPLE; the difference is not read */
 } AfterRibbonLayout;
 
+/* RuntimeCommandWork.flags: the waiting interpreter and its per-entry trail controls. */
+#define AFTER_COMMAND_WAITING          0x1
+#define AFTER_COMMAND_PUSH_TRAIL       0x2
+#define AFTER_COMMAND_DIRECT_ENDPOINTS 0x8
+
+/* RuntimeInterpolation.flags: request and colour-table state. */
+#define AFTER_INTERP_REQUESTED    0x1
+#define AFTER_INTERP_COLORS_BUILT 0x2
+
+/* RuntimeListNode.flags / RuntimeWork.flags, not the command flags of individual entries. */
+#define AFTER_NODE_REQUEST_UPDATE 0x2
+#define AFTER_NODE_REQUEST_DRAW   0x4
+#define AFTER_NODE_RELEASED       0x8
+#define AFTER_NODE_OVERRIDE_COLOR 0x10
+
+#define AFTER_RIBBON_TEXTURED 0x1
+
 #endif

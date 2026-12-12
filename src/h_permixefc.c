@@ -11,6 +11,7 @@
 #include "pcId.h"
 #include "frFontIds.h"
 #include "Camp/DrawTransition.h"
+#include "GameIds/skillIds.h"
 
 /* Names and evidence of the unit-local enums below: the w6-eff enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 
@@ -464,58 +465,58 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
     case MIXRAID_PICK_FILE:
         switch (header->arg)
         {
-        case 0x110:
+        case SKILL_JACK_BROTHERS:
             header->index = 0;
             break;
-        case 0x111:
+        case SKILL_ARDHANARI:
             header->index = 1;
             break;
-        case 0x112:
+        case SKILL_TRICKSTER:
             header->index = 2;
             break;
-        case 0x113:
+        case SKILL_INFINITY:
             header->index = 3;
             break;
-        case 0x114:
+        case SKILL_VALHALLA:
             header->index = 4;
             break;
-        case 0x115:
+        case SKILL_SUMMER_DREAM_115:
             header->index = 5;
             break;
-        case 0x116:
+        case SKILL_ARMAGEDDON:
             header->index = 6;
             break;
-        case 0x117:
+        case SKILL_CADENZA:
             header->index = 7;
             break;
-        case 0x118:
+        case SKILL_SCARLET_HAVOC:
             header->index = 8;
             break;
-        case 0x119:
+        case SKILL_FROLIC:
             header->index = 9;
             break;
-        case 0x11a:
+        case SKILL_DREAMFEST:
             header->index = 10;
             break;
-        case 0x11b:
+        case SKILL_KING_AND_I:
             header->index = 11;
             break;
-        case 0x11c:
+        case SKILL_BEST_FRIENDS:
             header->index = 12;
             break;
-        case 0x11d:
+        case SKILL_SHADOW_HOUND:
             header->index = 13;
             break;
-        case 0x11e:
+        case SKILL_THUNDER_CALL:
             header->index = 14;
             break;
-        case 0x11f:
+        case SKILL_LAST_JUDGE:
             header->index = 15;
             break;
-        case 0x120:
+        case SKILL_RAKTAPAKSHA:
             header->index = 16;
             break;
-        case 0x121:
+        case SKILL_JUSTICE:
             header->index = 17;
             break;
         }
@@ -741,7 +742,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
             if (allocation != NULL)
             {
-                if (kwlnTaskCreate(NULL, "h_mix_word1_draw", 0x18c0,
+                if (kwlnTaskCreate(NULL, "h_mix_word1_draw", KWLN_PRIO_ETC_DRAW_PLUS_1,
                                    h_permixefcUpdateMixWord1DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
@@ -755,7 +756,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
             if (allocation != NULL)
             {
-                if (kwlnTaskCreate(NULL, "h_mix_word2_draw", 0x18c0,
+                if (kwlnTaskCreate(NULL, "h_mix_word2_draw", KWLN_PRIO_ETC_DRAW_PLUS_1,
                                    h_permixefcUpdateMixWord2DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
@@ -769,7 +770,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
             if (allocation != NULL)
             {
-                if (kwlnTaskCreate(NULL, "h_mix_word3_draw", 0x18c0,
+                if (kwlnTaskCreate(NULL, "h_mix_word3_draw", KWLN_PRIO_ETC_DRAW_PLUS_1,
                                    h_permixefcUpdateMixWord3DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
@@ -783,7 +784,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
             if (allocation != NULL)
             {
-                if (kwlnTaskCreate(NULL, "h_mix_word4_draw", 0x18c0,
+                if (kwlnTaskCreate(NULL, "h_mix_word4_draw", KWLN_PRIO_ETC_DRAW_PLUS_1,
                                    h_permixefcUpdateMixWord4DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
@@ -797,7 +798,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
             if (allocation != NULL)
             {
-                if (kwlnTaskCreate(NULL, "h_mix_word5_draw", 0x18c0,
+                if (kwlnTaskCreate(NULL, "h_mix_word5_draw", KWLN_PRIO_ETC_DRAW_PLUS_1,
                                    h_permixefcUpdateMixWord5DrawTask, h_permixefcDestroyMixWordDrawTask, allocation) != NULL)
                 {
                     allocation->payload = payload;
@@ -827,7 +828,7 @@ KwlnTask* h_permixefcCreatePerEfcMixraidDrawTask(KwlnTask* parent, s32 mode, con
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_PerEfcMixraidDraw", 0x18bf,
+    task = kwlnTaskCreate(parent, "H_PerEfcMixraidDraw", KWLN_PRIO_ETC_DRAW,
                           h_permixefcUpdatePerEfcMixraidDrawTask, h_permixefcDestroyPerEfcMixraidDrawTask, work);
     if (task == NULL)
     {
@@ -1060,9 +1061,10 @@ void h_permixefcLoadPartyPanelResources(void)
 
 /* Removing this loses h_permixefcUpdatePartyPanelDrawProcTask (MATCH nd0 -> MISMATCH nd24) - measured W161. */
 
-/* Update of the party panel draw proc task: creates the sub panel task and toggles its visibility. */
-// FUN_0018BD90
 #pragma opt_loop_invariants on
+/* After one setup tick, copy 18 resource pointers and try to create four panel children once. On every update copy
+ * the visibility argument to each non-NULL child and return KWLNTASK_CONTINUE. */
+// FUN_0018BD90
 void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
 {
     PartyPanelWork* work = (PartyPanelWork*)task->workData;
@@ -1085,7 +1087,7 @@ void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
         work->tasks[3] = h_permixefcCreatePartyPnlSubDrawTask(task, 3, work->resources);
         work->state = 2;
         break;
-    case 2:
+    case PARTY_PANEL_READY:
         break;
     }
 
@@ -1150,7 +1152,7 @@ KwlnTask* h_permixefcCreatePartyPanelDrawProcTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_party_panel_draw_proc", 0x18b3,
+    task = kwlnTaskCreate(parent, "h_party_panel_draw_proc", KWLN_PRIO_ETC_DRAW_BEGIN,
                           h_permixefcUpdatePartyPanelDrawProcTask, h_permixefcDestroyPartyPanelDrawProcTask, work);
     if (task == NULL)
     {
@@ -1163,7 +1165,7 @@ KwlnTask* h_permixefcCreatePartyPanelDrawProcTask(KwlnTask* parent)
 // FUN_0018C0A0
 u32 h_permixefcIsPartyPanelReady(KwlnTask* task)
 {
-    return ((PartyPanelWork*)task->workData)->state == 2;
+    return ((PartyPanelWork*)task->workData)->state == PARTY_PANEL_READY;
 }
 
 // FUN_0018C0C0
@@ -1172,7 +1174,7 @@ void h_permixefcSetPartyPanelVisible(KwlnTask* partyPanelTask, s32 visible)
     PartyPanelWork* work = (PartyPanelWork*)partyPanelTask->workData;
 
     work->argument = visible;
-    if (((PartyPanelWork*)partyPanelTask->workData)->state == 2)
+    if (((PartyPanelWork*)partyPanelTask->workData)->state == PARTY_PANEL_READY)
     {
         h_permixefcSetPartyPnlSubVisible(work->tasks[0], visible);
         h_permixefcSetPartyPnlSubVisible(work->tasks[1], visible);
@@ -1906,7 +1908,7 @@ KwlnTask* h_permixefcCreatePartyPnlSubDrawTask(KwlnTask* parent, s32 index, void
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_party_pnl_sub_draw", 0x18b4,
+    task = kwlnTaskCreate(parent, "h_party_pnl_sub_draw", KWLN_PRIO_ETC_DRAW_MINUS_11,
                           h_permixefcUpdatePartyPnlSubDrawTask, h_permixefcDestroyPartyPnlSubDrawTask, work);
     if (task == NULL)
     {
@@ -2039,7 +2041,7 @@ KwlnTask* h_permixefcCreateAreaPanelDrawProcTask(KwlnTask* parent)
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_area_panel_draw_proc", 0x18b4,
+    task = kwlnTaskCreate(parent, "h_area_panel_draw_proc", KWLN_PRIO_ETC_DRAW_MINUS_11,
                           h_permixefcUpdateAreaPanelDrawProcTask, h_permixefcDestroyAreaPanelDrawProcTask, work);
     if (task == NULL)
     {
@@ -2053,9 +2055,8 @@ KwlnTask* h_permixefcCreateAreaPanelDrawProcTask(KwlnTask* parent)
 /* Draws the area-name banner: steps its three transition records and draws the frame sprite (record 0) and the
  * current / previous names with frFontDrawText (records 1 and 2) while the banner is visible. */
 // FUN_0018E8E0
-void h_permixefcDrawAreaPanel(void* areaPanel)
+void h_permixefcDrawAreaPanel(AreaPanelWork* work)
 {
-    AreaPanelWork* work = (AreaPanelWork*)areaPanel;
     s32 i;
     void* unused;
     GsTransition* transition;

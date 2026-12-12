@@ -18,6 +18,9 @@ typedef void (*MdlVoidFnU32)(unsigned int);
 #include "hsndIds.h"
 #include "GameIds/itemIds.h"
 #include "h_cdvdFiles.h"
+#include "Graphics/Model/mdlCueTypes.h"
+#include "GameIds/charIds.h"
+#include "g_flags.h"
 
 
 
@@ -134,8 +137,8 @@ u32 mdlRetainU16Ref(int wrapper);
 void mdlAppendU32Entry(MdlU32List *list, u32 value);
 extern u64 H_Snd_StartMemoryStream();
 /* Retail view (config/retail_view_allowlist.txt): mdlEffectListDrawInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
-extern void mdlEffectFlushInLayer(void *object, s32 row);
-extern u32 AfPackCreate(u32 wrapper, u32 owner);
+extern void mdlEffectFlushInLayer(void *effect, s32 layer);
+extern u32 AfPackCreate(u32 resource, u32 owner);
 extern void mdlDraw(Model* mdl);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
@@ -180,13 +183,13 @@ extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
 // Provisional name: the name states the content (NPC model ids); an earlier proposal named the role instead (the ids that have a seasonal pair of files)
 extern u16 gMdlNpcModelIds[0xbe];
 void mdlFileFormatNpcModelPath(char* dst,u16 id);
-u32 mdlFileDecodePcModelId(int type,int id,int *category,int *variant);
+u32 mdlFileDecodePcModelId(int type,int id,int *outPcId,int *outVariant);
 void mdlFileResolveNpcModelPath(char* dst,u16 id);
 u32 mdlFileFormatModelPath(u16 type,u16 id,char* dst);
 
 /* ---- plausible declarations ---- */
 extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);
-extern void sdkSndStartStream(s16 bank, s16 cue, s16 variant, s16 pan);
+extern void sdkSndStartStream(s16 bank, s16 cueSlot, s16 variant, s16 pan);
 extern s32 H_Snd_IsChannelPlaying(s16 channel);
 extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
 // Provisional name: an earlier proposal called it gMdlPcNpcModelIds (the NPC model id of each party member): category vs party member wording
@@ -257,9 +260,9 @@ void mdlFileFormatNpcModelPath(char* dst, u16 id)
 
 
 
-/* Decode the placeholder NPC model ids 60000-60399 into a party member (category) and a costume variant. */
+/* Decode the placeholder NPC model ids 60000-60399 into a party member ID (outPcId) and a costume variant. */
 // FUN_0031B680
-u32 mdlFileDecodePcModelId(int type, int id, int* category, int* variant)
+u32 mdlFileDecodePcModelId(int type, int id, int* outPcId, int* outVariant)
 {
     s16 partyId;
 
@@ -267,26 +270,26 @@ u32 mdlFileDecodePcModelId(int type, int id, int* category, int* variant)
         return 0;
     }
     if ((id >= 60000) && (id < 0xeac4)) {
-        *category = 1;
-        *variant = id % 100;
+        *outPcId = 1;
+        *outVariant = id % 100;
         return 1;
     }
     if ((id >= 0xeac4) && (id < 0xeb28)) {
         partyId = datGetPartyId(0);
-        *category = partyId;
-        *variant = id % 100;
+        *outPcId = partyId;
+        *outVariant = id % 100;
         return 1;
     }
     if ((id >= 0xeb28) && (id < 0xeb8c)) {
         partyId = datGetPartyId(1);
-        *category = partyId;
-        *variant = id % 100;
+        *outPcId = partyId;
+        *outVariant = id % 100;
         return 1;
     }
     if ((id >= 0xeb8c) && (id < 0xebf0)) {
         partyId = datGetPartyId(2);
-        *category = partyId;
-        *variant = id % 100;
+        *outPcId = partyId;
+        *outVariant = id % 100;
         return 1;
     }
     return 0;
@@ -295,15 +298,14 @@ u32 mdlFileDecodePcModelId(int type, int id, int* category, int* variant)
 
 
 
-/* Attach the equipped weapon models of party member `pcId` (a PcId) to a type-5 NPC-form party model (event scenes:
- * the event viewer's scene load calls it): right hand wp%03X_R in attached slot 3 (helper 500), left hand wp%03X_L
- * (id + 0x3e8) in slot 4 (helper 501) for the dual-wielding members (Aigis 3, Akihiko 7, the hero with fists or a
- * gun). The party member models of type 1 (BTLCHAR: battle and field party) use mdlFileAttachBtlCharWeapons. A
- * missing model file is built from its path. */
+/* The party member models of type 1 (BTLCHAR: battle and field party) use mdlFileAttachBtlCharWeapons. */
 /* measured: mdlFileAttachPcNpcWeapons nd 34 -> 0 with opt_propagation off (the pair cases widen the weapon id once for the left-hand sum and again for the path
  * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes mdlFileAttachWeaponsForPcModel's argument setup (see mdlFile.h). */
 #pragma push
 #pragma opt_propagation off
+/* On a type-5 NPC model, attach the supported member's equipped weapon to slot 3 (helper 500). Aigis, Akihiko and
+ * the hero with fists or a gun also use slot 4 (helper 501), with the model ID increased by 1000. Unhandled member
+ * IDs attach nothing. */
 // FUN_0031B820
 void mdlFileAttachPcNpcWeapons(mdl, pcId)
 Model* mdl;
@@ -485,7 +487,7 @@ static inline u32 mdlFileFindListedCategory(Model* mdl, s32* category)
     u16 ids[10] = { 46, 96, 146, 196, 246, 346, 396, 446, 497, 998 };
     s32 index;
 
-    if (mdl->type != 5)
+    if (mdl->type != MODEL_TYPE_NPC)
     {
         return 0;
     }
@@ -646,10 +648,10 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
             }
         }
         break;
-    case 2:
+    case PC_YUKARI:
         mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
-    case 3:
+    case PC_AIGIS:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
@@ -670,13 +672,13 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
             mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
-    case 4:
+    case PC_MITSURU:
         mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
-    case 5:
+    case PC_JUNPEI:
         mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
-    case 7:
+    case PC_AKIHIKO:
         if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
         {
             sprintf(path, "%sweapon/wp%03X_R.RMD", MODEL_PATH, weaponModel);
@@ -697,10 +699,10 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
             mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_LEFT, MODEL_TYPE_WEAPON, leftModel, 0);
         }
         break;
-    case 8:
+    case PC_KEN:
         mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
-    case 9:
+    case PC_SHINJIRO_OR_METIS:
         if (datGetScenarioMode() != 0)
         {
             if (mdlSearch(MODEL_TYPE_WEAPON, weaponModel, 0) == 0)
@@ -718,7 +720,7 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
             mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         }
         break;
-    case 10:
+    case PC_KOROMARU:
         mdlCreateAttachedWpn(mdl, MDL_WPN_SLOT_BTL_RIGHT, MODEL_TYPE_WEAPON, weaponModel, 0);
         break;
     }
@@ -816,7 +818,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     sprintf(dst, "%splayer/bc003_c4a.RMD", MODEL_PATH);
                     break;
                 default:
-                    if (datGetFlag(0x2f0) == 1)
+                    if (datGetFlag(FLG_USE_AGS_ASSETS) == 1)
                     {
                         sprintf(dst, "%splayer/bc001f.RMD", MODEL_PATH);
                     }
@@ -864,7 +866,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
         {
             switch (id)
             {
-            case 2:
+            case PC_YUKARI:
                 switch (equipment)
                 {
                 case ARMOR_PINK_BIKINI:
@@ -897,7 +899,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 3:
+            case PC_AIGIS:
                 switch (equipment)
                 {
                 case ARMOR_SKY_SUNDRESS:
@@ -921,7 +923,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 4:
+            case PC_MITSURU:
                 switch (equipment)
                 {
                 case ARMOR_ELEGANT_BIKINI:
@@ -954,7 +956,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 5:
+            case PC_JUNPEI:
                 switch (equipment)
                 {
                 case ARMOR_RED_SHORTS:
@@ -984,7 +986,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 7:
+            case PC_AKIHIKO:
                 switch (equipment)
                 {
                 case ARMOR_BLUE_SWIMWEAR:
@@ -1014,7 +1016,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 8:
+            case PC_KEN:
                 switch (equipment)
                 {
                 case ARMOR_BASEBALL_JERSEY:
@@ -1041,7 +1043,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     break;
                 }
                 break;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != 0)
                 {
                     sprintf(dst, "%splayer/bc009f.RMD", MODEL_PATH);
@@ -1059,7 +1061,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
                     }
                 }
                 break;
-            case 10:
+            case PC_KOROMARU:
             default:
                 sprintf(dst, "%splayer/bc%03X.RMD", MODEL_PATH, id);
                 break;
@@ -1298,7 +1300,7 @@ void mdlEffectListUpdatePoses(MdlEffectListNode** list, Model* model)
         if (mdlGetHelperMatrix(model, node->matrixIndex, &matrix) == 0) {
             matrix = model->mat;
         }
-        if (model->id == 0xf1 && model->type == 2 &&
+        if (model->id == CHAR_EREBUS && model->type == MODEL_TYPE_ENEMY &&
             node->matrixIndex >= 5000 && node->matrixIndex < 5005) {
             RwMatrixSetIdentity(&rotated);
             rotated.pos = matrix.pos;
@@ -1678,9 +1680,9 @@ static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
 {
     if (type == 2) {
         switch (id) {
-        case 0x116:
-        case 0x117:
-        case 0x118:
+        case CHAR_STATUE:
+        case CHAR_STATUE_117:
+        case CHAR_STATUE_118:
         case 0xe2:
         case 0xe3:
         case 0xe4:
@@ -1711,7 +1713,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
     locked = mdlCueIsStreamedOnly(type, id);
     if (locked == 0) {
         cue = owner->cue;
-        if (cue == NULL || (cue->flags & 1) == 0) {
+        if (cue == NULL || (cue->flags & MDL_CUE_READY) == 0) {
             switch (type) {
             case 1:
                 if (cue == NULL) {
@@ -1754,7 +1756,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
                     }
                 }
                 owner->cue->request = H_Cdvd_Request(path, 0);
-                owner->cue->flags |= 2;
+                owner->cue->flags |= MDL_CUE_REQUESTED;
                 break;
             case 2:
                 if (cue == NULL) {
@@ -1769,7 +1771,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
                 owner->cue->channel = mdlFileSelectCacheSlot(type, id);
                 sprintf(path, "%senemy/em%03X.se", gModelPathPrefix, id);
                 owner->cue->request = H_Cdvd_Request(path, 1);
-                owner->cue->flags |= 2;
+                owner->cue->flags |= MDL_CUE_REQUESTED;
                 break;
             }
         }
@@ -1803,7 +1805,7 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
     s32 chunkIndex;
     u8 *payload;
 
-    if (!mdlCueIsStreamedOnly(type, id) && (owner->cue == NULL || (owner->cue->flags & 1) == 0)) {
+    if (!mdlCueIsStreamedOnly(type, id) && (owner->cue == NULL || (owner->cue->flags & MDL_CUE_READY) == 0)) {
         switch (type) {
         case 1:
             if (owner->cue == NULL) {
@@ -1819,8 +1821,8 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
             copy = RwMalloc(size, 0x40000);
             cue->channel = (s32)copy;
             memcpy(copy, data, size);
-            owner->cue->flags &= 0xfffd;
-            owner->cue->flags |= 1;
+            owner->cue->flags &= (0xffff & ~MDL_CUE_REQUESTED);
+            owner->cue->flags |= MDL_CUE_READY;
             break;
         case 2:
             if (owner->cue == NULL) {
@@ -1844,8 +1846,8 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
             }
             H_Snd_LoadBankFromMemory((s16)owner->cue->channel, chunkData[0], chunkSize[0], chunkData[1], chunkSize[1],
                                chunkData[2], chunkSize[2]);
-            owner->cue->flags |= 8;
-            owner->cue->flags |= 2;
+            owner->cue->flags |= MDL_CUE_BANK_LOAD_STARTED;
+            owner->cue->flags |= MDL_CUE_REQUESTED;
             break;
         }
     }
@@ -1874,9 +1876,9 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
     cue = owner->cue;
     if (cue == NULL) {
         result = 1;
-    } else if ((cue->flags & 1) != 0) {
+    } else if ((cue->flags & MDL_CUE_READY) != 0) {
         result = 1;
-    } else if ((cue->flags & 2) == 0) {
+    } else if ((cue->flags & MDL_CUE_REQUESTED) == 0) {
         result = 1;
     } else {
         switch (cue->type) {
@@ -1893,13 +1895,13 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                     H_Cdvd_Destroy(owner->cue->request);
                     owner->cue->request = 0;
                 }
-                owner->cue->flags |= 1;
+                owner->cue->flags |= MDL_CUE_READY;
                 owner->cue->flags &= ~2;
                 return 1;
             }
             break;
         case 2:
-            if ((cue->flags & 8) == 0) {
+            if ((cue->flags & MDL_CUE_BANK_LOAD_STARTED) == 0) {
                 if (H_Cdvd_IsFileLoaded(cue->request) == 0) {
                     return 0;
                 }
@@ -1907,7 +1909,7 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                 data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_BD, &size1);
                 data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_SQ, &size2);
                 H_Snd_LoadBankFromMemory((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
-                owner->cue->flags |= 8;
+                owner->cue->flags |= MDL_CUE_BANK_LOAD_STARTED;
             } else {
                 if (H_Snd_IsBankSlotReady((s16)cue->channel) == 0) {
                     return 0;
@@ -1916,9 +1918,9 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                     H_Cdvd_Destroy(owner->cue->request);
                     owner->cue->request = 0;
                 }
-                owner->cue->flags |= 1;
+                owner->cue->flags |= MDL_CUE_READY;
                 owner->cue->flags &= ~2;
-                owner->cue->flags |= 4;
+                owner->cue->flags |= MDL_CUE_BANK_READY;
                 owner->cue->flags &= ~8;
                 return 1;
             }
@@ -1956,7 +1958,7 @@ void mdlCueOwnerInit(MdlCueOwner *owner)
     owner->startDelay = -1;
     owner->rampDelay = -1;
     owner->rampActive = -1;
-    owner->flags |= 0x20;
+    owner->flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
 }
 
 
@@ -1987,11 +1989,12 @@ void mdlCueRelease(MdlCue **slot)
 
 
 
-/* Starts the sound and the ramp of an animation SLOT for the model's cue: the row comes from the weapon table (protagonist), the character table
- * or the enemy table, and DELAY frames postpone both. */
+/* The row comes from the weapon table (protagonist), the character table or the enemy table. */
 /* measured: mdlCueOwnerStartAnimCue nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Schedule the animation slot's optional stream and ramp on the cue owner, adding the blend delay in frames.
+ * Without a matching mode-2 row, slots 4 and 5 can still request a ramp. */
 // Provisional name: the verb / noun is the lane's wording for: On an animation change, schedule the model's sound cue for that ..., no P3 string names the step
 // FUN_0031EF80
 void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
@@ -2004,7 +2007,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
     u16 i;
     u16 j;
 
-    if ((owner->flags & 0x10) && (cue = owner->cue) != NULL && (cue->flags & 1))
+    if ((owner->flags & MDL_CUE_OWNER_ENABLE_ANIM_CUES) && (cue = owner->cue) != NULL && (cue->flags & MDL_CUE_READY))
     {
         switch (cue->mode)
         {
@@ -2043,7 +2046,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                     }
                 }
             }
-            if ((owner->flags & 0x20) ? 1 : 0)
+            if ((owner->flags & MDL_CUE_OWNER_ENABLE_START_IDS) ? 1 : 0)
             {
                 count = 0;
                 for (i = 0; i < 3; i++)
@@ -2082,7 +2085,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                 if (index != -1)
                 {
                     row = &gMdlEnemyCueRows[index][slot];
-                    if ((owner->flags & 0x20) ? 1 : 0)
+                    if ((owner->flags & MDL_CUE_OWNER_ENABLE_START_IDS) ? 1 : 0)
                     {
                         count = 0;
                         for (j = 0; j < 3; j++)
@@ -2116,13 +2119,13 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                         }
                         switch (owner->cue->channel)
                         {
-                        case 3:
+                        case MDL_CUE_BANK_CACHE_0:
                             owner->rampTo = 1;
                             break;
-                        case 4:
+                        case MDL_CUE_BANK_CACHE_1:
                             owner->rampTo = 2;
                             break;
-                        case 5:
+                        case MDL_CUE_BANK_CACHE_2:
                             owner->rampTo = 3;
                             break;
                         }
@@ -2148,13 +2151,13 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                     owner->rampFlags = slot - 4;
                     switch (owner->cue->channel)
                     {
-                    case 3:
+                    case MDL_CUE_BANK_CACHE_0:
                         owner->rampTo = 1;
                         break;
-                    case 4:
+                    case MDL_CUE_BANK_CACHE_1:
                         owner->rampTo = 2;
                         break;
-                    case 5:
+                    case MDL_CUE_BANK_CACHE_2:
                         owner->rampTo = 3;
                         break;
                     }
@@ -2176,7 +2179,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
 void mdlCueOwnerUpdate(MdlCueOwner *owner)
 {
     mdlCueOwnerPoll(owner);
-    if ((owner->cue != 0) && ((owner->cue->flags & 1) != 0)) {
+    if ((owner->cue != 0) && ((owner->cue->flags & MDL_CUE_READY) != 0)) {
         if (owner->startDelay >= 0) {
             if (owner->startDelay == 0) {
                 H_Snd_StartMemoryStream(owner->startType, owner->startData, owner->startId);
@@ -2217,7 +2220,7 @@ void mdlCueOwnerStartStream(MdlCueOwner *owner, u16 a, u16 b, u16 c)
     MdlCue *cue;
 
     cue = owner->cue;
-    if ((cue != 0) && ((cue->flags & 1) != 0) && ((cue->flags & 4) != 0)) {
+    if ((cue != 0) && ((cue->flags & MDL_CUE_READY) != 0) && ((cue->flags & MDL_CUE_BANK_READY) != 0)) {
         sdkSndStartStream(cue->channel, a, b, c);
     }
 }

@@ -61,7 +61,7 @@ static inline u32 itfMesCmdArg(const u8* data)
 void frFontFlushPendingLayout(ItfMesCmdCtx* ctx);
 void frFontLayoutText(const char* text, ItfMesCmdCtx* ctx);
 void frFontContextNewLine(ItfMesCmdCtx* ctx);
-void frFontLayoutSlotText(u32 glyph, ItfMesCmdCtx* ctx);
+void frFontLayoutSlotText(u32 slotIndex, ItfMesCmdCtx* ctx);
 
 /* Inline text of a message command (itfMesCmdSetLabelText fills it, the itfMesManager line layout hands it on when the font flag 0x10 is set) */
 extern u8 gItfMesInlineText[0x80]; // 0095abf0

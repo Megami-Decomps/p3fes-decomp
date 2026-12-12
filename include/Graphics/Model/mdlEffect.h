@@ -15,11 +15,11 @@ struct MdlEffectCameraTexture;
 /* The effect-tree API the battle units call (definitions in mdlEffect.c); the battle code holds the effect root as a struct MdlEffectRoot* (BtlEffectNode::effect, btlFormation's item tables). */
 struct MdlEffectRoot* mdlEffectBuildFromResource(void* data);
 struct MdlEffectRoot* mdlEffectCloneWithNodes(const struct MdlEffectRoot* source);
-void mdlEffectSetChildRotations(void* effect, const struct EffectVuVector* rotation);
+void mdlEffectSetChildRotations(void* effectData, const struct EffectVuVector* rotation);
 void mdlEffectFlushTreeFrame(struct MdlEffectRoot* root);
 void mdlEffectApplyPackedColor(struct MdlEffectRoot* root, u32 color);
 void mdlEffectSetChildScales(void* object, f32 scale);
-void mdlEffectSetSelectedUnitsPair(struct BtlUnit* first, struct BtlUnit* second);
+void mdlEffectSetSelectedUnitsPair(struct BtlUnit* first, struct BtlUnit* target);
 void mdlEffectSetSelectedUnitsTriple(struct BtlUnit* first, struct BtlUnit* second, struct BtlUnit* third);
 
 /* Texture pack loaded during model-effect initialization. */

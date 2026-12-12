@@ -9,6 +9,7 @@
 #include "Main/Social/sfl_res.h"
 #include "h_snd.h"
 #include "Main/Social/sfl_count.h"
+#include "hsndIds.h"
 
 
 
@@ -49,10 +50,10 @@ void sflCountShutdown(void)
     gSflCountWork = NULL;
 }
 
-/* Starts the countdown panel (three icons that pulse in at frames 90, 120 and 150 and vanish at 180). */
+/* Start the card-selection countdown with full-raster UVs on both layers of all three icons. Reset both counters
+ * and cancel any fade-out. Unless ended early, the icons pulse at frames 90, 120 and 150 and the panel deactivates
+ * at 180. */
 // FUN_0025B4F0
-
-
 void sflCountStart(void)
 {
     SflCountWork* work;
@@ -201,7 +202,7 @@ void sflCountUpdate(void)
             } else {
                 elapsed = work->lifeFrames - startFrame;
                 if (elapsed == 0) {
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 1, 6, 5);
+                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 1, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_COUNT_START);
                 }
                 if (elapsed < 0xa) {
                     alpha = (f32)elapsed / 10.0f;
@@ -229,10 +230,9 @@ void sflCountUpdate(void)
 }
 #pragma pop
 
-/* Draws the countdown panel's icons. */
+/* While active, draw each countdown icon as an animated quad followed by its fixed quad. Set linear filtering and
+ * back-face culling, leaving depth testing and writes disabled. */
 // FUN_0025BBF0
-
-
 void sflCountDraw(void)
 {
     SflCountWork* work;

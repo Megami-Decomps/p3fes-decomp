@@ -130,14 +130,14 @@ void pscModelDraw(PscModel* model)
         modeZeroModel = model;
         lightQuad = model->e0;
         break;
-    case 2:
+    case PSC_MODEL_MODE_QUAD:
         modeTwoModel = model;
         lightQuad = model->e0;
         break;
     }
     matrix = RwMatrixCreate();
     pscBuildModelMatrix(matrix, (const PanelTransform*)model);
-    if (model->flags & 4)
+    if (model->flags & PSC_MODEL_REFRESH_COLORS)
     {
         pscPanelWriteVertexColors(lightQuad, model->color.c);
         switch (model->mode)
@@ -195,7 +195,7 @@ void pscModelDraw(PscModel* model)
             tint.c[3] = (u8)f;
             pscPanelWriteVertexColors(modeOneModel->u.m01.b2, tint.c);
             break;
-        case 2:
+        case PSC_MODEL_MODE_QUAD:
             pscPanelWriteVertexColors(modeTwoModel->u.w170, model->color.c);
             break;
         }
@@ -232,7 +232,7 @@ void pscModelDraw(PscModel* model)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.arcanaGroup, model->u.m01.card.arcanaIndex));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(model->u.m01.b0, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         break;
     case 0:
@@ -244,56 +244,56 @@ void pscModelDraw(PscModel* model)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(0));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(modeZeroModel->u.m01.b0, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(4));
         func_004f1ed0(modeZeroModel->u.m01.b4, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetPersonaCardRaster(model->u.m01.card.personaId));
         func_004f1ed0(modeZeroModel->u.m01.b5, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(3));
         func_004f1ed0(modeZeroModel->u.m01.b3, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(2));
         func_004f1ed0(modeZeroModel->u.m01.b2, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetPersonaCardRaster(model->u.m01.card.personaId));
         func_004f1ed0(modeZeroModel->u.m01.b6, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(1));
         func_004f1ed0(modeZeroModel->u.m01.b1, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
-        if (model->flags & 2)
+        if (model->flags & PSC_MODEL_ROTATING_OVERLAY)
         {
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, 3);
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 3);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(5));
             func_004f1ed0(modeZeroModel->u.m01.b7, 4, matrix, 3);
-            func_004f1fd0(3, sGcModelQuadIndices, 6);
+            func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
             func_004f1f80();
         }
         break;
-    case 2:
+    case PSC_MODEL_MODE_QUAD:
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscRaster());
         func_004f1ed0(model->u.w170, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         break;
     }
@@ -308,7 +308,7 @@ void pscModelDraw(PscModel* model)
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x6A);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(1));
                 func_004f1ed0(modeZeroModel->u.m01.b1, 4, matrix, 3);
-                func_004f1fd0(3, sGcModelQuadIndices, 6);
+                func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
                 func_004f1f80();
                 break;
             }
@@ -316,7 +316,7 @@ void pscModelDraw(PscModel* model)
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 3);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetCardResourceRaster(6));
             func_004f1ed0(model->transitionQuad, 4, matrix, 3);
-            func_004f1fd0(3, sGcModelQuadIndices, 6);
+            func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
             func_004f1f80();
             RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, 1);
             break;
@@ -331,7 +331,7 @@ void pscModelDraw(PscModel* model)
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscResourceRaster(1));
         func_004f1ed0(model->u.m01.b2, 4, matrix, 3);
-        func_004f1fd0(3, sGcModelQuadIndices, 6);
+        func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
         func_004f1f80();
         break;
     }
@@ -341,7 +341,7 @@ void pscModelDraw(PscModel* model)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     func_004f1ed0(lightQuad, 4, matrix, 3);
-    func_004f1fd0(3, sGcModelQuadIndices, 6);
+    func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
     func_004f1f80();
     if (model->flags & 8)
     {
@@ -360,12 +360,12 @@ void pscModelDraw(PscModel* model)
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetMiscResourceRaster(0));
                 func_004f1ed0(model->u.m01.b1, 4, matrix, 3);
                 break;
-            case 2:
+            case PSC_MODEL_MODE_QUAD:
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
                 break;
             }
-            func_004f1fd0(3, sGcModelQuadIndices, 6);
+            func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
             func_004f1f80();
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
         }
@@ -1042,7 +1042,7 @@ void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
     }
     func_004f1ed0(mesh->vertices, 0x44, matrix, 3);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    func_004f1fd0(3, gSflTileMeshIndices, 0x138);
+    func_004f1fd0(rwPRIMTYPETRILIST, gSflTileMeshIndices, 0x138);
     func_004f1f80();
     if ((mesh->flags & PANEL_TILE_MESH_TURNED) != 0) {
         RwMatrixDestroy(matrix);

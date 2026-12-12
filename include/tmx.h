@@ -19,6 +19,8 @@ typedef enum TmxPixelFormat
     TMX_PSMT4HH = 0x2c   /* 4 bit (flag 0x4000) */
 } TmxPixelFormat;
 
+#define TMX_VERSION_2 2
+
 /* On-disk TMX0 header, followed by palettes and pixel data at +0x40. */
 typedef struct TmxHeader
 {

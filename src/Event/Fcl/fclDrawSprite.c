@@ -87,7 +87,7 @@ u32 fclDrawSpriteDrawNumberText(s32 x, s32 y, f32 depth, u32 color, s32 palette,
                 input++;
             } else {
                 s8* slot;
-                if ((flags & 8) != 0 && length > 3 && input != 0 && (length - input) % 3 == 0) {
+                if ((flags & FCL_NUMBER_GROUP_THOUSANDS) != 0 && length > 3 && input != 0 && (length - input) % 3 == 0) {
                     glyph[output] = 10;
                     separators++;
                     output++;
@@ -107,9 +107,9 @@ u32 fclDrawSpriteDrawNumberText(s32 x, s32 y, f32 depth, u32 color, s32 palette,
 
         width += separators * 6;
     }
-    if ((flags & 1) != 0) {
+    if ((flags & FCL_NUMBER_ALIGN_RIGHT) != 0) {
         x -= width;
-    } else if ((flags & 2) != 0) {
+    } else if ((flags & FCL_NUMBER_ALIGN_CENTER) != 0) {
         x -= width >> 1;
     }
     for (i = 0; i < output; i++) {
@@ -212,9 +212,9 @@ u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, con
             ribbon->state = 0;
             break;
         }
-        case 2:
+        case FCL_BG_OP_DEACTIVATE:
             break;
-        case 4:
+        case FCL_BG_OP_EXIT:
             ribbon->parts[0].flags |= FCL_RIBBON_FADE_OUT;
             ribbon->parts[0].flags |= FCL_RIBBON_FINISH;
             ribbon->parts[1].flags |= FCL_RIBBON_FADE_OUT;
@@ -373,9 +373,9 @@ u32 fclShopBgAdvanceAccessoryLogo(FclShopBgManager* unused, FclShopBgLayer* row,
             anim->state = 0;
             anim->frame = 0;
             break;
-        case 2:
+        case FCL_BG_OP_DEACTIVATE:
             break;
-        case 4:
+        case FCL_BG_OP_EXIT:
             memcpy(anim->parts, hide[0], sizeof(anim->parts));
             anim->state = 2;
             anim->frame = 0;
@@ -497,35 +497,35 @@ u32 fclShopBgAdvanceAccessoryDiscQuadrants(FclShopBgManager *unused, FclShopBgLa
         switch (event->operation) {
         case 0:
         case 1:
-        case 2:
+        case FCL_BG_OP_DEACTIVATE:
         case 3:
         case 8:
             break;
-        case 4:
-            slide->flags |= 1;
+        case FCL_BG_OP_EXIT:
+            slide->flags |= FCL_SLIDE_FADE_FORWARD;
             slide->state = 2;
             slide->counter = 0;
             break;
-        case 5:
+        case FCL_DISC_QUADRANTS_ROOT:
             memcpy(&slide->pose, &poses[0][0], sizeof(FclTitleSlidePose));
             slide->flags &= ~2;
-            slide->flags |= 1;
+            slide->flags |= FCL_SLIDE_FADE_FORWARD;
             slide->kind = 0;
             slide->state = 0;
             slide->counter = 0;
             break;
-        case 6:
+        case FCL_DISC_QUADRANTS_BUY:
             memcpy(&slide->pose, &poses[0][1], sizeof(FclTitleSlidePose));
             slide->flags &= ~2;
-            slide->flags |= 1;
+            slide->flags |= FCL_SLIDE_FADE_FORWARD;
             slide->kind = 1;
             slide->state = 0;
             slide->counter = 0;
             break;
-        case 7:
+        case FCL_DISC_QUADRANTS_SELL:
             memcpy(&slide->pose, &poses[0][2], sizeof(FclTitleSlidePose));
             slide->flags &= ~2;
-            slide->flags |= 1;
+            slide->flags |= FCL_SLIDE_FADE_FORWARD;
             slide->kind = 2;
             slide->state = 0;
             slide->counter = 0;
@@ -551,7 +551,7 @@ u32 fclShopBgAdvanceAccessoryDiscQuadrants(FclShopBgManager *unused, FclShopBgLa
             s32 elapsed = now - delay;
 
             if (elapsed <= poses[1][kind].frames) {
-                slide->flags |= 2;
+                slide->flags |= FCL_SLIDE_VISIBLE;
                 pose->x = (s16)((f32)poses[0][kind].x + (f32)(elapsed * (poses[1][kind].x - poses[0][kind].x)) / (f32)poses[1][kind].frames);
                 pose->y = (s16)((f32)poses[0][kind].y + (f32)(elapsed * (poses[1][kind].y - poses[0][kind].y)) / (f32)poses[1][kind].frames);
                 pose->alpha = (s16)((f32)poses[0][kind].alpha + (f32)(elapsed * (poses[1][kind].alpha - poses[0][kind].alpha)) / (f32)poses[1][kind].frames);
@@ -562,7 +562,7 @@ u32 fclShopBgAdvanceAccessoryDiscQuadrants(FclShopBgManager *unused, FclShopBgLa
         }
         if (waiting != 0) {
             slide->state = 1;
-            if (slide->flags & 1) {
+            if (slide->flags & FCL_SLIDE_FADE_FORWARD) {
                 slide->counter = (f32)(slide->pose.fade * 600) / (f32)0xffff;
             } else {
                 slide->counter = 600.0f - (f32)(slide->pose.fade * 600) / (f32)0xffff;
@@ -575,7 +575,7 @@ u32 fclShopBgAdvanceAccessoryDiscQuadrants(FclShopBgManager *unused, FclShopBgLa
         if (slide->counter >= 600) {
             slide->counter = 0;
         }
-        if (slide->flags & 1) {
+        if (slide->flags & FCL_SLIDE_FADE_FORWARD) {
             slide->pose.fade = (f32)(slide->counter * 0xffff) / 600.0f;
         } else {
             slide->pose.fade = (f32)0xffff - (f32)(slide->counter * 0xffff) / 600.0f;
@@ -759,7 +759,7 @@ u32 fclShopBgAdvanceAccessoryBeadedRing(FclShopBgManager *work, FclShopBgLayer *
 
     if (event != NULL) {
         switch (event->operation) {
-        case 2:
+        case FCL_BG_OP_DEACTIVATE:
             break;
         case 1:
             memcpy(sprite, &keys[0], sizeof(FclTurnKey));
@@ -767,12 +767,12 @@ u32 fclShopBgAdvanceAccessoryBeadedRing(FclShopBgManager *work, FclShopBgLayer *
             sprite->timer = 0;
             sprite->key = 0;
             break;
-        case 4:
+        case FCL_BG_OP_EXIT:
             sprite->mode = 3;
             sprite->timer = 0;
             break;
-        case 5:
-        case 6:
+        case FCL_BEAD_RING_BUY:
+        case FCL_BEAD_RING_SELL:
             node = nmListFindNodeById(work->listTask, &work->listTask->list, 4);
             if (node != NULL) {
                 peer = node->obj;
@@ -890,21 +890,21 @@ u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row)
         H_Maestro_SetHoldAtEnd(group->task, 1);
         H_Maestro_SetRewindAtEnd(group->task, 1);
         flags = row->def->flags;
-        if ((flags & 1) != 0)
+        if ((flags & FCL_MAESTRO_OPT_OVERRIDE) != 0)
         {
-            if ((flags & 2) != 0)
+            if ((flags & FCL_MAESTRO_OPT_LOOP) != 0)
             {
                 H_Maestro_SetShouldLoop(group->task, 1);
             }
-            if ((flags & 4) != 0)
+            if ((flags & FCL_MAESTRO_OPT_NO_DELTA_TIME) != 0)
             {
                 H_Maestro_SetNoDeltaTime(group->task, 1);
             }
-            if ((flags & 8) != 0)
+            if ((flags & FCL_MAESTRO_OPT_NO_HOLD) != 0)
             {
                 H_Maestro_SetHoldAtEnd(group->task, 0);
             }
-            if ((flags & 0x10) != 0)
+            if ((flags & FCL_MAESTRO_OPT_NO_REWIND) != 0)
             {
                 H_Maestro_SetRewindAtEnd(group->task, 0);
             }

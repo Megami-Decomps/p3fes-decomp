@@ -34,6 +34,7 @@
 #include "GameIds/charIds.h"
 #include "Graphics/Model/mdlEffectIds.h"
 #include "pcId.h"
+#include "Graphics/Model/mdlCueTypes.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 typedef struct BtlUnitPacketReturnToIdleAnim
@@ -60,7 +61,7 @@ typedef struct BtlUnitPacketResource
 } BtlUnitPacketResource;
 extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
 extern void mdlClearSpecialTransparency(Model* mdl);
-extern void effMiscDrawScreenColor(const RwRGBA* color, u32 mode);
+extern void effMiscDrawScreenColor(const RwRGBA* color, u32 saveAndRestoreRenderState);
 extern void mdlDraw(Model* mdl);
 typedef struct BtlUnitSortEntry
 {
@@ -102,7 +103,7 @@ void btlPacketResetUnit(BtlUnit* unit);
 u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 s16 btlUnitGetAnimIndex(BtlUnit* unit, u16 id);
-f32 func_0052ea18(f32 x, f32 z);
+f32 func_0052ea18(f32 y, f32 x);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 btlUnitUpdateBackstepPacket(void* work);
@@ -1012,7 +1013,7 @@ u32 btlUnitUpdateMovement(BtlUnit* unit)
             currentAngle = gRadToDegFactor2 * func_0052ea18(facing.x, facing.z);
             turn = targetAngle - currentAngle;
             magnitude = fabs(turn);
-            if (!(magnitude <= sBtlPathTurnEpsilon) && !(unit->stateFlags & 2)) {
+            if (!(magnitude <= sBtlPathTurnEpsilon) && !(unit->stateFlags & BTLUNIT_ROTATE_FLAG_SNAP)) {
                 f32 angleStep;
                 if (!(magnitude <= 180.0f)) {
                     if (!(turn <= 0.0f)) {
@@ -1246,7 +1247,7 @@ u32 btlUnitUpdateMovePacket(void* work)
                 packet->state++;
             }
             break;
-        case 3:
+        case BTL_MOVE_WAIT_MOTION:
             movement = unit->movementFlags;
             movementBit = movement & BTLUNIT_MOVEMENTFLAGS_MOVE;
             active = (movementBit != 0);
@@ -1645,9 +1646,9 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
 
     if (packet->timer == 0)
     {
-        if (packet->flags & 2)
+        if (packet->flags & BTLUNIT_ROTATE_FLAG_SNAP)
         {
-            if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET)
+            if (packet->flags & 0x20)
             {
                 targetUnit = packet->targetUnit;
                 scaledCenter.x = targetUnit->sphereCenter.x * targetUnit->scale;
@@ -1679,7 +1680,7 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
         }
         else
         {
-            if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET)
+            if (packet->flags & 0x20)
             {
                 btlUnitGetHomeAndFocus(packet->targetUnit, &unit->targetRot, NULL, NULL);
             }
@@ -1763,7 +1764,7 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
         u16 movement = unit->movementFlags;
         if ((movement & BTLUNIT_MOVEMENTFLAGS_MOVE) && !(movement & 4)) {
             if (btlUnitIsPlayingMoveAnim(unit) == 0) {
-                f32 speed = (unit->stateFlags & 4) ? 2.0f : 1.0f;
+                f32 speed = (unit->stateFlags & MOVE_PACKET_DOUBLE_WALK_ANIM_SPEED) ? 2.0f : 1.0f;
                 btlUnitAnimate(unit, 1, 4, speed, 1);
             }
         } else if (btlUnitIsPlayingMoveAnim(unit) != 0 && btlUnitIsPlayingIdleAnim(unit) == 0) {
@@ -1787,9 +1788,9 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
                     } else {
                         s16 id = unit->idleAnimId;
                         switch (id) {
-                        case 3:
+                        case BTLUNIT_ANIM_IDLE_AILMENT:
                         case 13:
-                        case 17: {
+                        case BTLUNIT_ANIM_IDLE_LOWHP: {
                             u16 logicalId = id;
                             u16 index = btlUnitGetAnimIndex(unit, logicalId);
                             if (index < unit->animCount) {
@@ -1809,7 +1810,7 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
             }
         }
         break;
-    case 3:
+    case BTLUNIT_ANIM_MODE_ONCE_FREEZE:
         if (!(model->animSlots[0].anim.blendFactor < 1.0f)) {
             s16 animation = btlUnitGetCurrentAnimId(unit);
             s16 frame = btlUnitGetAnimFrame(unit);
@@ -1818,22 +1819,22 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
             }
         }
         break;
-    case 4:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_13:
         if (model->animSlots[0].anim.isAnimEnd == 1 && btlUnitGetCurrentAnimId(unit) != 13) {
             btlUnitAnimate(unit, 13, 0, 1.0f, 1);
         }
         break;
-    case 5:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_15:
         if (model->animSlots[0].anim.isAnimEnd == 1 && btlUnitGetCurrentAnimId(unit) != 15) {
             btlUnitAnimate(unit, 15, 0, 1.0f, 2);
         }
         break;
-    case 6:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_24:
         if (model->animSlots[0].anim.isAnimEnd == 1 && btlUnitGetCurrentAnimId(unit) != 24) {
             btlUnitAnimate(unit, 24, 0, 1.0f, 2);
         }
         break;
-    case 7:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_25:
         if (model->animSlots[0].anim.isAnimEnd == 1 && btlUnitGetCurrentAnimId(unit) != 25) {
             btlUnitAnimate(unit, 25, 0, 1.0f, 2);
         }
@@ -1944,11 +1945,11 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
     switch (mode) {
     case 0:
     case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case BTLUNIT_ANIM_MODE_ONCE_FREEZE:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_13:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_15:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_24:
+    case BTLUNIT_ANIM_MODE_ONCE_THEN_25:
         loop = 0;
         break;
     default:
@@ -1958,9 +1959,9 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
     playbackFlags = loop;
     if (speed != 1.0f) {
         switch (id) {
-        case 4:
-        case 5:
-        case 6:
+        case BTLUNIT_ANIM_ATTACK_1:
+        case BTLUNIT_ANIM_ATTACK_2:
+        case BTLUNIT_ANIM_ATTACK_3:
         case 11:
             playbackFlags |= 0x60;
             break;
@@ -2002,12 +2003,12 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
             case 10:
             case 21:
             case 22:
-            case 19:
+            case BTLUNIT_ANIM_REVIVE:
                 unit->pendingBlendFrames = 0;
                 return;
-            case 4:
-            case 5:
-            case 6:
+            case BTLUNIT_ANIM_ATTACK_1:
+            case BTLUNIT_ANIM_ATTACK_2:
+            case BTLUNIT_ANIM_ATTACK_3:
                 if (unit->genus == UNIT_GENUS_PC) {
                     DatUnit* data = unit->datUnit;
                     if (data != NULL) {
@@ -2079,7 +2080,7 @@ void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
         nextAnimation = 9;
     }
     if (datCalcIsDead(unit->datUnit, 0) != 0 &&
-        (unit->flags3 & 0x20) != 0 &&
+        (unit->flags3 & BTLUNIT_FLAG3_DEAD_POSE) != 0 &&
         btlUnitAnimPending(unit, 0x12))
     {
         nextAnimation = 0x12;
@@ -2159,11 +2160,11 @@ s16 btlUnitGetAnimFrameCount(BtlUnit* unit, u16 id, f32 scale)
 }
 
 // FUN_00283750
-s16 btlUnitGetAnimHoldFrames(BtlUnit* unit, u16 id, f32 scale)
+s16 btlUnitGetAnimHoldFrames(BtlUnit* unit, u16 animationId, f32 scale)
 {
     s16 animId;
     s16 frames;
-    animId = btlUnitGetAnimIndex(unit, id);
+    animId = btlUnitGetAnimIndex(unit, animationId);
     if (animId < unit->animCount)
     {
         frames = unit->animations[animId].holdFrames;
@@ -2251,9 +2252,9 @@ static inline s16 btlUnitAnimCategory(u8 genus, u16 id)
     {
         switch (id)
         {
-        case 4:
-        case 5:
-        case 6:
+        case BTLUNIT_ANIM_ATTACK_1:
+        case BTLUNIT_ANIM_ATTACK_2:
+        case BTLUNIT_ANIM_ATTACK_3:
             return 0;
         }
     }
@@ -2261,11 +2262,11 @@ static inline s16 btlUnitAnimCategory(u8 genus, u16 id)
     {
         switch (id)
         {
-        case 4:
+        case BTLUNIT_ANIM_ATTACK_1:
             return 0;
-        case 5:
+        case BTLUNIT_ANIM_ATTACK_2:
             return 1;
-        case 6:
+        case BTLUNIT_ANIM_ATTACK_3:
             return 2;
         }
     }
@@ -3154,7 +3155,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         }
     } else if (mdlStreamRead(model)) {
 
-        if (packet->flags & 4) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_REGISTER_SCENE) {
             switch (unit->genus) {
             case UNIT_GENUS_PC:
                 unit->resTypeId = MT_Scene_CreateResModelCharDefault(unit->charId, unit->mdl);
@@ -3176,8 +3177,8 @@ u32 btlUnitUpdateModelPacket(void* work)
                 if (setup & 8) {
                     unit->mdl->flags |= MDL_FLAG_UNK400;
                 }
-                if (setup & 0x10) {
-                    unit->mdl->flags |= 0x800;
+                if (setup & BTL_ENEMY_MODEL_FLAG_SECOND_PASS_VISIBLE_ATOMICS) {
+                    unit->mdl->flags |= MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS;
                 }
                 break;
             }
@@ -3189,7 +3190,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                     unit->mdl->flags |= MDL_FLAG_UNK200;
                 } else if (setup & 4) {
                     btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
-                    packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
+                    packet->flags &= ~1;
                 }
                 if (setup & 8) {
                     unit->mdl->flags |= MDL_FLAG_UNK400;
@@ -3208,24 +3209,24 @@ u32 btlUnitUpdateModelPacket(void* work)
             unit->flags2 = flags | BTLUNIT_FLAG2_UPDATE;
         }
         btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
-        if (packet->flags & 8) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_START_INVISIBLE) {
             unit->cols[0].a = 0;
         }
-        if (packet->flags & BTLPACKET_FLAG_AUTO_DESTROY) {
+        if (packet->flags & 1) {
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
         }
-        if (packet->flags & 2) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_FULL_SHADOW) {
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_FULL_SHADOW);
         }
-        if (packet->flags & 0x100) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_ZERO_SHADOW_ALPHA) {
             unit->mdl->shadowAlpha = 0;
             unit->mdl->shadowAlphaTarget = 0;
             unit->mdl->shadowAlphaStep = 0;
         }
-        if (packet->flags & 0x40) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_ADD_OBSTACLE) {
             btlTargetAddUnitObstacle(unit, NULL);
         }
-        if (packet->flags & BTLPACKET_FLAG_WAIT_TARGET) {
+        if (packet->flags & 0x20) {
             u32 updating;
             u16 logicalId;
             s16 duration;
@@ -3411,7 +3412,7 @@ u32 btlUnitUpdateColorFadePacket(void* work)
         rgbStart = alphaDuration + 1;
         end = rgbDuration + alphaDuration;
         break;
-    case 2:
+    case BTLUNIT_COLORFADE_RGB_THEN_ALPHA:
         rgbDuration = packet->duration;
         rgbStart = 0;
         alphaDuration = packet->startFrame;
@@ -3438,16 +3439,16 @@ u32 btlUnitUpdateColorFadePacket(void* work)
              ((u32)unit->cols[BTLUNIT_COL_MAIN].a << 24 |
               (u32)unit->cols[BTLUNIT_COL_MAIN].b << 16));
         packet->startColor = color;
-        if (packet->flags & BTLPACKET_FLAG_AUTO_DESTROY) {
+        if (packet->flags & 1) {
             packet->startColor &= 0xffffff;
         }
-        if (packet->flags & 2) {
+        if (packet->flags & BTLUNIT_COLORFADE_START_OPAQUE) {
             packet->startColor = (packet->startColor & 0xffffff) | 0xff000000;
         }
-        if (packet->flags & 4) {
+        if (packet->flags & BTLUNIT_COLORFADE_START_TRANSPARENT_BLACK) {
             packet->startColor = 0;
         }
-        if (packet->flags & 8) {
+        if (packet->flags & BTLUNIT_COLORFADE_START_OPAQUE_WHITE) {
             packet->startColor = 0xffffffff;
         }
         btlUnitShowModel(unit);
@@ -3838,7 +3839,7 @@ void btlUnitInitCueLoadPacket(void* work)
     packet = (BtlUnitPacketResource*)work;
     unit = packet->unit;
     unit->packetCount++;
-    if (!(packet->flags & BTLPACKET_FLAG_10))
+    if (!(packet->flags & 0x10))
     {
         if (unit->mdl->runtimeData.cueState.owner.cue == NULL)
         {
@@ -4392,16 +4393,16 @@ void btlUnitApplyModelMode(BtlUnit* unit, u16 event)
                 mdlLookAtSetFlags(unit->mdl, (u16)flagsWide);
                 break;
             case BTLUNIT_MODEL_CUE_HOLD:
-                unit->mdl->runtimeData.cueState.owner.flags |= 0x10;
+                unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_ANIM_CUES;
                 break;
         }
     }
 }
 
-/* Restore one presentation mode of the unit's model to its default. */
+/* Only undo overrides with BTLUNIT_FLAG2_UPDATE set. For a temporary hide with a resource ID, set visibility from
+ * the inverse of flags3 mask 0x1000. Look-at resets limits and disables targeting; shadow, transparency and cue
+ * hold are separate modes. */
 // FUN_00287CF0
-
-
 void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode)
 {
     u16 flags;

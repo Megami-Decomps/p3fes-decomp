@@ -63,7 +63,7 @@ extern s32 func_0048a480(void* object);
 extern void func_0048a3f0(void* object, u32 mode);
 extern void FUN_0048a2a0(void* object, void* data);
 extern void func_00466640(void* data);
-extern RwSphere* func_004912b0(void* object);
+extern RwSphere* func_004912b0(void* atomic);
 extern u32 sKClumpList0DrawEnabled;
 extern u32 sKClumpList1DrawEnabled;
 extern u32 sKClumpList3DrawEnabled;
@@ -438,7 +438,7 @@ void* K_Clump_UpdateKillMetricsTask(KwlnTask* task)
 // FUN_001a7060
 void K_Clump_CreateKillMetricsTask(s32 unused)
 {
-    kwlnTaskCreateWithAutoPriority(NULL, 10,
+    kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_GAME_ROOT_BASE,
                                    "kill metrics",
                                    K_Clump_UpdateKillMetricsTask,
                                    NULL, NULL);
@@ -511,17 +511,17 @@ void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 
         node->next = *(KClumpMaterialNode**)&clumpState[2];
         *(KClumpMaterialNode**)&clumpState[2] = node;
         break;
-    case 2:
+    case K_CLUMP_MAT_DUAL_PASS:
         node->kind = 2;
         node->next = *(KClumpMaterialNode**)&clumpState[5];
         *(KClumpMaterialNode**)&clumpState[5] = node;
         break;
-    case 3:
+    case K_CLUMP_MAT_ALPHA48:
         node->kind = 3;
         node->next = *(KClumpMaterialNode**)&clumpState[9];
         *(KClumpMaterialNode**)&clumpState[9] = node;
         break;
-    case 4:
+    case K_CLUMP_MAT_ALPHA42:
         node->kind = 4;
         node->next = *(KClumpMaterialNode**)&clumpState[10];
         *(KClumpMaterialNode**)&clumpState[10] = node;
@@ -536,17 +536,17 @@ void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 
         node->next = *(KClumpMaterialNode**)&clumpState[4];
         *(KClumpMaterialNode**)&clumpState[4] = node;
         break;
-    case 7:
+    case K_CLUMP_MAT_PRIMARY_NO_ZWRITE:
         node->kind = 7;
         node->next = *(KClumpMaterialNode**)&clumpState[6];
         *(KClumpMaterialNode**)&clumpState[6] = node;
         break;
-    case 8:
+    case K_CLUMP_MAT_PRIMARY_ZWRITE:
         node->kind = 8;
         node->next = *(KClumpMaterialNode**)&clumpState[7];
         *(KClumpMaterialNode**)&clumpState[7] = node;
         break;
-    case 9:
+    case K_CLUMP_MAT_SECONDARY:
         node->kind = 9;
         node->next = *(KClumpMaterialNode**)&clumpState[8];
         *(KClumpMaterialNode**)&clumpState[8] = node;

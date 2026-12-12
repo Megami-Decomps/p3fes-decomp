@@ -39,7 +39,7 @@ extern const char* datPersonaGetFullName(s16 id);
 
 // Typed aliases preserve the established ABI of unrelated callers.
 extern int func_0029a1d0(int unit);
-extern u32 datIsCharIdBitSet(u16 id);
+extern u32 datIsCharIdBitSet(u16 charId);
 extern int printf(const char* format, ...);
 
 
@@ -81,7 +81,7 @@ void bpcShutdown(void)
 
     K_ASSERT(gBpcWork != NULL, 0x97);
     work = gBpcWork;
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0) {
         frFontListReleaseWhenFaded(work->descriptionLine);
     }
     gBpcWork = NULL;
@@ -150,9 +150,9 @@ void bpcUpdate(void)
                 break;
             case 2:
                 invFlags = ~entry->flags;
-                if ((invFlags & 0x400) != 0 &&
-                    (invFlags & 0x20) != 0 &&
-                    (invFlags & 0x80) != 0)
+                if ((invFlags & BPC_ENTRY_SINGLE_SELECTED) != 0 &&
+                    (invFlags & BPC_ENTRY_EXITING) != 0 &&
+                    (invFlags & BPC_ENTRY_UNANALYZED) != 0)
                 {
                     continue;
                 }
@@ -160,14 +160,14 @@ void bpcUpdate(void)
             }
 
             flags = entry->flags;
-            if ((flags & 0x10) != 0)
+            if ((flags & BPC_ENTRY_ENTERING) != 0)
             {
                 if (entry->animTimer < 10)
                     entry->animTimer++;
                 else
                     entry->flags = flags & ~0x10u;
             }
-            else if ((flags & 0x20) != 0)
+            else if ((flags & BPC_ENTRY_EXITING) != 0)
             {
                 if (entry->animTimer < 10)
                     entry->animTimer++;
@@ -184,8 +184,8 @@ void bpcUpdate(void)
 
             switch (work->mode)
             {
-            case 2:
-                if ((entry->flags & 0x80) != 0)
+            case BPC_MODE_ANALYZE:
+                if ((entry->flags & BPC_ENTRY_UNANALYZED) != 0)
                 {
                     u32 iconIdx;
                     for (iconIdx = 0; (s32)iconIdx < 3; iconIdx++)
@@ -219,16 +219,16 @@ void bpcUpdate(void)
             projectedOk = btlTargetFindInRange(&projected, &entry->screenPos);
             if (projectedOk == 0)
             {
-                entry->flags |= 0x40;
+                entry->flags |= BPC_ENTRY_PROJECTION_FAILED;
             }
             entry->screenPos.y += 20.0f;
         }
-        if ((work->flags & 0x20) != 0)
+        if ((work->flags & BPC_FLAG_EXITING) != 0)
         {
             entryCount = 0;
             while (entryCount < (s32)work->entryCount)
             {
-                if ((work->entries[entryCount].flags & 0x20) != 0)
+                if ((work->entries[entryCount].flags & BPC_ENTRY_EXITING) != 0)
                     break;
                 entryCount++;
             }
@@ -298,13 +298,13 @@ void bpcDrawEntries(void)
                 }
                 break;
             }
-            case 2:
+            case BPC_MODE_ANALYZE:
                 if ((~entry->flags & 0x400) != 0 && (~entry->flags & 0x20) != 0 && (~entry->flags & 0x80) != 0) {
                     continue;
                 }
                 break;
             }
-            if ((entry->flags & 0x40) != 0) {
+            if ((entry->flags & BPC_ENTRY_PROJECTION_FAILED) != 0) {
                 continue;
             }
             if ((entry->flags & 1) != 0) {
@@ -329,7 +329,7 @@ void bpcDrawEntries(void)
             case 1:
                 frame = bpTexGetFrame(statusAtlas, 4);
                 break;
-            case 2:
+            case BPC_MODE_ANALYZE:
                 frame = bpTexGetFrame(orderAtlas, 0x37);
                 break;
             }
@@ -341,7 +341,7 @@ void bpcDrawEntries(void)
                 RwIm2DRenderTriangle(entry->sprites[1].vertices, 4, 0, 2, 3);
             }
             switch (work->mode) {
-            case 2:
+            case BPC_MODE_ANALYZE:
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 8)));
                 RpSkyRenderStateSet(3, (void*)0x71801);
                 RpSkyRenderStateSet(2, (void*)0x48);
@@ -358,7 +358,7 @@ void bpcDrawEntries(void)
                 RwIm2DRenderTriangle(entry->sprites[0].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[0].vertices, 4, 0, 2, 3);
             }
-            if ((entry->flags & 2) != 0) {
+            if ((entry->flags & BPC_ENTRY_THIRD_EYE_DEFENSE) != 0) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x45)));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
@@ -382,7 +382,7 @@ void bpcDrawEntries(void)
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 2, 3);
                 break;
-            case 2:
+            case BPC_MODE_ANALYZE:
                 frame = bpTexGetFrame(orderAtlas, 0x3d);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
                 RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -397,7 +397,7 @@ void bpcDrawEntries(void)
                 break;
             }
         }
-        if ((work->flags & 2) != 0 && (~work->flags & 0x80) != 0) {
+        if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0 && (~work->flags & 0x80) != 0) {
             frame = bpTexGetFrame(statusAtlas, 0);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -422,7 +422,7 @@ void bpcDrawEntries(void)
             RwIm2DRenderTriangle(work->descriptionSprites[4].vertices, 4, 0, 2, 3);
             RwIm2DRenderTriangle(work->descriptionSprites[5].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[5].vertices, 4, 0, 2, 3);
-            if ((work->flags & 4) != 0) {
+            if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
                 switch (work->affinityStates[0]) {
                 case 1:
                 case 2:
@@ -558,7 +558,7 @@ void bpcStartSelection(u32 mode)
     work->flags &= ~2u;
     work->flags &= ~0x100u;
     if (work->selectedCount == 1)
-        work->flags |= 2;
+        work->flags |= BPC_FLAG_SINGLE_TARGET;
     if (work->skillId == SKILL_SUPPORT_SCAN || work->skillId == SKILL_ANALYZE)
         work->mode = 2;
     else
@@ -575,20 +575,20 @@ void bpcStartSelection(u32 mode)
                 break;
         }
         if (skillIndex < skillCount)
-            work->flags |= 4;
+            work->flags |= BPC_FLAG_SUPPORT_SCAN;
         for (skillIndex = 0; skillIndex < skillCount; skillIndex++)
         {
             if (skills[skillIndex] == SKILL_THIRD_EYE)
                 break;
         }
         if (skillIndex < skillCount)
-            work->flags |= 8;
+            work->flags |= BPC_FLAG_THIRD_EYE;
         break;
     }
-    if (work->flags & 2)
+    if (work->flags & BPC_FLAG_SINGLE_TARGET)
     {
         unit = bpMiscFindUnitById(work->selectedIds[0]);
-        if (work->flags & 4)
+        if (work->flags & BPC_FLAG_SUPPORT_SCAN)
             bpcUpdateAffinitySprites();
         switch (unit->genus)
         {
@@ -623,7 +623,7 @@ void bpcStartSelection(u32 mode)
             break;
         }
     }
-    if (work->flags & 2)
+    if (work->flags & BPC_FLAG_SINGLE_TARGET)
     {
         unit = bpMiscFindUnitById(work->selectedIds[0]);
         switch (unit->genus)
@@ -648,17 +648,17 @@ void bpcStartSelection(u32 mode)
         for (i = 0; i < (s32)work->selectedCount; i++)
             bpcSetEntryEnter(bpcFindEntryByUnitId(work->selectedIds[i]));
         break;
-    case 2:
+    case BPC_MODE_ANALYZE:
         for (i = 0; i < (s32)work->entryCount; i++)
         {
             BpcUnitEntry* entry = &work->entries[i];
 
-            if (entry->unitId == work->selectedIds[0] || (entry->flags & 0x80))
+            if (entry->unitId == work->selectedIds[0] || (entry->flags & BPC_ENTRY_UNANALYZED))
                 bpcSetEntryEnter(entry);
         }
         break;
     }
-    work->flags |= 1;
+    work->flags |= BPC_FLAG_ACTIVE;
 }
 #pragma pop
 
@@ -687,7 +687,7 @@ void bpcApplySelection(void)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
         frFontListReleaseWhenFaded(work->descriptionLine);
     }
@@ -701,7 +701,7 @@ void bpcApplySelection(void)
             break;
         }
     }
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
         unit = bpMiscFindUnitById(work->selectedIds[0]);
         switch (unit->genus)
@@ -733,7 +733,7 @@ void bpcApplySelection(void)
         for (i = 0; i < (s32)work->entryCount; i++)
         {
             bpcSetEntryExit(&work->entries[i]);
-            if ((work->entries[i].flags & 0x480) == 0)
+            if ((work->entries[i].flags & (BPC_ENTRY_UNANALYZED | BPC_ENTRY_SINGLE_SELECTED)) == 0)
             {
                 work->entries[i].flags &= ~0x20u;
             }
@@ -743,7 +743,7 @@ void bpcApplySelection(void)
     work->flags &= ~1u;
     work->flags &= ~2u;
     work->selectedCount = 0;
-    work->flags |= 0x20;
+    work->flags |= BPC_FLAG_EXITING;
 }
 #pragma pop
 #pragma opt_loop_invariants reset
@@ -793,7 +793,7 @@ void bpcSelectUnit(u32 unitId)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    if ((work->flags & 2) == 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) == 0)
     {
         K_Assert(sBpcMainSourceFile, 0x371);
     }
@@ -838,16 +838,16 @@ void bpcSelectUnit(u32 unitId)
         work->cursorScreenPos = screen;
         work->flags |= 0x10;
     }
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
         entry = bpcFindEntryByUnitId(work->selectedIds[0]);
         entry->flags &= ~0x400u;
     }
     work->selectedIds[0] = unitId;
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
         entry = bpcFindEntryByUnitId(work->selectedIds[0]);
-        entry->flags |= 0x400;
+        entry->flags |= BPC_ENTRY_SINGLE_SELECTED;
     }
     mode = work->mode;
     switch (mode)
@@ -860,7 +860,7 @@ void bpcSelectUnit(u32 unitId)
     case 2:
         bpcClassifyEntries();
         prevEntry = bpcFindEntryByUnitId(work->selectedIds[0]);
-        if ((prevEntry->flags & 0x80) != 0)
+        if ((prevEntry->flags & BPC_ENTRY_UNANALYZED) != 0)
         {
             bpcSetEntrySelect(prevEntry);
         }
@@ -870,7 +870,7 @@ void bpcSelectUnit(u32 unitId)
         }
         break;
     }
-    if ((work->flags & 4) != 0)
+    if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0)
     {
         bpcUpdateAffinitySprites();
     }
@@ -904,7 +904,7 @@ u32 bpcGetSelectedUnitId(void)
         K_Assert(sBpcMainSourceFile, 0x97);
     }
     work = gBpcWork;
-    if ((work->flags & 2) == 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) == 0)
     {
         K_Assert(sBpcMainSourceFile, 0x3e1);
     }
@@ -932,7 +932,7 @@ void bpcUpdateAffinitySprites(void)
     tex1 = bpResGetTexture(1);
     tex3 = bpResGetTexture(3);
     unit = bpMiscFindUnitById(work->selectedIds[0]);
-    if ((work->flags & 2) == 0)
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) == 0)
     {
         K_Assert(sBpcMainSourceFile, 0x3f0);
     }
@@ -1096,11 +1096,11 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     entry->maxHp = (u16)datCalcGetMaxHp(unit->datUnit);
     btlUnitGetModelCenterWorld(unit, &position);
     if (btlTargetFindInRange(&position, &entry->screenPos) == 0) {
-        entry->flags |= 0x40;
+        entry->flags |= BPC_ENTRY_PROJECTION_FAILED;
     }
     entry->screenPos.y += 20.0f;
-    if ((work->flags & 2) && entry->unitId == work->selectedIds[0]) {
-        entry->flags |= 0x400;
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) && entry->unitId == work->selectedIds[0]) {
+        entry->flags |= BPC_ENTRY_SINGLE_SELECTED;
     }
     switch (work->mode) {
     case 0:
@@ -1108,28 +1108,28 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         if (datCalcHasBarrierAgainstSkill(datUnit, work->skillId) != 0) {
             entry->flags |= 1;
         }
-        if ((work->flags & 8) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
+        if ((work->flags & BPC_FLAG_THIRD_EYE) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
             !(gBtlEnemyDataTable[unit->datUnit->id].analyzeFlags & 0x20))) {
             DatUnit* attacker = NULL;
             element = datCalcGetSkillAttribute(attacker, work->skillId);
             affinities = datCalcGetUnitAffinity(unit->datUnit, element);
             if (datIsCharIdBitSet(unit->datUnit->id) != 0 &&
                 ((affinities & AFFINITY_NULL) || (affinities & AFFINITY_REPEL) || (affinities & AFFINITY_ABSORB))) {
-                entry->flags |= 2;
+                entry->flags |= BPC_ENTRY_THIRD_EYE_DEFENSE;
             }
         }
         break;
     case 1:
         break;
-    case 2:
+    case BPC_MODE_ANALYZE:
         if (datIsCharIdBitSet(unit->datUnit->id) == 0) {
-            entry->flags |= 0x80;
+            entry->flags |= BPC_ENTRY_UNANALYZED;
         }
         for (i = 0; i < 3; i++) {
             s32* timer = &entry->iconTimers[i];
             *timer = 0;
         }
-        if (entry->flags & 0x80) {
+        if (entry->flags & BPC_ENTRY_UNANALYZED) {
             selected = bpMiscFindUnitById(work->selectedIds[0]);
             if (unitId == selected->id) {
                 entry->slotKind = 0;
@@ -1153,9 +1153,9 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     case 1:
         bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texStatus, 4));
         break;
-    case 2:
+    case BPC_MODE_ANALYZE:
         bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texOrder, 0x37));
-        if (entry->flags & 0x80) {
+        if (entry->flags & BPC_ENTRY_UNANALYZED) {
             bpTexSetQuadFrame(&entry->selectionSprite, bpTexGetFrame(texOrder, 0x39));
         }
         bpTexSetQuadFrame(&entry->targetSprites[1], bpTexGetFrame(texStatus, 8));
@@ -1171,7 +1171,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
 // FUN_00245910
 void bpcSetEntryEnter(BpcUnitEntry *entry)
 {
-    if ((entry->flags & 0x20) != 0)
+    if ((entry->flags & BPC_ENTRY_EXITING) != 0)
     {
         entry->animTimer = 10 - entry->animTimer;
         entry->flags &= ~0x20u;
@@ -1181,13 +1181,13 @@ void bpcSetEntryEnter(BpcUnitEntry *entry)
     {
         entry->animTimer = 0;
     }
-    entry->flags |= 0x10;
+    entry->flags |= BPC_ENTRY_ENTERING;
 }
 
 // FUN_00245970
 void bpcSetEntryExit(BpcUnitEntry *entry)
 {
-    if ((entry->flags & 0x10) != 0)
+    if ((entry->flags & BPC_ENTRY_ENTERING) != 0)
     {
         entry->animTimer = 10 - entry->animTimer;
         entry->flags &= ~0x10u;
@@ -1197,7 +1197,7 @@ void bpcSetEntryExit(BpcUnitEntry *entry)
     {
         entry->animTimer = 0;
     }
-    entry->flags |= 0x20;
+    entry->flags |= BPC_ENTRY_EXITING;
 }
 
 // FUN_002459D0
@@ -1373,13 +1373,13 @@ static inline f32 bpcEntryIconFade(BpcUnitEntry* entry, f32* fade, s32 fadeKnown
 {
     u32 flags = entry->flags;
 
-    if ((flags & 0x80) != 0) {
+    if ((flags & BPC_ENTRY_UNANALYZED) != 0) {
         f32 icon = (f32)(s32)entry->iconTimers[0] / 10.0f;
-        if ((flags & 0x10) != 0) {
+        if ((flags & BPC_ENTRY_ENTERING) != 0) {
             *fade = (f32)(s32)entry->animTimer / 10.0f;
             return *fade * icon;
         }
-        if ((flags & 0x20) != 0) {
+        if ((flags & BPC_ENTRY_EXITING) != 0) {
             if (fadeKnown == 0) {
                 *fade = (f32)(s32)entry->animTimer / 10.0f;
             }
@@ -1387,11 +1387,11 @@ static inline f32 bpcEntryIconFade(BpcUnitEntry* entry, f32* fade, s32 fadeKnown
         }
         return icon;
     }
-    if ((flags & 0x10) != 0) {
+    if ((flags & BPC_ENTRY_ENTERING) != 0) {
         *fade = (f32)(s32)entry->animTimer / 10.0f;
         return *fade;
     }
-    if ((flags & 0x20) != 0) {
+    if ((flags & BPC_ENTRY_EXITING) != 0) {
         *fade = (f32)(s32)entry->animTimer / 10.0f;
         return 1.0f - *fade;
     }
@@ -1403,18 +1403,18 @@ static inline f32 bpcEntryTimerFade(BpcUnitEntry* entry, s32 slot, s32 mirrored,
 {
     u32 flags = entry->flags;
 
-    if ((flags & 0x80) != 0) {
+    if ((flags & BPC_ENTRY_UNANALYZED) != 0) {
         f32 icon;
         if (mirrored != 0) {
             icon = (f32)(s32)(10 - entry->iconTimers[slot]) / 10.0f;
         } else {
             icon = (f32)(s32)entry->iconTimers[slot] / 10.0f;
         }
-        if ((flags & 0x10) != 0) {
+        if ((flags & BPC_ENTRY_ENTERING) != 0) {
             *fade = (f32)(s32)entry->animTimer / 10.0f;
             return *fade * icon;
         }
-        if ((flags & 0x20) != 0) {
+        if ((flags & BPC_ENTRY_EXITING) != 0) {
             *fade = (f32)(s32)entry->animTimer / 10.0f;
             return (1.0f - *fade) * icon;
         }
@@ -1443,7 +1443,7 @@ static inline f32 bpcEntryStatusFade(BpcUnitEntry* entry, u32 settled)
 {
     u32 flags = entry->flags;
 
-    if ((flags & 0x10) != 0) {
+    if ((flags & BPC_ENTRY_ENTERING) != 0) {
         if (settled != 0) {
             return 1.0f;
         }
@@ -1452,8 +1452,8 @@ static inline f32 bpcEntryStatusFade(BpcUnitEntry* entry, u32 settled)
         }
         return 1.0f;
     }
-    if ((flags & 0x20) != 0) {
-        if ((flags & 0x400) != 0) {
+    if ((flags & BPC_ENTRY_EXITING) != 0) {
+        if ((flags & BPC_ENTRY_SINGLE_SELECTED) != 0) {
             return (f32)(s32)(10 - entry->animTimer) / 10.0f;
         }
         return 0.0f;
@@ -1548,7 +1548,7 @@ void bpcDraw(void)
         }
         case 2:
             flags = ~entry->flags;
-            if ((flags & 0x400) != 0 && (flags & 0x20) != 0 && (flags & 0x80) != 0) {
+            if ((flags & BPC_ENTRY_SINGLE_SELECTED) != 0 && (flags & BPC_ENTRY_EXITING) != 0 && (flags & BPC_ENTRY_UNANALYZED) != 0) {
                 continue;
             }
             break;
@@ -1614,8 +1614,8 @@ void bpcDraw(void)
                 modeOrFlags = work->flags & 0x10;
                 if (modeOrFlags != 0) {
                     f32 blend;
-                    if ((entry->flags & 0x10) != 0) {
-                        if ((work->flags & 0x20) != 0) {
+                    if ((entry->flags & BPC_ENTRY_ENTERING) != 0) {
+                        if ((work->flags & BPC_FLAG_EXITING) != 0) {
                             blend = 1.0f;
                         }
                         else if ((s32)entry->animTimer < 4) {
@@ -1640,7 +1640,7 @@ void bpcDraw(void)
                 break;
             case 2:
                 modeOrFlags = entry->flags;
-                if ((modeOrFlags & 0x80) != 0) {
+                if ((modeOrFlags & BPC_ENTRY_UNANALYZED) != 0) {
                     switch (entry->slotKind) {
                     case 0:
                         if ((work->flags & 0x10) != 0) {
@@ -1676,8 +1676,8 @@ void bpcDraw(void)
                     flags = work->flags & 0x10;
                     if (flags != 0) {
                         f32 blend;
-                        if ((modeOrFlags & 0x10) != 0) {
-                            if ((work->flags & 0x20) != 0) {
+                        if ((modeOrFlags & BPC_ENTRY_ENTERING) != 0) {
+                            if ((work->flags & BPC_FLAG_EXITING) != 0) {
                                 blend = 1.0f;
                             }
                             else if ((s32)entry->animTimer < 4) {
@@ -1828,7 +1828,7 @@ void bpcDraw(void)
             switch (work->mode) {
             case 0:
             case 1:
-                if ((entry->flags & 0x10) != 0) {
+                if ((entry->flags & BPC_ENTRY_ENTERING) != 0) {
                     if ((s32)entry->animTimer < 4) {
                         opacity = -30.0f;
                         effect = 0.0f;
@@ -1838,7 +1838,7 @@ void bpcDraw(void)
                         opacity = (effect * 60.0f - effect * (30.0f * effect)) - 30.0f;
                     }
                 }
-                else if ((entry->flags & 0x20) != 0) {
+                else if ((entry->flags & BPC_ENTRY_EXITING) != 0) {
                     if ((s32)entry->animTimer < 6) {
                         effect = 1.0f - (f32)(s32)entry->animTimer / 6.0f;
                         opacity = (effect * 60.0f - effect * (30.0f * effect)) - 30.0f;
@@ -1888,7 +1888,7 @@ void bpcDraw(void)
                 break;
             }
             switch (work->mode) {
-            case 2:
+            case BPC_MODE_ANALYZE:
                 opacity = bpcEntryTimerFade(entry, 2, 1, &transitionFade);
                 statusFrame = bpTexGetFrame(orderAtlas, 0x39);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
@@ -1933,7 +1933,7 @@ void bpcDraw(void)
         }
     }
     /* Lay out the description frame and optional affinity icons. */
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0) {
         f32 centerX;
         f32 textWidth;
         f32 panelLeft;
@@ -1941,14 +1941,14 @@ void bpcDraw(void)
         f32 panelX;
         f32 textY;
 
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             centerX = 0x113;
         } else {
             centerX = 0x135;
         }
         entryIndex = frFontNodeWidth(work->descriptionLine);
         textWidth = (f32)entryIndex;
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelX = 145.0f;
         } else {
             panelX = (centerX - textWidth / 2.0f) - 57.0f;
@@ -1964,7 +1964,7 @@ void bpcDraw(void)
         color.b = 0xff;
         color.a = 0xff;
         bpTexSetQuadColor(&work->descriptionSprites[0], &color.r);
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelLeft = (f32)iconFrame->width + 145.0f;
             panelWidth = 286.0f;
         } else {
@@ -1981,7 +1981,7 @@ void bpcDraw(void)
         color.b = 0xff;
         color.a = 0xff;
         bpTexSetQuadColor(&work->descriptionSprites[1], &color.r);
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelX = 451.0f;
         } else {
             panelX = (centerX + textWidth / 2.0f + 57.0f) - 16.0f;
@@ -1998,7 +1998,7 @@ void bpcDraw(void)
         color.a = 0xff;
         bpTexSetQuadColor(&work->descriptionSprites[2], &color.r);
         iconFrame = bpTexGetFrame(statusAtlas, 0);
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelLeft = 116.0f;
             panelWidth = (f32)((iconFrame->width * 0x4f6) / 100);
         } else {
@@ -2041,7 +2041,7 @@ void bpcDraw(void)
         color.b = 0xff;
         color.a = 0xff;
         bpTexSetQuadColor(&work->descriptionSprites[5], &color.r);
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             modeOrFlags = work->affinityStates[0];
             switch (modeOrFlags) {
             case 1:

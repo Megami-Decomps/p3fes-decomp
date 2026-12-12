@@ -102,12 +102,9 @@ u32 comuSasoiIsLinkBlackedOut(u32 comuId, u32 month, u32 day)
 }
 #pragma pop
 
-/* Maps a romance link's status word (DatSocialLinkBlock.status through datGetSocialLinkStatusAndDate) to the column
- * 0..3 of its four romance-status prompts: below 2 -> 0, 2 -> 1, 3 -> 2, 4 and up -> 3; asserts the link is a romance
- * link. */
+/* For a romance link, map status (not rank) to a prompt column: below 2 gives 0, 2 gives 1, 3 gives 2 and 4 or
+ * higher gives 3. A non-romance link calls K_Assert but still uses the same mapping. */
 // FUN_003C2570
-
-
 u32 comuSasoiGetRomancePromptColumn(s32 comuId)
 
 

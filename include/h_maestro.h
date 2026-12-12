@@ -5,6 +5,7 @@
 #include "rw/rwplcore.h"
 
 typedef struct HCdvd HCdvd;
+struct MaestroResourceWork;
 typedef struct KwlnTask KwlnTask;
 
 // Four halfwords passed by value (movie width and height plus two offsets).
@@ -108,7 +109,7 @@ typedef struct MaestroBlobNode
 typedef struct MaestroRenderNode
 {
     struct MaestroRenderNode* next; // 0x00
-    void* unused4;                  // 0x04
+    struct MaestroRenderNode* unused4; // 0x04: preceding node
     MaestroBlobNode* blob;          // 0x08
     s32 outputIndex;                // 0x0c
     f32 x;                          // 0x10
@@ -177,7 +178,7 @@ u32 uttmxStartCutIn(KwlnTask* task);
 u32 uttmxAdvanceCutInFrame(KwlnTask* task);
 void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource);
 void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 redOffset, s16 greenOffset, s16 blueOffset);
-void uttmxFitUvToBounds(void* work, s32 sourceIndex, s32 destinationIndex);
+void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
 void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task);
 KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions);
@@ -210,7 +211,7 @@ void campD8DrawSpriteFaded(void* unused, MaestroBlobNode* blob, s32 outputIndex,
                    u8 alphaCutoff, u8 alphaLoss, f32 depth);
 void campD8DrawSpriteTinted(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth);
-void campD8UpdateSpritePack(void* node);
+void campD8UpdateSpritePack(MaestroBlobNode* node);
 void* campD8LoadSpritePack(const char* path);
 
 void* H_Maestro_UpdateTask(KwlnTask* task);
@@ -224,5 +225,46 @@ void H_Maestro_SetHoldAtEnd(KwlnTask* hmaestroTask, u32 value);
 
 /* Head of the doubly linked list of render nodes (h_cutin appends, frees and walks it) */
 extern MaestroRenderNode* gMaestroRenderList; // 007cdf3c
+
+typedef enum MaestroBlobState
+{
+    MAESTRO_BLOB_SETTLE_ANGLE = 2,
+    MAESTRO_BLOB_HOLD = 3,
+    MAESTRO_BLOB_FADE_OUT = 4
+} MaestroBlobState;
+
+/* Signed frame selector: -2 separates resources, not the end of the whole stream. */
+typedef enum MaestroFrameType
+{
+    MAESTRO_FRAME_END_RESOURCE = -2,
+    MAESTRO_FRAME_THREE_POINTS = 2
+} MaestroFrameType;
+
+typedef enum MaestroMarkSpriteState
+{
+    MAESTRO_MARK_SWING_UP = 2,
+    MAESTRO_MARK_SWING_BACK = 3,
+    MAESTRO_MARK_HOLD_AND_FADE = 4
+} MaestroMarkSpriteState;
+
+#define MAESTRO_OUTPUT_FLIP_U     0x1
+#define MAESTRO_OUTPUT_FLIP_V     0x2
+#define MAESTRO_OUTPUT_UNTEXTURED 0x8
+
+/* Scene voice selectors outside the party range, not model ids. */
+typedef enum MaestroSceneVoiceId
+{
+    MAESTRO_SCENE_VOICE_TAKAYA = 15,
+    MAESTRO_SCENE_VOICE_JIN = 16,
+    MAESTRO_SCENE_VOICE_CHIDORI = 17,
+    MAESTRO_SCENE_VOICE_ELIZABETH = 103,
+    MAESTRO_SCENE_VOICE_METIS = 233,
+    MAESTRO_SCENE_VOICE_BOSS_1B0 = 234
+} MaestroSceneVoiceId;
+
+typedef enum PartyPanelState
+{
+    PARTY_PANEL_READY = 2
+} PartyPanelState;
 
 #endif

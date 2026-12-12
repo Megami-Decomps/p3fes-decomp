@@ -55,6 +55,14 @@ typedef enum FclCombineMessage {
     FCL_COMBINE_MSG_LINK_PROMPT_NONE = 78    /* "you have yet to establish a Social Link that corresponds to this Persona" */
 } FclCombineMessage;
 
+/* Both eligibility scans read these masks from FclCombineRule.bits. */
+#define FCL_COMBINE_RULE_COUNT 67
+#define FCL_RULE_REQUIRE_FLAG 1
+#define FCL_RULE_UNLOCK_IF_SET 2
+
+#define FCL_INHERIT_FALLBACK_COLUMN 18 /* also a direct skill attribute */
+#define FCL_INHERIT_WEIGHT_SCALE 10
+
 /* Fusion kind: the ingredient count is spread + 2 (FclList::ingredientCount 2..6, counts[] = {2, 3, 4, 5, 6} in fclCombineFuse,
  * sFclRecipeSets[spread]). The retail labels of the menu are NORMAL, TRIPLE, CROSS, PENTAGON, HEXAGON. */
 typedef enum FclCombineSpread {
@@ -206,5 +214,109 @@ typedef enum FclCombineState {
     FCL_COMBINE_STATE_HELP_START = 16,           /* create the HELP node */
     FCL_COMBINE_STATE_HELP_WAIT = 17             /* back to 8 */
 } FclCombineState;
+
+typedef enum FclCandidateFlags
+{
+    FCL_CANDIDATE_HIGHLIGHTED = 0x1,
+    FCL_CANDIDATE_UNAVAILABLE = 0x2
+} FclCandidateFlags;
+
+typedef enum FclCmbEffState
+{
+    FCLCMBEFF_STATE_WAIT_SCRIPT  = 2,
+    FCLCMBEFF_STATE_START_SCRIPT = 3,
+    FCLCMBEFF_STATE_RUN_SCRIPT   = 4
+} FclCmbEffState;
+
+typedef enum FclCmbTransformFlags
+{
+    FCLCMBEFF_TRANSFORM_COMBINE_MASK    = 0x3,
+    FCLCMBEFF_TRANSFORM_SCREEN_POSITION = 0x4
+} FclCmbTransformFlags;
+
+typedef enum FclConfirmState
+{
+    FCL_CONFIRM_STATE_FINISH       = 2,
+    FCL_CONFIRM_STATE_INPUT        = 4,
+    FCL_CONFIRM_STATE_START_PROMPT = 5,
+    FCL_CONFIRM_STATE_PROMPT       = 7,
+    FCL_CONFIRM_STATE_WAIT_PROMPT  = 8
+} FclConfirmState;
+
+typedef enum FclFusionPreset
+{
+    FCL_FUSION_PRESET_ROOT        = 4,
+    FCL_FUSION_PRESET_INGREDIENTS = 5,
+    FCL_FUSION_PRESET_RECIPES     = 6,
+    FCL_FUSION_PRESET_HELP        = 7,
+    FCL_FUSION_PRESET_DETAIL      = 8,
+    FCL_FUSION_PRESET_CONFIRM     = 9,
+    FCL_FUSION_PRESET_ROOT_PAIR   = 10
+} FclFusionPreset;
+
+typedef enum FclMatchFlags
+{
+    FCL_MATCH_INCOMPLETE = 0x1
+} FclMatchFlags;
+
+/* A panel created in place can already be settled. */
+typedef enum FclPanelFlags
+{
+    FCL_PANEL_FLAG_ARC     = 0x2,
+    FCL_PANEL_FLAG_SETTLED = 0x4
+} FclPanelFlags;
+
+typedef enum FclPickerGroup
+{
+    FCL_PICKER_GROUP_RESULT             = 3,
+    FCL_PICKER_GROUP_RECIPE_RESULT      = 7,
+    FCL_PICKER_GROUP_RECIPE_INGREDIENTS = 8,
+    FCL_PICKER_GROUP_ROW_FRAME          = 11,
+    FCL_PICKER_GROUP_CURRENT_PICK       = 22,
+    FCL_PICKER_GROUP_PREVIOUS_PICK      = 23,
+    FCL_PICKER_GROUP_NEXT_PICK          = 24,
+    FCL_PICKER_GROUP_ADD_PICKED_CARD    = 25,
+    FCL_PICKER_GROUP_NEXT_CARD          = 27,
+    FCL_PICKER_GROUP_ALL_PICKED_CARDS   = 28
+} FclPickerGroup;
+
+typedef enum FclPickerPanel
+{
+    FCL_PICKER_PANEL_ROW_COUNT     = 5,
+    FCL_PICKER_PANEL_ROW_FRAME     = 11,
+    FCL_PICKER_PANEL_HERO_LEVEL    = 12,
+    FCL_PICKER_PANEL_CAPACITY      = 13,
+    FCL_PICKER_PANEL_CAPACITY_ZOOM = 14,
+    FCL_PICKER_PANEL_SPREAD        = 15,
+    FCL_PICKER_PANEL_PRE_PICK      = 16,
+    FCL_PICKER_PANEL_ONE_PICKED    = 17,
+    FCL_PICKER_PANEL_TWO_PICKED    = 18,
+    FCL_PICKER_PANEL_RECIPE_PICK   = 19,
+    FCL_PICKER_PANEL_FIRST_CARD    = 20,
+    FCL_PICKER_PANEL_SECOND_CARD   = 21
+} FclPickerPanel;
+
+typedef enum FclPickerState
+{
+    FCL_PICKER_CLOSING       = 2,
+    FCL_PICKER_SELECT        = 3,
+    FCL_PICKER_ENTER_CONFIRM = 4,
+    FCL_PICKER_CONFIRM       = 5,
+    FCL_PICKER_ENTER_DETAIL  = 6,
+    FCL_PICKER_DETAIL        = 7
+} FclPickerState;
+
+typedef enum FclRowPanel
+{
+    FCL_ROW_PANEL_CALENDAR  = 6,
+    FCL_ROW_PANEL_SCROLLBAR = 7
+} FclRowPanel;
+
+/* Model selectors in the scene arms of FclCmbEffKey, not general command IDs. */
+typedef enum FclSceneSubkind
+{
+    FCLCMBEFF_SCENE_NPC_MODEL     = 2,
+    FCLCMBEFF_SCENE_PERSONA_MODEL = 3
+} FclSceneSubkind;
 
 #endif

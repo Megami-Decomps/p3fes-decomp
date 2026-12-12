@@ -27,7 +27,7 @@
 
 void datGetItemName(short id, short rank);
 
-void itfMesMngSetVariableText(int param_1, ...);
+void itfMesMngSetVariableText(int windowIndex, ...);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled);
 u32 comuGetEventPlaceName(u32 placeId);
@@ -45,13 +45,13 @@ void datSetCouragePoint(short pcId, short couragePoint);
 const char* h_campGetAcademicLevelString(short idx);
 const char* h_campGetCharmLevelString(short idx);
 const char* h_campGetCourageLevelString(short idx);
-void itfMesMngSetVariableValue(int param_1, ...);
-void itfMesMngSetVariable(int param_1, ...);
-ComuDayEvent* Comu_GetDayEvent(int eventId);
+void itfMesMngSetVariableValue(int windowIndex, ...);
+void itfMesMngSetVariable(int windowIndex, ...);
+ComuDayEvent* Comu_GetDayEvent(int index);
 void mtMiscPlayEventAdx(int handle, int id, int slot);
 void datPersonaCollectInnateSkills(u16 personaId, u16* skills, int* skillCount);
 u32 comuGetLinkTitle(s32 socialLink);
-int Comu_CollectCallLinks(void* out);
+int Comu_CollectCallLinks(void* links);
 u16* Comu_ListArcanaPersonas(int socialLink, int *count);
 void mtMiscStopSoundChannel(int channel, int fadeFrames);
 void datAddSocialLinkExp(short socialLink, int amount);
@@ -945,8 +945,8 @@ s32 evtChildNodeCompFlagHolds(EvtChildNode* child)
         return 1;
     case 1:
         return child->area.expected == evtGetCutFlag(child->area.key);
-    case 2:
-        if (child->area.bank >= 3) {
+    case EVT_COND_SOURCE_GLOBAL_FLAG:
+        if (child->area.bank >= EVT_FLAG_BANK_COUNT) {
             return 0;
         }
         switch (child->area.bank) {
@@ -1004,7 +1004,7 @@ void evtWorkReset(EvtEventWork* work)
     work->type = type;
     work->slots = slots;
     evtMenuClearSlots();
-    work->flags |= 1;
+    work->flags |= EVT_FLAG_STOPPED;
     work->limit = 0x21c;
     work->limitMax = work->limit - 1;
     work->paused = 1;

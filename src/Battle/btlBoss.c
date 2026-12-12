@@ -173,6 +173,8 @@ static inline u16 btlBossGetEncounterId()
  * into btlBossCheckDefeat, whose early "return 0" jumps to the shared copy-to-result block (docs/matching-levers.md C.5). */
 
 
+/* After the boss archive loads, bind encounter-specific files to newly allocated formation slots. The Hanged Man
+ * instead clears bossFlag and slot 3's short value; unlisted encounters do nothing. */
 // FUN_002f7dc0
 void btlBossInitEncounterResources()
 {
@@ -457,6 +459,8 @@ static inline u8 btlBossEc1a0HasPartnerUnit()
     return 0;
 }
 
+/* Choose the Chariot/Justice camera variant from the first matching in-battle enemy: 1 for Chariot or Justice, 0
+ * for character 0x115 or no match. */
 static inline u8 btlBossEc1a4HasPartnerUnit()
 {
     BtlUnit* unit;
@@ -465,7 +469,7 @@ static inline u8 btlBossEc1a4HasPartnerUnit()
     {
         switch (unit->charId)
         {
-            case 0x115:
+            case CHAR_115:
                 if (unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE)
                 {
                     return 0;
@@ -608,7 +612,7 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
             {
                 switch (unit->charId)
                 {
-                    case 0x115:
+                    case CHAR_115:
                     case CHAR_CHARIOT:
                     case CHAR_JUSTICE:
                         isBoss = 1;

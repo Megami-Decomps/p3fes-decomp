@@ -19,10 +19,13 @@
 
 
 
+/* Stub only. See docs/data-tables-ai.md for the 502 retail COMM slots at 0x7b92b0.
+ * BF supplies instructions. A native zero yields without dispatcher pop or PC advance
+ * (retry if unchanged); nonzero pops the stack arity and advances only if the PC is unchanged. */
 // 007b92b0
 ScrCommandTable gScrCmdTable =
 {
-    // cmds. TODO
+    // cmds
     {
         { NULL, 0 },
     },

@@ -64,8 +64,8 @@ extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32 index);
 extern void datSetMoney(u32 money);
 // Retail calls the window value setter here with an unsigned value (the shared prototype in nmCmdList.h takes s32 and loads it in another order).
-extern u32 func_003c7c20(s32, u32, u32);
-extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
+extern u32 func_003c7c20(s32 slot, u32 value, u32 format);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
 static const char *const sSflSuitNames[4] = // 00684610
 {
     "Sword",
@@ -213,7 +213,7 @@ void sflRootBuildCardList(KwlnTask* task)
     level = work->level;
     best = -1;
     upper = 100;
-    noPick = work->flags & 0x200;
+    noPick = work->flags & BR_CARD_FLAG_DOUBLE_DRAW;
     if (noPick != 0) {
         limit = 20;
     } else {
@@ -288,7 +288,7 @@ void sflRootBuildCardList(KwlnTask* task)
         cardFlags[0] = 0;
         cardIds[0] = 0x2e;
         selectedCount = 1;
-        resultFlags |= 1;
+        resultFlags |= SFL_BUILD_FIRST_PERSONA_SLOT;
         break;
     case 1:
         cardFlags[0] = 0;
@@ -296,16 +296,16 @@ void sflRootBuildCardList(KwlnTask* task)
         cardFlags[1] = 0;
         cardIds[1] = 0xe;
         selectedCount = 2;
-        resultFlags |= 3;
+        resultFlags |= (SFL_BUILD_FIRST_PERSONA_SLOT | SFL_BUILD_SECOND_PERSONA_SLOT);
         break;
     case 2:
         if (RpRandom() % 100 < rank->chanceA) {
-            resultFlags |= 1;
+            resultFlags |= SFL_BUILD_FIRST_PERSONA_SLOT;
         }
-        if ((resultFlags & 1) && RpRandom() % 100 < rank->chanceB) {
-            resultFlags |= 2;
+        if ((resultFlags & SFL_BUILD_FIRST_PERSONA_SLOT) && RpRandom() % 100 < rank->chanceB) {
+            resultFlags |= SFL_BUILD_SECOND_PERSONA_SLOT;
         }
-        if (datGetFlag(0xc60) == 0 && datGetFlag(FLG_REAPER_SPAWNED) == 0) {
+        if (datGetFlag(FLG_SHUFFLE_SKIP_CHANCE_C) == 0 && datGetFlag(FLG_REAPER_SPAWNED) == 0) {
             roll = RpRandom() % 100;
             chance = rank->chanceC;
             if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
@@ -313,7 +313,7 @@ void sflRootBuildCardList(KwlnTask* task)
                 chance = (u16)scaled;
             }
             if (roll < (u16)chance) {
-                resultFlags |= 4;
+                resultFlags |= SFL_BUILD_CURSE_ENABLED;
             }
         }
         if (work->reservedEntryCount != 0) {
@@ -324,10 +324,10 @@ void sflRootBuildCardList(KwlnTask* task)
             }
         } else {
             slotLimit = 0;
-            if (resultFlags & 1) {
+            if (resultFlags & SFL_BUILD_FIRST_PERSONA_SLOT) {
                 slotLimit++;
             }
-            if (resultFlags & 2) {
+            if (resultFlags & SFL_BUILD_SECOND_PERSONA_SLOT) {
                 slotLimit++;
             }
         }
@@ -421,12 +421,12 @@ void sflRootBuildCardList(KwlnTask* task)
     }
     for (i = 0; i < selectedCount; i++) {
         if (~cardFlags[i] & 1) {
-            resultFlags |= 0x10;
+            resultFlags |= SFL_BUILD_HAS_LEVEL_ELIGIBLE;
         }
     }
-    if (resultFlags & 0x10) {
+    if (resultFlags & SFL_BUILD_HAS_LEVEL_ELIGIBLE) {
         slotLimit = 0;
-    } else if (resultFlags & 4) {
+    } else if (resultFlags & SFL_BUILD_CURSE_ENABLED) {
         slotLimit = 1;
     } else if (work->reservedEntryCount != 0) {
         slotLimit = 2;
@@ -540,11 +540,11 @@ void sflRootBuildCardList(KwlnTask* task)
                     first = blank->range[3].min;
                     last = blank->range[3].max;
                     break;
-                case 2:
+                case SFL_SUIT_WAND:
                     first = blank->range[1].min;
                     last = blank->range[1].max;
                     break;
-                case 3:
+                case SFL_SUIT_CUP:
                     first = blank->range[2].min;
                     last = blank->range[2].max;
                     break;
@@ -578,9 +578,9 @@ void sflRootBuildCardList(KwlnTask* task)
                     }
                     request = first + j;
                 }
-                if (type == 3 && brRewardCupCardIsUseful(request) == 0) {
+                if (type == SFL_SUIT_CUP && brRewardCupCardIsUseful(request) == 0) {
                     type = RpRandom() % 3;
-                    type = (type == 3) ? type + 1 : type;
+                    type = (type == SFL_SUIT_CUP) ? type + 1 : type;
                     continue;
                 }
                 break;
@@ -638,10 +638,10 @@ void sflRootBuildCardList(KwlnTask* task)
         switch (out->type) {
         case 1:
             node = sflCardAddSuitNode(out->data.blank.majorId, out->data.blank.minorId);
-            if (resultFlags & 4) {
+            if (resultFlags & SFL_BUILD_CURSE_ENABLED) {
                 if (~resultFlags & 8) {
                     sflCardSetCursed(node);
-                    resultFlags |= 8;
+                    resultFlags |= SFL_BUILD_CURSE_ASSIGNED;
                 } else if (RpRandom() % 100 < rank->chanceD) {
                     sflCardSetCursed(node);
                 }
@@ -712,7 +712,7 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
     case SFL_CARD_PERSONA:
         if (sflCardIsLevelLocked(card) != 0) {
             nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIN);
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
         } else {
             nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
             if (sflRootHasHeroPersona(card->header.data.card.id) != 0) {
@@ -729,7 +729,7 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
         break;
     case SFL_CARD_BLANK:
         nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_WHITE);
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 11);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
         break;
     }
     work->flags |= BR_CARD_FLAG_PICKED_MESSAGE;
@@ -973,7 +973,7 @@ void sflRootCreateShuffleCommand(void)
     }
     sflScriptQueueEndCommand();
     sflCardPrepareNodes();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 6, 1);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 1);
     work->state = 7;
 }
 #pragma pop
@@ -1020,7 +1020,7 @@ void sflRootShowCardWarning(void)
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
     nmMesWindowRequestCurrentMessage(SFL_MSG_CURSE);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, 6, 12);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_CURSE);
     work->state = 24;
 }
 
@@ -1073,15 +1073,15 @@ void sflRootBeginReshuffle(void)
 // FUN_001f56b0
 void sflRootAdvancePickCounter(void)
 {
-    u32 current = datGetAuxData(0x39);
-    u32 limit = datGetAuxData(0x38);
+    u32 current = datGetAuxData(DATAUX_SHUFFLE_COUNTER);
+    u32 limit = datGetAuxData(DATAUX_SHUFFLE_COUNTER_LIMIT);
     if (current == limit) {
         current = 24;
         current += RpRandom() % 5;
-        datSetAuxData(0x39, 0);
-        datSetAuxData(0x38, current);
+        datSetAuxData(DATAUX_SHUFFLE_COUNTER, 0);
+        datSetAuxData(DATAUX_SHUFFLE_COUNTER_LIMIT, current);
     } else {
-        datSetAuxData(0x39, datGetAuxData(0x39) + 1);
+        datSetAuxData(DATAUX_SHUFFLE_COUNTER, datGetAuxData(DATAUX_SHUFFLE_COUNTER) + 1);
     }
 }
 

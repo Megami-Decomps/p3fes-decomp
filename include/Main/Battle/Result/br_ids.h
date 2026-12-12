@@ -12,6 +12,8 @@ typedef enum BrLevelMessage
 /* br_level.bin +0x640 (9 rows): the Fuuka support skill gain; GETSKILL0..4 = 0..4 are computed by brfGetPersonaLearnedSkillOrder, rows 7 / 8 (the Aegis variants) are not named. */
 typedef enum BrFukaMessage
 {
+    BR_FUKA_MSG_GETSKILL2 = 2,
+    BR_FUKA_MSG_GETSKILL4 = 4,
     BR_FUKA_MSG_GETSKILL_NOVOICE = 0x5,
     BR_FUKA_MSG_GETSKILL_SYSTEM = 0x6
 } BrFukaMessage;

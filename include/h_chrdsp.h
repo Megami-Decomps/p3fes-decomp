@@ -48,4 +48,10 @@ void H_Chrdsp_Init(void);
 void H_Chrdsp_Main(void);
 void H_Chrdsp_UpdateWork(HChrdspWork* work);
 
+/* Bust-up selector, not a party member or a model id. */
+typedef enum HChrdspBustId
+{
+    HCHRDP_BUST_REMAP_TO_29_IN_ANSWER = 9
+} HChrdspBustId;
+
 #endif

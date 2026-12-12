@@ -4,6 +4,13 @@
 #include "Utils.h"
 #include "Battle/btlCamera.h"
 
+/* Options of the main fade and color-work packets. */
+typedef enum BtlLightFadeFlag
+{
+    BTL_LIGHT_FADE_SKIP_UNIT_TINT = 0x2,
+    BTL_LIGHT_FADE_SKIP_SHADOW = 0x4
+} BtlLightFadeFlag;
+
 /* Packet ids of the main module (module 6; BtlPacketModule has no name for it) */
 typedef enum
 {

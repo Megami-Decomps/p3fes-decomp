@@ -92,7 +92,7 @@ typedef struct BtlFormationDispatchWork {
 } BtlFormationDispatchWork;
 
 extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 u32 btlCond_MYID(BtlAction* action, u32 conditionValue);
 extern u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag);
@@ -734,6 +734,9 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
 #pragma opt_loop_invariants on
 /* measured: btlAICommandPickAi nd 58 -> 19 with loop invariants on, 19 -> 0 with the spelling `(s32)sortCount - 1` and lifetimes on (the sort cursor keeps its own register). */
 #pragma opt_lifetimes on
+/* A nonzero BtlSkillData.kind copies all entries, even for an empty list. Single-target selection commits a
+ * singleton directly. For 2-4 candidates, eligible EC damage against only PCs tries weighted descending
+ * HP/maxHP ranks; otherwise draw by count. An empty single-target list can reach datCalcRand(0). */
 // FUN_002C3770
 u32 btlAICommandPickAi(BtlAction* action, u32 selector)
 {
@@ -931,6 +934,8 @@ u32 btlAICommandPickLvMin(BtlAction* action)
   return 1;
 }
 
+/* MPMAX returns zero, allowing the outer dispatcher to try AI. Other pickers differ: HPMIN can commit NULL
+ * on an empty scan; reversed selection and random single-target paths can call the RNG with the count unchecked. */
 // FUN_002c3e10
 
 u32 btlAICommandPickMpMax(void)

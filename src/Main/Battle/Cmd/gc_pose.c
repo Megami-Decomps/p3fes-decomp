@@ -218,7 +218,7 @@ void gcPoseUpdate(void* camera)
                         }
                         case 0:
                             break;
-                        case 2: {
+                        case GC_POSITION_VECTOR: {
                             GcPoseController** poses = pose->state.position.data.vector.values;
 
                             queued = 0;
@@ -246,16 +246,16 @@ void gcPoseUpdate(void* camera)
                             pose->state.position.value = value;
                             break;
                         }
-                        case 3: {
+                        case GC_POSITION_TRANSLATION: {
                             GcPoseTranslationData* data = &pose->state.position.data.translation;
                             f32 t;
 
-                            if (pose->state.position.data.translation.flags & 1) {
+                            if (pose->state.position.data.translation.flags & GC_TRANSLATION_RUNNING) {
                                 if (pose->field_0x10 >= data->duration) {
                                     pose->field_0x10 = data->duration;
                                 }
                             }
-                            if (data->flags & 1) {
+                            if (data->flags & GC_TRANSLATION_RUNNING) {
                                 switch (data->active) {
                                     case 0:
                                         t = (f32)pose->field_0x10 / (f32)data->duration;
@@ -295,7 +295,7 @@ void gcPoseUpdate(void* camera)
                                     }
                                 }
                             }
-                            if ((data->flags & 1) && pose->field_0x10 >= data->duration) {
+                            if ((data->flags & GC_TRANSLATION_RUNNING) && pose->field_0x10 >= data->duration) {
                                 data->flags &= ~1;
                             }
                             break;
@@ -389,7 +389,7 @@ void gcPoseUpdate(void* camera)
                             RtQuatRotate(&pose->state.rotation.value, &axis, 180.0f * (dot - 1.0f) / 2.0f, rwCOMBINEPOSTCONCAT);
                             break;
                         }
-                        case 2: {
+                        case GC_ROTATION_VECTOR: {
                             GcPoseController** poses = pose->state.rotation.data.vector.values;
                             s32 haveFirst;
 
@@ -430,16 +430,16 @@ void gcPoseUpdate(void* camera)
                             pose->state.rotation.value = quat;
                             break;
                         }
-                        case 3: {
+                        case GC_ROTATION_MOTION: {
                             GcPoseRotationMotionData* data = &pose->state.rotation.data.motion;
                             f32 t;
 
-                            if (pose->state.rotation.data.motion.flags & 1) {
+                            if (pose->state.rotation.data.motion.flags & GC_ROTATION_MOTION_RUNNING) {
                                 if (pose->field_0x10 >= data->duration) {
                                     pose->field_0x10 = data->duration;
                                 }
                             }
-                            if (data->flags & 1) {
+                            if (data->flags & GC_ROTATION_MOTION_RUNNING) {
                                 switch (data->active) {
                                     case 0: {
                                         GcPoseRotationKinematics* motion = &data->motion;
@@ -459,12 +459,12 @@ void gcPoseUpdate(void* camera)
                                     }
                                 }
                             }
-                            if ((data->flags & 1) && pose->field_0x10 >= data->duration) {
+                            if ((data->flags & GC_ROTATION_MOTION_RUNNING) && pose->field_0x10 >= data->duration) {
                                 data->flags &= ~1;
                             }
                             break;
                         }
-                        case 4: {
+                        case GC_ROTATION_RANDOM: {
                             GcPoseRotationRandomData* data = &pose->state.rotation.data.random;
                             f32 t;
 
@@ -584,7 +584,7 @@ void gcPoseStart(void* node)
                 case 3:
                     pose->state.rotation.data.motion.flags = 0;
                     break;
-                case 4:
+                case GC_ROTATION_RANDOM:
                     gcPoseInitRandomRotationDefaults(pose);
                     break;
                 default:
@@ -723,13 +723,12 @@ static void gcPoseBuildRandomPositionControlPoints(GcPoseController* state, cons
 }
 
 // FUN_0024f960
-void gcPoseGetPosition(void* pose, void* output)
+void gcPoseGetPosition(void* pose, RwV3d* output)
 {
     GcPoseController* ctrl = (GcPoseController*)pose;
-    RwV3d* position = output;
     K_ASSERT(ctrl->type == 0, 0x375);
     K_ASSERT(ctrl->state.position.mode < 4, 0x376);
-    *position = ctrl->state.position.value;
+    *output = ctrl->state.position.value;
 }
 
 // FUN_0024F9F0
@@ -740,7 +739,7 @@ void gcPoseSetPosition(void* node, const void* source)
     K_ASSERT(pose->state.position.mode < 4, 0x37d);
     switch (pose->state.position.mode) {
         case 0:
-        case 3:
+        case GC_POSITION_TRANSLATION:
             pose->state.position.value = *position;
             break;
         default:
@@ -789,8 +788,8 @@ void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation)
     switch (pose->state.rotation.mode) {
         case 0:
         case 1:
-        case 2:
-        case 3:
+        case GC_ROTATION_VECTOR:
+        case GC_ROTATION_MOTION:
             pose->state.rotation.value = *rotation;
             break;
         default:
@@ -982,7 +981,7 @@ void gcPoseStopTranslation(GcPosePositionController *pose)
 {
     K_ASSERT(pose->type == 0, 0x466);
     K_ASSERT(pose->mode == 3, 0x467);
-    pose->data.translation.flags &= 0xfffffffe;
+    pose->data.translation.flags &= ~(u32)GC_TRANSLATION_RUNNING;
 }
 
 // Provisional name: mode 3 'active 0' is a straight lerp from the current value to the point passed in the (mis-named) acceleration parameter over frames<<16; siblings gcPoseStartEaseOut/EaseIn/DirectedTranslation are the other kinds
@@ -995,16 +994,14 @@ void gcPoseStartLinearTranslation(GcPosePositionController *pose, RwV3d *acceler
     pose->data.translation.direction = pose->value;
     pose->field_0x10 = 0;
     pose->data.translation.duration = frames << 0x10;
-    pose->data.translation.flags |= 1;
+    pose->data.translation.flags |= GC_TRANSLATION_RUNNING;
 }
 
-/* Start a position translation (type 0, mode 3 required) from the controller's current value to `target` in `frames`
- * frames (frames << 16 over 1966080 = 30 * 65536: seconds at 30 fps) with the initial velocity `direction`: the
- * acceleration is derived from the delta to the target, the unit vectors and their dot product (the translation
- * update then moves start + (direction + acceleration * t / 2) * t); asserts type 0 / mode 3. */
+/* The translation update moves start + (direction + acceleration * t / 2) * t. */
+/* Type 0, mode 3: solve for constant acceleration from the current position to target, using direction as initial
+ * velocity in position units per second. Supply 1..32767 frames at 30 Hz so the signed 16.16 duration stays
+ * positive. */
 // FUN_002505B0
-
-
 void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d *target, u32 frames, const RwV3d *direction)
 {
     GcPoseTranslationData *state;
@@ -1089,14 +1086,12 @@ void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d 
 
     work->field_0x10 = 0;
     state->duration = fixedFrames;
-    state->flags |= 1;
+    state->flags |= GC_TRANSLATION_RUNNING;
 }
 
-/* Start a position translation that eases out: constant deceleration of 2 * delta / duration^2 (acceleration =
- * -factor * delta, initial speed factor * delta * duration) from the current value to `target` over `frames` frames. */
+/* Type 0, mode 3: move from the current position to target, decelerating uniformly to rest. Supply 1..32767 frames
+ * at 30 Hz so the signed 16.16 duration stays positive. */
 // FUN_002508C0
-
-
 void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target, u32 frames)
 {
     s32 fixedFrames;
@@ -1136,14 +1131,12 @@ void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target
 
     work->field_0x10 = 0;
     work->data.translation.duration = fixedFrames;
-    work->data.translation.flags |= 1;
+    work->data.translation.flags |= GC_TRANSLATION_RUNNING;
 }
 
-/* Start a position translation that eases in: constant acceleration of 2 * delta / duration^2 from rest, from the
- * current value to `target` over `frames` frames. */
+/* Type 0, mode 3: accelerate uniformly from rest at the current position to reach target. Supply 1..32767 frames
+ * at 30 Hz so the signed 16.16 duration stays positive. */
 // FUN_00250A30
-
-
 void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target, u32 frames)
 {
     s32 fixedFrames;
@@ -1178,7 +1171,7 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
     work->data.translation.direction.z = 0;
     work->field_0x10 = 0;
     work->data.translation.duration = fixedFrames;
-    work->data.translation.flags |= 1;
+    work->data.translation.flags |= GC_TRANSLATION_RUNNING;
 }
 
 
@@ -1189,7 +1182,7 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
 u32 gcPoseIsTranslating(GcPosePositionController *pose)
 {
     K_ASSERT(pose->mode == 3, 0x512);
-    return pose->data.translation.flags & 1;
+    return pose->data.translation.flags & GC_TRANSLATION_RUNNING;
 }
 
 
@@ -1228,15 +1221,12 @@ void gcPoseStopMotion(GcPoseController *pose)
 {
     K_ASSERT(pose->type == 2, 0x539);
     K_ASSERT(pose->state.rotation.mode == 3, 0x53a);
-    pose->state.rotation.data.motion.flags &= 0xfffffffe;
+    pose->state.rotation.data.motion.flags &= ~(u32)GC_ROTATION_MOTION_RUNNING;
 }
 
-/* Start a rotation motion (type 2, mode 3 required) about `target` from startAngle to endAngle (radians) over
- * `frames` frames: sets the quaternion to the start angle and computes the constant angular acceleration and initial
- * velocity. */
+/* Set the type-2, mode-3 quaternion to startAngle about the target axis, then decelerate uniformly to rest at
+ * endAngle. Angles are in radians; supply 1..32767 frames at 30 Hz for a positive signed 16.16 duration. */
 // FUN_00250CF0
-
-
 void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, f32 endAngle, s32 frames)
 {
     GcPoseRotationMotionData *state;
@@ -1263,7 +1253,7 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
     motion->velocity = acceleration * duration;
     work->field_0x10 = 0;
     state->duration = frames << 16;
-    state->flags |= 1;
+    state->flags |= GC_ROTATION_MOTION_RUNNING;
 }
 
 // Provisional name: data.motion.flags & 1 is 'moving' (the rotation counterpart of gcPoseIsTranslating)
@@ -1272,7 +1262,7 @@ u32 gcPoseIsMoving(GcPoseController *pose)
 {
     K_ASSERT(pose->type == 2, 0x57d);
     K_ASSERT(pose->state.rotation.mode == 3, 0x57e);
-    return pose->state.rotation.data.motion.flags & 1;
+    return pose->state.rotation.data.motion.flags & GC_ROTATION_MOTION_RUNNING;
 }
 
 // Provisional name: which scale (segment offset) the argument sets

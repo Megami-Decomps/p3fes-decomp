@@ -11,7 +11,7 @@ typedef struct FieldRuntimeTaskNode FieldRuntimeTaskNode;
  * keeps (k_vpad.c). */
 struct FieldRuntimeResourceNode
 {
-    void* resource;                     // 0x00
+    struct Model* resource;              // 0x00
     u16 modelMajorId;                   // 0x04: model file type (first argument of mdlCreateAndResolvePath; editor row MAJOR ID)
     u16 modelMinorId;                   // 0x06: model file id (second argument; MINOR ID)
     u16 resourceId;                     // 0x08
@@ -32,7 +32,7 @@ struct FieldRuntimeResourceNode
 /* A placed position marker (0x60 bytes): the second record kind of the .FBN file and of the editor's lists. */
 struct FieldRuntimeTaskNode
 {
-    void* task;                     // 0x00
+    struct KwlnTask* task;          // 0x00
     u8 pad_0004[0x0c];
     RwMatrix matrix;                // 0x10
     u16 resourceId;                 // 0x50
@@ -50,5 +50,11 @@ typedef struct FieldRuntimeLists
 } FieldRuntimeLists;
 
 FieldRuntimeLists* K_VPad_GetFieldEditorNodes(void);
+
+/* FbnCreateModels: MODEL_TYPE_FLD with this minor ID loads editor.RMD only in the editor. */
+#define FLDFBN_EDITOR_MODEL_ID 0xffff
+
+/* Custom model lighting, copied between the FBN record and the NPC placement editor. */
+#define FLDFBN_NPC_FLAG_CUSTOM_LIGHT 0x1
 
 #endif

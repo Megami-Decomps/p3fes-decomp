@@ -20,6 +20,7 @@
 #include "h_sfd_async.h"
 #include "hsndIds.h"
 #include "h_cdvdFiles.h"
+#include "pcId.h"
 
 
 
@@ -53,12 +54,12 @@ typedef struct MaestroAnimationRecord
 
 extern void H_Maestro_Rewind(KwlnTask* hmaestroTask);
 extern void* func_004aa410(RwCamera* camera);
-extern void func_004a9d80(RwV2d* param_1, RwV2d* param_2, RwV2d* param_3);
+extern void func_004a9d80(RwV2d* outXStep, RwV2d* outYStep, RwV2d* outOrigin);
 extern void* func_004a9bf0();
 extern void* func_004aef60(Rt2dObject* scene);
 extern void* func_004ae060(Rt2dObject* scene);
-extern void* func_004ae070(Rt2dObject* scene, f32 param_2, f32 param_3);
-extern void* func_004ae0c0(Rt2dObject* scene, f32 param_2, f32 param_3);
+extern void* func_004ae070(Rt2dObject* scene, f32 scaleX, f32 scaleY);
+extern void* func_004ae0c0(Rt2dObject* scene, f32 offsetX, f32 offsetY);
 extern void* func_004ae110(Rt2dObject* scene, RwRGBAReal* color);
 extern void* func_004b45b0(void* maestro, RwStream* stream);
 extern void* func_004b4c70(Rt2dMaestro* maestro);
@@ -66,7 +67,7 @@ extern void* func_004b3cc0(Rt2dMaestro* maestro);
 extern void* func_004b5000(Rt2dMaestro* maestro, f32 time);
 extern void* func_004b5330(Rt2dMaestro* maestro);
 extern void* func_004b4d60(Rt2dMaestro* maestro);
-extern void* func_004c1600(RwStream* stream, u32 param_2, u32 param_3, u32 param_4);
+extern void* func_004c1600(RwStream* stream, u32 type, u32 lengthOut, u32 versionOut);
 extern void* RwStreamClose(RwStream* stream, void* data);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
@@ -279,7 +280,7 @@ extern void func_004ab200(void* image, f32 x, f32 y);
 extern void func_004ab2c0(void* image, f32 x, f32 y);
 extern void func_004ab410(void* image, f32 x0, f32 y0, f32 x1, f32 y1,
                           f32 x2, f32 y2);
-extern void uttmxFitUvToBounds(void* view, s32 from, s32 to);
+extern void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
 #define HSFD_DECODE_SLOTS 6
@@ -295,7 +296,7 @@ static u8* sSfdFrameBuffers[4];
 static HSfdDmaDescriptor sSfdDmaDescriptor;
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
+extern void* RwStreamOpen(s32 type, s32 mode, void* data);
 
 extern void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task);
 
@@ -1345,13 +1346,11 @@ void campD8UpdateSpritePacks(void)
     }
 }
 // FUN_00112110
-void campD8UpdateSpritePack(void* blob)
+void campD8UpdateSpritePack(MaestroBlobNode* node)
 {
-    MaestroBlobNode* node;
     RwRaster** slot;
     RwRaster* raster;
 
-    node = (MaestroBlobNode*)blob;
     switch (node->state)
     {
         case CAMPD8_PACK_REQUEST:
@@ -1578,35 +1577,35 @@ void campD8DrawLiveSprites(void)
     }
 }
 // FUN_001126B0
-f32 campD8GetSpriteWidth(MaestroRenderNode* sample)
+f32 campD8GetSpriteWidth(MaestroRenderNode* sprite)
 {
     u32 value;
 
-    value = sample->blob->output[sample->outputIndex].right - sample->blob->output[sample->outputIndex].left;
-    if (sample->blob->output[sample->outputIndex].overrideX != 0)
+    value = sprite->blob->output[sprite->outputIndex].right - sprite->blob->output[sprite->outputIndex].left;
+    if (sprite->blob->output[sprite->outputIndex].overrideX != 0)
     {
-        value = sample->blob->output[sample->outputIndex].overrideX;
+        value = sprite->blob->output[sprite->outputIndex].overrideX;
     }
-    if (sample->xScale != 0)
+    if (sprite->xScale != 0)
     {
-        value = (value * sample->xScale) >> 12;
+        value = (value * sprite->xScale) >> 12;
     }
     return (f32)value;
 }
 
 // FUN_00112740
-f32 campD8GetSpriteHeight(MaestroRenderNode* sample)
+f32 campD8GetSpriteHeight(MaestroRenderNode* sprite)
 {
     u32 value;
 
-    value = sample->blob->output[sample->outputIndex].bottom - sample->blob->output[sample->outputIndex].top;
-    if (sample->blob->output[sample->outputIndex].overrideY != 0)
+    value = sprite->blob->output[sprite->outputIndex].bottom - sprite->blob->output[sprite->outputIndex].top;
+    if (sprite->blob->output[sprite->outputIndex].overrideY != 0)
     {
-        value = sample->blob->output[sample->outputIndex].overrideY;
+        value = sprite->blob->output[sprite->outputIndex].overrideY;
     }
-    if (sample->yScale != 0)
+    if (sprite->yScale != 0)
     {
-        value = (value * sample->yScale) >> 12;
+        value = (value * sprite->yScale) >> 12;
     }
     return (f32)value;
 }
@@ -1701,7 +1700,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
         }
     }
-        if (node->blob->output[node->outputIndex].flags & 2)
+        if (node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_FLIP_V)
     {
         swap0 = uv[0];
         uv[0] = uv[2];
@@ -1710,7 +1709,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         uv[1] = uv[3];
         uv[3] = swap2;
     }
-    if (node->blob->output[node->outputIndex].flags & 1)
+    if (node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_FLIP_U)
     {
         swap1 = uv[0];
         uv[0] = uv[1];
@@ -1828,7 +1827,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         red = red * node->red / 255;
         green = green * node->green / 255;
         blue = blue * node->blue / 255;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             if (red > 128)
             {
@@ -1883,7 +1882,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[index].u.els.scrVertex.x = points[index].x;
         vertices[index].u.els.scrVertex.y = points[index].y;
     }
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
     }
@@ -1910,7 +1909,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[0].y;
         vertices[3].u.els.u = uv[1].x;
         vertices[3].u.els.v = uv[1].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -1939,7 +1938,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[2].y;
         vertices[3].u.els.u = uv[3].x;
         vertices[3].u.els.v = uv[3].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -1968,7 +1967,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[2].y;
         vertices[3].u.els.u = uv[2].x;
         vertices[3].u.els.v = uv[2].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -1997,7 +1996,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[3].y;
         vertices[3].u.els.u = uv[3].x;
         vertices[3].u.els.v = uv[3].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -2026,7 +2025,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[2].y;
         vertices[3].u.els.u = uv[3].x;
         vertices[3].u.els.v = uv[3].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -2055,7 +2054,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         vertices[2].u.els.v = uv[3].y;
         vertices[3].u.els.u = uv[3].x;
         vertices[3].u.els.v = uv[3].y;
-        if (!(node->blob->output[node->outputIndex].flags & 8))
+        if (!(node->blob->output[node->outputIndex].flags & MAESTRO_OUTPUT_UNTEXTURED))
         {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, node->blob->resources[resourceIndex]);
         }
@@ -2937,7 +2936,7 @@ void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
 
     switch (work->state) {
     case MAESTRO_SCENE_REQUEST:
-        if (datGetScenarioMode() != 0 && work->param == 9) {
+        if (datGetScenarioMode() != 0 && work->param == PC_SHINJIRO_OR_METIS) {
             sprintf(path, "battle/cutin/AGS_per_efc0_%02X_00.bin", work->param);
         } else if (datGetScenarioMode() != 0 && work->param == 1) {
             sprintf(path, "battle/cutin/per_efc0_03_00.bin");
@@ -2969,35 +2968,35 @@ void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
                     dimensions.values[3] = 0;
                 }
                 break;
-            case 2:
+            case PC_YUKARI:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 1;
                 break;
-            case 3:
+            case PC_AIGIS:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 2;
                 break;
-            case 4:
+            case PC_MITSURU:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 3;
                 break;
-            case 5:
+            case PC_JUNPEI:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 4;
                 break;
-            case 6:
+            case PC_FUUKA:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 9;
                 break;
-            case 7:
+            case PC_AKIHIKO:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 5;
                 break;
-            case 8:
+            case PC_KEN:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 6;
                 break;
-            case 9:
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != 0) {
                     dimensions.values[2] = 11;
                     dimensions.values[3] = 4;
@@ -3006,31 +3005,31 @@ void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
                     dimensions.values[3] = 7;
                 }
                 break;
-            case 10:
+            case PC_KOROMARU:
                 dimensions.values[2] = 10;
                 dimensions.values[3] = 8;
                 break;
-            case 15:
+            case MAESTRO_SCENE_VOICE_TAKAYA:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 0;
                 break;
-            case 16:
+            case MAESTRO_SCENE_VOICE_JIN:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 1;
                 break;
-            case 17:
+            case MAESTRO_SCENE_VOICE_CHIDORI:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 2;
                 break;
-            case 103:
+            case MAESTRO_SCENE_VOICE_ELIZABETH:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 3;
                 break;
-            case 233:
+            case MAESTRO_SCENE_VOICE_METIS:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 5;
                 break;
-            case 234:
+            case MAESTRO_SCENE_VOICE_BOSS_1B0:
                 dimensions.values[2] = 11;
                 dimensions.values[3] = 6;
                 break;
@@ -3132,7 +3131,7 @@ void H_Maestro_DestroyPerEfect0DrawTask(KwlnTask* task)
 }
 
 // FUN_001166A0
-void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 param2)
+void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 personaId)
 {
     MaestroSceneWork* work;
     KwlnTask* task;
@@ -3149,7 +3148,7 @@ void* H_Maestro_CreatePerEfect0DrawTask(KwlnTask* parent, u32 param, u32 param2)
         return NULL;
     }
     work->param = param;
-    work->param2 = param2;
+    work->param2 = personaId;
     return task;
 }
 
@@ -3218,20 +3217,20 @@ void* H_Maestro_UpdatePerEfect1DrawTask(KwlnTask* task)
     case MAESTRO_SCENE_REQUEST:
         switch (work->param)
         {
-        case 2: sprintf(path, "battle/cutin/per_efc1_00.bin"); break;
-        case 3: sprintf(path, "battle/cutin/per_efc1_01.bin"); break;
-        case 4: sprintf(path, "battle/cutin/per_efc1_02.bin"); break;
-        case 5: sprintf(path, "battle/cutin/per_efc1_03.bin"); break;
-        case 7: sprintf(path, "battle/cutin/per_efc1_04.bin"); break;
-        case 8: sprintf(path, "battle/cutin/per_efc1_05.bin"); break;
-        case 9:
+        case PC_YUKARI: sprintf(path, "battle/cutin/per_efc1_00.bin"); break;
+        case PC_AIGIS: sprintf(path, "battle/cutin/per_efc1_01.bin"); break;
+        case PC_MITSURU: sprintf(path, "battle/cutin/per_efc1_02.bin"); break;
+        case PC_JUNPEI: sprintf(path, "battle/cutin/per_efc1_03.bin"); break;
+        case PC_AKIHIKO: sprintf(path, "battle/cutin/per_efc1_04.bin"); break;
+        case PC_KEN: sprintf(path, "battle/cutin/per_efc1_05.bin"); break;
+        case PC_SHINJIRO_OR_METIS:
             if (datGetScenarioMode() != 0) {
                 sprintf(path, "battle/cutin/per_efc1_08.bin");
             } else {
                 sprintf(path, "battle/cutin/per_efc1_06.bin");
             }
             break;
-        case 10: sprintf(path, "battle/cutin/per_efc1_07.bin"); break;
+        case PC_KOROMARU: sprintf(path, "battle/cutin/per_efc1_07.bin"); break;
         default: sprintf(path, "battle/cutin/per_efc1_00.bin"); break;
         }
         work->files[0] = H_Cdvd_Request(path, 1);
@@ -3249,20 +3248,20 @@ void* H_Maestro_UpdatePerEfect1DrawTask(KwlnTask* task)
             dimensions.values[1] = 4;
             dimensions.values[2] = 10;
             switch (work->param) {
-            case 2: dimensions.values[3] = 0; break;
-            case 3: dimensions.values[3] = 1; break;
-            case 4: dimensions.values[3] = 2; break;
-            case 5: dimensions.values[3] = 3; break;
-            case 7: dimensions.values[3] = 4; break;
-            case 8: dimensions.values[3] = 5; break;
-            case 9:
+            case PC_YUKARI: dimensions.values[3] = 0; break;
+            case PC_AIGIS: dimensions.values[3] = 1; break;
+            case PC_MITSURU: dimensions.values[3] = 2; break;
+            case PC_JUNPEI: dimensions.values[3] = 3; break;
+            case PC_AKIHIKO: dimensions.values[3] = 4; break;
+            case PC_KEN: dimensions.values[3] = 5; break;
+            case PC_SHINJIRO_OR_METIS:
                 if (datGetScenarioMode() != 0) {
                     dimensions.values[3] = 8;
                 } else {
                     dimensions.values[3] = 6;
                 }
                 break;
-            case 10: dimensions.values[3] = 7; break;
+            case PC_KOROMARU: dimensions.values[3] = 7; break;
             default: dimensions.values[3] = 0; break;
             }
             work->streamTask = H_Maestro_CreateBattleCutInPlayerTaskFromArchive(task, dimensions, work->archive);
@@ -3517,7 +3516,7 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             campD8SubmitSprite(node);
         }
         break;
-    case 2:
+    case MAESTRO_BLOB_SETTLE_ANGLE:
         if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
@@ -3544,7 +3543,7 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             campD8SubmitSprite(node);
         }
         break;
-    case 3:
+    case MAESTRO_BLOB_HOLD:
         if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
@@ -3565,7 +3564,7 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             work->state = 4;
         }
         break;
-    case 4:
+    case MAESTRO_BLOB_FADE_OUT:
         if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
@@ -3611,7 +3610,7 @@ KwlnTask* H_Maestro_CreateMarkSprDrawTask(KwlnTask* parent, void* blob)
     {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_sMarkSprDraw", 0x18b5,
+    task = kwlnTaskCreate(parent, "H_sMarkSprDraw", KWLN_PRIO_ETC_DRAW_MINUS_10,
                           H_Maestro_UpdateMarkSprDrawTask, H_Maestro_DestroyMarkSprDrawTask, work);
     if (task == NULL)
     {

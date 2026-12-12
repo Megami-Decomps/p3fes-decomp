@@ -8,6 +8,7 @@
 #include "h_maestro.h"
 #include "Event/Fcl/fclRetailCalls.h"
 #include "Event/Fcl/fclPublic.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 
 
@@ -89,10 +90,10 @@ void bpTutUpdate(void)
                 case 1:
                     nmMesWindowRequestCurrentMessage(5);
                     break;
-                case 2:
+                case BP_TUTORIAL_TARTARUS_3:
                     nmMesWindowRequestCurrentMessage(0xb);
                     break;
-                case 3:
+                case BP_TUTORIAL_TARTARUS_4:
                     nmMesWindowRequestCurrentMessage(0x10);
                     break;
                 }
@@ -101,13 +102,13 @@ void bpTutUpdate(void)
                     nmMesWindowQueueCurrentChoice(1);
                     break;
                 case 1:
-                    nmMesWindowQueueCurrentChoice(6);
+                    nmMesWindowQueueCurrentChoice(BTUT_10S);
                     break;
-                case 2:
-                    nmMesWindowQueueCurrentChoice(0xc);
+                case BP_TUTORIAL_TARTARUS_3:
+                    nmMesWindowQueueCurrentChoice(BTUT_20S);
                     break;
-                case 3:
-                    nmMesWindowQueueCurrentChoice(0x11);
+                case BP_TUTORIAL_TARTARUS_4:
+                    nmMesWindowQueueCurrentChoice(BTUT_30S);
                     break;
                 }
                 nmMesWindowSetCurrentDefaultChoice(0);
@@ -126,28 +127,28 @@ void bpTutUpdate(void)
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
                         case 0:
-                        case 2:
-                        case 3:
+                        case BP_TUTORIAL_TARTARUS_3:
+                        case BP_TUTORIAL_TARTARUS_4:
                             switch (work->type) {
                             case 0:
                                 nmMesWindowRequestCurrentMessage(2);
                                 break;
-                            case 2:
+                            case BP_TUTORIAL_TARTARUS_3:
                                 nmMesWindowRequestCurrentMessage(0xd);
                                 break;
-                            case 3:
+                            case BP_TUTORIAL_TARTARUS_4:
                                 nmMesWindowRequestCurrentMessage(0x12);
                                 break;
                             }
                             switch (work->type) {
                             case 0:
-                                nmMesWindowQueueCurrentChoice(3);
+                                nmMesWindowQueueCurrentChoice(BTUT_01S);
                                 break;
-                            case 2:
-                                nmMesWindowQueueCurrentChoice(0xe);
+                            case BP_TUTORIAL_TARTARUS_3:
+                                nmMesWindowQueueCurrentChoice(BTUT_21S);
                                 break;
-                            case 3:
-                                nmMesWindowQueueCurrentChoice(0x13);
+                            case BP_TUTORIAL_TARTARUS_4:
+                                nmMesWindowQueueCurrentChoice(BTUT_31S);
                                 break;
                             }
                             nmMesWindowSetCurrentDefaultChoice(0);
@@ -169,10 +170,10 @@ void bpTutUpdate(void)
                         case 1:
                             nmMesWindowRequestCurrentMessage(10);
                             break;
-                        case 2:
+                        case BP_TUTORIAL_TARTARUS_3:
                             nmMesWindowRequestCurrentMessage(0xf);
                             break;
-                        case 3:
+                        case BP_TUTORIAL_TARTARUS_4:
                             nmMesWindowRequestCurrentMessage(0x14);
                             break;
                         }
@@ -190,28 +191,28 @@ void bpTutUpdate(void)
                         nmMesWindowCloseCurrent(1);
                         switch (work->type) {
                         case 0:
-                        case 2:
-                        case 3:
+                        case BP_TUTORIAL_TARTARUS_3:
+                        case BP_TUTORIAL_TARTARUS_4:
                             switch (work->type) {
                             case 0:
                                 nmMesWindowRequestCurrentMessage(2);
                                 break;
-                            case 2:
+                            case BP_TUTORIAL_TARTARUS_3:
                                 nmMesWindowRequestCurrentMessage(0xd);
                                 break;
-                            case 3:
+                            case BP_TUTORIAL_TARTARUS_4:
                                 nmMesWindowRequestCurrentMessage(0x12);
                                 break;
                             }
                             switch (work->type) {
                             case 0:
-                                nmMesWindowQueueCurrentChoice(3);
+                                nmMesWindowQueueCurrentChoice(BTUT_01S);
                                 break;
-                            case 2:
-                                nmMesWindowQueueCurrentChoice(0xe);
+                            case BP_TUTORIAL_TARTARUS_3:
+                                nmMesWindowQueueCurrentChoice(BTUT_21S);
                                 break;
-                            case 3:
-                                nmMesWindowQueueCurrentChoice(0x13);
+                            case BP_TUTORIAL_TARTARUS_4:
+                                nmMesWindowQueueCurrentChoice(BTUT_31S);
                                 break;
                             }
                             nmMesWindowSetCurrentDefaultChoice(0);
@@ -233,10 +234,10 @@ void bpTutUpdate(void)
                         case 1:
                             nmMesWindowRequestCurrentMessage(10);
                             break;
-                        case 2:
+                        case BP_TUTORIAL_TARTARUS_3:
                             nmMesWindowRequestCurrentMessage(0xf);
                             break;
-                        case 3:
+                        case BP_TUTORIAL_TARTARUS_4:
                             nmMesWindowRequestCurrentMessage(0x14);
                             break;
                         }
@@ -282,7 +283,7 @@ void bpTutUpdate(void)
                     fclDestroyMessage();
                     nmMesWindowOpenCurrent(bpResGetTutorialBuffer(0));
                     nmMesWindowRequestCurrentMessage(8);
-                    nmMesWindowQueueCurrentChoice(9);
+                    nmMesWindowQueueCurrentChoice(BTUT_11S);
                     nmMesWindowSetCurrentDefaultChoice(0);
                     dimensions.values[0] = 4;
                     dimensions.values[1] = 4;
@@ -312,13 +313,10 @@ void bpTutUpdate(void)
     }
 }
 
-/* Mark the tutorial of the given mode (0..3) as seen (FLG_BATTLE_TUTORIAL_1..4_SEEN), request the tutorial archive
- * (bpResRequestTutorialArchive) and start a stream task (H_Maestro_CreateCutInPlayerTask with dimensions {4, 4, 2, 0}); sets phase 0,
- * flags |= 1 and the type. */
+/* Mark tutorial mode 0-3 seen, request its archive and create the cut-in player. Leave the tutorial active in
+ * phase 0 until loading finishes. */
 // Provisional name: never ran; the 'movie' task it starts (0x00110f80) and the module's tutorial role are read from the seen flags FLG_BATTLE_TUTORIAL_1..4_SEEN and bp_tutorial.bin only
 // FUN_002518B0
-
-
 void bpTutStart(s32 mode)
 {
     BpTutWork* work;

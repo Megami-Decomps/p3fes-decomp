@@ -9,9 +9,24 @@ typedef enum BrCardState
     BR_CARD_STATE_LOADED = 2,
     BR_CARD_STATE_NO_TUTORIAL = 3,
     BR_CARD_STATE_TUTORIAL = 4, // Provisional name: the tutorial archive is requested here, but the tutorial branch was not traced.
+    BR_CARD_STATE_TUTORIAL_MESSAGE = 0x5,
+    BR_CARD_STATE_TUTORIAL_POPUP = 0x6,
+    BR_CARD_STATE_WAIT_CARD_READY = 0x7,
+    BR_CARD_STATE_RUN_SHUFFLE = 0x8,
+    BR_CARD_STATE_WAIT_SKIP = 0x9,
+    BR_CARD_STATE_PICK_CARD = 0xb,
+    BR_CARD_STATE_START_LAST_CHANCE = 0xd,
+    BR_CARD_STATE_WAIT_LAST_CHANCE_MESSAGE = 0xe,
+    BR_CARD_STATE_LAST_CHANCE_CHOICE = 0xf,
+    BR_CARD_STATE_WAIT_LAST_CHANCE_SPIN = 0x10,
     BR_CARD_STATE_CARD_PICKED = 0x11,
+    BR_CARD_STATE_START_DOUBLE_UP = 0x12,
+    BR_CARD_STATE_SHOW_DOUBLE_MESSAGE = 0x13,
+    BR_CARD_STATE_WAIT_DOUBLE_MESSAGE = 0x14,
+    BR_CARD_STATE_DOUBLE_CHOICE = 0x15,
     BR_CARD_STATE_REWARD = 0x16,
     BR_CARD_STATE_REWARD_DONE = 0x17, // Provisional name: the trace reaches this between the reward and the reset; the exact boundary is not established.
+    BR_CARD_STATE_CURSE_WARNING = 0x18,
 } BrCardState;
 
 /* BrCardWork.flags: the r2 shuffle traces record loading, fading and the card-pick window. */
@@ -20,6 +35,7 @@ typedef enum BrCardState
 #define BR_CARD_FLAG_PICKED_MESSAGE 0x0040u
 #define BR_CARD_FLAG_LOADING 0x0080u
 #define BR_CARD_FLAG_FADING_OUT 0x0100u
+#define BR_CARD_FLAG_DOUBLE_DRAW 0x0200u
 #define BR_CARD_FLAG_SHORTEN_REAPER 0x1000u // Provisional name: sflRootEndShuffle sets FLG_FIELD_SHORTEN_REAPER_LIMIT, but the card that triggered it was not identified.
 
 /* Battle-result task states observed in the r2 visit trace (not the shuffle task). */
@@ -27,10 +43,97 @@ typedef enum BrRootState
 {
     BR_ROOT_STATE_WAIT_FADE_OUT = 0,
     BR_ROOT_STATE_PANEL_SLIDE = 1,
+    BR_ROOT_STATE_WAIT_BEGIN_RESULT = 0x2,
     BR_ROOT_STATE_ARCHIVES = 3, // Provisional name: the case waits for brResIsBaseArchiveLoading; the full scope of this state was not traced.
+    BR_ROOT_STATE_WAIT_FIELD_PACKS = 0x4,
+    BR_ROOT_STATE_REQUEST_HERO_ARCHIVE = 0x5,
     BR_ROOT_STATE_REWARD_SHOWN = 6, // Provisional name: the trace enters this with brPanelSetRewards and brPanelStartSlideIn; the display boundary is uncertain.
     BR_ROOT_STATE_REWARD_PHASE = 7, // Provisional name: the dispatcher advances several reward states; the scope of this one is uncertain.
+    BR_ROOT_STATE_HERO_LEVEL_UP = 0x8,
+    BR_ROOT_STATE_FUUKA_SKILLS = 0x9,
+    BR_ROOT_STATE_PERSONA_LEVEL_UP = 0xc,
     BR_ROOT_STATE_FINISHED = 0xd,
 } BrRootState;
+
+/* BrRootWork.subState38, the support skill sequence. */
+typedef enum BrFuukaPhase
+{
+    BR_FUUKA_PHASE_ADVANCE_SKILL = 2,
+    BR_FUUKA_PHASE_WAIT_APPLY = 3,
+    BR_FUUKA_PHASE_WAIT_PANEL_SLIDE = 4
+} BrFuukaPhase;
+
+typedef enum BrHeroFlag
+{
+    BR_HERO_FLAG_ACTIVE = 0x1,
+    BR_HERO_FLAG_POISONED = 0x2
+} BrHeroFlag;
+
+/* BrRootWork.phase during the hero level-up sequence. */
+typedef enum BrHeroPhase
+{
+    BR_HERO_PHASE_SHOW_STOCK_CAPACITY = 2,
+    BR_HERO_PHASE_WAIT_STOCK_MESSAGE = 3,
+    BR_HERO_PHASE_WAIT_FADE_OUT = 4
+} BrHeroPhase;
+
+typedef enum BrPanelFlag
+{
+    BR_PANEL_FLAG_ACTIVE = 0x1,
+    BR_PANEL_FLAG_SLIDING = 0x2,
+    BR_PANEL_FLAG_HAS_ITEMS = 0x4,
+    BR_PANEL_FLAG_EXP_BONUS = 0x8
+} BrPanelFlag;
+
+#define BR_PANEL_SLIDE_OUT 2
+
+typedef enum BrResReady
+{
+    BR_RES_READY_BASE_TEXTURE_0 = 0x1,
+    BR_RES_READY_BASE_TEXTURE_1 = 0x2,
+    BR_RES_READY_LEVEL_BUFFERS = 0x4,
+    BR_RES_READY_LVH = 0x10,
+    BR_RES_READY_LEVEL_DATA = 0x20,
+    BR_RES_READY_LEVEL_ICONS = 0x40
+} BrResReady;
+
+typedef enum BrResRequest
+{
+    BR_RES_REQUEST_BASE = 0x1,
+    BR_RES_REQUEST_LEVEL = 0x2,
+    BR_RES_REQUEST_LVH = 0x4
+} BrResRequest;
+
+typedef enum BrRootFlag
+{
+    BR_ROOT_FLAG_ACTIVE = 0x1,
+    BR_ROOT_FLAG_SHUFFLE = 0x2,
+    BR_ROOT_FLAG_FUUKA_SKILLS = 0x4,
+    BR_ROOT_FLAG_HERO_LEVEL_UP = 0x8,
+    BR_ROOT_FLAG_PERSONA_LEVEL_UP = 0x20,
+    BR_ROOT_FLAG_FADE_OUT_PENDING = 0x2000,
+    BR_ROOT_FLAG_HAS_CARD_TASK = 0x8000,
+    BR_ROOT_FLAG_EXPERIENCE_APPLIED = 0x20000,
+    BR_ROOT_FLAG_STOCK_EXPANDED = 0x40000,
+    BR_ROOT_FLAG_REWARD_PANEL_SHOWN = 0x200000
+} BrRootFlag;
+
+/* BrRootWork requestFlags and completedFlags, distinct from BrRes.loadMask. */
+typedef enum BrRootResource
+{
+    BR_ROOT_RES_SHUFFLE_GROUND = 0x1,
+    BR_ROOT_RES_BASE = 0x2,
+    BR_ROOT_RES_LEVEL = 0x4
+} BrRootResource;
+
+/* Local result mask while building the Shuffle Time card list. */
+typedef enum SflBuildFlag
+{
+    SFL_BUILD_FIRST_PERSONA_SLOT = 0x1,
+    SFL_BUILD_SECOND_PERSONA_SLOT = 0x2,
+    SFL_BUILD_CURSE_ENABLED = 0x4,
+    SFL_BUILD_CURSE_ASSIGNED = 0x8,
+    SFL_BUILD_HAS_LEVEL_ELIGIBLE = 0x10
+} SflBuildFlag;
 
 #endif

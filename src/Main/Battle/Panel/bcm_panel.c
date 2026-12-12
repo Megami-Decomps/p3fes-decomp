@@ -133,7 +133,7 @@ void bcmPanelOpen(u32 selection)
     panel->curTab = 0;
     panel->prevTab = 0xffffffff;
     panel->mode = 0;
-    panel->flags |= 1;
+    panel->flags |= BCM_PANEL_FLAG_BUILT;
 }
 
 // FUN_0021f3c0
@@ -201,14 +201,14 @@ void bcmPanelDraw(void)
     bcmPanelDrawHints();
     switch (panel->mode) {
     case 1:
-    case 2:
+    case BCM_PANEL_MODE_CURSOR_UP:
     case 8:
         timer = panel->cursorFrame;
         if ((s32) timer < 4) {
             panel->cursorFrame = timer + 1;
         }
         break;
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         timer = panel->transitionFrame;
         if ((s32) timer < 3) {
             panel->transitionFrame = timer + 1;
@@ -217,8 +217,8 @@ void bcmPanelDraw(void)
             panel->flags &= ~2;
         }
         break;
-    case 4:
-    case 5:
+    case BCM_PANEL_MODE_OVERLAY_OPEN:
+    case BCM_PANEL_MODE_OVERLAY_CLOSE:
         timer = panel->overlayFrame;
         if ((s32) timer < 6) {
             panel->overlayFrame = timer + 1;
@@ -230,7 +230,7 @@ void bcmPanelDraw(void)
     }
     /* Menu entry and transitions keep curTab in 0..4; retail has no fallback position. */
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             timer = panel->transitionFrame;
@@ -238,9 +238,9 @@ void bcmPanelDraw(void)
             centerY = 388.5f + ((-27.5f * (f32)timer) / 3.0f);
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             timer = panel->transitionFrame;
             centerX = 103.0f + ((-41.5f * (f32)timer) / 3.0f);
             centerY = 361.0f + ((27.5f * (f32)timer) / 3.0f);
@@ -257,9 +257,9 @@ void bcmPanelDraw(void)
             centerY = 361.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             centerX = 61.5f;
             centerY = 388.5f;
             break;
@@ -285,7 +285,7 @@ void bcmPanelDraw(void)
     color[3] = (u8)backgroundY;
     bpTexSetQuadColor(&panel->slot0010, color);
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             timer = panel->transitionFrame;
@@ -293,9 +293,9 @@ void bcmPanelDraw(void)
             commandY = 369.0f + ((-23.0f * (f32)timer) / 3.0f);
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             timer = panel->transitionFrame;
             commandX = 14.0f + ((68.0f * (f32)timer) / 3.0f);
             commandY = 346.0f + ((23.0f * (f32)timer) / 3.0f);
@@ -309,9 +309,9 @@ void bcmPanelDraw(void)
             commandY = 346.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             commandX = 82.0f;
             commandY = 369.0f;
             break;
@@ -326,7 +326,7 @@ void bcmPanelDraw(void)
     bpTexSetQuadRect(&panel->slotA, rect);
     switch (panel->mode) {
     case 1:
-    case 2:
+    case BCM_PANEL_MODE_CURSOR_UP:
     case 8:
         if (panel->cursorFrame != 4) {
             frame = bpTexGetFrame(atlas, panel->prevSel);
@@ -351,10 +351,10 @@ void bcmPanelDraw(void)
     color[2] = 0xFF;
     switch (panel->mode) {
     case 1:
-    case 2:
+    case BCM_PANEL_MODE_CURSOR_UP:
     case 8:
         commandY = 4.0f;
-        if (panel->itemFlags[panel->curSel] & 1) {
+        if (panel->itemFlags[panel->curSel] & BCM_WHEEL_ITEM_ENABLED) {
             fade = (f32)(s32)panel->cursorFrame / commandY;
         } else {
             fade = (0.5f * (f32)(s32)panel->cursorFrame) / commandY;
@@ -365,7 +365,7 @@ void bcmPanelDraw(void)
         color[3] = (u8)(255.0f * fade * opacity);
         bpTexSetQuadColor(&panel->slotB, color);
         break;
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             color[3] = (u8)(255.0f * ((f32)(s32)panel->transitionFrame / 3.0f) * opacity);
@@ -375,9 +375,9 @@ void bcmPanelDraw(void)
             bpTexSetQuadColor(&panel->slotB, color);
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             color[3] = (u8)(255.0f * ((f32)(3 - (s32)panel->transitionFrame) / 3.0f) * opacity);
             bpTexSetQuadColor(&panel->slotA, color);
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
@@ -396,9 +396,9 @@ void bcmPanelDraw(void)
             bpTexSetQuadColor(&panel->slotB, color);
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             invisible = 0.0f;
             color[3] = (u8)(invisible * opacity);
             bpTexSetQuadColor(&panel->slotA, color);
@@ -412,15 +412,15 @@ void bcmPanelDraw(void)
     /* Update the three independently rotated overlays. */
     frame = bpTexGetFrame(atlas, 0x1B);
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             angle = (0.7853982f * (f32)(3 - (s32)panel->transitionFrame)) / 3.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             angle = (0.7853982f * (f32)(s32)panel->transitionFrame) / 3.0f;
             break;
         }
@@ -431,9 +431,9 @@ void bcmPanelDraw(void)
             angle = 0.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             angle = 0.7853982f;
             break;
         }
@@ -538,15 +538,15 @@ void bcmPanelDraw(void)
     }
     bpTexSetQuadCorners(&panel->slot0210, &quad[0][0]);
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             break;
         }
@@ -557,9 +557,9 @@ void bcmPanelDraw(void)
             fade = 1.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             fade = 0.0f;
             break;
         }
@@ -572,15 +572,15 @@ void bcmPanelDraw(void)
     bpTexSetQuadColor(&panel->slot0210, color);
     frame = bpTexGetFrame(atlas, 0x22);
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             angle = (-0.12566371f) + (((-1.5707964f) * (f32)(s32)panel->transitionFrame) / 3.0f);
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             angle = (-0.12566371f) + (((-1.5707964f) * (f32)(3 - (s32)panel->transitionFrame)) / 3.0f);
             break;
         }
@@ -636,15 +636,15 @@ void bcmPanelDraw(void)
     }
     bpTexSetQuadCorners(&panel->slot1430, &quad[0][0]);
     switch (panel->mode) {
-    case 3:
+    case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         }
@@ -655,9 +655,9 @@ void bcmPanelDraw(void)
             fade = 0.0f;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             fade = 1.0f;
             break;
         }
@@ -681,7 +681,7 @@ void bcmPanelDraw(void)
             motion = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = ((1.0f + ((f32) iconIndex - (f32)(s32)panel->curSel)) - motion) / 7.0f;
             break;
-        case 2:
+        case BCM_PANEL_MODE_CURSOR_UP:
             motion = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = (motion + (((f32) iconIndex - (f32)(s32)panel->curSel) - 1.0f)) / 7.0f;
             break;
@@ -692,7 +692,7 @@ void bcmPanelDraw(void)
         orbitAngle = 3.1415927f * (2.0f * phase);
         arcX = arcRadius * cosf(orbitAngle);
         arcY = arcRadius * sinf(orbitAngle);
-        if (panel->itemFlags[iconIndex] & 1) {
+        if (panel->itemFlags[iconIndex] & BCM_WHEEL_ITEM_ENABLED) {
             icon = bpTexGetFrame(atlas, 0x11);
         } else {
             icon = bpTexGetFrame(atlas, 0x41);
@@ -726,10 +726,10 @@ void bcmPanelDraw(void)
         if (tab == 1) {
             goto leavingTab; /* shared exit: switch adds branch/delay at 00220E60 (nd 3247); OR folds to a range; separate bodies diverge. */
         }
-        if (tab == 4) {
+        if (tab == BCM_TAB_PERSONA) {
             goto leavingTab; /* shared exit: switch adds branch/delay at 00220E60 (nd 3247); OR folds to a range; separate bodies diverge. */
         }
-        if (tab == 3) {
+        if (tab == BCM_TAB_OPERATION) {
         leavingTab:
             {
                 timer = panel->transitionFrame;
@@ -742,9 +742,9 @@ void bcmPanelDraw(void)
         fade = 1.0f;
         break;
     case 1:
-    case 2:
-    case 3:
-    case 4:
+    case BCM_TAB_SKILL:
+    case BCM_TAB_OPERATION:
+    case BCM_TAB_PERSONA:
         fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
     }
@@ -768,7 +768,7 @@ void bcmPanelDraw(void)
             centerY = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = ((1.0f + ((f32) i - (f32) panel->curSel)) - centerY) / 7.0f;
             break;
-        case 2:
+        case BCM_PANEL_MODE_CURSOR_UP:
             centerY = (f32)(s32)panel->cursorFrame / 4.0f;
             phase = (centerY + (((f32) i - (f32) panel->curSel) - 1.0f)) / 7.0f;
             break;
@@ -783,7 +783,7 @@ void bcmPanelDraw(void)
         brightness = (65.0f + ((25.0f * (114.0f - (arcX + brightness))) / 114.0f)) / 100.0f;
         if (i == panel->curSel) {
             f32 labelAlpha;
-            if (panel->itemFlags[i] & 1) {
+            if (panel->itemFlags[i] & BCM_WHEEL_ITEM_ENABLED) {
                 selectShade = 1.0f - centerY;
                 coefficient = -204.0f;
                 color[0] = (u8)(selectShade * coefficient + 255.0f);
@@ -808,7 +808,7 @@ void bcmPanelDraw(void)
             bpTexSetQuadColor(&panel->slotsF[i], color);
         } else if (i == panel->prevSel) {
             f32 labelAlpha;
-            if (panel->itemFlags[i] & 1) {
+            if (panel->itemFlags[i] & BCM_WHEEL_ITEM_ENABLED) {
                 coefficient = -204.0f;
                 color[0] = (u8)(centerY * coefficient + 255.0f);
                 coefficient = -37.0f;
@@ -831,7 +831,7 @@ void bcmPanelDraw(void)
             bpTexSetQuadColor(&panel->slotsF[i], color);
         } else {
             f32 labelAlpha;
-            if (panel->itemFlags[i] & 1) {
+            if (panel->itemFlags[i] & BCM_WHEEL_ITEM_ENABLED) {
                 color[0] = 0x3C;
                 color[1] = 0x5E;
                 color[2] = 0x64;
@@ -853,20 +853,20 @@ void bcmPanelDraw(void)
     }
     /* Dispatch the tab-specific panels after the common command ring. */
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
-    case 3:
-    case 4:
+    case BCM_TAB_OPERATION:
+    case BCM_TAB_PERSONA:
         bcmPanelDrawListFrame();
         break;
     case 0:
         tab = panel->prevTab;
         switch (tab) {
         default:
-            if (tab != 3) {
+            if (tab != BCM_TAB_OPERATION) {
                 break;
             }
-        case 4:
+        case BCM_TAB_PERSONA:
         case 1:
         case 2:
             if (panel->transitionFrame != 3) {
@@ -877,7 +877,7 @@ void bcmPanelDraw(void)
         break;
     }
     switch (panel->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
             bcmPanelDrawOverlayFrame();
@@ -891,29 +891,29 @@ void bcmPanelDraw(void)
         break;
     }
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
         switch (panel->overlayKind) {
         case 0:
-        case 3:
-        case 4:
+        case BCM_OVERLAY_CONFIRMED_SKILL:
+        case BCM_OVERLAY_CONFIRMED_ITEM:
             bcmPanelDrawConfirmedPanelLayout();
             break;
         }
         break;
     }
     tab = panel->curTab;
-    if ((tab == 2) || ((tab == 0) && (panel->prevTab == 2) && ((s32) panel->transitionFrame < 3))) {
+    if ((tab == 2) || ((tab == 0) && (panel->prevTab == BCM_TAB_SKILL) && ((s32) panel->transitionFrame < 3))) {
         bcmPanelDrawSkillList();
     } else if ((tab == 1) || ((tab == 0) && (panel->prevTab == 1) && ((s32) panel->transitionFrame < 3))) {
         bcmPanelDrawItemList();
-    } else if ((tab == 4) || ((tab == 0) && (panel->prevTab == 4) && ((s32) panel->transitionFrame < 3))) {
+    } else if ((tab == BCM_TAB_PERSONA) || ((tab == 0) && (panel->prevTab == BCM_TAB_PERSONA) && ((s32) panel->transitionFrame < 3))) {
         bcmPanelDrawPersonaList();
-    } else if ((tab == 3) || ((tab == 0) && (panel->prevTab == 3) && ((s32) panel->transitionFrame < 3))) {
+    } else if ((tab == BCM_TAB_OPERATION) || ((tab == 0) && (panel->prevTab == BCM_TAB_OPERATION) && ((s32) panel->transitionFrame < 3))) {
         bcmPanelDrawOperationList();
     }
     switch (panel->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 0:
             tab = panel->overlayCloseState;
@@ -1029,9 +1029,9 @@ void bcmPanelDrawTexts(void)
             }
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             mask |= 2;
             if (work->transitionFrame != 3)
             {
@@ -1049,9 +1049,9 @@ void bcmPanelDrawTexts(void)
             mask |= 1;
             break;
         case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BCM_TAB_SKILL:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             previousFrame = bpTexGetFrame(texture, work->curSel + 7);
             mask |= 2;
             break;
@@ -1127,20 +1127,20 @@ void bcmPanelDrawTexts(void)
     sub = work->curTab;
     switch (sub)
     {
-    case 3:
-    case 4:
+    case BCM_TAB_OPERATION:
+    case BCM_TAB_PERSONA:
         bcmPanelDrawListFrameQuads();
         break;
     case 0:
-        if ((work->prevTab == 4 || work->prevTab == 3) && work->transitionFrame != 3)
+        if ((work->prevTab == BCM_TAB_PERSONA || work->prevTab == BCM_TAB_OPERATION) && work->transitionFrame != 3)
         {
             bcmPanelDrawListFrameQuads();
         }
         break;
     }
     sub = work->curTab;
-    if (sub == 2 ||
-        (sub == 0 && work->prevTab == 2 &&
+    if (sub == BCM_TAB_SKILL ||
+        (sub == 0 && work->prevTab == BCM_TAB_SKILL &&
          (s32)work->transitionFrame < 3))
     {
         switch (work->overlayKind)
@@ -1148,7 +1148,7 @@ void bcmPanelDrawTexts(void)
         case 0:
             bcmPanelDrawListFrameQuads();
             break;
-        case 3:
+        case BCM_OVERLAY_CONFIRMED_SKILL:
             bcmPanelDrawConfirmedPanel();
             break;
         }
@@ -1163,27 +1163,27 @@ void bcmPanelDrawTexts(void)
         case 0:
             bcmPanelDrawListFrameQuads();
             break;
-        case 4:
+        case BCM_OVERLAY_CONFIRMED_ITEM:
             bcmPanelDrawConfirmedPanel();
             break;
         }
         bcmPanelDrawItemTexts();
     }
-    else if (sub == 4 ||
-             (sub == 0 && work->prevTab == 4 &&
+    else if (sub == BCM_TAB_PERSONA ||
+             (sub == 0 && work->prevTab == BCM_TAB_PERSONA &&
               (s32)work->transitionFrame < 3))
     {
         bcmPanelDrawPersonaTexts();
     }
     sub = work->curTab;
-    if (sub == 3 ||
-        (sub == 0 && work->prevTab == 3 && (s32)work->transitionFrame < 3))
+    if (sub == BCM_TAB_OPERATION ||
+        (sub == 0 && work->prevTab == BCM_TAB_OPERATION && (s32)work->transitionFrame < 3))
     {
         bcmPanelDrawOperationTexts();
     }
     switch (work->curTab)
     {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (work->overlayKind)
         {
         case 1:
@@ -1201,7 +1201,7 @@ void bcmPanelDrawTexts(void)
     }
     switch (work->curTab)
     {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (work->overlayKind)
         {
         case 0:
@@ -1315,7 +1315,7 @@ void bcmPanelOpenItemList(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
     table = bpResGetTexture(0);
-    panel->flags |= 2;
+    panel->flags |= BCM_PANEL_FLAG_TAB_TRANSITION;
     panel->flags2 = 0;
     panel->flags2 |= BCM_PANEL_LIST_ITEM;
     panel->mode = 3;
@@ -1346,7 +1346,7 @@ void bcmPanelOpenSkillList(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
     table = bpResGetTexture(0);
-    panel->flags |= 2;
+    panel->flags |= BCM_PANEL_FLAG_TAB_TRANSITION;
     panel->flags2 = 0;
     panel->flags2 |= BCM_PANEL_LIST_SKILL;
     panel->mode = 3;
@@ -1479,7 +1479,7 @@ void bcmPanelCloseList(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
     table = bpResGetTexture(0);
-    panel->flags |= 2;
+    panel->flags |= BCM_PANEL_FLAG_TAB_TRANSITION;
     panel->mode = 3;
     panel->prevTab = panel->curTab;
     panel->curTab = 0;
@@ -1501,7 +1501,7 @@ void bcmPanelOpenOperationList(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     panel = sBcmPanel;
     table = bpResGetTexture(0);
-    panel->flags |= 2;
+    panel->flags |= BCM_PANEL_FLAG_TAB_TRANSITION;
     panel->flags2 = 0;
     panel->flags2 |= BCM_PANEL_LIST_OPERATION;
     panel->mode = 3;
@@ -1523,9 +1523,6 @@ void bcmPanelOpenOperationList(void)
     bcmPanelRefreshOperationRows();
 }
 
-/* Refresh the Tactics/operation list's quads from panel.records.c: per record the frame by type (types 0 and 2: atlas
- * 0 frame 0x2f on the first slot; type 1, the All Members row: frame 0x29 on slots 0-1 and 0x2a on slots 2-3);
- * asserts flags2 bit 4 (operation list). */
 // Previous body was a wrong-helper stub unrelated to retail (1120B window).
 // Rewritten from disasm: retail draws each record's icon then 2 status
 // quads (state==1 draws 4), then a table3 and table1 resource pair,
@@ -1540,8 +1537,10 @@ void bcmPanelOpenOperationList(void)
 // the otherwise-identical pattern in bcmPanelDrawOperationTexts above - 6 declaration/
 // statement-reorder attempts confirmed this is unfixable from C source.
 /* measured: bcmPanelRefreshOperationRows nd 19 -> 0 */
-// FUN_002230E0
 #pragma optimization_level 1
+/* Requires BCM_PANEL_LIST_OPERATION. Refresh the visible rows from atlas 0 without changing selection: member and
+ * support rows use frame 0x2f in slot 0; All Members uses 0x29 in slots 0-1 and 0x2a in slots 2-3. */
+// FUN_002230E0
 void bcmPanelRefreshOperationRows(void)
 {
     s32 j;
@@ -1561,7 +1560,7 @@ void bcmPanelRefreshOperationRows(void)
         record = records + i;
         switch (record->type) {
         case 0:
-        case 2:
+        case BCM_OPERATION_DISPLAY_SUPPORT:
             bpTexSetQuadFrame(record->slots,
                          bpTexGetFrame(table0, 0x2f));
             break;
@@ -1618,7 +1617,7 @@ void bcmPanelDrawOperationList(void)
     records = &work->records;
     weight = work->weight;
     switch (work->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (work->overlayKind) {
         case 0:
             if ((work->overlayCloseState == 1 || work->overlayCloseState == 2) && (s32)work->overlayFrame < 6) {
@@ -1668,7 +1667,7 @@ void bcmPanelDrawOperationList(void)
 
     work->flags &= ~4u;
     switch (work->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (work->overlayKind) {
         case 0:
             if ((work->overlayCloseState == 1 || work->overlayCloseState == 2) && (s32)work->overlayFrame < 6) {
@@ -1681,7 +1680,7 @@ void bcmPanelDrawOperationList(void)
                     selected = &records->c[records->tail.current];
                     switch (selected->type) {
                     case 0:
-                    case 2:
+                    case BCM_OPERATION_DISPLAY_SUPPORT:
                         records->tail.labelOrigin.x = 51.0f + origin->x;
                         {
                             f32 labelY = 19.0f + origin->y;
@@ -1712,7 +1711,7 @@ void bcmPanelDrawOperationList(void)
                 selected = &records->c[records->tail.current];
                 switch (selected->type) {
                 case 0:
-                case 2:
+                case BCM_OPERATION_DISPLAY_SUPPORT:
                     records->tail.labelOrigin.x = 51.0f + origin->x;
                     {
                         f32 labelY = 19.0f + origin->y;
@@ -1765,7 +1764,7 @@ void bcmPanelDrawOperationList(void)
         s32 textY;
         switch (row->type) {
         case 0:
-        case 2:
+        case BCM_OPERATION_DISPLAY_SUPPORT:
             label = row->label;
             rect[0] = 51.0f + origin->x;
             textY = rowIndex * 26;
@@ -1776,7 +1775,7 @@ void bcmPanelDrawOperationList(void)
                     case 0:
                         textColor = white;
                         break;
-                    case 2:
+                    case BCM_OPERATION_DISPLAY_SUPPORT:
                         textColor = highlighted;
                         break;
                     }
@@ -1792,7 +1791,7 @@ void bcmPanelDrawOperationList(void)
                 case 0:
                     textColor = unselected;
                     break;
-                case 2:
+                case BCM_OPERATION_DISPLAY_SUPPORT:
                     textColor = dimmed;
                     break;
                 }
@@ -2007,7 +2006,7 @@ void bcmPanelOpenPersonaList(void)
     table1 = bpResGetTexture(1);
     table3 = bpResGetTexture(3);
     records = work->records.d;
-    work->flags |= 2;
+    work->flags |= BCM_PANEL_FLAG_TAB_TRANSITION;
     work->flags2 = 0;
     work->flags2 |= BCM_PANEL_LIST_PERSONA;
     work->mode = 3;
@@ -2089,7 +2088,7 @@ void bcmPanelDrawPersonaList(void)
     records = work->records.d;
     weight = work->weight;
     switch (work->curTab) {
-    case 4:
+    case BCM_TAB_PERSONA:
         fade = (f32)(s32)work->transitionFrame / 3.0f;
         break;
     case 0:
@@ -2321,7 +2320,7 @@ void bcmPanelOpenOverlay(void)
     records->tail.description = row->description;
     work->mode = 4;
     work->overlayFrame = 0;
-    work->flags |= 8;
+    work->flags |= BCM_PANEL_FLAG_OVERLAY_ANIMATING;
     work->overlayKind = 1;
     bcmPanelInitOverlayFrameQuads();
     resource = bpTexGetFrame(table0, 0x25);
@@ -2352,7 +2351,7 @@ void bcmPanelCloseOverlay(void)
     table = bpResGetTexture(0);
     panel->mode = 5;
     panel->overlayFrame = 0;
-    panel->flags |= 8;
+    panel->flags |= BCM_PANEL_FLAG_OVERLAY_ANIMATING;
     panel->overlayKind = 0;
     panel->overlayCloseState = 1;
 }
@@ -2534,7 +2533,7 @@ void bcmPanelDrawOverlayList(void)
     }
 
     switch (work->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         mode = work->overlayKind;
         switch (mode) {
         case 0:
@@ -2735,9 +2734,9 @@ void bcmPanelDrawListFrame(void)
     shiftUp = -26.0f * (f32)(s32)panel->extraRowCount;
     shiftDown = 26.0f * (f32)(s32)panel->extraRowCount;
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
-    case 4:
+    case BCM_TAB_PERSONA:
         origin.x = (38.0f * (f32)(s32)panel->transitionFrame) / 3.0f;
         origin.y = (f32)277 + ((-40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         break;
@@ -2745,7 +2744,7 @@ void bcmPanelDrawListFrame(void)
         origin.x = 38.0f + ((-38.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         origin.y = 237.0f + ((40.0f * (f32)(s32)panel->transitionFrame) / 3.0f);
         break;
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
         case 2:
@@ -2767,15 +2766,15 @@ void bcmPanelDrawListFrame(void)
         break;
     }
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
-    case 4:
+    case BCM_TAB_PERSONA:
         fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
         fade = (f32)((3 - (s32)panel->transitionFrame) / 3);
         break;
-    case 3:
+    case BCM_TAB_OPERATION:
         fade = (f32)(s32)panel->transitionFrame / 3.0f;
         /* Retail keeps this state test at 002269A4 (`beqz; beq 2; addiu 1` falling into the next statement). b210 deletes the store
          * because fade already holds the value, and the compares stay. */
@@ -2785,7 +2784,7 @@ void bcmPanelDrawListFrame(void)
         break;
     }
     switch (panel->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
         case 2:
@@ -2896,7 +2895,7 @@ void bcmPanelDrawListFrame(void)
         bpTexSetQuadRect(&panel->slots1530[i], rect);
     }
     switch (panel->curTab) {
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
         case 2:
@@ -2979,11 +2978,11 @@ void bcmPanelDrawListFrame(void)
         bpTexSetQuadRect(&panel->pairs[j].b, rect);
     }
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
     case 0:
         break;
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
         case 2:
@@ -3085,7 +3084,7 @@ void bcmPanelDrawListFrameQuads(void)
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots1e30[2].vertices, 4, 0, 2, 3);
 
-    if (work->curTab != 3 && work->listTotal > 4) {
+    if (work->curTab != BCM_TAB_OPERATION && work->listTotal > 4) {
         resource = bpTexGetFrame(table0, 0x1d);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
         RwIm2DRenderTriangle(work->slot2130.vertices, 4, 0, 1, 2);
@@ -3282,14 +3281,14 @@ void bcmPanelDrawOverlayFrame(void)
         bpTexSetQuadRect(&panel->slots2e30[i], rect);
     }
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
         fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
         fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
         break;
-    case 3:
+    case BCM_TAB_OPERATION:
         switch (panel->overlayKind) {
         case 1:
         case 2:
@@ -3361,9 +3360,9 @@ void bcmPanelDrawOverlayFrame(void)
     color[1] = 0xff;
     color[2] = 0xff;
     switch (panel->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
-    case 3:
+    case BCM_TAB_OPERATION:
         fade = (f32)(s32)panel->transitionFrame / 3.0f;
         break;
     case 0:
@@ -3396,9 +3395,9 @@ void bcmPanelDrawOverlayFrame(void)
     color[2] = 0xff;
     for (j = 0; j < 4; j++) {
         switch (panel->curTab) {
-        case 2:
+        case BCM_TAB_SKILL:
         case 1:
-        case 3:
+        case BCM_TAB_OPERATION:
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
             break;
         case 0:
@@ -3543,7 +3542,7 @@ void bcmPanelDrawSkillList(void)
     weight = work->weight;
 
     switch (work->curTab) {
-    case 2:
+    case BCM_TAB_SKILL:
         tabFade = (f32)(s32)work->transitionFrame / 3.0f;
         break;
     case 0:
@@ -3558,7 +3557,7 @@ void bcmPanelDrawSkillList(void)
     case 0:
         rowVisibility = 1.0f;
         break;
-    case 3:
+    case BCM_OVERLAY_CONFIRMED_SKILL:
         rowVisibility = 0.0f;
         break;
     default:
@@ -3679,7 +3678,7 @@ void bcmPanelDrawSkillList(void)
     }
 
     switch (work->overlayKind) {
-    case 3: {
+    case BCM_OVERLAY_CONFIRMED_SKILL: {
         f32 baseY;
 
         detail = &work->single.a;
@@ -3825,7 +3824,7 @@ void bcmPanelDrawSkillTexts(void)
 
     /* The separate selected entry is only visible in detail mode. */
     switch (work->overlayKind) {
-    case 3:
+    case BCM_OVERLAY_CONFIRMED_SKILL:
         record = &work->single.a;
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -3927,7 +3926,7 @@ void bcmPanelDrawItemList(void)
     case 0:
         rowVisibility = 1.0f;
         break;
-    case 4:
+    case BCM_OVERLAY_CONFIRMED_ITEM:
         rowVisibility = 0.0f;
         break;
     default:
@@ -4036,7 +4035,7 @@ void bcmPanelDrawItemList(void)
     }
 
     switch (work->overlayKind) {
-    case 4: {
+    case BCM_OVERLAY_CONFIRMED_ITEM: {
         BcmPanelRecordB* detail;
         f32 baseY;
 
@@ -4175,7 +4174,7 @@ void bcmPanelDrawItemTexts(void)
     }
 
     switch (work->overlayKind) {
-    case 4:
+    case BCM_OVERLAY_CONFIRMED_ITEM:
         detail = &work->single.b;
         frFontDrawListEx(work->single.b.label, 1, 0);
 
@@ -4215,14 +4214,14 @@ void bcmPanelDrawItemTexts(void)
 u32 bcmPanelIsTransitioning(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    return sBcmPanel->flags & 2;
+    return sBcmPanel->flags & BCM_PANEL_FLAG_TAB_TRANSITION;
 }
 
 // FUN_0022b530
 u32 bcmPanelIsOverlayAnimating(void)
 {
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    return sBcmPanel->flags & 8;
+    return sBcmPanel->flags & BCM_PANEL_FLAG_OVERLAY_ANIMATING;
 }
 
 // Provisional name: 'hint icon' reading of atlas frames 0x3e..0x40 (button hints) is from pictures only
@@ -4292,10 +4291,10 @@ void bcmPanelDrawHints(void)
                 break;
             }
             break;
-        case 2:
+        case BCM_TAB_SKILL:
         case 1:
-        case 3:
-        case 4:
+        case BCM_TAB_OPERATION:
+        case BCM_TAB_PERSONA:
             switch (iconIndex) {
             case 0:
                 rect[0] = 193.0f;
@@ -4352,7 +4351,7 @@ void bcmPanelDrawHints(void)
             frFontSetListColor(work->ownedLayout, packedColor);
         }
         break;
-    case 2:
+    case BCM_TAB_SKILL:
     case 1:
         label = work->ownedLayout;
         previousLine = label->prev;
@@ -4383,7 +4382,7 @@ void bcmPanelDrawHints(void)
             bpTexSetQuadColor(&work->slot6900, labelColor);
         }
         break;
-    case 3:
+    case BCM_TAB_OPERATION:
         overlayMode = work->overlayKind;
         switch (overlayMode) {
         case 1:

@@ -19,13 +19,26 @@
 #include "Kosaka/Field/k_fieldRuntime.h"
 #include "libc.h"
 
+/* FieldPlaceWork.state. */
+enum FldPosCreateState {
+    FLD_POS_CREATE_PLACE = 2,
+    FLD_POS_CREATE_STOP = 3,
+};
+
+/* FieldPlaceWork.state. */
+enum FldPosListState {
+    FLD_POS_LIST_MOVE = 4,
+    FLD_POS_LIST_CONFIRM_DELETE = 5,
+    FLD_POS_LIST_STOP = 6,
+};
+
 extern s32 sdkLboxGetSelectedId(void* task);
 /* The list entry's value slot: the "RESID" entry holds a 16-bit resource id, the list editor a node pointer. */
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
 extern FieldRuntimeTaskNode* K_VPad_FindFieldTaskNode(u32 resourceId);
 extern FieldRuntimeTaskNode* K_VPad_AllocFieldTaskNode(void);
 extern void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource);
-extern void MT_Scene_DestroyRes(u16 resourceId);
+extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task);
 // Placement editor state: the entry window, the chosen resource and the placement marker task
@@ -93,7 +106,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 2:
+    case FLD_POS_CREATE_PLACE:
     {
         RwV3d direction;
         RwV3d stick = {0};
@@ -199,7 +212,7 @@ void* K_FldPosEdit_UpdateCreatePosTask(KwlnTask* task)
         }
         break;
     }
-    case 3:
+    case FLD_POS_CREATE_STOP:
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;
@@ -222,7 +235,7 @@ void* K_FldPosEdit_CreateCreatePosTask(void* parent)
         return NULL;
     }
     return kwlnTaskCreateWithAutoPriority(
-        parent, 10, "create Pos",
+        parent, KWLN_PRIO_GAME_ROOT_BASE, "create Pos",
         K_FldPosEdit_UpdateCreatePosTask, K_FldPosEdit_DestroyCreatePosTask, work);
 }
 
@@ -328,7 +341,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
             work->state = 0;
         }
         break;
-    case 4:
+    case FLD_POS_LIST_MOVE:
     {
         RwV3d direction;
         RwV3d stick = {0};
@@ -425,7 +438,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
         }
         break;
     }
-    case 5:
+    case FLD_POS_LIST_CONFIRM_DELETE:
         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->confirmTask))
@@ -443,7 +456,7 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
             kwlnTaskDestroyWithHierarchy(work->confirmTask);
         }
         break;
-    case 6:
+    case FLD_POS_LIST_STOP:
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;

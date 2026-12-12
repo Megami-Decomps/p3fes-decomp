@@ -28,7 +28,7 @@ extern DatScriptContext gDatScriptCtx; // 00957190
 extern f32* gDatScriptLevelDiffScale; // level difference scaling, indexed by difference + 0x1f (or + 0x5e)
 extern f32* gDatScriptDamageStepScale; // damage step scaling, indexed by step + 6
 extern s16* gDatScriptTierPower10; // power by magic tier, ten entries
-extern s16* gDatScriptTierPower21; // power by magic tier, twenty-one entries
+extern s16* gDatScriptTierPower21; // AICALC #4: 20 s16 magic-tier values in both banks. The clamp permits index 20, outside the payload.
 u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex);
 s16 datCalcBadStatusFlagToElement(s16 kind, s32 elementMask);
 extern void datCalcInitializeCharacters(void);
@@ -38,7 +38,7 @@ extern void datCalcInitializeCharacters(void);
  * u8/u16 types that every other caller and the definitions need: widening them in the shared header regresses 32
  * MATCH tuples (btlAIScript, btlAICommand, btlMain, g_data's getters and datCalc's own definitions). The skill-element
  * query takes a halfword skill id (callee parameter width decides argument load order: retail reads the unit
- * before the id). */
+ * before the id). These local return views are not a shared ABI prescription. */
 extern u32 datCalcGetLevel();
 extern u32 datCalcGetHp();
 extern u32 datCalcGetMaxHp();
@@ -219,6 +219,9 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x129);
         result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].statusRate;
         break;
+    /* Term 19 uses physical attack for weapons or ALL_OUT. Otherwise the context parameter, not the term
+     * argument, selects HP power (1) or SP power (2); other values assert. Term 21 reads the separate +0x26 column.
+     * Normal magic damage uses terms 14, 19, 13, 12, 23 and 25; a non-PC source also uses target defense. */
     case DATSCRIPT_TERM_SKILL_POWER:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x12D);
         skill = &gBtlSkillTable[gDatScriptCtx.skillId];

@@ -40,6 +40,9 @@
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Event/Fcl/fclRound2Ids.h"
 #include "h_cdvdFiles.h"
+#include "hsndIds.h"
+#include "Graphics/Model/mdlEffectIds.h"
+#include "Scene/resrcManager.h"
 /* Sprite cell table of the member screen: frame, then screen position (0x38 rows of 6 bytes). */
 typedef struct YMapSpriteCell {
     s8 frame;
@@ -143,9 +146,9 @@ extern f32 Y_Misc_EaseValue(s8 type, s16 from, s16 to, s16 time, s16 duration);
 extern void K_FldFrame_ClearMovePoints(KwlnTask* task);
 extern s32 K_FldFrame_GetMovePointCount(KwlnTask* task);
 extern void K_FldFrame_SetMovePathMode(KwlnTask* task, s32 mode);
-extern void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 mode);
+extern void K_FldFrame_SetMoveTurnMode(KwlnTask* task, s32 turnFrames);
 extern void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
-extern RwV3d K_FldDungeon_GetCellMarkerPos(u16, u16);
+extern RwV3d K_FldDungeon_GetCellMarkerPos(u16 x, u16 y);
 
 
 
@@ -511,11 +514,11 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         }
         break;
-    case 4:
+    case Y_STRATUM_LOAD_TERMINAL:
         work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_TERMINAL, &fileSize));
         work->state = 5;
         break;
-    case 5:
+    case Y_STRATUM_CREATE_TERMINAL_SPRITES:
     {
         s32 n;
             if (campD8IsSpritePackLoaded((void*)work->spriteSet) == 1)
@@ -543,23 +546,23 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 8:
+    case Y_STRATUM_LOAD_FONT:
         work->spriteSet2 = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_FONT, &fileSize));
         work->state = 9;
         break;
-    case 9:
+    case Y_STRATUM_WAIT_FONT:
         if (campD8IsSpritePackLoaded((void*)work->spriteSet2) == 1)
         {
             work->state = 0xa;
         }
         break;
-    case 6:
+    case Y_STRATUM_LOAD_BLOCK:
     {
             work->spriteSet = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->archive, YSTRATUM_DAT_BLOCK, &fileSize));
             work->state = 7;
             break;
     }
-    case 7:
+    case Y_STRATUM_WAIT_BLOCK:
     {
             if (campD8IsSpritePackLoaded((void*)work->spriteSet) == 1)
             {
@@ -572,7 +575,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->state = 0xb;
             break;
     }
-    case 11:
+    case Y_STRATUM_REQUEST_TEXTURES:
     {
             work->request[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile1.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1cd);
             work->request[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "stratum/tile2.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, __FILE__, 0x1ce);
@@ -590,7 +593,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->state = 0xc;
             /* fallthrough */
     }
-    case 12:
+    case Y_STRATUM_TAKE_TILE1:
     {
         u32 ready;
         work->textureA[0] = hsfdAsyncTakeResult(work->request[0], &ready, 0);
@@ -600,7 +603,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 13:
+    case Y_STRATUM_TAKE_TILE2:
     {
         u32 ready;
         work->textureA[1] = hsfdAsyncTakeResult(work->request[1], &ready, 0);
@@ -610,7 +613,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 14:
+    case Y_STRATUM_TAKE_TILE3:
     {
         u32 ready;
         work->textureA[2] = hsfdAsyncTakeResult(work->request[2], &ready, 0);
@@ -620,7 +623,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 15:
+    case Y_STRATUM_TAKE_TILE4:
     {
         u32 ready;
         work->textureA[3] = hsfdAsyncTakeResult(work->request[3], &ready, 0);
@@ -630,7 +633,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 16:
+    case Y_STRATUM_TAKE_TILE5:
     {
         u32 ready;
         work->textureA[4] = hsfdAsyncTakeResult(work->request[4], &ready, 0);
@@ -640,7 +643,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 17:
+    case Y_STRATUM_TAKE_TILE6:
     {
         u32 ready;
         work->textureA[5] = hsfdAsyncTakeResult(work->request[5], &ready, 0);
@@ -650,7 +653,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 18:
+    case Y_STRATUM_TAKE_TILE1U:
     {
         u32 ready;
         work->textureB[0] = hsfdAsyncTakeResult(work->request[6], &ready, 0);
@@ -660,7 +663,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 19:
+    case Y_STRATUM_TAKE_TILE2U:
     {
         u32 ready;
         work->textureB[1] = hsfdAsyncTakeResult(work->request[7], &ready, 0);
@@ -670,7 +673,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 20:
+    case Y_STRATUM_TAKE_TILE3U:
     {
         u32 ready;
         work->textureB[2] = hsfdAsyncTakeResult(work->request[8], &ready, 0);
@@ -680,7 +683,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 21:
+    case Y_STRATUM_TAKE_TILE4U:
     {
         u32 ready;
         work->textureB[3] = hsfdAsyncTakeResult(work->request[9], &ready, 0);
@@ -690,7 +693,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 22:
+    case Y_STRATUM_TAKE_TILE5U:
     {
         u32 ready;
         work->textureB[4] = hsfdAsyncTakeResult(work->request[10], &ready, 0);
@@ -700,7 +703,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 23:
+    case Y_STRATUM_TAKE_BG1:
     {
         u32 ready;
         work->textureC[0] = hsfdAsyncTakeResult(work->request[11], &ready, 0);
@@ -710,7 +713,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 24:
+    case Y_STRATUM_TAKE_F_TAR1:
     {
         u32 ready;
         work->textureC[1] = hsfdAsyncTakeResult(work->request[12], &ready, 0);
@@ -919,7 +922,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                         work->state = 0x21;
                     }
                 }
-                mtMiscPlayEventAdx(0, 0x2c5, 3);
+                mtMiscPlayEventAdx(0, 0x2c5, HSND_CHANNEL_EVENT_ADX);
             } else if (gYStratumCfg->screenMode == 1) {
                 work->listCount = gYStratumCfg->entryCount;
                 if (work->listCount >= 6) {
@@ -1404,7 +1407,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             for (m = 0; m < work->iconCount; m++) {
                 cell = &sMapSpriteCells[5];
                 if (work->listDelay[m] < 1) {
-                    Y_Misc_EaseVec2(&point, 2, work->listPos[m].x, cell->x, work->listPos[m].y,
+                    Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, work->listPos[m].x, cell->x, work->listPos[m].y,
                                  work->listPos[m].y, work->listPair[m].b, 0xa);
                     if (work->listPair[m].b < 0xa) {
                         label.x = point.x - 240.0f - 20.0f;
@@ -1490,7 +1493,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             for (j = 0; j < work->visibleSlotCount; j++) {
                 cell = &sMapSpriteCells[31];
                 if (work->delay[j] < 1) {
-                    Y_Misc_EaseVec2(&point, 2, 700, cell->x, cell->y - j * 0x40 - (6 - work->blockCount) * 0x20,
+                    Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, 700, cell->x, cell->y - j * 0x40 - (6 - work->blockCount) * 0x20,
                                  cell->y - j * 0x40 - (6 - work->blockCount) * 0x20, work->pair[j].b, 0xa);
                     if (work->pair[j].b < 0xa) {
                         work->pair[j].b++;
@@ -1846,7 +1849,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
             H_Fade_FadeOut(1);
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->choiceMade = 1;
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (work->reuseCfg == 0) {
@@ -1942,7 +1945,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     campD8SubmitSprite(sprite);
                     for (k = 1; k < 3; k++) {
                         if (work->trioDelay[k] < 0) {
-                            Y_Misc_EaseVec2(&point, 2, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
+                            Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
                                          ((gYStratumCfg->selectedBlock - 1) << 6) +
                                              ((0x163 - ((6 - work->blockCount) << 5) - (j << 6)) - ((gYStratumCfg->previousBlock - 1) << 6)),
                                          work->trio[k].b, 0xa);
@@ -1962,7 +1965,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                             done = 1;
                         }
                     }
-                                        Y_Misc_EaseVec2(&point, 2, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
+                                        Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
                                  ((gYStratumCfg->selectedBlock - 1) << 6) + ((0x163 - ((6 - work->blockCount) << 5) - (j << 6)) - ((gYStratumCfg->previousBlock - 1) << 6)),
                                  work->trio[0].b, 0xa);
                     if (work->trio[0].b < 0xa) {
@@ -1978,7 +1981,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 }
             } else {
                 if (j == gYStratumCfg->selectedBlock - 1) {
-                                        Y_Misc_EaseVec2(&point, 2, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
+                                        Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
                                  ((gYStratumCfg->selectedBlock - 1) << 6) + ((0x163 - ((6 - work->blockCount) << 5) - (j << 6)) - ((gYStratumCfg->previousBlock - 1) << 6)),
                                  work->trio[0].b, 0xa);
                     if (work->trio[0].b < 0xa) {
@@ -2089,7 +2092,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         } else if (done == 0 && work->reuseCfg != 1) {
             H_Fade_FadeOut();
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->choiceMade = 1;
         }
         break;
@@ -2222,7 +2225,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             for (i = 0; i < 3; i++) {
                 sprite = campD8MakeSprite(NULL, work->spriteSet, gYStratumCfg->previousBlock + 0xe);
                 sprite->depth = 3.0f;
-                fadeIn = Y_Misc_EaseValue(2, 0xff, 0, work->grow[0].a, 0xf);
+                fadeIn = Y_Misc_EaseValue(Y_EASE_COSINE_IN, 0xff, 0, work->grow[0].a, 0xf);
                 zoom = fclEaseInterpolate(1, 10.0f, 1.0f, (f32)work->grow[0].a, 15.0f);
                 Y_Misc_EaseVec2(&point2, 0, 0x20, 0x244, 0x64,
                              0x172 - ((6 - work->blockCount) << 5) - ((gYStratumCfg->previousBlock - 1) << 6),
@@ -2345,7 +2348,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         } else if (done == 0 && work->reuseCfg != 1) {
             H_Fade_FadeOut();
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->choiceMade = 1;
         }
         break;
@@ -2427,7 +2430,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             for (n = 0; n < 3; n++) {
                 sprite = campD8MakeSprite(NULL, work->spriteSet, gYStratumCfg->previousBlock + 0xe);
                 sprite->depth = 3.0f;
-                fadeIn = Y_Misc_EaseValue(2, 0xff, 0, work->grow[0].a, 0xf);
+                fadeIn = Y_Misc_EaseValue(Y_EASE_COSINE_IN, 0xff, 0, work->grow[0].a, 0xf);
                 zoom = fclEaseInterpolate(1, 10.0f, 1.0f, (f32)work->grow[0].a, 15.0f);
                 Y_Misc_EaseVec2(&point2, 0, 0x20, 0x244, 0x64,
                              0x172 - ((6 - work->blockCount) << 5) - ((gYStratumCfg->previousBlock - 1) << 6),
@@ -2542,7 +2545,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         } else if (done == 0 && work->reuseCfg != 1) {
             H_Fade_FadeOut();
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->choiceMade = 1;
         }
         break;
@@ -2599,13 +2602,13 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             point.y = work->listPos[m].y;
             label.x = point.x - 240.0f;
             label.y = point.y - 3.0f;
-            fade = Y_Misc_EaseValue(2, 0, 0xff, work->hold[0].a, 0xf);
+            fade = Y_Misc_EaseValue(Y_EASE_COSINE_IN, 0, 0xff, work->hold[0].a, 0xf);
             Y_StParts_DrawFloorListRowFading(task, m, label, gYStratumCfg->entry[m + work->scroll].block,
                          gYStratumCfg->entry[m + work->scroll].floor, 1, fade);
             if (work->previousBlock != gYStratumCfg->entry[m + work->scroll].block &&
                 work->previousFloor != gYStratumCfg->entry[m + work->scroll].floor) {
                 if (work->listPair[m].a < 0xf) {
-                    fade = Y_Misc_EaseValue(2, 0, 0xff, work->listPair[m].a, 0xf);
+                    fade = Y_Misc_EaseValue(Y_EASE_COSINE_IN, 0, 0xff, work->listPair[m].a, 0xf);
                     work->icon[0][m]->depth = 3.0f;
                     work->icon[0][m]->x = point.x;
                     work->icon[0][m]->y = point.y;
@@ -2804,7 +2807,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         } else if (work->previousBlock == gYStratumCfg->selectedBlock && work->previousFloor == gYStratumCfg->selectedFloor) {
             H_Fade_FadeOut();
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->choiceMade = 1;
         } else if (done == 0) {
             if (work->reuseCfg == 1) {
@@ -2816,7 +2819,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 45:
+    case Y_STRATUM_START_ENTRY_SCRIPT:
     {
             if (work->scriptTask != NULL) {
                 work->scriptTask = NULL;
@@ -2829,11 +2832,11 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case 46:
     {
             H_Fade_FadeOut();
-            H_Fade_SetType(5);
+            H_Fade_SetType(HFADE_TRANSITION2);
             work->state = 0x2f;
             break;
     }
-    case 47:
+    case Y_STRATUM_WAIT_FADE_STOP:
     {
             if (H_Fade_IsFadeOutDone() != 0) {
                 datSetFlag(FLG_HERO_DIED, 0);
@@ -2841,7 +2844,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 48:
+    case Y_STRATUM_DELAY_STOP:
     {
             work->exitFrameCount++;
             if (work->exitFrameCount >= 0x14) {
@@ -3781,7 +3784,7 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "ene think proc", Y_StParts_UpdateEneThinkProcTask,
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "ene think proc", Y_StParts_UpdateEneThinkProcTask,
                                           Y_StParts_DestroyEneThinkProcTask, work);
     work->state = 0;
     work->mode = Y_ENE_MODE_WANDER;
@@ -3855,27 +3858,27 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
             work->wanderTarget.z = work->wanderOrigin.z;
             work->wanderTarget.x = work->wanderOrigin.x - (f32)work->wanderDistance;
             break;
-        case 2:
+        case Y_ENE_WANDER_DOWN:
             work->wanderTarget.x = work->wanderOrigin.x;
             work->wanderTarget.z = work->wanderOrigin.z + (f32)work->wanderDistance;
             break;
-        case 3:
+        case Y_ENE_WANDER_RIGHT:
             work->wanderTarget.z = work->wanderOrigin.z;
             work->wanderTarget.x = work->wanderOrigin.x + (f32)work->wanderDistance;
             break;
-        case 4:
+        case Y_ENE_WANDER_UP_RIGHT:
             work->wanderTarget.x = work->wanderOrigin.x + (f32)(work->wanderDistance / 2);
             work->wanderTarget.z = work->wanderOrigin.z - (f32)(work->wanderDistance / 2);
             break;
-        case 5:
+        case Y_ENE_WANDER_DOWN_RIGHT:
             work->wanderTarget.x = work->wanderOrigin.x + (f32)(work->wanderDistance / 2);
             work->wanderTarget.z = work->wanderOrigin.z + (f32)(work->wanderDistance / 2);
             break;
-        case 6:
+        case Y_ENE_WANDER_UP_LEFT:
             work->wanderTarget.x = work->wanderOrigin.x - (f32)(work->wanderDistance / 2);
             work->wanderTarget.z = work->wanderOrigin.z - (f32)(work->wanderDistance / 2);
             break;
-        case 7:
+        case Y_ENE_WANDER_DOWN_LEFT:
             work->wanderTarget.x = work->wanderOrigin.x - (f32)(work->wanderDistance / 2);
             work->wanderTarget.z = work->wanderOrigin.z + (f32)(work->wanderDistance / 2);
             break;
@@ -3883,7 +3886,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         work->wanderState = 3;
         Y_StParts_DetectParty(task);
         return;
-    case 3:
+    case Y_ENE_WANDER_STEP_GRID_QUEUE_MOVE:
         if ((s8)Y_StParts_DetectParty(task) == 1) {
             return;
         }
@@ -3894,7 +3897,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         work->wanderOrigin = work->wanderTarget;
         work->wanderState = 4;
         /* fall through */
-    case 4:
+    case Y_ENE_WANDER_STEP_GRID_WAIT:
         found = Y_StParts_DetectParty(task);
         if (found != 1) {
             base = radius->waitMin;
@@ -3928,7 +3931,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         }
         work->wanderState = 8;
         return;
-    case 7:
+    case Y_ENE_WANDER_STEP_GRID_QUEUE_POINT:
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
         if (K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, &work->wanderTarget, radius->chaseSpeed) != 0) {
             work->wanderOrigin = work->wanderTarget;
@@ -3937,7 +3940,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
             return;
         }
         break;
-    case 8:
+    case Y_ENE_WANDER_STEP_GRID_WAIT_ROUTE:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -3990,25 +3993,25 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
         case 1:
             target.x -= (f32)distance;
             break;
-        case 2:
+        case Y_ENE_WANDER_DOWN:
             target.z += (f32)distance;
             break;
-        case 3:
+        case Y_ENE_WANDER_RIGHT:
             target.x += (f32)distance;
             break;
-        case 4:
+        case Y_ENE_WANDER_UP_RIGHT:
             target.z = target.z - (f32)(distance / 2);
             target.x = target.x + (f32)(distance / 2);
             break;
-        case 5:
+        case Y_ENE_WANDER_DOWN_RIGHT:
             target.z = target.z + (f32)(distance / 2);
             target.x = target.x + (f32)(distance / 2);
             break;
-        case 6:
+        case Y_ENE_WANDER_UP_LEFT:
             target.z = target.z - (f32)(distance / 2);
             target.x = target.x - (f32)(distance / 2);
             break;
-        case 7:
+        case Y_ENE_WANDER_DOWN_LEFT:
             target.z = target.z + (f32)(distance / 2);
             target.x = target.x - (f32)(distance / 2);
             break;
@@ -4064,10 +4067,10 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
         }
         work->alertTimer = work->alertTimer - 1;
         break;
-    case 3:
-    case 4:
-    case 7:
-    case 8:
+    case Y_ENE_WANDER_STEP_GRID_QUEUE_MOVE:
+    case Y_ENE_WANDER_STEP_GRID_WAIT:
+    case Y_ENE_WANDER_STEP_GRID_QUEUE_POINT:
+    case Y_ENE_WANDER_STEP_GRID_WAIT_ROUTE:
     default:
         break;
     }
@@ -4114,9 +4117,9 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
 
         spawn.y = spawn.y + 100.0f;
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
-        K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, 3);
+        K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, MDL_EFFECT_LAYER_FRONT);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 4);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_ALERT);
         }
         work->alertTimer = radius->alertDelayFrames;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -4181,7 +4184,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         }
         work->chaseState = 0xf;
         return;
-    case 13:
+    case Y_ENE_CHASE_READ_ROUTE_CELL:
         head = work->queueHead;
         if (head != 0) {
             queueIndex = head - 1;
@@ -4194,7 +4197,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         }
         work->chaseState = 0xf;
         return;
-    case 14:
+    case Y_ENE_CHASE_QUEUE_ROUTE_POINT:
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
         if (K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, work->wanderTarget, radius->chaseSpeed) != 0) {
             work->wanderOrigin = work->wanderTarget;
@@ -4202,7 +4205,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             work->chaseState = 0xd;
         }
         break;
-    case 15:
+    case Y_ENE_CHASE_WAIT_ROUTE:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
             work->chaseState = 0x10;
             if (Y_UnitCtl_IsUnitActive(work) == 1) {
@@ -4220,7 +4223,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
     case 17:
         Y_StParts_PlanEneReturnRoute(task);
         return;
-    case 18:
+    case Y_ENE_CHASE_FIND_ACTIVE_PC:
         for (i = 0; i < 4; i++) {
             if (Y_UnitRow_IsActive(&gFldUnitsPc[i]) == 1 && (u16)Y_Misc_GetFieldUnitHp(i) > 0) {
                 work->targetPc = i;
@@ -4263,7 +4266,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             }
         }
         break;
-    case 20:
+    case Y_ENE_CHASE_READ_TARGET_ROUTE:
         if (Y_StParts_SwitchRouteChaseTarget(task, work->unitIndex) != 1 && Y_StParts_ReplanRouteChase(work->unitIndex, work->targetPc) != 1) {
             head = work->queueHead;
             if (head != 0) {
@@ -4279,7 +4282,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             return;
         }
         break;
-    case 21:
+    case Y_ENE_CHASE_QUEUE_TARGET_STEP:
         if (Y_StParts_SwitchRouteChaseTarget(task, work->unitIndex) != 1 && Y_StParts_ReplanRouteChase(work->unitIndex, work->targetPc) != 1) {
             if (Y_StParts_IsWithinDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                              K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->detectRadius) == 1) {
@@ -4365,7 +4368,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
     case 24:
         Y_StParts_StepEneAroundTarget(work->unitIndex, work->targetPc);
         return;
-    case 25:
+    case Y_ENE_CHASE_WAIT_WANDER_RESET:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -4395,9 +4398,9 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
 
         spawn.y = spawn.y + 100.0f;
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
-        K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, 3);
+        K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, MDL_EFFECT_LAYER_FRONT);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 4);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_ALERT);
         }
         work->alertTimer = radius->alertDelayFrames;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -4517,7 +4520,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
     case 24:
         Y_StParts_StepEneAroundTarget(work->unitIndex, work->targetPc);
         return;
-    case 25:
+    case Y_ENE_CHASE_WAIT_WANDER_RESET:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -4693,7 +4696,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 2:
+        case Y_ENE_WANDER_DOWN:
             target = work->wanderOrigin;
             target.z = work->wanderOrigin.z + (f32)work->wanderDistance;
             if (Y_StParts_IsWithinRadiusOfSpawn(task, radius->radius, &target) == 1 && Y_StParts_IsStandablePos(target, work->unitIndex) == 1 &&
@@ -4711,7 +4714,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 3:
+        case Y_ENE_WANDER_RIGHT:
             target = work->wanderOrigin;
             target.x = work->wanderOrigin.x + (f32)work->wanderDistance;
             if (Y_StParts_IsWithinRadiusOfSpawn(task, radius->radius, &target) == 1 && Y_StParts_IsStandablePos(target, work->unitIndex) == 1 &&
@@ -4729,7 +4732,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 4:
+        case Y_ENE_WANDER_UP_RIGHT:
             target = work->wanderOrigin;
             half = (f32)(work->wanderDistance / 2);
             target.x = work->wanderOrigin.x + half;
@@ -4745,7 +4748,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 5:
+        case Y_ENE_WANDER_DOWN_RIGHT:
             target = work->wanderOrigin;
             half = (f32)(work->wanderDistance / 2);
             target.x = work->wanderOrigin.x + half;
@@ -4761,7 +4764,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 6:
+        case Y_ENE_WANDER_UP_LEFT:
             target = work->wanderOrigin;
             half = (f32)(work->wanderDistance / 2);
             target.x = work->wanderOrigin.x - half;
@@ -4777,7 +4780,7 @@ s8 Y_StParts_PickEneWanderDirection(KwlnTask *task)
                 }
             }
             break;
-        case 7:
+        case Y_ENE_WANDER_DOWN_LEFT:
             target = work->wanderOrigin;
             half = (f32)(work->wanderDistance / 2);
             target.x = work->wanderOrigin.x - half;
@@ -5488,13 +5491,13 @@ s32 Y_StParts_FindEneChasePath(char enemyRow)
         case 1:
             row--;
             break;
-        case 2:
+        case Y_ENE_ESCAPE_STEP_LEFT:
             column--;
             break;
-        case 3:
+        case Y_ENE_ESCAPE_STEP_RIGHT:
             column++;
             break;
-        case 4:
+        case Y_ENE_ESCAPE_STEP_DOWN:
             row++;
             break;
         }
@@ -6579,7 +6582,7 @@ void* Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask* task)
     case 0:
         work->state = 1;
     case 1:
-        work->resource = (ResrcModelChar *)MT_Scene_GetRes(0x400);
+        work->resource = (ResrcModelChar *)MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELCHAR));
         work->state = 2;
     case 2:
         RwRenderStateSet(6, 1);
@@ -6647,7 +6650,7 @@ KwlnTask *Y_StParts_CreateSmapSymbolDirpTask(KwlnTask *parent, f32 x, f32 y, u32
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreate(parent, "smap_symbol_dirp", 0x18a6, Y_StParts_UpdateSmapSymbolDirpTask, Y_StParts_DestroySmapSymbolDirpTask, work);
+        task = kwlnTaskCreate(parent, "smap_symbol_dirp", KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_10, Y_StParts_UpdateSmapSymbolDirpTask, Y_StParts_DestroySmapSymbolDirpTask, work);
         work->state = 0;
         work->x = x;
         work->y = y;
@@ -6984,7 +6987,7 @@ void Y_StParts_FollowerReviveMember(void *unused, char slot, char target)
         centre.y = centre.y / 2.0f;
         centre.z = centre.z / 2.0f;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[target], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 2);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_FOLLOWER_REVIVE);
         } else {
             sound = 3;
             flags = 2;
@@ -7113,7 +7116,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         work->state = 1;
         break;
     case 1:
-        resource = MT_Scene_GetRes(0x3c00);
+        resource = MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_15));
         row = Y_StParts_FindFreeKyotoNpcRow();
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_YUKARI);
@@ -7127,15 +7130,15 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             row->placement = resource;
         }
         work->state = 2;
-    case 2:
+    case Y_KYOTO_LOAD_SETUP_YUKARI:
         ready = Y_StParts_SetupKyotoNpcRow(0);
         if (ready == 1) {
             gFldUnitRows86e6a0[0].thinkTask = Y_StParts_CreateKyotoNpcThinkProcTask(NULL, 0, 0);
             work->state = 3;
         }
         break;
-    case 3:
-        resource = MT_Scene_GetRes(0x4400);
+    case Y_KYOTO_LOAD_CREATE_MITSURU:
+        resource = MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_17));
         row = Y_StParts_FindFreeKyotoNpcRow();
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_MITSURU);
@@ -7149,15 +7152,15 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             row->placement = resource;
         }
         work->state = 4;
-    case 4:
+    case Y_KYOTO_LOAD_SETUP_MITSURU:
         ready = Y_StParts_SetupKyotoNpcRow(1);
         if (ready == 1) {
             gFldUnitRows86e6a0[1].thinkTask = Y_StParts_CreateKyotoNpcThinkProcTask(NULL, 1, 2);
             work->state = 5;
         }
         break;
-    case 5:
-        resource = MT_Scene_GetRes(0x4000);
+    case Y_KYOTO_LOAD_CREATE_FUUKA:
+        resource = MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_16));
         row = Y_StParts_FindFreeKyotoNpcRow();
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_FUUKA);
@@ -7171,15 +7174,15 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
             row->placement = resource;
         }
         work->state = 6;
-    case 6:
+    case Y_KYOTO_LOAD_SETUP_FUUKA:
         ready = Y_StParts_SetupKyotoNpcRow(2);
         if (ready == 1) {
             gFldUnitRows86e6a0[2].thinkTask = Y_StParts_CreateKyotoNpcThinkProcTask(NULL, 2, 1);
             work->state = 7;
         }
         break;
-    case 7:
-        resource = MT_Scene_GetRes(0x4401);
+    case Y_KYOTO_LOAD_CREATE_AIGIS:
+        resource = MT_Scene_GetRes(RESRC_MAKE_TYPEID(1, RESRC_TYPE_17));
         row = Y_StParts_FindFreeKyotoNpcRow();
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_AIGIS);
@@ -7194,14 +7197,14 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         }
         work->state = 8;
         break;
-    case 8:
+    case Y_KYOTO_LOAD_SETUP_AIGIS:
         ready = Y_StParts_SetupKyotoNpcRow(3);
         if (ready == 1) {
             gFldUnitRows86e6a0[3].thinkTask = Y_StParts_CreateKyotoNpcThinkProcTask(NULL, 3, 2);
             work->state = 9;
         }
         break;
-    case 9:
+    case Y_KYOTO_LOAD_STOP:
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;
@@ -7224,7 +7227,7 @@ KwlnTask *Y_StParts_CreateKyotoNpcModeReadProcTask(KwlnTask *parent)
     if (work == NULL) {
         task = NULL;
     } else {
-        task = kwlnTaskCreateWithAutoPriority(parent, 10, "Kyoto_NpcModeRead proc", Y_StParts_UpdateKyotoNpcModeReadProcTask,
+        task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "Kyoto_NpcModeRead proc", Y_StParts_UpdateKyotoNpcModeReadProcTask,
                                               Y_StParts_DestroyKyotoNpcModeReadProcTask, work);
         *work = 0;
     }
@@ -7256,7 +7259,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     if (work->phase == 1) {
     kwlnTaskExists(work->waitTask);
     return NULL;
-    }     else if (work->phase == 2) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_TURN_TO_ANCHOR) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7270,7 +7273,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         work->waitTask = Y_StParts_CreateWaitTask(task, config->turnFrames, 0);
     }
     return NULL;
-    }     else if (work->phase == 3) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_WAIT_TURN) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7283,7 +7286,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         work->waitTask = Y_StParts_CreateWaitTask(task, config->beatFrames, 0);
     }
     return NULL;
-    }     else if (work->phase == 4) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_SHOW_ICON) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7297,7 +7300,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         work->waitTask = Y_StParts_CreateWaitTask(task, config->beatFrames, 0);
     }
     return NULL;
-    }     else if (work->phase == 5) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_WAIT_ICON_BEAT) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7316,10 +7319,10 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     }
     if (kwlnTaskExists(work->waitTask) == 0) {
         if (work->slot == 1) {
-            point = ((YUnitData *)MT_Scene_GetRes(0x4402))->position;
+            point = ((YUnitData *)MT_Scene_GetRes(RESRC_MAKE_TYPEID(2, RESRC_TYPE_17)))->position;
             K_FldFrame_AddTurnPoint(row->moverTask, &point, config->turnFrames);
-        } else if (work->slot == 3) {
-            point = ((YUnitData *)MT_Scene_GetRes(0x4403))->position;
+        } else if (work->slot == Y_KYOTO_SLOT_AIGIS) {
+            point = ((YUnitData *)MT_Scene_GetRes(RESRC_MAKE_TYPEID(3, RESRC_TYPE_17)))->position;
             K_FldFrame_AddTurnPoint(row->moverTask, &point, config->turnFrames);
         } else {
             K_FldFrame_AddTurnPoint(row->moverTask, &work->step[0].position, config->turnFrames);
@@ -7331,7 +7334,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         work->waitTask = Y_StParts_CreateWaitTask(task, config->turnFrames, 0);
     }
     return NULL;
-    }     else if (work->phase == 7) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_RESTORE_PATH) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7372,7 +7375,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                 work->state = 2;
             }
             break;
-        case 2:
+        case Y_KYOTO_NPC_PATROL_POINTS:
             switch (work->slot) {
             case 0:
                 if (MT_Scene_GetRes((work->counter & 0x3ff) | 0x3c00) != NULL) {
@@ -7399,7 +7402,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                 break;
             case 1:
                 break;
-            case 2:
+            case Y_KYOTO_SLOT_FUUKA:
                 if (MT_Scene_GetRes((work->counter & 0x3ff) | 0x4000) != NULL) {
                     if (work->waiting == 1) {
                         if (K_FldFrame_GetMovePointCount(row->moverTask) == 0) {
@@ -7423,7 +7426,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                     }
                 }
                 break;
-            case 3:
+            case Y_KYOTO_SLOT_AIGIS:
                 break;
             }
             if (work->round == 2) {
@@ -7434,7 +7437,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                 work->state = 3;
             }
             break;
-        case 3:
+        case Y_KYOTO_NPC_START_ROUND_SCRIPT:
             if (work->slot == 0 && Y_StParts_AreKyotoNpcsIdle() == 1) {
                 if (work->scriptTask != NULL) {
                     work->scriptTask = NULL;
@@ -7521,7 +7524,7 @@ KwlnTask* Y_StParts_CreateKyotoNpcThinkProcTask(KwlnTask* parent, char slot, u8 
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "Kyoto_NpcThink proc", Y_StParts_UpdateKyotoNpcThinkProcTask, Y_StParts_DestroyKyotoNpcThinkProcTask, work);
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "Kyoto_NpcThink proc", Y_StParts_UpdateKyotoNpcThinkProcTask, Y_StParts_DestroyKyotoNpcThinkProcTask, work);
     work->state = 0;
     work->unitIndex = unitIndex;
     work->slot = slot;
@@ -7762,10 +7765,10 @@ u32 Y_StParts_CheckKyotoNpcNotice(KwlnTask *task, char npcSlot, char mode)
                     } else if (npcSlot == 1) {
                         mdlAnimSet(row->resrc->mdl, 0, 1, 8, 0);
                         cueProcedure = 0xf;
-                    } else if (npcSlot == 2) {
+                    } else if (npcSlot == Y_KYOTO_SLOT_FUUKA) {
                         mdlAnimSet(row->resrc->mdl, 0, 2, 8, 0);
                         cueProcedure = 0xe;
-                    } else if (npcSlot == 3) {
+                    } else if (npcSlot == Y_KYOTO_SLOT_AIGIS) {
                         cueProcedure = 0x10;
                     }
                     Y_StParts_DestroyKyotoNpcFxTasks();
@@ -7796,10 +7799,10 @@ u32 Y_StParts_CheckKyotoNpcNotice(KwlnTask *task, char npcSlot, char mode)
                         } else if (npcSlot == 1) {
                             mdlAnimSet(row->resrc->mdl, 0, 1, 8, 0);
                             cueProcedure = 0xf;
-                        } else if (npcSlot == 2) {
+                        } else if (npcSlot == Y_KYOTO_SLOT_FUUKA) {
                             mdlAnimSet(row->resrc->mdl, 0, 2, 8, 0);
                             cueProcedure = 0xe;
-                        } else if (npcSlot == 3) {
+                        } else if (npcSlot == Y_KYOTO_SLOT_AIGIS) {
                             cueProcedure = 0x10;
                         }
                         Y_StParts_DestroyKyotoNpcFxTasks();
@@ -7940,10 +7943,10 @@ u32 Y_StParts_CheckKyotoNpcSightWhileHiding(KwlnTask *parent, char npcSlot)
                     } else if (npcSlot == 1) {
                         mdlAnimSet(row->resrc->mdl, 0, 1, 8, 0);
                         cueProcedure = 0xf;
-                    } else if (npcSlot == 2) {
+                    } else if (npcSlot == Y_KYOTO_SLOT_FUUKA) {
                         mdlAnimSet(row->resrc->mdl, 0, 2, 8, 0);
                         cueProcedure = 0xe;
-                    } else if (npcSlot == 3) {
+                    } else if (npcSlot == Y_KYOTO_SLOT_AIGIS) {
                         cueProcedure = 0x10;
                     }
                     Y_StParts_DestroyKyotoNpcFxTasks();
@@ -7978,10 +7981,10 @@ u32 Y_StParts_CheckKyotoNpcSightWhileHiding(KwlnTask *parent, char npcSlot)
                         } else if (npcSlot == 1) {
                             mdlAnimSet(row->resrc->mdl, 0, 1, 8, 0);
                             cueProcedure = 0xf;
-                        } else if (npcSlot == 2) {
+                        } else if (npcSlot == Y_KYOTO_SLOT_FUUKA) {
                             mdlAnimSet(row->resrc->mdl, 0, 2, 8, 0);
                             cueProcedure = 0xe;
-                        } else if (npcSlot == 3) {
+                        } else if (npcSlot == Y_KYOTO_SLOT_AIGIS) {
                             cueProcedure = 0x10;
                         }
                         Y_StParts_DestroyKyotoNpcFxTasks();
@@ -8089,7 +8092,7 @@ KwlnTask *Y_StParts_CreateWaitTask(KwlnTask *parent, s16 delayFrames, char arg)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreateWithAutoPriority(parent, 10, "y wait task", Y_StParts_UpdateWaitTask,
+    task = kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "y wait task", Y_StParts_UpdateWaitTask,
                                           Y_StParts_DestroyWaitTask, work);
     work->delayFrames = delayFrames;
     work->timer = 0;
@@ -8115,14 +8118,14 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case Y_TIME_LIMIT_STATE_WAIT_START:
         if (work->startRequested == 1) {
             work->state = 3;
             work->pulseFrame = 0;
             work->spriteVariant = 0;
         }
         break;
-    case 3:
+    case Y_TIME_LIMIT_STATE_GROW:
         work->scale = fclEaseInterpolate(1, 0.1f, 1.0f, (f32)work->transitionFrame, 10.0f);
         work->spriteVariant = 0;
         if (work->pulseFrame < 10) {
@@ -8136,7 +8139,7 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
         }
         Y_TimeLimit_DrawClock();
         break;
-    case 4:
+    case Y_TIME_LIMIT_STATE_COUNTDOWN:
         Y_TimeLimit_DrawClock();
         Y_TimeLimit_UpdateCountdown();
         break;
@@ -8150,7 +8153,7 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
         }
         Y_TimeLimit_DrawClock();
         break;
-    case 6:
+    case Y_TIME_LIMIT_STATE_FINISHED:
         return KWLNTASK_STOP;
     case 7:
         break;

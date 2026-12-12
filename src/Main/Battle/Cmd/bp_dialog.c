@@ -12,6 +12,7 @@
 #include "itfMesRecords.h"
 #include "h_snd.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 typedef struct BpDialogLayout
 {
@@ -32,7 +33,7 @@ void bpDialogInit(BpDialogWork* work)
 void bpDialogShutdown(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
-    if (gBpDialogWork->flags & 1) {
+    if (gBpDialogWork->flags & BP_DIALOG_FLAG_OPEN) {
         frFontListReleaseWhenFaded(gBpDialogWork->titleNode);
     }
     gBpDialogWork = NULL;
@@ -54,7 +55,7 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
     dialog = gBpDialogWork;
     btl = gBtl;
     tex0 = bpResGetTexture(0);
-    if ((dialog->flags & 4) != 0)
+    if ((dialog->flags & BP_DIALOG_FLAG_HAS_TEXTS) != 0)
     {
         bpDialogReleaseTexts();
     }
@@ -104,8 +105,8 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
     dialog->fadeOutTimer = 0;
     dialog->flags &= ~2u;
     dialog->flags &= ~8u;
-    dialog->flags |= 4;
-    dialog->flags |= 1;
+    dialog->flags |= BP_DIALOG_FLAG_HAS_TEXTS;
+    dialog->flags |= BP_DIALOG_FLAG_OPEN;
 }
 
 // FUN_0025c110
@@ -116,14 +117,14 @@ void bpDialogClose(void)
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
     dialog = gBpDialogWork;
     K_ASSERT((dialog->flags & 1) != 0, 0xa7);
-    dialog->flags |= 8;
+    dialog->flags |= BP_DIALOG_FLAG_CLOSING;
 }
 
 // FUN_0025c190
 u32 bpDialogIsAnswered(void)
 {
     K_ASSERT(gBpDialogWork != NULL, 0x3c);
-    return gBpDialogWork->flags & 2;
+    return gBpDialogWork->flags & BP_DIALOG_FLAG_ANSWERED;
 }
 
 // FUN_0025c1e0
@@ -167,18 +168,18 @@ void bpDialogUpdate(void)
     {
         if (dialog->fadeInTimer >= 8)
         {
-            if (((inverseFlags & 2) != 0) && ((dialog->flags & 0x10) != 0))
+            if (((inverseFlags & 2) != 0) && ((dialog->flags & BP_DIALOG_FLAG_INPUT_READY) != 0))
             {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0)
                 {
                     dialog->selection = 0;
-                    dialog->flags |= 2;
+                    dialog->flags |= BP_DIALOG_FLAG_ANSWERED;
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0)
                 {
                     dialog->selection = 1;
-                    dialog->flags |= 2;
+                    dialog->flags |= BP_DIALOG_FLAG_ANSWERED;
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 }
             }
@@ -189,9 +190,9 @@ void bpDialogUpdate(void)
         }
         else if ((~dialog->flags & 0x10) != 0)
         {
-            dialog->flags |= 0x10;
+            dialog->flags |= BP_DIALOG_FLAG_INPUT_READY;
         }
-        if ((dialog->flags & 8) != 0)
+        if ((dialog->flags & BP_DIALOG_FLAG_CLOSING) != 0)
         {
             s32 fadeOut = dialog->fadeOutTimer + 1;
             dialog->fadeOutTimer = fadeOut;

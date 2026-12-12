@@ -40,7 +40,7 @@ void MT_Scene_UnlinkCameraRes(u16 resId);
 void MT_Scene_StopShake(void);
 void Comu_AdvanceReverseCountdowns(void);
 void Comu_ClearLinkCalledFlags(void);
-void Comu_StartFieldEventSeq(u32 value0, u32 value1, u32 value2);
+void Comu_StartFieldEventSeq(u32 value0, u32 variantId, u32 value2);
 
 u32 MT_Scene_SetModelIconById(u16 resTypeId,u32 iconIndex);
 

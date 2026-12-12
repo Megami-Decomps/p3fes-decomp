@@ -247,7 +247,7 @@ void sflGroundUpdate(void)
     /* Entrance and exit each have their own frame limit and enable flag. */
     switch (work->mode) {
     case SFL_GROUND_MODE_BANNERS:
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             if (work->timer < 20)
                 work->timer++;
             else
@@ -255,7 +255,7 @@ void sflGroundUpdate(void)
         }
         break;
     case SFL_GROUND_MODE_FLASH:
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_FLASH) != 0) {
             if (work->timer < 30)
                 work->timer++;
             else
@@ -263,7 +263,7 @@ void sflGroundUpdate(void)
         }
         break;
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_DOUBLE_UP) != 0) {
             if (work->timer < 30)
                 work->timer++;
             else
@@ -277,7 +277,7 @@ void sflGroundUpdate(void)
         work->stripTimer = work->stripTimer % 240;
         break;
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
-        if ((work->flags & 0x20) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_LAST_CHANCE) != 0) {
             if (work->timer < 30)
                 work->timer++;
             else
@@ -305,7 +305,7 @@ void sflGroundUpdate(void)
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         switch (work->mode) {
         case SFL_GROUND_MODE_BANNERS:
-            if ((work->flags & 1) != 0) {
+            if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
                 if (work->timer < 10) {
                     fade = 0.0f;
                 } else {
@@ -449,7 +449,7 @@ void sflGroundUpdate(void)
     }
     switch (work->mode) {
     case SFL_GROUND_MODE_BANNERS: {
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             s32 frame = work->timer;
             if (frame < 4) {
                 fade = (f32)frame / 4.0f;
@@ -495,7 +495,7 @@ void sflGroundUpdate(void)
         sflGroundSetBannerColor(&work->banner[5], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             center.x = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
             center.y = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
@@ -516,7 +516,7 @@ void sflGroundUpdate(void)
         sflGroundSetBannerColor(&work->banner[0], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             center.x = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
             center.y = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
@@ -537,7 +537,7 @@ void sflGroundUpdate(void)
         sflGroundSetBannerColor(&work->banner[1], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             center.x = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
             center.y = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
@@ -558,7 +558,7 @@ void sflGroundUpdate(void)
         sflGroundSetBannerColor(&work->banner[2], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
-        if ((work->flags & 1) != 0) {
+        if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
             center.x = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
             center.y = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
@@ -604,7 +604,7 @@ void sflGroundUpdate(void)
     active = 0;
     for (i = 0; i < 48; i++) {
         const SflGroundParticle* current = &work->particle[i];
-        if ((current->flags & 1) != 0) {
+        if ((current->flags & SFL_PARTICLE_ACTIVE) != 0) {
             active++;
         }
     }
@@ -615,13 +615,13 @@ void sflGroundUpdate(void)
 
             for (j = 0; j < 48; j++) {
                 particle = work->particle + j;
-                if ((particle->flags & 1) == 0) {
+                if ((particle->flags & SFL_PARTICLE_ACTIVE) == 0) {
                     break;
                 }
             }
             K_ASSERT(j < 48, 0x2e4);
 
-            particle->flags |= 1;
+            particle->flags |= SFL_PARTICLE_ACTIVE;
             particle->age = 0;
             randomValue = RpRandom();
             particle->life = randomValue % 0x3c + 0x78;
@@ -1015,14 +1015,14 @@ void sflGroundStartBanners(void)
     work->mode = SFL_GROUND_MODE_BANNERS;
     work->timer = 0;
     work->stage = 0;
-    work->flags |= 1;
+    work->flags |= SFL_GROUND_FLAG_BANNERS;
 }
 
 // FUN_0023C350
 u32 sflGroundIsBannerPhaseActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    return sSflGround->flags & 1;
+    return sSflGround->flags & SFL_GROUND_FLAG_BANNERS;
 }
 
 /* Removing this loses sflGroundInitBanner (MATCH nd0 -> MISMATCH nd34) - measured W161. */
@@ -1234,9 +1234,9 @@ void sflGroundStartDoubleUpRibbons(void)
     }
     work->timer = 0;
     work->stripTimer = 0x78;
-    work->flags |= 8;
-    work->flags |= 0x10;
-    work->flags |= 2;
+    work->flags |= SFL_GROUND_FLAG_HIDE_STRIPS_1_4;
+    work->flags |= SFL_GROUND_FLAG_HIDE_STRIPS_2_5;
+    work->flags |= SFL_GROUND_FLAG_DOUBLE_UP;
     work->mode = SFL_GROUND_MODE_DOUBLE_UP_RIBBONS;
 }
 #pragma pop
@@ -1245,7 +1245,7 @@ void sflGroundStartDoubleUpRibbons(void)
 u32 sflGroundIsDoubleUpRibbonsActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    return sSflGround->flags & 2;
+    return sSflGround->flags & SFL_GROUND_FLAG_DOUBLE_UP;
 }
 
 /* Keep the strip base live across each texture-coordinate update (nd 90 -> 0). */
@@ -1310,9 +1310,9 @@ void sflGroundStartLastChanceRibbons(void)
     }
     work->timer = 0;
     work->stripTimer = 0x78;
-    work->flags |= 8;
-    work->flags |= 0x10;
-    work->flags |= 0x20;
+    work->flags |= SFL_GROUND_FLAG_HIDE_STRIPS_1_4;
+    work->flags |= SFL_GROUND_FLAG_HIDE_STRIPS_2_5;
+    work->flags |= SFL_GROUND_FLAG_LAST_CHANCE;
     work->mode = SFL_GROUND_MODE_LAST_CHANCE_RIBBONS;
 }
 #pragma pop
@@ -1321,7 +1321,7 @@ void sflGroundStartLastChanceRibbons(void)
 u32 sflGroundIsLastChanceRibbonsActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    return sSflGround->flags & 0x20;
+    return sSflGround->flags & SFL_GROUND_FLAG_LAST_CHANCE;
 }
 
 // FUN_0023D130
@@ -1335,7 +1335,7 @@ void sflGroundStartFlash(void)
 
     K_ASSERT(sSflGround != NULL, 0x87);
     work = sSflGround;
-    viewport = sflResGetBaseRaster(3);
+    viewport = sflResGetBaseRaster(SFL_BASE_RASTER_FLASH);
     width = (f32)viewport->width;
     height = (f32)viewport->height;
     rect[0] = 0.0f / width;
@@ -1345,14 +1345,14 @@ void sflGroundStartFlash(void)
     bpTexSetQuadUvRect(&work->flashA, rect);
     sflEffIconBuild(&work[1]);
     work->timer = 0;
-    work->flags |= 4;
+    work->flags |= SFL_GROUND_FLAG_FLASH;
     work->mode = SFL_GROUND_MODE_FLASH;
 }
 // FUN_0023D1F0
 u32 sflGroundIsFlashActive(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    return sSflGround->flags & 4;
+    return sSflGround->flags & SFL_GROUND_FLAG_FLASH;
 }
 
 // Provisional name: runev2p-bab (FORCED reachability only): patched to ret all 29 shots are identical (called at flip 2523 when the room appears)
@@ -1388,7 +1388,7 @@ void sflGroundInitParticles(void)
 
     K_ASSERT(sSflGround != NULL, 0x87);
     work = sSflGround;
-    viewport = sflResGetGroundRaster(2);
+    viewport = sflResGetGroundRaster(SFL_GROUND_RASTER_CURSOR_PARTICLES);
     width = (f32)viewport->width;
     height = (f32)viewport->height;
     i = 0;
@@ -1407,7 +1407,7 @@ void sflGroundInitParticles(void)
     }
     for (j = 0; j < 48; j++) {
         particle = &work->particle[j];
-        particle->flags |= 1;
+        particle->flags |= SFL_PARTICLE_ACTIVE;
         particle->life = 0x78 + RpRandom() % 0x3c;
         particle->kind = RpRandom() % 3;
         particle->start.x = -20.0f + 680.0f * (f32)(RpRandom() & 0xfff) / 4095.0f;

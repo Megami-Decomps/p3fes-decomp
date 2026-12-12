@@ -84,13 +84,13 @@ u32 itfMesMngCheckBmdMagic(BmdHeader* bmdHeader);
 u32 itfMesMngRequestMessage(s32 handleIndex,s32 recordIndex,u16 textIndex);
 void itfMesMngOpenChoice(s32 windowIndex, u32 recordIndex);
 u32 itfMesMngApplyWindowPreset(u32 windowIndex,int type);
-void itfMesApplyRelocs(int output, int source, int end, u32 length);
+void itfMesApplyRelocs(int output, int base, int relocs, u32 length);
 void itfMesUpdateLabelFrame(ItfMes* object);
 void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta);
 s32 itfMesFindBoundChoice(ItfMesSelection* selection);
 void itfMesDrawMarker(ItfMes* object);
 void itfMesListEnableVisible(FrFontLineLayout* line);
-extern u32 frFontMaskFlags(u32 flags);
+extern u32 frFontMaskFlags(u32 mask);
 extern void frFontResetLineSpacing(void);
 extern void frFontSetLineSpacing(s32 pending);
 FrFontLineLayout* itfMesListFirst(FrFontLineLayout* line);
@@ -1149,10 +1149,10 @@ u32 itfMesMngBindChoiceButton(s32 windowIndex, s32 button, s32 choiceRow)
     if (button < 0 || button >= 0x10) {
         return 0;
     }
-    if (button == 6) {
+    if (button == ITF_CHOICE_BUTTON_CROSS) {
         button = 5;
     }
-    if (button == 6 || button == 0xc || button == 0xe) {
+    if (button == ITF_CHOICE_BUTTON_CROSS || button == ITF_CHOICE_BUTTON_UP || button == ITF_CHOICE_BUTTON_DOWN) {
         return 0;
     }
     i = 0;
@@ -2046,22 +2046,22 @@ void itfMesMngSetMarkerPosition(s32 windowIndex, u16 x, u16 y)
 void itfMesReleaseFrames(ItfMes* object)
 {
     ItfMesBox* box;
-    u32 handle;
+    ItfMesFrameTask* handle;
 
     box = &object->box;
-    handle = (u32)box->frame[0];
+    handle = box->frame[0];
     if (handle != 0) {
-        itfPnlRelease((ItfMesFrameTask*)handle);
+        itfPnlRelease(handle);
         box->frame[0] = 0;
     }
-    handle = (u32)box->frame[1];
+    handle = box->frame[1];
     if (handle != 0) {
-        itfPnlRelease((ItfMesFrameTask*)handle);
+        itfPnlRelease(handle);
         box->frame[1] = 0;
     }
-    handle = (u32)box->frame[2];
+    handle = box->frame[2];
     if (handle != 0) {
-        itfPnlRelease((ItfMesFrameTask*)handle);
+        itfPnlRelease(handle);
         box->frame[2] = 0;
     }
     object->flags &= ~(ITF_MES_FRAME_PHASE_MASK | ITF_MES_CHOICE_FRAME_PHASE_MASK);
@@ -2591,7 +2591,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (index != selection->cursor) {
                 itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 0);
-                itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, 6);
+                itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
                 selection->cursor = index;
                 selection->selected = index;
             }
@@ -2624,7 +2624,7 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
   }
   {
     int max = selection->count;
-    itfMesPaintChoiceRow(selection->list, next, max, 6);
+    itfMesPaintChoiceRow(selection->list, next, max, ITF_CHOICE_PALETTE_SELECTED);
   }
   selection->cursor = next;
   selection->selected = next;
@@ -2722,7 +2722,7 @@ void itfMesDraw(ItfMes* object)
             selection->cursor = 0;
             selection->selected = 0;
         }
-        itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 6);
+        itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
         object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
         object->flags |= ITF_MES_CHOICE_INTERACTIVE;
         object->placement.drawMask = 2;

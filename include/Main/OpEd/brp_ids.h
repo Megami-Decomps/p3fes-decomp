@@ -23,4 +23,32 @@ typedef enum BrpMessage
     BRP_MSG_SKILLSHIFTCHANGE = 0x10
 } BrpMessage;
 
+typedef enum BrpBirthStep
+{
+    BRP_BIRTH_WAIT_REWARD_MESSAGE = 2,
+    BRP_BIRTH_WAIT_LOAD_AND_FADE  = 3,
+    BRP_BIRTH_WAIT_SCENE_ENTRY    = 4,
+    BRP_BIRTH_WAIT_SCENE_EXIT     = 5,
+    BRP_BIRTH_WAIT_FADE           = 6
+} BrpBirthStep;
+
+typedef enum BrpCursorRow
+{
+    BRP_SKILL_ROW_NINTH_SKILL = 2
+} BrpCursorRow;
+
+typedef enum BrpPersonaFlags
+{
+    BRP_PERSONA_OPEN    = 0x1,
+    BRP_PERSONA_LOADING = 0x8
+} BrpPersonaFlags;
+
+typedef enum BrpSkillStep
+{
+    BRP_SKILL_OPEN_FORGET_CURSOR  = 2,
+    BRP_SKILL_SELECT_SKILL        = 3,
+    BRP_SKILL_CONFIRM_FORGET      = 4,
+    BRP_SKILL_WAIT_FORGET_MESSAGE = 5
+} BrpSkillStep;
+
 #endif

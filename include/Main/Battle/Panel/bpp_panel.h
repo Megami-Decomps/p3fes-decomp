@@ -196,6 +196,8 @@ typedef struct BppPanelWork {
 } BppPanelWork;
 
 enum {
+    BPP_PANEL_FLAG_INITIALIZED = 0x1,
+    BPP_PANEL_FLAG_SHOW_CONDITION = 0x2,
     BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT = 0x4,
     BPP_PANEL_FLAG_STATUS_REFRESH = 0x8,
     BPP_PANEL_FLAG_VISIBLE = 0x10,
@@ -224,6 +226,6 @@ void bppPanelEnableActionOverlay(BppPanelWork* work);
 void bppPanelDisableActionOverlay(BppPanelWork* work);
 void bppPanelSetPrimaryAnimation(float value, BppPanelWork* work);
 void bppPanelSetSecondaryAnimation(float value, BppPanelWork* work);
-void bppPanelInit(BppPanelWork* object, u32 style);
+void bppPanelInit(BppPanelWork* object, u32 pcId);
 
 #endif

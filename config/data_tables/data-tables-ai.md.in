@@ -1,0 +1,623 @@
+# AI and scripts
+
+[Data tables](data-tables.md) · [Loader directory](data-tables.md#loader-directory)
+
+[Predicates and picks](#predicates-and-picks) · [Native commands](#native-commands) · [Executable bindings](data-tables-executable.md#other-external-bindings)
+
+**COMM:** [0–99](#comm-0-99) · [100–199](#comm-100-199) · [200–299](#comm-200-299) · [300–399](#comm-300-399) · [400–501](#comm-400-501)
+
+See [AICALC #15](data-tables-battle.md#bank-12) (Journey) and [AICALC_F #15](data-tables-battle.md#bank-13) (Answer). Each holds 336 records. For an EC, the record starts at file offset `0x534 + 0xa4 × charId`; read the procedure at record `+2`. At file `0x5da` row 1 has procedure 0 in Journey, 197 in Answer. Zero selects the condition and weight tables. A positive procedure starts #17 by index, but the script can re-enter table selection through [COMM 117](#comm-100-199) ([:](../src/Battle/btlTarget.c#btlTargetAIPickAction..002d13c0:return)). For a PC, the script path uses #16 and looks up a name by character and tactic ([:](../src/Battle/btlAIScript.c#002c6f50:UNIT_GENUS_PC+genus..scrCreateTaskFromHeader)).
+
+**Example.** For 197 in Answer #17, directory row `0x25264` gives instruction index `0xc596`, so the first instruction is at `0x3fda4 + 4×0xc596 = 0x713fc`. First COMM at `0x71404` is [COMM 307](#comm-300-399) → `0x7b9c48` → `0x2d1490` (arity 1). Neither the presence of another instruction nor the static binding proves execution. See [:](../src/Script/scrTraceCode.c#0035ebf0:scrTraceCode) and [:](../src/Battle/btlAIScript.c#btlAICommandSetUnitAction).
+
+## Predicates and picks
+
+Use the high byte of each packed selector as an ID in its own SLUS table; the low 24 bits carry the payload. The [predicate table](../include/Battle/btlAIScript.h#gBtlAiConditionTable) has 72 slots of 12 bytes; ID 0 is empty. The [target pick table](../include/Battle/btlAIPickTable.h#gBtlAiPickTable) has 37 slots of 8 bytes; ID 0 is the AI pick. These are native callbacks, not BF instructions.
+
+| ID | Predicate: 0x6971b0 + 12×ID | Pick: 0x6975e0 + 8×ID |
+|---|---|---|
+| 0 | — | [`btlAICommandPickAi`](../src/Battle/btlAICommand.c#@002c3770) |
+| 1 | [`btlCond_MYHP`](../src/Battle/btlEffect.c#@002c12f0) | [`btlAICommandPickHpMin`](../src/Battle/btlAICommand.c#@002c3be0) |
+| 2 | [`btlCond_MYMP`](../src/Battle/btlEffect.c#@002c13d0) | [`btlAICommandPickLvMin`](../src/Battle/btlAICommand.c#@002c3ce0) |
+| 3 | [`btlCond_FRHP`](../src/Battle/btlEffect.c#@002c1440) | [`btlAICommandPickMpMax`](../src/Battle/btlAICommand.c#@002c3e10) |
+| 4 | [`btlCond_ENHP`](../src/Battle/btlEffect.c#@002c1490) | [`btlAICommandPickMyBad`](../src/Battle/btlAICommand.c#@002c3e20) |
+| 5 | [`btlCond_ENHP_O`](../src/Battle/btlEffect.c#@002c14f0) | [`btlAICommandPickNotMyBad`](../src/Battle/btlAICommand.c#@002c3e60) |
+| 6 | [`btlCond_MYLV_O`](../src/Battle/btlEffect.c#@002c1550) | [`btlAICommandPickId`](../src/Battle/btlAICommand.c#@002c3ea0) |
+| 7 | [`btlCond_FRLV_O`](../src/Battle/btlEffect.c#@002c1590) | [`btlAICommandPickMine`](../src/Battle/btlAICommand.c#@002c3ee0) |
+| 8 | [`btlCond_ENLV_O`](../src/Battle/btlEffect.c#@002c15e0) | [`btlAICommandPickMyAi`](../src/Battle/btlAICommand.c#@002c3f00) |
+| 9 | [`btlCond_FRCNT`](../src/Battle/btlEffect.c#@002c1650) | [`btlAICommandPickMyHansya`](../src/Battle/btlAICommand.c#@002c4000) |
+| 10 | [`btlCond_ENCNT`](../src/Battle/btlEffect.c#@002c16a0) | [`btlAICommandPickMyKyusyu`](../src/Battle/btlAICommand.c#@002c4040) |
+| 11 | [`btlCond_MYBAD`](../src/Battle/btlEffect.c#@002c1710) | [`btlAICommandPickMyMukou`](../src/Battle/btlAICommand.c#@002c4080) |
+| 12 | [`btlCond_FRBAD`](../src/Battle/btlEffect.c#@002c1740) | [`btlAICommandPickMyWeak`](../src/Battle/btlAICommand.c#@002c40c0) |
+| 13 | [`btlCond_ENBAD`](../src/Battle/btlEffect.c#@002c17b0) | [`btlAICommandPickNotMyHansya`](../src/Battle/btlAICommand.c#@002c4100) |
+| 14 | [`btlCond_ENBAD_ALL`](../src/Battle/btlEffect.c#@002c1850) | [`btlAICommandPickNotMyKyusyu`](../src/Battle/btlAICommand.c#@002c4140) |
+| 15 | [`btlCond_FRID`](../src/Battle/btlEffect.c#@002c1960) | [`btlAICommandPickNotMyMukou`](../src/Battle/btlAICommand.c#@002c4180) |
+| 16 | [`btlCond_ENID`](../src/Battle/btlEffect.c#@002c1a30) | [`btlAICommandPickNotMyWeak`](../src/Battle/btlAICommand.c#@002c41c0) |
+| 17 | [`btlCond_FRHOJO`](../src/Battle/btlEffect.c#@002c1b10) | [`btlAICommandPickAiRev`](../src/Battle/btlAICommand.c#@002c4200) |
+| 18 | [`btlCond_ENHOJO`](../src/Battle/btlEffect.c#@002c1bf0) | [`btlAICommandPickAppoint`](../src/Battle/btlAICommand.c#@002c42c0) |
+| 19 | [`btlCond_ESCAPE`](../src/Battle/btlEffect.c#@002c1ce0) | [`btlAICommandPickMyDown`](../src/Battle/btlAICommand.c#@002c43a0) |
+| 20 | [`btlCond_SUMMON`](../src/Battle/btlEffect.c#@002c1d80) | [`btlAICommandPickNotMyDown`](../src/Battle/btlAICommand.c#@002c43e0) |
+| 21 | [`btlCond_SENSEI`](../src/Battle/btlEffect.c#@002c1d90) | [`btlAICommandPickMyHansyaExcludingDown`](../src/Battle/btlAICommand.c#@002c4420) |
+| 22 | [`btlCond_MYHANSYA`](../src/Battle/btlEffect.c#@002c1e10) | [`btlAICommandPickMyKyusyuExcludingDown`](../src/Battle/btlAICommand.c#@002c4460) |
+| 23 | [`btlCond_MYKYUSYU`](../src/Battle/btlEffect.c#@002c1e50) | [`btlAICommandPickMyMukouExcludingDown`](../src/Battle/btlAICommand.c#@002c44a0) |
+| 24 | [`btlCond_MYMUKOU`](../src/Battle/btlEffect.c#@002c1e90) | [`btlAICommandPickMyWeakExcludingDown`](../src/Battle/btlAICommand.c#@002c44e0) |
+| 25 | [`btlCond_MYWEAK`](../src/Battle/btlEffect.c#@002c1ed0) | [`btlAICommandPickNotMyHansyaExcludingDown`](../src/Battle/btlAICommand.c#@002c4520) |
+| 26 | [`btlCond_FRHANSYA`](../src/Battle/btlEffect.c#@002c1f10) | [`btlAICommandPickNotMyKyusyuExcludingDown`](../src/Battle/btlAICommand.c#@002c4560) |
+| 27 | [`btlCond_ENHANSYA`](../src/Battle/btlEffect.c#@002c1f60) | [`btlAICommandPickNotMyMukouExcludingDown`](../src/Battle/btlAICommand.c#@002c45a0) |
+| 28 | [`btlCond_FRKYUSYU`](../src/Battle/btlEffect.c#@002c1fc0) | [`btlAICommandPickNotMyWeakExcludingDown`](../src/Battle/btlAICommand.c#@002c45e0) |
+| 29 | [`btlCond_ENKYUSYU`](../src/Battle/btlEffect.c#@002c2010) | [`btlAICommandPickMyHansyaRequireDown`](../src/Battle/btlAICommand.c#@002c4620) |
+| 30 | [`btlCond_FRMUKOU`](../src/Battle/btlEffect.c#@002c2070) | [`btlAICommandPickMyKyusyuRequireDown`](../src/Battle/btlAICommand.c#@002c4660) |
+| 31 | [`btlCond_ENMUKOU`](../src/Battle/btlEffect.c#@002c20c0) | [`btlAICommandPickMyMukouRequireDown`](../src/Battle/btlAICommand.c#@002c46a0) |
+| 32 | [`btlCond_FRWEAK`](../src/Battle/btlEffect.c#@002c2120) | [`btlAICommandPickMyWeakRequireDown`](../src/Battle/btlAICommand.c#@002c46e0) |
+| 33 | [`btlCond_ENWEAK`](../src/Battle/btlEffect.c#@002c2170) | [`btlAICommandPickNotId`](../src/Battle/btlAICommand.c#@002c4720) |
+| 34 | [`btlCond_MYUSEATTR`](../src/Battle/btlEffect.c#@002c21d0) | [`btlAICommandPickRnd`](../src/Battle/btlAICommand.c#@002c4760) |
+| 35 | [`btlCond_FRUSEATTR`](../src/Battle/btlEffect.c#@002c2220) | [`btlAICommandPickHojo`](../src/Battle/btlAICommand.c#@002c4820) |
+| 36 | [`btlCond_ENUSEATTR`](../src/Battle/btlEffect.c#@002c2270) | [`btlAICommandPickNotHojo`](../src/Battle/btlAICommand.c#@002c4860) |
+| 37 | [`btlCond_MYUSESKIL`](../src/Battle/btlEffect.c#@002c22d0) |  |
+| 38 | [`btlCond_FRUSESKIL`](../src/Battle/btlEffect.c#@002c2310) |  |
+| 39 | [`btlCond_ENUSESKIL`](../src/Battle/btlEffect.c#@002c2360) |  |
+| 40 | [`btlCond_MYGROUP`](../src/Battle/btlEffect.c#@002c23c0) |  |
+| 41 | [`btlCond_FRGROUP`](../src/Battle/btlEffect.c#@002c2420) |  |
+| 42 | [`btlCond_ENGROUP`](../src/Battle/btlEffect.c#@002c2470) |  |
+| 43 | [`btlCond_TURN`](../src/Battle/btlEffect.c#@002c24d0) |  |
+| 44 | [`btlCond_TURN_O`](../src/Battle/btlEffect.c#@002c24f0) |  |
+| 45 | [`btlCond_MYHREC`](../src/Battle/btlEffect.c#@002c2510) |  |
+| 46 | [`btlCond_MORE`](../src/Battle/btlEffect.c#@002c25d0) |  |
+| 47 | [`btlCond_FRHANSYA_ST`](../src/Battle/btlEffect.c#@002c25e0) |  |
+| 48 | [`btlCond_ENHANSYA_ST`](../src/Battle/btlEffect.c#@002c2630) |  |
+| 49 | [`btlCond_FRKYUSYU_ST`](../src/Battle/btlEffect.c#@002c2690) |  |
+| 50 | [`btlCond_ENKYUSYU_ST`](../src/Battle/btlEffect.c#@002c26e0) |  |
+| 51 | [`btlCond_FRMUKOU_ST`](../src/Battle/btlEffect.c#@002c2740) |  |
+| 52 | [`btlCond_ENMUKOU_ST`](../src/Battle/btlEffect.c#@002c2790) |  |
+| 53 | [`btlCond_FRWEAK_ST`](../src/Battle/btlEffect.c#@002c27f0) |  |
+| 54 | [`btlCond_ENWEAK_ST`](../src/Battle/btlEffect.c#@002c2840) |  |
+| 55 | [`btlCond_MYID`](../src/Battle/btlEffect.c#@002c28a0) |  |
+| 56 | [`btlCond_FRALLHP`](../src/Battle/btlEffect.c#@002c28c0) |  |
+| 57 | [`btlCond_ENALLHP`](../src/Battle/btlEffect.c#@002c29e0) |  |
+| 58 | [`btlCond_MYABLESKIL`](../src/Battle/btlAICommand.c#@002c2b20) |  |
+| 59 | [`btlCond_ENWEAK_PAI`](../src/Battle/btlAICommand.c#@002c2be0) |  |
+| 60 | [`btlCond_ENWEAK_ST_PAI`](../src/Battle/btlAICommand.c#@002c2c40) |  |
+| 61 | [`btlCond_ENWEAK_DW_PAI`](../src/Battle/btlAICommand.c#@002c2ca0) |  |
+| 62 | [`btlCond_MYATTRSKIL`](../src/Battle/btlAICommand.c#@002c2d00) |  |
+| 63 | [`btlCond_MYNOMAL`](../src/Battle/btlAICommand.c#@002c30f0) |  |
+| 64 | [`btlCond_ENNOMAL`](../src/Battle/btlAICommand.c#@002c3150) |  |
+| 65 | [`btlCond_ENNOMAL_ST`](../src/Battle/btlAICommand.c#@002c31b0) |  |
+| 66 | [`btlCond_ENNOMAL_DW`](../src/Battle/btlAICommand.c#@002c3210) |  |
+| 67 | [`btlCond_ANALYZE`](../src/Battle/btlAICommand.c#@002c3270) |  |
+| 68 | [`btlCond_DOWN`](../src/Battle/btlAICommand.c#@002c32c0) |  |
+| 69 | [`btlCond_SLIP`](../src/Battle/btlAICommand.c#@002c32e0) |  |
+| 70 | [`btlCond_ENOVERLV`](../src/Battle/btlAICommand.c#@002c3300) |  |
+| 71 | [`btlCond_MYHOJO`](../src/Battle/btlAICommand.c#@002c3400) |  |
+
+## Native commands
+
+The null initializer at [:](../src/Script/scrCommonCommand.c#ScrCommandTable) is a stub. Use SLUS `0x7b92b0 + 8×COMM` (function, stack parameter count); count 502 at `0x7ba260` (+`0xfb0`). Arity is **not** the C parameter list. 488 non-null bindings, 14 null slots. Names below are current C labels, not original symbols. C return types differ, including `void` at [COMM 486](#comm-400-501) ([:](../src/Yajima/y_misc.c#Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS)). This is an index, not an ABI specification.
+
+BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0035cf20:CODEFUNC_NEXTINSTR), a zero native result yields without a dispatcher pop or PC advance. If the PC has not changed, the command is retried. A nonzero result pops the listed stack arguments and advances the PC only if the native left it unchanged.
+
+### COMM 0-99
+
+| COMM | Stack args | Handler VA | C entry |
+|---|---|---|---|
+| COMM 0 | 1 | 003a2150 | [`itfMesCmdWindowShowMessage`](../src/itfMesManager.c#@003a2150) |
+| COMM 1 | 0 | 003a2900 | [`itfMesCmdWindowOpen`](../src/itfMesManager.c#@003a2900) |
+| COMM 2 | 0 | 003a2970 | [`itfMesCmdWindowClose`](../src/itfMesManager.c#@003a2970) |
+| COMM 3 | 1 | 003a2660 | [`itfMesCmdWindowChoose`](../src/itfMesManager.c#@003a2660) |
+| COMM 4 | 0 | 00000000 | — |
+| COMM 5 | 0 | 00000000 | — |
+| COMM 6 | 1 | 003a28a0 | [`itfMesCmdWindowSetHiddenMask`](../src/itfMesManager.c#@003a28a0) |
+| COMM 7 | 1 | 0035aeb0 | [`scrCommand_RESOURCE_LOADED`](../src/Script/scrCommonCommand.c#@0035aeb0) |
+| COMM 8 | 1 | 0035aef0 | [`scrCommand_LOAD_RESOURCE`](../src/Script/scrCommonCommand.c#@0035aef0) |
+| COMM 9 | 1 | 0035af50 | [`scrCommand_UNLOAD_RESOURCE`](../src/Script/scrCommonCommand.c#@0035af50) |
+| COMM 10 | 1 | 0035afb0 | [`scrCommand_RAND`](../src/Script/scrCommonCommand.c#@0035afb0) |
+| COMM 11 | 0 | 0035b000 | [`scrCommand_SYNC`](../src/Script/scrCommonCommand.c#@0035b000) |
+| COMM 12 | 1 | 0035b030 | [`scrCommand_WAIT`](../src/Script/scrCommonCommand.c#@0035b030) |
+| COMM 13 | 1 | 001c25b0 | [`K_Cmd_FADE_IN`](../src/Kosaka/k_command.c#@001c25b0) |
+| COMM 14 | 2 | 001c2610 | [`K_Cmd_FADE_OUT`](../src/Kosaka/k_command.c#@001c2610) |
+| COMM 15 | 8 | 0035b110 | [`scrCommand_SWITCH`](../src/Script/scrCommonCommand.c#@0035b110) |
+| COMM 16 | 1 | 0035b090 | [`scrCommand_PUT`](../src/Script/scrCommonCommand.c#@0035b090) |
+| COMM 17 | 0 | 00000000 | — |
+| COMM 18 | 1 | 0035b0d0 | [`scrCommand_PUTSTR`](../src/Script/scrCommonCommand.c#@0035b0d0) |
+| COMM 19 | 1 | 0035b1b0 | [`scrCommand_GET_TRIGGERED_BUTTONS`](../src/Script/scrCommonCommand.c#@0035b1b0) |
+| COMM 20 | 1 | 0035b1f0 | [`scrCommand_GET_HELD_BUTTONS`](../src/Script/scrCommonCommand.c#@0035b1f0) |
+| COMM 21 | 3 | 0035b230 | [`scrCommand_NOOP3`](../src/Script/scrCommonCommand.c#@0035b230) |
+| COMM 22 | 1 | 0035b270 | [`scrCommand_NOOP`](../src/Script/scrCommonCommand.c#@0035b270) |
+| COMM 23 | 2 | 0035b280 | [`scrCommand_SCR_RUN`](../src/Script/scrCommonCommand.c#@0035b280) |
+| COMM 24 | 1 | 0035b390 | [`scrCommand_SCR_KILL`](../src/Script/scrCommonCommand.c#@0035b390) |
+| COMM 25 | 1 | 0035b400 | [`scrCommand_SCR_KILL_SYNC`](../src/Script/scrCommonCommand.c#@0035b400) |
+| COMM 26 | 1 | 0035b440 | [`scrCommand_SCR_EXISTS`](../src/Script/scrCommonCommand.c#@0035b440) |
+| COMM 27 | 1 | 0035b4a0 | [`scrCommand_SCR_GET_TIMER`](../src/Script/scrCommonCommand.c#@0035b4a0) |
+| COMM 28 | 3 | 003a2b30 | [`itfMesCmdWindowSetValue`](../src/itfMesManager.c#@003a2b30) |
+| COMM 29 | 2 | 00000000 | — |
+| COMM 30 | 1 | 00000000 | — |
+| COMM 31 | 2 | 00000000 | — |
+| COMM 32 | 1 | 00000000 | — |
+| COMM 33 | 4 | 001c2010 | [`K_Cmd_CHANGE_FIELD`](../src/Kosaka/Field/k_dungeon.c#@001c2010) |
+| COMM 34 | 0 | 00000000 | — |
+| COMM 35 | 1 | 00000000 | — |
+| COMM 36 | 1 | 00000000 | — |
+| COMM 37 | 1 | 00000000 | — |
+| COMM 38 | 1 | 003a2260 | [`itfMesCmdWindowShowPopup`](../src/itfMesManager.c#@003a2260) |
+| COMM 39 | 1 | 003a2440 | [`itfMesCmdWindowShowFramelessMessage`](../src/itfMesManager.c#@003a2440) |
+| COMM 40 | 2 | 003a2c10 | [`itfMesCmdWindowBindChoiceButton`](../src/itfMesManager.c#@003a2c10) |
+| COMM 41 | 1 | 00000000 | — |
+| COMM 42 | 1 | 0040d410 | [`fclShopScriptOpen`](../src/Event/Fcl/fclShopMisc.c#@0040d410) |
+| COMM 43 | 0 | 0040d490 | [`fclShopScriptWait`](../src/Event/Fcl/fclShopMisc.c#@0040d490) |
+| COMM 44 | 0 | 0040d540 | [`fclShopScriptClose`](../src/Event/Fcl/fclShopMisc.c#@0040d540) |
+| COMM 45 | 2 | 00000000 | — |
+| COMM 46 | 1 | 0035b520 | [`scrCommand_SQRT`](../src/Script/scrCommonCommand.c#@0035b520) |
+| COMM 47 | 1 | 00000000 | — |
+| COMM 48 | 0 | 003111c0 | [`datScriptReturnTrueCommand`](../src/Main/Battle/Data/datScript.c#@003111c0) |
+| COMM 49 | 1 | 00311180 | [`datScriptNoOpCommand`](../src/Main/Battle/Data/datScript.c#@00311180) |
+| COMM 50 | 2 | 0030fdc0 | [`datScriptReturnFloatZeroCommand`](../src/Main/Battle/Data/datScript.c#@0030fdc0) |
+| COMM 51 | 1 | 002c76b0 | [`btlAICommandScriptQueryMyHp`](../src/Battle/btlAIScript.c#@002c76b0) |
+| COMM 52 | 1 | 002c7760 | [`btlAICommandScriptQueryMyMp`](../src/Battle/btlAIScript.c#@002c7760) |
+| COMM 53 | 1 | 002c7810 | [`btlAICommandScriptQueryFrHp`](../src/Battle/btlAIScript.c#@002c7810) |
+| COMM 54 | 1 | 002c78c0 | [`btlAICommandScriptQueryEnHp`](../src/Battle/btlAIScript.c#@002c78c0) |
+| COMM 55 | 1 | 002c7970 | [`btlAICommandScriptQueryEnHpO`](../src/Battle/btlAIScript.c#@002c7970) |
+| COMM 56 | 1 | 002c7a20 | [`btlAICommandScriptQueryMyLvO`](../src/Battle/btlAIScript.c#@002c7a20) |
+| COMM 57 | 1 | 002c7ad0 | [`btlAICommandScriptQueryFrLvO`](../src/Battle/btlAIScript.c#@002c7ad0) |
+| COMM 58 | 1 | 002c7b80 | [`btlAICommandScriptQueryEnLvO`](../src/Battle/btlAIScript.c#@002c7b80) |
+| COMM 59 | 1 | 002c7c30 | [`btlAICommandScriptQueryFrCnt`](../src/Battle/btlAIScript.c#@002c7c30) |
+| COMM 60 | 1 | 002c7ce0 | [`btlAICommandScriptQueryEnCnt`](../src/Battle/btlAIScript.c#@002c7ce0) |
+| COMM 61 | 1 | 002c7d90 | [`btlAICommandScriptQueryMyBad`](../src/Battle/btlAIScript.c#@002c7d90) |
+| COMM 62 | 1 | 002c7e40 | [`btlAICommandScriptQueryFrBad`](../src/Battle/btlAIScript.c#@002c7e40) |
+| COMM 63 | 1 | 002c7ef0 | [`btlAICommandScriptQueryEnBad`](../src/Battle/btlAIScript.c#@002c7ef0) |
+| COMM 64 | 1 | 002c7fa0 | [`btlAICommandScriptQueryEnBadAll`](../src/Battle/btlAIScript.c#@002c7fa0) |
+| COMM 65 | 1 | 002c8050 | [`btlAICommandScriptQueryFrId`](../src/Battle/btlAIScript.c#@002c8050) |
+| COMM 66 | 1 | 002c8100 | [`btlAICommandScriptQueryEnId`](../src/Battle/btlAIScript.c#@002c8100) |
+| COMM 67 | 1 | 002c81b0 | [`btlAICommandScriptQueryFrHojo`](../src/Battle/btlAIScript.c#@002c81b0) |
+| COMM 68 | 1 | 002c8260 | [`btlAICommandScriptQueryEnHojo`](../src/Battle/btlAIScript.c#@002c8260) |
+| COMM 69 | 0 | 002c8310 | [`btlAICommandScriptQueryEscape`](../src/Battle/btlAIScript.c#@002c8310) |
+| COMM 70 | 0 | 002c8360 | [`btlAICommandScriptQuerySummon`](../src/Battle/btlAIScript.c#@002c8360) |
+| COMM 71 | 0 | 002c83b0 | [`btlAICommandScriptQuerySensei`](../src/Battle/btlAIScript.c#@002c83b0) |
+| COMM 72 | 1 | 002c8400 | [`btlAICommandScriptQueryMyHansya`](../src/Battle/btlAIScript.c#@002c8400) |
+| COMM 73 | 1 | 002c84b0 | [`btlAICommandScriptQueryMyKyusyu`](../src/Battle/btlAIScript.c#@002c84b0) |
+| COMM 74 | 1 | 002c8560 | [`btlAICommandScriptQueryMyMukou`](../src/Battle/btlAIScript.c#@002c8560) |
+| COMM 75 | 1 | 002c8610 | [`btlAICommandScriptQueryMyWeak`](../src/Battle/btlAIScript.c#@002c8610) |
+| COMM 76 | 1 | 002c86c0 | [`btlAICommandScriptQueryFrHansya`](../src/Battle/btlAIScript.c#@002c86c0) |
+| COMM 77 | 1 | 002c8770 | [`btlAICommandScriptQueryEnHansya`](../src/Battle/btlAIScript.c#@002c8770) |
+| COMM 78 | 1 | 002c8820 | [`btlAICommandScriptQueryFrKyusyu`](../src/Battle/btlAIScript.c#@002c8820) |
+| COMM 79 | 1 | 002c88d0 | [`btlAICommandScriptQueryEnKyusyu`](../src/Battle/btlAIScript.c#@002c88d0) |
+| COMM 80 | 1 | 002c8980 | [`btlAICommandScriptQueryFrMukou`](../src/Battle/btlAIScript.c#@002c8980) |
+| COMM 81 | 1 | 002c8a30 | [`btlAICommandScriptQueryEnMukou`](../src/Battle/btlAIScript.c#@002c8a30) |
+| COMM 82 | 1 | 002c8ae0 | [`btlAICommandScriptQueryFrWeak`](../src/Battle/btlAIScript.c#@002c8ae0) |
+| COMM 83 | 1 | 002c8b90 | [`btlAICommandScriptQueryEnWeak`](../src/Battle/btlAIScript.c#@002c8b90) |
+| COMM 84 | 1 | 002c8c40 | [`btlAICommandScriptQueryMyUseAttr`](../src/Battle/btlAIScript.c#@002c8c40) |
+| COMM 85 | 1 | 002c8cf0 | [`btlAICommandScriptQueryFrUseAttr`](../src/Battle/btlAIScript.c#@002c8cf0) |
+| COMM 86 | 1 | 002c8da0 | [`btlAICommandScriptQueryEnUseAttr`](../src/Battle/btlAIScript.c#@002c8da0) |
+| COMM 87 | 1 | 002c8e50 | [`btlAICommandScriptQueryMyUseSkil`](../src/Battle/btlAIScript.c#@002c8e50) |
+| COMM 88 | 1 | 002c8f00 | [`btlAICommandScriptQueryFrUseSkil`](../src/Battle/btlAIScript.c#@002c8f00) |
+| COMM 89 | 1 | 002c8fb0 | [`btlAICommandScriptQueryEnUseSkil`](../src/Battle/btlAIScript.c#@002c8fb0) |
+| COMM 90 | 0 | 002c9060 | [`btlAICommandScriptQueryMyGroup`](../src/Battle/btlAIScript.c#@002c9060) |
+| COMM 91 | 0 | 002c90b0 | [`btlAICommandScriptQueryFrGroup`](../src/Battle/btlAIScript.c#@002c90b0) |
+| COMM 92 | 0 | 002c9100 | [`btlAICommandScriptQueryEnGroup`](../src/Battle/btlAIScript.c#@002c9100) |
+| COMM 93 | 1 | 002c9150 | [`btlAICommandScriptQueryTurn`](../src/Battle/btlAIScript.c#@002c9150) |
+| COMM 94 | 1 | 002c9200 | [`btlAICommandScriptQueryTurnO`](../src/Battle/btlAIScript.c#@002c9200) |
+| COMM 95 | 0 | 002cc3e0 | [`btlAICommandScriptRunAi`](../src/Battle/btlAIScript.c#@002cc3e0) |
+| COMM 96 | 0 | 002cc450 | [`btlAICommandScriptPickHpMin`](../src/Battle/btlAIScript.c#@002cc450) |
+| COMM 97 | 0 | 002cc4c0 | [`btlAICommandScriptPickLvMin`](../src/Battle/btlAIScript.c#@002cc4c0) |
+| COMM 98 | 0 | 002cc530 | [`btlAICommandScriptPickMpMax`](../src/Battle/btlAIScript.c#@002cc530) |
+| COMM 99 | 1 | 002cc5a0 | [`btlAICommandScriptPickMyBad`](../src/Battle/btlAIScript.c#@002cc5a0) |
+
+### COMM 100-199
+
+| COMM | Stack args | Handler VA | C entry |
+|---|---|---|---|
+| COMM 100 | 1 | 002cc650 | [`btlAICommandScriptPickNotMyBad`](../src/Battle/btlAIScript.c#@002cc650) |
+| COMM 101 | 1 | 002cc700 | [`btlAICommandScriptPickId`](../src/Battle/btlAIScript.c#@002cc700) |
+| COMM 102 | 0 | 002cc7b0 | [`btlAICommandScriptPickMine`](../src/Battle/btlAIScript.c#@002cc7b0) |
+| COMM 103 | 0 | 002cc820 | [`btlAICommandScriptPickMyAi`](../src/Battle/btlAIScript.c#@002cc820) |
+| COMM 104 | 1 | 002cc890 | [`btlAICommandScriptPickMyHansya`](../src/Battle/btlAIScript.c#@002cc890) |
+| COMM 105 | 1 | 002cc940 | [`btlAICommandScriptPickMyKyusyu`](../src/Battle/btlAIScript.c#@002cc940) |
+| COMM 106 | 1 | 002cc9f0 | [`btlAICommandScriptPickMyMukou`](../src/Battle/btlAIScript.c#@002cc9f0) |
+| COMM 107 | 1 | 002ccaa0 | [`btlAICommandScriptPickMyWeak`](../src/Battle/btlAIScript.c#@002ccaa0) |
+| COMM 108 | 1 | 002ccb50 | [`btlAICommandScriptPickNotMyHansya`](../src/Battle/btlAIScript.c#@002ccb50) |
+| COMM 109 | 1 | 002ccc00 | [`btlAICommandScriptPickNotMyKyusyu`](../src/Battle/btlAIScript.c#@002ccc00) |
+| COMM 110 | 1 | 002cccb0 | [`btlAICommandScriptPickNotMyMukou`](../src/Battle/btlAIScript.c#@002cccb0) |
+| COMM 111 | 1 | 002ccd60 | [`btlAICommandScriptPickNotMyWeak`](../src/Battle/btlAIScript.c#@002ccd60) |
+| COMM 112 | 0 | 002c7300 | [`btlAICommandScriptSetDefaultAction`](../src/Battle/btlAIScript.c#@002c7300) |
+| COMM 113 | 1 | 002c7340 | [`btlAICommandScriptSetActionParam`](../src/Battle/btlAIScript.c#@002c7340) |
+| COMM 114 | 0 | 002c7460 | [`btlAICommandScriptSetAction8001`](../src/Battle/btlAIScript.c#@002c7460) |
+| COMM 115 | 0 | 002c74a0 | [`btlAICommandScriptSetAction8002`](../src/Battle/btlAIScript.c#@002c74a0) |
+| COMM 116 | 1 | 002c7540 | [`btlAICommandScriptSetSummonAction`](../src/Battle/btlAIScript.c#@002c7540) |
+| COMM 117 | 0 | 002d13c0 | [`btlTargetAIPickAction`](../src/Battle/btlTarget.c#@002d13c0) |
+| COMM 118 | 3 | 001c2160 | [`K_Cmd_CALL_EVENT`](../src/Kosaka/Field/k_dungeon.c#@001c2160) |
+| COMM 119 | 1 | 00424310 | [`Y_Misc_ScrCmd_CALL_LMAP`](../src/Yajima/y_misc.c#@00424310) |
+| COMM 120 | 1 | 001c2340 | [`K_Cmd_CHANGE_DUNGEON_FLOOR`](../src/Kosaka/Field/k_dungeon.c#@001c2340) |
+| COMM 121 | 2 | 001c2500 | [`K_Cmd_SET_RESRC_VISIBLE`](../src/Kosaka/k_command.c#@001c2500) |
+| COMM 122 | 0 | 001c2550 | [`K_Cmd_REQ_CLND_SKIP`](../src/Kosaka/k_command.c#@001c2550) |
+| COMM 123 | 1 | 0035f170 | [`scrComuStartSocialLink`](../src/Script/scrTraceCode.c#@0035f170) |
+| COMM 124 | 1 | 0035f1b0 | [`scrComuIsSocialLinkOpen`](../src/Script/scrComuCommand.c#@0035f1b0) |
+| COMM 125 | 1 | 0035f5b0 | [`scrComuStartLinkEvent`](../src/Script/scrComuCommand.c#@0035f5b0) |
+| COMM 126 | 0 | 001c2580 | [`K_Cmd_ADVANCE_DUNGEON_FLOOR`](../src/Kosaka/k_command.c#@001c2580) |
+| COMM 127 | 0 | 001c2690 | [`K_Cmd_FADE_OUT_SYNC`](../src/Kosaka/k_command.c#@001c2690) |
+| COMM 128 | 0 | 001c26c0 | [`K_Cmd_GET_MONTH`](../src/Kosaka/k_command.c#@001c26c0) |
+| COMM 129 | 0 | 001c26f0 | [`K_Cmd_GET_DAY`](../src/Kosaka/k_command.c#@001c26f0) |
+| COMM 130 | 0 | 001c2720 | [`K_Cmd_GET_DAY_OF_WEEK`](../src/Kosaka/k_command.c#@001c2720) |
+| COMM 131 | 0 | 001c2750 | [`K_Cmd_GET_TIME`](../src/Kosaka/k_command.c#@001c2750) |
+| COMM 132 | 4 | 001c2780 | [`K_Cmd_DATE_IN_RANGE`](../src/Kosaka/k_command.c#@001c2780) |
+| COMM 133 | 2 | 0016ea80 | [`datScrCmdAddPartyMember`](../src/Main/g_data.c#@0016ea80) |
+| COMM 134 | 1 | 0016ec40 | [`datScrCmd_CLEAR_PARTY_ID`](../src/Main/g_data.c#@0016ec40) |
+| COMM 135 | 4 | 001c2830 | [`K_Cmd_START_RUMBLE`](../src/Kosaka/k_command.c#@001c2830) |
+| COMM 136 | 0 | 001c28d0 | [`K_Cmd_STOP_RUMBLE`](../src/Kosaka/k_command.c#@001c28d0) |
+| COMM 137 | 5 | 001c2900 | [`K_Cmd_RESRC_MDL_ANIM`](../src/Kosaka/k_command.c#@001c2900) |
+| COMM 138 | 0 | 001c2ea0 | [`K_Cmd_GET_DUNGEON_FLOOR`](../src/Kosaka/k_command.c#@001c2ea0) |
+| COMM 139 | 0 | 002cce10 | [`btlAICommandScriptPickAppoint`](../src/Battle/btlAIScript.c#@002cce10) |
+| COMM 140 | 0 | 002cce80 | [`btlAICommandScriptPickMyDown`](../src/Battle/btlAIScript.c#@002cce80) |
+| COMM 141 | 0 | 002ccef0 | [`btlAICommandScriptPickNotMyDown`](../src/Battle/btlAIScript.c#@002ccef0) |
+| COMM 142 | 0 | 002c92b0 | [`btlAICommandScriptQueryMyHrec`](../src/Battle/btlAIScript.c#@002c92b0) |
+| COMM 143 | 0 | 002c9300 | [`btlAICommandScriptQueryMore`](../src/Battle/btlAIScript.c#@002c9300) |
+| COMM 144 | 0 | 002c7670 | [`btlAICommandScriptSetAction8007`](../src/Battle/btlAIScript.c#@002c7670) |
+| COMM 145 | 2 | 00350190 | [`mdlEffectCmdShakeStart`](../src/Graphics/Model/mdlEffect.c#@00350190) |
+| COMM 146 | 0 | 00350200 | [`mdlEffectCmdShakeStop`](../src/Graphics/Model/mdlEffect.c#@00350200) |
+| COMM 147 | 0 | 003112e0 | [`datScriptRestorePartyCommand`](../src/Main/Battle/Data/datScript.c#@003112e0) |
+| COMM 148 | 1 | 0027d5e0 | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#@0027d5e0) |
+| COMM 149 | 1 | 002ccf60 | [`btlAICommandScriptPickMyHansyaExcludingDown`](../src/Battle/btlAIScript.c#@002ccf60) |
+| COMM 150 | 1 | 002cd010 | [`btlAICommandScriptPickMyKyusyuExcludingDown`](../src/Battle/btlAIScript.c#@002cd010) |
+| COMM 151 | 1 | 002cd0c0 | [`btlAICommandScriptPickMyMukouExcludingDown`](../src/Battle/btlAIScript.c#@002cd0c0) |
+| COMM 152 | 1 | 002cd170 | [`btlAICommandScriptPickMyWeakExcludingDown`](../src/Battle/btlAIScript.c#@002cd170) |
+| COMM 153 | 1 | 002cd220 | [`btlAICommandScriptPickNotMyHansyaExcludingDown`](../src/Battle/btlAIScript.c#@002cd220) |
+| COMM 154 | 1 | 002cd2d0 | [`btlAICommandScriptPickNotMyKyusyuExcludingDown`](../src/Battle/btlAIScript.c#@002cd2d0) |
+| COMM 155 | 1 | 002cd380 | [`btlAICommandScriptPickNotMyMukouExcludingDown`](../src/Battle/btlAIScript.c#@002cd380) |
+| COMM 156 | 1 | 002cd430 | [`btlAICommandScriptPickNotMyWeakExcludingDown`](../src/Battle/btlAIScript.c#@002cd430) |
+| COMM 157 | 1 | 002c9350 | [`btlAICommandScriptQueryFrHansyaSt`](../src/Battle/btlAIScript.c#@002c9350) |
+| COMM 158 | 1 | 002c9400 | [`btlAICommandScriptQueryEnHansyaSt`](../src/Battle/btlAIScript.c#@002c9400) |
+| COMM 159 | 1 | 002c94b0 | [`btlAICommandScriptQueryFrKyusyuSt`](../src/Battle/btlAIScript.c#@002c94b0) |
+| COMM 160 | 1 | 002c9560 | [`btlAICommandScriptQueryEnKyusyuSt`](../src/Battle/btlAIScript.c#@002c9560) |
+| COMM 161 | 1 | 002c9610 | [`btlAICommandScriptQueryFrMukouSt`](../src/Battle/btlAIScript.c#@002c9610) |
+| COMM 162 | 1 | 002c96c0 | [`btlAICommandScriptQueryEnMukouSt`](../src/Battle/btlAIScript.c#@002c96c0) |
+| COMM 163 | 1 | 002c9770 | [`btlAICommandScriptQueryFrWeakSt`](../src/Battle/btlAIScript.c#@002c9770) |
+| COMM 164 | 1 | 002c9820 | [`btlAICommandScriptQueryEnWeakSt`](../src/Battle/btlAIScript.c#@002c9820) |
+| COMM 165 | 2 | 002c75d0 | [`btlAICommandScriptSetSummonAction2`](../src/Battle/btlAIScript.c#@002c75d0) |
+| COMM 166 | 0 | 0027d730 | [`btlScrCmd_CHK_HERO_DIED_TARTAROS`](../src/Battle/battle.c#@0027d730) |
+| COMM 167 | 2 | 002c98d0 | [`btlAICommandSideIdQueryMyHp`](../src/Battle/btlAIScript.c#@002c98d0) |
+| COMM 168 | 2 | 002c99c0 | [`btlAICommandSideIdQueryMyMp`](../src/Battle/btlAIScript.c#@002c99c0) |
+| COMM 169 | 2 | 002c9ab0 | [`btlAICommandSideIdQueryMyLvO`](../src/Battle/btlAIScript.c#@002c9ab0) |
+| COMM 170 | 2 | 002c9ba0 | [`btlAICommandSideIdQueryMyBad`](../src/Battle/btlAIScript.c#@002c9ba0) |
+| COMM 171 | 2 | 002c9ce0 | [`btlAICommandSideIdQueryMyHojo`](../src/Battle/btlAIScript.c#@002c9ce0) |
+| COMM 172 | 2 | 002c9da0 | [`btlAICommandSideIdQueryMyHansya`](../src/Battle/btlAIScript.c#@002c9da0) |
+| COMM 173 | 2 | 002c9e90 | [`btlAICommandSideIdQueryMyKyusyu`](../src/Battle/btlAIScript.c#@002c9e90) |
+| COMM 174 | 2 | 002c9f80 | [`btlAICommandSideIdQueryMyMukou`](../src/Battle/btlAIScript.c#@002c9f80) |
+| COMM 175 | 2 | 002ca070 | [`btlAICommandSideIdQueryMyWeak`](../src/Battle/btlAIScript.c#@002ca070) |
+| COMM 176 | 2 | 002ca160 | [`btlAICommandSideIdQueryMyUseAttr`](../src/Battle/btlAIScript.c#@002ca160) |
+| COMM 177 | 2 | 002ca250 | [`btlAICommandSideIdQueryMyUseSkil`](../src/Battle/btlAIScript.c#@002ca250) |
+| COMM 178 | 1 | 002ca340 | [`btlAICommandSideIdQueryMyGroup`](../src/Battle/btlAIScript.c#@002ca340) |
+| COMM 179 | 1 | 002ca3e0 | [`btlAICommandSideIdQueryMyHrec`](../src/Battle/btlAIScript.c#@002ca3e0) |
+| COMM 180 | 0 | 002cd4e0 | [`btlAICommandScriptPickAppointFromHead`](../src/Battle/btlAIScript.c#@002cd4e0) |
+| COMM 181 | 0 | 0035f7a0 | [`scrComuEndActiveLink`](../src/Script/scrComuCommand.c#@0035f7a0) |
+| COMM 182 | 7 | 003971a0 | [`evtCutinPlayKomaCommand`](../src/Event/mt_evtCutin.c#@003971a0) |
+| COMM 183 | 1 | 003973e0 | [`evtCutinEndKomaCommand`](../src/Event/mt_evtCutin.c#@003973e0) |
+| COMM 184 | 1 | 0038d980 | [`evtGetCutFlagCommand`](../src/Event/mt_evtMisc.c#@0038d980) |
+| COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#@003bd230) |
+| COMM 186 | 0 | 0035f210 | [`scrComuFindBestReverseLink`](../src/Script/scrComuCommand.c#@0035f210) |
+| COMM 187 | 0 | 0035f360 | [`scrComuFindBestForwardLink`](../src/Script/scrComuCommand.c#@0035f360) |
+| COMM 188 | 1 | 00424370 | [`Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE`](../src/Yajima/y_misc.c#@00424370) |
+| COMM 189 | 6 | 004243d0 | [`Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES`](../src/Yajima/y_misc.c#@004243d0) |
+| COMM 190 | 0 | 00424470 | [`Y_Misc_ScrCmd_LMAP_REQUEST_QUIT`](../src/Yajima/y_misc.c#@00424470) |
+| COMM 191 | 0 | 00424480 | [`Y_Misc_ScrCmd_LMAP_WAIT_MODEL_MOVE`](../src/Yajima/y_misc.c#@00424480) |
+| COMM 192 | 1 | 001c2ed0 | [`K_Cmd_GET_LEVEL`](../src/Kosaka/k_command.c#@001c2ed0) |
+| COMM 193 | 1 | 001c2fa0 | [`K_Cmd_GET_HP`](../src/Kosaka/k_command.c#@001c2fa0) |
+| COMM 194 | 1 | 001c3050 | [`K_Cmd_GET_MAX_HP`](../src/Kosaka/k_command.c#@001c3050) |
+| COMM 195 | 1 | 001c30a0 | [`K_Cmd_GET_SP`](../src/Kosaka/k_command.c#@001c30a0) |
+| COMM 196 | 1 | 001c3150 | [`K_Cmd_GET_MAX_SP`](../src/Kosaka/k_command.c#@001c3150) |
+| COMM 197 | 2 | 001c31a0 | [`K_Cmd_GET_SOCIAL_STAT`](../src/Kosaka/k_command.c#@001c31a0) |
+| COMM 198 | 1 | 001c3370 | [`K_Cmd_GET_FATIGUE_COUNTER`](../src/Kosaka/k_command.c#@001c3370) |
+| COMM 199 | 1 | 001c33c0 | [`K_Cmd_GET_OLD_FATIGUE_COUNTER`](../src/Kosaka/k_command.c#@001c33c0) |
+
+### COMM 200-299
+
+| COMM | Stack args | Handler VA | C entry |
+|---|---|---|---|
+| COMM 200 | 1 | 001c3410 | [`K_Cmd_GET_EXP`](../src/Kosaka/k_command.c#@001c3410) |
+| COMM 201 | 1 | 001c3460 | [`K_Cmd_GET_PHYSICAL_CONDITION`](../src/Kosaka/k_command.c#@001c3460) |
+| COMM 202 | 2 | 001c34b0 | [`K_Cmd_SET_PHYSICAL_CONDITION`](../src/Kosaka/k_command.c#@001c34b0) |
+| COMM 203 | 1 | 001c3540 | [`K_Cmd_GET_BAD_STATUS_NO_DOWN`](../src/Kosaka/k_command.c#@001c3540) |
+| COMM 204 | 2 | 001c3690 | [`K_Cmd_GET_EQUIPPED_ID`](../src/Kosaka/k_command.c#@001c3690) |
+| COMM 205 | 3 | 001c3710 | [`K_Cmd_SET_EQUIPMENT_INDEX`](../src/Kosaka/k_command.c#@001c3710) |
+| COMM 206 | 1 | 004244a0 | [`Y_Misc_ScrCmd_LMAP_QUEUE_PLACE_CHOICE`](../src/Yajima/y_misc.c#@004244a0) |
+| COMM 207 | 2 | 0035f880 | [`scrComuAddSocialStatPoints`](../src/Script/scrComuCommand.c#@0035f880) |
+| COMM 208 | 2 | 0035fbd0 | [`scrComuAddEquippedPersonaStat`](../src/Script/scrComuCommand.c#@0035fbd0) |
+| COMM 209 | 0 | 0016edd0 | [`datScrCmd_GET_MONEY`](../src/Main/g_data.c#@0016edd0) |
+| COMM 210 | 1 | 0016ee00 | [`datScrCmd_ADD_MONEY`](../src/Main/g_data.c#@0016ee00) |
+| COMM 211 | 1 | 0016ee90 | [`datScrCmd_REMOVE_MONEY`](../src/Main/g_data.c#@0016ee90) |
+| COMM 212 | 1 | 0016ec80 | [`datScrCmd_GET_PARTY_ID`](../src/Main/g_data.c#@0016ec80) |
+| COMM 213 | 1 | 0016ecd0 | [`datScrCmdRemovePartyMember`](../src/Main/g_data.c#@0016ecd0) |
+| COMM 214 | 0 | 001c2480 | [`K_Cmd_SKIP_TO_DARK_HOUR`](../src/Kosaka/k_command.c#@001c2480) |
+| COMM 215 | 0 | 001c3790 | [`K_Cmd_GET_FIELD_SCRIPT_PHASE`](../src/Kosaka/k_command.c#@001c3790) |
+| COMM 216 | 2 | 001c37c0 | [`K_Cmd_SET_CAMERA_FOCUS`](../src/Kosaka/k_command.c#@001c37c0) |
+| COMM 217 | 2 | 001c3820 | [`K_Cmd_SET_CAMERA_HEADING`](../src/Kosaka/k_command.c#@001c3820) |
+| COMM 218 | 1 | 00360280 | [`scrComuGetSocialLinkLevel`](../src/Script/scrComuCommand.c#@00360280) |
+| COMM 219 | 1 | 00360300 | [`scrComuIsLinkReversedOrPending`](../src/Script/scrComuCommand.c#@00360300) |
+| COMM 220 | 1 | 003603d0 | [`scrComuIsLinkBroken`](../src/Script/scrComuCommand.c#@003603d0) |
+| COMM 221 | 1 | 0035f680 | [`scrComuPrepareLinkEvent`](../src/Script/scrComuCommand.c#@0035f680) |
+| COMM 222 | 0 | 0035f730 | [`scrComuContinueEventSequence`](../src/Script/scrComuCommand.c#@0035f730) |
+| COMM 223 | 0 | 0035fdb0 | [`scrComuStartDayEventForLink`](../src/Script/scrComuCommand.c#@0035fdb0) |
+| COMM 224 | 1 | 0035ff80 | [`scrComuGetDayEventValue`](../src/Script/scrComuCommand.c#@0035ff80) |
+| COMM 225 | 1 | 00360020 | [`scrComuSetDayEventValue`](../src/Script/scrComuCommand.c#@00360020) |
+| COMM 226 | 0 | 001c3880 | [`K_Cmd_GET_FIELD_OBJECT_ID`](../src/Kosaka/k_command.c#@001c3880) |
+| COMM 227 | 0 | 001c38b0 | [`K_Cmd_GET_FIELD_OBJECT_KIND`](../src/Kosaka/k_command.c#@001c38b0) |
+| COMM 228 | 0 | 001c39e0 | [`K_Cmd_GET_FIELD_OBJECT_TYPE`](../src/Kosaka/k_command.c#@001c39e0) |
+| COMM 229 | 0 | 001c3a70 | [`K_Cmd_GET_FIELD_OBJECT_TYPE_COPY`](../src/Kosaka/k_command.c#@001c3a70) |
+| COMM 230 | 0 | 001c3aa0 | [`K_Cmd_GET_FIELD_OBJECT_COUNT`](../src/Kosaka/k_command.c#@001c3aa0) |
+| COMM 231 | 0 | 001c3ad0 | [`K_Cmd_RESET_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3ad0) |
+| COMM 232 | 0 | 001c3b00 | [`K_Cmd_ADD_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3b00) |
+| COMM 233 | 1 | 001c2b80 | [`K_Cmd_RESRC_MDL_ANIM_SYNC`](../src/Kosaka/k_command.c#@001c2b80) |
+| COMM 234 | 2 | 003604a0 | [`scrComuAddSocialLinkExp`](../src/Script/scrComuCommand.c#@003604a0) |
+| COMM 235 | 1 | 002c73e0 | [`btlAICommandScriptSetItemAction`](../src/Battle/btlAIScript.c#@002c73e0) |
+| COMM 236 | 2 | 002cb190 | [`btlAICommandScriptUnitIsIdOnSide`](../src/Battle/btlAIScript.c#@002cb190) |
+| COMM 237 | 1 | 002cb270 | [`btlAICommandScriptQueryFrAllHp`](../src/Battle/btlAIScript.c#@002cb270) |
+| COMM 238 | 1 | 002cb320 | [`btlAICommandScriptQueryEnAllHp`](../src/Battle/btlAIScript.c#@002cb320) |
+| COMM 239 | 1 | 002cb3d0 | [`btlAICommandScriptQueryMyAbleSkil`](../src/Battle/btlAIScript.c#@002cb3d0) |
+| COMM 240 | 1 | 002cb480 | [`btlAICommandScriptQueryEnWeakPai`](../src/Battle/btlAIScript.c#@002cb480) |
+| COMM 241 | 1 | 002cb530 | [`btlAICommandScriptQueryEnWeakStPai`](../src/Battle/btlAIScript.c#@002cb530) |
+| COMM 242 | 1 | 002cb5e0 | [`btlAICommandScriptQueryEnWeakDwPai`](../src/Battle/btlAIScript.c#@002cb5e0) |
+| COMM 243 | 1 | 002cb690 | [`btlAICommandScriptQueryMyAttrSkil`](../src/Battle/btlAIScript.c#@002cb690) |
+| COMM 244 | 1 | 002cb740 | [`btlAICommandScriptQueryMyNomal`](../src/Battle/btlAIScript.c#@002cb740) |
+| COMM 245 | 1 | 002cb7f0 | [`btlAICommandScriptQueryEnNomal`](../src/Battle/btlAIScript.c#@002cb7f0) |
+| COMM 246 | 1 | 002cb8a0 | [`btlAICommandScriptQueryEnNomalSt`](../src/Battle/btlAIScript.c#@002cb8a0) |
+| COMM 247 | 1 | 002cb950 | [`btlAICommandScriptQueryEnNomalDw`](../src/Battle/btlAIScript.c#@002cb950) |
+| COMM 248 | 2 | 002cdf40 | [`btlAICommandActorQueryMyHp`](../src/Battle/btlAIScript.c#@002cdf40) |
+| COMM 249 | 2 | 002ce010 | [`btlAICommandActorQueryMyHojo`](../src/Battle/btlAIScript.c#@002ce010) |
+| COMM 250 | 1 | 002ce090 | [`btlAICommandScriptWeaponWouldKill`](../src/Battle/btlAIScript.c#@002ce090) |
+| COMM 251 | 2 | 002ce170 | [`btlAICommandScriptHasSkillOfElement`](../src/Battle/btlAIScript.c#@002ce170) |
+| COMM 252 | 2 | 002ce210 | [`btlAICommandScriptHasCommandOfType`](../src/Battle/btlAIScript.c#@002ce210) |
+| COMM 253 | 1 | 002ce380 | [`btlAICommandSetTarget`](../src/Battle/btlAIScript.c#@002ce380) |
+| COMM 254 | 2 | 002ce440 | [`btlAICommandScriptGetUnitIdBySide`](../src/Battle/btlAIScript.c#@002ce440) |
+| COMM 255 | 0 | 002ce4e0 | [`btlAICommandScriptPickLowestHpEc`](../src/Battle/btlAIScript.c#@002ce4e0) |
+| COMM 256 | 1 | 002ce5c0 | [`btlAICommandScriptFindWeakUnitId`](../src/Battle/btlAIScript.c#@002ce5c0) |
+| COMM 257 | 1 | 002ce6c0 | [`btlAICommandPickWeakCandidateGated`](../src/Battle/btlAIScript.c#@002ce6c0) |
+| COMM 258 | 1 | 002ce7a0 | [`btlAICommandPickWeakCandidate`](../src/Battle/btlAIScript.c#@002ce7a0) |
+| COMM 259 | 1 | 002cf450 | [`btlAICommandScriptFindLowestHpWeakUnitId`](../src/Battle/btlAIScript.c#@002cf450) |
+| COMM 260 | 1 | 002cf580 | [`btlAICommandScriptFindLowestHpWeakStUnitId`](../src/Battle/btlAIScript.c#@002cf580) |
+| COMM 261 | 1 | 002cf6b0 | [`btlAICommandScriptFindLowestHpWeakDwUnitId`](../src/Battle/btlAIScript.c#@002cf6b0) |
+| COMM 262 | 1 | 002cfb20 | [`btlAICommandScriptFindLowestHpNomalUnitId`](../src/Battle/btlAIScript.c#@002cfb20) |
+| COMM 263 | 1 | 002cfc50 | [`btlAICommandScriptFindLowestHpNomalStUnitId`](../src/Battle/btlAIScript.c#@002cfc50) |
+| COMM 264 | 1 | 002cfd80 | [`btlAICommandScriptFindLowestHpNomalDwUnitId`](../src/Battle/btlAIScript.c#@002cfd80) |
+| COMM 265 | 3 | 002cf7e0 | [`btlAICommandScriptFindSkillOfElement`](../src/Battle/btlAIScript.c#@002cf7e0) |
+| COMM 266 | 3 | 002cf890 | [`btlAICommandScriptFindItemOfElement`](../src/Battle/btlAIScript.c#@002cf890) |
+| COMM 267 | 3 | 002cf940 | [`btlAICommandScriptCollectSkills`](../src/Battle/btlAIScript.c#@002cf940) |
+| COMM 268 | 0 | 002cfeb0 | [`btlAICommandScriptFindSelectedOrRandomEcUnitId`](../src/Battle/btlAIScript.c#@002cfeb0) |
+| COMM 269 | 1 | 002cffc0 | [`btlAICommandScriptFindElementTargetIsWeakTo`](../src/Battle/btlAIScript.c#@002cffc0) |
+| COMM 270 | 0 | 002d0150 | [`btlAICommandScriptFindHeadSelectedOrRandomEcUnitId`](../src/Battle/btlAIScript.c#@002d0150) |
+| COMM 271 | 0 | 002d0270 | [`btlAICommandScriptFindLowestHpEcWithAttackUnitId`](../src/Battle/btlAIScript.c#@002d0270) |
+| COMM 272 | 1 | 002ce880 | [`btlAICommandPickNormalCandidate`](../src/Battle/btlAIScript.c#@002ce880) |
+| COMM 273 | 1 | 002ce960 | [`btlAICommandPickNormalCandidateGated`](../src/Battle/btlAIScript.c#@002ce960) |
+| COMM 274 | 1 | 002cea40 | [`btlAICommandPickNormalCandidateAlt`](../src/Battle/btlAIScript.c#@002cea40) |
+| COMM 275 | 0 | 002cf9f0 | [`btlAICommandScriptGetWeaponElement`](../src/Battle/btlAIScript.c#@002cf9f0) |
+| COMM 276 | 1 | 001c3c40 | [`K_Cmd_GET_AUX_DATA`](../src/Kosaka/k_command.c#@001c3c40) |
+| COMM 277 | 2 | 001c3c80 | [`K_Cmd_SET_AUX_DATA`](../src/Kosaka/k_command.c#@001c3c80) |
+| COMM 278 | 0 | 001c3a10 | [`K_Cmd_GET_FIELD_OBJECT_VARIANT`](../src/Kosaka/k_command.c#@001c3a10) |
+| COMM 279 | 2 | 001c2ff0 | [`K_Cmd_SET_HP`](../src/Kosaka/k_command.c#@001c2ff0) |
+| COMM 280 | 2 | 001c30f0 | [`K_Cmd_SET_SP`](../src/Kosaka/k_command.c#@001c30f0) |
+| COMM 281 | 1 | 001c2f20 | [`K_Cmd_REVIVE_FROM_DOWN`](../src/Kosaka/k_command.c#@001c2f20) |
+| COMM 282 | 2 | 001c3590 | [`K_Cmd_GET_ITEM_COUNT`](../src/Kosaka/k_command.c#@001c3590) |
+| COMM 283 | 3 | 001c3600 | [`K_Cmd_SET_ITEM_COUNT`](../src/Kosaka/k_command.c#@001c3600) |
+| COMM 284 | 2 | 001c3cd0 | [`K_Cmd_QUEUE_REPORT_MESSAGE`](../src/Kosaka/k_command.c#@001c3cd0) |
+| COMM 285 | 1 | 00360570 | [`scrComuRaiseSocialLinkLevel`](../src/Script/scrComuCommand.c#@00360570) |
+| COMM 286 | 1 | 002cd7f0 | [`btlAICommandScriptSwitchAffinity`](../src/Battle/btlAIScript.c#@002cd7f0) |
+| COMM 287 | 1 | 001c3eb0 | [`K_Cmd_SET_PARTY_SPREAD_OUT`](../src/Kosaka/k_command.c#@001c3eb0) |
+| COMM 288 | 1 | 001c3f10 | [`K_Cmd_SET_PARTY_AVOID_COMBAT`](../src/Kosaka/k_command.c#@001c3f10) |
+| COMM 289 | 2 | 00360640 | [`scrComuSetLinkReversed`](../src/Script/scrComuCommand.c#@00360640) |
+| COMM 290 | 2 | 003606f0 | [`scrComuSetLinkBroken`](../src/Script/scrComuCommand.c#@003606f0) |
+| COMM 291 | 1 | 001c3df0 | [`K_Cmd_SET_MINIMAP_VISIBLE`](../src/Kosaka/k_command.c#@001c3df0) |
+| COMM 292 | 1 | 003607a0 | [`scrComuGetLinkArcana`](../src/Script/scrComuCommand.c#@003607a0) |
+| COMM 293 | 1 | 003608e0 | [`scrComuGetLinkEventKind`](../src/Script/scrComuCommand.c#@003608e0) |
+| COMM 294 | 2 | 00360990 | [`scrComuAdvanceRankUpSequence`](../src/Script/scrComuCommand.c#@00360990) |
+| COMM 295 | 1 | 00181c20 | [`clndScrCmd_SKIP_TIME_SLOTS`](../src/datCalendar.c#@00181c20) |
+| COMM 296 | 2 | 001c23b0 | [`K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY`](../src/Kosaka/Field/k_dungeon.c#@001c23b0) |
+| COMM 297 | 0 | 00360a40 | [`scrComuStartRevMailSeq`](../src/Script/scrComuCommand.c#@00360a40) |
+| COMM 298 | 0 | 00360b00 | [`scrComuStartHanDenwaTask`](../src/Script/scrComuCommand.c#@00360b00) |
+| COMM 299 | 0 | 002cba00 | [`btlAICommandScriptQueryAnalyze`](../src/Battle/btlAIScript.c#@002cba00) |
+
+### COMM 300-399
+
+| COMM | Stack args | Handler VA | C entry |
+|---|---|---|---|
+| COMM 300 | 0 | 002cba50 | [`btlAICommandScriptQueryDown`](../src/Battle/btlAIScript.c#@002cba50) |
+| COMM 301 | 0 | 002cbaa0 | [`btlAICommandScriptQuerySlip`](../src/Battle/btlAIScript.c#@002cbaa0) |
+| COMM 302 | 1 | 002cd8c0 | [`btlAICommandScriptSetUnitFlag10`](../src/Battle/btlAIScript.c#@002cd8c0) |
+| COMM 303 | 1 | 002cd940 | [`btlAICommandScriptSetUnitFlag20`](../src/Battle/btlAIScript.c#@002cd940) |
+| COMM 304 | 0 | 001c3f60 | [`K_Cmd_GET_SUPPORT_MEMBER_COUNT`](../src/Kosaka/k_command.c#@001c3f60) |
+| COMM 305 | 1 | 001c3f90 | [`K_Cmd_GET_SUPPORT_MEMBER_ID`](../src/Kosaka/k_command.c#@001c3f90) |
+| COMM 306 | 1 | 001c3fe0 | [`K_Cmd_HAS_SUPPORT_MEMBER`](../src/Kosaka/k_command.c#@001c3fe0) |
+| COMM 307 | 1 | 002d1490 | [`btlScrCmd_AI_RND`](../src/Battle/btlTarget.c#@002d1490) |
+| COMM 308 | 1 | 00168040 | [`h_campFrStatusScrCmd_OPEN_MEMBER_STATUS`](../src/Camp/_h_camp_fr_status.c#@00168040) |
+| COMM 309 | 1 | 00168100 | [`h_campFrStatusScrCmd_OPEN_PARTY_STATUS`](../src/Camp/_h_camp_fr_status.c#@00168100) |
+| COMM 310 | 0 | 001681d0 | [`h_campFrStatusScrCmd_WAIT_STATUS_CLOSED`](../src/Camp/_h_camp_fr_status.c#@001681d0) |
+| COMM 311 | 1 | 001c4080 | [`K_Cmd_GET_PC_RESRC_ID`](../src/Kosaka/k_command.c#@001c4080) |
+| COMM 312 | 2 | 001c4120 | [`K_Cmd_PLACE_RESRC_AT_MARKER`](../src/Kosaka/k_command.c#@001c4120) |
+| COMM 313 | 2 | 001c4a00 | [`K_Cmd_CREATE_MDL`](../src/Kosaka/k_command.c#@001c4a00) |
+| COMM 314 | 2 | 001c4a60 | [`K_Cmd_CREATE_NPC_SYNC`](../src/Kosaka/k_command.c#@001c4a60) |
+| COMM 315 | 2 | 001c3d60 | [`K_Cmd_REPORT_MESSAGE_DONE`](../src/Kosaka/k_command.c#@001c3d60) |
+| COMM 316 | 1 | 001c4c50 | [`K_Cmd_PLAY_TRAEST_EFFECT_AND_WAIT`](../src/Kosaka/k_command.c#@001c4c50) |
+| COMM 317 | 1 | 002cd570 | [`btlAICommandScriptPickNotId`](../src/Battle/btlAIScript.c#@002cd570) |
+| COMM 318 | 0 | 002cda10 | [`btlAICommandScriptGetAffinityId`](../src/Battle/btlAIScript.c#@002cda10) |
+| COMM 319 | 0 | 002cd620 | [`btlAICommandScriptPickRnd`](../src/Battle/btlAIScript.c#@002cd620) |
+| COMM 320 | 0 | 002cfa40 | [`btlAICommandScriptPickLowestHpPc`](../src/Battle/btlAIScript.c#@002cfa40) |
+| COMM 321 | 1 | 00169330 | [`h_campTradeScrCmd_START_EQUIPMENT_SWAP`](../src/Camp/_h_camp_fr_status.c#@00169330) |
+| COMM 322 | 0 | 00169420 | [`h_campTradeScrCmd_WAIT_EQUIPMENT_SWAP`](../src/Camp/_h_camp_fr_status.c#@00169420) |
+| COMM 323 | 4 | 002d05c0 | [`btlAICommandScriptSetSummonSkillAction`](../src/Battle/btlAIScript.c#@002d05c0) |
+| COMM 324 | 1 | 0016a030 | [`h_campScrCmd_TRANSFER_MEMBER_COLLECTED_ITEMS`](../src/Camp/_h_camp_fr_status.c#@0016a030) |
+| COMM 325 | 0 | 0016a6a0 | [`h_campScrCmd_WAIT_ITEM_TRANSFER`](../src/Camp/_h_camp_fr_status.c#@0016a6a0) |
+| COMM 326 | 0 | 0016eb80 | [`datScrCmd_SAVE_PARTY`](../src/Main/g_data.c#@0016eb80) |
+| COMM 327 | 0 | 0016ebe0 | [`datScrCmd_RESTORE_PARTY`](../src/Main/g_data.c#@0016ebe0) |
+| COMM 328 | 2 | 002ce2b0 | [`btlAICommandActorQueryMyNomal`](../src/Battle/btlAIScript.c#@002ce2b0) |
+| COMM 329 | 0 | 002d06e0 | [`btlAICommandScriptQueueBoss1A4Char115Scene`](../src/Battle/btlAIScript.c#@002d06e0) |
+| COMM 330 | 0 | 002d0720 | [`btlAICommandScriptQueueBoss1A4SceneB`](../src/Battle/btlAIScript.c#@002d0720) |
+| COMM 331 | 0 | 00360090 | [`scrComuFindDueDayEvent`](../src/Script/scrComuCommand.c#@00360090) |
+| COMM 332 | 0 | 00360110 | [`scrComuGetLinkProgressCount`](../src/Script/scrComuCommand.c#@00360110) |
+| COMM 333 | 0 | 00360250 | [`scrComuRestartLinkEvent`](../src/Script/scrComuCommand.c#@00360250) |
+| COMM 334 | 1 | 004244e0 | [`Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ITEMS`](../src/Yajima/y_misc.c#@004244e0) |
+| COMM 335 | 2 | 004245c0 | [`Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_ID`](../src/Yajima/y_misc.c#@004245c0) |
+| COMM 336 | 2 | 00424730 | [`Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_COUNT`](../src/Yajima/y_misc.c#@00424730) |
+| COMM 337 | 1 | 004249b0 | [`Y_Misc_ScrCmd_CLEAR_MEMBER_COLLECTED_ITEMS`](../src/Yajima/y_misc.c#@004249b0) |
+| COMM 338 | 2 | 00424880 | [`Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_RANK`](../src/Yajima/y_misc.c#@00424880) |
+| COMM 339 | 2 | 001c4d10 | [`K_Cmd_HAS_SAVED_EQUIPMENT`](../src/Kosaka/k_command.c#@001c4d10) |
+| COMM 340 | 2 | 001c4d90 | [`K_Cmd_GET_SAVED_EQUIPMENT_RANK`](../src/Kosaka/k_command.c#@001c4d90) |
+| COMM 341 | 2 | 001c4df0 | [`K_Cmd_GET_SAVED_EQUIPMENT_ID`](../src/Kosaka/k_command.c#@001c4df0) |
+| COMM 342 | 1 | 001c4e50 | [`K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK`](../src/Kosaka/k_command.c#@001c4e50) |
+| COMM 343 | 3 | 002d03e0 | [`btlAICommandScriptFindLowestHpPcInRangeUnitId`](../src/Battle/btlAIScript.c#@002d03e0) |
+| COMM 344 | 2 | 002ca480 | [`btlAICommandOppSideIdQueryMyHp`](../src/Battle/btlAIScript.c#@002ca480) |
+| COMM 345 | 2 | 002ca590 | [`btlAICommandOppSideIdQueryMyMp`](../src/Battle/btlAIScript.c#@002ca590) |
+| COMM 346 | 2 | 002ca6a0 | [`btlAICommandOppSideIdQueryMyLvO`](../src/Battle/btlAIScript.c#@002ca6a0) |
+| COMM 347 | 2 | 002ca7b0 | [`btlAICommandOppSideIdQueryMyBad`](../src/Battle/btlAIScript.c#@002ca7b0) |
+| COMM 348 | 2 | 002ca900 | [`btlAICommandOppSideIdQueryMyHojo`](../src/Battle/btlAIScript.c#@002ca900) |
+| COMM 349 | 2 | 002ca9d0 | [`btlAICommandOppSideIdQueryMyHansya`](../src/Battle/btlAIScript.c#@002ca9d0) |
+| COMM 350 | 2 | 002caae0 | [`btlAICommandOppSideIdQueryMyKyusyu`](../src/Battle/btlAIScript.c#@002caae0) |
+| COMM 351 | 2 | 002cabf0 | [`btlAICommandOppSideIdQueryMyMukou`](../src/Battle/btlAIScript.c#@002cabf0) |
+| COMM 352 | 2 | 002cad00 | [`btlAICommandOppSideIdQueryMyWeak`](../src/Battle/btlAIScript.c#@002cad00) |
+| COMM 353 | 2 | 002cae10 | [`btlAICommandOppSideIdQueryMyUseAttr`](../src/Battle/btlAIScript.c#@002cae10) |
+| COMM 354 | 2 | 002caf20 | [`btlAICommandOppSideIdQueryMyUseSkil`](../src/Battle/btlAIScript.c#@002caf20) |
+| COMM 355 | 1 | 002cb030 | [`btlAICommandOppSideIdQueryMyGroup`](../src/Battle/btlAIScript.c#@002cb030) |
+| COMM 356 | 1 | 002cb0e0 | [`btlAICommandOppSideIdQueryMyHrec`](../src/Battle/btlAIScript.c#@002cb0e0) |
+| COMM 357 | 2 | 001c45e0 | [`K_Cmd_CREATE_FLD_MDL`](../src/Kosaka/k_command.c#@001c45e0) |
+| COMM 358 | 2 | 001c4700 | [`K_Cmd_CREATE_FLD_MDL_SYNC`](../src/Kosaka/k_command.c#@001c4700) |
+| COMM 359 | 2 | 001c4990 | [`K_Cmd_SET_FLD_MDL_OVERLAY`](../src/Kosaka/k_command.c#@001c4990) |
+| COMM 360 | 2 | 001c5340 | [`K_Cmd_PLAY_COMMON_SE`](../src/Kosaka/k_command.c#@001c5340) |
+| COMM 361 | 0 | 001c3950 | [`K_Cmd_GET_FIELD_OBJECT_ACTIVE`](../src/Kosaka/k_command.c#@001c3950) |
+| COMM 362 | 0 | 00425020 | [`Y_Misc_ScrCmd_START_STRATUM_PARTS`](../src/Yajima/y_misc.c#@00425020) |
+| COMM 363 | 0 | 00425070 | [`Y_Misc_ScrCmd_WAIT_STRATUM_PARTS`](../src/Yajima/y_misc.c#@00425070) |
+| COMM 364 | 1 | 004250b0 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT_COUNT`](../src/Yajima/y_misc.c#@004250b0) |
+| COMM 365 | 3 | 004250e0 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT`](../src/Yajima/y_misc.c#@004250e0) |
+| COMM 366 | 2 | 00425190 | [`Y_Misc_ScrCmd_STRATUM_CFG_ADD_ENTRY`](../src/Yajima/y_misc.c#@00425190) |
+| COMM 367 | 2 | 00425220 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SELECTION`](../src/Yajima/y_misc.c#@00425220) |
+| COMM 368 | 1 | 00425270 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK`](../src/Yajima/y_misc.c#@00425270) |
+| COMM 369 | 1 | 001faea0 | [`brfEvolvePartyPersonaCommand`](../src/Main/Battle/Result/br_friend.c#@001faea0) |
+| COMM 370 | 0 | 00360ab0 | [`scrComuReadNameResult`](../src/Script/scrComuCommand.c#@00360ab0) |
+| COMM 371 | 1 | 001c5600 | [`K_Cmd_IS_FOLLOWER_IN_BATTLE`](../src/Kosaka/k_command.c#@001c5600) |
+| COMM 372 | 0 | 001c5670 | [`K_Cmd_GET_ENCOUNTER_RESULT`](../src/Kosaka/k_command.c#@001c5670) |
+| COMM 373 | 1 | 002d0760 | [`btlAICommandScriptSetBossSpecialAction`](../src/Battle/btlAIScript.c#@002d0760) |
+| COMM 374 | 0 | 002d0860 | [`btlAICommandScriptQueryBossActionReady`](../src/Battle/btlAIScript.c#@002d0860) |
+| COMM 375 | 2 | 002d08e0 | [`btlAICommandScriptSpawnChild`](../src/Battle/btlAIScript.c#@002d08e0) |
+| COMM 376 | 0 | 001c56a0 | [`K_Cmd_GET_NPC_COUNT`](../src/Kosaka/k_command.c#@001c56a0) |
+| COMM 377 | 1 | 001c5700 | [`K_Cmd_GET_NPC_PC_ID`](../src/Kosaka/k_command.c#@001c5700) |
+| COMM 378 | 0 | 002d0ac0 | [`btlAICommandScriptQueryBossFlag`](../src/Battle/btlAIScript.c#@002d0ac0) |
+| COMM 379 | 1 | 004252a0 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_NEW_BLOCK_FLAG`](../src/Yajima/y_misc.c#@004252a0) |
+| COMM 380 | 1 | 002d0af0 | [`btlAICommandScriptSetBossSkillAction`](../src/Battle/btlAIScript.c#@002d0af0) |
+| COMM 381 | 1 | 00360b70 | [`scrComuFindLinkPersona`](../src/Script/scrComuCommand.c#@00360b70) |
+| COMM 382 | 0 | 00425360 | [`Y_Misc_ScrCmd_START_KYOTO_NPC_PATROL`](../src/Yajima/y_misc.c#@00425360) |
+| COMM 383 | 0 | 002d0b90 | [`btlScrCmdQueueMoonlessGownApplyScene`](../src/Battle/btlTarget.c#@002d0b90) |
+| COMM 384 | 0 | 002d0bd0 | [`btlScrCmdQueueMoonlessGownClearScene`](../src/Battle/btlTarget.c#@002d0bd0) |
+| COMM 385 | 1 | 002d0a30 | [`btlAIScriptSetAttackSkill`](../src/Battle/btlAIScript.c#@002d0a30) |
+| COMM 386 | 0 | 002d0c50 | [`btlScrCmdFirstEnemyHasBuff`](../src/Battle/btlTarget.c#@002d0c50) |
+| COMM 387 | 2 | 001c5400 | [`K_Cmd_PLAY_BATTLE_BANK_SE_8`](../src/Kosaka/k_command.c#@001c5400) |
+| COMM 388 | 1 | 001c55b0 | [`K_Cmd_PLAY_ENV_SOUND`](../src/Kosaka/k_command.c#@001c55b0) |
+| COMM 389 | 1 | 001c54a0 | [`K_Cmd_PLAY_BGM`](../src/Kosaka/k_command.c#@001c54a0) |
+| COMM 390 | 1 | 001c5510 | [`K_Cmd_STOP_BGM_FADE`](../src/Kosaka/k_command.c#@001c5510) |
+| COMM 391 | 2 | 001c5550 | [`K_Cmd_QUEUE_SOUND`](../src/Kosaka/k_command.c#@001c5550) |
+| COMM 392 | 1 | 002cda50 | [`btlScriptGetSameSideUnitValue`](../src/Battle/btlAIScript.c#@002cda50) |
+| COMM 393 | 1 | 002cdad0 | [`btlScriptGetOppositeSideUnitValue`](../src/Battle/btlAIScript.c#@002cdad0) |
+| COMM 394 | 1 | 00424b60 | [`Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL`](../src/Yajima/y_misc.c#@00424b60) |
+| COMM 395 | 2 | 001c57b0 | [`K_Cmd_PC_HAS_SKILL`](../src/Kosaka/k_command.c#@001c57b0) |
+| COMM 396 | 0 | 0017f990 | [`clndReqStop`](../src/datCalendar.c#@0017f990) |
+| COMM 397 | 2 | 001c5870 | [`Cmd_SetResourceValueByte`](../src/Kosaka/k_command.c#@001c5870) |
+| COMM 398 | 0 | 001c58d0 | [`K_Cmd_GET_MOON_PHASE`](../src/Kosaka/k_command.c#@001c58d0) |
+| COMM 399 | 0 | 001885a0 | [`clndScrCmdStartSaveWindow`](../src/datCalendar.c#@001885a0) |
+
+### COMM 400-501
+
+| COMM | Stack args | Handler VA | C entry |
+|---|---|---|---|
+| COMM 400 | 0 | 001885f0 | [`clndScrCmdPollSaveWindow`](../src/datCalendar.c#@001885f0) |
+| COMM 401 | 4 | 001c2240 | [`K_Cmd_CALL_LINK_EVENT`](../src/Kosaka/Field/k_dungeon.c#@001c2240) |
+| COMM 402 | 1 | 002d14d0 | [`btlScrCmdGetScriptVar`](../src/Battle/btlTarget.c#@002d14d0) |
+| COMM 403 | 2 | 002d1510 | [`btlScrCmdSetScriptVar`](../src/Battle/btlTarget.c#@002d1510) |
+| COMM 404 | 1 | 002cbaf0 | [`btlAICommandScriptQueryEnOverlv`](../src/Battle/btlAIScript.c#@002cbaf0) |
+| COMM 405 | 1 | 002cdb70 | [`btlAICommandScriptCountOwnHojo`](../src/Battle/btlAIScript.c#@002cdb70) |
+| COMM 406 | 1 | 002cdbe0 | [`btlAICommandScriptCountOwnNotHojo`](../src/Battle/btlAIScript.c#@002cdbe0) |
+| COMM 407 | 1 | 002cdc50 | [`btlAICommandScriptCountOwnBad`](../src/Battle/btlAIScript.c#@002cdc50) |
+| COMM 408 | 1 | 002cdcc0 | [`btlAICommandScriptCountOppHojo`](../src/Battle/btlAIScript.c#@002cdcc0) |
+| COMM 409 | 1 | 002cdd30 | [`btlAICommandScriptCountOppNotHojo`](../src/Battle/btlAIScript.c#@002cdd30) |
+| COMM 410 | 1 | 002ceb20 | [`btlAICommandScriptFindAllyWithoutHojoUnitId`](../src/Battle/btlAIScript.c#@002ceb20) |
+| COMM 411 | 1 | 002cec30 | [`btlAICommandScriptFindOppWithoutHojoUnitId`](../src/Battle/btlAIScript.c#@002cec30) |
+| COMM 412 | 0 | 002ced60 | [`btlAICommandScriptFindHighestLevelOppUnitId`](../src/Battle/btlAIScript.c#@002ced60) |
+| COMM 413 | 0 | 002d0cb0 | [`btlScrCmdGetEncounterFlag20`](../src/Battle/btlTarget.c#@002d0cb0) |
+| COMM 414 | 3 | 00360c50 | [`scrComuPlayCue`](../src/Script/scrComuCommand.c#@00360c50) |
+| COMM 415 | 4 | 004253d0 | [`Y_Misc_ScrCmd_SET_SMAP_MARKER`](../src/Yajima/y_misc.c#@004253d0) |
+| COMM 416 | 0 | 001c3990 | [`K_Cmd_GET_FIELD_OBJECT_PARAM`](../src/Kosaka/k_command.c#@001c3990) |
+| COMM 417 | 0 | 00424f10 | [`Y_Misc_ScrCmd_GET_OPENED_BOX_KIND`](../src/Yajima/y_misc.c#@00424f10) |
+| COMM 418 | 1 | 00425480 | [`Y_Misc_ScrCmd_CREATE_TIME_LIMIT`](../src/Yajima/y_misc.c#@00425480) |
+| COMM 419 | 0 | 004254c0 | [`Y_Misc_ScrCmd_IS_TIME_LIMIT_LOADED`](../src/Yajima/y_misc.c#@004254c0) |
+| COMM 420 | 0 | 00425530 | [`Y_Misc_ScrCmd_START_TIME_LIMIT`](../src/Yajima/y_misc.c#@00425530) |
+| COMM 421 | 0 | 00425580 | [`Y_Misc_ScrCmd_STOP_TIME_LIMIT`](../src/Yajima/y_misc.c#@00425580) |
+| COMM 422 | 1 | 004255d0 | [`Y_Misc_ScrCmd_FREEZE_TIME_LIMIT`](../src/Yajima/y_misc.c#@004255d0) |
+| COMM 423 | 0 | 00425640 | [`Y_Misc_ScrCmd_GET_TIME_LIMIT_SECONDS`](../src/Yajima/y_misc.c#@00425640) |
+| COMM 424 | 1 | 00360cf0 | [`scrComuStartEntryList`](../src/Script/scrComuCommand.c#@00360cf0) |
+| COMM 425 | 0 | 00360d40 | [`scrComuGetPersonaSkills`](../src/Script/scrComuCommand.c#@00360d40) |
+| COMM 426 | 1 | 0010be60 | [`H_SfdPlayCmd_CALL_MOVIE`](../src/h_sfdply.c#@0010be60) |
+| COMM 427 | 0 | 0010bf40 | [`H_SfdPlayCmd_MOVIE_SYNC`](../src/h_sfdply.c#@0010bf40) |
+| COMM 428 | 2 | 001c4b30 | [`K_Cmd_RESRC_MDL_SET_COLLIS_RADIUS`](../src/Kosaka/k_command.c#@001c4b30) |
+| COMM 429 | 0 | 002d1560 | [`btlScrCmd_NO_OP`](../src/Battle/btlTarget.c#@002d1560) |
+| COMM 430 | 3 | 002cbba0 | [`btlAICommandSideSwitchIdQueryMyWeak`](../src/Battle/btlAIScript.c#@002cbba0) |
+| COMM 431 | 2 | 002cbcd0 | [`btlScriptIsSideUnitHitFlagged`](../src/Battle/btlAIScript.c#@002cbcd0) |
+| COMM 432 | 0 | 002d0d00 | [`btlScrCmdSetCameraStateCommand`](../src/Battle/btlTarget.c#@002d0d00) |
+| COMM 433 | 0 | 002d0d70 | [`btlScrCmdSetCameraStateAll`](../src/Battle/btlTarget.c#@002d0d70) |
+| COMM 434 | 6 | 002d0de0 | [`btlScrCmdMoveCameraToPoints`](../src/Battle/btlTarget.c#@002d0de0) |
+| COMM 435 | 6 | 002d0ef0 | [`btlScrCmdSetCameraPointsFirst`](../src/Battle/btlTarget.c#@002d0ef0) |
+| COMM 436 | 6 | 002d0f90 | [`btlScrCmdSetCameraPointsSecond`](../src/Battle/btlTarget.c#@002d0f90) |
+| COMM 437 | 1 | 002d1030 | [`btlScrCmdMoveCameraToStoredPoints`](../src/Battle/btlTarget.c#@002d1030) |
+| COMM 438 | 2 | 002d10f0 | [`btlTargetScriptEnqueue`](../src/Battle/btlTarget.c#@002d10f0) |
+| COMM 439 | 0 | 002d11d0 | [`btlScrCmdEnableRushToggle`](../src/Battle/btlTarget.c#@002d11d0) |
+| COMM 440 | 0 | 002d1210 | [`btlScrCmdDisableRushToggle`](../src/Battle/btlTarget.c#@002d1210) |
+| COMM 441 | 0 | 002d1260 | [`btlScrCmdShowPartyPanels`](../src/Battle/btlTarget.c#@002d1260) |
+| COMM 442 | 0 | 002d12a0 | [`btlScrCmdHidePartyPanels`](../src/Battle/btlTarget.c#@002d12a0) |
+| COMM 443 | 1 | 002cd690 | [`btlAICommandScriptPickHojo`](../src/Battle/btlAIScript.c#@002cd690) |
+| COMM 444 | 1 | 002cd740 | [`btlAICommandScriptPickNotHojo`](../src/Battle/btlAIScript.c#@002cd740) |
+| COMM 445 | 2 | 002d12e0 | [`btlScrCmdIsPlayingActionUnit`](../src/Battle/btlTarget.c#@002d12e0) |
+| COMM 446 | 2 | 002cbfd0 | [`btlAICommandSideSwitchQueryAnalyze`](../src/Battle/btlAIScript.c#@002cbfd0) |
+| COMM 447 | 0 | 0045eaf0 | [`Y_TimeLimit_CreateMNameEntryTask`](../src/Yajima/y_timeLimit.c#@0045eaf0) |
+| COMM 448 | 0 | 0045eba0 | [`Y_TimeLimit_IsMNameEntryDone`](../src/Yajima/y_timeLimit.c#@0045eba0) |
+| COMM 449 | 1 | 002d1180 | [`btlTargetScriptEnqueueS32`](../src/Battle/btlTarget.c#@002d1180) |
+| COMM 450 | 0 | 0027d810 | [`btlScrCmd_ENCOUNT_FADE`](../src/Battle/battle.c#@0027d810) |
+| COMM 451 | 0 | 0027d840 | [`btlScriptHasCmdTimer`](../src/Battle/battle.c#@0027d840) |
+| COMM 452 | 0 | 002d0c80 | [`btlScrCmdQueueNyxScene`](../src/Battle/btlTarget.c#@002d0c80) |
+| COMM 453 | 0 | 002d0c10 | [`btlScrCmdGetTurnsSinceMoonlessGownMark`](../src/Battle/btlTarget.c#@002d0c10) |
+| COMM 454 | 2 | 002cc0a0 | [`btlAICommandSideIdQueryMyAbleSkil`](../src/Battle/btlAIScript.c#@002cc0a0) |
+| COMM 455 | 1 | 002cc190 | [`btlAICommandScriptQueryMyHojo`](../src/Battle/btlAIScript.c#@002cc190) |
+| COMM 456 | 1 | 002cdda0 | [`btlAICommandScriptCountOwnHp`](../src/Battle/btlAIScript.c#@002cdda0) |
+| COMM 457 | 0 | 002cde10 | [`btlAICommandScriptAverageOwnLevel`](../src/Battle/btlAIScript.c#@002cde10) |
+| COMM 458 | 0 | 002cde60 | [`btlAICommandScriptAverageOppLevel`](../src/Battle/btlAIScript.c#@002cde60) |
+| COMM 459 | 1 | 002cded0 | [`btlAICommandScriptGetSkillElement`](../src/Battle/btlAIScript.c#@002cded0) |
+| COMM 460 | 1 | 002cef10 | [`btlAICommandScriptFindHighestLevelNomalUnitId`](../src/Battle/btlAIScript.c#@002cef10) |
+| COMM 461 | 1 | 002cf070 | [`btlAICommandScriptFindRandomHealthyNomalUnitId`](../src/Battle/btlAIScript.c#@002cf070) |
+| COMM 462 | 1 | 002cf1d0 | [`btlAICommandScriptFindHighestLevelImmuneUnitId`](../src/Battle/btlAIScript.c#@002cf1d0) |
+| COMM 463 | 2 | 002cc240 | [`btlAICommandSideIdQueryMyAttrSkil`](../src/Battle/btlAIScript.c#@002cc240) |
+| COMM 464 | 0 | 001c4f70 | [`K_Cmd_COUNT_ARAGAKI_EQUIPMENT`](../src/Kosaka/k_command.c#@001c4f70) |
+| COMM 465 | 1 | 001c5040 | [`K_Cmd_GET_ARAGAKI_EQUIPMENT_ID`](../src/Kosaka/k_command.c#@001c5040) |
+| COMM 466 | 1 | 002c74e0 | [`btlAICommandScriptSetWaitMessage`](../src/Battle/btlAIScript.c#@002c74e0) |
+| COMM 467 | 4 | 001c20b0 | [`K_Cmd_CHANGE_FIELD_CLEAR_VARIANT`](../src/Kosaka/Field/k_dungeon.c#@001c20b0) |
+| COMM 468 | 0 | 0027b460 | [`edSrRunCredits`](../src/Main/OpEd/ed_sr.c#@0027b460) |
+| COMM 469 | 1 | 001c5900 | [`K_Cmd_BEGIN_STATUS_CHECK`](../src/Kosaka/k_command.c#@001c5900) |
+| COMM 470 | 1 | 001c5980 | [`K_Cmd_END_STATUS_CHECK`](../src/Kosaka/k_command.c#@001c5980) |
+| COMM 471 | 0 | 004252d0 | [`Y_Misc_ScrCmd_START_STRATUM_PARTS_MODE0`](../src/Yajima/y_misc.c#@004252d0) |
+| COMM 472 | 0 | 00425320 | [`Y_Misc_ScrCmd_WAIT_STRATUM_PARTS_MODE0`](../src/Yajima/y_misc.c#@00425320) |
+| COMM 473 | 0 | 001c5180 | [`K_Cmd_COPY_ARAGAKI_EQUIPMENT_TO_STOCK`](../src/Kosaka/k_command.c#@001c5180) |
+| COMM 474 | 2 | 002cbd90 | [`btlScriptIsSideUnitLandedFlagged`](../src/Battle/btlAIScript.c#@002cbd90) |
+| COMM 475 | 2 | 002cbe50 | [`btlScriptIsSideUnitCriticalFlagged`](../src/Battle/btlAIScript.c#@002cbe50) |
+| COMM 476 | 2 | 002cbf10 | [`btlScriptIsSideUnitDownFlagged`](../src/Battle/btlAIScript.c#@002cbf10) |
+| COMM 477 | 2 | 001c2c80 | [`K_Cmd_RESRC_MODEL_SCALE`](../src/Kosaka/k_command.c#@001c2c80) |
+| COMM 478 | 0 | 002cc330 | [`btlAICommandScriptQueryIsInTurnOrder`](../src/Battle/btlAIScript.c#@002cc330) |
+| COMM 479 | 0 | 002d09d0 | [`btlAICommandScriptSetBossPersonaChangeAction`](../src/Battle/btlAIScript.c#@002d09d0) |
+| COMM 480 | 0 | 00188b50 | [`clndCreateGameClearDrawTask`](../src/datCalendar.c#@00188b50) |
+| COMM 481 | 0 | 00188be0 | [`clndIsGameClearDrawTaskDone`](../src/datCalendar.c#@00188be0) |
+| COMM 482 | 0 | 001c5460 | [`K_Cmd_GET_BGM`](../src/Kosaka/k_command.c#@001c5460) |
+| COMM 483 | 2 | 001c3270 | [`K_Cmd_GET_SOCIAL_LEVEL`](../src/Kosaka/k_command.c#@001c3270) |
+| COMM 484 | 0 | 001c3dc0 | [`K_Cmd_CLOSE_REPORT_MESSAGE`](../src/Kosaka/k_command.c#@001c3dc0) |
+| COMM 485 | 1 | 002cf340 | [`btlAICommandScriptCountHealthyNomalUnits`](../src/Battle/btlAIScript.c#@002cf340) |
+| COMM 486 | 0 | 00424f80 | [`Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS`](../src/Yajima/y_misc.c#@00424f80) |
+| COMM 487 | 0 | 001c5d30 | [`K_Cmd_START_TIME_LIMIT_CHECK`](../src/Kosaka/k_command.c#@001c5d30) |
+| COMM 488 | 0 | 001c5d80 | [`K_Cmd_WAIT_TIME_LIMIT_GAME_OVER`](../src/Kosaka/k_command.c#@001c5d80) |
+| COMM 489 | 0 | 001c5e60 | [`K_Cmd_CHK_SCENARIO_ANSWER`](../src/Kosaka/k_command.c#@001c5e60) |
+| COMM 490 | 1 | 001c48f0 | [`Cmd_CreateModelResource`](../src/Kosaka/k_command.c#@001c48f0) |
+| COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#@00188510) |
+| COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossVoiceCueId`](../src/Battle/btlAIScript.c#@002d0970) |
+| COMM 493 | 2 | 002cd9c0 | [`btlAICommandScriptSetCommandOverride`](../src/Battle/btlAIScript.c#@002cd9c0) |
+| COMM 494 | 0 | 0017fd30 | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#@0017fd30) |
+| COMM 495 | 1 | 0035fd00 | [`scrComuGetEquippedPersonaStat`](../src/Script/scrComuCommand.c#@0035fd00) |
+| COMM 496 | 0 | 0035fd80 | [`scrComuGetEquippedPersonaId`](../src/Script/scrComuCommand.c#@0035fd80) |
+| COMM 497 | 3 | 0035fc70 | [`scrComuAddPersonaBonusStatByPcId`](../src/Script/scrComuCommand.c#@0035fc70) |
+| COMM 498 | 0 | 001c5eb0 | [`K_Cmd_ROLL_PARTY_FATIGUE`](../src/Kosaka/k_command.c#@001c5eb0) |
+| COMM 499 | 0 | 001933d0 | [`hmallocCmdStartCarryOverImport`](../src/Kernel/h_fileSetup.c#@001933d0) |
+| COMM 500 | 0 | 00193460 | [`hmallocCmdPollCarryOverImport`](../src/Kernel/h_fileSetup.c#@00193460) |
+| COMM 501 | 2 | 001c2dd0 | [`K_Cmd_SET_NPC_SHADOW`](../src/Kosaka/k_command.c#@001c2dd0) |

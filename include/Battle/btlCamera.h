@@ -223,6 +223,25 @@ typedef struct BtlCamera
     u8 unkData6[0x02];
 } BtlCamera;
 
+#define BTLCAMERA_B64_FLAG_SPHERE_AXIS 0x10
+
+/* Initialization mask, not the running camera flags. */
+#define BTLCAMERA_B64_INIT_SPHERE_AXIS 0x8
+
+#define BTLCAMERA_CURVE_FLAG_SMOOTHSTEP 0x2
+#define BTLCAMERA_CURVE_FLAG_EASE 0x4
+
+/* Visibility bits in btlCameraSetupActionGeometry. */
+typedef enum BtlCameraGeometryMode
+{
+    BTLCAMERA_GEOMETRY_REVEAL_ACTOR = 0x1,
+    BTLCAMERA_GEOMETRY_REVEAL_TARGETS = 0x2,
+    BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS = 0x8,
+    BTLCAMERA_GEOMETRY_REVEAL_ALL = 0x40
+} BtlCameraGeometryMode;
+
+#define BTLCAMERA_SKILL_TARGETING 6
+
 /* Samples the camera key ring at its current time into a position and a rotation (btlMain.c). */
 u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rotation);
 
@@ -288,7 +307,7 @@ void btlCameraInit(void);
 void btlCameraClearActionRefs(BtlAction* action);
 u16 btlCameraGetState(void);
 void btlCameraFreeCurveSpline(void);
-void btlCameraLookAtQuat(void* out, const void* first, const void* second, const void* config);
+void btlCameraLookAtQuat(void* out, const void* first, const void* second, const RwV3d* config);
 void btlCameraKeyFrameCopy(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraKeyFrameCopy2(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraKeyFrameCopy3(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);

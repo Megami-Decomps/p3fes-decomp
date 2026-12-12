@@ -129,12 +129,12 @@ void brDataGetUpcomingSkills(DatPersonaWork* persona, u16* output, s32* outputCo
     *outputCount = outputSize;
 }
 
-/* In a member's level-sorted equipment preset table (BrDataEquipmentPreset, terminated by an all-zero record) find
- * the first index and the count of entries whose level is in (lowerBound, lowerBound + range]. */
-// Provisional name: 'Range' = first index + count of presets whose level lies in (lower, lower+range]; ran once (date 5/10)
-// FUN_001FB3F0
 #pragma optimization_level 2
 #pragma opt_loop_invariants on
+/* In a level-sorted preset table, write the first index and count for levels in (lowerBound, lowerBound + range],
+ * or two zeros if empty. Four zero equipment IDs terminate the scan regardless of level. */
+// Provisional name: 'Range' = first index + count of presets whose level lies in (lower, lower+range]; ran once (date 5/10)
+// FUN_001FB3F0
 void brDataFindEquipmentPresetRange(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 range,
                    s32* firstIndex, s32* indexCount)
 {
@@ -180,11 +180,12 @@ void brDataFindEquipmentPresetRange(const BrDataEquipmentPreset* entries, s32 lo
 }
 #pragma opt_loop_invariants off
 #pragma optimization_level 2
-/* Same search over a persona's learn table (DatPersonaLearnEntry, `capacity` entries, type 0 terminates): first index
- * and count of the entries whose level is in (lowerBound, lowerBound + range]. */
+#pragma opt_loop_invariants on
+/* Scan level-sorted entries up to capacity or type 0. Write the number of rows in (lowerBound, lowerBound + range]
+ * to *indexCount. Even if the count is zero, set *firstIndex to the index of the first row above lowerBound, or
+ * zero if none exists. */
 // Provisional name: 'Range' = first index + count of learn entries whose level lies in (lower, lower+range] (note: the in-tree comment says [lower, lower+range))
 // FUN_001FB4B0
-#pragma opt_loop_invariants on
 void brDataFindLearnRange(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
                    s32 range, s32* firstIndex, s32* indexCount)
 {
@@ -646,7 +647,7 @@ s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, 
         K_ASSERT(false, 0x24e);
         break;
     }
-    if ((entry->flags & 0x80) != 0) {
+    if ((entry->flags & BTLENCOUNT_FLAG_IGNORE_EXP_LEVEL_DIFFERENCE) != 0) {
         value = (f32)amount * growthRate;
         result = (s32)(battleRate * value);
     } else {

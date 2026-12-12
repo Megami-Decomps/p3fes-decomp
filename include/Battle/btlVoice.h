@@ -4,6 +4,14 @@
 #include "Utils.h"
 #include "Battle/btlPacket.h"
 
+/* AFS archive slots polled during battle voice startup. */
+typedef enum BtlVoiceAfsSlot
+{
+    BTLVOICE_AFS_SLOT_V450 = 3,
+    BTLVOICE_AFS_SLOT_V451 = 4,
+    BTLVOICE_AFS_SLOT_V452 = 5
+} BtlVoiceAfsSlot;
+
 typedef struct BtlPacket BtlPacket;
 typedef struct BtlAction BtlAction;
 typedef struct BtlCamera BtlCamera;
@@ -117,7 +125,7 @@ void btlBossOnActionCreate1A4(BtlAction* action);
 u32 btlBossGetMovePosition1A7(BtlAction* action, f32* position);
 u32 btlBossGetMovePosition1AA(BtlAction* action, f32* position);
 s16 btlVoiceGetVoiceCharId(BtlAction* action);
-BtlPacket* btlVoiceCreatePerEfect0Packet(u16 cutInVoice, u16 arg1);
+BtlPacket* btlVoiceCreatePerEfect0Packet(u16 cutInCharId, u16 personaId);
 BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId, u16 param);
 BtlPacket* btlVoiceCreatePerEfect0PlayPacket(void);
 BtlPacket* btlVoiceCreatePerEfect0EndPacket(void);

@@ -8,6 +8,7 @@
 #include "rw/rwplcore.h"
 #include "temporary.h"
 #include "h_sndcom.h"
+#include "hsndIds.h"
 
 #define HSND_CHANNEL_COUNT 6
 #define HSND_SLOT_COUNT    6
@@ -194,7 +195,7 @@ extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void H_Cdvd_StartAfsLoad(void* source, const char* name, s32 flags, void* callback);
-extern s32 func_0053c268(void* source);
+extern s32 func_0053c268(void* partitionId);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 // Provisional name: the callee func_0053b868 is a CRI AFS loader whose first argument is a partition id (btlSupport passes 3/4/5): the 4th argument may be the partition-information work area rather than the data destination, and the object size is unknown
 extern char gSndAfsDefaultLoadBuffer[];
@@ -328,7 +329,7 @@ extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void H_Cdvd_StartAfsLoad(void* source, const char* name, s32 flags, void* callback);
-extern s32 func_0053c268(void* source);
+extern s32 func_0053c268(void* partitionId);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
@@ -362,11 +363,11 @@ void H_Snd_Update(void)
         func_0054d3a8(sChannels[0].handle, false);
         {
             s32 status = func_0054d148(sChannels[0].handle);
-            if (status == 3)
+            if (status == HSND_PLAYBACK_INACTIVE)
             {
                 sChannels[0].active = false;
             }
-            else if (status == 4)
+            else if (status == HSND_PLAYBACK_RESTART_REQUIRED)
             {
                 H_Snd_StopChannel(HSND_CHANNEL_BGM);
                 H_Snd_StartChannel(0);
@@ -391,11 +392,11 @@ void H_Snd_Update(void)
             {
                 handle = &channel->handle;
                 status = func_0054d148(*handle);
-                if (status == 3)
+                if (status == HSND_PLAYBACK_INACTIVE)
                 {
                     channel->active = false;
                 }
-                else if (status == 4)
+                else if (status == HSND_PLAYBACK_RESTART_REQUIRED)
                 {
                     H_Snd_StopChannel((s16)i);
                     H_Snd_StartChannel((s16)i);
@@ -1042,9 +1043,9 @@ u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name)
 }
 
 // FUN_0010A4E0
-void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan)
+void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan)
 {
-    H_SndCom_PlayCue(bank, stream, variant, pan);
+    H_SndCom_PlayCue(bank, cueSlot, variant, pan);
 }
 
 /* True while channels 2-4 have an active stream whose status is not 3 (finished); false for the other channels. */
@@ -1173,7 +1174,7 @@ KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, void* source, void* callback,
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_AfsSetProc", 0x18BF, H_Snd_StreamTaskUpdate,
+    task = kwlnTaskCreate(parent, "H_AfsSetProc", KWLN_PRIO_ETC_DRAW, H_Snd_StreamTaskUpdate,
                           H_Snd_StreamTaskDestroy, work);
     if (task == NULL)
     {

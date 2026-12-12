@@ -1,4 +1,5 @@
 #include "Utils.h"
+#include "Main/Social/gc_model.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Panel/sfl_dataTwinTypes.h"
@@ -1340,7 +1341,7 @@ void sflDataUpdatePanelModel(PscModel* model)
     model->u.m01.b2[3].f20 = textureLow;
         break;
     }
-    if ((model->flags & 2) != 0) {
+    if ((model->flags & PSC_MODEL_ROTATING_OVERLAY) != 0) {
         switch (model->mode) {
         case 0: {
             f32 y;

@@ -170,4 +170,14 @@ typedef enum ItfMesChoiceCondition
     ITF_MES_COND_NOOP_25 = 25
 } ItfMesChoiceCondition;
 
+typedef enum FrFontEncoding
+{
+    FRFONT_TAG_PREFIX_MASK = 0xf0
+} FrFontEncoding;
+
+typedef enum FrFontRasterFlags
+{
+    FRFONT_RASTER_KEEP_WHILE_REFERENCED = 0x1
+} FrFontRasterFlags;
+
 #endif

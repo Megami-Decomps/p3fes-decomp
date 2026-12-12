@@ -132,7 +132,7 @@ void sdkLboxSetEntryText(KwlnTask* task, u32 id, const char* text)
     KWindowEntry* entry;
 
     entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
-    if (entry != NULL && entry->type == 0)
+    if (entry != NULL && entry->type == KLBOX_ENTRY_LABEL)
     {
         entry->type = 1;
         if (text != NULL)
@@ -150,7 +150,7 @@ void sdkLboxSetEntryInt(KwlnTask* task, u32 id, s32 value, s32 minValue,
     KWindowEntry* entry;
 
     entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
-    if (entry != NULL && entry->type == 0)
+    if (entry != NULL && entry->type == KLBOX_ENTRY_LABEL)
     {
         entry->type = 3;
         entry->intValue = value;
@@ -182,7 +182,7 @@ void sdkLboxSetEntryToggle(KwlnTask* task, u32 id, s32 value)
     KWindowEntry* entry;
 
     entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
-    if (entry != NULL && entry->type == 0)
+    if (entry != NULL && entry->type == KLBOX_ENTRY_LABEL)
     {
         entry->type = 2;
         entry->intValue = value;
@@ -199,7 +199,7 @@ void sdkLboxSetEntryFloat(KwlnTask* task, u32 id, s32 value, s32 minValue,
     KWindowEntry* entry;
 
     entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
-    if (entry != NULL && entry->type == 0)
+    if (entry != NULL && entry->type == KLBOX_ENTRY_LABEL)
     {
         entry->type = 4;
         entry->floatValue = (f32)value;

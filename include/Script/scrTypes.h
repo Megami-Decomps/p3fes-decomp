@@ -5,6 +5,8 @@ typedef enum
 {
     SCR_STACK_TYPE_INTEGER, // signed short or int
     SCR_STACK_TYPE_FLOAT,
+    SCR_STACK_TYPE_INT_VAR = 2,   // index into gScrMemory->i
+    SCR_STACK_TYPE_FLOAT_VAR = 3, // index into gScrMemory->f
     SCR_STACK_TYPE_ADDR = 4, // Not sure
     SCR_STACK_TYPE_STRING
 } ScrStackType;

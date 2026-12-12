@@ -41,4 +41,15 @@ u32 K_SceneDraw_IsKskWindowAnimating(const KwlnTask* task);
 void K_SceneDraw_SetKskWindowRequest(KwlnTask* task, u32 request);
 void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect);
 
+/* KWindowTaskWork.state. */
+enum KWindowState {
+    K_WINDOW_DRAW_RIGHT_EDGE = 2,
+    K_WINDOW_DRAW_BOTTOM_EDGE = 3,
+    K_WINDOW_DRAW_LEFT_EDGE = 4,
+    K_WINDOW_FADE_IN = 5,
+    K_WINDOW_LAYOUT = 6,
+    K_WINDOW_FADE_OUT = 7,
+    K_WINDOW_STOP = 8,
+};
+
 #endif

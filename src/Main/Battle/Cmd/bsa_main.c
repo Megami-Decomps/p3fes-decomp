@@ -18,6 +18,8 @@
 #include "h_snd.h"
 #include "GameIds/elementIds.h"
 #include "frFontIds.h"
+#include "hsndIds.h"
+#include "GameIds/arcanaIds.h"
 
 
 void datSetCharIdBit(u32 id);
@@ -182,7 +184,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     {
         void* bossImage;
 
-        if ((work->voice.flags & BSA_FLAG_BOSS) != 0 || work->ailment == 7)
+        if ((work->voice.flags & BSA_FLAG_BOSS) != 0 || work->ailment == ELEMENT_ALMIGHTY)
             bossImage = bpTexGetFrame(analyzeAtlas, 0x3c);
         else
             bossImage = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
@@ -340,7 +342,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].top, 0.0f);
         bpTexSetQuadDepth(&work->darkSkillRows[shadeIndex].bottom, 0.0f);
     }
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 0x15);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, HSND_BSE_ANALYZE_PANEL);
 }
 #pragma pop
 
@@ -975,7 +977,7 @@ void bsaMainUpdate(BsaWork* work)
             rgba[2] = 0xFF;
             rgba[3] = (u8)(255.0f * panelOpacity);
             bpTexSetQuadColor(work->enemyBadges, rgba);
-            if ((work->voice.flags & 0x80) || work->ailment == 7) {
+            if ((work->voice.flags & 0x80) || work->ailment == ELEMENT_ALMIGHTY) {
                 frame = bpTexGetFrame(analyzeAtlas, 0x3C);
             } else {
                 frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
@@ -1499,7 +1501,7 @@ void bsaMainDraw(BsaWork* work)
         (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 1, 2);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 2, 3);
-        if ((work->voice.flags & BSA_FLAG_BOSS) || work->ailment == 7) {
+        if ((work->voice.flags & BSA_FLAG_BOSS) || work->ailment == ELEMENT_ALMIGHTY) {
             frame = bpTexGetFrame(analyzeAtlas, 0x3c);
         } else {
             frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
@@ -1607,75 +1609,75 @@ BpTexFrameData* bsaMainGetTypeIconFrame(u32 type)
 
     table = bpResGetTexture(2);
     switch (type) {
-    case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-    case 8: case 9: case 10: case 0xb: case 0xc: case 0xd: case 0xe:
-    case 0xf: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14:
-    case 0x15: case 0x16:
+    case 1: case ARCANA_MAGICIAN: case ARCANA_PRIESTESS: case ARCANA_EMPRESS: case ARCANA_EMPEROR: case ARCANA_HIEROPHANT: case ARCANA_LOVERS:
+    case ARCANA_CHARIOT: case ARCANA_JUSTICE: case ARCANA_HERMIT: case ARCANA_FORTUNE: case ARCANA_STRENGTH: case ARCANA_HANGED_MAN: case ARCANA_DEATH:
+    case ARCANA_TEMPERANCE: case ARCANA_DEVIL: case ARCANA_TOWER: case ARCANA_STAR: case ARCANA_MOON: case ARCANA_SUN:
+    case ARCANA_JUDGMENT: case ARCANA_AEON:
         switch (type) {
         case 1:
             frame = 0xa;
             break;
-        case 2:
+        case ARCANA_MAGICIAN:
             frame = 0xb;
             break;
-        case 3:
+        case ARCANA_PRIESTESS:
             frame = 0xc;
             break;
-        case 4:
+        case ARCANA_EMPRESS:
             frame = 0xd;
             break;
-        case 5:
+        case ARCANA_EMPEROR:
             frame = 0xe;
             break;
-        case 6:
+        case ARCANA_HIEROPHANT:
             frame = 0xf;
             break;
-        case 7:
+        case ARCANA_LOVERS:
             frame = 0x10;
             break;
-        case 8:
+        case ARCANA_CHARIOT:
             frame = 0x11;
             break;
-        case 9:
+        case ARCANA_JUSTICE:
             frame = 0x12;
             break;
-        case 10:
+        case ARCANA_HERMIT:
             frame = 0x13;
             break;
-        case 0xb:
+        case ARCANA_FORTUNE:
             frame = 0x14;
             break;
-        case 0xc:
+        case ARCANA_STRENGTH:
             frame = 0x15;
             break;
-        case 0xd:
+        case ARCANA_HANGED_MAN:
             frame = 0;
             break;
-        case 0xe:
+        case ARCANA_DEATH:
             frame = 1;
             break;
-        case 0xf:
+        case ARCANA_TEMPERANCE:
             frame = 2;
             break;
-        case 0x10:
+        case ARCANA_DEVIL:
             frame = 3;
             break;
-        case 0x11:
+        case ARCANA_TOWER:
             frame = 4;
             break;
-        case 0x12:
+        case ARCANA_STAR:
             frame = 5;
             break;
-        case 0x13:
+        case ARCANA_MOON:
             frame = 6;
             break;
-        case 0x14:
+        case ARCANA_SUN:
             frame = 7;
             break;
-        case 0x15:
+        case ARCANA_JUDGMENT:
             frame = 8;
             break;
-        case 0x16:
+        case ARCANA_AEON:
             frame = 9;
             break;
         default:

@@ -1,5 +1,6 @@
 #include "Event/Fcl/fclRound2Ids.h"
 #include "nmCmdListIds.h"
+#include "Kernel/Kwln/kwlnTask.h"
 
 
 
@@ -120,33 +121,33 @@ u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, cons
         case 1:
             H_Maestro_SetAlphaMult(group->task, 1.0f);
             break;
-        case 2:
+        case FCL_MAESTRO_OP_DEACTIVATE:
             break;
-        case 3:
+        case FCL_MAESTRO_OP_FADE_IN:
             H_Maestro_SetAlphaMult(group->task, 0.0f);
-            group->flags |= 1;
+            group->flags |= FCL_MAESTRO_FADE_IN;
             group->fadeIn = 10;
             group->elapsed = 0;
             break;
-        case 4:
+        case FCL_MAESTRO_OP_FADE_OUT:
             H_Maestro_SetAlphaMult(group->task, 1.0f);
-            group->flags |= 2;
+            group->flags |= FCL_MAESTRO_FADE_OUT;
             group->fadeOut = 10;
             group->elapsed = 0;
             break;
         }
         return 0;
     } else if (group->task != NULL) {
-        if (kwlnTaskGetState(group->task) == 3) {
+        if (kwlnTaskGetState(group->task) == KWLNTASK_STATE_DESTROY) {
             K_Assert("fclShopBGManager.c", 0x33c);
         }
-        if ((group->flags & 1) != 0) {
+        if ((group->flags & FCL_MAESTRO_FADE_IN) != 0) {
             group->elapsed++;
             H_Maestro_SetAlphaMult(group->task, (f32)(group->elapsed) / (f32)group->fadeIn);
             if (group->elapsed >= group->fadeIn) {
                 group->flags &= ~1;
             }
-        } else if ((group->flags & 2) != 0) {
+        } else if ((group->flags & FCL_MAESTRO_FADE_OUT) != 0) {
             group->elapsed++;
             H_Maestro_SetAlphaMult(group->task, 1.0f - (f32)(group->elapsed) / (f32)group->fadeOut);
             if (group->elapsed >= group->fadeOut) {
@@ -212,52 +213,52 @@ u32 fclShopBgAdvanceSubtitleSync(u32 unused0, FclShopBgObject *object, FclShopBg
             fclShopSubtitleNodeShow(1);
             break;
         case 6:
-            fclShopSubtitleNodeShow(2);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_BUY_LIST);
             break;
         case 11:
-            fclShopSubtitleNodeShow(3);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_BUY_QUANTITY);
             break;
         case 7:
-            fclShopSubtitleNodeShow(4);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_SELL_LIST);
             break;
         case 12:
-            fclShopSubtitleNodeShow(5);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_SELL_QUANTITY);
             break;
         case 8:
-            fclShopSubtitleNodeShow(6);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_BUY_SLIDE);
             break;
         case 13:
-            fclShopSubtitleNodeShow(7);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_BUY_FADE);
             break;
         case 9:
-            fclShopSubtitleNodeShow(8);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_SELL_SLIDE);
             break;
         case 14:
-            fclShopSubtitleNodeShow(9);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_SELL_FADE);
             break;
         case 15:
-            fclShopSubtitleNodeShow(10);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_TRADE_DEFAULT_START);
             break;
         case 16:
-            fclShopSubtitleNodeShow(11);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_TRADE_DEFAULT_END);
             break;
         case 17:
-            fclShopSubtitleNodeShow(12);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_TRADE_ALT_START);
             break;
         case 18:
-            fclShopSubtitleNodeShow(13);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_TRADE_ALT_END);
             break;
         case 19:
-            fclShopSubtitleNodeShow(14);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_FUSION_BASE_START);
             break;
         case 20:
-            fclShopSubtitleNodeShow(15);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_FUSION_BASE_END);
             break;
         case 21:
-            fclShopSubtitleNodeShow(16);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_FUSION_PERSONA_START);
             break;
         case 22:
-            fclShopSubtitleNodeShow(17);
+            fclShopSubtitleNodeShow(FCL_SUBTITLE_FUSION_PERSONA_END);
         }
     }
     return 1;
@@ -300,14 +301,14 @@ u32 fclShopBgAdvanceNodeRelease(u32 unused0, FclShopBgObject *object, FclShopBgM
 static inline void fclShopBgIconFadeIn(FclShopBgIcon *icon)
 {
     icon->baseAlpha = 255;
-    icon->flags |= 1;
+    icon->flags |= FCL_ICON_FADE_IN;
     icon->flags &= ~8;
 }
 
 static inline void fclShopBgIconFadeOut(FclShopBgIcon *icon)
 {
-    icon->flags |= 2;
-    icon->flags |= 8;
+    icon->flags |= FCL_ICON_FADE_OUT;
+    icon->flags |= FCL_ICON_FINISH;
 }
 
 /* measured: 004113F0 nd 335 -> 0; keep the fade constants outside the icon loop. */
@@ -350,18 +351,18 @@ u32 fclShopBgAdvanceWeaponNameTiles(u32 unused, FclShopBgObject *object, const F
         for (i = 0; i < 4; i++) {
             FclShopBgIcon *icon = &work->icon[i];
             u32 flags = icon->flags;
-            if ((flags & 4) != 0) {
-                if ((flags & 8) != 0) {
+            if ((flags & FCL_ICON_WAITING) != 0) {
+                if ((flags & FCL_ICON_FINISH) != 0) {
                     done++;
                 } else {
                     icon->delay--;
                     if (icon->delay <= 0) {
                         icon->delay = -100;
                         icon->flags &= ~4;
-                        icon->flags |= 1;
+                        icon->flags |= FCL_ICON_FADE_IN;
                     }
                 }
-            } else if ((flags & 1) != 0) {
+            } else if ((flags & FCL_ICON_FADE_IN) != 0) {
                 icon->frame++;
                 icon->alpha = icon->baseAlpha * icon->frame / 10;
                 if (icon->frame >= 10) {
@@ -369,14 +370,14 @@ u32 fclShopBgAdvanceWeaponNameTiles(u32 unused, FclShopBgObject *object, const F
                     icon->alpha = icon->baseAlpha;
                     icon->frame = 0;
                 }
-            } else if ((flags & 2) != 0) {
+            } else if ((flags & FCL_ICON_FADE_OUT) != 0) {
                 s16 alpha;
                 icon->frame++;
                 alpha = icon->baseAlpha;
                 icon->alpha = alpha - alpha * icon->frame / 10;
                 if (icon->frame >= 10) {
                     icon->flags &= ~2;
-                    icon->flags |= 4;
+                    icon->flags |= FCL_ICON_WAITING;
                     icon->alpha = 0;
                     icon->frame = 0;
                     icon->delay = 126;
@@ -421,7 +422,7 @@ typedef struct {
 
 static inline void fclShopBgIconReset(FclShopBgIcon *icon)
 {
-    icon->flags |= 4;
+    icon->flags |= FCL_ICON_WAITING;
     icon->flags &= ~8;
 }
 
@@ -433,8 +434,8 @@ static inline void fclShopBgBadgeSet(FclShopBgIcon *icon, s16 x, s16 y, s16 dela
     icon->y = y;
     icon->baseAlpha = 255;
     icon->delay = delay;
-    icon->flags |= 4;
-    icon->flags |= 1;
+    icon->flags |= FCL_ICON_WAITING;
+    icon->flags |= FCL_ICON_FADE_IN;
     icon->flags &= ~8;
 }
 
@@ -500,14 +501,14 @@ u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclS
         s32 done = 0;
         for (i = 0; i < 5; i++) {
             FclShopBgIcon *icon = &work->icon[i];
-            if ((icon->flags & 4) != 0) {
-                if ((icon->flags & 8) != 0) {
+            if ((icon->flags & FCL_ICON_WAITING) != 0) {
+                if ((icon->flags & FCL_ICON_FINISH) != 0) {
                     done++;
                 } else {
                     if (--icon->delay <= 0) {
                         icon->delay = 0;
                         icon->flags &= ~4;
-                        icon->flags |= 1;
+                        icon->flags |= FCL_ICON_FADE_IN;
                         icon->x = icon->startX;
                         icon->y = icon->startY;
                     }
@@ -516,14 +517,14 @@ u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclS
                 s16 delay = ++icon->delay;
                 RwV2d *motion;
                 if (delay >= 80) {
-                    if ((icon->flags & 2) == 0) {
-                        icon->flags |= 2;
+                    if ((icon->flags & FCL_ICON_FADE_OUT) == 0) {
+                        icon->flags |= FCL_ICON_FADE_OUT;
                     }
                 }
                 motion = &drift[i];
                 icon->x = (s16)(icon->x + ((255 - icon->alpha) * (64.0f * motion->x)) / 255.0f);
                 icon->y = (s16)(icon->y + ((255 - icon->alpha) * (64.0f * motion->y)) / 255.0f);
-                if ((icon->flags & 1) != 0) {
+                if ((icon->flags & FCL_ICON_FADE_IN) != 0) {
                     icon->frame++;
                     icon->alpha = icon->baseAlpha * icon->frame / 10;
                     if (icon->frame >= 10) {
@@ -531,14 +532,14 @@ u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclS
                         icon->alpha = icon->baseAlpha;
                         icon->frame = 0;
                     }
-                } else if ((icon->flags & 2) != 0) {
+                } else if ((icon->flags & FCL_ICON_FADE_OUT) != 0) {
                     s16 alpha;
                     icon->frame++;
                     alpha = icon->baseAlpha;
                     icon->alpha = (s16)(alpha - alpha * sinf(gHalfPi * icon->frame / 14.0f));
                     if (icon->frame >= 14) {
                         icon->flags &= ~2;
-                        icon->flags |= 4;
+                        icon->flags |= FCL_ICON_WAITING;
                         icon->alpha = 0;
                         icon->frame = 0;
                         icon->delay = 25;
@@ -948,13 +949,13 @@ u32 fclShopBgAdvanceSchoolStoreSpinTiles(FclShopBgManager *unused, FclShopBgLaye
         case 1:
             index = 0;
             break;
-        case 4:
+        case FCL_BG_OP_EXIT:
             index = 1;
             break;
-        case 5:
+        case FCL_SCHOOL_KANJI_BUY_IN:
             index = 2;
             break;
-        case 10:
+        case FCL_SCHOOL_KANJI_BUY_OUT:
             index = 3;
             break;
         }
@@ -1382,31 +1383,31 @@ u32 fclShopBgAdvanceAntiqueSubmenuDecorations(FclShopBgManager *title, FclShopBg
     if (event != NULL) {
         s32 mode = event->operation - 23;
         work->mode = mode;
-        if (event->operation == 25 || event->operation == 26) {
+        if (event->operation == FCL_ANTIQUE_DECOR_ENTER_PERSONAS || event->operation == FCL_ANTIQUE_DECOR_LEAVE_PERSONAS) {
             FclShopMain *main = nmSeqGetExtra(fclShopGetContext());
             FclShopSeqWork *itemWindow = nmSeqNodeGetWork(main->nodes[FCL_SHOP_NODE_ARMSCOMBINE - 1]);
             FclShopListNode *entry = ((FclShopListMeta *)itemWindow->seq->list.cursor->obj)->data;
             memcpy(&work->item, &entry->item, sizeof(work->item));
         }
         switch (event->operation) {
-        case 23:
-        case 25:
-        case 27:
-        case 29:
-        case 31:
-        case 33:
+        case FCL_ANTIQUE_DECOR_ENTER_BASE:
+        case FCL_ANTIQUE_DECOR_ENTER_PERSONAS:
+        case FCL_ANTIQUE_DECOR_ENTER_PREVIEW:
+        case FCL_ANTIQUE_DECOR_ENTER_BUY:
+        case FCL_ANTIQUE_DECOR_ENTER_TRADE_DEFAULT:
+        case FCL_ANTIQUE_DECOR_ENTER_TRADE_ALT:
         {
             fclShopBgSeedPose(work->parts, layouts, mode);
             work->phase = 0;
             work->frame = 0;
             break;
         }
-        case 24:
-        case 26:
-        case 28:
-        case 30:
-        case 32:
-        case 34:
+        case FCL_ANTIQUE_DECOR_LEAVE_BASE:
+        case FCL_ANTIQUE_DECOR_LEAVE_PERSONAS:
+        case FCL_ANTIQUE_DECOR_LEAVE_PREVIEW:
+        case FCL_ANTIQUE_DECOR_LEAVE_BUY:
+        case FCL_ANTIQUE_DECOR_LEAVE_TRADE_DEFAULT:
+        case FCL_ANTIQUE_DECOR_LEAVE_TRADE_ALT:
         {
             fclShopBgSeedPose(work->parts, layouts, mode);
             work->phase = 0;
@@ -1722,34 +1723,34 @@ u32 fclShopBgAdvanceAntiqueBackdropGroups(FclShopBgManager *title, FclShopBgLaye
         work->phase = 0;
         work->frame = 0;
         switch (event->operation) {
-        case 5:
+        case FCL_ANTIQUE_BACKDROP_ROOT_IN:
             work->mode = 0;
             break;
-        case 10:
+        case FCL_ANTIQUE_BACKDROP_ROOT_OUT:
             work->mode = 1;
             break;
-        case 6:
+        case FCL_ANTIQUE_BACKDROP_FUSION_PICK_IN:
             work->mode = 2;
             break;
-        case 11:
+        case FCL_ANTIQUE_BACKDROP_FUSION_PICK_OUT:
             work->mode = 3;
             break;
-        case 7:
+        case FCL_ANTIQUE_BACKDROP_TRADE_IN:
             work->mode = 4;
             break;
-        case 12:
+        case FCL_ANTIQUE_BACKDROP_TRADE_OUT:
             work->mode = 5;
             break;
-        case 8:
+        case FCL_ANTIQUE_BACKDROP_PREVIEW_IN:
             work->mode = 6;
             break;
-        case 13:
+        case FCL_ANTIQUE_BACKDROP_PREVIEW_OUT:
             work->mode = 7;
             break;
-        case 9:
+        case FCL_ANTIQUE_BACKDROP_BUY_IN:
             work->mode = 8;
             break;
-        case 14:
+        case FCL_ANTIQUE_BACKDROP_BUY_OUT:
             work->mode = 9;
             break;
         }
@@ -1967,7 +1968,7 @@ u32 fclShopBgAdvanceAntiqueComparison(FclShopBgManager *title, FclShopBgLayer *r
     if (event != NULL) {
         if (event->operation == 1) {
             work->mode = 0;
-        } else if (event->operation == 4) {
+        } else if (event->operation == FCL_BG_OP_EXIT) {
             work->mode = 1;
         }
         switch (event->operation) {
@@ -1989,11 +1990,11 @@ u32 fclShopBgAdvanceAntiqueComparison(FclShopBgManager *title, FclShopBgLayer *r
             memcpy(&work->bought, &itemEntry->item, sizeof(work->bought));
             break;
         }
-        case 4:
+        case FCL_BG_OP_EXIT:
             work->phase = 0;
             work->frame = 0;
             break;
-        case 2:
+        case FCL_BG_OP_DEACTIVATE:
             break;
         }
         {
@@ -2113,9 +2114,9 @@ void fclShopBgDrawComparisonPersona(FclShopBgManager* title, FclShopBgLayer* row
 
     sprintf(text, sFclShopBgNumberFormat, persona->level);
     if (persona->level < 10) {
-        fclDrawNumber(left + 0x47, top + 0x24, 0.0f, alpha, 2, text, 2);
+        fclDrawNumber(left + 0x47, top + 0x24, 0.0f, alpha, 2, text, FCL_NUMBER_ALIGN_CENTER);
     } else {
-        fclDrawNumber(left + 0x42, top + 0x24, 0.0f, alpha, 2, text, 2);
+        fclDrawNumber(left + 0x42, top + 0x24, 0.0f, alpha, 2, text, FCL_NUMBER_ALIGN_CENTER);
     }
     frFontDrawTextWidthScaled(left + 0x60, top + 0x1b, 0.0f, alpha | 0xffffff00U, 5, 1,
                  gDatPersonaNames[persona->id].text, 0, 0x78);
@@ -2172,7 +2173,7 @@ void fclShopBgDrawComparisonStats(FclShopBgManager* title, FclShopBgLayer* row, 
     fclDrawPackSprite(x + 0x17d, y + 0xb3, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
         sprintf(text, sFclShopBgNumberFormat, bought->stat[0]);
-        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xb3 + offsets[0].second, 0.0f, alpha, 1, text, 2);
+        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xb3 + offsets[0].second, 0.0f, alpha, 1, text, FCL_NUMBER_ALIGN_CENTER);
     } else {
         fclDrawPackSprite(x + 0x17d, y + 0xb3, depth, alpha, 0xb7, 0);
     }
@@ -2181,18 +2182,18 @@ void fclShopBgDrawComparisonStats(FclShopBgManager* title, FclShopBgLayer* row, 
     equippedY = offsets[1].second;
     equippedXOffset = offsets[1].first;
     equippedX = x + 0x17d + equippedXOffset;
-    fclDrawNumber(equippedX, y + 0xb3 + equippedY, 0.0f, alpha, 1, text, 2);
+    fclDrawNumber(equippedX, y + 0xb3 + equippedY, 0.0f, alpha, 1, text, FCL_NUMBER_ALIGN_CENTER);
 
     fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb5, 0);
     if ((u8)bought->attrs != 13) {
         sprintf(text, sFclShopBgNumberFormat, bought->stat[1]);
-        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xcf + offsets[0].second, 0.0f, alpha, 1, text, 2);
+        fclDrawNumber(x + 0x17d + offsets[0].first, y + 0xcf + offsets[0].second, 0.0f, alpha, 1, text, FCL_NUMBER_ALIGN_CENTER);
     } else {
         fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb7, 0);
     }
     fclDrawPackSprite(x + 0x17d, y + 0xcf, depth, alpha, 0xb6, 0);
     sprintf(text, sFclShopBgNumberFormat, equipped->stat[1]);
-    fclDrawNumber(equippedX, y + 0xcf + equippedY, 0.0f, alpha, 1, text, 2);
+    fclDrawNumber(equippedX, y + 0xcf + equippedY, 0.0f, alpha, 1, text, FCL_NUMBER_ALIGN_CENTER);
 }
 #pragma pop
 #pragma opt_propagation reset

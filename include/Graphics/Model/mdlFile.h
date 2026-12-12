@@ -28,7 +28,7 @@ void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 
 void mdlEffectListUpdatePoses(MdlEffectListNode** list, Model* model);
 u32 mdlCreateSharedWrapper(const void *source, s32 size);
-void mdlAttachmentSetColor(u8 *attachment, void *model);
+void mdlAttachmentSetColor(u8 *attachment, void *color);
 u32 mdlFileIsAltVariantUnlocked(u16 type, u16 id);
 u32 mdlCueOwnerPoll(MdlCueOwner *owner);
 void mdlCueOwnerInit(MdlCueOwner *owner);

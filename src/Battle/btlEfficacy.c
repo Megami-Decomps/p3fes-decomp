@@ -1,6 +1,7 @@
 #include "Kosaka/k_assert.h"
 #include "rw/std/stdlib.h"
 #include "Battle/btlSkillData.h"
+#include "GameIds/charIds.h"
 #include "Battle/btlTarget.h"
 #include "Battle/btlTargetGeometry.h"
 #include "include_asm.h"
@@ -35,6 +36,7 @@
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
 #include "g_flags.h"
+#include "Battle/btlActionHitFlags.h"
 
 void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
@@ -312,7 +314,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
         {
             s32 outFlag;
             K_ASSERT(unit->charId < 0x150, 0x37e);
-            if ((action->activeFlags & 0x20) == 0)
+            if ((action->activeFlags & BTLACTION_ACTIVE_REWARDED) == 0)
             {
                 u32 rawValue;
                 f32 expMultiplier;
@@ -320,7 +322,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 u32 amount;
                 u16 personaId;
                 int found;
-                action->activeFlags |= 0x20;
+                action->activeFlags |= BTLACTION_ACTIVE_REWARDED;
                 rawValue = datCalcGetEnemyExperience(unit->datUnit);
                 expMultiplier = K_FldDungeon_GetExpMultiplier();
                 value = (f32)rawValue;
@@ -365,10 +367,10 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                     gBtl->result.flags |= 2;
                 switch (unit->datUnit->id)
                 {
-                case 0xc1: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_REAPER; break;
-                case 0xc2: gBtl->resultBonusFlags |= 2; break;
-                case 0xc3: gBtl->resultBonusFlags |= 4; break;
-                case 0xc4: gBtl->resultBonusFlags |= 8; break;
+                case CHAR_THE_REAPER: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_REAPER; break;
+                case 0xc2: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_0C2; break;
+                case 0xc3: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_0C3; break;
+                case 0xc4: gBtl->resultBonusFlags |= BTL_RESULT_BONUS_KILLED_0C4; break;
                 default: break;
                 }
             }
@@ -413,7 +415,9 @@ void btlTargetPacketAddPending(void* arg)
     work->action->unit->packetCount++;
 }
 
-/* Update of the target result packet: apply the stored hit result to the unit. */
+/* After HAS_UNIT, Battle mask 0x10 gates HP/SP and the damage flash for a PC that lost either.
+ * Mask 0x20 gates bad-status turns, set and clear. A nonzero result.baseValue applies buffs
+ * outside both gates. */
 // FUN_002D79A0
 u32 btlTargetUpdateResultPacket(void *packetWork)
 {
@@ -432,13 +436,13 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
     oldDown = datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_OVERHEAT);
 
     if ((work->targetFlags & 2) != 0)
-        action->flags |= 0x1000;
+        action->flags |= BTL_ACTION_FLAG_HIT_CRITICAL;
     if ((work->targetFlags & 4) != 0)
-        action->flags |= 0x800;
+        action->flags |= BTL_ACTION_FLAG_HIT_WEAK;
     if ((work->result.statusFlags & UNIT_BADSTATUS_DOWN) != 0)
-        action->flags |= 0x2000;
+        action->flags |= BTL_ACTION_FLAG_DOWN;
 
-    if ((gBtl->flags & 0x10) != 0)
+    if ((gBtl->flags & BTL_FLAG_APPLY_HP_SP) != 0)
     {
         datCalcAddHp(unit->datUnit, work->result.hpDelta);
         datCalcAddSp(unit->datUnit, work->result.spDelta);
@@ -446,7 +450,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
         if (((work->result.hpDelta < 0) || (work->result.spDelta < 0)) && (unit->genus == UNIT_GENUS_PC))
             FUN_001feea0(unit->charId); /* bpRootStartPanelDamageFlash, called without its prototype: the u16 goes as loaded */
     }
-    if ((gBtl->flags & 0x20) != 0)
+    if ((gBtl->flags & BTL_FLAG_APPLY_STATUS) != 0)
     {
         btlSupportClearBadStatusTurns(action, work->result.statusFlags);
         datCalcSetBadStatus(unit->datUnit, work->result.statusFlags);
@@ -1060,13 +1064,13 @@ s32 btlEfficacyGetResultIndexOnWin(BtlAction* action)
     {
         return -1;
     }
-    if (datGetFlag(0x1362) != 0)
+    if (datGetFlag(FLG_MONORAIL_WIN_OVERRIDE) != 0)
     {
-        if (datGetFlag(0x1361) != 0)
+        if (datGetFlag(FLG_MONORAIL_WIN_EVE151) != 0)
         {
             return 0x1ba;
         }
-        if (datGetFlag(0x1360) != 0)
+        if (datGetFlag(FLG_MONORAIL_WIN_EVE149) != 0)
         {
             return 0x1bc;
         }
@@ -1181,11 +1185,10 @@ s32 btlEfficacyGetResultIndexForConditionTired(BtlAction* action)
     }
 }
 
-/* Selector for sound event 19 (retail table 0x006978f0): record 0xe8 when mode is non-zero, 0xe9 when the action has
- * flags 0x1800, otherwise 0xe6 or 0xe7 by btlSupportIsCharEventFlagSet(6); the record does not depend on the
- * character. */
+/* Leader-down sound selector (event 19, table 0x006978f0): return 0xe8 for nonzero mode (UNIT_BADSTATUS_DEAD in
+ * the result), else 0xe9 for either action flag in 0x1800, else 0xe7 if Fuuka's event flag is set or 0xe6 if
+ * clear. */
 // FUN_002d8e80
-
 s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
 {
     s32 result;
@@ -1194,7 +1197,7 @@ s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
     {
         result = 0xe8;
     }
-    else if ((action->flags & 0x1800) != 0)
+    else if ((action->flags & (BTL_ACTION_FLAG_HIT_WEAK | BTL_ACTION_FLAG_HIT_CRITICAL)) != 0)
     {
         result = 0xe9;
     }
@@ -2351,19 +2354,19 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
                     entry = &list[count];
                     entry->voiceId = -1;
                     switch (datGetPhysicalCondition(unit->charId)) {
-                    case 2:
+                    case PHYSICAL_CONDITION_GREAT:
                         entry->voiceId = 0x186;
                         break;
-                    case 1:
+                    case PHYSICAL_CONDITION_GOOD:
                         entry->voiceId = -1;
                         break;
-                    case 3:
+                    case PHYSICAL_CONDITION_TIRED:
                         entry->voiceId = 0x187;
                         break;
-                    case 4:
+                    case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                         entry->voiceId = -1;
                         break;
-                    case 5:
+                    case PHYSICAL_CONDITION_SICK:
                         entry->voiceId = 0x188;
                         break;
                     }
@@ -2577,31 +2580,31 @@ u32 btlEfficacyGetResultIndexForNyxSceneCue(u32 first, u32 command, u32 third, u
 {
     switch (command)
     {
-        case 0x1cf:
+        case BTL_NYX_CUE_BANK_2:
             gBtl->soundBank = 2;
             break;
-        case 0x1d0:
+        case BTL_NYX_CUE_BANK_3:
             gBtl->soundBank = 3;
             break;
-        case 0x1d1:
+        case BTL_NYX_CUE_BANK_4:
             gBtl->soundBank = 4;
             break;
-        case 0x1d2:
+        case BTL_NYX_CUE_BANK_5:
             gBtl->soundBank = 5;
             break;
-        case 0x1d3:
+        case BTL_NYX_CUE_BANK_7:
             gBtl->soundBank = 7;
             break;
-        case 0x1d4:
+        case BTL_NYX_CUE_BANK_8:
             gBtl->soundBank = 8;
             break;
-        case 0x1d5:
+        case BTL_NYX_CUE_BANK_9:
             gBtl->soundBank = 9;
             break;
-        case 0x1d6:
+        case BTL_NYX_CUE_BANK_10:
             gBtl->soundBank = 10;
             break;
-        case 0x1d7:
+        case BTL_NYX_CUE_BANK_6:
             gBtl->soundBank = 6;
             break;
         default:

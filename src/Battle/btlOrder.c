@@ -5,7 +5,7 @@
 #include "temporary.h"
 #include "Main/Battle/Data/datCalc.h"
 extern u8 gBtlOrderPartyLotWeights[8];
-extern u32 datCalcGetTotalStat(DatUnit* unit, u32 field);
+extern u32 datCalcGetTotalStat(DatUnit* unit, u32 statId);
 
 /* Removes `action` from the first arrSize entries of the list, shifts the following entries down and NULL-fills the
  * tail; returns 1 when it was found. */
@@ -685,20 +685,22 @@ void btlOrderUpdate(void)
             {
                 if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) != 0)
                 {
-                    actions[0]->state = 9;
+                    actions[0]->state = BTLACTION_STATE_AUTO;
                 }
                 else if (gBtl->actionList.head == actions[0])
                 {
-                    actions[0]->state = 5;
+                    actions[0]->state = BTLACTION_STATE_COMMAND;
                 }
                 else
                 {
-                    actions[0]->state = 8;
+                    actions[0]->state = BTLACTION_STATE_AI;
                 }
             }
             else
             {
-                actions[0]->state = 8;
+                /* For EC, record AI as the continuation, then enter START. Order runs after the
+                 * action update pass; state initializers run immediately. */
+                actions[0]->state = BTLACTION_STATE_AI;
             }
 
             btlActionSetState(actions[0], BTLACTION_STATE_START);

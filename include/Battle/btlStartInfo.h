@@ -24,4 +24,10 @@ typedef struct BtlStartInfo
 } BtlStartInfo;
 typedef char BtlStartInfoSizeCheck[(sizeof(BtlStartInfo) == 0x34) ? 1 : -1];
 
+/* BtlStartInfo.openingFlags at the field-to-battle handoff. The first two bits can coexist; neither alone guarantees initiative. */
+#define BTL_OPENING_ENEMY_INITIATED            0x1
+#define BTL_OPENING_ENEMY_ENGAGING_OR_PURSUING 0x2
+#define BTL_OPENING_EXISTING_SKIRMISH          0x4
+#define BTL_OPENING_ENEMY_WILL_NOT_ENGAGE      0x8
+
 #endif

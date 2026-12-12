@@ -38,8 +38,8 @@ extern void brDataFindLearnRange(u8* entries, s32 capacity, s32 lowerBound, u8 r
 extern u16 brDataChooseShiftPersona();
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
-extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
-extern void sdkSndStartStream(s32 bank, s32 stream, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
 extern DatPersonaWork* datPersonaGetHeroPersonaById(u16 personaId);
 extern s32 brpSeqCountSkillsToLearn(void);
 extern u32 brpSeqHasBirthReward(void);
@@ -79,7 +79,7 @@ s32 brpSeqCountFurtherUpcomingSkills(void);
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern void func_00272330(void *task);
+extern void func_00272330(void *work);
 extern void printf(const void *message, ...);
 #define opTexW(resource, frame) \
     ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
@@ -288,7 +288,7 @@ void brpSeqUpdate(void)
                         nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         nmMesWindowRequestCurrentMessage(BRP_MSG_PARAMUP);
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 1);
                     } else {
                         brpParamStartStatGainFade();
                         work->statStep = 1;
@@ -327,7 +327,7 @@ void brpSeqUpdate(void)
                     }
                 }
                 break;
-            case 2:
+            case BRP_SKILL_OPEN_FORGET_CURSOR:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -338,50 +338,50 @@ void brpSeqUpdate(void)
                     work->skillStep = 3;
                 }
                 break;
-            case 3:
+            case BRP_SKILL_SELECT_SKILL:
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-                    if (work->cursorRow == 2) {
+                    if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                         index = 8;
                     } else {
                         index = work->cursorColumn + work->cursorRow * 4;
                     }
                     nmMesWindowSetCurrentString(0, gSkillNameTable[work->initialSkills[index]]);
                     nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL_Q);
-                    nmMesWindowQueueCurrentChoice(5);
+                    nmMesWindowQueueCurrentChoice(BRP_MSG_RMSKILL_Q_YN);
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     work->skillStep = 4;
                 } else {
-                    if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
+                    if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
                         if (work->cursorColumn < 3) {
                             work->cursorColumn++;
                         } else {
                             work->cursorColumn = 0;
                         }
-                        if (work->cursorRow == 2) {
+                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                             brpParamSetCursor(work->cursorRow, 1);
                         } else {
                             brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                    } else if (work->cursorRow < 2 && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
+                    } else if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
                         if (work->cursorColumn > 0) {
                             work->cursorColumn--;
                         } else {
                             work->cursorColumn = 3;
                         }
-                        if (work->cursorRow == 2) {
+                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                             brpParamSetCursor(work->cursorRow, 1);
                         } else {
                             brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
-                        if (work->cursorRow < 2) {
+                        if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL) {
                             work->cursorRow++;
                         } else {
                             work->cursorRow = 0;
                         }
-                        if (work->cursorRow == 2) {
+                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                             brpParamSetCursor(work->cursorRow, 1);
                         } else {
                             brpParamSetCursor(work->cursorRow, work->cursorColumn);
@@ -393,14 +393,14 @@ void brpSeqUpdate(void)
                         } else {
                             work->cursorRow = 2;
                         }
-                        if (work->cursorRow == 2) {
+                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                             brpParamSetCursor(work->cursorRow, 1);
                         } else {
                             brpParamSetCursor(work->cursorRow, work->cursorColumn);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
-                    if (work->cursorRow == 2) {
+                    if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                         index = 8;
                     } else {
                         index = work->cursorColumn + work->cursorRow * 4;
@@ -413,14 +413,14 @@ void brpSeqUpdate(void)
                     }
                 }
                 break;
-            case 4:
+            case BRP_SKILL_CONFIRM_FORGET:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     switch (nmMesWindowGetCurrentChoice()) {
                     case 0: {
                         s32 slot;
                         nmMesWindowCloseCurrent(1);
-                        if (work->cursorRow == 2) {
+                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
                             index = 8;
                         } else {
                             index = work->cursorColumn + work->cursorRow * 4;
@@ -450,7 +450,7 @@ void brpSeqUpdate(void)
                     }
                 }
                 break;
-            case 5:
+            case BRP_SKILL_WAIT_FORGET_MESSAGE:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -476,7 +476,7 @@ void brpSeqUpdate(void)
                             work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
                             brpBirthStartPersona(work->evolvePersonaId);
                             H_Fade_FadeOut();
-                            H_Fade_SetType(2);
+                            H_Fade_SetType(HFADE_ANMAREA);
                             work->birthStep = 3;
                         } else {
                             work->giftItemId = brDataRollGiftItem(work->personaId) & 0xffff;
@@ -487,7 +487,7 @@ void brpSeqUpdate(void)
                             work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
                             brpBirthStartSuitCard();
                             H_Fade_FadeOut();
-                            H_Fade_SetType(2);
+                            H_Fade_SetType(HFADE_ANMAREA);
                             work->birthStep = 3;
                         }
                         fclDestroyMessage();
@@ -510,7 +510,7 @@ void brpSeqUpdate(void)
                     brpSeqNextStage();
                 }
                 break;
-            case 3:
+            case BRP_BIRTH_WAIT_LOAD_AND_FADE:
                 if (brpBirthIsLoading() == 0 && H_Fade_IsFadeOutDone() != 0) {
                     brpPersonaSetStateBit10();
                     brpParamHide();
@@ -519,7 +519,7 @@ void brpSeqUpdate(void)
                     work->birthStep = 4;
                 }
                 break;
-            case 4:
+            case BRP_BIRTH_WAIT_SCENE_ENTRY:
                 if (brpBirthIsTransitioning() == 0) {
                     nmMesWindowOpenCurrent((void*)brResGetData());
                     switch (work->rewardKind) {
@@ -530,14 +530,14 @@ void brpSeqUpdate(void)
                         break;
                     case BRPSEQ_REWARD_GIFT:
                         switch (datGetItemCategory(work->giftItemId)) {
-                        case 0:
-                        case 1:
-                        case 2:
-                        case 3:
+                        case FCL_SHOP_CAT_WEAPON:
+                        case FCL_SHOP_CAT_ARMOR:
+                        case FCL_SHOP_CAT_FOOTWEAR:
+                        case FCL_SHOP_CAT_ACCESSORY:
                             datCreateEquipmentRolled(work->giftItemId, &work->giftWork);
                             nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, work->giftWork.rank));
                             break;
-                        case 4:
+                        case FCL_SHOP_CAT_ITEM:
                             nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, 0));
                             break;
                         }
@@ -548,7 +548,7 @@ void brpSeqUpdate(void)
                     work->birthStep = 2;
                 }
                 break;
-            case 2:
+            case BRP_BIRTH_WAIT_REWARD_MESSAGE:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -556,7 +556,7 @@ void brpSeqUpdate(void)
                     work->birthStep = 5;
                 }
                 break;
-            case 5:
+            case BRP_BIRTH_WAIT_SCENE_EXIT:
                 if (brpBirthIsTransitioning() == 0) {
                     brpBirthDestroy();
                     work->flags &= ~BRPSEQ_FLAG_BIRTH_SCENE;
@@ -566,7 +566,7 @@ void brpSeqUpdate(void)
                     work->birthStep = 6;
                 }
                 break;
-            case 6:
+            case BRP_BIRTH_WAIT_FADE:
                 if (H_Fade_IsFadeOutDone() != 0) {
                     brpSeqNextStage();
                 }
@@ -586,13 +586,13 @@ void brpSeqUpdate(void)
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFTUP);
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 3);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
                             break;
                         case 1:
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFTCHANGE);
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 3);
+                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
                             break;
                         }
                         datPersonaResetSkill(work->persona, work->oldSkillId);
@@ -727,13 +727,13 @@ void brpSeqApplyReward(void)
     {
         switch (datGetItemCategory(work->giftItemId))
         {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
+        case FCL_SHOP_CAT_WEAPON:
+        case FCL_SHOP_CAT_ARMOR:
+        case FCL_SHOP_CAT_FOOTWEAR:
+        case FCL_SHOP_CAT_ACCESSORY:
             datAddHeroEquipment(&work->giftWork);
             break;
-        case 4:
+        case FCL_SHOP_CAT_ITEM:
             exp = datGetItemCount(PC_HERO, (s16)work->giftItemId) + 1;
             if (exp > 99)
                 exp = 99;
@@ -758,7 +758,7 @@ void brpSeqStartStatGains(void)
     nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowRequestCurrentMessage(BRP_MSG_PARAMUP);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 1);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 1);
     work->statStep = 0;
     work->state = BRPSEQ_STATE_STAT_GAINS;
 }
@@ -771,7 +771,7 @@ void brpSeqStartSkillLearn(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     brpParamStartSkillTimer();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
     work->skillStep = 0;
     work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
@@ -790,9 +790,9 @@ void brpSeqStartBirthPrompt(void)
     name = datPersonaGetRow(work->personaId);
     nmMesWindowSetCurrentString(0, name);
     nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT);
-    nmMesWindowQueueCurrentChoice(9);
+    nmMesWindowQueueCurrentChoice(BRP_MSG_SHIFT_YN);
     nmMesWindowSetCurrentDefaultChoice(0);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 4);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_PROMPT);
     work->birthStep = 0;
     work->state = BRPSEQ_STATE_BIRTH;
 }
@@ -807,7 +807,7 @@ void brpSeqStartSkillChangePrompt(void)
     nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
     nmMesWindowSetCurrentString(1, gSkillNameTable[work->oldSkillId]);
     nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFT);
-    nmMesWindowQueueCurrentChoice(9);
+    nmMesWindowQueueCurrentChoice(BRP_MSG_SHIFT_YN);
     work->flags &= ~BRPSEQ_FLAG_SKILL_CHANGE;
     work->changeStep = 0;
     work->state = BRPSEQ_STATE_SKILL_CHANGE;
@@ -919,7 +919,7 @@ void brpSeqFinishSkillLearn(void)
         K_ASSERT(gBrpSeqWork != NULL, 0xb0);
         work = gBrpSeqWork;
         brpParamStartSkillTimer();
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 8, 2);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
         work->skillStep = 0;
         work->state = BRPSEQ_STATE_SKILL_LEARN;
     }
@@ -927,11 +927,12 @@ void brpSeqFinishSkillLearn(void)
         brpSeqNextStage();
 }
 
-/* Returns 1 when the persona reached a type-4 (birth) entry of its learn table and the reward fits. */
 /* Removing this loses brpSeqHasBirthReward (MATCH nd0 -> MISMATCH nd51) - measured W161. */
+#pragma opt_loop_invariants on
+/* Return 1 for a reached birth entry if unitId bit 0 is clear and Persona flag 0x4 is set. Levels are relative to
+ * base. Require room in hero stock, or in equipment instead if flag 0x8 is set. */
 // Provisional name: the birth / evolution step is read from the body and its callers (Returns 1 when the persona reached a type-4 (birth) entry of its ...) | runev1 run, still open: the return value at a real birth level
 // FUN_002741F0
-#pragma opt_loop_invariants on
 u32 brpSeqHasBirthReward(void)
 {
     u32 pad;
@@ -1271,11 +1272,11 @@ void brpSeqRollSkillChange(void)
 }
 #pragma pop
 
-/* Update the persona level-up parameter panel: set the stat gains and the next unlocked skill (index, level) shown by
- * the panel. */
 /* Removing this loses brpSeqUpdateParamPanel (MATCH nd0 -> MISMATCH nd8) - measured W161. */
-// FUN_00274C00
 #pragma optimization_level 1
+/* Append skill names to the level-up panel, show the next skill and required level when present and set the number
+ * that follow. Refresh all five stat totals and their rolled gains. */
+// FUN_00274C00
 void brpSeqUpdateParamPanel(void)
 {
     s32 i;
@@ -1565,9 +1566,9 @@ void brpCreatePersonaGrowTasks(void)
     brLvpnlInit(&work->lvpnl);
     brpPersonaInit(&work->persona);
     brpParamInit(&work->brpParam);
-    work->growTask = kwlnTaskCreateWithAutoPriority(NULL, 10, "persona grow",
+    work->growTask = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_GAME_ROOT_BASE, "persona grow",
                                        brpRootUpdatePersonaGrowTask, NULL, NULL);
-    work->growDrawTask = kwlnTaskInitEx("persona grow draw", 0x18ab,
+    work->growDrawTask = kwlnTaskInitEx("persona grow draw", KWLN_PRIO_ETC_DRAW_MINUS_20,
                                       1, 2, brpRootUpdatePersonaGrowDrawTask, NULL, NULL);
     gBrpRootWork = work;
 }

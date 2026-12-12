@@ -1,4 +1,5 @@
 #include "Main/Social/sfl_res.h"
+#include "Main/Social/sfl_ids.h"
 #include "include_asm.h"
 #include "h_cdvd.h"
 #include "Main/g_data.h"
@@ -87,7 +88,7 @@ void sflResUpdate(void)
 
     K_ASSERT(sSflRes != NULL, 0x65);
     work = sSflRes;
-    if ((work->requestFlags & 1) != 0) {
+    if ((work->requestFlags & SFL_REQUEST_BASE) != 0) {
         if ((~work->loadedFlags & 2) != 0) {
             if (H_Cdvd_IsFileLoaded(work->baseRequest) != 0) {
                 for (i = 0; i < 0xf; i++) {
@@ -100,11 +101,11 @@ void sflResUpdate(void)
                         work->baseRasters[1] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
-                    case 2:
+                    case SFL_BASE_FILE_TIME15:
                         work->baseRasters[2] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
-                    case 3: {
+                    case SFL_BASE_FILE_SYSMSG: {
                         u32 copySize;
                         file = H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize);
                         copy = RwMalloc(fileSize, rwMEMHINTDUR_GLOBAL);
@@ -113,29 +114,29 @@ void sflResUpdate(void)
                         memcpy(copy, file, copySize);
                         break;
                     }
-                    case 4:
+                    case SFL_BASE_FILE_TIME07:
                         work->baseRasters[3] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
+                    case SFL_BASE_FILE_NO_1:
+                    case SFL_BASE_FILE_NO_2:
+                    case SFL_BASE_FILE_NO_3:
+                    case SFL_BASE_FILE_NO_4:
+                    case SFL_BASE_FILE_NO_5:
+                    case SFL_BASE_FILE_NO_6:
                         file = H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize);
                         K_ASSERT(i - 5 >= 0, 0xa2);
                         K_ASSERT(i - 5 < 6, 0xa3);
                         work->baseSecondaryRasters[i - 5] = bpTexCreateTmxRaster(file);
                         break;
-                    case 11:
+                    case SFL_BASE_FILE_GC_BASIC:
                         gcResLoadResourcePack(H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
-                    case 12:
+                    case SFL_BASE_FILE_TIME06:
                         work->baseRasters[4] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize));
                         break;
-                    case 13: {
+                    case SFL_BASE_FILE_CURSE01: {
                         u32 copySize;
                         file = H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize);
                         copy = RwMalloc(fileSize, rwMEMHINTDUR_GLOBAL);
@@ -144,7 +145,7 @@ void sflResUpdate(void)
                         work->baseDataFiles[0] = copy;
                         break;
                     }
-                    case 14: {
+                    case SFL_BASE_FILE_JYU02_01: {
                         u32 copySize;
                         file = H_Cdvd_ArchiveGetFile(work->baseRequest, i, &fileSize);
                         copy = RwMalloc(fileSize, rwMEMHINTDUR_GLOBAL);
@@ -159,25 +160,25 @@ void sflResUpdate(void)
                     }
                 }
                 H_Cdvd_Destroy(work->baseRequest);
-                work->loadedFlags |= 2;
+                work->loadedFlags |= SFL_LOADED_BASE;
             }
         } else {
             K_ASSERT((work->loadedFlags & 2) != 0, 0xc6);
         }
-        if ((work->loadedFlags & 2) != 0) {
+        if ((work->loadedFlags & SFL_LOADED_BASE) != 0) {
             work->requestFlags &= ~1u;
         }
     }
-    if ((work->requestFlags & 2) != 0) {
+    if ((work->requestFlags & SFL_REQUEST_GROUND) != 0) {
         if (H_Cdvd_IsFileLoaded(work->groundRequest) != 0) {
             K_ASSERT(((~work->loadedFlags) & 1) != 0, 0xd2);
             sflResLoadGroundRasters(work->groundRequest->fileMemory);
             H_Cdvd_Destroy(work->groundRequest);
-            work->loadedFlags |= 1;
+            work->loadedFlags |= SFL_LOADED_GROUND;
             work->requestFlags &= ~2u;
         }
     }
-    if ((work->requestFlags & 4) != 0) {
+    if ((work->requestFlags & SFL_REQUEST_EFFECT) != 0) {
         s32 j;
         if ((~work->loadedFlags & 4) != 0) {
             if (H_Cdvd_IsFileLoaded(work->effectRequest) != 0) {
@@ -191,19 +192,19 @@ void sflResUpdate(void)
                         work->effectRasters[1] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->effectRequest, j, &fileSize));
                         break;
-                    case 2:
+                    case SFL_EFFECT_FILE_TIME09:
                         work->effectRasters[2] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->effectRequest, j, &fileSize));
                         break;
-                    case 3:
+                    case SFL_EFFECT_FILE_TIME11:
                         work->effectRasters[3] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->effectRequest, j, &fileSize));
                         break;
-                    case 4:
+                    case SFL_EFFECT_FILE_TIME12:
                         work->effectRasters[4] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->effectRequest, j, &fileSize));
                         break;
-                    case 5:
+                    case SFL_EFFECT_FILE_TIME13:
                         work->effectRasters[5] = bpTexCreateTmxRaster(
                             H_Cdvd_ArchiveGetFile(work->effectRequest, j, &fileSize));
                         break;
@@ -213,16 +214,16 @@ void sflResUpdate(void)
                     }
                 }
                 H_Cdvd_Destroy(work->effectRequest);
-                work->loadedFlags |= 4;
+                work->loadedFlags |= SFL_LOADED_EFFECT;
             }
         } else {
             K_ASSERT((work->loadedFlags & 4) != 0, 0x109);
         }
-        if ((work->loadedFlags & 4) != 0) {
+        if ((work->loadedFlags & SFL_LOADED_EFFECT) != 0) {
             work->requestFlags &= ~4u;
         }
     }
-    if ((work->requestFlags & 8) != 0 &&
+    if ((work->requestFlags & SFL_REQUEST_TUTORIAL) != 0 &&
         H_Cdvd_IsFileLoaded(work->tutorialRequest) != 0) {
         s32 k;
         for (k = 0; k < 2; k++) {
@@ -248,16 +249,16 @@ void sflResUpdate(void)
             }
             /* Retail acknowledges the archive inside the per-entry loop. */
             H_Cdvd_Destroy(work->tutorialRequest);
-            work->loadedFlags |= 8;
+            work->loadedFlags |= SFL_LOADED_TUTORIAL;
             work->requestFlags &= ~8u;
         }
     }
-    if ((work->requestFlags & 0x10) != 0 &&
+    if ((work->requestFlags & SFL_REQUEST_PERSONA_CHANGE) != 0 &&
         H_Cdvd_IsFileLoaded(work->personaChangeRequest) != 0) {
         work->personaChangeSprite = bpTexCreateFromSpr(
             work->personaChangeRequest->fileMemory);
         H_Cdvd_Destroy(work->personaChangeRequest);
-        work->loadedFlags |= 0x10;
+        work->loadedFlags |= SFL_LOADED_PERSONA_CHANGE;
         work->requestFlags &= ~0x10u;
     }
 }
@@ -267,7 +268,7 @@ void sflResUpdate(void)
 u32 sflResIsBaseArchivePending(void)
 {
     K_ASSERT(sSflRes != NULL, 0x65);;
-    return (sSflRes)->requestFlags & 1;
+    return (sSflRes)->requestFlags & SFL_REQUEST_BASE;
 }
 
 /* Releases the Shuffle Time resources (tutorial files, base / ground / effect rasters, persona change sprite) and
@@ -285,10 +286,10 @@ void sflResShutdown(void)
 
     K_ASSERT(sSflRes != NULL, 0x65);
     work = sSflRes;
-    if ((work->loadedFlags & 8) != 0) {
+    if ((work->loadedFlags & SFL_LOADED_TUTORIAL) != 0) {
         sflResDestroyTutorialFiles();
     }
-    if ((work->loadedFlags & 2) != 0) {
+    if ((work->loadedFlags & SFL_LOADED_BASE) != 0) {
         RwFree(work->baseSpriteData);
         for (i18_1 = 0; i18_1 < 5; i18_1++) {
             slot = &work->baseRasters[i18_1];
@@ -303,19 +304,19 @@ void sflResShutdown(void)
             RwFree(*file);
         }
     }
-    if ((work->loadedFlags & 1) != 0) {
+    if ((work->loadedFlags & SFL_LOADED_GROUND) != 0) {
         for (i16_1 = 0; i16_1 < 3; i16_1++) {
             slot = &work->groundRasters[i16_1];
             func_004cde90(*slot);
         }
     }
-    if ((work->loadedFlags & 4) != 0) {
+    if ((work->loadedFlags & SFL_LOADED_EFFECT) != 0) {
         for (i16_2 = 0; i16_2 < 6; i16_2++) {
             slot = &work->effectRasters[i16_2];
             func_004cde90(*slot);
         }
     }
-    if ((work->loadedFlags & 0x10) != 0) {
+    if ((work->loadedFlags & SFL_LOADED_PERSONA_CHANGE) != 0) {
         sflResDestroyPersonaChangeSprite();
     }
     sSflRes = NULL;
@@ -331,7 +332,7 @@ void sflResRequestBaseArchive(void)
     K_ASSERT((~work->loadedFlags & 2) != 0, 0x180);
     K_ASSERT((~work->requestFlags & 1) != 0, 0x181);
     work->baseRequest = H_Cdvd_Request("battle/shuffle/sfl_base.bin", 1);
-    work->requestFlags |= 1;
+    work->requestFlags |= SFL_REQUEST_BASE;
 }
 
 // FUN_0020e2c0
@@ -344,14 +345,14 @@ void sflResRequestGroundArchive(void)
     K_ASSERT((~work->loadedFlags & 1) != 0, 0x18a);
     K_ASSERT((~work->requestFlags & 2) != 0, 0x18b);
     work->groundRequest = H_Cdvd_Request("battle/shuffle/sfl_ground.bin", 0);
-    work->requestFlags |= 2;
+    work->requestFlags |= SFL_REQUEST_GROUND;
 }
 
 // FUN_0020e380
 u32 sflResIsGroundArchivePending(void)
 {
     K_ASSERT(sSflRes != NULL, 0x65);;
-    return (sSflRes)->requestFlags & 2;
+    return (sSflRes)->requestFlags & SFL_REQUEST_GROUND;
 }
 
 // FUN_0020e3d0
@@ -369,14 +370,14 @@ void sflResRequestEffectArchive(void)
     } else {
         work->effectRequest = H_Cdvd_Request("battle/shuffle/sfl_effect.bin", 1);
     }
-    work->requestFlags |= 4;
+    work->requestFlags |= SFL_REQUEST_EFFECT;
 }
 
 // FUN_0020e4c0
 u32 sflResIsEffectArchivePending(void)
 {
     K_ASSERT(sSflRes != NULL, 0x65);;
-    return (sSflRes)->requestFlags & 4;
+    return (sSflRes)->requestFlags & SFL_REQUEST_EFFECT;
 }
 
 // FUN_0020e510
@@ -470,7 +471,7 @@ void sflResLoadGroundRasters(void* resource)
         (u8*)resource + data[2]);
     work->groundRasters[2] = bpTexCreateTmxRaster(
         (u8*)resource + data[4]);
-    work->loadedFlags |= 1;
+    work->loadedFlags |= SFL_LOADED_GROUND;
 }
 
 // FUN_0020e8f0
@@ -484,14 +485,14 @@ void sflResRequestTutorialArchive(void)
     K_ASSERT((~work->requestFlags & 8) != 0, 0x1f3);
     work->tutorialRequest =
         H_Cdvd_Request("battle/shuffle/sfl_tutorial.bin", 1);
-    work->requestFlags |= 8;
+    work->requestFlags |= SFL_REQUEST_TUTORIAL;
 }
 
 // FUN_0020e9b0
 u32 sflResIsTutorialArchivePending(void)
 {
     K_ASSERT(sSflRes != NULL, 0x65);
-    return (sSflRes)->requestFlags & 8;
+    return (sSflRes)->requestFlags & SFL_REQUEST_TUTORIAL;
 }
 
 // FUN_0020ea00
@@ -519,7 +520,7 @@ void sflResDestroyTutorialFiles(void)
         slot = &work->tutorialFiles[i];
         RwFree(*slot);
     }
-    work->loadedFlags &= 0xfffffff7;
+    work->loadedFlags &= ~(u32)SFL_LOADED_TUTORIAL;
 }
 
 
@@ -534,14 +535,14 @@ void sflResRequestPersonaChangeSprite(void)
     K_ASSERT((~work->loadedFlags & 0x10) != 0, 0x219);
     work->personaChangeRequest =
         H_Cdvd_Request("battle/shuffle/i_change_per01.spr", 0);
-    work->requestFlags |= 0x10;
+    work->requestFlags |= SFL_REQUEST_PERSONA_CHANGE;
 }
 
 // FUN_0020ec00
 u32 sflResIsPersonaChangeSpritePending(void)
 {
     K_ASSERT(sSflRes != NULL, 0x65);
-    return (sSflRes)->requestFlags & 0x10;
+    return (sSflRes)->requestFlags & SFL_REQUEST_PERSONA_CHANGE;
 }
 
 // FUN_0020ec50
@@ -564,5 +565,5 @@ void sflResDestroyPersonaChangeSprite(void)
     work = sSflRes;
     K_ASSERT(work->loadedFlags & 0x10, 0x232);
     bpTexDestroy(work->personaChangeSprite);
-    work->loadedFlags &= 0xffffffef;
+    work->loadedFlags &= ~(u32)SFL_LOADED_PERSONA_CHANGE;
 }

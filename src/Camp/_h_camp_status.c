@@ -12,6 +12,7 @@
 #include "Camp/DrawTransition.h"
 #include "nmCmdListIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Kernel/Kwln/kwlnTask.h"
 
 /* The nine rows of the affinity grid of the camp status panel (h_campStatusDrawStatLabels): the display row, not an ElementId (rows 7 / 8 pass the elements 8 / 9). */
 typedef enum CampAffinityRow
@@ -373,12 +374,12 @@ void h_campStatusDrawPhysicalCondition(CampVec2 position, f32 alpha,
     icon = 0x2B;
     bright = fade;
     switch (datGetPhysicalCondition(pcId)) {
-    case 0: icon = 0x0B; break;
-    case 1: icon = 0x0D; break;
-    case 2: icon = 0x0C; break;
-    case 3: icon = 0x10; break;
-    case 4: icon = 0x0E; break;
-    case 5: icon = 0x0F; break;
+    case PHYSICAL_CONDITION_NORMAL: icon = 0x0B; break;
+    case PHYSICAL_CONDITION_GOOD: icon = 0x0D; break;
+    case PHYSICAL_CONDITION_GREAT: icon = 0x0C; break;
+    case PHYSICAL_CONDITION_TIRED: icon = 0x10; break;
+    case PHYSICAL_CONDITION_SLIGHTLY_SICK: icon = 0x0E; break;
+    case PHYSICAL_CONDITION_SICK: icon = 0x0F; break;
     default: break;
     }
     campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN05], icon,
@@ -955,7 +956,7 @@ void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task)
                     texture = NULL;
                 } else {
                     CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-                    if (textureWork->state == 3) {
+                    if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                         texture = textureWork->archive;
                     } else {
                         texture = NULL;
@@ -984,7 +985,7 @@ void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task)
                     texture = NULL;
                 } else {
                     CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-                    if (textureWork->state == 3) {
+                    if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                         texture = textureWork->archive;
                     } else {
                         texture = NULL;
@@ -1173,7 +1174,7 @@ static inline KwlnTask* h_campStatusCreatePcStatusPartsTask(KwlnTask* parent, s1
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "H_PcStatusParts00", 0x18be, h_campStatusUpdatePcStatusPartsTask, h_campStatusDestroyPcStatusPartsTask, work);
+    task = kwlnTaskCreate(parent, "H_PcStatusParts00", KWLN_PRIO_ETC_DRAW_MINUS_1, h_campStatusUpdatePcStatusPartsTask, h_campStatusDestroyPcStatusPartsTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -1211,12 +1212,12 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_STATUS_PARTS_REQUEST_STATUS:
         if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_STATUS) != 0) {
             work->state = 3;
         }
         break;
-    case 3:
+    case CAMP_STATUS_PARTS_WAIT_STATUS:
         if (((CampMenuWork*)sCampMenuTask->workData)->transitionComplete != 0) {
             if (work->screen == 0) {
                 CampRootDrawWork* root;
@@ -1236,7 +1237,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             work->state = 4;
         }
         break;
-    case 4:
+    case CAMP_STATUS_PARTS_ACTIVE:
         if (work->alpha != 255) {
             work->alpha += 10;
             if (work->alpha > 255) {
@@ -1311,7 +1312,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             }
         }
         break;
-    case 5:
+    case CAMP_STATUS_PARTS_REQUEST_ROOT:
         if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_ROOT) != 0) {
             work->state = 6;
         }
@@ -1326,7 +1327,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         position.y = 0.0f;
         h_campStatusDrawPanelFrame(PC_HERO, position, 0);
         break;
-    case 6:
+    case CAMP_STATUS_PARTS_FADE_OUT:
         work->alpha -= 25;
         if (work->alpha < 0) {
             return KWLNTASK_STOP;
@@ -1342,7 +1343,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
         position.y = 0.0f;
         h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
         break;
-    case 7:
+    case CAMP_STATUS_PARTS_WAIT_DETAIL:
         position.x = 188.0f;
         position.y = work->scrollY;
         h_campStatusDrawViewport(work->parsedResource, position, 105.0f, 255);
@@ -1363,7 +1364,7 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             work->state = 8;
         }
         break;
-    case 8:
+    case CAMP_STATUS_PARTS_SLIDE_OUT:
         work->detailFrame++;
         if (work->detailFrame == 8) {
             return KWLNTASK_STOP;
@@ -1563,7 +1564,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_HERO_STATUS_PANEL_ACTIVE:
         acceptsInput = 0;
         h_campPersonaDispCtlDraw(work->child);
         if (work->panelMode == 0) {
@@ -1604,7 +1605,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             }
         }
         break;
-    case 3:
+    case CAMP_HERO_STATUS_PANEL_FADE_OUT:
         work->alpha -= 25;
         if (work->alpha < 0) {
             return KWLNTASK_STOP;
@@ -1614,7 +1615,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
         h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 2, 0,
                                255 - work->alpha);
         break;
-    case 4:
+    case CAMP_HERO_STATUS_PANEL_WAIT_TRANSITION:
         position.y = 0.0f;
         position.x = position.y;
         h_campStatusRenderMode(position, 100.0f, datPersonaGetByPcId(PC_HERO), 2, 0, 0);
@@ -1623,7 +1624,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
             work->state = 5;
         }
         break;
-    case 5:
+    case CAMP_HERO_STATUS_PANEL_EXIT_ANIMATION:
         if (work->animationFrame == 10) {
             return KWLNTASK_STOP;
         }
@@ -3106,7 +3107,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                         down = (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                     }
                     if (down != 0) {
-                        if (work->selectedCategory != 3) {
+                        if (work->selectedCategory != EQUIPMENT_TYPE_ACCESSORY) {
                             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedCategory++;
                         }
@@ -3291,7 +3292,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             s32 oldMaxSp;
             s32 oldSp;
 
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 7);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_EQUIP);
             oldMaxHp = datGetMaxHp(work->pcId);
             oldHp = datGetHp(work->pcId);
             oldMaxSp = datGetMaxSp(work->pcId);
@@ -3479,27 +3480,27 @@ void h_campEquipDrawBanner(CampEquipDrawWork* work)
 // FUN_0012DF50
 s32 h_campGetEquipmentTypeIconIndex(u32 mask)
 {
-    if ((mask & 0x000001) != 0) return 0;
-    if ((mask & 0x000002) != 0) return 1;
-    if ((mask & 0x000004) != 0) return 2;
-    if ((mask & 0x000008) != 0) return 3;
-    if ((mask & 0x000010) != 0) return 4;
-    if ((mask & 0x000020) != 0) return 5;
-    if ((mask & 0x000040) != 0) return 6;
-    if ((mask & 0x000080) != 0) return 7;
-    if ((mask & 0x000100) != 0) return 0;
-    if ((mask & 0x000200) != 0) return 1;
-    if ((mask & 0x000400) != 0) return 2;
-    if ((mask & 0x000800) != 0) return 3;
-    if ((mask & 0x001000) != 0) return 4;
-    if ((mask & 0x002000) != 0) return 5;
-    if ((mask & 0x004000) != 0) return 6;
-    if ((mask & 0x008000) != 0) return 7;
-    if ((mask & 0x010000) != 0) return 9;
-    if ((mask & 0x020000) != 0) return 10;
-    if ((mask & 0x040000) != 0) return 11;
-    if ((mask & 0x080000) != 0) return 13;
-    if ((mask & 0x100000) != 0) return 13;
+    if ((mask & WEAPON_CATEGORY_2H_SWORD) != 0) return 0;
+    if ((mask & WEAPON_CATEGORY_1H_SWORD) != 0) return 1;
+    if ((mask & WEAPON_CATEGORY_BOW) != 0) return 2;
+    if ((mask & WEAPON_CATEGORY_SPEAR) != 0) return 3;
+    if ((mask & WEAPON_CATEGORY_AXE) != 0) return 4;
+    if ((mask & WEAPON_CATEGORY_FIST) != 0) return 5;
+    if ((mask & WEAPON_CATEGORY_GUN) != 0) return 6;
+    if ((mask & WEAPON_CATEGORY_KNIFE) != 0) return 7;
+    if ((mask & WEAPON_CATEGORY_FUSED_2H_SWORD) != 0) return 0;
+    if ((mask & WEAPON_CATEGORY_FUSED_1H_SWORD) != 0) return 1;
+    if ((mask & WEAPON_CATEGORY_FUSED_BOW) != 0) return 2;
+    if ((mask & WEAPON_CATEGORY_FUSED_SPEAR) != 0) return 3;
+    if ((mask & WEAPON_CATEGORY_FUSED_AXE) != 0) return 4;
+    if ((mask & WEAPON_CATEGORY_FUSED_FIST) != 0) return 5;
+    if ((mask & WEAPON_CATEGORY_FUSED_GUN) != 0) return 6;
+    if ((mask & WEAPON_CATEGORY_FUSED_KNIFE) != 0) return 7;
+    if ((mask & ITEM_CLASS_ARMOR) != 0) return 9;
+    if ((mask & ITEM_CLASS_FOOTWEAR) != 0) return 10;
+    if ((mask & ITEM_CLASS_ACCESSORY) != 0) return 11;
+    if ((mask & ITEM_CLASS_NORMAL_ITEM) != 0) return 13;
+    if ((mask & ITEM_CLASS_KEY_ITEM) != 0) return 13;
     return 0;
 }
 /* Draw a number of up to three digits from a sprite atlas (digits start at baseTile). */
@@ -3689,7 +3690,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
     case 2: {
         s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
 
-        if (work->selectedCategory == 2) {
+        if (work->selectedCategory == EQUIPMENT_TYPE_BOOTS) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
                           (u8)record->alpha, record->scale);
             campD8DrawSprite(sprite, work->equipmentAtlas, 4, 28.0f + record->x, 6.0f + record->y,
@@ -3729,7 +3730,7 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, Cam
         break;
     }
     case 3: {
-        if (work->selectedCategory == 3) {
+        if (work->selectedCategory == EQUIPMENT_TYPE_ACCESSORY) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
                           (u8)record->alpha, record->scale);
             campD8DrawSprite(sprite, work->equipmentAtlas, 6, 28.0f + record->x, 6.0f + record->y,
@@ -3820,7 +3821,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x13, (44.0f + record->x) - 40.0f,
                           record->y, (u8)record->alpha, record->scale);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x14, (44.0f + record->x) - 40.0f,
                           record->y, (u8)record->alpha, record->scale);
             break;
@@ -3877,7 +3878,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
                           (u8)record->alpha, record->scale);
             campD8DrawSprite(sprite, work->equipmentAtlas, 4, 19.0f + record->x, 6.0f + record->y,
@@ -3895,7 +3896,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->scale,
                          0xff, 0xff, 0xff, record->alpha, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
-        case 3:
+        case EQUIPMENT_TYPE_ACCESSORY:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->x, record->y,
                           (u8)record->alpha, record->scale);
             campD8DrawSprite(sprite, work->equipmentAtlas, 6, 19.0f + record->x, 6.0f + record->y,
@@ -3944,7 +3945,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
         case 1:
             oldDefense = datGetEquipmentDefense(work->pcId, equipment);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             oldEvasion = datGetEquipmentEvasion(work->pcId, equipment);
             break;
         }
@@ -4092,7 +4093,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, CampMen
                                  red, green, blue, record->alpha, value, 3);
                     break;
                 }
-                case 2: {
+                case EQUIPMENT_TYPE_BOOTS: {
                     u16 value = datGetEquipmentEvasion(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                     u8 red, green, blue;
                     digits.x = 317.0f + record->x;

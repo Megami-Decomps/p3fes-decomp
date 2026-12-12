@@ -12,6 +12,7 @@
 #include "Camp/DrawTransition.h"
 #include "nmCmdListIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Kernel/Kwln/kwlnTask.h"
 /*
  * _h_camp_fr_status.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -119,7 +120,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_MEMBER_STATUS_OPEN_LIST:
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_STATUS);
         h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_STATUS);
         {
@@ -168,7 +169,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         }
         work->state = 3;
         break;
-    case 3:
+    case CAMP_MEMBER_STATUS_LIST_INPUT:
         complete = 1;
         {
             s32 row;
@@ -225,7 +226,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
                         u32 down = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 ||
                             (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0;
                         if (down != 0 && work->commandFlags == 0) {
-                            if (work->category == 3) {
+                            if (work->category == EQUIPMENT_TYPE_ACCESSORY) {
                                 u32 wrap = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) != 0 ||
                                     (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                                 if (wrap != 0) {
@@ -252,7 +253,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             }
         }
         break;
-    case 4:
+    case CAMP_MEMBER_STATUS_START_FADE_OUT:
         {
             s32 row;
             for (row = 0; row < 10; row++) {
@@ -286,7 +287,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 5;
         break;
-    case 5:
+    case CAMP_MEMBER_STATUS_FADE_OUT:
         complete = 1;
         {
             s32 row;
@@ -308,7 +309,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 6:
+    case CAMP_MEMBER_STATUS_START_SLIDE_OUT:
         {
             s32 row;
             for (row = 0; row < 10; row++) {
@@ -349,7 +350,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         work->state = 7;
         break;
-    case 7:
+    case CAMP_MEMBER_STATUS_SLIDE_OUT:
         complete = 1;
         {
             s32 row;
@@ -371,7 +372,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 8:
+    case CAMP_MEMBER_STATUS_COMMAND_READY:
         {
             s32 row;
             for (row = 0; row < 10; row++) {
@@ -386,7 +387,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             }
         }
         break;
-    case 9: {
+    case CAMP_MEMBER_STATUS_OPEN_EQUIPMENT: {
         CampSkillOuterWork* parent = task->parent->workData;
         CampEquipmentWork* list;
         s32 entry;
@@ -457,7 +458,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         work->state = 10;
         break;
     }
-    case 10:
+    case CAMP_MEMBER_STATUS_WAIT_EQUIPMENT:
         complete = 1;
         {
             s32 row;
@@ -492,7 +493,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             }
         }
         break;
-    case 11:
+    case CAMP_MEMBER_STATUS_EQUIPMENT_INPUT:
         complete = 1;
         {
             s32 row;
@@ -582,7 +583,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             }
         }
         break;
-    case 12:
+    case CAMP_MEMBER_STATUS_RETURN_LIST:
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_STATUS);
         h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, 1);
         {
@@ -638,7 +639,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
         h_permixefcStartTransition(&work->detailRecords[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, closeDetailAt, closeDetailAt, 0, 0, 100.0f, 0, 10);
         work->state = 13;
         break;
-    case 13: {
+    case CAMP_MEMBER_STATUS_WAIT_RETURN: {
         s32 row;
         s32 settled;
         settled = 1;
@@ -751,7 +752,7 @@ s32 h_campFrStatusGetPartyStatusCommand(KwlnTask* task)
     CampSkillInnerWork* work;
 
     work = (CampSkillInnerWork*)task->workData;
-    if (work->state == 8) {
+    if (work->state == CAMP_MEMBER_STATUS_COMMAND_READY) {
         return (s32)work->command;
     }
     return 0;
@@ -852,7 +853,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_MEMBER_ROOT_POLL_CHILD:
         if (work->childKind == 0) {
             status = h_campFrStatusGetPartyStatusCommand(work->child);
         } else {
@@ -895,7 +896,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
             work->state = 6;
         }
         break;
-    case 3:
+    case CAMP_MEMBER_ROOT_SWITCH_PAGE:
         switch (work->childKind) {
         case 0: {
             CampFloatPair origin;
@@ -914,12 +915,12 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         }
         work->state = 2;
         break;
-    case 5:
+    case CAMP_MEMBER_ROOT_WAIT_CHILD_EXIT:
         if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             return KWLNTASK_STOP;
         }
         break;
-    case 6:
+    case CAMP_MEMBER_ROOT_CHANGE_MEMBER:
         if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             kwlnTaskDestroyWithHierarchy(sCampPanelTransitionTask);
             kwlnTaskDestroyWithHierarchy(sCampKaniControlTask);
@@ -995,7 +996,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
                 child = 0;
             }
             else {
-                child = kwlnTaskCreate(task, "H_CampStatusSprSetupFile", 0x18bf,
+                child = kwlnTaskCreate(task, "H_CampStatusSprSetupFile", KWLN_PRIO_ETC_DRAW,
                                      h_campUpdateSpriteSetupTask,
                                      h_campDestroySpriteSetupTask,
                                      setupWork);
@@ -1021,7 +1022,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
         if (gCampSpriteSetupTask == 0) {
             ready = -1;
         }
-        else if (((CampSpriteSetupWork*)gCampSpriteSetupTask->workData)->state == 3) {
+        else if (((CampSpriteSetupWork*)gCampSpriteSetupTask->workData)->state == CAMP_SPRITE_SETUP_READY) {
             ready = 1;
         }
         else {
@@ -1039,7 +1040,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
                 }
                 else {
                     nextTask0 = (KwlnTask*)kwlnTaskCreate(
-                        task, "H_CampFrStatusRoot", 0x18be,
+                        task, "H_CampFrStatusRoot", KWLN_PRIO_ETC_DRAW_MINUS_1,
                         h_campSystemUpdateFrStatusRootTask,
                         h_campSystemDestroyFrStatusRootTask,
                         socialWork);
@@ -1061,7 +1062,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task)
                 }
                 else {
                     nextTask1 = (KwlnTask*)kwlnTaskCreate(
-                        task, "H_CampPartyStatusRoot", 0x18be,
+                        task, "H_CampPartyStatusRoot", KWLN_PRIO_ETC_DRAW_MINUS_1,
                         h_campFrStatusUpdatePartyStatusRootTask,
                         h_campFrStatusDestroyPartyStatusRootTask,
                         skillWork);
@@ -1100,11 +1101,11 @@ void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task)
     RwFree(work);
 }
 
-/* Update of the persona bridge screen (h_campFrStatusCreatePersonaDrawTask's task): shows the member's persona, fades it in, and on input asks the
- * owner to close (CAMP_FRSTATUS_CMD_CLOSE), swap the member status and persona pages (SWITCH_PAGE) or, when transitionKind is set, step the member (NEXT_MEMBER / PREVIOUS_MEMBER). */
 /* measured: opt_lifetimes 5 edits -> 0 (retail reuses the task register for done and the case 3/5 fade level). */
 #pragma push
 #pragma opt_lifetimes on
+/* Fade in the member's Persona before accepting input. Post Circle/Left as close/page commands and, when
+ * transitionKind is set, R1/L1 as next/previous member. Stop after the exit animation. */
 // FUN_00167930
 void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
 {
@@ -1127,7 +1128,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_STATUS_PERSONA);
         work->state = 2;
         break;
-    case 2:
+    case CAMP_MEMBER_PERSONA_ACTIVE:
         done = 0;
         h_campPersonaDispCtlDraw(work->childTask);
         if (work->screenMode == 0) {
@@ -1184,7 +1185,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             }
         }
         break;
-    case 3:
+    case CAMP_MEMBER_PERSONA_FADE_OUT:
         work->opacity -= 25;
         if (work->opacity < 0) {
             return KWLNTASK_STOP;
@@ -1192,13 +1193,13 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         level = 0xff - work->opacity;
         FUN_0012ac60(100.0f, origin, datPersonaGetByPcId(work->personaIdx), level);
-    case 4:
+    case CAMP_MEMBER_PERSONA_START_SLIDE_OUT:
         origin.x = origin.y = 0.0f;
         FUN_0012ac60(100.0f, origin, datPersonaGetByPcId(work->personaIdx), 0);
         work->fadeTimer = 0;
         work->state = 5;
         break;
-    case 5:
+    case CAMP_MEMBER_PERSONA_SLIDE_OUT:
         if (work->fadeTimer == 10) {
             return KWLNTASK_STOP;
         }
@@ -1290,7 +1291,7 @@ u32 h_campFrStatusScrCmd_OPEN_MEMBER_STATUS(void)
         taskValue = 0;
     }
     else {
-        taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", 100,
+        taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", KWLN_PRIO_FR_STATUS_DISP,
                                  h_campFrStatusUpdateFrStatusDispTask,
                                  h_campFrStatusDestroyFrStatusDispTask,
                                  work);
@@ -1319,7 +1320,7 @@ u32 h_campFrStatusScrCmd_OPEN_PARTY_STATUS(void)
         taskValue = 0;
     }
     else {
-        taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", 100,
+        taskValue = kwlnTaskCreate(0, "H_FRStatusDisp", KWLN_PRIO_FR_STATUS_DISP,
                                  h_campFrStatusUpdateFrStatusDispTask,
                                  h_campFrStatusDestroyFrStatusDispTask,
                                  work);
@@ -1369,7 +1370,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 3:
+    case CAMP_MEMBER_BLEND_CREATE_TARGET:
         switch (work->mode) {
         case 0:
             child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
@@ -1381,12 +1382,12 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
                                               "camp/status/anm/if_c_sta_nakama07.anm");
             work->targetTask = child;
             break;
-        case 2:
+        case CAMP_MEMBER_BLEND_NAKAMA09:
             child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_sta_nakama09.anm");
             work->targetTask = child;
             break;
-        case 3:
+        case CAMP_MEMBER_BLEND_EQU_TRADE01:
             child = H_Maestro_CreateTask(task, KWLN_PRIO_MAESTRO_18BD,
                                               "camp/status/anm/if_c_equ_trade01.anm");
             work->targetTask = child;
@@ -1395,7 +1396,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
         work->timer = 0;
         work->state = 4;
         break;
-    case 4:
+    case CAMP_MEMBER_BLEND_WAIT_INIT:
         if (H_Maestro_FinishedInit(work->targetTask) == 1) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
             H_Maestro_RequestDraw(work->targetTask);
@@ -1403,8 +1404,8 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             work->state = 5;
         }
         break;
-    case 5:
-        if (work->mode == 3) {
+    case CAMP_MEMBER_BLEND_WAIT_ANIMATION:
+        if (work->mode == CAMP_MEMBER_BLEND_EQU_TRADE01) {
             if (work->timer != 10) {
                 work->timer++;
             }
@@ -1412,7 +1413,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
                          1.0f - (f32)(s32)work->timer / 10.0f);
         }
         if (H_Maestro_IsAnimationFinished(work->targetTask) != 0) {
-            if (work->mode != 3) {
+            if (work->mode != CAMP_MEMBER_BLEND_EQU_TRADE01) {
                 if (work->sourceTask != 0) {
                     kwlnTaskDestroyWithHierarchy(work->sourceTask);
                 }
@@ -1425,7 +1426,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 6:
+    case CAMP_MEMBER_BLEND_FADE_SOURCE:
         frame = (s32)work->timer - 1;
         work->timer = (u32)frame;
         if (frame != 0) {
@@ -1436,7 +1437,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             return KWLNTASK_STOP;
         }
         break;
-    case 7:
+    case CAMP_MEMBER_BLEND_RESTORE_SOURCE:
         frame = (s32)work->timer - 1;
         work->timer = (u32)frame;
         if (frame != 0) {
@@ -1494,15 +1495,15 @@ void h_campFrStatusRequestFlashAnimation(KwlnTask* task, s32 command)
         switch (command) {
         case 1:
             break;
-        case 2:
+        case CAMP_MEMBER_CMD_PERSONA:
             work->mode = 1;
             work->state = 3;
             break;
-        case 3:
+        case CAMP_MEMBER_CMD_FADE_SOURCE:
             work->timer = 10;
             work->state = 6;
             break;
-        case 4:
+        case CAMP_MEMBER_CMD_EQUIPMENT_TRADE:
             work->mode = 3;
             work->state = 3;
             break;
@@ -1515,9 +1516,9 @@ void h_campFrStatusRequestFlashAnimation(KwlnTask* task, s32 command)
             work->mode = 2;
             work->state = 3;
             break;
-        case 2:
+        case CAMP_MEMBER_CMD_PERSONA:
             break;
-        case 3:
+        case CAMP_MEMBER_CMD_FADE_SOURCE:
             work->timer = 10;
             work->state = 6;
             break;
@@ -1571,13 +1572,13 @@ KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priori
 
 
 
-/* Equipment swap screen task (scrComu target loader): loads the two sprite archives, builds the member's and the hero's
- * equipment lists, fades them in, and on Cross swaps the selected item of the member with the hero's selected one. */
 /* measured: 0 edits with both; opt_loop_invariants off 11 (the -1 fill value is hoisted out of the list loops), opt_lifetimes
  * off 10 (retail reuses the task register for the loaded flag and a caller-saved counter for the list loops). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Load the trade sprites and show the member's equipment. Confirming a replacement swaps IDs, effects and stats
+ * with hero stock, marks the member slot and refreshes the list. Cancel backs out; stop after fading out. */
 // FUN_00168810
 void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
 {
@@ -1611,7 +1612,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         }
         if (gCampSpriteSetupTask == NULL) {
             ready = -1;
-        } else if (((CampSpriteSetupWork*)gCampSpriteSetupTask->workData)->state == 3) {
+        } else if (((CampSpriteSetupWork*)gCampSpriteSetupTask->workData)->state == CAMP_SPRITE_SETUP_READY) {
             ready = 1;
         } else {
             ready = 0;
@@ -1638,7 +1639,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_SWAP_FADE_IN:
         work->frame++;
         if (work->frame >= 10) {
             work->state = 3;
@@ -1647,7 +1648,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, fade);
         break;
-    case 3:
+    case CAMP_SWAP_FIRST_LIST:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->state = 6;
@@ -1667,7 +1668,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, 0);
         break;
-    case 4:
+    case CAMP_SWAP_SECOND_LIST:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->state = 3;
@@ -1720,7 +1721,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawEquipmentSwap(work->drawIdWord, origin, work->listA, work->listB, 0);
         break;
-    case 5:
+    case CAMP_SWAP_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->state = 3;
@@ -1728,7 +1729,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, 0);
         break;
-    case 6:
+    case CAMP_SWAP_FADE_OUT:
         work->frame--;
         if (work->frame <= 0) {
             work->state = 7;
@@ -1737,7 +1738,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, fade);
         break;
-    case 7:
+    case CAMP_SWAP_STOP:
         return KWLNTASK_STOP;
     }
     return NULL;
@@ -1833,7 +1834,7 @@ static inline KwlnTask* campCreateTargetLoadTask(s16 pcId)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, h_campTradeUpdateEquipmentSwapDrawTask, h_campTradeDestroyEquipmentSwapDrawTask, work);
+    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", KWLN_PRIO_ETC_DRAW, h_campTradeUpdateEquipmentSwapDrawTask, h_campTradeDestroyEquipmentSwapDrawTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -1919,7 +1920,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
             work->resultTask = brItemCreateStockOverBgTask(task, work->resources[1]);
         }
         break;
-    case 2:
+    case CAMP_DISCARD_FADE_IN:
         work->frame++;
         if (work->frame >= 20) {
             work->state = 3;
@@ -1928,7 +1929,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawItemDiscard(work->resources, origin, work->list, fade);
         break;
-    case 3:
+    case CAMP_DISCARD_LIST_INPUT:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             if (work->list->entries[work->list->firstVisibleEntry + work->list->selectedEntry].availableFlag != 0) {
@@ -1950,7 +1951,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawItemDiscard(work->resources, origin, work->list, 0);
         break;
-    case 4:
+    case CAMP_DISCARD_WAIT_CHOICE:
         if (nmMesWindowCurrentOpenState() == 0) {
             switch (nmMesWindowGetCurrentChoice()) {
             case 0: {
@@ -2007,7 +2008,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawItemDiscard(work->resources, origin, work->list, 0);
         break;
-    case 5:
+    case CAMP_DISCARD_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->state = 3;
@@ -2015,7 +2016,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawItemDiscard(work->resources, origin, work->list, 0);
         break;
-    case 6:
+    case CAMP_DISCARD_FADE_OUT:
         work->frame--;
         if (work->frame <= 0) {
             work->state = 7;
@@ -2024,7 +2025,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         origin.x = origin.y = 0.0f;
         h_campTradeDrawItemDiscard(work->resources, origin, work->list, fade);
         break;
-    case 7:
+    case CAMP_DISCARD_STOP:
         return KWLNTASK_STOP;
     }
     return NULL;
@@ -2121,7 +2122,7 @@ static inline KwlnTask* campCreateItemDiscardTask(void)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", 0x18bf, h_campTradeUpdateItemDiscardDrawTask, h_campTradeDestroyItemDiscardDrawTask, work);
+    task = kwlnTaskCreate(NULL, "H_CampTradeDraw", KWLN_PRIO_ETC_DRAW, h_campTradeUpdateItemDiscardDrawTask, h_campTradeDestroyItemDiscardDrawTask, work);
     if (task == NULL) {
         return NULL;
     }
@@ -2573,7 +2574,7 @@ void h_campTradeDrawDiscardDetail(MaestroBlobNode** resources, CampPair position
             campD8DrawSprite(inheritedParent, resources[1], 0x4f, 74.0f + (198.0f + position.x),
                           8.0f + ((f32)313 + position.y), fade, depth);
             break;
-        case 2:
+        case FCL_SHOP_CAT_FOOTWEAR:
             sprintf(text, "%3d", list->entries[item].valueD);
             fclDrawNumber((s32)(74.0f + (198.0f + position.x)), (s32)(8.0f + ((f32)313 + position.y)), depth, shade,
                          4, text, 0);

@@ -11,6 +11,7 @@
 #include "rw/rwcore.h"
 #include "pcId.h"
 #include "frFontIds.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 
 
@@ -33,7 +34,7 @@ void brHeroInit(BrHeroWork* work)
 void brHeroShutdown(void)
 {
     K_ASSERT(sBrHero != NULL, 0x53);
-    if (sBrHero->flags & 1) {
+    if (sBrHero->flags & BR_HERO_FLAG_ACTIVE) {
         brHeroRelease();
     }
     sBrHero = NULL;
@@ -83,7 +84,7 @@ void brHeroCreate(void)
     K_ASSERT((s32)work->rank[2] >= 0, 0x8b);
     work->flags &= ~2u;
     if (status & 0x80)
-        work->flags |= 2;
+        work->flags |= BR_HERO_FLAG_POISONED;
     if ((s32)work->experience > 99999)
         work->experience = 99999;
     bpTexSetQuadFrame(&work->socialIcons[0], bpTexGetFrame(text0, 0x16));
@@ -190,7 +191,7 @@ void brHeroCreate(void)
     value = brHeroGetPortraitFrame(work->condition);
     bpTexSetQuadFrame(&work->portrait, value);
 
-    if (work->flags & 2)
+    if (work->flags & BR_HERO_FLAG_POISONED)
     {
         for (i = 0; i < 6; i++)
         {
@@ -234,7 +235,7 @@ void brHeroCreate(void)
     bpIFontSetNumber(&work->expDigits[0], 5, work->experience, 2);
 
     work->scrollFrame = 0;
-    work->flags |= 1;
+    work->flags |= BR_HERO_FLAG_ACTIVE;
 }
 #pragma pop
 
@@ -247,7 +248,7 @@ void brHeroRelease(void)
     work = sBrHero;
     K_ASSERT(work->flags & 1, 0x19a);
     frFontListReleaseWhenFaded(work->name);
-    work->flags &= 0xfffffffe;
+    work->flags &= ~(u32)BR_HERO_FLAG_ACTIVE;
 }
 
 /* Per-flip update of the hero panel.

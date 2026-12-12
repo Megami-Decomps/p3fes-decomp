@@ -141,6 +141,10 @@ typedef enum NmUiSound {
     NMUI_SOUND_ERROR   = 8
 } NmUiSound;
 
+/* COMSE group 0: names describe the equipment and fusion triggers only. */
+#define NMUI_SOUND_EQUIP            7
+#define NMUI_SOUND_FUSION_EXP_START 10
+
 /* These loader schedules agree on 1..3 and 7, but their phase switches disagree on 4..6. */
 typedef enum FclCombineLoadAsset {
     FCL_LOAD_PSSTATUS     = 1,
@@ -161,5 +165,41 @@ typedef enum FclShopLoadAsset {
     FCL_SHOP_LOAD_BG_LAYOUT        = 6,
     FCL_SHOP_LOAD_PACKAGE          = 7
 } FclShopLoadAsset;
+
+/* Count separators before aligning the glyph run about x. */
+#define FCL_NUMBER_ALIGN_RIGHT     0x1
+#define FCL_NUMBER_ALIGN_CENTER    0x2
+#define FCL_NUMBER_GROUP_THOUSANDS 0x8
+
+/* Additional FclBankSlot.flags bits, independent of FclBankState. */
+typedef enum FclBankFlags
+{
+    FCL_BANK_FADING = 0x10,
+    FCL_BANK_OPEN   = 0x200,
+    FCL_BANK_KILL   = 0x1000
+} FclBankFlags;
+
+typedef enum FclBankState
+{
+    FCL_BANK_STATE_FADE_IN        = 2,
+    FCL_BANK_STATE_SHOWN          = 3,
+    FCL_BANK_STATE_START_FADE_OUT = 4,
+    FCL_BANK_STATE_FADE_OUT       = 5
+} FclBankState;
+
+typedef enum FclHelpState
+{
+    FCL_HELP_ENTER        = 2,
+    FCL_HELP_WAIT_MENU    = 3,
+    FCL_HELP_SELECT       = 4,
+    FCL_HELP_WAIT_TOPIC   = 5,
+    FCL_HELP_WAIT_MESSAGE = 6
+} FclHelpState;
+
+typedef enum FclRewardKind
+{
+    FCL_REWARD_PERSONA = 2,
+    FCL_REWARD_MONEY   = 3
+} FclRewardKind;
 
 #endif

@@ -16,6 +16,7 @@
 #include "libc.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "h_snd.h"
+#include "hsndIds.h"
 
 #define OP_MATCH_ASSERT(condition, line) \
     do {                                 \
@@ -26,7 +27,7 @@
 
 /* Retail helpers used by the opening/ending result state. */
 
-extern void *datPersonaGetHeroPersonaById(u16 id);
+extern void *datPersonaGetHeroPersonaById(u16 personaId);
 extern void brpSeqShutdown(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
@@ -77,16 +78,16 @@ void brpRootStart(const BrpSeqParam *param)
     brpParamReleaseTexts();
     brpSeqStart(param);
     brpParamCreate();
-    H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX");
-    work->flags |= 2;
-    work->flags |= 1;
+    H_Snd_PlayFile(HSND_CHANNEL_EVENT_ADX, "SOUND2\\EVENT\\EVE_530.ADX");
+    work->flags |= BRP_ROOT_LEVEL_MESSAGE_PENDING;
+    work->flags |= BRP_ROOT_RUNNING;
 }
 
 // FUN_00275670
 u32 brpRootIsGrowSequenceRunning(void)
 {
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
-    return (gBrpRootWork)->flags & 1;
+    return (gBrpRootWork)->flags & BRP_ROOT_RUNNING;
 }
 
 // FUN_002756c0
@@ -100,12 +101,12 @@ void* brpRootUpdatePersonaGrowTask(KwlnTask* task)
     brpSeqUpdate();
     brpPersonaUpdate();
     brpParamUpdate();
-    if ((work->flags & 2) != 0 && brpSeqIsPortraitPending() == 0)
+    if ((work->flags & BRP_ROOT_LEVEL_MESSAGE_PENDING) != 0 && brpSeqIsPortraitPending() == 0)
     {
         brpSeqStartLevelUpMessage();
         work->flags &= ~2u;
     }
-    if ((work->flags & 1) != 0 && brpSeqIsRunning() == 0)
+    if ((work->flags & BRP_ROOT_RUNNING) != 0 && brpSeqIsRunning() == 0)
         work->flags &= ~1u;
     return KWLNTASK_CONTINUE;
 }

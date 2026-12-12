@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Main/Social/sfl_ids.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Data/datPersona.h"
@@ -95,7 +96,7 @@ void sflPselOverlayOpen(void)
     work->tri[2].u.els.scrVertex.z = timer;
     sflPselOverlayStartOpenAnim();
     sflPselDrawFrame();
-    work->flags |= 1;
+    work->flags |= SFL_PSEL_OVERLAY_OPEN;
 }
 
 
@@ -108,7 +109,7 @@ void sflPselOverlayOpen(void)
 void sflPselOverlayClose(void)
 {
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
-    (gSflPsel2Work)->flags &= 0xfffffffe;
+    (gSflPsel2Work)->flags &= ~(u32)SFL_PSEL_OVERLAY_OPEN;
 }
 
 // FUN_00260c20
@@ -120,7 +121,7 @@ void sflPselOverlayStartOpenAnim(void)
     work = gSflPsel2Work;
     work->frame = 0;
     work->mode = 0;
-    work->flags |= 2;
+    work->flags |= SFL_PSEL_OVERLAY_ANIMATING;
 }
 
 // FUN_00260c70
@@ -132,14 +133,14 @@ void sflPselOverlayStartCloseAnim(void)
     work = gSflPsel2Work;
     work->frame = 0;
     work->mode = 1;
-    work->flags |= 2;
+    work->flags |= SFL_PSEL_OVERLAY_ANIMATING;
 }
 
 // FUN_00260cd0
 u32 sflPselOverlayIsAnimating(void)
 {
     K_ASSERT(gSflPsel2Work != NULL, 0x57);
-    return (gSflPsel2Work)->flags & 2;
+    return (gSflPsel2Work)->flags & SFL_PSEL_OVERLAY_ANIMATING;
 }
 
 /* Per-frame step of the persona list overlay opening / closing: while the overlay is active the frame counter runs

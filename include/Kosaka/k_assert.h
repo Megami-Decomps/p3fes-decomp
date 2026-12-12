@@ -15,6 +15,6 @@
 #define K_ABORT(str, line) K_Abort((str), __FILE__, (line))
 
 void K_Assert(const char* file, s32 line);
-void K_Abort(const char* str, const char* file, s32 line);
+void K_Abort(const char* message, const char* file, s32 line);
 
 #endif

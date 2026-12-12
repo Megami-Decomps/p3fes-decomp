@@ -116,13 +116,13 @@ void* h_campStatusUpdatePcStatusRootTask(KwlnTask* task);
 void h_campStatusDrawScreen(CampVec2 position, CampVec2 otherPosition,
                             f32 alpha, s16 pcId, s32 mode,
                             s32 phase, s32 fade);
-void h_campStatusDrawHp(CampVec2 position, f32 alpha, s32 pcId,
+void h_campStatusDrawHp(CampVec2 position, f32 depth, s32 pcId,
                         s32 barOffset, s32 fade);
-void h_campStatusDrawSp(CampVec2 position, f32 alpha, s32 pcId,
+void h_campStatusDrawSp(CampVec2 position, f32 depth, s32 pcId,
                         s32 barOffset, s32 fade);
 void h_campStatusDrawPhysicalCondition(CampVec2 position, f32 alpha,
                                         s16 pcId, s32 fade);
-void h_campStatusDrawBadStatus(CampVec2 position, f32 alpha, s16 pcId,
+void h_campStatusDrawBadStatus(CampVec2 position, f32 depth, s16 pcId,
                                s32 fade);
 void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha,
                                       s16 pcId, s32 phase);

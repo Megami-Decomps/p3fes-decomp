@@ -115,7 +115,7 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
 void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode);
 
 /* Gradient table builder: fills count colours after `out` from the base colour and a step table. */
-void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
+void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 alpha, ItfMesRgba* table, s32 count);
 extern ItfMesRgba sItfPnlGradient1Steps[];
 extern ItfMesRgba sItfPnlGradient2Steps[];
 // Provisional name: 'Tint' / 'Dark': read from the factor values (0.125) not from a string

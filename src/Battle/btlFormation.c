@@ -25,6 +25,7 @@
 #include "Main/Battle/Panel/bp_root.h"
 #include "Battle/btlPacket.h"
 #include "Graphics/Model/mdlEffectIds.h"
+#include "GameIds/hitIds.h"
 
 /* The genus gatherer and the VU placement transform share this work area. */
 
@@ -1333,7 +1334,10 @@ u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
   btlFormationPlaceUnits();
   if ((work->flags & 1) != 0) {
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
-      if (datCalcChkBadStatus(unit->datUnit, 0x180271) == 0 &&
+      if (datCalcChkBadStatus(unit->datUnit,
+                              (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_FREEZE |
+                               UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD |
+                               UNIT_BADSTATUS_DOWN)) == 0 &&
           datCalcIsDead(unit->datUnit, 0) == 0) {
         if (currentAction->unit == unit) {
           distance = 250.0f;
@@ -1407,7 +1411,7 @@ void btlFormationReleaseState(BtlFormationState* state)
     btlFormationSetState(state);
   }
   if (state->counter == 0) {
-    if ((state->flags & 2) != 0) {
+    if ((state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0) {
       btlFormationSetState(state);
     }
     RwFree(state);
@@ -1447,7 +1451,7 @@ void btlFormationCopyRecord(BtlFormationState* destination, u8* source)
       entry++;
     }
   }
-  destination->flags |= 2;
+  destination->flags |= BTLFORMATION_STATE_FLAG_LOADED;
 }
 
 // FUN_002b9220
@@ -1472,7 +1476,7 @@ void btlFormationSetState(BtlFormationState* state)
       index++;
     }
   }
-  state->flags &= 0xfffd;
+  state->flags &= (u16)~BTLFORMATION_STATE_FLAG_LOADED;
 }
 
 // FUN_002B9300
@@ -1487,7 +1491,7 @@ void btlFormationCopyDefault(BtlFormationState* state)
 // FUN_002b9350
 u32 btlFormationIsLoaded(BtlFormationState* state)
 {
-  return (state->flags & 2) != 0;
+  return (state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0;
 }
 
 // FUN_002b9370
@@ -1600,17 +1604,17 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
         result |= BTLFORMATION_WORK_REPELLED;
     }
     flags = record->flags;
-    if ((flags & 0x400) != 0)
+    if ((flags & BTL_HIT_OUTCOME_ABSORB) != 0)
     {
-        result |= 2;
+        result |= BTLFORMATION_WORK_ABSORB;
     }
-    if ((flags & 0x100) != 0)
+    if ((flags & BTL_HIT_OUTCOME_NULL) != 0)
     {
-        result |= 4;
+        result |= BTLFORMATION_WORK_NULL;
     }
-    if ((flags & 4) != 0)
+    if ((flags & BTL_HIT_OUTCOME_MISS) != 0)
     {
-        result |= 0x10;
+        result |= BTLFORMATION_WORK_MISS;
     }
     if ((flags & 2) != 0)
     {
@@ -1618,11 +1622,11 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
     }
     if ((record->options & 2) != 0)
     {
-        result |= 0x20;
+        result |= BTLFORMATION_WORK_CRITICAL;
     }
     if ((record->options & 4) != 0)
     {
-        result |= 0x40;
+        result |= BTLFORMATION_WORK_WEAK;
     }
     return result;
 }
@@ -1898,9 +1902,9 @@ void btlFormationPlaceAroundAllUnits(BtlFormationPlacement* placement, BtlUnit* 
 
 
 
-/* Placement type 2: around the group bounds of the user's own side. */
+/* Placement type 2 needs an in-battle PC for a PC source, an in-battle enemy otherwise. Pass the group center,
+ * half its top Y and identity rotation to the anchor transform. Nonzero anchor->value overrides the group radius. */
 // FUN_002b9f30
-
 void btlFormationPlaceAroundOwnSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 
 {
@@ -1928,9 +1932,9 @@ void btlFormationPlaceAroundOwnSide(BtlFormationPlacement* placement, BtlUnit* u
 }
 
 
-/* Placement type 3: around the group bounds of the opposing side. */
+/* Placement type 3 needs an in-battle enemy for a PC source, an in-battle PC otherwise. Pass the group center,
+ * half its top Y and identity rotation to the anchor transform. Nonzero anchor->value overrides the group radius. */
 // FUN_002ba000
-
 void btlFormationPlaceAroundOpposingSide(BtlFormationPlacement* placement, BtlUnit* unit, BtlFormationAnchor* anchor, RwV4d* out)
 
 {
@@ -2758,7 +2762,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
     flags = work->flags;
     if (!(flags & 0x800) && (color & 0xff000000)) {
         counter = work->counter;
-        if (counter == 0 || ((flags & 0x1000) && counter == work->state->blocks[1].duration) || (flags & 0x100)) {
+        if (counter == 0 || ((flags & 0x1000) && counter == work->state->blocks[1].duration) || (flags & BTLFORMATION_WORK_FOLLOW_SOURCE)) {
             geometry = btlBossGetAnimRecordBounds(source);
             if (geometry != NULL) {
                 work->offset.x = geometry->center[0];
@@ -2847,10 +2851,10 @@ void btlFormationDrawEntries(BtlFormationWork* work)
   u16 savedState;
   struct MdlEffectRoot **entries;
   s32 limit;
-  if ((work->flags & 0x400) == 0) {
+  if ((work->flags & BTLFORMATION_WORK_SKIP_DRAW) == 0) {
     entries = work->items;
     count = work->count;
-    if ((work->flags & 0x8000) == 0) {
+    if ((work->flags & BTLFORMATION_WORK_CUSTOM_LAYER) == 0) {
       u16 index;
       index = 0;
       limit = count;
@@ -2891,13 +2895,13 @@ void btlFormationInitNamedPacket(void* workData)
   } else {
     work->request = 0;
   }
-  state->flags |= 1;
+  state->flags |= BTLFORMATION_STATE_FLAG_LOADING;
   return;
 }
 
-/* Update of the named formation load packet. */
+/* Start a deferred formation file request if needed and return 0 while loading. On completion copy the cached
+ * record, destroy the request, clear the loading flag, release the packet's state reference and return 1. */
 // FUN_002baad0 MATCHING
-
 u32 btlFormationUpdateNamedPacket(void* workData)
 {
     int* data = workData;
@@ -2916,14 +2920,14 @@ u32 btlFormationUpdateNamedPacket(void* workData)
     cachedFile = H_Cdvd_CacheFindFile(work->source, output);
     btlFormationCopyRecord(state, cachedFile);
     H_Cdvd_Destroy(work->request);
-    state->flags &= 0xfffe;
-    state->flags |= 2;
+    state->flags &= (u16)~BTLFORMATION_STATE_FLAG_LOADING;
+    state->flags |= BTLFORMATION_STATE_FLAG_LOADED;
     state->counter--;
     if ((state->flags & 8) != 0 && state->counter == 1) {
       btlFormationSetState(state);
     }
     if (state->counter == 0) {
-      if ((state->flags & 2) != 0) {
+      if ((state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0) {
         btlFormationSetState(state);
       }
       RwFree(state);
@@ -3017,7 +3021,7 @@ u32 btlFormationUpdatePacket(void* workData)
           break;
         }
         effect->formation = (u8*)btlFormationCreateWork(work->formation, side, sourceUnit, targetUnit, flags);
-        effect->flags = effect->flags | 0x30;
+        effect->flags = effect->flags | (BTLEFFECT_NODE_FLAG_DRAW | BTLEFFECT_NODE_FLAG_UPDATE);
       }
     }
     work->elapsed = work->elapsed + 2;
@@ -3126,7 +3130,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
       node->formation = (u8*)btlFormationCreateWork(work->formation, 0, work->unit, work->unit, work->flags);
     }
     else if (work->elapsed == 2) {
-      node->flags = node->flags | 0xb0;
+      node->flags = node->flags | (BTLEFFECT_NODE_FLAG_DRAW | BTLEFFECT_NODE_FLAG_UPDATE | BTLEFFECT_NODE_FLAG_FADE_IN);
       node->color = node->color & 0xffffff;
     }
     work->elapsed = work->elapsed + 2;

@@ -102,4 +102,244 @@ typedef enum SflMessage
     SFL_MSG_CURSE = 0x32
 } SflMessage;
 
+/* File indices in SFL_BASE.BIN, distinct from raster indices (file 12 supplies raster 4). */
+typedef enum SflBaseFile
+{
+    SFL_BASE_FILE_TIME15   = 2,
+    SFL_BASE_FILE_SYSMSG   = 3,
+    SFL_BASE_FILE_TIME07   = 4,
+    SFL_BASE_FILE_NO_1     = 5,
+    SFL_BASE_FILE_NO_2     = 6,
+    SFL_BASE_FILE_NO_3     = 7,
+    SFL_BASE_FILE_NO_4     = 8,
+    SFL_BASE_FILE_NO_5     = 9,
+    SFL_BASE_FILE_NO_6     = 10,
+    SFL_BASE_FILE_GC_BASIC = 11,
+    SFL_BASE_FILE_TIME06   = 12,
+    SFL_BASE_FILE_CURSE01  = 13,
+    SFL_BASE_FILE_JYU02_01 = 14
+} SflBaseFile;
+
+typedef enum SflBaseRaster
+{
+    SFL_BASE_RASTER_CURSOR_HIGHLIGHT = 2,
+    SFL_BASE_RASTER_FLASH            = 3,
+    SFL_BASE_RASTER_CURSOR_MAIN      = 4
+} SflBaseRaster;
+
+/* STREAMS_PENDING clears when all requests finish. STREAMS_REQUESTED survives until release. */
+typedef enum SflCardFlags
+{
+    SFL_CARD_FLAG_SELECTING              = 0x4,
+    SFL_CARD_FLAG_SELECTION_CONFIRMED    = 0x8,
+    SFL_CARD_FLAG_WAIT_DIRECTION_RELEASE = 0x20,
+    SFL_CARD_FLAG_BUSY                   = 0x40,
+    SFL_CARD_FLAG_SKIPPING               = 0x80,
+    SFL_CARD_FLAG_INTRO                  = 0x100,
+    SFL_CARD_FLAG_STREAMS_PENDING        = 0x200,
+    SFL_CARD_FLAG_STREAMS_REQUESTED      = 0x400,
+    SFL_CARD_FLAG_EXIT                   = 0x800,
+    SFL_CARD_FLAG_SILENT_REVEAL          = 0x2000
+} SflCardFlags;
+
+typedef enum SflCardNodeFlags
+{
+    SFL_NODE_LEVEL_LOCKED    = 0x1,
+    SFL_NODE_STACK_CHILD     = 0x2,
+    SFL_NODE_ALLOCATED       = 0x4,
+    SFL_NODE_STACK_NODE      = 0x8,
+    SFL_NODE_MOTION_PENDING  = 0x20,
+    SFL_NODE_CURSED          = 0x80,
+    SFL_NODE_TIMED_ANIMATION = 0x200
+} SflCardNodeFlags;
+
+/* Cup choices. The other suits reuse option numbers with unrelated meanings. */
+typedef enum SflCupOption
+{
+    SFL_CUP_HERO_SP           = 2,
+    SFL_CUP_PARTY_SP          = 3,
+    SFL_CUP_CURE_HERO_POISON  = 4,
+    SFL_CUP_CURE_PARTY_POISON = 5,
+    SFL_CUP_CUREBREAK_MESSAGE = 6,
+    SFL_CUP_HERO_NORMAL       = 7,
+    SFL_CUP_PARTY_NORMAL      = 8,
+    SFL_CUP_HERO_GOOD         = 9,
+    SFL_CUP_PARTY_GOOD        = 10,
+    SFL_CUP_HERO_GREAT        = 11,
+    SFL_CUP_PARTY_GREAT       = 12
+} SflCupOption;
+
+typedef enum SflEffectFile
+{
+    SFL_EFFECT_FILE_TIME09 = 2,
+    SFL_EFFECT_FILE_TIME11 = 3,
+    SFL_EFFECT_FILE_TIME12 = 4,
+    SFL_EFFECT_FILE_TIME13 = 5
+} SflEffectFile;
+
+typedef enum SflGroundFlags
+{
+    SFL_GROUND_FLAG_BANNERS         = 0x1,
+    SFL_GROUND_FLAG_DOUBLE_UP       = 0x2,
+    SFL_GROUND_FLAG_FLASH           = 0x4,
+    SFL_GROUND_FLAG_HIDE_STRIPS_1_4 = 0x8,
+    SFL_GROUND_FLAG_HIDE_STRIPS_2_5 = 0x10,
+    SFL_GROUND_FLAG_LAST_CHANCE     = 0x20
+} SflGroundFlags;
+
+typedef enum SflGroundParticleFlags
+{
+    SFL_PARTICLE_ACTIVE = 0x1
+} SflGroundParticleFlags;
+
+typedef enum SflGroundRaster
+{
+    SFL_GROUND_RASTER_CURSOR_PARTICLES = 2
+} SflGroundRaster;
+
+typedef enum SflLoadedFlags
+{
+    SFL_LOADED_GROUND         = 0x1,
+    SFL_LOADED_BASE           = 0x2,
+    SFL_LOADED_EFFECT         = 0x4,
+    SFL_LOADED_TUTORIAL       = 0x8,
+    SFL_LOADED_PERSONA_CHANGE = 0x10
+} SflLoadedFlags;
+
+typedef enum SflPanelFlags
+{
+    SFL_PANEL_FLAG_ACTIVE    = 0x1,
+    SFL_PANEL_FLAG_ANIMATING = 0x2
+} SflPanelFlags;
+
+typedef enum SflPersonaFlags
+{
+    SFL_PERSONA_ACTIVE   = 0x1,
+    SFL_PERSONA_LOADING  = 0x2,
+    SFL_PERSONA_ENTERING = 0x4,
+    SFL_PERSONA_EXITING  = 0x8
+} SflPersonaFlags;
+
+typedef enum SflPselEntryFlags
+{
+    SFL_PSEL_ENTRY_REMOVED         = 0x1,
+    SFL_PSEL_ENTRY_INCOMING        = 0x2,
+    SFL_PSEL_ENTRY_EQUIPPED_NOTICE = 0x4
+} SflPselEntryFlags;
+
+typedef enum SflPselFlags
+{
+    SFL_PSEL_OPEN        = 0x1,
+    SFL_PSEL_LIST_FADING = 0x4,
+    SFL_PSEL_RUNNING     = 0x20
+} SflPselFlags;
+
+typedef enum SflPselOverlayFlags
+{
+    SFL_PSEL_OVERLAY_OPEN      = 0x1,
+    SFL_PSEL_OVERLAY_ANIMATING = 0x2
+} SflPselOverlayFlags;
+
+/* The text and row refreshes can be requested independently. */
+typedef enum SflPselRefresh
+{
+    SFL_PSEL_REFRESH_TEXT          = 0x1,
+    SFL_PSEL_REFRESH_ROWS          = 0x2,
+    SFL_PSEL_REFRESH_TEXT_AND_ROWS = (SFL_PSEL_REFRESH_TEXT | SFL_PSEL_REFRESH_ROWS)
+} SflPselRefresh;
+
+typedef enum SflPselState
+{
+    SFL_PSEL_STATE_REMOVE_CHOICE      = 2,
+    SFL_PSEL_STATE_REMOVED_MESSAGE    = 3,
+    SFL_PSEL_STATE_EQUIPPED_MESSAGE   = 4,
+    SFL_PSEL_STATE_WAIT_OVERLAY_CLOSE = 6
+} SflPselState;
+
+typedef enum SflPselSubstate
+{
+    SFL_PSEL_SUB_WAIT_PERSONA_EXIT = 2
+} SflPselSubstate;
+
+typedef enum SflRequestFlags
+{
+    SFL_REQUEST_BASE           = 0x1,
+    SFL_REQUEST_GROUND         = 0x2,
+    SFL_REQUEST_EFFECT         = 0x4,
+    SFL_REQUEST_TUTORIAL       = 0x8,
+    SFL_REQUEST_PERSONA_CHANGE = 0x10
+} SflRequestFlags;
+
+typedef enum SflResultFlags
+{
+    SFL_RESULT_FLAG_ACTIVE             = 0x1,
+    SFL_RESULT_FLAG_DEFER_FIRST_UPDATE = 0x2,
+    SFL_RESULT_FLAG_HAS_PERSONAS       = 0x8,
+    SFL_RESULT_FLAG_STOCK_OVERFLOW     = 0x10,
+    SFL_RESULT_FLAG_HAS_NON_PERSONAS   = 0x20,
+    SFL_RESULT_FLAG_LAST_ENTRY_REACHED = 0x40,
+    SFL_RESULT_FLAG_FADE1_ACTIVE       = 0x100,
+    SFL_RESULT_FLAG_FADE2_ACTIVE       = 0x200,
+    SFL_RESULT_FLAG_ENTRIES_PREPARED   = 0x400,
+    SFL_RESULT_FLAG_CUP_EFFECT         = 0x800
+} SflResultFlags;
+
+typedef enum SflRewardKind
+{
+    SFL_REWARD_ITEM_STACK        = 2,
+    SFL_REWARD_MONEY             = 3,
+    SFL_REWARD_STRENGTH          = 4,
+    SFL_REWARD_AGILITY           = 5,
+    SFL_REWARD_ENDURANCE         = 6,
+    SFL_REWARD_MAGIC             = 7,
+    SFL_REWARD_LUCK              = 8,
+    SFL_REWARD_RANDOM_STATS      = 9,
+    SFL_REWARD_ACADEMICS         = 10,
+    SFL_REWARD_CHARM             = 11,
+    SFL_REWARD_COURAGE           = 12,
+    SFL_REWARD_EXP_PERCENT       = 13,
+    SFL_REWARD_HERO_HP           = 14,
+    SFL_REWARD_PARTY_HP          = 15,
+    SFL_REWARD_HERO_SP           = 16,
+    SFL_REWARD_PARTY_SP          = 17,
+    SFL_REWARD_CURE_HERO_POISON  = 18,
+    SFL_REWARD_CURE_PARTY_POISON = 19,
+    SFL_REWARD_CUREBREAK_MESSAGE = 20,
+    SFL_REWARD_HERO_NORMAL       = 21,
+    SFL_REWARD_PARTY_NORMAL      = 22,
+    SFL_REWARD_HERO_GOOD         = 23,
+    SFL_REWARD_PARTY_GOOD        = 24,
+    SFL_REWARD_HERO_GREAT        = 25,
+    SFL_REWARD_PARTY_GREAT       = 26,
+    SFL_REWARD_NO_EFFECT         = 27
+} SflRewardKind;
+
+typedef enum SflRewardState
+{
+    SFL_REWARD_STATE_PERSONA_CARDS      = 2,
+    SFL_REWARD_STATE_WAIT_PERSONA_PACKS = 3,
+    SFL_REWARD_STATE_PERSONA_SELECTION  = 4,
+    SFL_REWARD_STATE_DISMISSED_MESSAGE  = 5,
+    SFL_REWARD_STATE_OBTAINED_MESSAGE   = 6,
+    SFL_REWARD_STATE_SUIT_CARDS         = 7,
+    SFL_REWARD_STATE_REWARD_SCRIPT      = 8
+} SflRewardState;
+
+typedef enum SflScriptFlags
+{
+    SFL_SCRIPT_FLAG_RUNNING      = 0x1,
+    SFL_SCRIPT_FLAG_WAIT_STARTED = 0x2
+} SflScriptFlags;
+
+typedef enum SflScriptOpcode
+{
+    SFL_SCRIPT_WAIT             = 2,
+    SFL_SCRIPT_CLOSE            = 3,
+    SFL_SCRIPT_OPEN             = 4,
+    SFL_SCRIPT_WAIT_FOR_ACTIONS = 5,
+    SFL_SCRIPT_START_ACTIONS    = 6,
+    SFL_SCRIPT_SET_CARD_VALUE   = 7,
+    SFL_SCRIPT_SHUFFLE          = 8
+} SflScriptOpcode;
+
 #endif

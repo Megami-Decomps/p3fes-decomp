@@ -251,7 +251,8 @@ void opWaitStart(void)
 {
     OpWaitWork* work;
     void* atlas;
-    void* frame;
+    RwRaster* raster;
+    BpTexFrameData* frame;
     f32 layout[8];
     s32 order[3];
     s32 i;
@@ -310,9 +311,9 @@ void opWaitStart(void)
         bpTexSetQuadUvCorners(part->quad.vertices, layout);
         bpTexSetQuadDepth(part->quad.vertices, 0.0f);
     }
-    frame = opResGetTitleRaster(0xc);
-    width = ((RwRaster*)frame)->width;
-    height = ((RwRaster*)frame)->height;
+    raster = opResGetTitleRaster(0xc);
+    width = raster->width;
+    height = raster->height;
     layout[0] = 2.0f / (f32)width;
     layout[1] = 2.0f / (f32)height;
     layout[2] = 640.0f / (f32)width;

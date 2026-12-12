@@ -23,6 +23,7 @@
 #include "Kosaka/Field/k_dungeon.h"
 #include "pcId.h"
 #include "Main/g_dataSaveIds.h"
+#include "Main/Battle/Data/datPersonaTypes.h"
 
 #define SOCIAL_DATA_POINTS_OFFSET 0xD2
 #define SOCIAL_DATA_COUNTER_OFFSET 0xD6
@@ -54,9 +55,9 @@ extern int memcmp(const void* left, const void* right, u32 size);
 extern void qsort(void* base, u32 count, u32 width, int (*compare)(const void*, const void*));
 extern int printf(const char* fmt, ...);
 extern int sprintf(char* dst, const char* fmt, ...);
-extern s16 fclShopGetRequestSortKey(s16 id);
-extern u32 fclShopRequestWantsEnemyDefeat(s16 id, s16 value);
-extern void fclShopFillStockSnapshot(s32 index, FclShopStockResult* out);
+extern s16 fclShopGetRequestSortKey(s16 requestId);
+extern u32 fclShopRequestWantsEnemyDefeat(s16 id, s16 charId);
+extern void fclShopFillStockSnapshot(s32 shopIndex, FclShopStockResult* out);
 void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data);
 void datApplySaveChunkToExternal(u32 saveType, u32 id, u32 size, const void* data);
 u32 datGetNewGameCycle(void);
@@ -279,6 +280,9 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     header.fldMinor = gMtScene->fldMinorId;
     header.level = datGetLevelFromExp_impl(gGlobalWork.heroStatus.exp);
     header.cycleCount = datGetNewGameCycle();
+    /* Word 152 contains both difficulty bits. This header prioritizes Hard over Easy. Header +0x32 stores
+     * an 8-bit sum of +0..+0x31 in 16 bits, including the unwritten byte at +0xb. Do not regenerate it from
+     * named fields alone. */
     if (gGlobalWork.flags[152] & FLG_MASK_DIFFICULTY_HARD) {
         header.difficulty = 2;
     } else if (gGlobalWork.flags[152] & FLG_MASK_DIFFICULTY_EASY) {
@@ -347,6 +351,8 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     }
     SAVE_CHUNK(0x1000, gEquipmentStock, 0x190);
     SAVE_CHUNK(0x1001, gDatNameWork.saveBlock, 0x258);
+    /* In the observed type-3 save images, tag 0x2000 at 0x8d49 holds the one-byte sum over [0x38, 0x8d49).
+     * Only the -1 word follows that chunk. */
     bodySum = 0;
     for (bodyIndex = 0; bodyIndex < offset - 0x38; bodyIndex++) {
         bodySum += body[bodyIndex];
@@ -362,7 +368,9 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
 #pragma pop
 
 /* Applies a loaded save image: walks its chunks (id, size, data) up to the end marker and hands each to
- * datApplySaveChunk (or datApplySaveChunkToExternal in the other-game mode), then rebuilds gDatNameWork from the hero name. */
+ * datApplySaveChunk (or datApplySaveChunkToExternal in the other-game mode), then rebuilds gDatNameWork from the hero name.
+ * Check restored HP immediately after normal chunk application: later field entry can revive a party member at 1 HP
+ * if DEAD and FLG_FIELD_REVIVE_DEAD_PC are both set. */
 // FUN_00179030
 void datApplySaveImage(u32 saveType, void* stream, s32 streamSize)
 {
@@ -1872,9 +1880,9 @@ DatPersonaWork* datRegisterInCompendium(DatPersonaWork* source)
     if (id < 0 || id >= 0x100) K_Assert("g_data.c", 0x1862);
     id = source->id;
     definition = &gPersonaTable[id];
-    flags = *(u16*)definition;
-    if (flags & 8) return source;
-    if (flags & 0x20) return source;
+    flags = definition->flags;
+    if (flags & DAT_PERSONA_DEF_SKIP_REGISTER_08) return source;
+    if (flags & DAT_PERSONA_DEF_SKIP_REGISTER_20) return source;
 
     if (id < 0 || id >= 0x100) K_Assert("g_data.c", 0x1821);
     if ((gGlobalWork.compendium[id].flags & PERSONA_FLAG_VALID) != 0)
@@ -2169,13 +2177,13 @@ u32 datRefreshShopStock(u32 index)
 
 
 // FUN_0017D6D0
-void datGetShopStockPrevious(s32 index, void *date)
+void datGetShopStockPrevious(s32 index, FclShopStockResult* date)
 {
     datGetShopStockResult(index, 1, date);
 }
 
 // FUN_0017d700
-void datGetShopStockResult(s32 index, s32 slot, void* date)
+void datGetShopStockResult(s32 index, s32 slot, FclShopStockResult* date)
 {
     if (date == NULL) K_Assert("g_data.c", 0x197f);
     memcpy(date, &gGlobalWork.shopStockHistory[(index << 1) + slot], 8);

@@ -7,6 +7,7 @@
 #include "h_dbprt.h"
 #include "temporary.h"
 #include "Main/datSocialLink.h"
+#include "Script/scrTypes.h"
 
 
 
@@ -125,8 +126,8 @@ static inline s32 PopInt(ScrData* scr)
         case SCR_STACK_TYPE_ADDR:    return scr->stackValues[sp].iVal;
         case SCR_STACK_TYPE_FLOAT:   return (s32)scr->stackValues[sp].fVal;
 
-        case 2: return gScrMemory->i[scr->stackValues[sp].iVal];
-        case 3:
+        case SCR_STACK_TYPE_INT_VAR: return gScrMemory->i[scr->stackValues[sp].iVal];
+        case SCR_STACK_TYPE_FLOAT_VAR:
             f = &gScrMemory->f[scr->stackValues[sp].iVal];
             return (s32)*f;
     }
@@ -136,6 +137,9 @@ static inline s32 PopInt(ScrData* scr)
     return 0;
 }
 
+/* Require a nonempty stack. Pop one value, converting integers to float and resolving types 2 and 3 through the
+ * global script integer and float arrays. A return address or unknown type calls K_Abort and yields 0.0f after the
+ * pop. */
 static inline f32 PopFloat(ScrData* scr)
 {
     s32 sp;
@@ -155,8 +159,8 @@ static inline f32 PopFloat(ScrData* scr)
 
         case SCR_STACK_TYPE_FLOAT: return scr->stackValues[sp].fVal;
 
-        case 2: return (f32)gScrMemory->i[scr->stackValues[sp].iVal];
-        case 3:
+        case SCR_STACK_TYPE_INT_VAR: return (f32)gScrMemory->i[scr->stackValues[sp].iVal];
+        case SCR_STACK_TYPE_FLOAT_VAR:
             f = &gScrMemory->f[scr->stackValues[sp].iVal];
             return *f;
     }
@@ -703,11 +707,11 @@ static u32 CodeFunc_Minus(ScrData* scr)
             scr->stackValues[sp - 1].fVal = -scr->stackValues[sp - 1].fVal;
             break;
 
-        case 2:
+        case SCR_STACK_TYPE_INT_VAR:
             gScrMemory->i[scr->stackValues[sp - 1].iVal] = -gScrMemory->i[scr->stackValues[sp - 1].iVal];
             break;
             
-        case 3:
+        case SCR_STACK_TYPE_FLOAT_VAR:
             f = &gScrMemory->f[scr->stackValues[sp - 1].iVal];
             *f = -(*f);
             break;
@@ -731,13 +735,13 @@ static u32 CodeFunc_Not(ScrData* scr)
     switch (scr->stackTypes[scr->sp - 1])
     {
         case SCR_STACK_TYPE_INTEGER: // fallthrough
-        case 2:
+        case SCR_STACK_TYPE_INT_VAR:
             res = PopInt(scr) == 0;
             PushInt(scr, res);
             break;
 
         case SCR_STACK_TYPE_FLOAT: // fallthrough
-        case 3:
+        case SCR_STACK_TYPE_FLOAT_VAR:
             res = PopFloat(scr) == 0.0f;
             PushInt(scr, res);
             break;
@@ -839,12 +843,12 @@ static u32 CodeFunc_IF(ScrData* scr)
     switch (scr->stackTypes[scr->sp - 1])
     {
         case SCR_STACK_TYPE_INTEGER: // fallthrough
-        case 2:
+        case SCR_STACK_TYPE_INT_VAR:
             res = PopInt(scr);
             break;
 
         case SCR_STACK_TYPE_FLOAT: // fallthrough
-        case 3:
+        case SCR_STACK_TYPE_FLOAT_VAR:
             if (PopFloat(scr) == 0.0f)
             {
                 res = false;
@@ -943,8 +947,8 @@ s32 scrGetIntPara(s32 paramIdx)
         case SCR_STACK_TYPE_ADDR:    return sCurrScript->stackValues[paramSP].iVal;
         case SCR_STACK_TYPE_FLOAT:   return (s32)sCurrScript->stackValues[paramSP].fVal;
 
-        case 2: return gScrMemory->i[sCurrScript->stackValues[paramSP].iVal];
-        case 3:
+        case SCR_STACK_TYPE_INT_VAR: return gScrMemory->i[sCurrScript->stackValues[paramSP].iVal];
+        case SCR_STACK_TYPE_FLOAT_VAR:
             f = &gScrMemory->f[sCurrScript->stackValues[paramSP].iVal];
             return (s32)*f;
     }
@@ -971,8 +975,8 @@ f32 scrGetFloatPara(s32 paramIdx)
         case SCR_STACK_TYPE_ADDR:    return (f32)sCurrScript->stackValues[paramSP].iVal;
         case SCR_STACK_TYPE_FLOAT:   return sCurrScript->stackValues[paramSP].fVal;
 
-        case 2: return (f32)gScrMemory->i[sCurrScript->stackValues[paramSP].iVal];
-        case 3:
+        case SCR_STACK_TYPE_INT_VAR: return (f32)gScrMemory->i[sCurrScript->stackValues[paramSP].iVal];
+        case SCR_STACK_TYPE_FLOAT_VAR:
             f = &gScrMemory->f[sCurrScript->stackValues[paramSP].iVal];
             return *f;
     }
@@ -997,8 +1001,8 @@ char* scrGetStrPara(s32 paramIdx)
 
         case SCR_STACK_TYPE_INTEGER: // fallthrough
         case SCR_STACK_TYPE_FLOAT:   // fallthrough
-        case 2:                      // fallthrough
-        case 3:                      // fallthrough
+        case SCR_STACK_TYPE_INT_VAR:                      // fallthrough
+        case SCR_STACK_TYPE_FLOAT_VAR:                      // fallthrough
         case SCR_STACK_TYPE_ADDR:    // fallthrough
         default:
             K_ABORT("scrGetStrPara(..) invalid stack type!!\n", 1016);

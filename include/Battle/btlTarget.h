@@ -35,7 +35,7 @@ typedef struct BtlTargetResult
     s32 spDelta;
     u32 statusFlags;
     u32 otherStatusFlags;
-    u32 baseValue;
+    u32 baseValue;         /* 0x10. On the skill path this carries the applied buff mask or zero, not base damage. */
     s16 drainHp;           /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd), healed to the user by the Skill state after the hit. s16: retail reads it with lh (0x00293dac, 0x00293e00) */
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
@@ -46,10 +46,13 @@ typedef struct BtlTargetResult
 // BtlTargetResult.flags
 typedef enum
 {
+    BTL_RESULT_FLAG_CLEAR_DOWN = 0x1,
+    BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN = 0x2,
     BTL_RESULT_FLAG_ATTACKER_STUMBLES = 0x4, // The attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP
     BTL_RESULT_FLAG_ALL_OUT = 0x8,           // An All-Out attack (skill effect kind 16)
     BTL_RESULT_FLAG_ENDURE = 0x10,           // The target survives a lethal hit (datCalcRollInstantKillGuard)
     BTL_RESULT_FLAG_TRAFURI = 0x20,          // Trafuri (BtlSkillData.specialRule 6)
+    BTL_RESULT_FLAG_NO_HP_CHECK_SKILL = 0x40,
     BTL_RESULT_FLAG_GIGA_SPARK = 0x80,       // Giga Spark (specialRule 9)
     BTL_RESULT_FLAG_PRIMAL_DARKNESS = 0x100, // Primal Darkness
     BTL_RESULT_FLAG_DARK_EMBRACE = 0x200,    // Dark Embrace

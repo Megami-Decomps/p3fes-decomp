@@ -10,6 +10,7 @@
 #include "nmCmdListIds.h"
 #include "nmMesWindow.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Kernel/Kwln/kwlnTask.h"
 /*
  * _h_camp_system.c: part of the h_camp.c translation unit, included by it (docs/tu_split.md).
  * One compile unit with one pooled-literal set: retail's pool holds one `__FILE__` literal per part,
@@ -2305,7 +2306,7 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
             switch (reward->kind) {
             case 0: {
                 switch (datGetItemCategory(reward->value.item.id)) {
-                case 4:
+                case FCL_SHOP_CAT_ITEM:
                     spriteFrame = 0x1b;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->x, item->y,
                                   item->alpha, item->scale);
@@ -2386,14 +2387,14 @@ void h_campSystemDrawQuestRecord(CampMenuDrawItem* item, MaestroBlobNode** resou
                 }
                 break;
             }
-            case 3: {
+            case FCL_REWARD_MONEY: {
                 f32 x;
                 f32 y;
                 value = reward->value.word;
                 x = (119.0f + item->x) - 119.0f;
                 y = (346.0f + item->y) - 333.0f;
                 sprintf(text, "%7d", value);
-                width = fclDrawNumber((s32)x, (s32)y, item->scale, (u8)(255 - item->alpha), 3, text, 8);
+                width = fclDrawNumber((s32)x, (s32)y, item->scale, (u8)(255 - item->alpha), 3, text, FCL_NUMBER_GROUP_THOUSANDS);
                 campD8DrawSprite(inheritedParent, resources[0], 0x35, 3.0f + (x + (f32)width),
                               340.0f + item->y - 333.0f, item->alpha, item->scale);
                 break;
@@ -2964,7 +2965,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
             status = -1;
         } else {
             CampSpriteSetupWork* setup = gCampSpriteSetupTask->workData;
-            if (setup->state == 3) {
+            if (setup->state == CAMP_SPRITE_SETUP_READY) {
                 status = 1;
             } else {
                 status = 0;
@@ -3252,7 +3253,7 @@ KwlnTask *h_campSystemCreateConfigMenuDrawTask(KwlnTask *parent)
     if (work == NULL) {
         return 0;
     }
-    task = kwlnTaskCreate(parent, "H_ConfigMenuDraw", 0x18be,
+    task = kwlnTaskCreate(parent, "H_ConfigMenuDraw", KWLN_PRIO_ETC_DRAW_MINUS_1,
                         h_campSystemUpdateConfigMenuDrawTask,
                         h_campSystemDestroyMenuDrawTask,
                         work);
@@ -4256,13 +4257,13 @@ void h_campSkillDrawRecord(CampDrawRecord* record, s32 recordIndex, CampSystemDr
             frame = 0xf;
         } else {
             switch (datGetPhysicalCondition(work->partyIds[slot])) {
-            case 3:
+            case PHYSICAL_CONDITION_TIRED:
                 frame = 2;
                 break;
-            case 4:
+            case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                 frame = 0;
                 break;
-            case 5:
+            case PHYSICAL_CONDITION_SICK:
                 frame = 1;
                 break;
             default:
@@ -4330,7 +4331,7 @@ static inline void campSkillOverlayDraw(s16 fade, f32 x, f32 y)
         texture = NULL;
     } else {
         CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == 3) {
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
             texture = textureWork->archive;
         } else {
             texture = NULL;
@@ -4382,7 +4383,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             texture = NULL;
         } else {
             CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-            if (textureWork->state == 3) {
+            if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                 texture = textureWork->archive;
             } else {
                 texture = NULL;
@@ -4455,7 +4456,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             work->frame++;
         }
         break;
-    case 2:
+    case CAMP_SKILL_WAIT_ARCHIVE:
         if (H_Cdvd_IsFileLoaded(work->cdvd) != 0) {
             CampSkillEntryPool* pool;
             s32 i;
@@ -4477,20 +4478,20 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 3:
+    case CAMP_SKILL_WAIT_SPRITES:
         if (campD8IsSpritePackLoaded(&work->archives[0]->state) != 0 &&
             campD8IsSpritePackLoaded(&work->archives[1]->state) != 0 &&
             campD8IsSpritePackLoaded(&work->archives[2]->state) != 0) {
             work->state = 4;
         }
         break;
-    case 4:
+    case CAMP_SKILL_REQUEST_LIST:
         if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SKILL_LIST) != 0) {
             h_campSkillOpenListRecords(work);
             work->state = 5;
         }
         break;
-    case 5: {
+    case CAMP_SKILL_LIST_ENTRANCE: {
         s32 index;
         s32 settled = 1;
         for (index = 0; index < 60; index++) {
@@ -4510,7 +4511,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     }
-    case 6: {
+    case CAMP_SKILL_LIST_INPUT: {
         s32 index;
         s32 settled = 1;
         for (index = 0; index < 60; index++) {
@@ -4562,7 +4563,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     }
-    case 7: {
+    case CAMP_SKILL_LIST_EXIT: {
         s32 index;
         s32 settled = 1;
         for (index = 0; index < 60; index++) {
@@ -4582,7 +4583,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     }
-    case 8: {
+    case CAMP_SKILL_REQUEST_TARGETS: {
         s32 index;
         for (index = 0; index < 60; index++) {
             CampDrawRecord* records = work->records;
@@ -4599,7 +4600,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     }
-    case 9: {
+    case CAMP_SKILL_TARGET_INPUT: {
         s32 index;
         s32 settled = 1;
         for (index = 0; index < 60; index++) {
@@ -4678,7 +4679,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         break;
     }
-    case 10: {
+    case CAMP_SKILL_RETURN_LIST: {
         s32 index;
         for (index = 0; index < 60; index++) {
             CampDrawRecord* records = work->records;
@@ -5004,7 +5005,7 @@ static inline KwlnTask* campCreatePanelTransitionFor(KwlnTask* parent, s16 pcId)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_camp_pc_kani_control", 0x18C1,
+    task = kwlnTaskCreate(parent, "h_camp_pc_kani_control", KWLN_PRIO_ETC_DRAW_PLUS_2,
                           h_campUpdatePanelTransition, h_campDestroyPcKaniControlTask, work);
     if (task == NULL) {
         return NULL;
@@ -5024,7 +5025,7 @@ static inline KwlnTask* campCreatePersonaKaniFor(KwlnTask* parent, DatPersonaWor
     if (workData == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(parent, "h_camp_persona_kani_control", 0x18c1, h_campUpdatePersonaKaniControlTask,
+    task = kwlnTaskCreate(parent, "h_camp_persona_kani_control", KWLN_PRIO_ETC_DRAW_PLUS_2, h_campUpdatePersonaKaniControlTask,
                           h_campPersonaDestroyKaniControlTask, workData);
     if (task == NULL) {
         return NULL;
@@ -5062,7 +5063,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_MEMBER_ROOT_POLL_CHILD:
         if (work->childKind == 0) {
             status = h_campFrStatusGetPartyStatusCommand(work->child);
         } else {
@@ -5084,7 +5085,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 3:
+    case CAMP_MEMBER_ROOT_SWITCH_PAGE:
         switch (work->childKind) {
         case 0: {
             CampFloatPair origin;
@@ -5103,7 +5104,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
         }
         work->state = 2;
         break;
-    case 5:
+    case CAMP_MEMBER_ROOT_WAIT_CHILD_EXIT:
         if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY) {
             return KWLNTASK_STOP;
         }
@@ -5285,7 +5286,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
         s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
-        if (work->category == 2 && work->commandFlags == 0) {
+        if (work->category == EQUIPMENT_TYPE_BOOTS && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
@@ -5347,7 +5348,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
     case 5: {
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.valueF[0] - 15.0f,
                       4.0f + record->position.valueF[1], record->fade, record->depth);
-        if (work->category == 3 && work->commandFlags == 0) {
+        if (work->category == EQUIPMENT_TYPE_ACCESSORY && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
@@ -5466,7 +5467,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             campD8DrawSprite(inheritedParent, work->resource1, 0x13, 4.0f + record->position.valueF[0],
                           record->position.valueF[1], (u8)record->fade, record->depth);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(inheritedParent, work->resource1, 0x14, 4.0f + record->position.valueF[0],
                           record->position.valueF[1], (u8)record->fade, record->depth);
             break;
@@ -5523,7 +5524,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
                          0xff, 0xff, 0xff, record->fade, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.valueF[0], record->position.valueF[1],
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 4, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
@@ -5541,7 +5542,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
                          0xff, 0xff, 0xff, record->fade, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
-        case 3:
+        case EQUIPMENT_TYPE_ACCESSORY:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.valueF[0], record->position.valueF[1],
                           (u8)record->fade, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 6, 19.0f + record->position.valueF[0], 6.0f + record->position.valueF[1],
@@ -5590,7 +5591,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         case 1:
             oldDefense = datGetEquipmentDefense(work->pcId, equipment);
             break;
-        case 2:
+        case EQUIPMENT_TYPE_BOOTS:
             oldEvasion = datGetEquipmentEvasion(work->pcId, equipment);
             break;
         }
@@ -5738,7 +5739,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                                  red, green, blue, record->fade, value, 3);
                     break;
                 }
-                case 2: {
+                case EQUIPMENT_TYPE_BOOTS: {
                     u16 value = work->detailData->entries[work->detailData->firstVisibleEntry + row].valueD;
                     u8 red, green, blue;
                     digits.x = 317.0f + record->position.valueF[0];

@@ -42,4 +42,15 @@ typedef char HFileSetupSaveWork_size_must_be_0x1420[sizeof(HFileSetupSaveWork) =
 
 void* hmallocCreateChoiceDataFileSetupTask(void);
 
+#define HFILE_DISC_SCAN_ROOT 0x14
+
+/* Root-disc check states of the test DVD task. */
+typedef enum HFileSetupDiscStep
+{
+    HFILE_DISC_IDLE = 2,
+    HFILE_DISC_CHECK_SLPM_664_45 = 3,
+    HFILE_DISC_RESET_FOR_SECOND_DISC = 4,
+    HFILE_DISC_CHECK_SLPM_666_89 = 5
+} HFileSetupDiscStep;
+
 #endif

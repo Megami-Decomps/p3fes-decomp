@@ -43,6 +43,9 @@ static const AdminiSeqEntry gAdminiSeqTable[ADMINI_SEQ_MAX] =
 
 void* adminiUpdateTask_Check(KwlnTask* adminiTask);
 
+/* Queue seqId with an initial one-frame delay. Free the old payload, then copy seqDataSize bytes if seqData is
+ * non-null; the stored size is only eight bits. Nonzero isNotRestorable requests restoration of the outgoing
+ * sequence despite the parameter name. */
 // FUN_0027c080
 void adminiChangeSeq(s8 seqId, void* seqData, u32 seqDataSize, u8 isNotRestorable)
 {
@@ -142,6 +145,9 @@ s32 adminiGetNextSeqId(void)
     return admini->nextSeqId;
 }
 
+/* Without a pending nonnegative target, return adminiUpdateTask_Check. While delayed, decrement the counter and
+ * continue. Then commit the ID, reset the timer, update circular history, call any entry handler with restore
+ * status and payload, and return adminiUpdateTask_Check. */
 // FUN_0027c3b0
 void* adminiUpdateTask_Call(KwlnTask* adminiTask)
 {
@@ -242,6 +248,9 @@ void* adminiUpdateTask_Exit(KwlnTask* adminiTask)
     return adminiUpdateTask_Call;
 }
 
+/* For a nonnegative current ID, poll any check handler and tick the timer unless already passed. On a pass, a
+ * marked predecessor replaces any queued target and frees the payload; otherwise queue ADMINI_SEQ_NULL only if no
+ * change is pending. Return adminiUpdateTask_Exit for a pending nonnegative target, else continue. */
 // FUN_0027c650
 void* adminiUpdateTask_Check(KwlnTask* adminiTask)
 {
@@ -332,6 +341,9 @@ void adminiDestroyTask(KwlnTask* adminiTask)
     RwFree(admini);
 }
 
+/* Return NULL if the admini task already exists. Otherwise initialize empty history, invalid current and pending
+ * IDs and no payload, then return the result of creating a priority-1 root task starting in
+ * adminiUpdateTask_Check. */
 // FUN_0027c8f0
 KwlnTask* adminiCreateTask()
 {

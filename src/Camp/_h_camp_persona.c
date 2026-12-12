@@ -55,7 +55,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_PERSONA_DISPLAY_WAIT_PARSE:
         work->resource =
             hsfdAsyncTakeResult(work->parseRequest, &wasReady, NULL);
         if (wasReady != 0) {
@@ -66,7 +66,7 @@ void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 3:
+    case CAMP_PERSONA_DISPLAY_READY:
     default:
         break;
     }
@@ -167,7 +167,7 @@ void h_campPersonaDispCtlDraw(KwlnTask* task)
     CampPersonaDispCtlWork* work;
 
     work = (CampPersonaDispCtlWork*)task->workData;
-    if (work->state == 3 && work->personaId != 0) {
+    if (work->state == CAMP_PERSONA_DISPLAY_READY && work->personaId != 0) {
         if (work->slideX != 60.0f) {
             work->slideX -= work->slideStep;
             work->slideStep += 5.0f;
@@ -265,7 +265,7 @@ void h_campPersonaDestroyDispCtlFreeTask(KwlnTask* task)
 }
 
 // FUN_00133D30
-KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
+KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdvd* cdvd)
 {
     KwlnTask* task;
     CampTextureParserWork* work;
@@ -274,7 +274,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
     if (work == NULL) {
         return NULL;
     }
-    task = kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf, h_campPersonaUpdateDispCtlFreeTask,
+    task = kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", KWLN_PRIO_ETC_DRAW, h_campPersonaUpdateDispCtlFreeTask,
                           h_campPersonaDestroyDispCtlFreeTask, work);
     if (task == NULL) {
         return NULL;
@@ -297,6 +297,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(void* stream, HCdvd* cdvd)
 #include "GameIds/socialLinkIds.h"
 #include "frFontIds.h"
 #include "h_sfd_async.h"
+#include "Kernel/Kwln/kwlnTask.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
 static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)

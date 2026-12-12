@@ -138,16 +138,14 @@ typedef struct FldMarkerListNode
 #pragma opt_propagation off
 
 // FUN_001d43e0
-u32 K_FldEnemy_InstallTable(void* object)
+u32 K_FldEnemy_InstallTable(HCdvd* cdvd)
 {
-    HCdvd* cdvd;
     u32 fileSize;
 
-    if (H_Cdvd_IsFileLoaded(object) == 0)
+    if (H_Cdvd_IsFileLoaded(cdvd) == 0)
     {
         return 0;
     }
-    cdvd = (HCdvd*)object;
     gUnitRadiusTable = gFldEnemyTableBuffer.radius;
     fileSize = cdvd->fileSize;
     memcpy(&gFldEnemyTableBuffer, cdvd->fileMemory, fileSize);

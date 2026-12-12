@@ -60,4 +60,29 @@ typedef char NameTweenEntrySize[(sizeof(NameTweenEntry) == 0x20) ? 1 : -1];
 typedef char NameTweenStateSize[(sizeof(NameTweenState) == 0x98) ? 1 : -1];
 typedef char YNameEntryWorkSize[(sizeof(YNameEntryWork) == 0x1c68) ? 1 : -1];
 
+/* YNameEntryWork.state. */
+enum YNameEntryState {
+    Y_NAME_ENTRY_CONFIRM_AND_EXIT = 3,
+};
+
+/* Circle-button erase operations in yTimeLimitUpdateInput. */
+enum YNameEraseOp {
+    Y_NAME_ERASE_PAGE_CELL = 10,
+    Y_NAME_ERASE_ROW0_SHIFT_LEFT = 20,
+    Y_NAME_ERASE_ROW0_BLANK_CELL = 21,
+    Y_NAME_ERASE_ROW1_SHIFT_LEFT = 30,
+    Y_NAME_ERASE_ROW1_BLANK_CELL = 31,
+};
+
+/* YNameEntryLauncher.phase. */
+enum YNameLaunchPhase {
+    Y_NAME_LAUNCH_WAIT_PACK_AND_CREATE_SCREEN = 2,
+    Y_NAME_LAUNCH_WAIT_SCREEN_END = 5,
+    Y_NAME_LAUNCH_STOP = 6,
+};
+
+/* NameTweenState.flags: appending a key activates the track and clears FINISHED; a finished track may still be active. */
+#define Y_NAME_TWEEN_ACTIVE   0x1
+#define Y_NAME_TWEEN_FINISHED 0x2u
+
 #endif

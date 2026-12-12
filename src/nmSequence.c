@@ -1,4 +1,5 @@
 #include "temporary.h"
+#include "nmSequence.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "nmCmdList.h"
@@ -22,7 +23,7 @@ NmNode* nmSeqCreateNode(NmContext* ctx, u32 id, const NmNodeDesc* desc, u16 dela
     obj = node->obj;
     obj->hash = nmCalcKeyHash((const char*)desc->key);
     memcpy(obj->key, desc->key, 0x10);
-    obj->flags |= 4;
+    obj->flags |= NM_OBJECT_DELAYED;
     obj->params[0] = desc->params[0];
     obj->params[1] = desc->params[1];
     obj->params[2] = desc->params[2];
@@ -156,7 +157,7 @@ u32 nmSeqUpdate(NmContext* ctx)
                 step = ((NmStepFunc)step)(ctx, listNode);
             } while (step != NULL);
             obj->flags &= ~4;
-            obj->flags |= 8;
+            obj->flags |= NM_OBJECT_FINISHED;
             listNext = listNode->next;
             nmListUnlinkNode(&ctx->list, listNode);
             nmListInsertSorted(&work->finished, listNode->id, listNode);

@@ -30,6 +30,7 @@
 #include "GameIds/personaIds.h"
 #include "hsndIds.h"
 #include "h_cdvdFiles.h"
+#include "Graphics/Model/mdlCueTypes.h"
 
 
 
@@ -43,7 +44,7 @@ u32 btlVoiceUpdateLoadPacket(void* workData);
 extern code gBtlVoiceSelectors[];
 
 extern u32 func_00524388(const char* text);
-extern u32 func_0053c268(s32 channel);
+extern u32 func_0053c268(s32 partitionId);
 extern void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
 extern s32 gBtlCharEventFlagIds[];
 extern s32 gBtlVoiceFirstAfsLoaded;
@@ -327,12 +328,16 @@ u32 btlActionRollEntersBadState(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
     u16 chance;
-
+    // DOWN bypasses the roll. Of the other qualifying statuses, only FEAR halves the chance.
     if (datCalcChkBadStatus(datUnit, UNIT_BADSTATUS_DOWN) != 0)
     {
         return 1;
     }
-    if (datCalcChkBadStatus(datUnit, 0x10037f) == 0)
+    if (datCalcChkBadStatus(datUnit,
+                            (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY |
+                             UNIT_BADSTATUS_FEAR | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_FREEZE |
+                             UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA | UNIT_BADSTATUS_OVERHEAT |
+                             UNIT_BADSTATUS_DOWN)) == 0)
     {
         return 0;
     }
@@ -440,7 +445,7 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
             skillsApply = 1;
             break;
         case UNIT_BADSTATUS_SHOCK:
-            chance = datScriptRunFormula(14 /* DATFORMULA_RECOVER_SHOCK: the one literal of the key kept in src/Battle, see docs/notes/recovery-inventory-85.md */, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_SHOCK);
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_SHOCK, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_SHOCK);
             turns = 2;
             graceTurn = 0;
             skillsApply = 1;
@@ -1175,7 +1180,7 @@ u32 btlSoundUpdateSetCueFlag20Packet(void* workData)
     BtlUnit* unit = *work;
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
-        unit->mdl->runtimeData.cueState.owner.flags |= 0x20;
+        unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
     }
     return 1;
 }
@@ -1205,7 +1210,7 @@ u32 btlSoundUpdateClearCueFlag20Packet(void* workData)
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         model = unit->mdl;
-        model->runtimeData.cueState.owner.flags &= 0xffdf;
+        model->runtimeData.cueState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
     }
 
     return 1;
@@ -1233,9 +1238,9 @@ void btlVoiceLoadAfs(void)
     memory = RwMalloc(0xacc, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c2, 1);
     H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
-    while ((state = func_0053c268(3)) != 3)
+    while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V450)) != 3)
     {
-        if (state == 4)
+        if (state == HSND_AFS_STATUS_RETRY)
         {
             H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
         }
@@ -1244,9 +1249,9 @@ void btlVoiceLoadAfs(void)
     memory = RwMalloc(0x540, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c3, 1);
     H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
-    while ((state = func_0053c268(4)) != 3)
+    while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V451)) != 3)
     {
-        if (state == 4)
+        if (state == HSND_AFS_STATUS_RETRY)
         {
             H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
         }
@@ -1254,9 +1259,9 @@ void btlVoiceLoadAfs(void)
     thirdMemory = RwMalloc(0xa0c, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c4, 1);
     H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
-    while ((state = func_0053c268(5)) != 3)
+    while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V452)) != 3)
     {
-        if (state == 4)
+        if (state == HSND_AFS_STATUS_RETRY)
         {
             H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
         }
@@ -1340,10 +1345,9 @@ u32 btlVoiceIsFirstPersonaSummonVoicePending(u16 charId)
     return result;
 }
 
-/* Voice line at the start of the ESCAPEMES state (per character; gated by event flag 0x184). */
+/* Return the acting PC's escape prompt cue, or -1 if voices are off or the speaker has no entry. Aigis uses her
+ * event flag; the shared Shinjiro/Metis slot uses the scenario. */
 // FUN_002DDDC0
-
-
 u32 btlVoiceSelectEscapePrompt(BtlAction* action)
 {
     u32 soundId;
@@ -1396,10 +1400,9 @@ u32 btlVoiceSelectEscapePrompt(BtlAction* action)
     return soundId;
 }
 
-/* Voice line when the party escapes (per character). */
+/* Return the escaping PC's cue or -1 for no entry. Aigis uses her event flag and the Shinjiro/Metis slot uses the
+ * scenario; unlike the prompt, this selector does not test the voice option. */
 // FUN_002DDF10
-
-
 u32 btlVoiceSelectEscape(BtlAction* action)
 {
     u32 soundId;
@@ -1447,10 +1450,9 @@ u32 btlVoiceSelectEscape(BtlAction* action)
     return soundId;
 }
 
-/* Voice line when the escape is cancelled (per character). */
+/* Choose the actor's cancellation cue, using the lower Aigis variant when her event flag is absent or clear.
+ * Non-PCs and unlisted speakers return -1. */
 // FUN_002DE030
-
-
 u32 btlVoiceSelectEscapeCancel(BtlAction* action)
 {
     u32 soundId;
@@ -1498,10 +1500,9 @@ u32 btlVoiceSelectEscapeCancel(BtlAction* action)
     return soundId;
 }
 
-/* Voice line of the all-out attack lead when the prompt opens. */
+/* Choose the all-out attack prompt for the proposing PC. Return -1 for disabled voices or an unsupported speaker;
+ * Aigis has two event-flag variants. */
 // FUN_002DE150
-
-
 u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
 {
     u32 soundId;
@@ -1554,11 +1555,10 @@ u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
     return soundId;
 }
 
-/* Voice line during the all-out attack. */
+/* Use the action passed as roundUpTarget, not the prompt's lead, to choose the all-out attack cue. Return -1 for
+ * Koromaru or any unsupported speaker. */
 // Provisional name: runev2 (bt1-attack 2942, bt1-fnight): the selector runs once per all-out attack, in the flip the all-out formation packet ends, and returned cue 0xb0 for the first member; 'Go' (what the line says) is a guess: the cue was not decoded and the selector was not run for a second member
 // FUN_002DE2A0
-
-
 u32 btlVoiceSelectRoundUpGo(BtlAction* action)
 {
     u32 soundId;
@@ -1606,10 +1606,9 @@ u32 btlVoiceSelectRoundUpGo(BtlAction* action)
     return soundId;
 }
 
-/* Voice line when the all-out attack is declined. */
+/* Return the proposing PC's cue when the all-out attack is declined. Koromaru has a cue here; non-PCs and unlisted
+ * IDs return -1. */
 // FUN_002DE3C0
-
-
 u32 btlVoiceSelectRoundUpCancel(BtlAction* action)
 {
     u32 soundId;
@@ -2091,7 +2090,12 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
     count = 0;
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next)
     {
-        if (datCalcIsDead(unit->datUnit, 0) == 0 && datCalcChkBadStatus(unit->datUnit, 0x180375) == 0 && unit->charId != PC_HERO)
+        if (datCalcIsDead(unit->datUnit, 0) == 0 &&
+            datCalcChkBadStatus(unit->datUnit,
+                                (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_RAGE |
+                                 UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA |
+                                 UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_DOWN)) == 0 &&
+            unit->charId != PC_HERO)
         {
             candidates[count] = unit;
             count++;
@@ -2453,11 +2457,10 @@ u32 btlVoiceSelectAttackStart(BtlAction* action)
     return result;
 }
 
-/* Voice line when the assigned target is gone. */
+/* Return the PC's cue for reverting to free tactics after losing an assigned target. The caller changes tactics;
+ * this lookup returns -1 for Koromaru and other unsupported speakers. */
 // Provisional name: 'TacticLost': read from its caller btlActionInitStateAI; never ran
 // FUN_002E0540
-
-
 u32 btlVoiceSelectTacticLost(BtlAction* action)
 {
   u32 result;
@@ -2526,7 +2529,7 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
             return 0x321;
         case CHAR_METIS:
             return 0x46e;
-        case 0xea:
+        case CHAR_0EA:
             switch (skillId)
             {
             case SKILL_DIA:
@@ -2798,13 +2801,10 @@ s32 btlVoiceSelectPersonaSummon(BtlAction* action, s32 skillId)
     }
 }
 
-/* Voice selector 13 (retail voice selector table 0x00697c10, index = selector id): for a party member who is not the
- * leader, by the number of living enemies (4, 3, 2, 1) the per-character cue id (Aigis/Metis variants by scenario
- * mode); none for the leader or the 10th unit. Replaces the old 'Voice line on a counter hit' one-liner (the
- * 'counter' counted surviving targets). */
+/* Voice selector 13 (retail voice selector table 0x00697c10, index = selector id). */
+/* Ignore the packet counts. For a PC other than the action-list head, count EC actions with activeFlags bits 0 and
+ * 3 set and no DEAD status. Return the speaker's cue for 1-4 enemies, or -1 if no cue applies. */
 // FUN_002E0F70
-
-
 u32 btlVoiceSelectEnemiesLeft(BtlAction* action, int unused2, int unused3)
 {
     u32 category;
@@ -2942,10 +2942,10 @@ u32 btlVoiceSelectHitLanded(BtlAction* action)
   return soundId;
 }
 
-/* Voice selector 15 (265 lines): cue id when a hit is nullified, repelled or absorbed, by element and character. */
+/* Voice selector 15. */
+/* Use the attacker's PC ID and the skill element to select a blocked-hit cue. Return -1 for an unmapped pair; the
+ * callers exclude reflected hits. */
 // FUN_002E1500
-
-
 u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 {
     BtlUnit* unit = action->unit;
@@ -3388,10 +3388,10 @@ u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 
 
 
-/* Voice selector 16: cue id when a party member heals an ally. */
+/* Voice selector 16. */
+/* Select the healer's cue, not the recipient's. The scenario distinguishes Shinjiro from Metis; return -1 for
+ * non-PCs and unmapped IDs. */
 // FUN_002E1BF0
-
-
 u32 btlVoiceSelectHealOther(BtlAction* action)
 {
   u32 result;
@@ -3433,10 +3433,9 @@ u32 btlVoiceSelectHealOther(BtlAction* action)
   return result;
 }
 
-/* Voice line of the unit the hero healed. */
+/* For the hero's heal response the caller passes the first target, not necessarily the one that gained HP. Return
+ * that PC's cue or -1 if unmapped; Aigis varies by event flag. */
 // FUN_002E1CD0
-
-
 u32 btlVoiceSelectHealed(BtlAction* action)
 {
     u32 soundId;
@@ -3484,11 +3483,10 @@ u32 btlVoiceSelectHealed(BtlAction* action)
     return soundId;
 }
 
-/* Voice line in the post-battle condition check for a unit in bad physical condition. */
+/* Both slightly sick and sick transitions request this same PC cue. Aigis varies by event flag, Shinjiro/Metis by
+ * scenario; unsupported speakers return -1. */
 // Provisional name: 'ConditionSick': post-battle condition check; the requesting caller is not constant
 // FUN_002E1DF0
-
-
 u32 btlVoiceSelectConditionSick(BtlAction* action)
 {
     u32 soundId;
@@ -3535,11 +3533,10 @@ u32 btlVoiceSelectConditionSick(BtlAction* action)
 
     return soundId;
 }
-/* Voice line in the post-battle condition check for a tired unit. */
+/* Return the newly tired PC's cue without retesting condition. Aigis uses her event flag and Shinjiro/Metis the
+ * scenario; return -1 for an unsupported speaker. */
 // Provisional name: 'ConditionTired': post-battle condition check; ran 3 flips at bact=31:END
 // FUN_002E1F10
-
-
 u32 btlVoiceSelectConditionTired(BtlAction* action)
 {
     u32 soundId;
@@ -3587,10 +3584,9 @@ u32 btlVoiceSelectConditionTired(BtlAction* action)
     return soundId;
 }
 
-/* Voice line when a reinforcement joins. */
+/* Choose the arriving PC's cue before the reinforcement event. Use the scenario for the shared Shinjiro/Metis ID
+ * and return -1 for non-PCs or unlisted IDs. */
 // FUN_002E2030
-
-
 u32 btlVoiceSelectReinforce(BtlAction* action)
 {
   u32 result;
@@ -3632,11 +3628,11 @@ u32 btlVoiceSelectReinforce(BtlAction* action)
   return result;
 }
 
-/* Voice selector 21: cue id spoken with the cast message at an action's start. */
+/* Voice selector 21. */
+/* For a PC's cast message, draw one random cue from nine in scenario 0 or eight otherwise, regardless of character
+ * ID. Non-PCs return -1 without rolling. */
 // Provisional name: 'StartCast': cast-message-time cue; never ran
 // FUN_002E2110
-
-
 u32 btlVoiceSelectStartCast(BtlAction* action)
 {
     BtlUnit* unit = action->unit;
@@ -3699,11 +3695,11 @@ u32 btlVoiceSelectStartCast(BtlAction* action)
  */
 
 /* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
-/* Voice selector 22: cue id when a unit overheats (bad-status state). */
+/* Voice selector 22. */
+/* On the overheat request, return -1 for a non-PC. Otherwise roll once among five cues starting at 0x140 in
+ * scenario 0 or 0x4ac in the other scenario. */
 // Provisional name: 'BadOverheat': cue on overheat; never ran
 // FUN_002E22A0
-
-
 u32 btlVoiceSelectBadOverheat(BtlAction* action)
 {
   u32 roll;
@@ -3781,7 +3777,10 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
     if (busy != 0) {
       continue;
     }
-    busy = datCalcChkBadStatus(unit->datUnit, 0x180375);
+    busy = datCalcChkBadStatus(unit->datUnit,
+                               (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_RAGE |
+                                UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA |
+                                UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_DOWN));
     if (busy != 0) {
       continue;
     }
@@ -3797,11 +3796,10 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
   it = candidates[datCalcRand((u16)count)];
   return btlVoiceSelectEnemiesLeft(it, 0, 0);
 }
-/* Voice selector 24: for a party unit, unless channel 4 is already playing, Yukari picks one of two lines at random
- * (id 0xd7 / 0xd8), Aigis uses 0x136; none for others. */
+/* Voice selector 24. */
+/* Return -1 if H_Snd_IsChannelPlaying(4) returns 1 or the speaker is not Yukari or Aigis on the PC side. Yukari
+ * gets 0xd7 for a roll of 50 or more, 0xd8 otherwise; Aigis always gets 0x136. */
 // FUN_002E2560
-
-
 u32 btlVoiceSelectAttackMiss(BtlAction* action)
 {
   u32 result;
@@ -3993,14 +3991,14 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
     status = H_Snd_IsChannelPlaying(4);
     if (status != 1) {
       if ((action != 0) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)) {
-        action->unit->mdl->runtimeData.cueState.owner.flags |= 0x20;
+        action->unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
       }
       return 1;
     }
   }
   if (((request->state == 1) && (action != 0)) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0))
   {
-    action->unit->mdl->runtimeData.cueState.owner.flags &= 0xffdf;
+    action->unit->mdl->runtimeData.cueState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
   }
   return 0;
 }

@@ -12,26 +12,32 @@
 #include "Kosaka/k_lbox.h"
 #include "rwEngineCalls.h"
 
+/* List entries in the RGBA editor, not the NPC property list. */
+enum KColorBoxEntry {
+    K_COLOR_BOX_BLUE = 2,
+    K_COLOR_BOX_ALPHA = 3,
+};
+
 extern KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 x, u32 y);
-extern void* sdkLboxGetValuePtr(KwlnTask* task, u32 index);
+extern void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
 
 extern const char sColorBoxTaskName[];
 
 extern void* func_00491880(void);
-extern void func_004919b0(void* manager, void* renderObject, u32 index);
-extern void func_00491a80(void* manager);
+extern void func_004919b0(void* atomic, void* renderObject, u32 flags);
+extern void func_00491a80(void* atomic);
 extern void* func_004912b0(void* atomic);
-extern void func_00492d10(void* manager, void* frame);
-extern void func_00492e20(void* geometry, RwSphere* bounds);
-extern void func_00493210(void* renderObject, void* indexData, u32 flags, u32 index0, u32 index1);
-extern void func_00493230(void* renderObject, void* indexData, void* colorData);
-extern void* func_00493710(u32 vertexCount, u32 indexCount, u32 primitiveType);
+extern void func_00492d10(void* atomic, void* frame);
+extern void func_00492e20(void* morphTarget, RwSphere* bounds);
+extern void func_00493210(void* renderObject, void* triangle, u32 vertex1, u32 vertex2, u32 vertex3);
+extern void func_00493230(void* renderObject, void* indexData, void* material);
+extern void* func_00493710(u32 vertexCount, u32 triangleCount, u32 format);
 extern void func_00493b60(void* renderObject);
 extern void* func_00494be0(void);
-extern void func_00494cc0(void* colorData);
+extern void func_00494cc0(void* material);
 extern RwFrame* func_004caf10(void);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern f32 func_0052ea18(f32 x, f32 y);
+extern f32 func_0052ea18(f32 y, f32 x);
 
 typedef struct KDrawResourceTaskWork
 {
@@ -93,7 +99,7 @@ KwlnTask* K_Draw_CreatePointTask(KwlnTask* parent)
     }
 
     return kwlnTaskCreateWithAutoPriority(parent,
-                                          2109,
+                                          KWLN_PRIO_3D_DRAW_BEGIN_PLUS_11,
                                           "draw point",
                                           K_Draw_UpdatePointTask,
                                           K_Draw_DestroyPointTask,
@@ -151,7 +157,7 @@ KwlnTask* K_Draw_CreateCylinderTask(KwlnTask* parent)
     }
 
     return kwlnTaskCreateWithAutoPriority(parent,
-                                          2109,
+                                          KWLN_PRIO_3D_DRAW_BEGIN_PLUS_11,
                                           "field camera cylinder",  // this name is horrible btw
                                           K_Draw_UpdateCylinderTask,
                                           K_Draw_DestroyCylinderTask,
@@ -217,8 +223,8 @@ void* K_Draw_UpdateColorBoxTask(KwlnTask* task)
     case 1:
         work->color[0] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, 0);
         work->color[1] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, 1);
-        work->color[2] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, 2);
-        work->color[3] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, 3);
+        work->color[2] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, K_COLOR_BOX_BLUE);
+        work->color[3] = (u8)*(u32*)sdkLboxGetValuePtr(work->renderTask, K_COLOR_BOX_ALPHA);
         if (HPAD_CHKBTN_JUSTPRESSED(0, 0x20))
         {
             work->state = 2;
@@ -252,7 +258,7 @@ KwlnTask* K_Draw_CreateColorBoxTask(KwlnTask* parent, u8* color)
     }
 
     task = kwlnTaskCreateWithAutoPriority(parent,
-                                          10,
+                                          KWLN_PRIO_GAME_ROOT_BASE,
                                           sColorBoxTaskName,
                                           K_Draw_UpdateColorBoxTask,
                                           K_Draw_DestroyColorBoxTask,
@@ -301,7 +307,7 @@ KwlnTask* K_Draw_CreatePositionTask(KwlnTask* parent)
 
     positionTask = kwlnTaskCreate(parent,
                                   "position draw",
-                                  4174,
+                                  KWLN_PRIO_FIELD_TRANS_PLUS_1,
                                   K_Draw_UpdatePositionTask,
                                   K_Draw_DestroyPositionTask,
                                   work);
@@ -504,7 +510,7 @@ KwlnTask* K_Draw_CreateCircleTask(KwlnTask* parent)
 
     task = kwlnTaskCreate(parent,
                           sColorBoxTaskName + 0x20,
-                          0x104e,
+                          KWLN_PRIO_FIELD_TRANS_PLUS_1,
                           K_Draw_UpdateCircleTask,
                           K_Draw_DestroyCircleTask,
                           work);
@@ -617,9 +623,10 @@ void K_Draw_SetCircleColor(KwlnTask* task, const RwRGBA* color)
     RpGeometryUnlock(renderObject);
 }
 
-/* Rebuilds the arc of a circle draw task for a given angle in degrees and radius (the sight cone). */
 /* Removing this worsens K_Draw_SetCircleArc (nd395 -> nd409) - measured W161. */
 #pragma opt_loop_invariants on
+/* Rewrite the task's XZ arc at the given radius, clamping the sweep to 0-360 degrees. The last vertex repeats the
+ * first rim point for a full circle and the preceding point otherwise. */
 // FUN_001A57A0
 void K_Draw_SetCircleArc(KwlnTask* task, f32 angle, f32 radius)
 {

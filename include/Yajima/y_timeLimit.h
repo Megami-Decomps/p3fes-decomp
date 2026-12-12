@@ -23,7 +23,7 @@ s32 yTimeTrackIsNotDone(NameTweenState* track);
 s32 yTimeTrackIsIdle(NameTweenState* track);
 f32 yTimeTrackProgress(NameTweenState* track);
 void Y_TimeLimit_SetFrozen(char frozen);
-void yTimeLimitStartRowTransition(int task, s32 mode);
+void yTimeLimitStartRowTransition(KwlnTask* task, s32 mode);
 void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph);
 void yTimeLimitUpdateInput(KwlnTask* task);
 void yTimeLimitDrawIdlePulse(KwlnTask *task);

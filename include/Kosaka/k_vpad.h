@@ -5,9 +5,11 @@
 #include "rw/rwplcore.h"
 #include "Graphics/Effect/effAfpackRenderTypes.h"
 
+struct RpGeometry;
 typedef struct KwlnTask KwlnTask;
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;
+struct HbnHeader;
 typedef struct RuntimeListNode RuntimeListNode;
 
 // 144 bytes
@@ -57,12 +59,12 @@ KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* md
 KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* mdl);
 u32 K_VPad_IsRotating(KwlnTask* rotatePcTask);
 void effAfterInitTrail(void* outputData, const void* configData);
-void effAfterClearGeometry(void* work, void* renderData);
+void effAfterClearGeometry(void* work, struct RpGeometry* render);
 void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
 
 /* Project a screen-space quad into the camera and convert a depth-buffer value. */
-void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 scale);
+void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 depth);
 f32 K_SceneDraw_DepthToViewZ(u32 depth);
 f32 K_VPad_GetMoveSpeed(void);
 
@@ -75,8 +77,8 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file);
 extern s32 gFldTalkModelSupplied;
 HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
 HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
-u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);
-void K_VPad_CreateHbnResources(void* hbnFile);
+u32 K_VPad_ReadHbn(HCdvd* request, struct HbnHeader** outFile, u16 majorId, u16 minorId);
+void K_VPad_CreateHbnResources(struct HbnHeader* header);
 s32 K_VPad_IsRequestLoaded(void* request);
 void K_VPad_DestroyRequest(void* request);
 void K_BuildRotatedXzQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
@@ -106,5 +108,17 @@ extern f32 gFldPadCameraTurnStep; // 007ce22c
 
 void* AfPackCreate(void* resource, void* owner);
 void AfPackDraw(RuntimeListNode* pack);
+
+/* RuntimeFieldEditorWork.state in k_vpad.c, not the nested menu selection. */
+typedef enum RuntimeFieldEditorState
+{
+    K_FIELD_EDITOR_MENU = 2,
+    K_FIELD_EDITOR_WAIT_CONTROLLER = 3,
+    K_FIELD_EDITOR_CONFIRM_CLEAR = 4,
+    K_FIELD_EDITOR_CONFIRM_EXIT = 5,
+    K_FIELD_EDITOR_SELECT_SAVE_FILE = 6,
+    K_FIELD_EDITOR_CONFIRM_SAVE = 7,
+    K_FIELD_EDITOR_EXIT = 8
+} RuntimeFieldEditorState;
 
 #endif

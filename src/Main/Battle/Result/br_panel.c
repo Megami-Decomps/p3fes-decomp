@@ -8,6 +8,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "frFont.h"
 #include "frFontIds.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 
 
@@ -16,9 +17,9 @@ extern const char* datGetItemName(s16 id, s16 rank);
 extern void bpIFontSetNumber(void* glyphs, s32 capacity, s32 value, s32 style);
 extern void bpIFontLayoutNumber(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
 extern void* bpIFontGetTexture(s32 font);
-extern void bpTexSetQuadFrame(void* panel, void* source);
-extern void bpTexSetQuadRect(void* panel, const float* rect);
-extern void bpTexSetQuadColor(void* panel, const u8* color);
+extern void bpTexSetQuadFrame(void* panel, void* frameData);
+extern void bpTexSetQuadRect(void* destination, const float* rect);
+extern void bpTexSetQuadColor(void* destination, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);
@@ -104,7 +105,7 @@ void brPanelSetRewards(u32* params)
     work->flags &= ~4;
     work->flags &= ~8;
     if (params[0] & 1) {
-        work->flags |= 8;
+        work->flags |= BR_PANEL_FLAG_EXP_BONUS;
     }
     work->value = params[0xb];
     work->slideMode = 0;
@@ -117,7 +118,7 @@ void brPanelSetRewards(u32* params)
         entry->value = (s32)source[3];
     }
     if (work->entryCount != 0) {
-        work->flags |= 4;
+        work->flags |= BR_PANEL_FLAG_HAS_ITEMS;
     }
     K_ASSERT((~work->flags & 1) != 0, 0xf8);
 
@@ -174,7 +175,7 @@ void brPanelSetRewards(u32* params)
 
     bpTexSetQuadFrame(&work->counterSlot, bpTexGetFrame(texture, 6));
     bpTexSetQuadDepth(&work->counterSlot, bpTexGetDepth(0x1e));
-    if (work->flags & 8) {
+    if (work->flags & BR_PANEL_FLAG_EXP_BONUS) {
         frame = bpTexGetFrame(texture, 0xa);
     } else {
         frame = bpTexGetFrame(texture, 8);
@@ -188,7 +189,7 @@ void brPanelSetRewards(u32* params)
     bpTexSetQuadFrame(&work->slot2060, bpTexGetFrame(texture, 9));
     bpTexSetQuadDepth(&work->slot2060, bpTexGetDepth(0x1e));
     brPanelUpdateLayout();
-    work->flags |= 1;
+    work->flags |= BR_PANEL_FLAG_ACTIVE;
 }
 
 /* Per-flip update of the reward panel (slide and entries).
@@ -214,7 +215,7 @@ void brPanelUpdate(void)
             work->flags = flags & ~2;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if ((s32)work->slideFrame < 10) {
             work->slideFrame++;
         } else {
@@ -359,7 +360,7 @@ void brPanelDraw(void)
         RwIm2DRenderTriangle(work->wipeSlots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->wipeSlots[1].vertices, 4, 0, 2, 3);
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
@@ -374,7 +375,7 @@ void brPanelDraw(void)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 9)));
     RwIm2DRenderTriangle(work->slot1e60.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1e60.vertices, 4, 0, 2, 3);
-    if ((work->flags & 8) != 0) {
+    if ((work->flags & BR_PANEL_FLAG_EXP_BONUS) != 0) {
         frame = bpTexGetFrame(texture, 0xa);
     } else {
         frame = bpTexGetFrame(texture, 8);
@@ -382,7 +383,7 @@ void brPanelDraw(void)
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(work->slot1f60.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1f60.vertices, 4, 0, 2, 3);
-    if ((work->flags & 4) != 0) {
+    if ((work->flags & BR_PANEL_FLAG_HAS_ITEMS) != 0) {
         flagFrame = bpTexGetFrame(texture, 7);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(flagFrame));
         RwIm2DRenderTriangle(work->slot2160.vertices, 4, 0, 1, 2);
@@ -484,7 +485,7 @@ void brPanelStartSlideIn(void)
     work = gBrPanelWork;
     work->slideFrame = 0;
     work->slideMode = 1;
-    work->flags |= 2;
+    work->flags |= BR_PANEL_FLAG_SLIDING;
 }
 
 // FUN_002362e0
@@ -496,7 +497,7 @@ void brPanelStartSlideOut(void)
     work = gBrPanelWork;
     work->slideFrame = 0;
     work->slideMode = 2;
-    work->flags |= 2;
+    work->flags |= BR_PANEL_FLAG_SLIDING;
 }
 
 // Provisional name: returns flags & 2, set by both slide starters and cleared when the 10-frame slide ends
@@ -504,7 +505,7 @@ void brPanelStartSlideOut(void)
 u32 brPanelIsSliding(void)
 {
     K_ASSERT(gBrPanelWork != NULL, 0x99);
-    return gBrPanelWork->flags & 2;
+    return gBrPanelWork->flags & BR_PANEL_FLAG_SLIDING;
 }
 
 #pragma push
@@ -567,7 +568,7 @@ void brPanelUpdateLayout(void)
             offset = 0.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         offset = (f32)(frame->width / 2);
         if (work->slideFrame < 10) {
             step = (f32)work->slideFrame / 10.0f;
@@ -609,7 +610,7 @@ void brPanelUpdateLayout(void)
             alpha = 1.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 0) {
             offset = 0.0f;
             alpha = 1.0f;
@@ -655,7 +656,7 @@ void brPanelUpdateLayout(void)
             alpha = 1.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 0) {
             offset = 0.0f;
             alpha = 1.0f;
@@ -718,7 +719,7 @@ void brPanelUpdateLayout(void)
             alpha = 1.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 0) {
             offset = 0.0f;
             alpha = 1.0f;
@@ -758,7 +759,7 @@ void brPanelUpdateLayout(void)
             alpha = 1.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         offset = 0.0f;
         if (work->slideFrame < 10) {
             alpha = 1.0f - ((f32)work->slideFrame / 10.0f);
@@ -813,7 +814,7 @@ void brPanelUpdateLayout(void)
             offset = 1.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         alpha = 1.0f - ((f32)work->slideFrame / 10.0f);
         offset = 1.0f;
         break;
@@ -860,7 +861,7 @@ void brPanelUpdateLayout(void)
                 rowFade = 1.0f;
             }
             break;
-        case 2:
+        case BR_PANEL_SLIDE_OUT:
             rowFade = 1.0f;
             offset = 0.0f;
             if (work->slideFrame < 10) {
@@ -949,7 +950,7 @@ void brPanelUpdateLayout(void)
             rect[1] = -12.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 3) {
             step = (f32)work->slideFrame / 3.0f;
             offset = step;
@@ -995,7 +996,7 @@ void brPanelUpdateLayout(void)
             counterY = 0.0f;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 3) {
             offset = (f32)work->slideFrame / 3.0f;
             counterX = 100.0f * offset;
@@ -1008,7 +1009,7 @@ void brPanelUpdateLayout(void)
         }
         break;
     }
-    if (work->flags & 8) {
+    if (work->flags & BR_PANEL_FLAG_EXP_BONUS) {
         frame = bpTexGetFrame(texture, 0xa);
         rect[0] = 141.0f + counterX;
         rect[1] = 1.0f + counterY;
@@ -1097,7 +1098,7 @@ void brPanelUpdateLayout(void)
             rect[7] = rect[1] + step;
         }
         break;
-    case 2:
+    case BR_PANEL_SLIDE_OUT:
         if (work->slideFrame < 10) {
             f32 root;
 
@@ -1161,7 +1162,7 @@ void brPanelUpdateLayout(void)
         alpha = 1.0f;
         break;
     }
-    case 2: {
+    case BR_PANEL_SLIDE_OUT: {
         f32 root;
 
         rwSqrt(&root, 2.0f);
@@ -1229,7 +1230,7 @@ void brPanelUpdateLayout(void)
         rect[7] = -320.0f + step;
         break;
     }
-    case 2: {
+    case BR_PANEL_SLIDE_OUT: {
         f32 root;
 
         offset = (f32)work->slideFrame / 10.0f;

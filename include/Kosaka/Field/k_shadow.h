@@ -49,4 +49,10 @@ void K_FldShadow_SetRenderTexPaused(KwlnTask* renderTexTask, u32 value);
 
 s32 FldShadow_InstallIntcHandler(void);
 
+/* FldShadowRenderTex.mode: the second marker supplies an axis for the projected ring. */
+enum FldShadowMode {
+    FLD_SHADOW_RING = 3,
+    FLD_SHADOW_PROJECTED_RING = 4,
+};
+
 #endif

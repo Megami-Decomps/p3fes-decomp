@@ -27,7 +27,7 @@ extern void* func_004b3cc0(Rt2dMaestro* maestro);
 extern void* func_004b5000(Rt2dMaestro* maestro, f32 time);
 extern void* func_004b5330(Rt2dMaestro* maestro);
 extern void* func_004b4d60(Rt2dMaestro* maestro);
-extern void* func_004c1600(RwStream* stream, u32 param_2, u32 param_3, u32 param_4);
+extern void* func_004c1600(RwStream* stream, u32 type, u32 lengthOut, u32 versionOut);
 extern void* RwStreamClose(RwStream* stream, void* data);
 
 /* Rt2dMaestro, partial: only the animation pointer is read here. */
@@ -147,7 +147,7 @@ static u8* sSfdFrameBuffers[4];
 static HSfdDmaDescriptor sSfdDmaDescriptor;
 static s32 sSfdResumePending;
 static s32 sSfdResumeThreadId;
-extern void* RwStreamOpen(s32 source, s32 mode, void* stream);
+extern void* RwStreamOpen(s32 type, s32 mode, void* data);
 
 extern void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task);
 
@@ -531,7 +531,7 @@ void uttmxDrawCutInFrame(KwlnTask* resourceTask)
                     anyDrawn = 1;
                     drawn++;
                 }
-                else if (work->resources[i][recordIndex].type == 2)
+                else if (work->resources[i][recordIndex].type == MAESTRO_FRAME_THREE_POINTS)
                 {
                     work->renderStates[i] = work->resources[i][recordIndex].mode;
                     func_004ab410(work->parsedResources[i], (f32)lastX, (f32)lastY, (f32)((s32)work->position.x + work->resources[i][recordIndex].x), (f32)(0x1c0 - ((s32)work->position.y + work->resources[i][recordIndex].y)), (f32)((s32)work->position.x + work->resources[i][recordIndex].x2), (f32)(0x1c0 - ((s32)work->position.y + work->resources[i][recordIndex].y2)));
@@ -627,7 +627,7 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
         {
             for (;;)
             {
-                if (records[cursor].type == -2)
+                if (records[cursor].type == MAESTRO_FRAME_END_RESOURCE)
                 {
                     cursor++;
                     work->resources[j] = &records[cursor];
@@ -841,7 +841,7 @@ void* uttmxUpdateCutInDrawTask(KwlnTask* task)
                     anyDrawn = 1;
                     drawn++;
                 }
-                else if (work->resources[i][recordIndex].type == 2)
+                else if (work->resources[i][recordIndex].type == MAESTRO_FRAME_THREE_POINTS)
                 {
                     work->renderStates[i] = work->resources[i][recordIndex].mode;
                     func_004ab410(work->parsedResources[i], (f32)lastX, (f32)lastY, (f32)((s32)work->position.x + work->resources[i][recordIndex].x), (f32)(0x1c0 - ((s32)work->position.y + work->resources[i][recordIndex].y)), (f32)((s32)work->position.x + work->resources[i][recordIndex].x2), (f32)(0x1c0 - ((s32)work->position.y + work->resources[i][recordIndex].y2)));
@@ -1040,7 +1040,7 @@ void uttmxSetCutInColorOffset(KwlnTask* resourceTask, s16 slot, s16 redOffset, s
  * resources). */
 // Provisional name: role read from the body and the packet callers (Maps the UV rectangle of one cut-in resource onto the texture of ...)
 // FUN_00110650
-void uttmxFitUvToBounds(void* work, s32 from, s32 to)
+void uttmxFitUvToBounds(MaestroResourceWork* work, s32 from, s32 to)
 {
     f32 uv[4][2];
     MaestroBounds src;
@@ -1055,14 +1055,13 @@ void uttmxFitUvToBounds(void* work, s32 from, s32 to)
     f32 bottom;
     f32 dx;
     f32 dy;
-    MaestroResourceWork* view = work;
 
-    func_004ac120(view->parsedResources[from], &src.x);
-    func_004ac120(view->parsedResources[to], &dst.x);
-    if (view->effectResources[to]->texture != NULL)
+    func_004ac120(work->parsedResources[from], &src.x);
+    func_004ac120(work->parsedResources[to], &dst.x);
+    if (work->effectResources[to]->texture != NULL)
     {
-        width = view->effectResources[to]->texture->raster->width;
-        height = view->effectResources[to]->texture->raster->height;
+        width = work->effectResources[to]->texture->raster->width;
+        height = work->effectResources[to]->texture->raster->height;
     }
     else
     {
@@ -1088,7 +1087,7 @@ void uttmxFitUvToBounds(void* work, s32 from, s32 to)
     uv[2][1] = top / height;
     uv[3][0] = uv[0][0];
     uv[3][1] = uv[2][1];
-    func_004a6200(view->effectResources[to], uv[0], uv[1], uv[2], uv[3]);
+    func_004a6200(work->effectResources[to], uv[0], uv[1], uv[2], uv[3]);
 }
 #pragma pop
 

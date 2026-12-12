@@ -126,7 +126,7 @@ void sflPselAddIncomingPersona(u16 personaId);
 void sflPselRefreshRows(void);
 void sflPselLayoutScreen(void);
 void* sflPselGetArcanaFrame(u32 arcana);
-void sflPselSetDigitFrames(SflPselSprite* glyphs, s32 capacity, u32 value);
+void sflPselSetDigitFrames(SflPselSprite* sprites, s32 capacity, u32 value);
 void sflPselSetDigitFrame(void* glyph, s32 digit);
 void sflPselLayoutActiveCount(SflPselSprite* glyphs, s32 capacity, u32 value, const f32* origin);
 void sflPselLayoutTotalCount(SflPselSprite* glyphs, s32 capacity, u32 value, const f32* origin);

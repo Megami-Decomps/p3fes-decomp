@@ -1432,6 +1432,8 @@ void datPersonaInit(DatPersonaWork* persona, u16 personaId)
     info = &gPersonaTable[(u16)personaId];
     persona->id = personaId;
     persona->level = info->baseLevel;
+    /* Copy definition byte +9 to instance +5 and clear words +0x2c/+0x30. In both retail PERSONA banks
+     * +9 is 30 for ten party definitions and zero elsewhere; it is not the inheritance weight row (+0xa). */
     persona->unused0005 = info->unk_09;
     persona->unused0030 = 0;
     persona->exp = datPersonaGetExpForLevel(persona, info->baseLevel);
@@ -1470,7 +1472,7 @@ u8 datPersonaSetSkill(DatPersonaWork* persona, u16 skillId)
     for (skillIdx = 0; skillIdx < PERSONA_MAX_SKILLS; skillIdx++)
     {
         skillSlot = &persona->skills[skillIdx];
-        if (*skillSlot == SKILL_SLASH_ATTACK)
+        if (*skillSlot == PERSONA_SKILL_SLOT_EMPTY)
         {
             *skillSlot = skillId;
             return true;
@@ -1495,7 +1497,7 @@ u8 datPersonaResetSkill(DatPersonaWork* persona, u16 skillId)
     {
         if (personaWork->skills[skillIdx] == skillId)
         {
-            personaWork->skills[skillIdx] = SKILL_SLASH_ATTACK;
+            personaWork->skills[skillIdx] = PERSONA_SKILL_SLOT_EMPTY;
             datPersonaMoveValidSkillsOnTop(personaWork);
             return true;
         }
@@ -1655,16 +1657,16 @@ void datPersonaInitSkills(DatPersonaWork* persona)
     if (scenarioPersona)
     {
         DatPersonaPartyLearnTable* partyLearn = gDatPersonaPartyLearnTable;
-        skillData = partyLearn[personaId - 0xc0].skills;
-        for (skillIdx = 0; skillIdx < 0x20; skillIdx++)
+        skillData = partyLearn[personaId - PERSONA_PARTY_FIRST].skills;
+        for (skillIdx = 0; skillIdx < PERSONA_PARTY_LEARN_SLOTS; skillIdx++)
         {
-            if (skillData[skillIdx].level == 0 && skillData[skillIdx].type == 1)
+            if (skillData[skillIdx].level == 0 && skillData[skillIdx].type == PERSONA_LEARN_SKILL)
             {
                 skillId = skillData[skillIdx].skillId;
                 K_ASSERT(persona != NULL && skillId != 0, 1546);
                 for (skillSlotIdx = 0; skillSlotIdx < PERSONA_MAX_SKILLS; skillSlotIdx++)
                 {
-                    if (persona->skills[skillSlotIdx] == SKILL_SLASH_ATTACK)
+                    if (persona->skills[skillSlotIdx] == PERSONA_SKILL_SLOT_EMPTY)
                     {
                         persona->skills[skillSlotIdx] = skillId;
                         break;
@@ -1676,15 +1678,15 @@ void datPersonaInitSkills(DatPersonaWork* persona)
     else
     {
         skillData = gDatPersonaLearnTable[personaId].skills;
-        for (skillIdx = 0; skillIdx < 0x10; skillIdx++)
+        for (skillIdx = 0; skillIdx < PERSONA_NORMAL_LEARN_SLOTS; skillIdx++)
         {
-            if (skillData[skillIdx].level == 0 && skillData[skillIdx].type == 1)
+            if (skillData[skillIdx].level == 0 && skillData[skillIdx].type == PERSONA_LEARN_SKILL)
             {
                 skillId = skillData[skillIdx].skillId;
                 K_ASSERT(persona != NULL && skillId != 0, 1546);
                 for (skillSlotIdx = 0; skillSlotIdx < PERSONA_MAX_SKILLS; skillSlotIdx++)
                 {
-                    if (persona->skills[skillSlotIdx] == SKILL_SLASH_ATTACK)
+                    if (persona->skills[skillSlotIdx] == PERSONA_SKILL_SLOT_EMPTY)
                     {
                         persona->skills[skillSlotIdx] = skillId;
                         break;

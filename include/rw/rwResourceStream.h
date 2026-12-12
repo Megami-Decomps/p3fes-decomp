@@ -89,4 +89,9 @@ RwBool RwTexDictionaryDestroy(RwTexDictionary* dictionary);
 const RwTexDictionary* RwTexDictionaryForAllTextures(const RwTexDictionary* dictionary,
                                                       RwTextureCallBack callback, void* data);
 
+/* Linear progression of the time parameter, not the shape of the spline. */
+enum SplineTimeMode {
+    SPLINE_TIME_LINEAR = 10,
+};
+
 #endif

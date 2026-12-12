@@ -2096,7 +2096,7 @@ typedef struct EvtEventWork
     u8 pad_06f4[0x8];                // 0x6f4
     u32 pathSelected;               // 0x6fc: index of the selected path point (mtMiscRequestDebugPath selected argument); mtMiscDrawDebugPath draws it with a larger sphere
     u8 pad_0700[0x10];               // 0x700
-    void* effectTable;              // 0x710: effect slot table (evtMainUpdateP3EffNodes)
+    struct EvtEffectTable* effectTable;              // 0x710: effect slot table (evtMainUpdateP3EffNodes)
     u8 pad_0714[0x68];               // 0x714
     s32 waitActive;                 // 0x77c: 1 while any blocking wait flag is set (evtMainUpdateWaitFlags); the frame only advances while 0
     EvtNode* previousNode;          // 0x780: selected node saved by the list page
@@ -2145,5 +2145,29 @@ typedef char EvtWorkSlotsSizeCheck[(sizeof(EvtWorkSlots) == 0x5c) ? 1 : -1];
 typedef char EvtEventWorkPollOffsetCheck[((int)&((EvtEventWork*)0)->poll == 0x8e0) ? 1 : -1];
 typedef char EvtEventWorkMovieTaskOffsetCheck[((int)&((EvtEventWork*)0)->movieTask == 0x924) ? 1 : -1];
 typedef char EvtEventWorkSlotsOffsetCheck[((int)&((EvtEventWork*)0)->slots == 0x928) ? 1 : -1];                // size 0x990
+
+/* EvtLoadControl.state. */
+enum EvtSceneReadState {
+    EVT_SCENE_READ_WAIT_PM_READER = 2,
+    EVT_SCENE_READ_CREATE_SCENE_SOURCE = 3,
+    EVT_SCENE_READ_LOAD_EVENT_FIELD = 4,
+    EVT_SCENE_READ_WAIT_SCENE = 5,
+    EVT_SCENE_READ_START_PC_MODEL = 6,
+    EVT_SCENE_READ_READ_PC_MODEL = 7,
+    EVT_SCENE_READ_ATTACH_EQUIPMENT = 8,
+    EVT_SCENE_READ_BUILD_EFFECT_TABLE = 9,
+    EVT_SCENE_READ_WAIT_EFFECTS = 10,
+    EVT_SCENE_READ_LOAD_NODES = 11,
+    EVT_SCENE_READ_START_VOICE = 14,
+    EVT_SCENE_READ_WAIT_STREAM = 15,
+    EVT_SCENE_READ_FINISH = 16,
+};
+
+/* EvtPollState.state. */
+enum EvtNpcLoadState {
+    EVT_NPC_LOAD_REQUEST_NEXT_MODEL = 2,
+    EVT_NPC_LOAD_READ_MODEL = 3,
+    EVT_NPC_LOAD_FINISH = 5,
+};
 
 #endif

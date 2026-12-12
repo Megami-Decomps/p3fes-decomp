@@ -41,4 +41,19 @@ typedef enum
 #define WEAPON_CATEGORY_FUSED_GUN 0x4000
 #define WEAPON_CATEGORY_FUSED_KNIFE 0x8000
 
+/* Item-table classes above the normal and fused weapon bits. */
+typedef enum ItemClassMask
+{
+    ITEM_CLASS_ARMOR       = 0x10000,
+    ITEM_CLASS_FOOTWEAR    = 0x20000,
+    ITEM_CLASS_ACCESSORY   = 0x40000,
+    ITEM_CLASS_NORMAL_ITEM = 0x80000,
+    ITEM_CLASS_KEY_ITEM    = 0x100000
+} ItemClassMask;
+
+typedef enum WeaponClassMask
+{
+    WEAPON_CATEGORY_FUSED_MASK = 0xff00
+} WeaponClassMask;
+
 #endif

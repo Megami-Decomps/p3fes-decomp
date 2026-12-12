@@ -20,6 +20,7 @@
 #include "Script/scrTraceCode.h"
 #include "Battle/btlEffectTwinTypes.h"
 #include "Battle/btlSkillData.h"
+#include "Battle/btlMessageIds.h"
 #include "Main/Battle/Data/datCalc.h"
 #include "Main/Battle/Panel/bp_root.h"
 #include "Main/Battle/Panel/bp_tex.h"
@@ -43,6 +44,8 @@
 #include "GameIds/btlCommandIds.h"
 #include "GameIds/encountIds.h"
 #include "Main/Battle/Data/datBuffIds.h"
+#include "Kernel/Kwln/kwlnTask.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 /* Old-style on purpose: the skill-slot count is the constant 8 (datCalc.c defines it with no parameter) and retail's call sites here still pass the
  * unit's DatUnit*, which a prototype rejects. */
 extern u32 datCalcGetUnitSkillSlotCount();
@@ -124,7 +127,7 @@ typedef struct BtlFormationDispatchWork {
 extern u32 btlFormationDispatchArgs(void* workData);
 static u32 btlEffectListMenuHandleInput(FormationMenuState* menu);
 extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u8 sideFlags,u8 filterFlags,u32 statusMask);
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides);
+extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides);
 extern u32 btlCond_MYHP(BtlAction* action, u32 percent);
 extern u32 btlCond_MYUSESKIL(BtlAction* action, u32 skillId);
 extern u32 btlCond_MYUSEATTR(BtlAction* action, u32 targetId);
@@ -225,7 +228,8 @@ void btlEffectDrawAll(void)
                     node->flags = flags & 0xfe7f;
                 }
             }
-            if ((node->flags & 0x220) == 0x220) {
+            if ((node->flags & (BTLEFFECT_NODE_FLAG_ACTIVE | BTLEFFECT_NODE_FLAG_UPDATE)) ==
+                (BTLEFFECT_NODE_FLAG_ACTIVE | BTLEFFECT_NODE_FLAG_UPDATE)) {
                 if (node->model != NULL) {
                     mdlUpdate(node->model);
                 }
@@ -237,7 +241,8 @@ void btlEffectDrawAll(void)
                 }
             }
         }
-        if (((node->flags & 0x210) == 0x210) && ((color & 0xff000000) != 0)) {
+        if (((node->flags & (BTLEFFECT_NODE_FLAG_ACTIVE | BTLEFFECT_NODE_FLAG_DRAW)) ==
+             (BTLEFFECT_NODE_FLAG_ACTIVE | BTLEFFECT_NODE_FLAG_DRAW)) && ((color & 0xff000000) != 0)) {
             if (node->model != NULL) {
                 u32 tint = color;
                 mdlSetColor(node->model, (const RwRGBA*)&tint);
@@ -605,10 +610,10 @@ void btlEffectHandleRefresh(BtlEffectHandle* handle)
             handle->flags = handle->flags & 0xfe;
         }
         if (handle->formationId != -1) {
-            handle->node->flags = handle->node->flags | 0x30;
+            handle->node->flags = handle->node->flags | (BTLEFFECT_NODE_FLAG_DRAW | BTLEFFECT_NODE_FLAG_UPDATE);
             handle->node->color = handle->color;
         } else {
-            handle->node->flags = handle->node->flags & 0xffcf;
+            handle->node->flags = handle->node->flags & (u16)~(BTLEFFECT_NODE_FLAG_DRAW | BTLEFFECT_NODE_FLAG_UPDATE);
         }
     }
 }
@@ -743,7 +748,7 @@ void btlEffectReleaseFormationSlots(void)
     u32 formationIndex;
     u32 releaseIndex;
 
-    if ((gBtl->flags2 & 0x4000000) == 0) {
+    if ((gBtl->flags2 & BTL_FLAG2_LOOSE_EFFECT_FILES) == 0) {
         for (formationIndex = 0; formationIndex < 0x3c; formationIndex++) {
             if (*btlEffectFormationSlot(gBtl, formationIndex) != 0) {
                 btlFormationReleaseState(*btlEffectFormationSlot(gBtl, formationIndex));
@@ -770,7 +775,7 @@ void btlEffectReleaseFormationSlots(void)
 // FUN_002BC420
 void btlEffectInitLoadPacket(void* workData)
 {
-    if ((gBtl->flags2 & 0x4000000) == 0) {
+    if ((gBtl->flags2 & BTL_FLAG2_LOOSE_EFFECT_FILES) == 0) {
         if (gBtl->effectResource != NULL) {
             H_Cdvd_Destroy(gBtl->effectResource);
         }
@@ -798,7 +803,7 @@ u32 btlEffectUpdateLoadPacket(void* workData)
     u32 size;
     u32 fileSize;
 
-    if ((gBtl->flags2 & 0x4000000) == 0) {
+    if ((gBtl->flags2 & BTL_FLAG2_LOOSE_EFFECT_FILES) == 0) {
         if (gBtl->effectResource == NULL) {
             gBtl->effectResource = H_Cdvd_Request("snd_benc/btleff.bin", 1);
         } else {
@@ -893,7 +898,7 @@ u32 btlEffectUpdateFadeOutPacket(void* arg)
 {
     BtlEffectMessageWork* work = arg;
     H_Fade_FadeOut();
-    H_Fade_SetType(8);
+    H_Fade_SetType(HFADE_CUSTOM);
     H_Fade_SetCustomColor(work->color[0], work->color[1], work->color[2]);
     H_Fade_SetDuration(work->size);
     return 1;
@@ -928,7 +933,7 @@ BtlPacket* btlFormationDispatchPacketNew(BtlUnit* first, BtlUnit* second, BtlUni
     BtlPacket *packet;
     BtlFormationDispatchWork *work;
 
-    packet = btlPacketCreate(0x309, 0xc);
+    packet = btlPacketCreate(BTLEFFECT_PACKET_DISPATCH, 0xc);
     packet->updateFunc = btlFormationDispatchArgs;
     work = packet->workData;
     work->first = first;
@@ -1036,10 +1041,10 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
         }
         itfMesMngSetVariableText(gBtl->mesHandleIdx, 0, name);
     }
-    if (skill < 0x1000)
+    if (skill < BTLMSG_SKILL_NAME_BASE)
         bpRootShowActionNameBannerFromArchive(gBtl->mesHandleIdx, skill);
     else
-        bpRootShowActionNameBanner(gSkillNameTable[(skill - 0x1000) & 0xffff]);
+        bpRootShowActionNameBanner(gSkillNameTable[(skill - BTLMSG_SKILL_NAME_BASE) & 0xffff]);
 }
 
 // FUN_002BCDE0
@@ -1160,7 +1165,7 @@ BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value)
     BtlPacket* packet;
     BtlGaugeWork* work;
 
-    packet = btlPacketCreate(0x500, sizeof(BtlGaugeWork));
+    packet = btlPacketCreate(BTLMESSAGE_PACKET_UNITCOUNTER, sizeof(BtlGaugeWork));
     packet->flags &= ~BTLPACKET_FLAG_10;
     packet->initFunc = btlPacketInitUnitCounter;
     packet->updateFunc = btlPacketUpdateUnitCounter;
@@ -1213,7 +1218,7 @@ BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit)
     BtlPacket* packet;
     BtlUnit** work;
 
-    packet = btlPacketCreate(0x501, sizeof(*work));
+    packet = btlPacketCreate(BTLMESSAGE_PACKET_HPRATIO, sizeof(*work));
     packet->flags &= ~BTLPACKET_FLAG_10;
     packet->initFunc = btlPacketInitHpRatio;
     packet->updateFunc = btlPacketUpdateHpRatio;
@@ -1231,7 +1236,7 @@ u32 btlEffectUpdateSkillNameMessagePacket(void* workData)
     u32 done;
     u32 frame;
 
-    if ((gBtl->flags & 0x200) == 0) {
+    if ((gBtl->flags & BTL_FLAG_ACTION_NAME_BANNERS) == 0) {
         done = 1;
     } else {
         if (work->frame == 0) {
@@ -1273,7 +1278,7 @@ u32 btlEffectUpdateTextMessagePacket(void* workData)
     u32 frame;
     const char* text;
 
-    if ((gBtl->flags & 0x200) == 0) {
+    if ((gBtl->flags & BTL_FLAG_ACTION_NAME_BANNERS) == 0) {
         done = 1;
     } else {
         if (work->frame == 0) {
@@ -1415,22 +1420,22 @@ u32 btlFormationUpdate050aPacket(void *data)
         }
         if (work->value0 != 0) {
             value0 = work->value0;
-            flags |= 0x10;
+            flags |= BP_EFFECT_HP_DELTA;
         } else {
             value0 = 0;
         }
         if (work->value1 != 0) {
             value1 = work->value1;
-            flags |= 0x20;
+            flags |= BP_EFFECT_SP_DELTA;
         } else {
             value1 = 0;
         }
         if (work->hitIndex == work->hitCount + 1) {
             if ((work->reactionFlags & 2) && !suppressResult) {
-                flags |= 1;
+                flags |= BP_EFFECT_CRITICAL;
             }
             if ((work->reactionFlags & 4) && !suppressResult) {
-                flags |= 2;
+                flags |= BP_EFFECT_WEAK;
             }
             if (work->attackFlags & 0x100) {
                 if (work->skillId != -1 && work->attacker->datUnit != NULL) {
@@ -1448,7 +1453,7 @@ u32 btlFormationUpdate050aPacket(void *data)
                 flags |= 4;
             }
             if (work->resultFlags & 0x100000) {
-                flags |= 0x40;
+                flags |= BP_EFFECT_DOWN_GLYPH;
             }
         }
         if (work->skillId >= 0) {
@@ -1497,7 +1502,7 @@ BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 
     BtlPacket* packet;
     BtlFormation050aWork* work;
 
-    packet = btlPacketCreate(0x50a, sizeof(BtlFormation050aWork));
+    packet = btlPacketCreate(BTLMESSAGE_PACKET_HITPOPUP, sizeof(BtlFormation050aWork));
     packet->initFunc = btlFormationInit050aPacket;
     packet->updateFunc = btlFormationUpdate050aPacket;
     packet->destroyFunc = btlFormationDestroy050aPacket;
@@ -1973,7 +1978,7 @@ u16 btlEffectGetBattleCommandCalcState(void)
 
     task = kwlnTaskGetTaskByName("battle_command_calc");
     if (task == NULL) {
-        return 5;
+        return BTL_CMD_CALC_READY;
     }
     state = kwlnTaskGetWorkData(task);
     return *state;
@@ -1991,8 +1996,8 @@ void btlEffectReturnToCommandInput(void)
     }
     work = kwlnTaskGetWorkData(task);
     if ((gBtl->flags2 & BTL_FLAG2_LIST_MENU_OPEN) != 0) {
-        if (work->state == 3) {
-            work->state = 6;
+        if (work->state == BTL_CMD_CALC_TARGET) {
+            work->state = BTL_MENU_RESUME_LIST;
         }
     } else {
         switch (work->action->target.commandId) {
@@ -2019,8 +2024,8 @@ void btlEffectReturnToCommandInputFromTarget(BtlAction* action)
         if ((task = kwlnTaskGetTaskByName("battle_command_calc")) != NULL) {
             work = kwlnTaskGetWorkData(task);
             if ((gBtl->flags2 & BTL_FLAG2_LIST_MENU_OPEN) != 0) {
-                if (work->state == 3) {
-                    work->state = 6;
+                if (work->state == BTL_CMD_CALC_TARGET) {
+                    work->state = BTL_MENU_RESUME_LIST;
                 }
             } else {
                 switch (work->action->target.commandId) {
@@ -2068,16 +2073,16 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     }
     work = kwlnTaskGetWorkData(task);
     switch (work->state) {
-    case 3:
-    case 5:
-    case 7:
-    case 8:
+    case BTL_CMD_CALC_TARGET:
+    case BTL_CMD_CALC_READY:
+    case BTL_CMD_CALC_ANALYZE:
+    case BTL_CMD_CALC_AUTO:
         return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & BTL_FLAG2_LIST_MENU_OPEN) != 0) {
         datSetFlag(0x140c, 1);
         datSetFlag(0x1409, 1);
-        if (work->state == 6) {
+        if (work->state == BTL_MENU_RESUME_LIST) {
             work->state = 2;
             return KWLNTASK_CONTINUE;
         }
@@ -2107,10 +2112,10 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                     parent->child = NULL;
                 }
             case BTL_COMMAND_ITEM:
-                work->state = 3;
+                work->state = BTL_CMD_CALC_TARGET;
                 break;
             case BTL_COMMAND_ESCAPE:
-                work->state = 5;
+                work->state = BTL_CMD_CALC_READY;
                 break;
             }
         }
@@ -2124,39 +2129,39 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
             switch (result.state) {
             case BTL_COMMAND_ATTACK:
                 action->target.specificId = datCalcGetAttackSkillId(action->unit->datUnit);
-                work->state = 3;
+                work->state = BTL_CMD_CALC_TARGET;
                 break;
             case BTL_COMMAND_SKILL:
                 action->target.specificId = result.value1;
-                work->state = 3;
+                work->state = BTL_CMD_CALC_TARGET;
                 break;
             case BTL_COMMAND_ITEM:
                 action->target.itemId = result.value0;
                 action->target.specificId = datCalcGetSkillCardSkillId(result.value0);
-                work->state = 3;
+                work->state = BTL_CMD_CALC_TARGET;
                 break;
             case BTL_COMMAND_TACTICS:
                 if ((result.flags & 1) != 0 || (result.flags & 2) != 0) {
                     action->target.specificId = result.value1;
-                    work->state = 3;
+                    work->state = BTL_CMD_CALC_TARGET;
                 } else {
-                    work->state = 5;
+                    work->state = BTL_CMD_CALC_READY;
                 }
                 break;
             case BTL_COMMAND_PERSONA_CHANGED:
                 action->target.personaId = result.value2;
-                work->state = 5;
+                work->state = BTL_CMD_CALC_READY;
                 break;
             case BTL_COMMAND_ANALYZE:
                 btlSetPreloadTarget(result.value4);
-                work->state = 7;
+                work->state = BTL_CMD_CALC_ANALYZE;
                 break;
             case BTL_COMMAND_ESCAPE:
             case BTL_COMMAND_WAIT:
-                work->state = 5;
+                work->state = BTL_CMD_CALC_READY;
                 break;
             case BTL_COMMAND_RUSH:
-                work->state = 8;
+                work->state = BTL_CMD_CALC_AUTO;
                 break;
             }
         }
@@ -2227,8 +2232,8 @@ KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
     }
     work = RwMalloc(sizeof(*work), 0x40000);
     memset(work, 0, sizeof(*work));
-    work->task = kwlnTaskCreate(gBtl->btlTask, "battle_command_calc", 10, btlEffectUpdateBattleCommandCalcTask, btlEffectDestroyBattleCommandCalcTask, work);
-    kwlnTaskCreate(work->task, "battle_command_draw", 0x106f, btlEffectUpdateBattleCommandDrawTask, NULL, work);
+    work->task = kwlnTaskCreate(gBtl->btlTask, "battle_command_calc", KWLN_PRIO_GAME_ROOT_BASE, btlEffectUpdateBattleCommandCalcTask, btlEffectDestroyBattleCommandCalcTask, work);
+    kwlnTaskCreate(work->task, "battle_command_draw", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, btlEffectUpdateBattleCommandDrawTask, NULL, work);
     gBtl->menuTask = work->task;
     gBtlEffectListMenuRoot.parent = NULL;
     gBtlEffectListMenuRoot.child = NULL;
@@ -2257,7 +2262,7 @@ KwlnTask *btlEffectCreateBattleCommandCalcTask(BtlAction *action)
     } else {
         bpRootEnableItemCommand();
     }
-    if ((action->flags & 0x400) == 0) {
+    if ((action->flags & BTLACTION_FLAG_PERSONA_COMMAND_ENABLED) == 0) {
         bpRootDisablePersonaCommand();
     } else {
         bpRootEnablePersonaCommand();
@@ -2498,7 +2503,7 @@ u8 *btlFormationCreateDefaultPacket(void)
 {
     u8 *task;
 
-    task = (u8 *)btlPacketCreate(0x50d, (s32)0);
+    task = (u8 *)btlPacketCreate(BTLMESSAGE_PACKET_HIDE_PARTY_PANELS, (s32)0);
     ((BtlPacket *)task)->updateFunc = btlEffectUpdateDefaultPacket;
     return task;
 }
@@ -2652,10 +2657,10 @@ void btlTargetSelectionCollectUnits(BtlAction *action, BtlTargetSelection *selec
 #pragma pop
 
 /* Fills `selection` with the units a skill can target: sides come from the skill's targetKind, the filter from
- * targetRange; with keepSides the target sides are swapped for the user's own side when the skill aims at its own
- * party. */
+ * targetRange; a nonzero swapSides reverses a single target side, leaves mixed sides alone and changes
+ * self-only to exclude-self. */
 // FUN_002bff60
-u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 keepSides)
+u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides)
 {
   u8 filter;
   u8 sides;
@@ -2664,7 +2669,7 @@ u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* sel
   if (selection != NULL) {
     sides = gBtlSkillTable[skillId].targetKind;
     filter = gBtlSkillTable[skillId].targetRange;
-    if (keepSides != 0) {
+    if (swapSides != 0) {
       aimedSides = sides;
       if (((aimedSides & BTL_TARGET_SIDE_OWN) != 0) && ((aimedSides & BTL_TARGET_SIDE_OPPOSING) == 0)) {
         sides &= ~BTL_TARGET_SIDE_OWN;
@@ -2828,8 +2833,8 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
             }
         }
         break;
-    case 2:
-    case 3:
+    case BTL_DPAD_UP:
+    case BTL_DPAD_DOWN:
         count = 0;
         for (i = 0; i < selection->count; i++) {
             entry = selection->entries[i];
@@ -2879,7 +2884,7 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
             }
         }
         if (k != count) {
-            if (dir == 2) {
+            if (dir == BTL_DPAD_UP) {
                 if (k + 1 == count) {
                     idx = pressed != 0 ? entries[0].index : selection->selected;
                 } else {
@@ -3617,10 +3622,12 @@ u32 btlCond_ENHOJO(BtlAction* action, u32 status)
 // FUN_002C1CE0
 u32 btlCond_ESCAPE(BtlAction* action, s32 unused)
 {
-    if (datCalcChkBadStatus(action->unit->datUnit, 0x80271) != 0) {
+    if (datCalcChkBadStatus(action->unit->datUnit,
+                            (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_FREEZE |
+                             UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD)) != 0) {
         return 0;
     }
-    if ((action->flags & 0x80) != 0) {
+    if ((action->flags & BTLACTION_FLAG_ESCAPE_CANCELLED) != 0) {
         return 0;
     }
     return (gEncountTbl[gBtl->startInfo.enmUnits->encountId].flags & BTLENCOUNT_FLAG_ENEMY_MAY_ESCAPE) != 0;

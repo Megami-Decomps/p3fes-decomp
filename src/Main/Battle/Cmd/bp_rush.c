@@ -5,6 +5,7 @@
 #include "Main/Battle/Panel/bp_tex.h"
 #include "Main/Battle/Panel/bs_root.h"
 #include "rw/rwcore.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 
 
@@ -64,7 +65,7 @@ void bpRushSetup(void)
     dialog->flags = flags & 0xfffffffd;
     dialog->flags = flags & 0xfffffffd | 4;
     FUN_0025d130();
-    dialog->flags |= 1;
+    dialog->flags |= BP_RUSH_FLAG_ACTIVE;
 }
 
 /* Per-flip update of the All-Out Attack ('rush') prompt: spinFrame cycles 0..9, mainVisibility fades 0..16 (down
@@ -81,7 +82,7 @@ void bpRushUpdate(void)
         v = work->spinFrame;
         work->spinFrame = v + 1;
         work->spinFrame = (int)(v + 1) % 10;
-        if ((work->flags & 0x10) != 0 || (work->flags & 0x20) != 0) {
+        if ((work->flags & BP_RUSH_FLAG_HIDE) != 0 || (work->flags & BP_RUSH_FLAG_SECONDARY_HIDE) != 0) {
             if (0 < work->mainVisibility) {
                 work->mainVisibility =
                     work->mainVisibility - 1;
@@ -90,7 +91,7 @@ void bpRushUpdate(void)
             work->mainVisibility =
                 work->mainVisibility + 1;
         }
-        if ((work->flags & 0x40) != 0) {
+        if ((work->flags & BP_RUSH_FLAG_SHOW_SPINNER) != 0) {
             if (work->spinnerVisibility < 10) {
                 work->spinnerVisibility =
                     work->spinnerVisibility + 1;
@@ -225,21 +226,21 @@ void bpRushDraw(void)
 void bpRushRequestHide(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags |= 0x10;
+    gBpRushWork->flags |= BP_RUSH_FLAG_HIDE;
 }
 
 // FUN_0025d710
 void bpRushClearHideRequest(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags &= 0xffffffef;
+    gBpRushWork->flags &= ~(u32)BP_RUSH_FLAG_HIDE;
 }
 
 // FUN_0025d760
 void bpRushRequestSecondaryHide(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags |= 0x20;
+    gBpRushWork->flags |= BP_RUSH_FLAG_SECONDARY_HIDE;
 }
 
 /* Recovered battle-misc harvest: 0x0025D470-0x0025D470 */
@@ -247,7 +248,7 @@ void bpRushRequestSecondaryHide(void)
 void bpRushClearSecondaryHideRequest(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags &= 0xffffffdf;
+    gBpRushWork->flags &= ~(u32)BP_RUSH_FLAG_SECONDARY_HIDE;
 }
 
 /* Recovered battle-misc harvest: 0x0025D130-0x0025D130 */
@@ -255,7 +256,7 @@ void bpRushClearSecondaryHideRequest(void)
 void bpRushShowSpinner(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags |= 0x40;
+    gBpRushWork->flags |= BP_RUSH_FLAG_SHOW_SPINNER;
 }
 
 
@@ -289,5 +290,5 @@ void bpRushShowSpinner(void)
 void bpRushHideSpinner(void)
 {
     K_ASSERT(gBpRushWork != NULL, 0x32);
-    gBpRushWork->flags &= 0xffffffbf;
+    gBpRushWork->flags &= ~(u32)BP_RUSH_FLAG_SHOW_SPINNER;
 }

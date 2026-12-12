@@ -144,7 +144,7 @@ u32 datCalcHasBuffStates(DatUnit* unit, u32 flags);
 
 u32 datCalcUnitHasItem(DatUnit* unit, s16 itemId);
 
-void* datCalcGetAvailableFusionSpell(void);
+const DatCalcRecipeRow* datCalcGetAvailableFusionSpell(void);
 
 u32 datCalcRollEscape(DatUnit* unit);
 

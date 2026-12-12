@@ -108,7 +108,7 @@ static inline void h_campQueueResourceTaskForCurrent(struct HSfdAsyncEntry* entr
 {
     CampTextureParserWork* record = RwCalloc(1, sizeof(*record), rwMEMHINTDUR_GLOBAL);
     if (record != NULL) {
-        if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf,
+        if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", KWLN_PRIO_ETC_DRAW,
                            h_campPersonaUpdateDispCtlFreeTask, h_campPersonaDestroyDispCtlFreeTask, record) != NULL) {
             if (archive != NULL) {
                 printf("*** REQ KEY RELEASE = %s \n", archive->path);
@@ -150,7 +150,7 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_COMMU_LOAD_WAIT_SPRITE_PACKS:
         {
             u32 ready;
             s32 index;
@@ -174,11 +174,11 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
             }
         }
         break;
-    case 3:
+    case CAMP_COMMU_LOAD_REQUEST_CARD_ARCHIVE:
         work->archive = H_Cdvd_Request("camp/camp_card.pak", 1);
         work->state = 4;
         break;
-    case 4:
+    case CAMP_COMMU_LOAD_WAIT_CARD_ARCHIVE:
         if (H_Cdvd_IsFileLoaded(work->archive)) {
             {
                 s32 index;
@@ -191,7 +191,7 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
             work->state = 5;
         }
         break;
-    case 5:
+    case CAMP_COMMU_LOAD_WAIT_CARD_TEXTURES:
         {
             u32 ready;
             s32 index;
@@ -226,7 +226,7 @@ void* h_campComuUpdateFileSetupTask(KwlnTask* task)
     case 6:
     case 7:
     case 8:
-    case 9:
+    case CAMP_COMMU_LOAD_READY:
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -314,7 +314,7 @@ void h_campComuRequestPortraitTexture(KwlnTask* task)
         HCdvd* request = work->cardArchives[0];
         CampTextureParserWork* record = RwCalloc(1, sizeof(*record), rwMEMHINTDUR_GLOBAL);
         if (record != NULL) {
-            if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf,
+            if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", KWLN_PRIO_ETC_DRAW,
                                h_campPersonaUpdateDispCtlFreeTask, h_campPersonaDestroyDispCtlFreeTask, record) != NULL) {
                 if (request != NULL) {
                     printf("*** REQ KEY RELEASE = %s \n", request->path);
@@ -373,7 +373,7 @@ void h_campComuRequestArcanaCardTexture(KwlnTask* task)
 {
     CampCommuRootWork* work;
     void* resource;
-    void* oldRequest;
+    HCdvd* oldRequest;
     s8 cardType;
     s16 selected;
 
@@ -388,7 +388,7 @@ void h_campComuRequestArcanaCardTexture(KwlnTask* task)
     } else {
         oldRequest = work->cardArchives[1];
         if (oldRequest != NULL) {
-            H_Cdvd_Destroy((HCdvd*)oldRequest);
+            H_Cdvd_Destroy(oldRequest);
             work->cardArchives[1] = NULL;
         }
         resource = work->cardTextures[1];
@@ -502,7 +502,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
             work->state = 2;
         }
         break;
-    case 2:
+    case CAMP_COMMU_REQUEST_LIST:
         if (!h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_SOCIAL_LIST)) {
             return NULL;
         }
@@ -531,15 +531,15 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         }
         work->state = 3;
         break;
-    case 3:
+    case CAMP_COMMU_WAIT_LIST:
         if (((CampMenuWork*)sCampMenuTask->workData)->transitionComplete != 0) {
             work->state = 4;
         }
         break;
-    case 4: {
+    case CAMP_COMMU_LIST_ENTRANCE: {
         CampPair listOrigin;
 
-        if (((CampCommuPortraitWork*)work->portraitTask->workData)->state < 3) {
+        if (((CampCommuPortraitWork*)work->portraitTask->workData)->state < CAMP_COMMU_LOAD_REQUEST_CARD_ARCHIVE) {
             return NULL;
         }
         listOrigin.y = 0.0f;
@@ -552,7 +552,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
                      0);
         break;
     }
-    case 5: {
+    case CAMP_COMMU_LIST_INPUT: {
         CampPair listOrigin;
 
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
@@ -574,7 +574,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         h_campComuDrawLinkList(100.0f, listOrigin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 1, 0, 0);
         break;
     }
-    case 6:
+    case CAMP_COMMU_CLEAR_CARD_TEXTURES:
         if (gCampCardTextures[22] != NULL) {
             if (work->cardTextures[0] != NULL) {
                 RwTextureDestroy(work->cardTextures[0]);
@@ -592,14 +592,14 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         origin.x = 0.0f;
         h_campComuDrawLinkList(100.0f, origin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 2, 0, 0);
         break;
-    case 7:
+    case CAMP_COMMU_RESET_PORTRAIT:
         work->portrait = 0;
         origin.y = 0.0f;
         origin.x = 0.0f;
         h_campComuDrawLinkList(100.0f, origin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 2, 0, 0);
         work->state = 8;
         break;
-    case 8:
+    case CAMP_COMMU_REQUEST_DETAIL:
         origin.y = 0.0f;
         origin.x = 0.0f;
         h_campComuDrawLinkList(100.0f, origin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 2, 0, 0);
@@ -611,8 +611,8 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         work->frame = 0;
         work->state = 9;
         break;
-    case 9:
-        if (((CampCommuPortraitWork*)work->portraitTask->workData)->state < 9) {
+    case CAMP_COMMU_WAIT_DETAIL:
+        if (((CampCommuPortraitWork*)work->portraitTask->workData)->state < CAMP_COMMU_LOAD_READY) {
             return NULL;
         }
         if (((CampMenuWork*)sCampMenuTask->workData)->transitionComplete != 0) {
@@ -620,7 +620,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
         }
         h_campComuDrawLinkList(100.0f, origin, work->linkIds, work->linkCount, work->firstVisible, work->selected, 2, 0, 0);
         break;
-    case 11:
+    case CAMP_COMMU_DETAIL:
         if (work->frame < 20) {
             work->frame++;
         }
@@ -822,12 +822,12 @@ extern void sdkSndStartStream();
 extern void h_campComuDestroyFileSetupTask(KwlnTask* task);
 extern void h_campPersonaDestroyDispCtlFreeTask(KwlnTask* task);
 
-extern void h_campComuDrawLinkRow(CampPair position, f32 alpha, s32 id, s32 selected, s32 textAlpha);
+extern void h_campComuDrawLinkRow(CampPair position, f32 depth, s32 id, s32 selected, s32 fade);
 extern void h_campComuDrawLinkRowPortrait(CampPair position, f32 depth, s32 socialLink, s32 selected, s32 frame, s32 fade);
 extern void h_campComuDrawScrollingBackdrop(CampPair position, f32 depth, u8 drawAlpha);
 extern void h_campComuDrawLinkListEntrance(CampPair position, f32 depth, const s32* entries, s32 count, s32 offset, s32 selected, s32 animationFrame);
-extern void h_campComuDrawLinkListSteady(CampPair position, f32 alpha, const s32* entries, s32 count, s32 offset, s32 selected, s32 frame);
-extern void h_campComuDrawLinkListWithAlpha(CampPair position, f32 alpha, const s32* entries, s32 count, s32 offset, s32 selected, s32 frame);
+extern void h_campComuDrawLinkListSteady(CampPair position, f32 depth, const s32* entries, s32 count, s32 offset, s32 selected, s32 alpha);
+extern void h_campComuDrawLinkListWithAlpha(CampPair position, f32 depth, const s32* entries, s32 count, s32 offset, s32 selected, s32 alpha);
 
 
 /* measured: h_campComuDestroyDrawTask nd 130 -> 0; keep the indexed work base through cleanup. */
@@ -849,7 +849,7 @@ void h_campComuDestroyDrawTask(KwlnTask* task)
             HCdvd* request = work->cardArchives[i];
             CampTextureParserWork* record = RwCalloc(1, sizeof(*record), rwMEMHINTDUR_GLOBAL);
             if (record != NULL) {
-                if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", 0x18bf,
+                if (kwlnTaskCreate(NULL, "CampPersonaDispCtlFree", KWLN_PRIO_ETC_DRAW,
                                    h_campPersonaUpdateDispCtlFreeTask, h_campPersonaDestroyDispCtlFreeTask, record) != NULL) {
                     if (request != NULL) {
                         printf("*** REQ KEY RELEASE = %s \n", request->path);
@@ -2284,10 +2284,10 @@ void h_campBuildChangeEquipmentList(CampEquipmentWork* work, s16 pcId, s16 equip
     case 1:
         work->entries[0].valueC = datGetEquipmentDefense(pcId, selected);
         break;
-    case 2:
+    case FCL_SHOP_CAT_FOOTWEAR:
         work->entries[0].valueD = datGetEquipmentEvasion(pcId, selected);
         break;
-    case 3:
+    case FCL_SHOP_CAT_ACCESSORY:
         break;
     }
     outCount++;
@@ -2316,10 +2316,10 @@ void h_campBuildChangeEquipmentList(CampEquipmentWork* work, s16 pcId, s16 equip
                 case 1:
                     work->entries[outCount].valueC = datGetEquipmentDefense(PC_HERO, indices[index]);
                     break;
-                case 2:
+                case FCL_SHOP_CAT_FOOTWEAR:
                     work->entries[outCount].valueD = datGetEquipmentEvasion(PC_HERO, indices[index]);
                     break;
-                case 3:
+                case FCL_SHOP_CAT_ACCESSORY:
                     break;
                 }
                 outCount++;
@@ -2419,10 +2419,10 @@ void h_campBuildDiscardList(CampEquipmentWork* work)
             case 1:
                 work->entries[recordCount].valueC = datGetEquipmentDefense(STORAGE_OWNER, equipmentIndex);
                 break;
-            case 2:
+            case FCL_SHOP_CAT_FOOTWEAR:
                 work->entries[recordCount].valueD = datGetEquipmentEvasion(STORAGE_OWNER, equipmentIndex);
                 break;
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
             recordCount++;
@@ -2459,10 +2459,10 @@ void h_campBuildDiscardList(CampEquipmentWork* work)
             case 1:
                 work->entries[recordCount].valueC = datGetEquipmentDefense(PC_HERO, ownedIndices[sortedIndex]);
                 break;
-            case 2:
+            case FCL_SHOP_CAT_FOOTWEAR:
                 work->entries[recordCount].valueD = datGetEquipmentEvasion(PC_HERO, ownedIndices[sortedIndex]);
                 break;
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
             recordCount++;
@@ -2522,10 +2522,10 @@ void h_campBuildEquipmentList(CampEquipmentWork* work)
             case 1:
                 work->entries[recordCount].valueC = datGetEquipmentDefense(PC_HERO, ownedIndices[sortedIndex]);
                 break;
-            case 2:
+            case FCL_SHOP_CAT_FOOTWEAR:
                 work->entries[recordCount].valueD = datGetEquipmentEvasion(PC_HERO, ownedIndices[sortedIndex]);
                 break;
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
             recordCount++;
@@ -2571,10 +2571,10 @@ void h_campBuildEquippedList(u32 pcId, CampEquipmentWork* work)
                 case 1:
                     work->entries[recordCount].valueC = datGetEquipmentDefense(pcId, equipmentType);
                     break;
-                case 2:
+                case FCL_SHOP_CAT_FOOTWEAR:
                     work->entries[recordCount].valueD = datGetEquipmentEvasion(pcId, equipmentType);
                     break;
-                case 3:
+                case FCL_SHOP_CAT_ACCESSORY:
                     break;
                 default:
                     break;
@@ -2801,7 +2801,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 2: {
+            case FCL_SHOP_CAT_FOOTWEAR: {
                 s32 value;
                 s32 hundreds;
                 campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0x33, iconX,
@@ -2822,7 +2822,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
             {
@@ -2973,7 +2973,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 2: {
+            case FCL_SHOP_CAT_FOOTWEAR: {
                 s32 value;
                 s32 hundreds;
                 campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0x32, iconX,
@@ -2994,7 +2994,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
         }
@@ -3213,7 +3213,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 2: {
+            case FCL_SHOP_CAT_FOOTWEAR: {
                 s32 value;
                 s32 hundreds;
                 campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0x33, iconX,
@@ -3234,7 +3234,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
             {
@@ -3385,7 +3385,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 2: {
+            case FCL_SHOP_CAT_FOOTWEAR: {
                 s32 value;
                 s32 hundreds;
                 campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0x32, iconX,
@@ -3406,7 +3406,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                               onesX, (digitsY + (f32)(row * 26)) - 3.0f, alpha, depth);
                 break;
             }
-            case 3:
+            case FCL_SHOP_CAT_ACCESSORY:
                 break;
             }
         }
@@ -3568,7 +3568,7 @@ void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentW
                       357.0f + position.x, (16.0f + position.y) - 3.0f, alpha, depth);
         return;
     }
-    case 2: {
+    case FCL_SHOP_CAT_FOOTWEAR: {
         s32 value;
         s32 hundreds;
         campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0x32, 288.0f + position.x,
@@ -3589,16 +3589,16 @@ void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentW
                       357.0f + position.x, (16.0f + position.y) - 3.0f, alpha, depth);
         break;
     }
-    case 3:
+    case FCL_SHOP_CAT_ACCESSORY:
         return;
     }
 }
 
 
 
-/* Draw the Items tab list of the Item page (consumables with their counts). */
+/* Draw up to five item names and stock counts from firstVisibleEntry at 26-pixel intervals. Position the scrollbar
+ * from the list offset and show help for the selected visible row. */
 // FUN_001406d0
-
 void h_campItemDrawItemList(CampPair position, f32 texture,
                   CampEquipmentDetailWork* detail, s32 alpha)
 {
@@ -3736,9 +3736,9 @@ void h_campItemDrawItemList(CampPair position, f32 texture,
 
 
 
-/* Draw the Key Items tab list of the Item page. */
+/* Draw the five-row window of key items with its scrollbar, count digits and selected-item help. The list builder
+ * supplies a count of one for each owned key item. */
 // FUN_00140e30
-
 void h_campItemDrawKeyItemList(CampPair position, f32 texture,
                   CampEquipmentDetailWork* detail, s32 alpha)
 {
@@ -3876,10 +3876,10 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
 
 
 
-/* Discard the selected equipment piece of the Equipment tab and clamp the list cursor. */
+/* Clear the selected hero equipment slot's ID and rebuild the sorted list. Clamp the five-row window to the new
+ * end; an empty list leaves selectedEntry at -1. */
 // Provisional name: page-state wording is the lane's reading of the body and its callers (Discard the selected equipment piece of the Equipment tab and clamp ...), never executed (the screen is not reached by any route)
 // FUN_00141590
-
 void h_campItemDiscardSelectedEquipment(CampEquipmentWork* work)
 {
     s32 firstVisibleEntry;
@@ -3910,12 +3910,12 @@ void h_campItemDiscardSelectedEquipment(CampEquipmentWork* work)
 
 
 
-/* Start the slide / fade records that open the Items tab of the Item page (h_permixefcStartTransition per panel). */
 /* The `active` flags of the slot records are written as `[row * 10 + k]` rather than through the `index = row * 10` local the draw calls use: retail forms the
  * slot address as `row * 0x2a8` (a shift and add chain on the row, once per branch) and stores through that base; with the product held in `index` the
  * compiler multiplies by the 0x44 record size after the row (16 edits). */
+/* Set up the Items tab's staggered 50-pixel slides and fades in drawBuffer. Enable five records per visible party
+ * row, up to four rows, and disable unused row elements. */
 // FUN_00141660
-
 void h_campItemOpenItemsTab(CampEquipmentPanelWork* work)
 {
   CampPair pairE8;
@@ -5075,13 +5075,13 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
             icon = 0xf;
         } else {
             switch (datGetPhysicalCondition(work->partyIds[(recordIndex - 32) / 10])) {
-            case 3:
+            case PHYSICAL_CONDITION_TIRED:
                 icon = 2;
                 break;
-            case 4:
+            case PHYSICAL_CONDITION_SLIGHTLY_SICK:
                 icon = 0;
                 break;
-            case 5:
+            case PHYSICAL_CONDITION_SICK:
                 icon = 1;
                 break;
             default:
@@ -6814,7 +6814,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 texture = NULL;
             } else {
                 textureWork = sCampPersonaControlTask->workData;
-                if (textureWork->state == 3) {
+                if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
                     texture = textureWork->archive;
                 } else {
                     texture = NULL;

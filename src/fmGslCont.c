@@ -15,6 +15,7 @@
 #include "fr_font_internal.h"
 #include "itfMesManager.h"
 #include "Event/Fcl/fclPublic.h"
+#include "Kernel/Kwln/kwlnTask.h"
 typedef u32 undefined3;
 typedef u32 int3;
 /* Pool node: doubly linked, with its slot index in the low byte of the third word. */
@@ -628,9 +629,9 @@ void fmGslContBootInitMessageSystems(void)
   FclBankTable* bankTable;
   nmMesWindowInitCurrent();
   bankTable = fclBankManagerCreate();
-  bankTable->task = kwlnTaskInitEx("fclBank", 0x18b0, 0, 0, fclBankManagerUpdateTask, NULL, NULL);
+  bankTable->task = kwlnTaskInitEx("fclBank", KWLN_PRIO_3D_ON_2D_DRAW_END, 0, 0, fclBankManagerUpdateTask, NULL, NULL);
   frFontInitManager(0x100,0x100);
-  kwlnTaskInitEx("fontMan", 0x1064, 0, 0, frFontUpdateFontManTask, frFontTaskDestroy, NULL);
+  kwlnTaskInitEx("fontMan", KWLN_PRIO_2D_DRAW_BEGIN, 0, 0, frFontUpdateFontManTask, frFontTaskDestroy, NULL);
   itfMesMngSetup();
   fclMiscCreateMsgAssistTask();
   fontHandle = H_Cdvd_Request("facility/i_mes_win01.spr",0);

@@ -5,6 +5,7 @@
  * of this unit's functions (offsets as recovered there). */
 
 #include "type.h"
+#include "Battle/btlActionHitFlags.h"
 
 struct BtlAiCommandWork {
     u32 targets[12];        /* 0x00: selected BtlAction addresses */
@@ -430,12 +431,6 @@ struct BtlEffectFadeColor {
     u16 mode;
 };
 typedef struct BtlEffectFadeColor BtlEffectFadeColor;
-
-#define BTL_ACTION_FLAG_DOWN 0x2000
-
-#define BTL_ACTION_FLAG_HIT_WEAK 0x800
-
-#define BTL_ACTION_FLAG_HIT_CRITICAL 0x1000
 
 struct BtlUnitCounterWork {
     s32 unit;

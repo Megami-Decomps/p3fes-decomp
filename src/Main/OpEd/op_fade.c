@@ -92,7 +92,7 @@ void opFadeStartIn(void)
 
     work->timer = 0;
     work->state = OPFADE_STATE_IN;
-    work->flags |= 1;
+    work->flags |= OP_FADE_RUNNING;
 }
 
 // FUN_00271E10
@@ -105,14 +105,14 @@ void opFadeStartOut(void)
 
     work->timer = 0;
     work->state = OPFADE_STATE_OUT;
-    work->flags |= 1;
+    work->flags |= OP_FADE_RUNNING;
 }
 
 // FUN_00271E70
 u32 opFadeIsRunning(void)
 {
     K_ASSERT(gOpFadeWork != NULL, 31);
-    return gOpFadeWork->flags & 1;
+    return gOpFadeWork->flags & OP_FADE_RUNNING;
 }
 
 /* Advances the fade timer toward its duration (clearing flag 1 at the end) and sets the cover quad's alpha from

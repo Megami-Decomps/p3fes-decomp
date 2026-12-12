@@ -309,7 +309,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
                 sprintf(archivePath, "test/char/i_bust%02d_%1d",
                         work->characterId, work->resourceIndex);
             }
-            else if (work->characterId == 9)
+            else if (work->characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
             {
                 sprintf(archivePath, "test/char/i_bust29_%1d",
                         work->resourceIndex);
@@ -459,11 +459,11 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             overlayYOffset = 134.0f;
         }
-        else if (work->characterId == 9)
+        else if (work->characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
         {
             overlayYOffset = 122.0f;
         }
-        else if (work->characterId == 9)
+        else if (work->characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
         {
             overlayYOffset = 122.0f;
         }
@@ -727,7 +727,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
             {
                 sprintf(path, "i_bust_%02d_%x%1da.tmx", characterId, layer, variant);
             }
-            else if (characterId == 9)
+            else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
             {
                 sprintf(path, "i_bust_29_%x%1da.tmx", layer, variant);
             }
@@ -740,7 +740,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
         {
             sprintf(path, "i_bust_%02d_%x%1db.tmx", characterId, layer, variant);
         }
-        else if (characterId == 9)
+        else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
         {
             sprintf(path, "i_bust_29_%x%1db.tmx", layer, variant);
         }
@@ -753,7 +753,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
     {
         sprintf(path, "i_bust_%02d_%x%1d.tmx", characterId, layer, variant);
     }
-    else if (characterId == 9)
+    else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
     {
         sprintf(path, "i_bust_29_%x%1d.tmx", layer, variant);
     }
@@ -780,7 +780,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
                     {
                         sprintf(path, "bustup/i_b_%02d%x%1da.bin", characterId, layer, variant);
                     }
-                    else if (characterId == 9)
+                    else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
                     {
                         sprintf(path, "bustup/i_b_29%x%1da.bin", layer, variant);
                     }
@@ -793,7 +793,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
                 {
                     sprintf(path, "bustup/i_b_%02d%x%1db.bin", characterId, layer, variant);
                 }
-                else if (characterId == 9)
+                else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
                 {
                     sprintf(path, "bustup/i_b_29%x%1db.bin", layer, variant);
                 }
@@ -806,7 +806,7 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
             {
                 sprintf(path, "bustup/i_b_%02d%x%1d.bin", characterId, layer, variant);
             }
-            else if (characterId == 9)
+            else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
             {
                 sprintf(path, "bustup/i_b_29%x%1d.bin", layer, variant);
             }

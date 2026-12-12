@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Event/Fcl/fclStatusIds.h"
 #include "Kosaka/k_assert.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Result/br_persona.h"
@@ -42,7 +43,7 @@ void brPersonaLoad(u32 personaId)
     work->task = task;
     psStatusSetPreview(task, resource, NULL);
     psStatusSetPersonaTint(work->task, -1);
-    psStatusSetStateON(work->task, 8);
+    psStatusSetStateON(work->task, PS_STATUS_FADE_IN);
     work->flags |= 1;
 }
 

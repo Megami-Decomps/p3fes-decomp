@@ -16,4 +16,13 @@ typedef struct KwlnRootWork
 
 KwlnTask* kwlnRootCreateTask();
 
+typedef enum KwlnRootState
+{
+    KWLN_ROOT_TRY_CREATE_GAME_ROOT = 2,
+    KWLN_ROOT_WATCH_HMALLOC_TASK = 3,
+    KWLN_ROOT_STOP = 4,
+    KWLN_ROOT_START_CHOICE_DATA = 5,
+    KWLN_ROOT_WAIT_CHOICE_DATA = 6
+} KwlnRootState;
+
 #endif

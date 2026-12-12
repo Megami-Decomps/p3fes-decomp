@@ -1,4 +1,5 @@
 #include "Kosaka/k_assert.h"
+#include "GameIds/equipTypes.h"
 #include "Main/Battle/Data/datPersonaTypes.h"
 #include "include_asm.h"
 #include "temporary.h"
@@ -8,6 +9,7 @@
 #include "h_maestro.h"
 #include "itfMesCallees.h"
 #include "Main/Battle/Data/datCalc.h"
+#include "Event/Fcl/fclRound2Ids.h"
 #include "Script/scr.h"
 #include "Script/scrTraceCode.h"
 #include "Kosaka/k_assert.h"
@@ -1333,14 +1335,14 @@ void itfPnlDrawAssist(ItfMesFrameTask* frame)
             }
         }
         break;
-    case 2:
+    case ITF_FRAME_ANIM_OPEN:
         fade = 0.8f * (f32)alpha;
         fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, fade, 0, 1, 5.5f, 6.90625f);
         fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, fade, 0, 0, 5.5f, 6.90625f);
         fclMiscDrawSlotSprite(-0x4b, 0x23, 0.0f, 0.18f * (f32)alpha, 0, 0, 5.5f, 1.2f);
         fclMiscDrawSlotSprite(-0x1f, -0x10, 0.0f, 255, anim->slide, 0, 1.328125f, 1.328125f);
         break;
-    case 3:
+    case ITF_FRAME_ANIM_CLOSING:
         closeAlpha = (s32)((f32)((5 - anim->tick) * 255) / 5.0f);
         fclMiscDrawSlotSprite(-0x4b, -0x39, 0.0f, closeAlpha, 0, 0, 5.5f * (1.0f + (f32)(anim->tick / 5)), 6.90625f);
         fclMiscDrawSlotSprite(-0x1f, -0x10, 0.0f, closeAlpha, anim->slide, 0, 1.328125f, 1.328125f);
@@ -1410,7 +1412,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
         itfPnlDrawTriangleStrip(offset, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
         itfPnlDrawTriangleStrip(-offset, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
-    case 2:
+    case ITF_FRAME_ANIM_OPEN:
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x2a);
         sprite->x = 0.0f;
         sprite->y = (f32)(y1 + 0x83);
@@ -1444,7 +1446,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
         itfPnlDrawTriangleStrip(0, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
         itfPnlDrawTriangleStrip(0, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
-    case 3:
+    case ITF_FRAME_ANIM_CLOSING:
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x2a);
         sprite->x = 0.0f;
         sprite->y = (f32)(y1 + 0x83);
@@ -2014,41 +2016,41 @@ u32 itfMesInsertItemWithIcon(u32 itemId, u32 rank, u32 unused, ItfMesCmdCtx* ctx
 
     ctx->palette = 3;
     switch (datGetItemCategory(itemId)) {
-    case 0:
+    case FCL_SHOP_CAT_WEAPON:
         weapon = datGetWeaponRecord(itemId);
         flags = weapon->type;
-        if (flags & 0xFF00) {
+        if (flags & WEAPON_CATEGORY_FUSED_MASK) {
             shift = 8;
         }
         flags >>= shift;
-        if (flags & 1) {
+        if (flags & WEAPON_CATEGORY_2H_SWORD) {
             icon = 0;
-        } else if (flags & 2) {
+        } else if (flags & WEAPON_CATEGORY_1H_SWORD) {
             icon = 1;
-        } else if (flags & 4) {
+        } else if (flags & WEAPON_CATEGORY_BOW) {
             icon = 2;
-        } else if (flags & 8) {
+        } else if (flags & WEAPON_CATEGORY_SPEAR) {
             icon = 3;
-        } else if (flags & 0x10) {
+        } else if (flags & WEAPON_CATEGORY_AXE) {
             icon = 4;
-        } else if (flags & 0x20) {
+        } else if (flags & WEAPON_CATEGORY_FIST) {
             icon = 5;
-        } else if (flags & 0x40) {
+        } else if (flags & WEAPON_CATEGORY_GUN) {
             icon = 6;
-        } else if (flags & 0x80) {
+        } else if (flags & WEAPON_CATEGORY_KNIFE) {
             icon = 7;
         }
         break;
-    case 1:
+    case FCL_SHOP_CAT_ARMOR:
         icon = 9;
         break;
-    case 2:
+    case FCL_SHOP_CAT_FOOTWEAR:
         icon = 10;
         break;
-    case 3:
+    case FCL_SHOP_CAT_ACCESSORY:
         icon = 11;
         break;
-    case 4:
+    case FCL_SHOP_CAT_ITEM:
         icon = 13;
         break;
     }

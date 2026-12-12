@@ -44,10 +44,11 @@
 #include "Kosaka/Field/k_minorIds.h"
 #include "Yajima/y_misc_internal.h"
 #include "Graphics/Model/mdlEffectIds.h"
+#include "hsndIds.h"
 
 void fclMiscCancelActiveMessage();
 void fclMiscSetDoneFlag();
-extern void* datHasSavedEquipment(u16 type, s32 slot);
+extern void* datHasSavedEquipment(u16 pcId, s32 slot);
 extern void datClearSavedEquipment(s32 value, s32 slot);
 extern DatEquipment* datGetEquipmentPtr(s16 pcId, s32 equipmentIdx);
 extern u8 H_Snd_PlayFile(s16 channel, const char* name);
@@ -1986,16 +1987,15 @@ u32 K_Cmd_BEGIN_STATUS_CHECK()
     return true;
 }
 
-/* Script command (blocking, three states in sCmdPartySwapState; returns false until done) that finishes a status check: waits for the party /
- * enemy fade tasks, saves the think states, releases the party and enemy scene resources and reloads the model of party member `para0`; then
- * waits for its model and its five weapon models to stream, recreates the hero's bad-status task and restores and shows the party and enemy
- * units; finally waits for the fades again and resumes encounters (and in the Tartarus entrance floor / Abyss of Time calls func_0030c440).
- * measured: K_Cmd_END_STATUS_CHECK edits 66 -> 0 with opt_lifetimes on (27 without: the two scans' `slot` is $s1 then $a1) and
+/* measured: K_Cmd_END_STATUS_CHECK edits 66 -> 0 with opt_lifetimes on (27 without: the two scans' `slot` is $s1 then $a1) and
  * opt_loop_invariants on (65 without: the constant 1 of the inlined K_FldUnit_IsPcActive, the table base and the
  * element address of the weapon loop are hoisted). */
 #pragma push
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
+/* Poll sCmdPartySwapState using argument 0 as a PC ID. After marker and enemy setup checks, reload the matching
+ * follower if present, wait for its model and attachments, then restore both sides. Return false while pending.
+ * State 2 waits for markers, pauses encounters and returns true without resetting the state. */
 // FUN_001c5980
 u32 K_Cmd_END_STATUS_CHECK()
 {
@@ -2121,7 +2121,7 @@ u32 K_Cmd_START_TIME_LIMIT_CHECK()
     sCmdTimeLimitFrame = 0;
     if (Y_TimeLimit_GetSeconds() == false)
     {
-        mtMiscPlayEventAdx(0, 0x87, 3);
+        mtMiscPlayEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
         sCmdTimeLimitStage = 1;
     }
     return true;

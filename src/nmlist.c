@@ -310,13 +310,13 @@ NmNode* nmListStepCursorForward(NmContext* ctx, NmList* list)
         if (next != NULL) {
             list->cursor = next;
         } else {
-            if ((list->flags & 2) == 0) {
+            if ((list->flags & NM_LIST_WALKING) == 0) {
                 list->cursor = list->head;
             } else {
                 return NULL;
             }
         }
-        list->flags |= 2;
+        list->flags |= NM_LIST_WALKING;
         result = list->cursor;
     }
     return result;
@@ -339,13 +339,13 @@ NmNode* nmListStepCursorBackward(NmContext* ctx, NmList* list)
         if (prev != NULL) {
             list->cursor = prev;
         } else {
-            if ((list->flags & 2) == 0) {
+            if ((list->flags & NM_LIST_WALKING) == 0) {
                 list->cursor = list->tail;
             } else {
                 return NULL;
             }
         }
-        list->flags |= 2;
+        list->flags |= NM_LIST_WALKING;
         result = list->cursor;
     }
     return result;

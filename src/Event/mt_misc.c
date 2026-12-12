@@ -39,7 +39,7 @@ extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 // Real prototypes of the resource helpers the slot functions call.
 /* Old-style width on purpose: retail passes the whole effect-parameter word; the u8 `mode` of the definition (mt_scene.c) adds an andi (mtMiscSetSlotRes nd 70). */
-u16 MT_Scene_CreateResType06(u32 resId, const void* effectSource, u32 param);
+u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u32 param);
 
 // 12-byte entries of the koma manager's work (mtMiscShowKoma).
 typedef struct MtMiscKomaEntry
@@ -53,24 +53,6 @@ typedef struct MtMiscKomaTable
 {
     MtMiscKomaEntry entries[3]; // 0x00
 } MtMiscKomaTable;
-
-// One entry of the event movie list (0x2c bytes).
-typedef struct MtMiscMovieEntry
-{
-    s32 type;          // 0x00: 1 = owns a movie handle
-    u8 pad_0004[0x24];   // 0x04
-    struct HCdvd* handle; // 0x28
-} MtMiscMovieEntry;
-
-// Event movie list (400 bytes, freed by evtEffectTableRelease).
-typedef struct MtMiscMovieList
-{
-    u8 pad_0000[4];                // 0x00
-    s32 count;                   // 0x04
-    u8 pad_0008[8];                // 0x08
-    MtMiscMovieEntry entries[8]; // 0x10
-    u8 pad_0170[0x20];            // 0x170
-} MtMiscMovieList;
 
 
 
@@ -163,7 +145,7 @@ void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *p
 #pragma opt_loop_invariants on
 /* Linear blend of two EvtMotionMatrix (colour rows plus an angle row) at t, optionally disabled. */
 // FUN_00394070
-void mtMiscLerpMotionMatrix(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to, EvtMotionMatrix* out)
+void mtMiscLerpMotionMatrix(s32 enabled, f32 t, EvtMotionMatrix* from, EvtMotionMatrix* to, EvtMotionMatrix* out)
 {
   s32 i;
   RwV3d fromAngles;
@@ -174,7 +156,7 @@ void mtMiscLerpMotionMatrix(s32 enable, f32 t, EvtMotionMatrix* from, EvtMotionM
   if (out == NULL) {
     K_Assert("mt_evtPolygonMovie.c",0xb5);
   }
-  if (enable == 0) {
+  if (enabled == 0) {
     t = 0.0f;
   }
   if (from == NULL) {
@@ -275,24 +257,24 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         records = source->primaryRecords;
         section = &records[index];
         switch (section->code) {
-        case 2:
+        case EVT_PM1_SECTION_02:
             source->pm1Section02 = pm1->image + section->offset;
             source->pm1Section02Count = source->primaryRecords[index].count;
             break;
-        case 10:
+        case EVT_PM1_SECTION_10:
             source->pm1Section10 = pm1->image + section->offset;
             break;
-        case 11:
+        case EVT_PM1_SECTION_11:
             source->pm1Section11 = pm1->image + section->offset;
             break;
-        case 12:
+        case EVT_PM1_SECTION_12:
             source->pm1Section12 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_CUSTOM_ENTRIES:
             source->entries = (MtEvtCustomEntry*)(pm1->image + section->offset);
             source->entryCount = source->primaryRecords[index].count;
             break;
-        case 9:
+        case EVT_PM1_SECTION_09:
             source->pm1Section09 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_NODE_NAMES:
@@ -307,14 +289,14 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->files = (EvtSceneFile*)(pm1->image + section->offset);
             source->fileCount = source->primaryRecords[index].count;
             break;
-        case 8:
+        case EVT_PM1_SECTION_08:
             source->pm1Section08 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_NAME_REFS:
             source->nameRefs = (EvtSceneNameRef*)(pm1->image + section->offset);
             source->nameCount = source->primaryRecords[index].count;
             break;
-        case 23:
+        case EVT_PM1_SECTION_23:
             source->pm1Section23 = pm1->image + section->offset;
             break;
         case EVT_PM1_SECTION_CUTIN_TABLE:
@@ -392,7 +374,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->pm2Section01 = pm2->image + section->offset;
             source->pm2Section01Count = source->headerRecords[index].count;
             break;
-        case 5:
+        case EVT_PM2_SECTION_CAMERA_KEYS:
             source->pm2Section05 = pm2->image + section->offset;
             source->pm2Section05Count = source->headerRecords[index].count;
             break;
@@ -400,35 +382,35 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
-        case 14:
+        case EVT_PM2_SECTION_SFOG_BLOCKS:
             source->pm2Section14 = pm2->image + section->offset;
             source->pm2Section14Count = source->headerRecords[index].count;
             break;
-        case 15:
+        case EVT_PM2_SECTION_BLUR2_BLOCKS:
             source->pm2Section15 = pm2->image + section->offset;
             source->pm2Section15Count = source->headerRecords[index].count;
             break;
-        case 16:
+        case EVT_PM2_SECTION_MBLUR_BLOCKS:
             source->pm2Section16 = pm2->image + section->offset;
             source->pm2Section16Count = source->headerRecords[index].count;
             break;
-        case 17:
+        case EVT_PM2_SECTION_DBLUR_BLOCKS:
             source->pm2Section17 = pm2->image + section->offset;
             source->pm2Section17Count = source->headerRecords[index].count;
             break;
-        case 18:
+        case EVT_PM2_SECTION_FILTER_BLOCKS:
             source->pm2Section18 = pm2->image + section->offset;
             source->pm2Section18Count = source->headerRecords[index].count;
             break;
-        case 19:
+        case EVT_PM2_SECTION_MFILTER_BLOCKS:
             source->pm2Section19 = pm2->image + section->offset;
             source->pm2Section19Count = source->headerRecords[index].count;
             break;
-        case 20:
+        case EVT_PM2_SECTION_RBLUR_BLOCKS:
             source->pm2Section20 = pm2->image + section->offset;
             source->pm2Section20Count = source->headerRecords[index].count;
             break;
-        case 24:
+        case EVT_PM2_SECTION_HBLUR_BLOCKS:
             source->pm2Section24 = pm2->image + section->offset;
             source->pm2Section24Count = source->headerRecords[index].count;
             break;
@@ -437,7 +419,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->keyCount = source->headerRecords[index].count;
             printf("object table set ok.\n");
             break;
-        case 25:
+        case EVT_PM2_SECTION_RAIN_BLOCKS:
             source->pm2Section25 = pm2->image + section->offset;
             source->pm2Section25Count = source->headerRecords[index].count;
             break;
@@ -651,7 +633,7 @@ u32 mtMiscPlayCue(s16 cueId)
 // FUN_003952a0
 
 
-void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 arg1)
+void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 bgmNo)
 
 
 
@@ -729,7 +711,7 @@ void* mtMiscUpdateFrameVarTask(KwlnTask* task)
 // FUN_003953E0
 void mtMiscCreateFrameVarTask(KwlnTask* parent)
 {
-    kwlnTaskCreate(parent,"FrameVar",0x106f,mtMiscUpdateFrameVarTask,NULL,NULL);
+    kwlnTaskCreate(parent,"FrameVar",KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,mtMiscUpdateFrameVarTask,NULL,NULL);
     return;
 }
 
@@ -914,12 +896,11 @@ void mtMiscRequestDebugPath(EvtEventWork* work, const EvtBezierPath* path, s32 s
 
 #pragma push
 #pragma opt_loop_invariants on
-/* Debug view of the event editor's Bezier path: when pathRequest is 1 draws a sphere on every anchor point (the selected point larger and blue)
- * and axes on the control points, then draws each segment as 20 straight steps of MT_Scene_EvalCubicBezier with RwIm3D lines, and clears
- * pathRequest.
- * measured: opt_loop_invariants on hoists `segment * 3` into the saved `$s5` (204 -> 59 edits, frame 0x700 -> 0x710); the two highlight colours are one `colors[2]` array (separate locals put the point below them); the segment end is `next = t; next += step` (a plain `t + 0.05f` argument puts the constant first in `add.s`). */
+/* measured: opt_loop_invariants on hoists `segment * 3` into the saved `$s5` (204 -> 59 edits, frame 0x700 -> 0x710); the two highlight colours are one `colors[2]` array (separate locals put the point below them); the segment end is `next = t; next += step` (a plain `t + 0.05f` argument puts the constant first in `add.s`). */
 #pragma push
 #pragma opt_loop_invariants on
+/* Consume one debug-path request, marking anchors with spheres, handles with axes and the selected point with an
+ * extra blue sphere. Draw each cubic as 20 line segments and clear pathRequest. */
 // FUN_00395950
 void mtMiscDrawDebugPath(EvtEventWork* work)
 {
@@ -1179,8 +1160,8 @@ void* mtMiscUpdateEventDraw2DTask(KwlnTask* task)
 // FUN_00396410
 void mtMiscCreateEventDrawTasks(KwlnTask* parent)
 {
-    kwlnTaskCreate(parent,"event Draw 3D",0x1056,mtMiscUpdateEventDraw3DTask,NULL,NULL);
-    kwlnTaskCreate(parent,"event Draw 2D",0x106f,mtMiscUpdateEventDraw2DTask,NULL,NULL);
+    kwlnTaskCreate(parent,"event Draw 3D",KWLN_PRIO_EFFECT_FRONT,mtMiscUpdateEventDraw3DTask,NULL,NULL);
+    kwlnTaskCreate(parent,"event Draw 2D",KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11,mtMiscUpdateEventDraw2DTask,NULL,NULL);
     return;
 }
 
@@ -1211,16 +1192,16 @@ EvtEffectTable* evtEffectTableCreate(void)
 }
 
 // FUN_00396530
-void evtEffectTableRelease(MtMiscMovieList* table)
+void evtEffectTableRelease(EvtEffectTable* table)
 {
     s32 i;
 
     if (table != NULL) {
         for (i = 0; i < table->count; i++) {
             /* first access through the element address: retail adds base + scaled index there and the later subscript reuses that sum (matching-levers E.5) */
-            MtMiscMovieEntry* entry = &table->entries[i];
-            if (entry->type == 1) {
-                H_Cdvd_Destroy(table->entries[i].handle);
+            EvtEffectEntry* entry = &table->entries[i];
+            if (entry->kind == 1) {
+                H_Cdvd_Destroy(table->entries[i].request);
             }
         }
         evtFreePooled(table, EVT_POOL_EFFECT_TABLE, 400);
@@ -1228,10 +1209,10 @@ void evtEffectTableRelease(MtMiscMovieList* table)
 }
 
 // FUN_003965D0
-void evtEffectSequenceReset(u32 *sequence)
+void evtEffectSequenceReset(EvtEffectTable* sequence)
 {
-    ((EvtEffectTable *)sequence)->state = 1;
-    ((EvtEffectTable *)sequence)->nextIndex = 0;
+    sequence->state = 1;
+    sequence->nextIndex = 0;
 
     return;
 }
@@ -1346,7 +1327,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
   return;
 }
 // FUN_003968A0
-s32 mtMiscGetSlotRes(int tableAddress, int slotIndex)
+s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex)
 {
     int sceneObject;
 
@@ -1361,7 +1342,7 @@ s32 mtMiscGetSlotRes(int tableAddress, int slotIndex)
     }
 
     {
-        const u16 *slots = ((EvtEffectTable*)tableAddress)->slots;
+        const u16 *slots = table->slots;
         return slots[slotIndex];
     }
 }
@@ -1467,7 +1448,7 @@ void mtMiscCreateKomaManagerTask(KwlnTask* parent)
     MtMiscKomaTable* work;
     work = evtAllocPooled(0x24,EVT_POOL_EFFECT_TABLE);
     memset(work,0,0x24);
-    kwlnTaskCreate(parent,"koma_Manager",0x10,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
+    kwlnTaskCreate(parent,"koma_Manager",KWLN_PRIO_EVENT_VIEWER_PLUS_1,mtMiscUpdateKomaManagerTask,mtMiscDestroyKomaManagerTask,work);
     return;
 }
 /* Starts a koma cut-in (an H_CutInPlayer task of the "koma_Manager") in slot 0..2 from four pack selectors and a
