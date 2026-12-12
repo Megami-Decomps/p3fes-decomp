@@ -68,13 +68,11 @@ typedef struct HSfdImage
     u8* pixels;
     u8* palette;
 } HSfdImage;
-/* The live extern at 0x5d53a0 selects HD, BD and SQ by bank-file index, not bank slot. The flat static below
- * is a separate C view. */
+/* One file index selects three loose paths. The destination bank slot is separate. */
 typedef struct HSfdFileEntry
 {
     const char* path[3];
 } HSfdFileEntry;
-extern HSfdFileEntry sSndBankFilePaths[]; // 005d53a0
 extern u8 sIopTransferStagingBuffer[];
 typedef struct HSfdDecodeSlot
 {
@@ -156,12 +154,13 @@ static HSfdCueEntry sSndCueTable[16];
 /* sSndBankFilePaths at 0x005d53a0: three 12-byte {hd, bd, sq} triples by H_Snd_LoadBankFile file index.
  * kwlnRootCreateTask requests only 1 (sound/spu/comse.*, bank slot 0) and 2 (sound/spu/bse.*, slot 1);
  * kwlnRootUpdateTask waits only for slot 0. No caller passes index 0 (sound/BSE.*). This does not open
- * sound/spu/BSE.SE. */
-static const char* const sSfdDecodePaths[] = // 005d53a0
+ * sound/spu/BSE.SE. Edit these rows for a C build; the matching link keeps retail data1 instead
+ * (see docs/engine-audio.md). */
+static const HSfdFileEntry sSndBankFilePaths[] = // 005d53a0
 {
-    "sound/BSE.hd", "sound/BSE.bd", "sound/BSE.sq",
-    "sound/spu/comse.hd", "sound/spu/comse.bd", "sound/spu/comse.sq",
-    "sound/spu/bse.hd", "sound/spu/bse.bd", "sound/spu/bse.sq"
+    {{"sound/BSE.hd", "sound/BSE.bd", "sound/BSE.sq"}},
+    {{"sound/spu/comse.hd", "sound/spu/comse.bd", "sound/spu/comse.sq"}},
+    {{"sound/spu/bse.hd", "sound/spu/bse.bd", "sound/spu/bse.sq"}}
 };
 typedef struct HSfdDmaDescriptor
 {

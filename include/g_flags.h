@@ -111,7 +111,7 @@
 #define FLG_TACTIC_ATTACK_FALLEN                4636 // idx 144 (1 << 28). the Attack Fallen tactic is unlocked
 #define FLG_TACTIC_FULL_ASSAULT                 4637 // idx 144 (1 << 29). the Full Assault tactic is unlocked
 #define FLG_TACTIC_SAME_TARGET                  4638 // idx 144 (1 << 30). the Same Target tactic is unlocked
-#define FLG_FUSION_MESSIAH_UNLOCKED             4834 // idx 151 (1 << 2). Alternative to the Answer rule; not a recipe or a rank.
+#define FLG_FUSION_MESSIAH_UNLOCKED             4834 // idx 151 (1 << 2). Journey: f026_050_init phase 2, if 0xc58 clear, sets 0x12e2 before raising link 29. Also imported/carried; not a rank test. See docs/data-tables.md.
 #define FLG_ORACLE_USED                         4864 // idx 152 (1 << 0). set when the support's Oracle action ran (btlActionInitStateAssist); the command menu then marks Oracle as spent
 #define FLG_BTL_FUSION_SPELL_MESSAGE_SEEN       4865 // idx 152 (1 << 1). the first fusion-spell message (the hero's name) was shown: bpe_main.c opens it only while this is clear, then sets it
 #define FLG_BATTLE_TUTORIAL_BASIC_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
@@ -223,7 +223,9 @@
 #define FLG_BLOCK_AF_PACK_CREATE                   5120 /* idx 160 (1 << 0) */ // Provisional name: Only the AF pack path tests it; no setter is known.
 #define FLG_BTL_LIST_MENU_OPEN_1409                5129 /* idx 160 (1 << 9) */ // Provisional name: Both toggled together; no separate meaning established.
 #define FLG_BTL_LIST_MENU_OPEN_140C                5132 /* idx 160 (1 << 12) */ // Provisional name: Both toggled together; no separate meaning established.
-#define FLG_SKIP_BGM_CHANNEL_START                 5150 /* idx 160 (1 << 30) */ // Provisional name: May defer rather than suppress playback.
+/* 0x141e: datApplySaveChunk can restore it; datClearFlagAll clears it. No specific retail setter or
+ * clear found. Clearing alone does not replay an active ID (see docs/engine-audio.md). */
+#define FLG_SKIP_BGM_CHANNEL_START                 5150 /* idx 160 (1 << 30) */ // Provisional name: No specific producer found to establish the intended lifetime.
 
 #define FLG_MAX 5632
 

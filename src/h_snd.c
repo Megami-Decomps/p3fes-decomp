@@ -759,7 +759,8 @@ s16 H_Snd_GetCurrentBgm(void)
  * a change, marks the channel active and starting, saves the raw previous id in resetId, then stores the
  * new id and name. If flag 0x141E is set, returns true without starting the file; otherwise calls
  * H_Snd_StartChannel(0). hsndQueueSound calls this immediately. Both functions ignore their second
- * argument. A suppressed request can therefore block a same-ID start until the active/id test changes. */
+ * argument. Clearing the flag does not retry: stop BGM, wait for poll status 3 or change ID before
+ * requesting that ID again. See docs/engine-audio.md for the flag search and script commands. */
 // FUN_001099D0
 u8 H_Snd_PlayBgm(s16 id, s32 unused)
 {

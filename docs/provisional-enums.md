@@ -4039,7 +4039,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLG_MASK_COMU_HERO_CONDITION_FORCED` = `0x400` (1024)
 
-- `FLG_MASK_`: [`include/g_flags.h:262:9`](../include/g_flags.h#L262)
+- `FLG_MASK_`: [`include/g_flags.h:264:9`](../include/g_flags.h#L264)
 - Why: datSetHeroConditionAndFlag sets bit 10 of word 0x4c before applying the hero condition. Its paired accessor tests the same bit.
 - Unsure: The caller discards the test result; the full role of this condition flag is unknown.
 - Would settle it: Trace the condition change and find a consumer that acts on the bit.
@@ -4094,12 +4094,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLG_SKIP_BGM_CHANNEL_START` = `0x141e` (5150)
 
-- `FLG_`: [`include/g_flags.h:226:9`](../include/g_flags.h#L226)
-- Why: The BGM path returns success after queueing metadata but before starting channel zero.
-- Unsure: May defer rather than suppress playback.
-- Would settle it: Check flag writer and pending channel state on next sound update.
+- `FLG_`: [`include/g_flags.h:228:9`](../include/g_flags.h#L228)
+- Why: H_Snd_PlayBgm records the active ID but skips H_Snd_StartChannel; the BGM poll does not consume a queued request.
+- Unsure: No specific producer found to establish the intended lifetime.
+- Would settle it: Trace a non-restore write to word 160 bit 30 and the next channel-0 transition.
 - Uses (1):
-  - [`src/h_snd.c:789:24`](../src/h_snd.c#L789)
+  - [`src/h_snd.c:790:24`](../src/h_snd.c#L790)
 
 ## `FLG_UWAKI_LINK_PENDING` = `0xa18` (2584)
 
@@ -4688,8 +4688,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: 0x3e7 is stored as the file index outside the 3-row table: the sentinel's purpose is inferred.
 - Would settle it: Trace the sentinel through the file-index readers and the memory-load branch.
 - Uses (2):
-  - [`src/h_snd.c:809:46`](../src/h_snd.c#L809)
-  - [`src/h_snd.c:823:42`](../src/h_snd.c#L823)
+  - [`src/h_snd.c:810:46`](../src/h_snd.c#L810)
+  - [`src/h_snd.c:824:42`](../src/h_snd.c#L824)
 
 ## `HSND_BSE_GROUP_FIELD_AND_CAMP` = `0x3` (3)
 

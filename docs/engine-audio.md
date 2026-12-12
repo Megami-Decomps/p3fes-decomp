@@ -55,6 +55,10 @@ All other valid IDs use decimal `%02d.ADX` (minimum two digits). ID 2 at VA `0x5
 
 In [h_snd.c](../src/h_snd.c), a repeated active ID need not start anything. On change, the game updates channel 0, saves the prior ID in `resetId` and records the new name **before** flag `0x141e` can skip file start. COMM 482 observes logical state, not audible playback.
 
+**Flag `0x141e` is a skip, not a queued retry.** No dedicated setter or clear was found in US retail. The search covered C setters and computed IDs, calendar and event tables, message tags and all 628 `FLW0` occurrences. After folding additions, none of the 20,431 COMM 8 calls selects this flag (4,907 sites after deduplicating banks through the end of code). All nonconstant COMM 9 arguments come from VM slot 91 in `equip_transfer`; its script writes select equipment flags. `datApplySaveChunk` can replace the bit from chunk `0x11` (size `0x2c0`, payload `+0x280`, mask `0x40000000`). `datClearFlagAll` in `kwlnInitGameData` and `kwlnResetGameDataForNewCycle` clears it; the new-cycle list does not restore it. These are not evidence of a normal scene setting it.
+
+**To start the same ID after a skip:** clear the flag **and** change the active-ID test. For example, in a mod script use COMM 9 (`0x141e`), 390 (stop BGM with a fade duration), then 389 (the desired valid ID). The stop clears `active` and sets `id = −1` on an active channel. Alternatively, request after poll status 3 clears `active`, or after a different ID becomes current. Clearing the bit alone does nothing: COMM 389 also checks the current ID, and the channel-0 update does not replay `resetId` or dispatch starts just because the state is `STARTING`.
+
 `H_Snd_StartChannel` rebuilds the `BGM:` path. The retained handle comes from `0054d030` (work size `0054d080`); `0054d1a8` receives −50 when ducking, otherwise −30. ID 61 changes the `0054d220/0054d2b0` pair to 1/10 instead of 30/55. `0054d0a0(handle,"BGM:filename")` is the filename handoff. Preserve the header and loop metadata.
 
 On this channel-0 start path, after the duck argument and path construction:
@@ -78,6 +82,10 @@ In `H_Snd_Update`, poll 3 clears active; 4 stops then attempts restart. Stopping
 A **bank** holds sound data. A **cue slot** tracks a playback request. `sdkSndStartStream` forwards `(bank, cue slot, set, sequence)`; its last argument is not pan. The event editor's SPU_SE path maps type 0 (BSE) to bank 1 and type 1 (COMSE) to bank 0. `H_SndCom_PlayCue` consumes four `s16` arguments.
 
 `kwlnRootCreateTask` uses the HD/BD/SQ path triples at VA `0x5d53a0` (stride 12). File index 1 `sound/spu/comse.*` loads into bank 0 and index 2 `sound/spu/bse.*` into bank 1. Boot waits only for slot 0. Index 0 `sound/BSE.*` is not requested here. BSE's three loose files start at DATA `0x2f34a000`, `0x2f29f000`, `0x2f40d000`, not in `BSE.SE`.
+
+**Redirect one loose file.** In a build that compiles and keeps C data, edit the [sSndBankFilePaths initializer](../src/h_sndcom.c): for the battle sequence change only the third string of row 2 (`sound/spu/bse.sq`). `H_SndCom_UpdateBankSlots` uses that same `path[2]` for the request and cache lookup. This changes every user of the bank, not just Agi.
+
+The [matching link](linking.md) deliberately discards C data. `build/obj/asm/data1_005a2000.o` supplies the pointers **and** strings from `image.bin`. Row 2's SQ pointer at VA `0x5d53c0` (SLUS file `0x4d5440`) is `0x5d5380` (string at `0x4d5400`). For a binary mod, change the path in a copy of the executable, retaining the terminator and fitting the existing space, or redirect that word to another valid string VA. Changing only the initializer cannot patch the matching image; the data audit checks it against retail.
 
 The executed skill selects BTL `SKILL/001.SE` for Agi (BTL `0x4bcf000`). `btlSoundInitSkillSEPacket` requests a NORMAL file unless mask 1 defers it to update. `btlSoundUpdateSkillSEPacket` stops bank-2 cue slots 4–9, then splits the archive by ordinal: HD at SE `0x100` (size `0x140`), BD `0x340` (`0x8fe0`), SQ `0x9440` (`0xb0`). Bank 2 borrows these pointers until ready. Only then is the request released. **Loading does not play a cue.**
 

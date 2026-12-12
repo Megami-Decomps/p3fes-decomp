@@ -100,7 +100,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cca5c · 0x6ccadc | [`gScrMemory`](../src/Script/scrTraceCode.c#L15) | 1 × 4 | [`evtSetCutFlag`](../src/Event/mt_evtMisc.c#L2536) |
 | 0x007cb1bc · 0x6cb23c | [`sCdvdVolumePrefixB`](../src/h_cdvd.c#L241) | 1 × 4 | [`H_Cdvd_BuildVolumePaths`](../src/h_cdvd.c#L746) |
 | 0x007cb270 · 0x6cb2f0 | [`sActAlign`](../src/h_pad.c#L28) | 6 × 1 | [`H_Pad_Poll`](../src/h_pad.c#L169) |
-| 0x005d53a0 · 0x4d5420 | [`sSfdDecodePaths`](../src/h_sndcom.c#L160) **LOW** | 9 × 4 | no downstream C reference found |
+| 0x005d53a0 · 0x4d5420 | [`sSndBankFilePaths`](../src/h_sndcom.c#L159) | 3 × 12<br>[`HSfdFileEntry`](../src/h_sndcom.c#L72) | [`H_SndCom_UpdateBankSlots`](../src/h_sndcom.c#L307) reads HD, BD, SQ by file index. The matching link uses `data1_005a2000.o`; see `docs/engine-audio.md`. |
 | 0x007cb568 · 0x6cb5e8 | [`sMaestroVertexColor`](../src/uttmx.c#L58) | 4 × 1 | [`uttmxUpdateCutInDrawTask`](../src/uttmx.c#L619) |
 
 ## Shop presentation and loading
