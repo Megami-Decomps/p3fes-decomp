@@ -1,0 +1,673 @@
+#!/usr/bin/env python3
+"""Check worked examples from docs/modder-joins.md. No message text or asset export.
+
+--check works offline. With P3_RETAIL_ELF it also verifies executable bindings;
+--iso DISC.iso recomputes the disc joins. Only --details writes the decoded
+values, under ignored build/. This is not a general script interpreter.
+"""
+
+import argparse
+from bisect import bisect_right
+import csv
+from hashlib import sha256
+from pathlib import Path
+import re
+from struct import error as StructError, unpack_from as unpack
+import sys
+
+from binding_disc import blocks, check, members, procedures, span, u32
+from gen_binding_index import read_image
+from gen_game_ids import Cvm
+from gen_script_commands import TABLE, COUNT, comm_sites, volume_files
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'docs/data/modder-joins.tsv'
+SUMMARY = ROOT / 'docs/data/modder-joins-summary.tsv'
+DETAILS = ROOT / 'build/bindings/modder-joins.tsv'
+HEADER = 'ticket\tbank\tsha256\tkind\toffset_or_va\tjoins'
+# Positive list: do not publish game values, even when a new decoder adds fields.
+PUBLIC = set(
+    """member slot link event variant kindId part record frame source key expected row answerSlot
+    page tag operand pages tags item rows block group idOffset variantOffset countOffset paramOffset
+    floor major minor effect proc flag0 flag1 flag2 bf pc comm flag encounter entry opcode id target
+    guard va begin landing entryArg floorArg talkPac bmd origin tactic actor tableOperand""".split()
+)
+
+
+def public_field(key):
+    return key in PUBLIC or re.fullmatch(r'tag[0-9]+', key)
+
+
+def source_tables():
+    source = (
+        read('src/Kosaka/Field/k_dungeon.c')
+        .split('sDungeonStratumFloors[6] =', 1)[1]
+        .split('{', 1)[1]
+        .split('}', 1)[0]
+    )
+    titles = tuple(int(s, 0) for s in source.split(',') if s.strip())
+    source = read('src/Yajima/y_stparts.c').split('sStratumCfgEntryTable[30] = {', 1)[1].split('};', 1)[0]
+    rows = [tuple(map(int, vals)) for vals in re.findall(r'\{(\d+),\s*0,\s*(\d+)\}', source)]
+    check(len(titles) == 6 and len(rows) == 30, 'C table extents')
+    return titles, rows
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding='utf-8')
+
+
+def tsv(name):
+    return csv.DictReader(read('docs/data/' + name + '.tsv').splitlines(), delimiter='\t')
+
+
+def section(b, kind, width):
+    count = u32(b, 16)
+    rows = [unpack('<4I', b, 32 + 16 * i) for i in range(count)]
+    (row,) = [r for r in rows if r[0] == kind]
+    _, stride, n, pos = row
+    check(stride == width, 'unexpected section width')
+    span(b, pos, n * stride)
+    return pos, n
+
+
+class Index:
+    def __init__(self, elf):
+        self.lines = [HEADER]
+        self.details = [HEADER]
+        self.elf = elf
+        self.titles, self.entries = source_tables()
+        check('#define EVT_CUT_FLAG_FIRST_SCR_INT 200' in read('include/Event/mt_evtIds.h'), 'cut flag base')
+        check('EVT_FIELD_MESSAGE, EVT_FIELD_FLAG' in read('src/Event/mt_evtMenu.c'), 'condition column')
+        check('AI_PC_%03X_%03X' in read('src/Battle/btlAIScript.c'), 'PC lookup')
+        self.tags = {int(r['row']): r for r in tsv('bindings') if r['table'] == 'gFrFontTagHandlers'}
+        for tag in (4, 8, 40, 41, 63, 65):
+            row = self.tags[tag]
+            cell = int(row['cell_va'], 16)
+            check(cell == 0x6A2370 + tag * 4, 'tag cell')
+            if elf:
+                check(elf.get(cell, 'I')[0] == int(row['target_va'], 16), 'tag binding')
+            check(row['symbol'] in read(row['file']), 'tag source')
+        dispatch = list(tsv('script-commands'))
+        check(len(dispatch) == 502, 'COMM extent')
+        for i, row in enumerate(dispatch):
+            cell = TABLE + 8 * i
+            check((int(row['id']), int(row['row_va'], 16)) == (i, cell), 'COMM id')
+            if elf:
+                check(
+                    elf.get(cell, 'II') == (int(row['target_va'], 16), int(row['pop_words'])), 'COMM binding'
+                )
+        if elf:
+            check(elf.get(COUNT, 'I')[0] == len(dispatch), 'retail COMM extent')
+            check(elf.get(0x69D3E0 + 11 * 4, 'I')[0] == 0x35D210, 'CALL handler')
+            check(elf.get(0x6833C0, '6I') == self.titles, 'title C/ELF table')
+            check(
+                [elf.get(0x6B4650 + 4 * i, 'BxH') for i in range(30)] == self.entries, 'stratum C/ELF table'
+            )
+            (n,) = elf.get(0x69E1D0, 'H')
+            check(0 < n <= 10 and 18 in elf.get(0x69E1D2, f'{n}B'), 'condition column')
+        check(
+            'CodeFunc_Jmp, CodeFunc_Call, CodeFunc_Run' in read('src/Script/scrTraceCode.c'), 'opcode order'
+        )
+
+    def bank(self, ticket, name, data):
+        prefix = f'{ticket}\t{name}\t{sha256(data).hexdigest()}'
+
+        def put(kind, offset, **fields):
+            check(all(isinstance(v, int) for v in fields.values()), 'only numeric joins')
+            for lines in (self.lines, self.details):
+                values = ';'.join(
+                    f'{k}={v}' for k, v in fields.items() if lines is self.details or public_field(k)
+                )
+                check(values, f'no index coordinates for {kind}')
+                lines.append(f'{prefix}\t{kind}\t{offset:#x}\t{values}')
+
+        return put
+
+    def exe(self, ticket):
+        return self.bank(ticket, 'SLUS_216.21', self.elf.d)
+
+
+def bmd(data, base, i, put):
+    """Unrelocated MSG1, just the text/choice layouts used in these examples."""
+    check(span(data, base + 8, 4) == b'MSG1' and not data[base + 28], 'BMD header')
+    count = u32(data, base + 24)
+    check(0 <= i < count, 'BMD row')
+    entries = base + 32
+    kind, rel = unpack('<II', data, entries + 8 * i)
+    check(kind in (0, 1), 'BMD kind')
+    row = entries + rel
+    n = unpack('<H', data, row + 24 + 2 * kind)[0]
+    ptr = row + 28 + 4 * kind
+    start = ptr + 4 * n + 4
+    stop = start + u32(data, start - 4)
+    check(
+        n and stop <= base + u32(data, base + 16) <= base + u32(data, base + 4) <= len(data),
+        'BMD text bounds',
+    )
+    starts = [entries + u32(data, ptr + 4 * j) for j in range(n)]
+    check(starts[0] == start and sorted(set(starts)) == starts and starts[-1] < stop, 'BMD pointers')
+    tags = []
+    for j, (pos, end) in enumerate(zip(starts, starts[1:] + [stop])):
+        while pos < end and data[pos]:
+            token = data[pos]
+            if token < 0xF0:
+                pos += 1 if token < 0x80 else 2
+            else:
+                size = 2 * (token & 15)
+                check(size >= 2 and pos + size <= end, 'short tag')
+                tag = data[pos + 1]
+                check(2 <= tag <= 76, 'tag range')
+                tags.append(tag)
+                if tag == 41:
+                    check(size == 6, 'tag 41 size')
+                    lo, hi = data[pos + 2 : pos + 4]
+                    points = ((lo - 1) & 255) | (0 if hi == 255 else ((hi - 1) & 255) << 8)
+                    put('award', pos, row=i, page=j, tag=tag, operand=pos + 2, baseExp=points)
+                pos += size
+        check(pos <= end, 'truncated glyph')
+    put(
+        'message',
+        row,
+        row=i,
+        kindId=kind,
+        pages=n,
+        tags=len(tags),
+        **{f'tag{k}': tags.count(k) for k in sorted(set(tags))},
+    )
+    return set(tags)
+
+
+def social(index, data):
+    name, off, comu = next(members(data.get('EVENT/COMUPACK.PAK')))
+    check(name == 'comuTable.bin' and unpack('<HH', comu, 0) == (1, 143), 'COMU directory')
+
+    def table(i, size):
+        at, n = unpack('<II', comu, 4 + 8 * i)
+        check(size == n, 'COMU size')
+        span(comu, at, n)
+        return at
+
+    bank = 'EVENT/COMUPACK.PAK#0'
+    prompt = table(38, 224) + 8
+    eid, variant = unpack('<HB', comu, prompt + 2)
+    index.bank('1A', bank, comu)('prompt', prompt, member=off, slot=38, link=6, event=eid, variant=variant)
+    stem = f'EVENT/E{eid // 10 * 10:03}/E{eid:03}_{variant:03}.PM'
+    pm1, pm2 = data.get(stem + '1'), data.get(stem + '2')
+    msg = index.bank('1A', stem + '1', pm1)
+    rec = index.bank('1A', stem + '2', pm2)
+    origin, _ = section(pm1, 6, 4544)
+    check(unpack('<II', pm1, origin + 32 + 8 * 5)[0] == 1, 'choice row')
+    first, count = section(pm2, 4, 60)
+    check(u32(pm2, 20) == 12, 'PM2 format')
+    va = 0x69E1A0 + 4 * 12
+    index.exe('1A')('condition', va, kindId=4, part=18)
+    answers = []
+    for i in range(count):
+        pos = first + 60 * i
+        node, frame = unpack('<HH', pm2, pos)
+        if node != 4 or frame not in (113, 119, 125):
+            continue
+        key, expected, source, packed, selector = unpack('<hhB3xH3xb', pm2, pos + 12)
+        check(not selector and source in (0, 1), 'indirect message')
+        row, slot = packed & 4095, (packed >> 12) - 1
+        rec(
+            'branch',
+            pos,
+            record=i,
+            frame=frame,
+            source=source,
+            key=key,
+            expected=expected,
+            row=row,
+            answerSlot=slot,
+        )
+        tags = bmd(pm1, origin, row, msg)
+        answers.append((frame, source, key, expected, row, slot, 41 in tags))
+    check(
+        answers
+        == [(113, 0, 0, 0, 4, -1, False), (113, 0, 0, 0, 5, 0, False)]
+        + [
+            (frame, 1, 0, i, start + 2 * i, -1, frame == 119)
+            for frame, start in [(119, 6), (125, 7)]
+            for i in range(4)
+        ],
+        'event path',
+    )
+    put = index.bank('1B', bank, comu)
+    gift, score, thresholds = table(132, 32), table(116, 480) + 6 * 16, table(134, 3)
+    a, b = comu[thresholds : thresholds + 2]
+    outcome = 1 if comu[score] <= a else 2 if comu[score] <= b else 3
+    put(
+        'gift',
+        score,
+        link=6,
+        slot=0,
+        item=unpack('<H', comu, gift)[0],
+        reactionScore=comu[score],
+        cutoff0=a,
+        cutoff1=b,
+        outcome=outcome,
+    )
+    name, off, giftbank = next(members(data.get('EVENT/SYS/AGERUPRE.PAK')))
+    check(name == 'agerupre.bmd', 'gift member')
+    put = index.bank('1B', 'EVENT/SYS/AGERUPRE.PAK#0', giftbank)
+    put('directory', 0, member=off, rows=u32(giftbank, 24))
+    for base in (7, 97):
+        for i in range(3):
+            check(41 in bmd(giftbank, 0, 6 * 3 + base + i, put), 'gift award')
+
+
+class BF:
+    def __init__(self, index, ticket, path, blob):
+        self.put = index.bank(ticket, path, blob)
+        self.b = blob
+        self.start, procs = procedures(blob)
+        self.names = {i: name for pc, i, name in procs}
+        self.procs = {i: self.start + 4 * pc for pc, i, name in procs}
+        self.begins = sorted(self.procs.values())
+        self.owners = [i for pc, i, name in procs]
+        code, count = section(blob, 2, 4)
+        pos, n = section(blob, 1, 32)
+        self.labels = [code + 4 * u32(blob, pos + 32 * i + 24) for i in range(n)]
+        self.ops = {}
+        self.prev = {}
+        last = None
+        while code < self.start + count * 4:
+            op, arg = unpack('<Hh', blob, code)
+            check(0 <= op <= 34, 'unsupported opcode')
+            self.ops[code] = (op, arg)
+            self.prev[code], last = last, code
+            code += 8 if op < 2 else 4
+        check(
+            code == self.start + count * 4 and self.find(8) == [(at, i) for i, at in comm_sites(path, blob)],
+            'BF span',
+        )
+        check(all(self.ops[p] == (7, i) for i, p in self.procs.items()), 'procedure map')
+
+    def find(self, opcode, operand=None):
+        return [(p, n) for p, (o, n) in self.ops.items() if o == opcode and (operand is None or n == operand)]
+
+    def where(self, p):
+        j = bisect_right(self.begins, p) - 1
+        check(j >= 0 and p in self.ops, 'BF site')
+        return dict(proc=self.owners[j], pc=(p - self.start) // 4)
+
+    def args(self, pos, count):
+        # This deliberately accepts only straight-line constants or nested ADDs.
+        def pop():
+            nonlocal pos
+            pos = self.prev[pos]
+            op, arg = self.ops[pos]
+            if op == 14:
+                return pop() + pop()
+            if op == 0:
+                return unpack('<i', self.b, pos + 4)[0]
+            check(op == 29, f'nonconstant argument at {pos:#x}')
+            return arg
+
+        return [pop() for _ in range(count)]
+
+    def site(self, p, comm, *expected):
+        check(self.ops[p] == (8, comm), f'COMM {comm} expected at {p:#x}')
+        args = self.args(p, len(expected))
+        check(tuple(args) == expected, f'COMM {comm} arguments')
+        # Only clearly identified IDs, never generic immediates, are public.
+        keys = {
+            0: ('row',),
+            3: ('row',),
+            7: ('flag',),
+            8: ('flag',),
+            9: ('flag',),
+            148: ('encounter',),
+            296: ('floor', 'entry'),
+        }.get(comm)
+        values = dict(zip(keys, args)) if keys else {f'arg{i}': n for i, n in enumerate(args)}
+        self.put('command', p, **self.where(p), comm=comm, **values)
+
+    def edge(self, p, op, target):
+        actual, i = self.ops[p]
+        dest = (self.procs if op == 11 else self.labels)[i]
+        check(actual == op and dest == target and dest in self.ops, 'BF edge')
+        self.put('call' if op == 11 else 'branch', p, **self.where(p), opcode=op, id=i, target=dest)
+
+
+def dialogue(index, data):
+    path = 'FIELD/PACK/F006_002.PAC'
+    pack = data.get(path)
+    name, off, b = list(members(pack))[3]
+    check(name == 'ns006_002.bf' and unpack('<ii', pack, 0x1B2C8) == (-1, 0), 'Talk A')
+    bf = BF(index, '7A', path + '#3', b)
+    first, n = section(b, 3, 1)
+    bf.put('talk', bf.procs[0], member=off, talkPac=0x1B2C0, proc=0, bmd=first)
+    a, z = bf.procs[0], bf.procs[1]
+    check([n for p, n in bf.find(8) if a <= p < z] == [1, 0, 3, 0, 0, 2], 'window commands')
+    check(not any(a <= p < z for op in (10, 11, 12) for p, n in bf.find(op)), 'procedure transfer')
+    for p, c, row in [(0x13C, 0, 0), (0x148, 3, 1), (0x15C, 0, 2), (0x168, 0, 3)]:
+        bf.site(p, c, row)
+        check(bmd(b, first, row, bf.put) <= {4, 8, 63}, 'audit new tag')
+    check(
+        [bf.ops[p][0] for p in (0x140, 0x14C, 0x150)] == [29, 4, 22] and bf.ops[0x140][1] == 0, 'cursor test'
+    )
+    bf.edge(0x154, 28, 0x164)
+    for p in (0x160, 0x16C):
+        bf.edge(p, 13, 0x170)
+    bf.site(0x170, 2)
+
+
+def chest(index, btl):
+    path = 'BATTLE/ENCOUNT.TBL'
+    tbl = btl.get(path)
+    parts = list(blocks(tbl, 5))
+    put = index.bank('2A', path, tbl)
+    groups, entries = parts[4]
+    check(len(entries) == 69 * 180, 'group shape')
+    group = 23
+    refs = []
+    for block in (1, 2):
+        origin, areas = parts[block]
+        for pos in range(0, len(areas), 10):
+            if unpack('<H', areas, pos + 6)[0] == group:
+                put('area', origin + pos, block=block, row=pos // 10, group=group, objectCount=areas[pos + 4])
+                refs.append((block, pos // 10))
+    check(refs == [(1, 2), (1, 8)], 'new shared area')
+    pos = groups + group * 180 + 2 * 12
+    weight, item, count = unpack('<HH2xB', tbl, pos)
+    put(
+        'pickup',
+        pos,
+        group=group,
+        row=2,
+        item=item,
+        weight=weight,
+        pickupCount=count,
+        idOffset=pos + 2,
+        variantOffset=pos + 5,
+        countOffset=pos + 6,
+        paramOffset=pos + 8,
+    )
+    start, encounters = parts[0]
+    check(len(encounters) == 1024 * 28, 'encounter extent')
+    index.bank('3B', path, tbl)('encounter', start + 490 * 28, block=0, row=490)
+
+
+def dungeon(index, data):
+    path = 'FIELD/TABLE/DUNGEONAT.BIN'
+    floors = data.get(path)
+    check(len(floors) == 500 * 16, 'floor count')
+    for i in (2, 5, 8, 15, 16, 17):
+        major, minor, block, effect = unpack('<HH8xBB', floors, 16 * i)
+        ticket = '2A' if i in (2, 8) else '3B' if i == 5 else '3A'
+        index.bank(ticket, path, floors)(
+            'floor', 16 * i, floor=i, major=major, minor=minor, block=block, effect=effect
+        )
+    put = index.exe('3A')
+    for i, f in enumerate(index.titles):
+        put('title', 0x6833C0 + 4 * i, row=i, floor=f)
+    for i, ticket in [(16, '3A'), (5, '3B')]:
+        major, minor = unpack('<HH', floors, 16 * i)
+        stem = f'{major:03}_{minor:03}'
+        path = f'FIELD/PACK/F{stem}.PAC'
+        (name, base, b), (table, off, hits) = list(members(data.get(path)))[:2]
+        check(name == f'f{major:03}.bf' and table == f'h{stem}.bin', 'fixed PAC')
+        bf = BF(index, ticket, path + '#0', b)
+        proc = minor - 50 if i == 16 else minor - 1
+        check(bf.names[proc] == f'f{stem}_init', 'init procedure')
+        bf.put('init', bf.procs[proc], member=base, proc=proc, floor=i)
+        for j in range(len(hits) // 44):
+            f0, f1, f2, proc = unpack('<iii4xH', hits, 44 * j)
+            check(proc in bf.procs, 'hit procedure')
+            hit = index.bank('3C' if i == 5 and proc == 23 else ticket, path + '#1', hits)
+            hit('hit', 44 * j, member=off, row=j, flag0=f0, flag1=f1, flag2=f2, proc=proc, bf=bf.procs[proc])
+        if i == 16:
+            bf.site(0x4808, 7, 3520)
+            bf.site(0x4B84, 132, 5, 10, 1, 31)
+            check([bf.ops[x] for x in (0x4B70, 0x4B88, 0x4B8C)] == [(29, 1), (4, 0), (22, 0)], 'date test')
+            bf.edge(0x4B90, 28, 0x4C10)
+            bf.site(0x4BB0, 9, 3520)
+            bf.edge(0x4B1C, 11, bf.procs[36])
+            bf.edge(0x7858, 11, bf.procs[28])
+            bf.site(0x6CA0, 489)
+            bf.site(0x6D58, 138)
+            check(
+                [bf.ops[p] for p in (0x6D54, 0x6D5C, 0x6D60)] == [(29, 16), (4, 0), (22, 0)], '16F music test'
+            )
+            bf.site(0x6D90, 390)
+            bf.site(0x6DA0, 126)
+        else:
+            bf.site(0x595C, 7, 3562)
+            check(
+                [bf.ops[x] for x in (0x593C, 0x5960, 0x5964)] == [(29, 1), (4, 0), (22, 0)], 'guardian gate'
+            )
+            bf.edge(0x5968, 28, 0x5AA0)
+            bf.site(0x5A00, 313, 2, 37)
+            bf.site(0x5A14, 314)
+            bf.site(0x5A28, 501)
+            bf.site(0x5B28, 138)
+            check(bf.ops[0x5B30] == (5, 37), 'floor slot')
+            bf.edge(0x5B44, 11, bf.procs[56])
+            bf.edge(0xC77C, 11, bf.procs[40])
+            bf.site(0x7D14, 7, 3562)
+            check([bf.ops[p] for p in (0x7D20, 0x7D24, 0x7D28)] == [(29, 5), (2, 37), (22, 0)], 'floor test')
+            bf.put('floorTest', 0x7D20, slot=37, floor=bf.ops[0x7D20][1])
+            bf.site(0x69FC, 148, 490)
+            bf.site(0x6A00, 166)
+            bf.site(0x6A20, 8, 3108)
+            bf.site(0x6A40, 9, 3562)
+            bf.site(0x6A4C, 296, 5, 1)
+            bf.put = index.bank('3C', path + '#0', b)
+            bf.site(0x5884, 7, 3501)
+            bf.site(0x665C, 7, 3501)
+            check(
+                [bf.ops[x] for x in (0x663C, 0x6660, 0x6664)] == [(29, 0), (4, 0), (22, 0)], 'terminal test'
+            )
+            bf.edge(0x6668, 28, 0x66E8)
+            bf.site(0x6698, 8, 3501)
+
+
+def village(index, data):
+    path = 'FIELD/SCRIPT/VILLAGE.BF'
+    bf = BF(index, '3C', path, data.get(path))
+    rows = index.entries
+    va = 0x6B4650
+    active = [r for r in rows if r != (0, 0)]
+    check(
+        len(active) == len(set(active)) == len(bf.find(8, 366)) == len(bf.find(8, 296)) == 28,
+        'terminal count',
+    )
+    check(len(bf.find(8, 367)) == 34, 'selection count')
+    added = set()
+    for p, _ in bf.find(8, 366):
+        pair = tuple(bf.args(p, 2))
+        i = rows.index(pair)
+        check(i not in added, 'duplicate terminal')
+        added.add(i)
+        guard = -1
+        if i:
+            (guard,) = bf.args(p - 24, 1)
+            check(
+                [bf.ops[x] for x in (p - 56, p - 24, p - 20, p - 16)] == [(29, 1), (8, 7), (4, 0), (22, 0)]
+                and bf.ops[p - 12][0] == 28
+                and bf.labels[bf.ops[p - 12][1]] == p + 8,
+                'guard',
+            )
+        (dest,) = [q for q, _ in bf.find(8, 296) if bf.where(q)['proc'] == i + 1]
+        floor, entry = bf.args(dest, 2)
+        check(
+            floor == pair[1] and bf.ops[dest - 4] == (29, floor) and bf.ops[dest - 8] == (29, entry),
+            'destination operands',
+        )
+        bf.put(
+            'terminal',
+            p,
+            block=pair[0],
+            floor=floor,
+            guard=guard,
+            row=i,
+            va=va + 4 * i,
+            proc=i + 1,
+            begin=bf.procs[i + 1],
+            landing=dest,
+            entry=entry,
+            entryArg=dest - 6,
+            floorArg=dest - 2,
+        )
+    for p, _ in bf.find(8, 367):
+        pair = tuple(bf.args(p, 2))
+        bf.put('selection', p, block=pair[0], floor=pair[1], row=rows.index(pair) if pair in rows else -1)
+    bf.site(0x13A0, 7, 3501)
+    for p, floor in ((0x2088, 17), (0x2188, 5), (0x25E8, 5)):
+        check(
+            bf.ops[p - 4] == (29, floor)
+            and bf.ops[p + 4][0] == 4
+            and bf.ops[p + 8][0] == (23 if p == 0x25E8 else 22),
+            'current floor',
+        )
+    bf.site(0x2088, 138)
+    bf.site(0x2188, 138)
+    bf.site(0x25E8, 138)
+    bf.edge(0x25F4, 28, 0x2654)
+
+
+def tactic(index, btl):
+    body_digest = None
+    for path in ('BATTLE/AICALC.TBL', 'BATTLE/AICALC_F.TBL'):
+        origin, b = list(blocks(btl.get(path), 18))[16]
+        if body_digest is None:
+            body_digest = sha256(b).digest()
+        check(body_digest == sha256(b).digest(), 'different PC AI images')
+        bf = BF(index, '8A', path + '#16', b)
+        (target,) = [i for i, n in bf.names.items() if n == 'AI_PC_002_005']
+        check(target == 4 and len(bf.find(11, target)) == 7, 'Heal/Support fan-in')
+        bf.put('body', bf.procs[target], proc=target, origin=origin, tactic=5, actor=2)
+        for p, i in bf.find(11, target):
+            caller = bf.where(p)['proc']
+            match = re.fullmatch(r'AI_PC_([0-9A-F]{3})_005', bf.names[caller])
+            check(match and bf.procs[caller] == p - 4 and bf.ops[p + 4][0] == 9, 'wrapper')
+            bf.put(
+                'wrapper', p, **bf.where(p), actor=int(match[1], 16), tactic=5, target=i, begin=bf.procs[i]
+            )
+        hp = [p for p, _ in bf.find(8, 343) if bf.where(p)['proc'] == target]
+        check(len(hp) == 9, 'HP test count')
+        for p in hp:
+            minimum, maximum, status = bf.args(p, 3)
+            check(bf.ops[p - 8] == (29, maximum), 'percent operand')
+            bf.put(
+                'hp',
+                p,
+                **bf.where(p),
+                minimum=minimum,
+                maximum=maximum,
+                status=status,
+                operand=p - 6,
+                tableOperand=origin + p - 6,
+            )
+        bf.edge(0xE668, 28, 0xE778)
+        bf.edge(0xE7A0, 28, 0xE968)
+        for p, c in [
+            (0xE760, 112),
+            (0xE768, 253),
+            (0xE7B0, 251),
+            (0xE890, 265),
+            (0xE8AC, 265),
+            (0xE8C0, 113),
+            (0xE8C8, 253),
+            (0xE8E4, 252),
+            (0xE920, 266),
+            (0xE93C, 266),
+            (0xE950, 235),
+            (0xE958, 253),
+        ]:
+            bf.site(p, c)
+        bf.edge(0x1183C, 11, bf.procs[3])
+
+
+def generate(index, iso):
+    with iso.open('rb') as disc:
+        root = volume_files(Cvm(disc, 0))
+        data, btl = [Cvm(disc, root[k + '.CVM'][0] * 2048) for k in ('DATA', 'BTL')]
+        social(index, data)
+        chest(index, btl)
+        dungeon(index, data)
+        village(index, data)
+        dialogue(index, data)
+        tactic(index, btl)
+    return tuple(('\n'.join(lines) + '\n').encode('ascii') for lines in (index.lines, index.details))
+
+
+def validate(index, public):
+    """Verify metadata and C joins even without the retail files."""
+    lines = public.decode('ascii').splitlines()
+    check(lines and lines[0] == HEADER, 'index header')
+    titles, terminals, tickets = set(), set(), set()
+    for ticket, bank, digest, kind, offset, values in csv.reader(lines[1:], delimiter='\t'):
+        tickets.add(ticket)
+        check(re.fullmatch(r'[0-9a-f]{64}', digest), 'bank digest')
+        if bank == 'SLUS_216.21' and index.elf:
+            check(digest == sha256(index.elf.d).hexdigest(), 'ELF digest')
+        fields = {k: int(v) for k, v in (item.split('=') for item in values.split(';'))}
+        check(all(public_field(k) for k in fields), 'private index field')
+        if kind == 'title':
+            i = fields['row']
+            check(int(offset, 16) == 0x6833C0 + 4 * i and index.titles[i] == fields['floor'], 'title row')
+            titles.add(i)
+        if kind in ('terminal', 'selection'):
+            pair = fields['block'], fields['floor']
+            i = index.entries.index(pair) if pair in index.entries else -1
+            check(i == fields['row'], 'stratum row')
+            if kind == 'terminal':
+                check(
+                    i >= 0 and fields['va'] == 0x6B4650 + 4 * i and fields['proc'] == i + 1,
+                    'terminal procedure',
+                )
+                terminals.add(i)
+    check(titles == set(range(6)) and terminals == set(range(28)), 'table coverage')
+    check(tickets == set('1A 1B 2A 3A 3B 3C 7A 8A'.split()), 'example coverage')
+
+
+def summary(public, details_digest):
+    check(re.fullmatch(r'[0-9a-f]{64}', details_digest), 'details digest')
+    rows = public.count(b'\n') - 1
+    return (
+        f'index\trows\tsha256\npublic\t{rows}\t{sha256(public).hexdigest()}\n'
+        f'details\t{rows}\t{details_digest}\n'
+    ).encode('ascii')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--iso', type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--details', action='store_true')
+    args = parser.parse_args(argv)
+    if not args.iso and not args.check:
+        parser.error('regeneration and --details require --iso')
+    try:
+        index = Index(read_image(args.iso))
+        if args.iso:
+            public, details = generate(index, args.iso)
+            digest = sha256(details).hexdigest()
+        else:
+            public = OUTPUT.read_bytes()
+            # The private digest can only be recomputed with the disc.
+            digest = SUMMARY.read_text(encoding='ascii').splitlines()[-1].split('\t')[-1]
+        validate(index, public)
+        totals = summary(public, digest)
+        if args.check:
+            check(OUTPUT.read_bytes() == public and SUMMARY.read_bytes() == totals, 'stale modder joins')
+        elif args.details:
+            DETAILS.parent.mkdir(parents=True, exist_ok=True)
+            DETAILS.write_bytes(details)
+        else:
+            OUTPUT.write_bytes(public)
+            SUMMARY.write_bytes(totals)
+    except (ValueError, OSError, StructError, KeyError, IndexError) as error:
+        print(f'modder joins: {error}', file=sys.stderr)
+        return 1
+    scope = 'disc' if args.iso else 'ELF' if index.elf else 'source'
+    print('Modder joins:', scope, public.count(b'\n') - 1, 'rows')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

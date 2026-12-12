@@ -2,6 +2,8 @@
 
 Start with a loader in [Data tables](data-tables.md), then search [bindings.tsv](data/bindings.tsv) for the receiving table or function. Each line is **one physical slot** in the US executable: row, word slot, role, cell VA, target VA, name provenance, source file and actual C definition. A zero target is distinct from a callable no-op. A C signature describes the implementation, not necessarily all the registers the dispatcher supplies. The single COMM registry remains [script-commands.tsv](data/script-commands.tsv).
 
+For [worked edits](modder-joins.md), trace a rank prompt, gift reaction, pickup, dialogue branch, dungeon trigger, terminal or PC tactic to its consumers.
+
 ## Reproduce the indexes
 
 From the repository root:

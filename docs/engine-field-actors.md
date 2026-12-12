@@ -34,6 +34,8 @@ Leave saved editor pointers and the scene resource ID alone. Across 433 field PA
 
 **Scripted spawns.** In `F051_002.PAC`, member 0 `f051.bf` starts at PAC `0x100`. At **BF** `0x5380–0x53b0` the script pushes 6 then 2; COMM 313 starts model `(2,6)` and returns a guest pointer. It pushes 3 then the pointer; 314 polls and returns a scene resource ID. Finally 100 then that ID go to 501: **100 is a shadow radius**. The model comes from BTL `MODEL/PACK/EM006.PAC` (RMD at PAC `0x100`, SE at `0x41a80`).
 
+For a separate 5F example, [follow the guardian from spawn to hit, encounter and return](modder-joins.md#guardian-floor).
+
 ## Resolve the actual filename
 
 `mdlCreateAndResolvePath` searches the type list backwards by **original ID** first. A match can still be loading. `mdlStreamRead` later looks for a completed source; `mdlCopy` clones the clump and shares animation and track references. A hit bypasses the date, outfit and flag decisions below. Use a cold load to test filename changes.

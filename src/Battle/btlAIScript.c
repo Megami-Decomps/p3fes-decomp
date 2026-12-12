@@ -681,7 +681,7 @@ u32 btlAICommandStartScriptProcedure(BtlAction* action, BtlTarget* target, ScrHe
     unit = action->unit;
     if (unit->genus == UNIT_GENUS_PC)
     {
-        /* %X prints the tactic as an unsigned byte (retail loads it with lbu) */
+        /* %X uses the unsigned tactic byte (lbu). #16 tactic 5: seven wrappers CALL proc 4; docs/modder-joins.md#heal-support. */
         sprintf(procedureName, "AI_PC_%03X_%03X", procedureId, (u8)unit->datUnit->aiTactic);
         prcdIdx = scrFindPrcdIdxByName(script, procedureName);
     }
@@ -5461,8 +5461,8 @@ u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
     return 1;
 }
 
-/* AI script command: return the unit id of the lowest-HP party unit within an HP range and with the given status (-1
- * if none). */
+/* COMM 343: minimum absolute HP, inclusive maximum percent, optional status mask.
+ * Return the tagged id of the eligible PC action with lowest absolute HP, or -1. */
 // Provisional name: 'InRange': the HP range test and the 3 parameters are read from the body only; never ran
 // FUN_002D03E0
 u32 btlAICommandScriptFindLowestHpPcInRangeUnitId(void)

@@ -12,6 +12,8 @@ See [AICALC #15](data-tables-battle.md#bank-12) (Journey) and [AICALC_F #15](dat
 
 **Example.** For 197 in Answer #17, directory row `0x25264` gives instruction index `0xc596`, so the first instruction is at `0x3fda4 + 4×0xc596 = 0x713fc`. First COMM at `0x71404` is [COMM 307](#comm-300-399) → `0x7b9c48` → `0x2d1490` (arity 1). Neither the presence of another instruction nor the static binding proves execution. See [scrTraceCode.c:891](../src/Script/scrTraceCode.c#L891) and [btlAIScript.c:721](../src/Battle/btlAIScript.c#L721).
 
+For PC Heal/Support, [follow CALL before searching COMM sites](modder-joins.md#heal-support).
+
 ## Predicates and picks
 
 Use the high byte of each packed selector as an ID in its own SLUS table; the low 24 bits carry the payload. The [predicate table](../include/Battle/btlAIScript.h#L17) has 72 slots of 12 bytes; ID 0 is empty. The [target pick table](../include/Battle/btlAIPickTable.h#L17) has 37 slots of 8 bytes; ID 0 is the AI pick. These are native callbacks, not BF instructions.

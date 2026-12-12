@@ -116,7 +116,9 @@ def render(text):
 
 def validate(pages):
     anchors = {}
-    for name, text in pages.items():
+    # The worked examples are hand-written; validate links into them without rendering them.
+    guide = (ROOT / 'docs/modder-joins.md').read_text(encoding='utf-8')
+    for name, text in {**pages, 'modder-joins.md': guide}.items():
         ids = re.findall(r'<a id="([^"]+)"></a>', text)
         ids += [s.lower().replace(' ', '-') for s in re.findall(r'^#+ ([A-Za-z0-9 -]+)$', text, re.M)]
         if len(set(ids)) != len(ids):
@@ -131,7 +133,7 @@ def validate(pages):
                 continue
             page, _, fragment = target.partition('#')
             page = page or name
-            if page not in pages or (fragment and fragment not in anchors[page]):
+            if page not in anchors or (fragment and fragment not in anchors[page]):
                 raise ValueError(f'{name}: broken link {target}')
         width = rows = 0
         for line in text.splitlines():

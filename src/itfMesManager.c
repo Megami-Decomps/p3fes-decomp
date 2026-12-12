@@ -244,7 +244,7 @@ void itfMesMngSetRowState(s32 windowIndex, u8 state)
     K_ASSERT(object != NULL, 0x2d8);
     object->row.state = state;
 }
-/* Script command: open a choice window for message record N and return the chosen index. */
+/* COMM 3: the selected row can run tag 0x41 before the VM gets the cursor. See docs/modder-joins.md#dialogue-audit. */
 // FUN_003A2660
 u32 itfMesCmdWindowChoose(void)
 {

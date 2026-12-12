@@ -1773,7 +1773,7 @@ static inline s32 evtCustomCollectGifts(EvtCustomWorkCD60* work, s32 row)
     return count;
 }
 
-/* The gift event: offers the hero's gifts to the active social link, the reaction lines depend on the gift points (outcome 1..3), then jumps to the scene frame of that outcome.
+/* Gift points choose the reaction and jump frame, not the EXP award. Both message banks: docs/modder-joins.md#gift-reaction.
  * measured: opt_loop_invariants on hoists `row * 4` out of the gift scan; the scan is a static inline helper (retail inlines it into phases 0 and 6, assert and all); its locals are declared `gifts`, `column`, `count`; `work->points <= thresholds[n]` (the `>=` spelling compares into `$v1`, retail uses `$at`); the gift points are read as `(giftPoints + link * 16)[slot]`; the mask loop has its own index. */
 // FUN_0039C440
 void* evtCustomEventUpdateAgeruPresentTask(KwlnTask* task)

@@ -85,9 +85,9 @@ typedef struct EncounterGroupEntry
 {
     u16 weight;          // 0x00
     u16 id;              // 0x02. Zero marks an unused entry
-    u8 unused0004[3];                     // 0x0004. unused: filled whole by file-record, never read
-    u8 flags;            // 0x07. Bit 0: weight is doubled while the dungeon reports mode 2
-    u8 unused0008[4];                     // 0x0008. unused: filled whole by file-record, never read
+    u8 unused0004[3];    // +4 unknown; +5 variant, +6 count via FldObjectWork in K_FldObject_PlaceFloorObjects.
+    u8 flags;            // +7 bit 0: double weight on NO_SHADOWS; select dungeon model 1 instead of 0.
+    u8 unused0008[4];    // +8 FldObjectWork.param for type 4021 (COMM 416); see docs/modder-joins.md#chest-entry.
 } EncounterGroupEntry;
 typedef char EncounterGroupEntrySizeCheck[(sizeof(EncounterGroupEntry) == 12) ? 1 : -1];
 

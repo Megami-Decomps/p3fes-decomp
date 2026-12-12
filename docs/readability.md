@@ -11,7 +11,7 @@ the old -> new transition of its own object in the same area.*
 [Provisional constants](provisional-enums.md): `enum_provisional` counts written uses, including macro bodies, stores, 0/1 and composite masks, not comments, strings or repeated expansions. `enum_provisional_defs` counts declarations. Neither has a measured hours rate. A new use needs a literal converted to that constant in that file; a new definition needs a conversion to that name. Run `python tools/readability.py --update` before committing (or give `--enum-base REF` for the before tree). Promotion lowers both counts. `python tools/provisional.py enums --check` detects stale use locations; regenerate with `python tools/provisional.py enums`.
 
 The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,
-measured. Scope: 187 first-party source units (359,245 non-blank lines of C in `src/` plus 237 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
+measured. Scope: 187 first-party source units (359,248 non-blank lines of C in `src/` plus 237 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
 Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.
 
 **Estimated remaining effort: 125 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
@@ -114,9 +114,9 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | first-party function definitions | 8,682 |
 | ... with a real name (not FUN_/func_, no address suffix) | 8,677 (99.9%) |
 | ... of those, a provisional name (`fn_provisional`: a reviewed MEDIUM name applied for readability, its doubt in a `// Provisional name:` tag; not yet settled) | 761 (8.8% of the real names) |
-| ... with a comment (inside, or in the block above the marker) | 3,866 (44.5%) |
+| ... with a comment (inside, or in the block above the marker) | 3,867 (44.5%) |
 | ... of >= 25 lines | 3,184, of which 0 carry no comment |
-| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | 2,351 of 5,975 / 0 of 3,184 / 0 of 1,509 / 0 of 643 |
+| functions with no comment, by length (>= 10 / 25 / 50 / 100 lines) | 2,350 of 5,975 / 0 of 3,184 / 0 of 1,509 / 0 of 643 |
 | struct fields | 15,754, 13,337 named (84.7%) |
 | ... resolved as fields nothing reads (`pad_XXXX` layout gaps / `unusedXXXX` write-only or copied with their struct; not unknown, not provisional) | 1,956 / 381 |
 | ... of the named fields, a provisional name (`field_provisional`: a reviewed MEDIUM name, `config/field_sources.txt`, its doubt in a trailing `// Provisional name:` tag on every copy; not yet settled) | 180 |
@@ -138,7 +138,7 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | battle | 61 | 105,298 | 2,427 | 4 | 237 / 8 / 40 | 8 | 41 | 65 | 30 | 0 | 7 | 0 | 2 | 11 | 6 | 0 | 11 | **31** |
 | persona-skill-item-data | 6 | 52,549 | 1,384 | 0 | 167 / 9 / 7 | 3 | 11 | 42 | 26 | 0 | 0 | 0 | 0 | 6 | 4 | 0 | 7 | **17** |
 | calendar-social | 24 | 26,538 | 616 | 0 | 39 / 5 / 1 | 0 | 21 | 11 | 20 | 0 | 1 | 0 | 0 | 2 | 4 | 0 | 2 | **7** |
-| field-event-script | 45 | 92,810 | 1,875 | 1 | 101 / 23 / 68 | 3 | 32 | 56 | 12 | 0 | 1 | 0 | 0 | 9 | 4 | 0 | 7 | **20** |
+| field-event-script | 45 | 92,813 | 1,875 | 1 | 101 / 23 / 68 | 3 | 32 | 56 | 12 | 0 | 1 | 0 | 0 | 9 | 4 | 0 | 7 | **20** |
 | ui-menu | 23 | 45,642 | 943 | 0 | 63 / 16 / 17 | 0 | 14 | 54 | 26 | 0 | 0 | 0 | 0 | 9 | 4 | 0 | 3 | **16** |
 | engine | 28 | 66,361 | 1,437 | 0 | 154 / 23 / 47 | 2 | 154 | 43 | 49 | 0 | 0 | 1 | 0 | 6 | 18 | 0 | 8 | **34** |
 
@@ -154,10 +154,10 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | `Main/Battle/Panel` | 13,472 | 248 | 0 | 36 / 0 / 12 | 1 | 0 | 0 / 3 | 0 | 15 | 166 | 29 | 0 | 0 | 0 | 8 |
 | `Event` | 31,319 | 520 | 0 | 44 / 12 / 27 | 0 | 0 | 0 / 0 | 0 | 2 | 211 | 4 | 0 | 0 | 0 | 6 |
 | `Main` | 9,927 | 394 | 0 | 42 / 1 / 1 | 0 | 0 | 2 / 0 | 0 | 1 | 86 | 26 | 0 | 0 | 0 | 6 |
-| `Yajima` | 19,505 | 364 | 1 | 28 / 4 / 32 | 0 | 0 | 1 / 0 | 4 | 5 | 178 | 1 | 0 | 0 | 0 | 5 |
+| `Yajima` | 19,506 | 364 | 1 | 28 / 4 / 32 | 0 | 0 | 1 / 0 | 4 | 5 | 178 | 1 | 0 | 0 | 0 | 5 |
 | `Main/Social` | 14,661 | 327 | 0 | 16 / 1 / 0 | 0 | 2 | 0 / 0 | 0 | 21 | 23 | 20 | 0 | 0 | 0 | 5 |
 | `Main/Battle/Cmd` | 14,268 | 322 | 0 | 48 / 0 / 3 | 3 | 1 | 0 / 0 | 0 | 12 | 134 | 0 | 0 | 0 | 0 | 4 |
-| `Kosaka/Field` | 23,041 | 418 | 0 | 9 / 4 / 7 | 0 | 0 | 0 / 0 | 0 | 9 | 154 | 4 | 0 | 0 | 0 | 4 |
+| `Kosaka/Field` | 23,043 | 418 | 0 | 9 / 4 / 7 | 0 | 0 | 0 / 0 | 0 | 9 | 154 | 4 | 0 | 0 | 0 | 4 |
 | `Main/Battle/Result` | 11,044 | 213 | 0 | 41 / 0 / 3 | 0 | 0 | 1 / 4 | 0 | 5 | 71 | 0 | 0 | 0 | 0 | 4 |
 | `Kosaka` | 12,751 | 367 | 0 | 15 / 1 / 0 | 0 | 0 | 2 / 0 | 0 | 13 | 53 | 2 | 0 | 0 | 0 | 3 |
 | `Main/Battle/Data` | 7,140 | 168 | 0 | 14 / 1 / 1 | 0 | 0 | 1 / 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 2 |
@@ -203,7 +203,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 25 | `src/itfPanel.c` | ui-menu | 2,204 | 1 | 0 | 21 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | 26 | `src/Yajima/y_misc.c` | field-event-script | 7,263 | 1 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 79 | 0 | 0 | 0 | 0 |
 | 27 | `src/Main/Battle/Result/bp_ifont.c` | battle | 245 | 1 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
-| 28 | `src/Yajima/y_stparts.c` | field-event-script | 7,943 | 1 | 1 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 82 | 0 | 0 | 0 | 0 |
+| 28 | `src/Yajima/y_stparts.c` | field-event-script | 7,944 | 1 | 1 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 82 | 0 | 0 | 0 | 0 |
 | 29 | `src/Kernel/h_malloc.c` | engine | 516 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
 | 30 | `src/Event/mt_evtMain.c` | field-event-script | 7,175 | 1 | 0 | 12 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 |
 | 31 | `src/itfMesManager.c` | ui-menu | 2,758 | 1 | 0 | 11 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 |
@@ -466,10 +466,10 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 233 | `include/Kosaka/Field/k_sceneDraw.h` | field-event-script | 54 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 234 | `include/Kosaka/Field/k_shadow.h` | field-event-script | 47 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 235 | `include/Kosaka/Field/k_unit.h` | field-event-script | 256 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| 236 | `src/Kosaka/Field/k_dungeon.c` | field-event-script | 2,893 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 0 | 0 | 0 | 0 |
+| 236 | `src/Kosaka/Field/k_dungeon.c` | field-event-script | 2,894 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 0 | 0 | 0 | 0 |
 | 237 | `src/Kosaka/Field/k_encount.c` | field-event-script | 568 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
 | 238 | `src/Kosaka/Field/k_event.c` | field-event-script | 2,764 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 41 | 0 | 0 | 0 | 0 |
-| 239 | `src/Kosaka/Field/k_field.c` | field-event-script | 969 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
+| 239 | `src/Kosaka/Field/k_field.c` | field-event-script | 970 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
 | 240 | `src/Kosaka/Field/k_fldCamera.c` | field-event-script | 842 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 241 | `src/Kosaka/Field/k_fldFBN.c` | field-event-script | 378 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | 242 | `src/Kosaka/Field/k_fldFilter.c` | field-event-script | 660 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -653,7 +653,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 420 | `include/Yajima/y_timeLimitTwinTypes.h` | field-event-script | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 421 | `src/Yajima/y_lmap.c` | field-event-script | 1,109 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
 | 422 | `src/Yajima/y_misc.c` | field-event-script | 7,263 | 1 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 79 | 0 | 0 | 0 | 0 |
-| 423 | `src/Yajima/y_stparts.c` | field-event-script | 7,943 | 1 | 1 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 82 | 0 | 0 | 0 | 0 |
+| 423 | `src/Yajima/y_stparts.c` | field-event-script | 7,944 | 1 | 1 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 82 | 0 | 0 | 0 | 0 |
 | 424 | `src/Yajima/y_timeLimit.c` | field-event-script | 1,817 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | 1 | 0 | 0 | 0 |
 
 `FUN_` = placeholder function definitions; `prov` / `D prov` / `F prov` = provisional function / data / field names (a subset of the real names: check the `// Provisional name:` tag before relying on one); `fn+addr` = module+address names; `D_` = placeholder data declarations; `unk(t)`/`unk(u)` = `unk_` fields touched/untouched; `void*` = untyped declarations; `raw+` = byte-pointer literal offsets (all five raw kinds are in the totals); `nocmt` = long functions with no comment; `weak` = inferred names with a non-evidence reason; `upmap` = unreviewed upstream-map names.

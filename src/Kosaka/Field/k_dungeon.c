@@ -1587,7 +1587,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                                                   -1,
                                                   -1);
             dungeon->fieldFlags = 0;
-
+            /* Journey title cues, not stair or gate triggers. See docs/modder-joins.md#block-boundary. */
             i = 0;
             while (i < 6)
             {

@@ -79,6 +79,8 @@ K_Data_LoadDngFloorsData [k_data.c:104-127](../src/Kosaka/k_data.c#L104); async 
 |---|---|---|---|
 | #0 · 0x0 | [`gFldDngFloorsData`](../include/Kosaka/k_data.h#L99) `0x00867f60` | 500 × 16<br>[`FldDungeonFloorData[500]`](../include/Kosaka/k_data.h#L45) | [`K_FldDungeon_UpdateTask`](../src/Kosaka/Field/k_dungeon.c#L1534) |
 
+See the [16F transition](modder-joins.md#block-boundary) and [terminal destinations](modder-joins.md#terminal-point).
+
 <a id="bank-18"></a>
 
 ## DATA.CVM/FIELD/TABLE/DUNGEONFES.BIN
@@ -112,6 +114,8 @@ K_Data_LoadComuTable [k_data.c:633-662](../src/Kosaka/k_data.c#L633) · mode `fi
 <a id="bank-21"></a>
 
 ## DATA.CVM/EVENT/COMUPACK.PAK:comuTable.bin
+
+Follow a [rank prompt](modder-joins.md#rank-prompt) or [gift reaction](modder-joins.md#gift-reaction) to the message operand.
 
 Comu_LoadTableBinFile [comuFunction.c:70-171](../src/comuFunction.c#L70) · mode `social`
 

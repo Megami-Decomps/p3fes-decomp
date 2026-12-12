@@ -345,7 +345,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 work->state++;
             }
             break;
-
+        /* 51/4: init proc 3 here; hit row 1 selects battle proc 26. See docs/modder-joins.md#guardian-floor. */
         case FLDROOT_STATE_START_PARTY_READY_SCRIPT:
             sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)

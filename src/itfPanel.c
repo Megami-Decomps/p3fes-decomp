@@ -2326,8 +2326,8 @@ s32 itfMesCmdAddSocialLinkExp(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
-/* Message tag handler: add social link exp for the active link (as itfMesCmdAddSocialLinkExp) and play the link-up
- * sound. */
+/* Tag 0x29: argument 0 is base EXP for the active link. Nonzero points select a sound variant.
+ * See docs/modder-joins.md#rank-prompt for the PM2 choice and PM1 tag. */
 // FUN_003AE000
 u32 itfMesCmdAddSocialLinkExpWithSound(u32 unused, ItfMesCmdCtx *ctx)
 {

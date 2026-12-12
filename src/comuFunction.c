@@ -667,7 +667,7 @@ static inline ComuSasoiPrompt* comuFindRecordPrompt(u32 comuId)
  * the link's rank table row (level, progress) and the optional spot link, RANKUP the four prompts of the level (and
  * raises the level when advance is 1), RANKUP_RECORD / REVERSED / BROKEN / MAX_RANK / ROMANCE_STATUS one prompt from
  * their tables, INVITATION the prompts and five values of the invitation entry chosen by *choice or by the level.
- * Returns 0 for a closed link. */
+ * Returns 0 for a closed link. copy1 selects events, not EXP; see docs/modder-joins.md#rank-prompt. */
 // FUN_003BE2A0
 u32 Comu_BuildEventCandidate(s32 advance, s32* choice, u32 comuId, u32 kind, ComuSasoiCandidate* candidate)
 {

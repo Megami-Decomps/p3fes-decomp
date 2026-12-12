@@ -66,6 +66,8 @@ The [index](data/script-commands.tsv) has 488 bound rows and 14 nulls: `4,5,17,2
 
 The field scan covers 490 packed and 36 loose copies, 122 SHA-256-distinct banks, 60,160 stored COMM sites and 204 IDs. No site hits a null handler. ID 215 has 595 sites in 47 banks; 305 has three, all in FUKA; 501 has 34 in nine banks. These are not execution counts or a census of non-field scripts.
 
+Before redirecting a reply, [audit the selected row and both messages](modder-joins.md#dialogue-audit), not just the BF.
+
 ## Check the edit
 
 Let the supporter scan naturally before and after the change. Capture bank, procedure, word PC, opcode, owner, stack pointer, operands, queue pair, command timer, PC after dispatch and destruction. `gTraceCode` logs only the operand, so it cannot distinguish retries from different sites with the same value.

@@ -3370,7 +3370,7 @@ char Y_StParts_GetEntryScriptIndex(KwlnTask *task, char entryIndex)
 {
     YStratumCfgEntry *entry;
     s32 i;
-
+    /* Static pair index, not visible row. VILLAGE.BF runs index + 1 (miss: proc 0). See docs/modder-joins.md#terminal-point. */
     for (i = 0; i < 0x1e; i++) {
         const YStratumCfgEntry *tableRow = &sStratumCfgEntryTable[i];
 

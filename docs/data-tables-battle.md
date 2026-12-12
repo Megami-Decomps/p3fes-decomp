@@ -142,6 +142,8 @@ Descriptor 4 at `0x692fe0` · Journey
 | #3 · 0x8924 | [`gFldEncountGroupTables`](../include/Kosaka/Field/k_encount.h#L119) `0x007ce4ac` | 121 × 124<br>[`EncountTable *`](../include/Kosaka/Field/k_encount.h#L107) | [`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L793) |
 | #4 · 0xc3c4 | [`gFldEncountGroups`](../include/Kosaka/Field/k_encount.h#L122) `0x007ce4b8` | 69 × 180<br>[`EncounterGroup *`](../include/Kosaka/Field/k_encount.h#L95) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L81) |
 
+Worked examples: [shared chest rows](modder-joins.md#chest-entry) and [the 5F guardian encounter](modder-joins.md#guardian-floor).
+
 <a id="bank-9"></a>
 
 ## BTL.CVM/BATTLE/ENCOUNT_F.TBL
