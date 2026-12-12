@@ -170,13 +170,13 @@ typedef struct FormationLoadWork {
 } FormationLoadWork;
 
 
-/* Candidate formations of the shuffled encounter picker, one row per party member. */
+/* Analyze AFS tracks by affinity element (0..9). Try nonempty weak pools first, then null/repel/absorb, then fallback. */
 typedef struct BtlEncounterChoice
 {
-    u16 early[3];   /* 0x00. Picked by 'earlyCount' while a weakness is shown */
+    u16 early[3];   /* 0x00. Multiple eligible weaknesses override the draws with one navigator-specific track */
     u8 earlyCount;  /* 0x06 */
-    u16 earlyFixed; /* 0x08. Used instead of the draw during the 0x1a1 encounter */
-    u16 late[3];    /* 0x0a. Picked by 'lateCount' otherwise */
+    u16 earlyFixed; /* 0x08. Empress/Emperor: fixed weak track instead of a draw */
+    u16 late[3];    /* 0x0a. Null, repel or absorb for this element */
     u8 lateCount;   /* 0x10 */
 } BtlEncounterChoice;
 
@@ -185,14 +185,14 @@ typedef struct BtlEncounterChoiceTable
     BtlEncounterChoice rows[10]; /* 0x00 */
     u16 fallback[3];             /* 0xb4 */
     u8 fallbackCount;            /* 0xba */
-    u16 fallbackFixed;           /* 0xbc */
+    u16 fallbackFixed;           /* 0xbc. Empress/Emperor: fixed fallback */
 } BtlEncounterChoiceTable;
 
 extern BtlEncounterChoiceTable gBtlAnalyzeLinesMitsuru;
 // Provisional name: ids 246 to 273 decode (as BVP indices) to 'enemies left' lines of BSV402, so they are not BVP record indices, and the quoted example 'Huh!? You want to cancel Oracle?' is record 179, a support-cancel line and not an analysis line
 extern BtlEncounterChoiceTable gBtlAnalyzeLinesFuuka;
 
-/* The encounter rows are read in place (table->rows[i]...), so the compiler forms each row address again after
+/* The Analyze rows are read in place (table->rows[i]...), so the compiler forms each row address again after
  * every branch as retail does. */
 #pragma push
 #pragma opt_loop_invariants on /* measured: btlVoiceSelectAnalyzeLine nd 41 -> 0 (the table address stays hoisted out of the two scans) */

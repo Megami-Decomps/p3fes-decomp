@@ -47,13 +47,13 @@ typedef enum FldEventType
     FLDEVENT_TYPE_HERO_STRIKE_HIT = 6,       // the hero's swing hit an enemy (state 8): pauses the scheduler / supporter, starts the hit effect on the target and sound
     FLDEVENT_TYPE_HERO_STRIKE_EFFECT = 7,    // waits for the effect (frame >= 4 in the Answer, 5 otherwise), restores the hero's animation speed, battle fade
     FLDEVENT_TYPE_HERO_SWING = 8,            // high: the attack swing (step back, lunge, the Answer's swing sound / effect at frame 20, enemy search with the weapon's hit range / fov)
-    FLDEVENT_TYPE_BATTLE_TEARDOWN = 9,       // waits for btlFadeAllowsBattleTransition, then stops the dungeon effect, destroys the map / pad / camera tasks and releases every unit's scene resources
-    FLDEVENT_TYPE_BATTLE_DELAY_0 = 10,       // low: states 10..13 only add 1 to eventType (a four-frame delay before 14)
+    FLDEVENT_TYPE_BATTLE_TEARDOWN = 9,       // btlFadeAllowsBattleTransition returns 1. Wait for K_FldUnit_SetupAllEcUnits, then stop effects, destroy field tasks and release PC/EC scene resources
+    FLDEVENT_TYPE_BATTLE_DELAY_0 = 10,       // states 10..13 each advance once before btlStart. Battle starts the fade: UnitCreate calls btlFadeStartImmediate unless boss start (Start calls btlFadeStart(3))
     FLDEVENT_TYPE_BATTLE_DELAY_1 = 11,
     FLDEVENT_TYPE_BATTLE_DELAY_2 = 12,
     FLDEVENT_TYPE_BATTLE_DELAY_3 = 13,
     FLDEVENT_TYPE_BATTLE_START = 14,         // high: clears the Tartarus tutorial shadow flags by encounter and calls btlStart(&work->startInfo)
-    FLDEVENT_TYPE_BATTLE_RUNNING = 15,       // high: waits for the battle task and the field pack; a lost battle sets FLG_HERO_DIED -> 0x1e / 0x1f, else destroys the defeated unit
+    FLDEVENT_TYPE_BATTLE_RUNNING = 15,       // after battle and pack loads: zero seconds -> 30; otherwise hero defeat starts the death script directly -> 31, surviving hero -> 16
     FLDEVENT_TYPE_BATTLE_RELOAD_FIELD = 16,  // high: MT_Scene_Load of the root task's major / minor, requests the hit table and the field script
     FLDEVENT_TYPE_BATTLE_RELOAD_WAIT = 17,   // waits for the hit table, the field script, the battle-effect tasks, the enemy models and the scene, then creates the party panel
     FLDEVENT_TYPE_BATTLE_RESTORE = 18,       // `case 18: case 19:` share one body: recreates the player pad and trans-wall tasks, starts the BGM and the dungeon effect, fades in
@@ -66,8 +66,8 @@ typedef enum FldEventType
     FLDEVENT_TYPE_CAMP_RESTORE_UNITS = 26,   // waits for the party panel, K_FldUnit_RestorePcUnits(1) / RestoreEcUnits, resumes the pop scheduler, recreates the small map
     FLDEVENT_TYPE_CAMP_RESUME = 27,          // low: waits for func_003c7850() == 0, restores the interactable npc's animation, the pad control mode, the map / party panel and the talk cooldown
     FLDEVENT_TYPE_CAMP_PORTAL_SCRIPT = 28,   // waits on the portal-item script task (state 24 sets it)
-    FLDEVENT_TYPE_HERO_DIED_FADE = 29,       // waits for the fade-out, Y_TimeLimit_Stop, starts the 'died in Tartarus' script (procedure 1) -> 0x1f; entered when the hero is down
-    FLDEVENT_TYPE_HERO_DIED_WAIT = 30,       // counts sFldEventGameOverTimer to 90 frames, then starts the same script -> 0x1f; entered from state 15 after a lost battle
+    FLDEVENT_TYPE_HERO_DIED_FADE = 29,       // field timeout (eventType > 0, no battle task, latch clear): wait for white fade-out, stop timer, start death script (proc 1) -> 31
+    FLDEVENT_TYPE_HERO_DIED_WAIT = 30,       // postbattle timeout from 15: call Y_TimeLimit_Stop for 90 ticks, then start the same script -> 31
     FLDEVENT_TYPE_HERO_DIED_SCRIPT = 31,     // no case in the switch: the machine idles while the game-over script runs
     FLDEVENT_TYPE_DESTROY = 0x20
 } FldEventType;

@@ -89,7 +89,7 @@ typedef enum
 {
     BTL_END_NONE = 0,
     BTL_END_WON = 1,     // No enemy is alive
-    BTL_END_LOST = 2,    // The party is wiped (btlCanReviveOnDefeat decides between the revival offer and the game over)
+    BTL_END_LOST = 2,    // Zero seconds before the unit scan, hero dead, or no live PC with deadCount nonzero. btlCanReviveOnDefeat separately rejects zero seconds.
     BTL_END_ESCAPED = 3, // The party escaped: the battle ends without rewards
 } BtlEndMode;
 

@@ -53,7 +53,7 @@ class ModderJoins(unittest.TestCase):
 
     def test_counts_and_operand_coordinates(self):
         rows = list(joins.tsv('modder-joins'))
-        self.assertEqual(len(rows), 291)
+        self.assertEqual(len(rows), 367)
         for kind, count in [('wrapper', 14), ('hp', 18), ('terminal', 28), ('selection', 34), ('award', 10)]:
             self.assertEqual(sum(row['kind'] == kind for row in rows), count)
         for row in rows:
@@ -87,6 +87,30 @@ class ModderJoins(unittest.TestCase):
         bad = public.replace(marker, marker + b'quantity=9;', 1)
         with self.assertRaisesRegex(ValueError, 'private index field'):
             joins.validate(joins.Index(None), bad)
+
+    def test_walk6_joins(self):
+        rows = [r for r in joins.tsv('modder-joins') if r['ticket'].startswith('W6-')]
+        self.assertEqual(Counter(r['ticket'] for r in rows), {'W6-04a': 17, 'W6-05a': 13, 'W6-09a': 46})
+        for row in rows:
+            self.assertNotRegex(row['joins'], r'(?:^|;)(?:power|amount\d+|seconds|arg\d+)=')
+        banks = [r for r in rows if r['kind'] == 'field-bank']
+        self.assertEqual(len({r['bank'] for r in banks}), 7)
+        self.assertEqual(len({r['sha256'] for r in banks}), 1)
+        hits = [r for r in rows if r['kind'] == 'hit']
+        self.assertEqual(len({r['sha256'] for r in hits}), 2)
+        self.assertEqual([r['bank'] for r in hits], ['FIELD/PACK/F031_005.PAC#1', 'FIELD/PACK/F031_007.PAC#1'])
+
+    def test_walk6_offline_coordinates(self):
+        index = joins.Index(None)
+        public = joins.OUTPUT.read_bytes()
+        for kind, pos in [('item-skill', 0x5a7c), ('hp-effect', 0x49c5), ('call', 0x1b3d0),
+                          ('param-ud', 0x5cc), ('condition-frame', 0x694), ('seconds', 0x1166),
+                          ('branch', 0x13bc), ('command', 0x5d5c)]:
+            old = f'\t{kind}\t{pos:#x}\t'.encode()
+            bad = f'\t{kind}\t{pos+1:#x}\t'.encode()
+            self.assertEqual(public.count(old), 1)
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                joins.validate(index, public.replace(old, bad, 1))
 
     def test_guide_links(self):
         guide = joins.ROOT / 'docs/modder-joins.md'

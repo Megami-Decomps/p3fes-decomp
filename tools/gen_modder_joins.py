@@ -110,6 +110,7 @@ class Index:
         )
 
         walk5_check(self)
+        walk6_check(dispatch)
 
     def bank(self, ticket, name, data):
         prefix = f'{ticket}\t{name}\t{sha256(data).hexdigest()}'
@@ -913,6 +914,199 @@ def field_schedule(index, data):
     bf.edge(0x11548, 28, 0x1158C)
 
 
+def walk6_check(dispatch):
+    """Check the C consumers and VM bindings even without the retail disc."""
+    for path, token in (
+        ('include/GameIds/itemIds.h', 'ITEM_MEDICINE = 4001,'),
+        ('include/GameIds/skillIds.h', 'SKILL_MEDICINE = 0x191,'),
+        ('src/Main/g_data.c', 'return &gDatSkillCardTable[itemId - 4000];'),
+        ('src/Main/Battle/Data/datCalc.c', 'effect = gBtlSkillTable[skillId].effectKind;'),
+        ('src/Kosaka/Field/k_dungeon.c', 'data.variantId = (u32)scrGetIntPara(1);'),
+        ('src/Event/mt_evtCustomEvent.c', 'work->command->payload.h00399c40.amounts[bucket]'),
+        ('src/Event/mt_evtMain.c', 'value = child->payload.kindCondJump.half06;'),
+        ('src/Kosaka/Field/k_event.c', 'datGetFlag(flagIds[flagIndex])'),
+        ('include/Kosaka/k_data.h', 'FLDSCR_DIED_IN_TARTAROS = 1,'),
+        ('src/Kosaka/k_command.c', 'if (sCmdTimeLimitStage == 1)'),
+    ):
+        check(token in read(path), f'walk 6 anchor: {path}')
+    for cmd, handler, arity in (
+        (118, 'K_Cmd_CALL_EVENT', 3),
+        (148, 'btlScrCmd_CALL_BATTLE', 1),
+        (166, 'btlScrCmd_CHK_HERO_DIED_TARTAROS', 0),
+        (418, 'Y_Misc_ScrCmd_CREATE_TIME_LIMIT', 1),
+        (419, 'Y_Misc_ScrCmd_IS_TIME_LIMIT_LOADED', 0),
+        (420, 'Y_Misc_ScrCmd_START_TIME_LIMIT', 0),
+        (421, 'Y_Misc_ScrCmd_STOP_TIME_LIMIT', 0),
+        (422, 'Y_Misc_ScrCmd_FREEZE_TIME_LIMIT', 1),
+        (487, 'K_Cmd_START_TIME_LIMIT_CHECK', 0),
+        (488, 'K_Cmd_WAIT_TIME_LIMIT_GAME_OVER', 0),
+    ):
+        row = dispatch[cmd]
+        check((row['decomp_label'], int(row['pop_words'])) == (handler, arity), f'walk 6 COMM {cmd}')
+
+
+def medicine(index, data, btl):
+    ticket = 'W6-04a'
+    path = 'EVENT/ITEMTBL.BIN'
+    items = data.get(path)
+    start = 0
+    for stride in (40, 16, 32, 32, 36, 28):
+        start += 16 + stride * u32(items, start)
+    count = u32(items, start)
+    start += 16
+    check((start, count) == (0x5A58, 224), 'Journey item block 6')
+    span(items, start, 28 * count)
+    put = index.bank(ticket, path, items)
+    refs = {400: [], 401: []}
+    for i in range(count):
+        pos = start + 28 * i + 8
+        skill = u32(items, pos)
+        if skill in refs:
+            refs[skill].append(4000 + i)
+            put('item-skill', pos, block=6, row=i, item=4000 + i, id=skill)
+    check(refs == {400: [4001, 4111, *range(4194, 4205)], 401: [4002, 4110]}, 'item references')
+    path = 'BATTLE/SKILL.TBL'
+    skills = btl.get(path)
+    start, body = list(blocks(skills, 3))[1]
+    check((start, len(body)) == (0x4F4, 464 * 44), 'Journey skill block 1')
+    put = index.bank(ticket, path, skills)
+    for skill in refs:
+        pos = start + 44 * skill + 17
+        kind, power = unpack('<Bh', skills, pos)
+        check(kind == 5, 'fixed HP recovery')
+        put('hp-effect', pos, block=1, row=skill, kindId=kind, paramOffset=pos + 1, power=power)
+
+
+def desk_study(index, data):
+    ticket = 'W6-05a'
+    path = 'FIELD/PACK/F007_001.PAC'
+    name, base, b = next(members(data.get(path)))
+    check((name, base) == ('f007.bf', 0x100), 'desk member')
+    bf = BF(index, ticket, path + '#0', b)
+    check(bf.names[112] == 'comu_check_desk' and bf.names[122] == 'call_study_seq', 'desk procedures')
+    calls = [p for p, _ in bf.find(11, 122) if bf.where(p)['proc'] == 112]
+    check(calls == [0x1B3D0, 0x1B598, 0x1B778], 'study calls')
+    for p in calls:
+        bf.edge(p, 11, bf.procs[122])
+    p = 0x1C3BC
+    check(bf.where(p)['proc'] == 122, 'study handler')
+    bf.site(p, 118, 829, 2, 0)
+    event, variant, _ = bf.args(p, 3)
+    bf.put('study-event', p, member=base, **bf.where(p), event=event, variant=variant)
+    path = f'EVENT/E{event // 10 * 10:03}/E{event:03}_{variant:03}.PM2'
+    pm2 = data.get(path)
+    start, count = section(pm2, 4, 60)
+    check(u32(pm2, 20) == 12 and (start, count) == (0xA4, 26), 'study PM2 section')
+    put = index.bank(ticket, path, pm2)
+    for i, frame in [(22, 42), (23, 64)]:
+        pos = start + i * 60
+        check(unpack('<HH', pm2, pos) == (41, frame), 'C-EVENT type/frame')
+        sub, mode, stat = unpack('<Ibb', pm2, pos + 20)
+        check((sub, mode, stat) == (2, 0, 0), 'study parameter')
+        amounts = unpack('<4b', pm2, pos + 28)
+        put(
+            'param-ud', pos, record=i, frame=frame, kindId=sub, id=stat, paramOffset=pos + 28,
+            **{f'amount{n}': v for n, v in enumerate(amounts)},
+        )
+    pos = start + 25 * 60
+    check(unpack('<HH', pm2, pos) == (42, 43), 'study condition node')
+    jumps = unpack('<6h', pm2, pos + 20)
+    check(jumps == (52, 52, 52, 56, 56, 56), 'condition destinations')
+    for slot, frame in enumerate(jumps):
+        put('condition-frame', pos + 20 + 2 * slot, record=25, slot=slot, frame=frame)
+
+
+def monorail(index, data):
+    ticket = 'W6-09a'
+    common = None
+    hit_digests = set()
+    for minor in range(1, 8):
+        stem = f'031_{minor:03}'
+        path = f'FIELD/PACK/F{stem}.PAC'
+        (name, base, b), (hname, off, hits) = list(members(data.get(path)))[:2]
+        check(name == 'f031.bf' and hname == f'h{stem}.bin', 'monorail members')
+        if common is None:
+            common = b
+        check(b == common and base == 0x100 and off == 0x2580, 'monorail BF occurrence')
+        hit_digests.add(sha256(hits).digest())
+        index.bank(ticket, path + '#0', b)('field-bank', 0, member=base, major=31, minor=minor)
+        if minor == 6:
+            check(unpack('<iii4xH', hits, 44) == (-1, -1, -1, 13), 'alternate Priestess hit')
+        if minor not in (5, 7):
+            continue
+        bf = BF(index, ticket, path + '#0', b)
+        row, flag, proc = (2, 3636, 12) if minor == 5 else (1, 3638, 13)
+        pos = row * 44
+        check(unpack('<iii4xH', hits, pos) == (flag, -1, -1, proc), 'operation hit')
+        check(bf.names[proc] == ('eve_151' if minor == 5 else 'eve_153'), 'operation procedure')
+        index.bank(ticket, path + '#1', hits)(
+            'hit', pos, member=off, row=row, flag0=flag, flag1=-1, flag2=-1, proc=proc, bf=bf.procs[proc]
+        )
+        if minor == 5:
+            p = 0x1168
+            check(bf.find(8, 418) == [(p, 418)] and bf.where(p)['proc'] == proc, 'timer owner')
+            check(bf.ops[p - 4][0] == 29, 'timer PUSHS')
+            (seconds,) = bf.args(p, 1)
+            bf.put('seconds', p - 2, member=base, proc=proc, comm=418, seconds=seconds)
+            for at, cmd in [(p, 418), (0x116C, 419), (0x1170, 420)]:
+                bf.site(at, cmd)
+            bf.site(0x1178, 422, 1)
+            battle, encounter, wait, target = 0x11D4, 461, 0x11E4, 0x1220
+            bf.site(0x11F4, 421)
+            bf.site(0x1230, 33, 31, 5, 2, 0)
+        else:
+            battle, encounter, wait, target = 0x139C, 416, 0x13B0, 0x13E8
+            bf.site(0x13A8, 421)
+            bf.site(0x13F4, 118, 154, 1, 0)
+        check(all(bf.where(at)['proc'] == proc for at in (battle, wait, target)), 'operation scope')
+        bf.site(battle, 148, encounter)
+        bf.site(battle + 4, 166)
+        bf.site(battle + 8, 487)
+        bf.site(wait, 488)
+        # The comparison is against the VM return register; IF jumps on false.
+        check([bf.ops[wait + i] for i in (-4, 4, 8)] == [(29, 2), (4, 0), (22, 0)], 'return == 2')
+        bf.edge(wait + 12, 28, target)
+    check(len(hit_digests) == 7, 'distinct monorail hit banks')
+    path = 'FIELD/SCRIPT/FIELD.BF'
+    bf = BF(index, ticket, path, data.get(path))
+    check(bf.names[1] == 'died_in_tartaros' and bf.procs[1] == 0x5C90, 'death procedure')
+    bf.put('death-script', bf.procs[1], proc=1)
+    for i in range(3):
+        p = 0x5CA0 + 60 * i
+        bf.site(p, 7, 490 + i)
+        check(bf.ops[p + 4] == (4, 0), 'death flag result')
+        bf.edge(p + 8, 28, p + 48)
+        bf.site(p + 24, 118, 80, 2 + i, 0)
+        bf.site(p + 40, 118, 80, 5, 0)
+        bf.edge(p + 44, 13, 0x5D5C)
+    bf.site(0x5D54, 118, 80, 1, 0)
+    bf.site(0x5D5C, 396)
+
+
+def walk6_coordinates(bank, kind, pos, f):
+    """Validate joins between the ID, row and byte-offset domains offline."""
+    if kind == 'item-skill':
+        check(f['item'] == 4000 + f['row'] and pos == 0x5A58 + 28 * f['row'] + 8, 'item key')
+    elif kind == 'hp-effect':
+        check(pos == 0x4F4 + 44 * f['row'] + 17 and f['paramOffset'] == pos + 1, 'HP coordinates')
+    elif kind == 'param-ud':
+        check(pos == 0xA4 + 60 * f['record'] and f['paramOffset'] == pos + 28, 'study amounts')
+    elif kind == 'condition-frame':
+        check(pos == 0xA4 + 60 * f['record'] + 20 + 2 * f['slot'], 'physical condition slot')
+    elif kind == 'hit':
+        check(pos == 44 * f['row'] and f['member'] == 0x2580, 'monorail hit row')
+    elif kind == 'seconds':
+        check(pos + 2 == 0x1168 and f['comm'] == 418 and f['proc'] == 12, 'seconds operand')
+    elif 'pc' in f:
+        start = {
+            'FIELD/PACK/F007_001.PAC#0': 0xBE70,
+            'FIELD/PACK/F031_005.PAC#0': 0x770,
+            'FIELD/PACK/F031_007.PAC#0': 0x770,
+            'FIELD/SCRIPT/FIELD.BF': 0x5AB0,
+        }[bank]
+        check(pos == start + 4 * f['pc'], 'BF word PC')
+
+
 def generate(index, iso):
     with iso.open('rb') as disc:
         root = volume_files(Cvm(disc, 0))
@@ -928,6 +1122,9 @@ def generate(index, iso):
         shuffle_pools(index, btl)
         tactic_label(index, data)
         field_schedule(index, data)
+        medicine(index, data, btl)
+        desk_study(index, data)
+        monorail(index, data)
     return tuple(('\n'.join(lines) + '\n').encode('ascii') for lines in (index.lines, index.details))
 
 
@@ -945,6 +1142,8 @@ def validate(index, public):
         check(all(public_field(k) for k in fields), 'private index field')
         if ticket.startswith('W5.'):
             walk5_coordinates(ticket, bank, kind, offset, fields)
+        if ticket.startswith('W6-'):
+            walk6_coordinates(bank, kind, int(offset, 16), fields)
         if kind == 'title':
             i = fields['row']
             check(int(offset, 16) == 0x6833C0 + 4 * i and index.titles[i] == fields['floor'], 'title row')
@@ -960,7 +1159,8 @@ def validate(index, public):
                 )
                 terminals.add(i)
     check(titles == set(range(6)) and terminals == set(range(28)), 'table coverage')
-    check(tickets == set('1A 1B 2A 3A 3B 3C 7A 8A W5.3A W5.4A W5.7A W5.8A W5.9A'.split()), 'example coverage')
+    expected = '1A 1B 2A 3A 3B 3C 7A 8A W5.3A W5.4A W5.7A W5.8A W5.9A W6-04a W6-05a W6-09a'
+    check(tickets == set(expected.split()), 'example coverage')
 
 
 def summary(public, details_digest):

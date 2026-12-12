@@ -1283,7 +1283,7 @@ extern u32 gFldEventInputLocked;
 extern s32 gFldDebugInstantKill;
 extern void* gFldObjScrMemory;
 extern s32 gFldObjScrSize;
-static s32 sFldEventGameOverTimer; // 007ce27c. Frames since the battle was lost: cleared when FLG_HERO_DIED is set, counted to 90 (Y_TimeLimit_Stop every tick) before the died-in-Tartarus script
+static s32 sFldEventGameOverTimer; // 007ce27c. Postbattle timeout only: state 15 clears it at zero seconds; state 30 counts to 90 before the death script
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
 extern void mtMiscEndKoma(s32 arg);
 extern void fclMiscCancelActiveMessage(void);

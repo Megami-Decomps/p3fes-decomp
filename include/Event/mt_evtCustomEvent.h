@@ -28,7 +28,7 @@ typedef struct EvtCustomWork9BE0
 typedef struct EvtCustomWorkA560
 {
     s32 phase;                   // 0x00
-    u32* config;                 // 0x04: config[1] bit 3 = the event applies the change itself
+    u32* config;                 // 0x04: event pointer; config[1] & EVT_FLAG_PLAY_MODE gates stat writes (see EvtParamUdPayload)
     struct EvtChildNode* command; // 0x08
     HCdvd* cdvd;                 // 0x0c
     EvtMessageWindow window;     // 0x10

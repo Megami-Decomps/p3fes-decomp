@@ -2,7 +2,7 @@
 
 Use the [worked index](data/modder-joins.tsv) to find an input, the script or message that uses it and the other sites an edit could affect. These are static examples from the US disc, Journey unless noted. They do not establish reachability or save compatibility. Test on a separate save.
 
-[Rank prompt](#rank-prompt) · [Gift reaction](#gift-reaction) · [Chest entry](#chest-entry) · [Dialogue audit](#dialogue-audit) · [Block boundary](#block-boundary) · [Guardian floor](#guardian-floor) · [Terminal point](#terminal-point) · [Heal support](#heal-support) · [Request slot](#request-slot) · [Tired recovery](#tired-recovery) · [Shuffle pools](#shuffle-pools) · [Tactic label](#tactic-label) · [Field schedule](#field-schedule) · [Reproduce](#reproduce)
+[Rank prompt](#rank-prompt) · [Gift reaction](#gift-reaction) · [Chest entry](#chest-entry) · [Dialogue audit](#dialogue-audit) · [Block boundary](#block-boundary) · [Guardian floor](#guardian-floor) · [Terminal point](#terminal-point) · [Heal support](#heal-support) · [Request slot](#request-slot) · [Tired recovery](#tired-recovery) · [Shuffle pools](#shuffle-pools) · [Tactic label](#tactic-label) · [Field schedule](#field-schedule) · [Medicine](#medicine) · [Desk study](#desk-study) · [Monorail timer](#monorail-timer) · [Reproduce](#reproduce)
 
 IDs and floors are decimal unless prefixed. Rows, slots, procedures and pages are zero-based. Offsets are bytes from the named file or member, **not** from the enclosing pack unless marked PAC or PAK. SLUS addresses are guest VAs unless marked file. BF offsets start at the BF header; word PC = (offset − section 2 start) / 4. Resolve COMM IDs in [script commands](data/script-commands.tsv), and tag IDs as decimal rows of `gFrFontTagHandlers` in [bindings](data/bindings.tsv).
 
@@ -121,6 +121,31 @@ Neither #12 contains a zero month. The first zero on a full stride scan is probe
 2. In group 67, row 137 (`0x4480`, stride `0x80`), change only `excludeFlags[6]` at `0x44bc` from Monday flag 2568 to signed −1. Keep requirement 1792 (`1024+32*24`, rank 1 flag A) and exclusion 1817 (`1040+32*24+9`, rank 10 flag B); see [the flag writers](../src/Main/g_data.c). Preserve time gates 2692/2691/2695, the other weekday exclusions and 444/2803. The [evening sequence](../src/datCalendar.c) clears those three time flags, not necessarily 444/2803. Leave row 135 (a different group for slot 52) alone. Removing one veto neither forces an event nor restricts meetings to evenings.
 3. Map (8,1), slot 52 needs an [FBN anchor](engine-field-actors.md). In `FIELD/PACK/F008_001.PAC` member 10 (variant 000), row 29 at PAC `0x39308` has editor model (4,65535) and resource ID `0xc34`. [The loader](../src/Kosaka/Field/k_fldFBN.c) resolves the Talk B model (5,3751) there. Check the active variant before diagnosing a missing NPC.
 4. For this row [msgId = −1](../src/Kosaka/Field/k_event.c) selects `FIELD/SCRIPT/NPCCOMU.BF` proc 21 (`0x10e00`). COMM 218 at `0x10e10` reads link 24's level. Nonzero branches to `0x114a4`; COMM 7 at `0x114f8` tests 2691, not Monday. On the choice 425 path, cursor 0 leads to COMM 221, 222 and 234 at `0x11550`, `0x11570`, `0x1157c`. Preserve the other paths. Reload the field after April 16 with rank 1–9 and the required flags. Compare Monday evening with Tuesday and blocked Wednesday, then check time advance and save/reload.
+
+## Medicine
+
+**W6-04a. Find the heal shared by several items.** `ITEM_MEDICINE` (4001) uses skill **400**, not `SKILL_MEDICINE` (401). The [item lookup](../src/Main/g_data.c) subtracts 4000. In `EVENT/ITEMTBL.BIN` block 6, the [skill ID](../include/Main/Battle/Data/datCalc.h) is the word at `0x5a58 + 28*(item-4000) + 8`. For 4001 that's `0x5a7c`. Of the 224 records, items 4001, 4111 and 4194–4204 reference skill 400; 4002 and 4110 reference 401. A reference doesn't establish that the item is obtainable.
+
+In `BATTLE/SKILL.TBL` block 1 the [skill row](../include/Battle/btlSkillData.h) starts at `0x4f4 + 44*skill`. For 400, read the HP effect at `0x49c5` and signed halfword power at `0x49c6`. To experiment with a shared half-max heal, compare the fixed kind (5) with `BTL_SKILL_EFFECT_HEAL_PERCENT_MAX` (11) and check the power in the local details. The [HP calculation](../src/Main/Battle/Data/datCalc.c) then uses max HP × power / 100, with a minimum of one. This isn't an isolated item edit. Check both [battle](../src/Battle/btlEffect.c) and [camp](../src/Camp/_h_camp_comu.c) consumers and review help text separately.
+
+## Desk study
+
+**W6-05a. Change the first Academics award.** Searching only for the direct stat adder (COMM 207) misses this path. `FIELD/PACK/F007_001.PAC` member 0 starts at PAC `0x100`. In the BF, desk proc 112 can CALL proc 122 (`0x1c320`) at `0x1b3d0`, `0x1b598` or `0x1b778`. At `0x1c3bc` [COMM 118](../src/Kosaka/Field/k_dungeon.c) takes event 829, variant 2, subvariant 0, last push first.
+
+In `EVENT/E820/E829_002.PM2`, section 4 starts at `0xa4`, stride `0x3c`. Rows 22 and 23 are type 41, [custom kind 2](../include/Event/mt_evtIds.h), mode 0, stat 0. At frame 42, row 22 (`0x5cc`) supplies four signed amounts at `0x5e8`–`0x5eb` (+`0x1c`). For a uniform first award adjust all four, not the second quartet at `0x624` (row 23, frame 64).
+
+The [parameter task](../src/Event/mt_evtCustomEvent.c) selects a bucket at thresholds 40, 70 and 90. Mode 0 requires a positive amount; stat writes also require `EVT_FLAG_PLAY_MODE`. Don't add the two records to predict a guaranteed payout. At frame 43, row 25 [branches on physical condition](../src/Event/mt_evtMain.c): its six targets at `0x694` lead to frame 52 for sick, slightly sick or tired and 56 for normal, good or great. Check both paths.
+
+## Monorail timer
+
+**W6-09a. Locate the seconds operand and distinguish two battle returns.** The COMM 418 example in the command index points to `F031_001.PAC`. All seven `FIELD/PACK/F031_001.PAC` through `F031_007.PAC` have identical BF member 0 at PAC `0x100`, but their [hit tables](../src/Kosaka/Field/k_event.c) in member 1 at `0x2580` differ. Patching only the first copy misses the following example.
+
+- In 005, hit row 2 (PAC `0x25d8`) requires flag 3636 and selects proc 12 (`eve_151`, BF `0xffc`). The signed short at **BF `0x1166`** (PAC `0x1266`) feeds [COMM 418](../src/Yajima/y_misc.c) at `0x1168`. The [clock task](../src/Yajima/y_stparts.c) takes seconds. COMM 419 checks loading, 420 requests start and 422 requests a freeze.
+- In 007, row 1 requires flag 3638 and selects proc 13 (`eve_153`, BF `0x1238`). That isn't the only reference: 006 row 1 also selects 13. Proc 13 requests Priestess (encounter 416) at `0x139c`; proc 12 requests encounter 461 at `0x11d4` after creating the timer.
+
+Both [COMM 148 battle calls](../src/Battle/battle.c) are followed by COMM 166, which can divert to the death script on hero defeat. On continuation, [COMM 487](../src/Kosaka/k_command.c) latches whether the clock reads zero. **Order matters:** proc 13 calls 487, 421 (stop), 488 at `0x13a4`, `0x13a8`, `0x13b0`. Proc 12 calls 487 and 488 at `0x11dc`, `0x11e4`; its stop at `0x11f4` is on the result-2 path only.
+
+COMM 488 returns VM result 1 without expiry. On latched expiry it waits through the 90-tick phase and fade check, starts `FIELD/SCRIPT/FIELD.BF` proc 1 (`0x5c90`) and sets VM result 2. This isn't the native completion return. [IF jumps on false](../src/Script/scrTraceCode.c): the result-2 comparison falls through on equality, otherwise branches to `0x1220` or `0x13e8`, respectively for procs 12 and 13. In the shared death procedure, flag tests 490–492 select variants of event 80 before COMM 396. Don't change that shared procedure for a local timer edit. [Field battle state 15](../src/Kosaka/Field/k_event.c) and [battle end mode](../include/Battle/battle.h) have their own zero-seconds checks.
 
 ## Reproduce
 

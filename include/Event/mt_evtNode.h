@@ -1355,12 +1355,12 @@ typedef struct EvtUwakiHakkakuPayload
     s16 resourceId;   // 0x04
 } EvtUwakiHakkakuPayload;
 
-// Payload of the custom-event parameter-up command (evtCustomEventUpdateParamUdTask): which parameter rises, by
-// how much for each of four rolls, and the resource whose message is shown.
+// evtCustomEventUpdateParamUdTask stops on a zero amount. Stat writes require EVT_FLAG_PLAY_MODE
+// (work->config[1] bit 3), independently of mode. Mode 0 requests message 0; other modes request 1.
 typedef struct EvtParamUdPayload
 {
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
-    s8 mode;          // 0x04: 0 raises the stat, 1 only shows the message
+    s8 mode;          // 0x04: 0 requires a positive amount and sets FLG_PARAM_UD_STAT_UPDATE; 1 rejects Persona stats, not social stats
     s8 stat;          // 0x05: 0 academics, 1 charm, 2 courage, 3..7 the hero Persona's stats
     u8 unused0006[2];                     // 0x0006. unused: filled whole by payload-view, never read
     s8 amounts[4];    // 0x08: by roll bucket (40%, 30%, 20%, 10%)

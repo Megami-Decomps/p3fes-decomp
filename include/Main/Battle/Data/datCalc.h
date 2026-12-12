@@ -39,7 +39,7 @@ typedef struct DatCalcSkillCard
     u8 pad_00[3];   // 0x00
     u8 itemType;    // 0x03. The item type the battle panel reads (bp_root panelDataType)
     u32 useClass;   // 0x04. Use class (ITEMTBL.BIN): 0 healing, 1 battle gem / sutra / magatama, 2 camp-only, 3 unusable
-    u32 skillId;    // 0x08
+    u32 skillId;    // 0x08. Shared skill row, not a name match: Journey ITEM_MEDICINE (4001) uses skill 400, not SKILL_MEDICINE (401).
     u32 price;      // 0x0c. Price (the shop reads it as FclShopConsumableDef.price)
     u16 tierFlags;     // 0x10 // Provisional name: tier is our own word for those bits and no row of ITEMTBL.BIN or AEGIS_ITEMTBL.BIN has any of them set
     u16 unused12;   // 0x12. No code reads it (0 in 192 rows, 1 in 32)

@@ -2,7 +2,7 @@
 
 Start with a loader in [Data tables](data-tables.md), then search [bindings.tsv](data/bindings.tsv) for the receiving table or function. Each line is **one physical slot** in the US executable: row, word slot, role, cell VA, target VA, name provenance, source file and actual C definition. A zero target is distinct from a callable no-op. A C signature describes the implementation, not necessarily all the registers the dispatcher supplies. The single COMM registry remains [script-commands.tsv](data/script-commands.tsv).
 
-For [worked edits](modder-joins.md), trace a rank prompt, gift reaction, pickup, dialogue branch, dungeon trigger, terminal or PC tactic to its consumers.
+For [worked edits](modder-joins.md), trace a rank prompt, gift reaction, pickup, dialogue branch, dungeon trigger, terminal or PC tactic to its consumers. For an item, check the skill ID rather than matching names: [Medicine](modder-joins.md#medicine) shares its heal with other rows.
 
 ## Reproduce the indexes
 
@@ -31,6 +31,8 @@ python tools/gen_binding_index.py --iso /path/to/p3fes-usa.iso --details
 ## From a BF occurrence to COMM
 
 `banks` maps a path plus member ordinal or AICALC block to a content digest. Join `procedures` and `sites` by that digest and procedure index. For a field PAC the member ordinal in `occurrence` identifies the BF; its local base is zero. For a battle table add `offset` to the BF-relative byte offset. Descriptor 0 starts are **word PCs** in descriptor 2. The scan skips PUSH literal words. A procedure interval is not proof of reachability; a site before any start is `unresolved`.
+
+A COMM example is a site, not a list of triggers. [Desk study](modder-joins.md#desk-study) reaches a parameter change via COMM 118, not the direct stat adder 207. The [monorail timer](modder-joins.md#monorail-timer) has one COMM 418 site in a BF shared across seven field packs with different hit tables.
 
 For example, Answer #17 procedure 197 starts at PC `0xc596`. At `0xc5a2` COMM 113 sets the action parameter; COMM 95 follows at `0xc5a3`. Use the command ID to look up the handler and VM pop count. A zero field census does not mean a command is dead in battle. A null handler is not a safe spare command. For Talk B the generator also checks the GP-relative memory and size stores and loads for `FIELD/SCRIPT/NPCCOMU.BF`, not merely similar C names.
 
