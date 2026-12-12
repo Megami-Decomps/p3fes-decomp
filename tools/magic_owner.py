@@ -31,6 +31,8 @@ Two defects of the old ratchet, one remedy.
    (`F:YUnitWork::(anonymous at ...).unitIndex`) differed per machine and gate 593 stopped on it. `portable_spelling()` makes every such path repo-relative with
    forward slashes (`(anonymous at include/Yajima/y_misc_internal.h:295:5)`); `readability.py` applies it wherever it builds a key or a type name, to a census
    loaded from disk (`portable_raw`), and `parse()` reports any persisted identity that still names a host (`host_problem`), so `--gate` fails on it.
+   Since rtools5 the census no longer writes a line at all: such a record is `Owner::(anonymous:<member path>)` (`Walker.anon_label`: the member's name, else its ordinal
+   among the member-less anonymous records of the parent, `/`-joined for nesting); the line spelling remains readable here for older census files and manifests.
 
 Identity strings: `fn:<addr8>` / `data:<addr8>` (registry or the address in the name; else `fn:name:<name>`), `field:<Struct>+0x<offset>` (the compiler's offset;
 `field:<Struct>.<name>` when it has none), magic keys as above.
@@ -112,6 +114,18 @@ def portable_spelling(text, root=None):
     if text is None or " at " not in text:
         return text
     return _ANON_AT.sub(lambda m: "(%s%s at %s:%s:%s)" % (m.group(1), m.group(2), portable_path(m.group(3), root), m.group(4), m.group(5)), text)
+
+
+def split_field_key(key):
+    """`F:Owner.field` -> (Owner, field), split at the LAST `.`: an owner spelled with a path (`Struct::(anonymous at include/X.h:3:5)`, keys
+    made before the member-path spelling) contains dots, a field name never does. A trailing `[]` stays on the field."""
+    owner, _dot, field = key[2:].rpartition(".")
+    return owner, field
+
+
+def named_owner(owner):
+    """The nearest named record of an `Owner` text of a field key: `Struct::(anonymous:unit)` -> `Struct`, `Struct` -> `Struct`."""
+    return owner.split("::(", 1)[0]
 
 
 def host_problem(text):
@@ -232,7 +246,7 @@ def anchor_file(key, anchors):
         return None
 
     if t == "F":
-        return anchors["struct"].get(body.split(".", 1)[0])
+        return anchors["struct"].get(named_owner(split_field_key("F:" + body)[0]))
     if t in ("A", "C"):
         return look(body.rsplit(":", 1)[0] if t == "A" else body, "fn_def", "fn_decl")
     if t == "L":

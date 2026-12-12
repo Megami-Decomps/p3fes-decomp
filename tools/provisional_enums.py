@@ -210,6 +210,63 @@ def rises(ids, base):
                 yield cat, ident, entity, extra
 
 
+CASTS = {"u8": 0xff, "u16": 0xffff, "u32": 0xffffffff}
+_OFFSET = re.compile(r"(?:0[xX][\da-fA-F]+|\d+)[uU]?")
+
+
+def _unwrap(tokens):
+    """Drop whole-expression parentheses only: `( A )` yes, `( A ) | ( B )` no."""
+    while len(tokens) > 2 and tokens[0] == "(" and tokens[-1] == ")":
+        depth = 0
+        for i, t in enumerate(tokens):
+            depth += (t == "(") - (t == ")")
+            if depth == 0 and i < len(tokens) - 1:
+                return tokens
+        tokens = tokens[1:-1]
+    return tokens
+
+
+def narrow_complement(tokens, env):
+    """Value of `(u8) ~ X` / `(u16) ~ (A | B)` (optionally parenthesised): `~` then cast to the narrow type, so a
+    byte or half-word mask. u32 keeps the older, signed-tolerant path. Names must all be in env; None otherwise."""
+    import magic_dossier as MD
+    t = _unwrap(list(tokens))
+    if len(t) < 5 or t[0] != "(" or t[2] != ")" or t[1] not in ("u8", "u16") or t[3] != "~":
+        return None
+    operand = t[4:]
+    # one name, or one whole parenthesised mask: `(u8)~A | B` is another expression
+    if not (len(operand) == 1 and operand[0] in env or operand[0] == "(" and _unwrap(operand) != operand):
+        return None
+    if not all(x in env or x in ("(", ")", "|") for x in operand):
+        return None
+    value = MD.eval_const(" ".join(t[4:]), env)
+    return None if value is None else ~value & CASTS[t[1]]
+
+
+def name_offset(tokens, env, left=None, right=None):
+    """Value of `NAME + N` / `NAME - N` (N a plain integer literal), else None.
+
+    Unparenthesised, the sum replaces a single literal only where it parses as one operand there: not after
+    `+ - * / % ! ~ )` and not before `* / % [ .`; `left` / `right` are the neighbouring tokens (None at an
+    unknown edge, which is refused). `(NAME - N)` needs no context."""
+    t = list(tokens)
+    if _unwrap(t) == t:
+        if left is None or right is None or left in ("+", "-", "*", "/", "%", "!", "~", ")") or right in ("*", "/", "%", "[", ".", "->"):
+            return None
+    t = _unwrap(t)
+    if len(t) != 3 or t[0] not in env or t[1] not in ("+", "-") or not _OFFSET.fullmatch(t[2]):
+        return None
+    n = MF.parse_int(t[2])
+    return env[t[0]] + n if t[1] == "+" else env[t[0]] - n
+
+
+def neighbours(a, i, j, x, y, old):
+    """The tokens just left and right of old[x:y] (the changed lines a[i:j]); None where nothing is known."""
+    left = old[x-1] if x else next(reversed(MS.Projection._tokens(a, max(0, i-3), i)[1]), None)
+    right = old[y] if y < len(old) else next(iter(MS.Projection._tokens(a, j, min(len(a), j+3))[1]), None)
+    return left, right
+
+
 def conversions(before, after, env, lookup=None):
     """Yield (new line, column, name) for actual equal-value literal replacements.
 
@@ -231,21 +288,30 @@ def conversions(before, after, env, lookup=None):
             if y-x != 1 + int(old[x] == "-") or not re.fullmatch(r"-?(?:0[xX][\da-fA-F]+|0|[1-9]\d*)[uUlL]*", literal):
                 continue
             # Only spellings emitted by enum_sites, not arbitrary C arithmetic.
-            names = [t for t in tokens if ID.fullmatch(t) and t != "u32"]
+            names = [t for t in tokens if ID.fullmatch(t) and t not in CASTS]
             if not names or len(set(names)) != len(names) or not any(t in env for t in names):
                 continue
             if lookup and "|" in tokens and any(t not in env for t in names):
                 lookup()
-            if not all(t in env or t in ("(", ")", "u32", "~", "|", "<", "24") for t in tokens):
-                continue
-            if "<" in tokens and tokens.count("<") != 2:
-                continue
-            expression = " ".join(tokens).replace("< <", "<<")
-            if "<<" in expression and not re.search(r"<< 24(?: \))*$", expression):
-                continue
-            value = MD.eval_const(expression, env)
-            if value is None or not MS._same_value(MF.parse_int(literal), value):
-                continue
+            number = MF.parse_int(literal)
+            exact = narrow_complement(tokens, env) if "~" in tokens else None
+            if exact is None and ("+" in tokens or "-" in tokens):
+                exact = name_offset(tokens, env, *neighbours(a, i, j, x, y, old))
+            if exact is not None:
+                # `(u8)~X` and `X - 1` are the spelling of exactly one value: no wrapping slack.
+                if exact != number:
+                    continue
+            else:
+                if not all(t in env or t in ("(", ")", "u32", "~", "|", "<", "24") for t in tokens):
+                    continue
+                if "<" in tokens and tokens.count("<") != 2:
+                    continue
+                expression = " ".join(tokens).replace("< <", "<<")
+                if "<<" in expression and not re.search(r"<< 24(?: \))*$", expression):
+                    continue
+                value = MD.eval_const(expression, env)
+                if value is None or not MS._same_value(number, value):
+                    continue
             for off in range(u, v):
                 if new[off] in names:
                     yield (*pts[off], new[off])

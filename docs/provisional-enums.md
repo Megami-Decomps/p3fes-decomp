@@ -1600,7 +1600,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_ENEMY_FLAG_ALWAYS_HIT` = `0x100` (256)
 
-- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:176:9`](../include/Main/Battle/Data/datUnit.h#L176)
+- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:177:9`](../include/Main/Battle/Data/datUnit.h#L177)
 - Why: datUnitInit copies it to UNIT_FLAG_ALWAYS_HIT (0x80)
 - Unsure: The target-side effect is inferred from the copied unit flag
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
@@ -1609,7 +1609,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_ENEMY_FLAG_FREE_SP_COST` = `0x2` (2)
 
-- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:170:9`](../include/Main/Battle/Data/datUnit.h#L170)
+- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:172:9`](../include/Main/Battle/Data/datUnit.h#L172)
 - Why: datCalcGetSkillCost returns 0 for an enemy SP-cost skill when set
 - Unsure: The free cost is inferred only for SP skills
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
@@ -1618,7 +1618,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_ENEMY_FLAG_NO_CRITICAL` = `0x200` (512)
 
-- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:177:9`](../include/Main/Battle/Data/datUnit.h#L177)
+- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:178:9`](../include/Main/Battle/Data/datUnit.h#L178)
 - Why: datUnitInit copies it to UNIT_FLAG_NO_CRITICAL (0x100)
 - Unsure: The target-side effect is inferred from the copied unit flag
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
@@ -1627,21 +1627,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_ENEMY_FLAG_STORY_BOSS` = `0x4` (4)
 
-- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:171:9`](../include/Main/Battle/Data/datUnit.h#L171)
+- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:173:9`](../include/Main/Battle/Data/datUnit.h#L173)
 - Why: datCalcEnemyHasTableFlag gates camera and voice scenes. The reviewed UNIT.TBL rows include Priestess and Nyx
 - Unsure: The table and scene checks suggest bosses, not a proven classification
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
 - Uses (1):
   - [`src/Main/Battle/Data/datCalc.c:5388:47`](../src/Main/Battle/Data/datCalc.c#L5388)
-
-## `BTL_ENEMY_FLAG_WEAK_ATTACK` = `0x20` (32)
-
-- `BTL_ENEMY_FLAG_`: [`include/Main/Battle/Data/datUnit.h:174:9`](../include/Main/Battle/Data/datUnit.h#L174)
-- Why: datCalcCalcDamage multiplies an enemy attacker's damage by 0.75 when set
-- Unsure: The attack reduction was inferred from the damage formula
-- Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
-- Uses (1):
-  - [`src/Main/Battle/Data/datCalc.c:2052:56`](../src/Main/Battle/Data/datCalc.c#L2052)
 
 ## `BTL_EPL_KIND_DARK_EFFECT` = `0xb` (11)
 
@@ -1901,7 +1892,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4181:14`](../src/datCalendar.c#L4181)
+  - [`src/datCalendar.c:4187:14`](../src/datCalendar.c#L4187)
 
 ## `CLND_DAYCHG_STATE_FADE_OUT` = `0x7` (7)
 
@@ -1910,7 +1901,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4225:14`](../src/datCalendar.c#L4225)
+  - [`src/datCalendar.c:4231:14`](../src/datCalendar.c#L4231)
 
 ## `CLND_DAYCHG_STATE_FADE_STRIP_IN` = `0x4` (4)
 
@@ -1919,7 +1910,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4076:14`](../src/datCalendar.c#L4076)
+  - [`src/datCalendar.c:4082:14`](../src/datCalendar.c#L4082)
 
 ## `CLND_DAYCHG_STATE_HOLD_TARGET` = `0x6` (6)
 
@@ -1928,7 +1919,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4162:14`](../src/datCalendar.c#L4162)
+  - [`src/datCalendar.c:4168:14`](../src/datCalendar.c#L4168)
 
 ## `CLND_DAYCHG_STATE_INTRO_DELAY` = `0x2` (2)
 
@@ -1937,7 +1928,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4052:14`](../src/datCalendar.c#L4052)
+  - [`src/datCalendar.c:4058:14`](../src/datCalendar.c#L4058)
 
 ## `CLND_DAYCHG_STATE_LOAD_SPRITES` = `0x0` (0)
 
@@ -1946,7 +1937,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4037:14`](../src/datCalendar.c#L4037)
+  - [`src/datCalendar.c:4043:14`](../src/datCalendar.c#L4043)
 
 ## `CLND_DAYCHG_STATE_SCROLL_DAYS` = `0x5` (5)
 
@@ -1955,7 +1946,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4112:14`](../src/datCalendar.c#L4112)
+  - [`src/datCalendar.c:4118:14`](../src/datCalendar.c#L4118)
 
 ## `CLND_DAYCHG_STATE_SLIDE_BARS_IN` = `0x3` (3)
 
@@ -1964,7 +1955,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4061:14`](../src/datCalendar.c#L4061)
+  - [`src/datCalendar.c:4067:14`](../src/datCalendar.c#L4067)
 
 ## `CLND_DAYCHG_STATE_WAIT_CONDITION_HELP` = `0x9` (9)
 
@@ -1973,7 +1964,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4206:14`](../src/datCalendar.c#L4206)
+  - [`src/datCalendar.c:4212:14`](../src/datCalendar.c#L4212)
 
 ## `CLND_DAYCHG_STATE_WAIT_SPRITES` = `0x1` (1)
 
@@ -1982,7 +1973,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The phase is inferred from the day-change drawing code
 - Would settle it: Compare a date change capture with the frame and state counters
 - Uses (1):
-  - [`src/datCalendar.c:4042:14`](../src/datCalendar.c#L4042)
+  - [`src/datCalendar.c:4048:14`](../src/datCalendar.c#L4048)
 
 ## `CLND_DAYPARTS_STATE_FADE_IN` = `0x8` (8)
 
@@ -2049,129 +2040,129 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `CLND_TIME25_STATE_CREATE_ANIMATIONS` = `0x0` (0)
 
-- `CalendarTime25State`: [`src/datCalendar.c:3918:5`](../src/datCalendar.c#L3918)
+- `CalendarTime25State`: [`src/datCalendar.c:3924:5`](../src/datCalendar.c#L3924)
 - Why: Creates both if_t25 Maestro tasks
 - Unsure: The animation phase has not been seen in a trace
 - Would settle it: Capture the two Time25 animations alongside the state counter
 - Uses (1):
-  - [`src/datCalendar.c:4893:14`](../src/datCalendar.c#L4893)
+  - [`src/datCalendar.c:4901:14`](../src/datCalendar.c#L4901)
 
 ## `CLND_TIME25_STATE_PLAY_FIRST` = `0x2` (2)
 
-- `CalendarTime25State`: [`src/datCalendar.c:3920:5`](../src/datCalendar.c#L3920)
+- `CalendarTime25State`: [`src/datCalendar.c:3926:5`](../src/datCalendar.c#L3926)
 - Why: The first animation fades in and its completion selects the handoff
 - Unsure: The animation phase has not been seen in a trace
 - Would settle it: Capture the two Time25 animations alongside the state counter
 - Uses (1):
-  - [`src/datCalendar.c:4920:14`](../src/datCalendar.c#L4920)
+  - [`src/datCalendar.c:4928:14`](../src/datCalendar.c#L4928)
 
 ## `CLND_TIME25_STATE_PLAY_SECOND` = `0x4` (4)
 
-- `CalendarTime25State`: [`src/datCalendar.c:3922:5`](../src/datCalendar.c#L3922)
+- `CalendarTime25State`: [`src/datCalendar.c:3928:5`](../src/datCalendar.c#L3928)
 - Why: The second animation is faded and polled until its task is destroyed
 - Unsure: The animation phase has not been seen in a trace
 - Would settle it: Capture the two Time25 animations alongside the state counter
 - Uses (1):
-  - [`src/datCalendar.c:4959:14`](../src/datCalendar.c#L4959)
+  - [`src/datCalendar.c:4967:14`](../src/datCalendar.c#L4967)
 
 ## `CLND_TIME25_STATE_SWITCH` = `0x3` (3)
 
-- `CalendarTime25State`: [`src/datCalendar.c:3921:5`](../src/datCalendar.c#L3921)
+- `CalendarTime25State`: [`src/datCalendar.c:3927:5`](../src/datCalendar.c#L3927)
 - Why: clndUpdateTime25ChgDrawTask: when the second animation is ready: HFADE_DAY fade, destroy the first, request draw of the second
 - Unsure: The animation phase has not been seen in a trace
 - Would settle it: Capture the two Time25 animations alongside the state counter
 - Uses (1):
-  - [`src/datCalendar.c:4943:14`](../src/datCalendar.c#L4943)
+  - [`src/datCalendar.c:4951:14`](../src/datCalendar.c#L4951)
 
 ## `CLND_TIME25_STATE_WAIT_INIT` = `0x1` (1)
 
-- `CalendarTime25State`: [`src/datCalendar.c:3919:5`](../src/datCalendar.c#L3919)
+- `CalendarTime25State`: [`src/datCalendar.c:3925:5`](../src/datCalendar.c#L3925)
 - Why: Checks the animation tasks before asking for the first draw
 - Unsure: The animation phase has not been seen in a trace
 - Would settle it: Capture the two Time25 animations alongside the state counter
 - Uses (1):
-  - [`src/datCalendar.c:4899:14`](../src/datCalendar.c#L4899)
+  - [`src/datCalendar.c:4907:14`](../src/datCalendar.c#L4907)
 
 ## `CLND_TIMECHG_STATE_FINISH` = `0x7` (7)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3901:5`](../src/datCalendar.c#L3901)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3906:5`](../src/datCalendar.c#L3906)
 - Why: clndUpdateTimeChgDrawTask: labels slide away over 5 frames and the task stops
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4701:14`](../src/datCalendar.c#L4701)
+  - [`src/datCalendar.c:4709:14`](../src/datCalendar.c#L4709)
 
 ## `CLND_TIMECHG_STATE_HOLD` = `0x3` (3)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3898:5`](../src/datCalendar.c#L3898)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3902:5`](../src/datCalendar.c#L3902)
 - Why: clndUpdateTimeChgDrawTask: holds 5 frames
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4572:14`](../src/datCalendar.c#L4572)
+  - [`src/datCalendar.c:4580:14`](../src/datCalendar.c#L4580)
 
 ## `CLND_TIMECHG_STATE_SLIDE_IN` = `0x5` (5)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3900:5`](../src/datCalendar.c#L3900)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3904:5`](../src/datCalendar.c#L3904)
 - Why: clndUpdateTimeChgDrawTask: the new upper label slides in over 10 frames
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4636:14`](../src/datCalendar.c#L4636)
+  - [`src/datCalendar.c:4644:14`](../src/datCalendar.c#L4644)
 
 ## `CLND_TIMECHG_STATE_SLIDE_OUT` = `0x4` (4)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3899:5`](../src/datCalendar.c#L3899)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3903:5`](../src/datCalendar.c#L3903)
 - Why: clndUpdateTimeChgDrawTask: upper label slides out over 10 frames, then selectedValue = targetValue
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4611:14`](../src/datCalendar.c#L4611)
+  - [`src/datCalendar.c:4619:14`](../src/datCalendar.c#L4619)
 
 ## `CLND_TIMECHG_STATE_START_TIME25` = `0x9` (9)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3902:5`](../src/datCalendar.c#L3902)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3908:5`](../src/datCalendar.c#L3908)
 - Why: clndUpdateTimeChgDrawTask: creates the Time25 (Dark Hour) task
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4743:14`](../src/datCalendar.c#L4743)
+  - [`src/datCalendar.c:4751:14`](../src/datCalendar.c#L4751)
 
 ## `CLND_TIMECHG_STATE_WAIT_ARCHIVE` = `0x0` (0)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3896:5`](../src/datCalendar.c#L3896)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3899:5`](../src/datCalendar.c#L3899)
 - Why: Polls the time-change archive before loading its sprite pack
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4538:14`](../src/datCalendar.c#L4538)
+  - [`src/datCalendar.c:4546:14`](../src/datCalendar.c#L4546)
 
 ## `CLND_TIMECHG_STATE_WAIT_CONDITION_HELP` = `0xb` (11)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3904:5`](../src/datCalendar.c#L3904)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3910:5`](../src/datCalendar.c#L3910)
 - Why: Polls the condition help task before resuming or finishing the time change
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4590:14`](../src/datCalendar.c#L4590)
+  - [`src/datCalendar.c:4598:14`](../src/datCalendar.c#L4598)
 
 ## `CLND_TIMECHG_STATE_WAIT_SPRITES` = `0x1` (1)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3897:5`](../src/datCalendar.c#L3897)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3900:5`](../src/datCalendar.c#L3900)
 - Why: Waits for the time labels to load before selecting the current slot
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4547:14`](../src/datCalendar.c#L4547)
+  - [`src/datCalendar.c:4555:14`](../src/datCalendar.c#L4555)
 
 ## `CLND_TIMECHG_STATE_WAIT_TIME25` = `0xa` (10)
 
-- `CalendarTimeChangeState`: [`src/datCalendar.c:3903:5`](../src/datCalendar.c#L3903)
+- `CalendarTimeChangeState`: [`src/datCalendar.c:3909:5`](../src/datCalendar.c#L3909)
 - Why: clndUpdateTimeChgDrawTask: waits for it to be destroyed, then stops
 - Unsure: The label phase is inferred from the draw sequence
 - Would settle it: Trace the labels and timer across a normal and a Dark Hour change
 - Uses (1):
-  - [`src/datCalendar.c:4748:14`](../src/datCalendar.c#L4748)
+  - [`src/datCalendar.c:4756:14`](../src/datCalendar.c#L4756)
 
 ## `COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT` = `0x32a` (810)
 
@@ -5419,107 +5410,107 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `MIXWORD_STATE_DELAY` = `0x0` (0)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5930:5`](../src/datCalendar.c#L5930)
+- `MixWordFlightState`: [`src/datCalendar.c:5938:5`](../src/datCalendar.c#L5938)
 - Why: Each of five word tasks waits before resetting its frame counter
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:5967:14`](../src/datCalendar.c#L5967)
-  - [`src/datCalendar.c:6118:14`](../src/datCalendar.c#L6118)
-  - [`src/datCalendar.c:6271:14`](../src/datCalendar.c#L6271)
-  - [`src/datCalendar.c:6431:14`](../src/datCalendar.c#L6431)
-  - [`src/datCalendar.c:6580:14`](../src/datCalendar.c#L6580)
+  - [`src/datCalendar.c:5975:14`](../src/datCalendar.c#L5975)
+  - [`src/datCalendar.c:6126:14`](../src/datCalendar.c#L6126)
+  - [`src/datCalendar.c:6279:14`](../src/datCalendar.c#L6279)
+  - [`src/datCalendar.c:6439:14`](../src/datCalendar.c#L6439)
+  - [`src/datCalendar.c:6588:14`](../src/datCalendar.c#L6588)
 
 ## `MIXWORD_STATE_FADE_OUT` = `0x7` (7)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5937:5`](../src/datCalendar.c#L5937)
+- `MixWordFlightState`: [`src/datCalendar.c:5945:5`](../src/datCalendar.c#L5945)
 - Why: Each MixWord callback reaches its terminal alpha ramp in this state
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:6076:14`](../src/datCalendar.c#L6076)
-  - [`src/datCalendar.c:6227:14`](../src/datCalendar.c#L6227)
-  - [`src/datCalendar.c:6388:14`](../src/datCalendar.c#L6388)
-  - [`src/datCalendar.c:6537:14`](../src/datCalendar.c#L6537)
-  - [`src/datCalendar.c:6691:14`](../src/datCalendar.c#L6691)
+  - [`src/datCalendar.c:6084:14`](../src/datCalendar.c#L6084)
+  - [`src/datCalendar.c:6235:14`](../src/datCalendar.c#L6235)
+  - [`src/datCalendar.c:6396:14`](../src/datCalendar.c#L6396)
+  - [`src/datCalendar.c:6545:14`](../src/datCalendar.c#L6545)
+  - [`src/datCalendar.c:6699:14`](../src/datCalendar.c#L6699)
 
 ## `MIXWORD_STATE_FLIGHT_1` = `0x2` (2)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5932:5`](../src/datCalendar.c#L5932)
+- `MixWordFlightState`: [`src/datCalendar.c:5940:5`](../src/datCalendar.c#L5940)
 - Why: The five MixWord callbacks each draw segment 1 between successive frame thresholds
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:5983:14`](../src/datCalendar.c#L5983)
-  - [`src/datCalendar.c:6134:14`](../src/datCalendar.c#L6134)
-  - [`src/datCalendar.c:6287:14`](../src/datCalendar.c#L6287)
-  - [`src/datCalendar.c:6447:14`](../src/datCalendar.c#L6447)
-  - [`src/datCalendar.c:6596:14`](../src/datCalendar.c#L6596)
+  - [`src/datCalendar.c:5991:14`](../src/datCalendar.c#L5991)
+  - [`src/datCalendar.c:6142:14`](../src/datCalendar.c#L6142)
+  - [`src/datCalendar.c:6295:14`](../src/datCalendar.c#L6295)
+  - [`src/datCalendar.c:6455:14`](../src/datCalendar.c#L6455)
+  - [`src/datCalendar.c:6604:14`](../src/datCalendar.c#L6604)
 
 ## `MIXWORD_STATE_FLIGHT_2` = `0x3` (3)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5933:5`](../src/datCalendar.c#L5933)
+- `MixWordFlightState`: [`src/datCalendar.c:5941:5`](../src/datCalendar.c#L5941)
 - Why: The five MixWord callbacks each draw segment 2 between successive frame thresholds
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:6002:14`](../src/datCalendar.c#L6002)
-  - [`src/datCalendar.c:6152:14`](../src/datCalendar.c#L6152)
-  - [`src/datCalendar.c:6307:14`](../src/datCalendar.c#L6307)
-  - [`src/datCalendar.c:6465:14`](../src/datCalendar.c#L6465)
-  - [`src/datCalendar.c:6619:14`](../src/datCalendar.c#L6619)
+  - [`src/datCalendar.c:6010:14`](../src/datCalendar.c#L6010)
+  - [`src/datCalendar.c:6160:14`](../src/datCalendar.c#L6160)
+  - [`src/datCalendar.c:6315:14`](../src/datCalendar.c#L6315)
+  - [`src/datCalendar.c:6473:14`](../src/datCalendar.c#L6473)
+  - [`src/datCalendar.c:6627:14`](../src/datCalendar.c#L6627)
 
 ## `MIXWORD_STATE_FLIGHT_3` = `0x4` (4)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5934:5`](../src/datCalendar.c#L5934)
+- `MixWordFlightState`: [`src/datCalendar.c:5942:5`](../src/datCalendar.c#L5942)
 - Why: The five MixWord callbacks each draw segment 3 between successive frame thresholds
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:6021:14`](../src/datCalendar.c#L6021)
-  - [`src/datCalendar.c:6170:14`](../src/datCalendar.c#L6170)
-  - [`src/datCalendar.c:6327:14`](../src/datCalendar.c#L6327)
-  - [`src/datCalendar.c:6483:14`](../src/datCalendar.c#L6483)
-  - [`src/datCalendar.c:6637:14`](../src/datCalendar.c#L6637)
+  - [`src/datCalendar.c:6029:14`](../src/datCalendar.c#L6029)
+  - [`src/datCalendar.c:6178:14`](../src/datCalendar.c#L6178)
+  - [`src/datCalendar.c:6335:14`](../src/datCalendar.c#L6335)
+  - [`src/datCalendar.c:6491:14`](../src/datCalendar.c#L6491)
+  - [`src/datCalendar.c:6645:14`](../src/datCalendar.c#L6645)
 
 ## `MIXWORD_STATE_FLIGHT_4` = `0x5` (5)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5935:5`](../src/datCalendar.c#L5935)
+- `MixWordFlightState`: [`src/datCalendar.c:5943:5`](../src/datCalendar.c#L5943)
 - Why: The five MixWord callbacks each draw segment 4 between successive frame thresholds
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:6039:14`](../src/datCalendar.c#L6039)
-  - [`src/datCalendar.c:6188:14`](../src/datCalendar.c#L6188)
-  - [`src/datCalendar.c:6347:14`](../src/datCalendar.c#L6347)
-  - [`src/datCalendar.c:6501:14`](../src/datCalendar.c#L6501)
-  - [`src/datCalendar.c:6655:14`](../src/datCalendar.c#L6655)
+  - [`src/datCalendar.c:6047:14`](../src/datCalendar.c#L6047)
+  - [`src/datCalendar.c:6196:14`](../src/datCalendar.c#L6196)
+  - [`src/datCalendar.c:6355:14`](../src/datCalendar.c#L6355)
+  - [`src/datCalendar.c:6509:14`](../src/datCalendar.c#L6509)
+  - [`src/datCalendar.c:6663:14`](../src/datCalendar.c#L6663)
 
 ## `MIXWORD_STATE_FLIGHT_5` = `0x6` (6)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5936:5`](../src/datCalendar.c#L5936)
+- `MixWordFlightState`: [`src/datCalendar.c:5944:5`](../src/datCalendar.c#L5944)
 - Why: The five MixWord callbacks each draw segment 5 between successive frame thresholds
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:6058:14`](../src/datCalendar.c#L6058)
-  - [`src/datCalendar.c:6206:14`](../src/datCalendar.c#L6206)
-  - [`src/datCalendar.c:6367:14`](../src/datCalendar.c#L6367)
-  - [`src/datCalendar.c:6519:14`](../src/datCalendar.c#L6519)
-  - [`src/datCalendar.c:6673:14`](../src/datCalendar.c#L6673)
+  - [`src/datCalendar.c:6066:14`](../src/datCalendar.c#L6066)
+  - [`src/datCalendar.c:6214:14`](../src/datCalendar.c#L6214)
+  - [`src/datCalendar.c:6375:14`](../src/datCalendar.c#L6375)
+  - [`src/datCalendar.c:6527:14`](../src/datCalendar.c#L6527)
+  - [`src/datCalendar.c:6681:14`](../src/datCalendar.c#L6681)
 
 ## `MIXWORD_STATE_HOLD` = `0x1` (1)
 
-- `MixWordFlightState`: [`src/datCalendar.c:5931:5`](../src/datCalendar.c#L5931)
+- `MixWordFlightState`: [`src/datCalendar.c:5939:5`](../src/datCalendar.c#L5939)
 - Why: The word stays in this phase until its first flight segment
 - Unsure: The segment boundaries are inferred from the keyframes
 - Would settle it: Track all five words and their frame counters through the effect
 - Uses (5):
-  - [`src/datCalendar.c:5976:14`](../src/datCalendar.c#L5976)
-  - [`src/datCalendar.c:6127:14`](../src/datCalendar.c#L6127)
-  - [`src/datCalendar.c:6280:14`](../src/datCalendar.c#L6280)
-  - [`src/datCalendar.c:6440:14`](../src/datCalendar.c#L6440)
-  - [`src/datCalendar.c:6589:14`](../src/datCalendar.c#L6589)
+  - [`src/datCalendar.c:5984:14`](../src/datCalendar.c#L5984)
+  - [`src/datCalendar.c:6135:14`](../src/datCalendar.c#L6135)
+  - [`src/datCalendar.c:6288:14`](../src/datCalendar.c#L6288)
+  - [`src/datCalendar.c:6448:14`](../src/datCalendar.c#L6448)
+  - [`src/datCalendar.c:6597:14`](../src/datCalendar.c#L6597)
 
 ## `MTSCENE_FLAG_USE_FIRST_RC_IDS` = `0x80000000` (2147483648)
 
@@ -5992,7 +5983,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `UNIT_FLAG_ALWAYS_HIT` = `0x80` (128)
 
-- `UNIT_FLAG_`: [`include/Main/Battle/Data/datUnit.h:164:9`](../include/Main/Battle/Data/datUnit.h#L164)
+- `UNIT_FLAG_`: [`include/Main/Battle/Data/datUnit.h:166:9`](../include/Main/Battle/Data/datUnit.h#L166)
 - Why: datUnitInit copies enemy bit 0x100. datCalcRollHitOutcome returns a hit for this target
 - Unsure: Only target-side hit logic establishes this role
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay
@@ -6002,7 +5993,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `UNIT_FLAG_NO_CRITICAL` = `0x100` (256)
 
-- `UNIT_FLAG_`: [`include/Main/Battle/Data/datUnit.h:165:9`](../include/Main/Battle/Data/datUnit.h#L165)
+- `UNIT_FLAG_`: [`include/Main/Battle/Data/datUnit.h:167:9`](../include/Main/Battle/Data/datUnit.h#L167)
 - Why: datUnitInit copies enemy bit 0x200. datCalcRollHitKind takes the zero critical-rate branch for this target
 - Unsure: Only target-side hit logic establishes this role
 - Would settle it: Trace the branch and its result with the flag set and clear in normal gameplay

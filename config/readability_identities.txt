@@ -157,7 +157,6 @@ enum_provisional	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_ALWAYS_HIT#0x100@src/Main/B
 enum_provisional	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_FREE_SP_COST#0x2@src/Main/Battle/Data/datCalc.c	src/Main/Battle/Data/datCalc.c	1
 enum_provisional	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_NO_CRITICAL#0x200@src/Main/Battle/Data/datUnit.c	src/Main/Battle/Data/datUnit.c	1
 enum_provisional	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_STORY_BOSS#0x4@src/Main/Battle/Data/datCalc.c	src/Main/Battle/Data/datCalc.c	1
-enum_provisional	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_WEAK_ATTACK#0x20@src/Main/Battle/Data/datCalc.c	src/Main/Battle/Data/datCalc.c	1
 enum_provisional	enum:BTL_FLAG_#BTL_FLAG_OPENING_ORDER#0x100@src/Battle/battle.c	src/Battle/battle.c	1
 enum_provisional	enum:BTL_FLAG_#BTL_FLAG_OPENING_ORDER#0x100@src/Battle/btlMain.c	src/Battle/btlMain.c	1
 enum_provisional	enum:BausRowFlag#BAUS_ROW_FLAG_PROJECTION_FAILED#0x1@src/Main/Battle/Panel/baus_main.c	src/Main/Battle/Panel/baus_main.c	3
@@ -811,7 +810,6 @@ enum_provisional_defs	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_ALWAYS_HIT#0x100	inclu
 enum_provisional_defs	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_FREE_SP_COST#0x2	include/Main/Battle/Data/datUnit.h	1
 enum_provisional_defs	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_NO_CRITICAL#0x200	include/Main/Battle/Data/datUnit.h	1
 enum_provisional_defs	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_STORY_BOSS#0x4	include/Main/Battle/Data/datUnit.h	1
-enum_provisional_defs	enum:BTL_ENEMY_FLAG_#BTL_ENEMY_FLAG_WEAK_ATTACK#0x20	include/Main/Battle/Data/datUnit.h	1
 enum_provisional_defs	enum:BTL_FLAG_#BTL_FLAG_OPENING_ORDER#0x100	include/Battle/battle.h	1
 enum_provisional_defs	enum:BausRowFlag#BAUS_ROW_FLAG_PROJECTION_FAILED#0x1	include/Main/Battle/Panel/bp_rootIds.h	1
 enum_provisional_defs	enum:BcmMenuState#BCM_STATE_BASIC_TUTORIAL#0xb	include/Main/Battle/Cmd/bcm_ids.h	1
@@ -2436,7 +2434,6 @@ magic_key	F:BtlPacket.flags	include/Battle/btlPacket.h	4
 magic_key	F:BtlResult.flags	include/Battle/battle.h	4
 magic_key	F:CalendarDayPartsWork.state	src/datCalendar.c	3
 magic_key	F:CalendarMoveSpriteWork.frame	src/datCalendar.c	35
-magic_key	F:CalendarTimeChgWork.state	src/datCalendar.c	3
 magic_key	F:CampCommuPortraitWork.state	src/Camp/h_camp.c	3
 magic_key	F:CampEquipmentWork.entryCount	include/Camp/h_camp.h	3
 magic_key	F:DatPersonaTableEntry.flags	include/Main/Battle/Data/datPersonaTypes.h	7
@@ -2463,9 +2460,9 @@ magic_key	F:HbnHeader.version	include/Kosaka/Field/k_fldrc.h	12
 magic_key	F:MaestroMarkSpriteWork.frame	src/h_perefect2.c	4
 magic_key	F:RwRGBA.a	src/Battle/btlUnit.c	55
 magic_key	F:YLmapMenuWork.state	src/Yajima/y_lmap.c	4
-magic_key	F:YNpcThinkWork::(anonymous at include/Yajima/y_misc_internal.h:303:5).unitIndex	src/Yajima/y_misc.c	4
+magic_key	F:YNpcThinkWork::(anonymous:1).unitIndex	include/Yajima/y_misc_internal.h	4
 magic_key	F:YUnitFxWork.round	include/Yajima/y_misc_internal.h	3
-magic_key	F:YUnitWork::(anonymous at include/Yajima/y_misc_internal.h:297:5).unitIndex	src/Yajima/y_misc.c	9
+magic_key	F:YUnitWork::(anonymous:1).unitIndex	include/Yajima/y_misc_internal.h	9
 magic_key	G:@007ce6e8[]	include/Yajima/y_misc_internal.h	8
 magic_key	L:@00109180:channel	src/h_snd.c	5
 magic_key	L:@0010e880:bits	src/uttmx.c	5

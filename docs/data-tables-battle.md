@@ -46,7 +46,7 @@ Descriptor 1 at `0x692de8` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L116) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L90) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
+| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L118) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L92) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
 | #1 · 0x5174 | [`gDatEnemyAffinityRows`](../src/Main/Battle/Data/datCalc.c#L3091) `0x007ce414` | 336 × 32<br>[`DatAffinityRow *`](../src/Main/Battle/Data/datCalc.c#L3087) | [`datCalcGetUnitAffinity`](../src/Main/Battle/Data/datCalc.c#L3130) |
 | #2 · 0x7b84 | [`gDatPersonaAffinityRows`](../include/Main/Battle/Data/datPersona.h#L33) `0x007ce424` | 256 × 32<br>[`DatPersonaAffinityRow *`](../include/Main/Battle/Data/datPersona.h#L28) | [`datPersonaGetAffinity`](../src/Main/Battle/Data/datPersona.c#L147)<br>[`datPersonaGetAffinityByPcId`](../src/Main/Battle/Data/datPersona.c#L159) |
 
@@ -58,7 +58,7 @@ Descriptor 1 at `0x692de8` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L116) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L90) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
+| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L118) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L92) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
 | #1 · 0x5174 | [`gDatEnemyAffinityRows`](../src/Main/Battle/Data/datCalc.c#L3091) `0x007ce414` | 336 × 32<br>[`DatAffinityRow *`](../src/Main/Battle/Data/datCalc.c#L3087) | [`datCalcGetUnitAffinity`](../src/Main/Battle/Data/datCalc.c#L3130) |
 | #2 · 0x7b84 | [`gDatPersonaAffinityRows`](../include/Main/Battle/Data/datPersona.h#L33) `0x007ce424` | 256 × 32<br>[`DatPersonaAffinityRow *`](../include/Main/Battle/Data/datPersona.h#L28) | [`datPersonaGetAffinity`](../src/Main/Battle/Data/datPersona.c#L147)<br>[`datPersonaGetAffinityByPcId`](../src/Main/Battle/Data/datPersona.c#L159) |
 

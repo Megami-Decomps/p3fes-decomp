@@ -935,8 +935,14 @@ lane's uncommitted work survive). `config/proto_names_baseline.txt` is re-keyed 
 
 **Ratchet identity** (`tools/magic_owner.py`, `config/readability_identities.txt`, docs/readability.md): one key-owner rule shared by `readability.py` and
 `magic_dossier.py`, persisted, with per-object conversion credits. Lane notes: `notes/recovery-inventory-87.md`. A key never carries the path of the host that made it:
-the fields of a record with no tag are keyed `F:YUnitWork::(anonymous at include/Yajima/y_misc_internal.h:295:5).unitIndex` (repo-relative, forward slashes;
-`magic_owner.portable_spelling`), and a persisted identity that names a host fails `readability.py --gate` (`notes/recovery-inventory-88.md`).
+the fields of a record with no tag are keyed by where the record sits in its NAMED struct, never by a line: `F:YUnitWork::(anonymous:1).unitIndex` is the
+first member-less anonymous record of `YUnitWork`, `F:EvtCameraMenuSelection::(anonymous:fields).moveType` the record that is the type of member `fields`,
+`F:BtlCamera::(anonymous:2/1).subState` the first one inside the second (`readability.Walker.anon_label`; an ordinal changes only when an anonymous member is
+inserted before it, a line shift no longer renames anything). The older line spelling `(anonymous at include/Yajima/y_misc_internal.h:295:5)` (repo-relative,
+forward slashes; `magic_owner.portable_spelling`) is still read from old manifests and census files. A field key is split at its LAST dot
+(`magic_owner.split_field_key`), its struct is the named record before `::(` (`named_owner`), and a persisted identity that names a host fails
+`readability.py --gate` (`notes/recovery-inventory-88.md`, `notes/recovery-inventory-122.md`). When a derivation change moves a key's declared owner the gate warns
+"owner drift"; `readability.py --move-owners KEY...` moves exactly the named keys with a proof (identity row and the baseline `magic_key` rows of the two units and areas).
 
 **Ratchet correction** (the only way a baseline count may rise): a baseline may rise only in a separate "ratchet correction" commit that reverts a reviewed-WRONG conversion to its literal, site for site: it raises exactly the `magic_key` / `magic_site` rows and identities those sites carry (each site listed in the commit message, nothing else rising, the lane's totals still falling) and carries no other change (`notes/recovery-inventory-99.md`).
 

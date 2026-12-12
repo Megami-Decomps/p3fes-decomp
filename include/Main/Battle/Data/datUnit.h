@@ -45,10 +45,12 @@ typedef enum
 #define UNIT_GENUS_MASK_EC (1 << UNIT_GENUS_EC) // 0x02
 #define UNIT_GENUS_MASK_PS (1 << UNIT_GENUS_PS) // 0x04
 
-/* BtlEnemyData.flags (UNIT.TBL +0x00). The poison bits select fixed amounts per tick in
- * btlActionGetPoisonDamage instead of maxHp / 333. */
+/* BtlEnemyData.flags (UNIT.TBL +0x00). ATTACK_SCALE_75 makes datCalcCalcDamage multiply the physical or magic attack
+ * term of an enemy attacker by 0.75f; it is not a weakness hit, not a base-stat edit and not 75% of the final damage.
+ * The poison bits select fixed amounts per tick in btlActionGetPoisonDamage instead of maxHp / 333. */
 typedef enum
 {
+    BTLENEMY_FLAG_ATTACK_SCALE_75 = 0x20, // attack term * 0.75f (UNIT.TBL rows 0xe0 and 0xee, UNIT_F.TBL row 0xe0)
     BTLENEMY_FLAG_POISON_50 = 0x400,   // 50 HP per tick (El Dorado Beast)
     BTLENEMY_FLAG_POISON_100 = 0x800,  // 100 HP per tick (Hell Knight, Stasis Giant)
     BTLENEMY_FLAG_POISON_150 = 0x1000, // 150 HP per tick
@@ -171,7 +173,6 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 #define BTL_ENEMY_FLAG_STORY_BOSS 0x4 // Provisional name: The table and scene checks suggest bosses, not a proven classification
 #define BTL_ENEMY_FLAG_NO_KNOCKDOWN 0x8
 #define BTL_ENEMY_FLAG_NO_STUMBLE 0x10
-#define BTL_ENEMY_FLAG_WEAK_ATTACK 0x20 // Provisional name: The attack reduction was inferred from the damage formula
 #define BTL_ENEMY_FLAG_TREASURE 0x40
 #define BTL_ENEMY_FLAG_ALWAYS_HIT 0x100 // Provisional name: The target-side effect is inferred from the copied unit flag
 #define BTL_ENEMY_FLAG_NO_CRITICAL 0x200 // Provisional name: The target-side effect is inferred from the copied unit flag

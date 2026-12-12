@@ -76,7 +76,7 @@ ACTIONS = {
 CONFIDENCE = ("high", "medium", "low", "")
 IDENT = re.compile(r"^[A-Za-z_]\w*$")
 ADDR8 = re.compile(r"^[0-9a-f]{8}$")
-CENSUS_KEY = re.compile(r"^(?:F:\w+(?:::\((?:anonymous|unnamed) at (?:include|src)/[^()\n]+:\d+:\d+\))?\.\w+|"
+CENSUS_KEY = re.compile(r"^(?:F:\w+(?:::\((?:(?:anonymous|unnamed) at (?:include|src)/[^()\n]+:\d+:\d+|anonymous:(?:\w+/)*\w+)\))?\.\w+|"
                         r"G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
 #: the resolved field spellings (docs/naming.md, "Fields nothing reads"): a layout gap / unread member is not a name, so it carries no doubt
 RESOLVED_SPELLING = re.compile(r"^(?:pad_[0-9a-fA-F]{2,}|unused[0-9a-fA-F]{2,}|raw_[0-9a-fA-F]{2,})$")

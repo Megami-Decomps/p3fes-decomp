@@ -255,6 +255,11 @@ def _need_clang():
         sys.exit("readability: python `clang` is missing: pip install libclang==%s" % CLANG_PIN)
 
 
+def tagless(spelling):
+    """True for libclang's spelling of a record with no tag (`struct (unnamed at <path>:L:C)`, `Owner::(anonymous at ...)`)."""
+    return "unnamed" in spelling or "anonymous" in spelling
+
+
 class Walker:
     """One translation-unit walk. Results are sets of tuples keyed by category (merged across units later)."""
 
@@ -404,7 +409,63 @@ class Walker:
             return None
         p = c.get_pointee().get_canonical()
         if p.kind == self.T.RECORD:
+            label = self.anon_label(p.get_declaration()) if tagless(p.spelling) else None
+            if label:       # keep the qualifiers of the spelling (`const Owner::(anonymous:x)`): only the line-based part is replaced
+                return re.match(r"(?:(?:const|volatile) )*", p.spelling)[0] + label
             return MO.portable_spelling(p.spelling, REPO).replace("struct ", "").replace("union ", "")
+        return None
+
+    def anon_label(self, rec):
+        """`Owner::(anonymous:path)` for the record `rec` that has no tag, or None when it cannot be placed.
+
+        `Owner` is the nearest enclosing record with a name. `path` has one `/`-joined segment per anonymous level, outermost first: the member's
+        own name when the record is the type of a named member (`struct { ... } unit;` -> `unit`), else its 1-based ordinal among the member-less
+        anonymous records of the same parent (`struct { ... };` -> `1`; an identifier never starts with a digit, so the two cannot collide).
+        Nothing in it depends on a line, a column or the checkout."""
+        K = self.K
+        records = (K.STRUCT_DECL, K.UNION_DECL)
+        segments, cur = [], rec
+        while cur is not None and cur.kind in records and tagless(cur.type.spelling):
+            parent = cur.semantic_parent
+            if parent is None or parent.kind not in records:
+                return None
+            segment = self.member_segment(parent, cur)
+            if segment is None:
+                return None
+            segments.append(segment)
+            cur = parent
+        if not segments or cur is None or cur.kind not in records:
+            return None
+        owner = cur.type.spelling
+        for pre in ("struct ", "union "):
+            if owner.startswith(pre):
+                owner = owner[len(pre):]
+        return "%s::(anonymous:%s)" % (owner, "/".join(reversed(segments)))
+
+    def member_segment(self, parent, rec):
+        """The name of the member of `parent` whose type is the anonymous record `rec` (through arrays and pointers), else its ordinal among the
+        member-less anonymous records of `parent`; None when `rec` is not a member of it."""
+        K, T = self.K, self.T
+        records = (K.STRUCT_DECL, K.UNION_DECL)
+        children = self.kids(parent)
+        declared = {}
+        for ch in children:
+            if ch.kind != K.FIELD_DECL or not ch.spelling:
+                continue
+            ty = ch.type.get_canonical()
+            while ty.kind in (T.CONSTANTARRAY, T.INCOMPLETEARRAY, T.VARIABLEARRAY, T.POINTER):
+                ty = ty.get_pointee().get_canonical() if ty.kind == T.POINTER else ty.element_type.get_canonical()
+            decl = ty.get_declaration()
+            if decl is not None and decl.kind in records:
+                declared.setdefault(decl.hash, ch.spelling)
+        if rec.hash in declared:
+            return declared[rec.hash]
+        ordinal = 0
+        for ch in children:
+            if ch.kind in records and tagless(ch.type.spelling) and ch.hash not in declared:
+                ordinal += 1
+                if ch == rec:
+                    return str(ordinal)
         return None
 
     def inner_type(self, c):
@@ -431,8 +492,10 @@ class Walker:
             for pre in ("struct ", "union "):
                 if oname.startswith(pre):
                     oname = oname[len(pre):]
-            # a record with no tag is spelled by WHERE it is written, with the absolute path of the header as this host opened it: repo-relative here
-            return "F:%s.%s" % (MO.portable_spelling(oname, REPO), ref.spelling)
+            # a record with no tag is keyed by WHERE it sits in its named record (`Struct::(anonymous:unit)`, `Struct::(anonymous:1/2)`), never by the
+            # line it is written on; a record that cannot be placed keeps libclang's spelling, repo-relative here (the path is the host's own)
+            label = self.anon_label(own) if own is not None and tagless(oname) else None
+            return "F:%s.%s" % (label or MO.portable_spelling(oname, REPO), ref.spelling)
         if k == K.DECL_REF_EXPR:
             ref = e.referenced
             if ref is None:
@@ -1195,7 +1258,7 @@ def entity_of(rel: str) -> str:
 
 #: a magic key as the census spells it (`F:Struct.field`, `G:name`, `L:function:local`, `C:callee`, `A:callee:position`, a trailing `[]` for an
 #: element); in the accepted list a `*` stands for any run of key characters (`A:bpTexGetFrame:*`, `F:BcmPanel.*`)
-ACCEPTED_KEY = re.compile(r"^(?:F:[\w*]+\.[\w*]+|G:[\w*]+|L:[\w*]+:[\w*]+|C:[\w*]+|A:[\w*]+:(?:\d+|\*))(?:\[\])?$")
+ACCEPTED_KEY = re.compile(r"^(?:F:[\w*]+(?:::\(anonymous:(?:[\w*]+/)*[\w*]+\))?\.[\w*]+|G:[\w*]+|L:[\w*]+:[\w*]+|C:[\w*]+|A:[\w*]+:(?:\d+|\*))(?:\[\])?$")
 
 
 def read_magic_accepted(path=None):
@@ -2399,6 +2462,91 @@ def migrate_owners(args, raw, snap_now, base):
     return 0
 
 
+def move_drifted_owners(args, raw, base, base_ids):
+    """`--move-owners KEY...`: the explicit migration of the NAMED magic keys whose DERIVED owner moved away from the persisted one ("owner drift"), with its proof.
+
+    A key is owned by the file that declares its struct / callee / global (tools/magic_owner.py) but the owner is persisted, so a change of the derivation
+    (here: a field key of an anonymous record now anchors to its NAMED struct, `F:Struct::(anonymous:x).f`, where the old line-based spelling had no anchor and
+    fell back to the first site) shows up as drift and nothing moves until this command does. It moves exactly the keys it is given (each must have drifted;
+    the other drifted keys stay and are listed): their identity row's owner
+    and the baseline's `magic_key` counts of the two units (and areas) by the same amount, never lowering anything, and proves that nothing else changed
+    (site multiset, every other category in every total / area / unit, the totals themselves, the other identity rows). Refuses when the baseline is not at
+    least this tree's counts."""
+    if base is None or base_ids is None:
+        print("readability: --move-owners needs %s and %s" % (BASELINE.relative_to(REPO), MO.IDENTITIES))
+        return 1
+    cur = aggregate(raw, 0)                        # the persisted owners: what the committed baseline counts
+    all_drift = cur["tree"].get("magic_owner_drift", [])
+    problems = []
+    wanted = list(args.move_owners)
+    drift = [d for d in all_drift if d[0] in wanted]
+    problems += ["%s has not drifted from its persisted owner (nothing to move)" % k for k in wanted if k not in {d[0] for d in all_drift}]
+    resolver = MO.Resolver(read_sources())
+    idents = {MO.key_identity(k, resolver) for k, _kept, _derived in drift}
+    owners = {i: e for i, e in MO.persisted_owners(base_ids).items() if i not in idents}
+    new = aggregate(raw, 0, owners=owners)         # the persisted owners, except the named keys at their derived owner
+    s_cur, s_new = snapshot(cur), snapshot(new)
+    if s_cur["totals"] != s_new["totals"]:
+        problems.append("the totals differ between the persisted and the derived owners")
+    for table in ("areas", "units"):
+        for e in sorted(set(s_cur[table]) | set(s_new[table])):
+            a, b = s_cur[table].get(e, {}), s_new[table].get(e, {})
+            for k in sorted(set(a) | set(b)):
+                if k != "magic_key" and a.get(k, 0) != b.get(k, 0):
+                    problems.append("%s of %s %s differs between the two owner maps" % (k, table[:-1], e))
+    fails, _w, _b = compare(s_cur, base, cur["identities"], base_ids)
+    if fails:
+        problems.append("the committed baseline is not at least this tree's counts (%d count(s) above it: %s)" % (len(fails), fails[0]))
+    moved = []
+    out = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()}, "units": {u: dict(c) for u, c in base["units"].items()}}
+    for table in ("areas", "units"):
+        for e in sorted(set(s_cur[table]) | set(s_new[table])):
+            a, b = s_cur[table].get(e, {}).get("magic_key", 0), s_new[table].get(e, {}).get("magic_key", 0)
+            if a == b:
+                continue
+            moved.append((table[:-1], e, a, b))
+            v = out[table].setdefault(e, {}).get("magic_key", 0) + b - a
+            if v < b:
+                problems.append("%s %s: the baseline row would end below the tree's count" % (table[:-1], e))
+            if v > 0:
+                out[table][e]["magic_key"] = v
+            else:
+                out[table][e].pop("magic_key", None)
+    for table in ("areas", "units"):
+        out[table] = {e: dict(sorted(r.items())) for e, r in sorted(out[table].items()) if r}
+    ids = {c: dict(v) for c, v in base_ids.items()}
+    rows_new = new["identities"].get("magic_key", {})
+    for ident in sorted(idents):
+        if ident not in ids.get("magic_key", {}) or ident not in rows_new:
+            problems.append("identity %s is not in both the identities file and the census" % ident)
+        elif ids["magic_key"][ident][1] != rows_new[ident][1]:
+            problems.append("identity %s: %d site(s) in the file, %d in the census" % (ident, ids["magic_key"][ident][1], rows_new[ident][1]))
+        else:
+            ids["magic_key"][ident] = rows_new[ident]
+    for ident, row in base_ids.get("magic_key", {}).items():
+        if ident not in idents and rows_new.get(ident, row) != row:
+            problems.append("identity %s would change although it has not drifted: %s -> %s" % (ident, row, rows_new[ident]))
+    print("readability: owner move proof (site multiset sha256 %s, %d literal + %d named sites)" % (site_multiset_hash(raw)[:16], len(raw["magic"]), len(raw["named"])))
+    print("  totals identical under both owner maps: %s; every other category in every area and unit identical: %s" % (
+        s_cur["totals"] == s_new["totals"], not any("differs between" in p for p in problems)))
+    print("  moving %d key(s): %s" % (len(drift), "; ".join("%s: %s -> %s" % d for d in drift)))
+    rest = [d for d in all_drift if d[0] not in wanted]
+    if rest:
+        print("  still drifted (not moved): %s" % "; ".join("%s: %s -> %s" % d for d in rest))
+    for t, e, a, b in moved:
+        print("    %-5s %-48s %4d -> %4d  (baseline %s -> %s)" % (t, e, a, b, (base["areas"] if t == "area" else base["units"]).get(e, {}).get("magic_key", 0),
+                                                              out["areas" if t == "area" else "units"].get(e, {}).get("magic_key", 0)))
+    if problems:
+        print("readability: refusing to move owners:")
+        for pr in problems:
+            print("  " + pr)
+        return 1
+    write_baseline(out)
+    write_identities(ids)
+    print("readability: moved %d key owner(s): %s and %s rewritten (magic_key rows only)" % (len(idents), BASELINE.relative_to(REPO), MO.IDENTITIES))
+    return 0
+
+
 #: What a change of the placeholder rule (`is_placeholder` / `is_addr_named`) can move: the counts and identities of the names it classifies and of the references to
 #: placeholders. `fn_named` / `data_named` are the informational counts of the names that are none of the placeholder kinds.
 PLACEHOLDER_RULE_CATEGORIES = ("fn_placeholder", "fn_addr_named", "fn_named", "fn_ph_refs", "data_placeholder", "data_addr_named", "data_named", "data_ph_refs", "type_addr_named")
@@ -2642,6 +2790,10 @@ def main(argv=None):
                     help="the ONE-TIME migration of the magic-key owners from the old first-site rule to the anchored rule (tools/magic_owner.py): recompute the old "
                          "baseline under the new rule, prove the site multiset and every total are unchanged, rewrite only the magic_key rows and write "
                          "config/readability_identities.txt. Refuses when the committed baseline is not the old rule's counts of this tree")
+    ap.add_argument("--move-owners", nargs="+", metavar="KEY",
+                    help="OWNER DRIFT MIGRATION: move the named magic keys, whose derived owner differs from the persisted one (the 'owner drift' warnings of --gate), to the "
+                         "derived owner: their identity rows and the baseline magic_key rows of the two units / areas, nothing else; prints its proof, refuses when anything else "
+                         "would move or a key has not drifted")
     ap.add_argument("--rekey", metavar="OLD=NEW", action="append",
                     help="RENAME MIGRATION (repeatable): rename an identity in config/readability_identities.txt, a magic key (a struct field or local that was renamed) or a tracked "
                          "object (`field:`/`data:`/`fn:`: a renamed struct type, a gp-spelled placeholder that got an address); requires the census to hold NEW with the same "
@@ -2677,6 +2829,8 @@ def main(argv=None):
         return migrate_owners(args, census_raw(args), snap, base)
     if args.migrate_census:
         return migrate_census(args, census_raw(args), base, base_ids)
+    if args.move_owners:
+        return move_drifted_owners(args, census_raw(args), base, base_ids)
     if args.rekey:
         return rekey(args.rekey, ids, base_ids)
     if args.init:

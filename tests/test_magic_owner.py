@@ -568,6 +568,86 @@ class MigrationTests(Base):
         self.assertFalse((self.root / MO.IDENTITIES).exists())
 
 
+class MoveOwnersTests(Base):
+    """`--move-owners KEY...`: a drifted key (its anchor moved, e.g. an anonymous record's key now anchors to its named struct) is moved explicitly."""
+    KEY_ANON = "F:Work::(anonymous:1).sub"
+    SRC, HDR = "src/Battle/a.c", "include/Yajima/w.h"
+
+    def census(self):
+        raw = blank_raw()
+        raw["field"].add((self.HDR, 3, 5, "Work", "sub", 4))
+        for i, v in enumerate((3, 4, 5)):
+            raw["magic"].add((self.SRC, 10 + i, 5, self.KEY_ANON, "cmp", v, 0))
+        raw["fn_def"].add(("src/Main/b.c", 1, 1, "bFn", 1, 9, 1))
+        for i, v in enumerate((6, 7, 8)):
+            raw["magic"].add(("src/Main/b.c", 20 + i, 5, "L:bFn:state", "cmp", v, 0))
+        return raw
+
+    def committed(self, raw):
+        """The baseline and identities as committed while the key still had its old owner (the source file)."""
+        res = self.agg(raw, owners={self.KEY_ANON: self.SRC})
+        R.write_baseline(R.snapshot(res))
+        R.write_identities(res["identities"])
+        return R.read_baseline(), MO.read(self.root / MO.IDENTITIES)[0]
+
+    def move(self, raw, base, ids, *keys):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.move_drifted_owners(types.SimpleNamespace(move_owners=list(keys)), raw, base, ids)
+        return rc, out.getvalue()
+
+    def test_moves_the_named_key_and_changes_nothing_else(self):
+        raw = self.census()
+        base, ids = self.committed(raw)
+        self.assertEqual((base["units"][self.SRC]["magic_key"], base["areas"]["Battle"]["magic_key"]), (1, 1))
+        cur = self.agg(raw)
+        self.assertEqual([d[0] for d in cur["tree"]["magic_owner_drift"]], [self.KEY_ANON])
+        rc, text = self.move(raw, base, ids, self.KEY_ANON)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("totals identical under both owner maps: True", text)
+        new, new_ids = R.read_baseline(), MO.read(self.root / MO.IDENTITIES)[0]
+        self.assertEqual(new["units"][self.SRC], {"magic_site": 3})              # the key left; its sites stay where they are written
+        self.assertEqual(new["units"][self.HDR]["magic_key"], 1)
+        self.assertEqual((new["areas"]["Yajima"]["magic_key"], "magic_key" in new["areas"].get("Battle", {})), (1, False))
+        self.assertEqual(new["totals"], base["totals"])
+        self.assertEqual(new["units"]["src/Main/b.c"], base["units"]["src/Main/b.c"])
+        self.assertEqual(new_ids["magic_key"][self.KEY_ANON], (self.HDR, 3))
+        self.assertEqual({k: v for k, v in new_ids["magic_key"].items() if k != self.KEY_ANON}, {k: v for k, v in ids["magic_key"].items() if k != self.KEY_ANON})
+        res = self.agg(raw)
+        self.assertEqual(res["tree"]["magic_owner_drift"], [])                    # the drift is gone
+        self.assertEqual(R.compare(R.snapshot(res), new, res["identities"], new_ids)[0], [])
+        rc, text = self.move(raw, new, new_ids, self.KEY_ANON)                     # a second run: nothing left to move
+        self.assertEqual(rc, 1)
+        self.assertIn("has not drifted", text)
+
+    def test_keeps_the_slack_of_a_baseline_above_the_tree(self):
+        raw = self.census()
+        base, ids = self.committed(raw)
+        base["units"][self.SRC]["magic_key"] = 3                   # lowered less than the tree: slack of 2
+        base["areas"]["Battle"]["magic_key"] = 3
+        base["totals"]["magic_key"] += 2
+        R.write_baseline(base)
+        rc, text = self.move(raw, R.read_baseline(), ids, self.KEY_ANON)
+        self.assertEqual(rc, 0, text)
+        new = R.read_baseline()
+        self.assertEqual((new["units"][self.SRC]["magic_key"], new["units"][self.HDR]["magic_key"]), (2, 1))
+        self.assertEqual((new["areas"]["Battle"]["magic_key"], new["areas"]["Yajima"]["magic_key"]), (2, 1))
+
+    def test_refuses_an_undrifted_key_and_a_baseline_below_the_tree_and_writes_nothing(self):
+        raw = self.census()
+        base, ids = self.committed(raw)
+        before = ((self.root / "config" / "readability_baseline.json").read_bytes(), (self.root / MO.IDENTITIES).read_bytes())
+        rc, text = self.move(raw, base, ids, "L:bFn:state")
+        self.assertEqual(rc, 1)
+        self.assertIn("has not drifted", text)
+        low = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()}, "units": {u: dict(c) for u, c in base["units"].items()}}
+        low["units"][self.SRC]["magic_key"] = 0
+        rc, text = self.move(raw, low, ids, self.KEY_ANON)
+        self.assertEqual(rc, 1)
+        self.assertIn("refusing to move owners", text)
+        self.assertEqual(before, ((self.root / "config" / "readability_baseline.json").read_bytes(), (self.root / MO.IDENTITIES).read_bytes()))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -738,7 +818,7 @@ class HostIndependentCensusTests(unittest.TestCase):
             keys_a = sorted({r[3] for r in ra["magic"]})
             keys_b = sorted({r[3] for r in rb["magic"]})
             self.assertEqual(keys_a, keys_b)
-            self.assertIn("F:Work::(anonymous at include/anon.h:4:5).sub", keys_a)
+            self.assertIn("F:Work::(anonymous:1).sub", keys_a)
             for k in keys_a + keys_b:
                 self.assertIsNone(MO.host_problem(k), k)
                 self.assertNotIn(a, k)

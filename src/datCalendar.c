@@ -3891,14 +3891,20 @@ typedef struct
     HCdvd* archive;
 } CalendarTimeChgWork;
 
+/* The `alpha` argument of clndDrawTimeChgLabelUpper / Lower is campD8DrawSprite's alphaCutoff: campD8SetSprite subtracts
+ * it (saturating at 0) from the vertex alpha of 255, so 0 draws the tile fully and 255 hides it. A cutoff that falls over
+ * the updates fades a label IN, one that rises fades it OUT. */
 typedef enum CalendarTimeChangeState
 {
     CLND_TIMECHG_STATE_WAIT_ARCHIVE = 0x0, // Provisional name: The label phase is inferred from the draw sequence
     CLND_TIMECHG_STATE_WAIT_SPRITES = 0x1, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_FADE_IN_LABEL = 0x2, // current label, upper and lower row: cutoff 204, 153, 102, 51, 0 over five updates (vertex alpha 51 .. 255)
     CLND_TIMECHG_STATE_HOLD = 0x3, // Provisional name: The label phase is inferred from the draw sequence
     CLND_TIMECHG_STATE_SLIDE_OUT = 0x4, // Provisional name: The label phase is inferred from the draw sequence
     CLND_TIMECHG_STATE_SLIDE_IN = 0x5, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_RAMP_LOWER_ROW_ALPHA = 0x6, // target upper row held at cutoff 0, only its lower row ramps: vertex alpha 25 .. 255 by tick 10, held to tick 20
     CLND_TIMECHG_STATE_FINISH = 0x7, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_FADE_OUT_BEFORE_TIME25 = 0x8, // current label (state 4 is skipped): cutoff 25 .. 255 over ten updates, then state 9 starts the Time25 child
     CLND_TIMECHG_STATE_START_TIME25 = 0x9, // Provisional name: The label phase is inferred from the draw sequence
     CLND_TIMECHG_STATE_WAIT_TIME25 = 0xa, // Provisional name: The label phase is inferred from the draw sequence
     CLND_TIMECHG_STATE_WAIT_CONDITION_HELP = 0xb, // Provisional name: The label phase is inferred from the draw sequence
@@ -4523,7 +4529,9 @@ void clndDrawDayChgBottomBar(void* resource, CalendarPackedPosition position, s1
 }
 /* Update of 'h_TimeChgDraw' (states 0..0xb): loads camp/time_chg.pak, shows the time-of-day labels sliding from the
  * current to the target slot (including the condition-help task after the early morning and the Time25 task for the
- * Dark Hour) and stops. */
+ * Dark Hour) and stops. The label helpers' alpha is a cutoff subtracted from the vertex alpha (see CalendarTimeChangeState):
+ * state 2 fades the current label in, state 8 fades it out before the Time25 child starts, and state 6 ramps one lower
+ * row; the lower crops of the US time_chg.pak are fully transparent, so nothing of it is visible there. */
 // FUN_00186190
 void* clndUpdateTimeChgDrawTask(KwlnTask* task)
 {
@@ -4553,7 +4561,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 2:
+        case CLND_TIMECHG_STATE_FADE_IN_LABEL:
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;
@@ -4658,7 +4666,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             break;
         }
 
-        case 6:
+        case CLND_TIMECHG_STATE_RAMP_LOWER_ROW_ALPHA:
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;
@@ -4724,7 +4732,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             break;
         }
 
-        case 8:
+        case CLND_TIMECHG_STATE_FADE_OUT_BEFORE_TIME25:
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;

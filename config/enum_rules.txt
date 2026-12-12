@@ -16190,3 +16190,18 @@ rule med-ui-timer-start
   recv: ^work->$
   family: med-ui-timer-start
   evidence: Starts each timer-backed step by resetting the counter.
+
+# manifest family:rerev3-enemyflag-attack-scale (rerev3-apply): BtlEnemyData.flags bit 0x20 is the enumerator BTLENEMY_FLAG_ATTACK_SCALE_75 of BtlEnemyFlag (datUnit.h), not a BTL_ENEMY_FLAG_ macro, so r5e3-enemyflag does not see it
+family rerev3-enemyflag-attack-scale
+  values: BTLENEMY_FLAG_ATTACK_SCALE_75=0x20
+  include: Main/Battle/Data/datUnit.h
+
+# manifest rule:rerev3-enemyflag-attack-scale (rerev3-apply)
+rule rerev3-enemyflag-attack-scale
+  kind: flagbits
+  family: rerev3-enemyflag-attack-scale
+  member: flags
+  recv: gBtlEnemyDataTable\[.*\]\.$
+  files: ^src/Main/Battle/Data/datCalc\.c$
+  func: datCalcCalcDamage
+  evidence: the attacking enemy's table row: datCalcCalcDamage multiplies the attack term by 0.75f when row +0 bit 0x20 is set (SLUS 0x303fac-0x303fe0 tests it); the poison-tick selector of r5e1-enemyflag-poison is a different, local rule

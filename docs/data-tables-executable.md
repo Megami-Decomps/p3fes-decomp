@@ -451,7 +451,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x005e17c0 · 0x4e1840 | [`sDatAccessoryNames`](../src/Main/g_data.c#L3362) | 152 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3900) |
 | 0x005e2700 · 0x4e2780 | [`sDatConsumableNames`](../src/Main/g_data.c#L3518) | 224 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3904) |
 | 0x005e2e60 · 0x4e2ee0 | [`sDatKeyItemNames`](../src/Main/g_data.c#L3746) | 130 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3906) |
-| 0x005e4150 · 0x4e41d0 | [`sConditionMessages`](../src/datCalendar.c#L3840) | 13 × 4 | [`clndUpdateConditionHelpDrawTask`](../src/datCalendar.c#L5095) |
+| 0x005e4150 · 0x4e41d0 | [`sConditionMessages`](../src/datCalendar.c#L3840) | 13 × 4 | [`clndUpdateConditionHelpDrawTask`](../src/datCalendar.c#L5103) |
 
 ## Shuffle and rewards
 

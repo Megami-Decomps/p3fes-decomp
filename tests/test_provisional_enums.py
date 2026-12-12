@@ -161,6 +161,16 @@ def test_other_constant_or_unit_cannot_pay_and_no_spending_twice(tree, monkeypat
     assert R.compare_ids(unused, wrong)[0]  # a declaration alone gets no credit
 
 
+@pytest.mark.parametrize("old,new,paid", [("0xfc", "(u8)~PHASE_WAIT", 1), ("0xfffc", "(u16)~PHASE_WAIT", 1),
+                                          ("2", "PHASE_WAIT - 1", 1), ("0xfffc", "(u8)~PHASE_WAIT", 0), ("3", "PHASE_WAIT - 1", 0)])
+def test_narrow_and_offset_spellings_fund_a_use_only_when_exact(tree, monkeypatch, old, new, paid):
+    tree.set_text(C, f"choose({new});\n")
+    ids = aggregate(tree, monkeypatch)["identities"]
+    entries = checked(tree)
+    got = PE.credits(tree, entries, ids, {}, before={C: f"choose({old});\n"})
+    assert got.get(entries["PHASE_WAIT"].identity + "@" + C, 0) == paid
+
+
 def test_git_credit_source_matches_baseline_and_cannot_replay(tree, monkeypatch):
     def git(*args):
         subprocess.run(["git", *args], cwd=tree.root, check=True, capture_output=True)
@@ -190,6 +200,43 @@ def test_literal_proof_is_token_based_even_outside_magic_census():
     assert not proof("1", "A | A")
     assert not proof("/* 1 */", "A")
     assert not proof("1", "1 + A")
+
+
+def test_narrow_complements_and_offsets_are_exact_values():
+    env = {"A": 1, "B": 2, "END": 5, "ROLLED": 4, "NEG": -2, "WIDE": 0x100}
+    def proof(old, new, line="foo({});\r\n", before=None, after=None):
+        return [name for _, _, name in PE.conversions(before or line.format(old), after or line.format(new), env)]
+    # (u8)~X / (u16)~X: the masked complement, to the bit
+    assert proof("0xfb", "(u8)~ROLLED") == ["ROLLED"]
+    assert proof("0xfffb", "(u16)~ROLLED") == ["ROLLED"]
+    assert proof("0xfffb", "((u16)~ROLLED)") == ["ROLLED"]
+    assert proof("0xfffffffb", "(u32)~ROLLED") == ["ROLLED"]          # the older path still works
+    assert proof("0xfc", "(u8)~(A | B)") == ["A", "B"] == proof("0xfffc", "(u16)~(A | B)")
+    assert proof("0xff", "(u8)~0") == [] and proof("0xfe", "(u8)~A") == ["A"]
+    assert proof("0xff", "(u8)~WIDE") == ["WIDE"]                     # 0x100 narrows to 0xff, as C does
+    assert not proof("0xfffb", "(u8)~ROLLED") and not proof("0xfb", "(u16)~ROLLED")   # wrong width: other value
+    assert not proof("0xfffffffb", "(u8)~ROLLED") and not proof("0xfffffffb", "(u16)~ROLLED")
+    assert not proof("0xfb", "~ROLLED") and not proof("0xfb", "(u8)ROLLED")  # no cast / no complement
+    assert not proof("0xfb", "(u8)~UNKNOWN") and not proof("0xfb", "(u8)~ROLLED | A")
+    assert not proof("0xfb", "(u8)~(ROLLED + 1)") and not proof("0xfb", "(s8)~ROLLED")
+    # NAME - N / NAME + N: exactly the literal at that site
+    assert proof("4", "END - 1") == ["END"] and proof("6", "END + 1") == ["END"]
+    assert proof("4", "(END - 1)") == ["END"] and proof("0x4", "END - 1") == ["END"]
+    assert proof("4u", "END - 1") == ["END"]
+    assert proof("5", "END + 0") == ["END"] and proof("9", "END + 4") == ["END"]
+    assert not proof("5", "END - 1") and not proof("3", "END - 1") and not proof("4", "END + 1")
+    assert not proof("4", "UNKNOWN - 1") and not proof("4", "1 - END") and not proof("4", "END - A - 0")
+    assert not proof("4", "END - END")
+    # context: the sum must still be one operand where the literal stood
+    assert proof("4", "END - 1", "x = y == {};\r\n") == ["END"] and proof("4", "END - 1", "case {}:\r\n") == ["END"]
+    assert proof("4", "END - 1", "x = y & {};\r\n") == ["END"] and proof("4", "END - 1", "x = y << {};\r\n") == ["END"]
+    assert not proof("3", "END - 1", "x = y - 4;\r\n", "x = y - END - 1;\r\n")      # a different value
+    assert not proof("4", "END - 1", "x = {} * 2;\r\n") and proof("4", "END - 1", "x = y[{}];\r\n") == ["END"]
+    assert proof("4", "(END - 1)", "x = y - {};\r\n") == ["END"] and proof("4", "(END - 1)", "x = {} * 2;\r\n") == ["END"]
+    assert not proof("4", "END - 1", "x = !{};\r\n") and not proof("4", "END - 1", "x = (u8) {};\r\n")
+    # a neighbour on another line is read too
+    assert not list(PE.conversions("x = y -\r\n    4;\r\n", "x = y -\r\n    END - 1;\r\n", env))
+    assert [n for _, _, n in PE.conversions("v = {\r\n    4,\r\n};\r\n", "v = {\r\n    END - 1,\r\n};\r\n", env)] == ["END"]
 
 
 def medium(**fields):

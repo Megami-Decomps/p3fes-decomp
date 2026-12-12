@@ -100,8 +100,7 @@ def label_of(key, protos):
         p = pn[int(pos)] if pn and int(pos) < len(pn) else None
         return callee, p or ("arg%s" % pos)
     if t == "F":
-        s, f = key[2:].split(".", 1)
-        return s, f
+        return MO.split_field_key(key)
     if t == "L":
         parts = key.split(":")
         return parts[1], parts[2] if len(parts) > 2 else ""
@@ -199,7 +198,7 @@ def key_family(key):
     """What a `--family` selects by: the struct of a member key, the callee of an argument / call key, the function of a local, the global."""
     t = key[0]
     if t == "F":
-        return key[2:].split(".", 1)[0]
+        return MO.named_owner(MO.split_field_key(key)[0])
     if t == "A":
         return key.split(":")[1]
     if t == "L":
@@ -510,8 +509,8 @@ def field_decl(kr, raw):
     """(file, line, text, comment) of the struct member a F: key names (first declaration in sorted order), else None."""
     if kr["kind"] != "F":
         return None
-    owner, field = kr["key"][2:].split(".", 1)
-    field = field.rstrip("[]")
+    owner, field = MO.split_field_key(kr["key"])
+    owner, field = MO.named_owner(owner), field.rstrip("[]")
     for rel, line, col, o, n, size in sorted(raw.get("field", ())):
         if o == owner and n == field:
             lines = source_lines(rel)

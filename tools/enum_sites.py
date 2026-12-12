@@ -2987,7 +2987,7 @@ def report(base):
 
 
 # ------------------------------------------------------------------------------------------------ --check: reviewed proposal rows against the rules
-MACHINE_KEY = re.compile(r"^(?:F:[\w]+\.[\w]+|G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
+MACHINE_KEY = re.compile(r"^(?:F:[\w]+(?:::\(anonymous:(?:\w+/)*\w+\))?\.[\w]+|G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
 
 
 def parse_value(cell):
@@ -3052,7 +3052,7 @@ def rule_covers_key(r, key):
     base = key[2:][:-2] if key.endswith("[]") else key[2:]
     names = list(r.get("names", ())) + list(r.get("ands", ()))        # `ands`: members tested with `x->member & literal`
     if key[0] == "F":
-        field = base.split(".", 1)[1]
+        field = base.rpartition(".")[2]        # the LAST dot: an owner spelled with a path has dots (magic_owner.split_field_key)
         hit = field in names or (r["kind"] == "flagbits" and r.get("member", "flags") == field)
     elif key[0] == "A":
         callee, pos = base.split(":")[:2]

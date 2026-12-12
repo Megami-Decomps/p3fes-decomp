@@ -2049,7 +2049,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         if (source->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(source->id < 0x150, 0x853);
-            if (gBtlEnemyDataTable[source->id].flags & BTL_ENEMY_FLAG_WEAK_ATTACK)
+            if (gBtlEnemyDataTable[source->id].flags & BTLENEMY_FLAG_ATTACK_SCALE_75)
             {
                 attack *= 0.75f;
             }

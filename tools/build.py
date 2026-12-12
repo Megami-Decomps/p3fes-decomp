@@ -27,6 +27,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -59,6 +60,32 @@ SEGMENTS = [
     ("data2", "data", 0x681000, 0x8ACC80),
 ]
 BYTES_RE = re.compile(r"/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]{8}")
+
+
+IS_WINDOWS = os.name == "nt"
+REPLACE_ATTEMPTS = 8
+REPLACE_DELAY = 0.05
+
+
+def replace_file(source, destination, attempts=REPLACE_ATTEMPTS, delay=REPLACE_DELAY, windows=None, sleep=None):
+    """os.replace that survives a scanner/indexer briefly holding the file on Windows (PermissionError, WinError 5/32/33).
+
+    Bounded: at most `attempts` tries with a doubling delay (0.05 s, 0.1 s, ... about 6 s in all), every retry logged to
+    stderr, the last PermissionError re-raised. Elsewhere (and for any other error) it is a plain os.replace."""
+    if windows is None:
+        windows = IS_WINDOWS
+    for attempt in range(1, attempts + 1):
+        try:
+            os.replace(source, destination)
+            return
+        except PermissionError as exc:
+            if not windows or attempt == attempts:
+                raise
+            wait = delay * 2 ** (attempt - 1)
+            code = getattr(exc, "winerror", None) or exc.errno
+            sys.stderr.write(f"build: replace {Path(destination).name}: PermissionError ({code}); "
+                             f"attempt {attempt}/{attempts}, retrying in {wait:.2f}s\n")
+            (sleep or time.sleep)(wait)
 
 
 def cfg():
@@ -1155,7 +1182,7 @@ def assemble_chunk(chunk, src, out):
             sys.stderr.write(log + "\n")
             sys.exit(f"build: failed to assemble {chunk['name']}")
         patch_align1(tmp, chunk["section"])
-        os.replace(tmp, out)
+        replace_file(tmp, out)
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -1421,7 +1448,7 @@ def write_progress_report(path, image_sha1, retail_sha1, function_total, cobjs, 
             temp_path = Path(temp.name)
             json.dump(report, temp, indent=2, sort_keys=True)
             temp.write("\n")
-        os.replace(temp_path, path)
+        replace_file(temp_path, path)
     except Exception:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
@@ -1527,7 +1554,7 @@ def publish(path, data):
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
         tmp.write_bytes(data)
-        os.replace(tmp, path)
+        replace_file(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)
     return True

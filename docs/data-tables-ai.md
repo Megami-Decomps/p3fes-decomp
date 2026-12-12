@@ -517,13 +517,13 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 396 | 0 | 0017f990 | [`clndReqStop`](../src/datCalendar.c#L1316) |
 | COMM 397 | 2 | 001c5870 | [`Cmd_SetResourceValueByte`](../src/Kosaka/k_command.c#L1960) |
 | COMM 398 | 0 | 001c58d0 | [`K_Cmd_GET_MOON_PHASE`](../src/Kosaka/k_command.c#L1974) |
-| COMM 399 | 0 | 001885a0 | [`clndScrCmdStartSaveWindow`](../src/datCalendar.c#L5598) |
+| COMM 399 | 0 | 001885a0 | [`clndScrCmdStartSaveWindow`](../src/datCalendar.c#L5606) |
 
 ### COMM 400-501
 
 | COMM | Stack args | Handler VA | C entry |
 |---|---|---|---|
-| COMM 400 | 0 | 001885f0 | [`clndScrCmdPollSaveWindow`](../src/datCalendar.c#L5610) |
+| COMM 400 | 0 | 001885f0 | [`clndScrCmdPollSaveWindow`](../src/datCalendar.c#L5618) |
 | COMM 401 | 4 | 001c2240 | [`K_Cmd_CALL_LINK_EVENT`](../src/Kosaka/Field/k_dungeon.c#L3026) |
 | COMM 402 | 1 | 002d14d0 | [`btlScrCmdGetScriptVar`](../src/Battle/btlTarget.c#L471) |
 | COMM 403 | 2 | 002d1510 | [`btlScrCmdSetScriptVar`](../src/Battle/btlTarget.c#L496) |
@@ -603,8 +603,8 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 477 | 2 | 001c2c80 | [`K_Cmd_RESRC_MODEL_SCALE`](../src/Kosaka/k_command.c#L390) |
 | COMM 478 | 0 | 002cc330 | [`btlAICommandScriptQueryIsInTurnOrder`](../src/Battle/btlAIScript.c#L3568) |
 | COMM 479 | 0 | 002d09d0 | [`btlAICommandScriptSetBossPersonaChangeAction`](../src/Battle/btlAIScript.c#L5655) |
-| COMM 480 | 0 | 00188b50 | [`clndCreateGameClearDrawTask`](../src/datCalendar.c#L5858) |
-| COMM 481 | 0 | 00188be0 | [`clndIsGameClearDrawTaskDone`](../src/datCalendar.c#L5887) |
+| COMM 480 | 0 | 00188b50 | [`clndCreateGameClearDrawTask`](../src/datCalendar.c#L5866) |
+| COMM 481 | 0 | 00188be0 | [`clndIsGameClearDrawTaskDone`](../src/datCalendar.c#L5895) |
 | COMM 482 | 0 | 001c5460 | [`K_Cmd_GET_BGM`](../src/Kosaka/k_command.c#L1798) |
 | COMM 483 | 2 | 001c3270 | [`K_Cmd_GET_SOCIAL_LEVEL`](../src/Kosaka/k_command.c#L590) |
 | COMM 484 | 0 | 001c3dc0 | [`K_Cmd_CLOSE_REPORT_MESSAGE`](../src/Kosaka/k_command.c#L1000) |
@@ -614,7 +614,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 488 | 0 | 001c5d80 | [`K_Cmd_WAIT_TIME_LIMIT_GAME_OVER`](../src/Kosaka/k_command.c#L2141) |
 | COMM 489 | 0 | 001c5e60 | [`K_Cmd_CHK_SCENARIO_ANSWER`](../src/Kosaka/k_command.c#L2170) |
 | COMM 490 | 1 | 001c48f0 | [`Cmd_CreateModelResource`](../src/Kosaka/k_command.c#L1347) |
-| COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#L5579) |
+| COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#L5587) |
 | COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossPersonaId`](../src/Battle/btlAIScript.c#L5644) |
 | COMM 493 | 2 | 002cd9c0 | [`btlAICommandScriptSetCommandOverride`](../src/Battle/btlAIScript.c#L4195) |
 | COMM 494 | 0 | 0017fd30 | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#L1465) |
