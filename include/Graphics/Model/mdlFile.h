@@ -22,7 +22,7 @@ void mdlCueOwnerSetData(MdlCueOwner* owner, u16 type, u16 id, void* data, u32 si
 void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay);
 void mdlEffectListReleaseHandles(u32 *list);
 void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
-void mdlSetWrapperValue(int wrapper, u32 value);
+void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value);
 MdlEffectListNode* mdlEffectListAddData(MdlEffectListNode** list, const void* source, s32 size, u16 matrixIndex, u32 flags);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 

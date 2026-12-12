@@ -39,7 +39,7 @@ void evtLightBurstRelease(EvtLightBurst* burst);
 void evtLightBurstApply(EvtLightBurst* list, const RwRGBAReal* ambient,
                   const RwRGBAReal* directional, const RwV3d* angles);
 
-// Render frame object returned by FUN_00198590: the projection scale the menu drawing
+// Camera returned by kwlnGetMainCamera: the projection scale the menu drawing
 // divides by sits at 0x80.
 typedef struct EvtRenderFrame
 {

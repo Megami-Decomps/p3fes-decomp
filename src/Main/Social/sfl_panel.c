@@ -18,12 +18,11 @@ void sflPanelUpdateQuads(void);
 
 
 // FUN_0023D7A0
-void sflPanelInit(void* work)
+void sflPanelInit(SflPanelWork* work)
 {
-    SflPanelWork* panel = work;
 
-    panel->flags = 0;
-    gSflPanelWork = panel;
+    work->flags = 0;
+    gSflPanelWork = work;
 }
 
 // FUN_0023D7B0
@@ -188,12 +187,12 @@ void sflPanelUpdateQuads(void)
             point[0] += 114.0f + offset;
             point[1] += 59.0f;
         }
-        bpTexSetQuadRect(&panel->base, layout[0]);
+        bpTexSetQuadRect(panel->base.vertices, layout[0]);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        bpTexSetQuadColor(&panel->base, color);
+        bpTexSetQuadColor(panel->base.vertices, color);
         if (panel->frame < 4) {
             t = (f32)panel->frame / 4.0f;
             offset = (f32)0x266 * (1.0f - t);
@@ -224,12 +223,12 @@ void sflPanelUpdateQuads(void)
             point[0] += 26.0f + offset;
             point[1] += 65.0f;
         }
-        bpTexSetQuadCorners(&panel->secondary, layout[0]);
+        bpTexSetQuadCorners(panel->secondary.vertices, layout[0]);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alphaSecondary);
-        bpTexSetQuadColor(&panel->secondary, color);
+        bpTexSetQuadColor(panel->secondary.vertices, color);
         break;
     case 1:
     case 2:
@@ -293,7 +292,7 @@ void sflPanelUpdateQuads(void)
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)(255.0f * alpha);
-            bpTexSetQuadColor(&panel->effect[i], color);
+            bpTexSetQuadColor(panel->effect[i].vertices, color);
         }
         switch (panel->mode) {
         case 1:
@@ -329,7 +328,7 @@ void sflPanelUpdateQuads(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * alpha);
-        bpTexSetQuadColor(&panel->glow[0], color);
+        bpTexSetQuadColor(panel->glow[0].vertices, color);
         dir[0] = sinf(gSflPanelGlowAngle);
         dir[1] = -cosf(gSflPanelGlowAngle);
         center[0] = 320.0f;
@@ -351,7 +350,7 @@ void sflPanelUpdateQuads(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * ramp);
-        bpTexSetQuadColor(&panel->glow[1], color);
+        bpTexSetQuadColor(panel->glow[1].vertices, color);
         dir[0] = sinf(gSflPanelGlowAngle);
         dir[1] = -cosf(gSflPanelGlowAngle);
         center[0] = 320.0f;
@@ -383,7 +382,7 @@ void sflPanelUpdateQuads(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)(255.0f * ramp);
-        bpTexSetQuadColor(&panel->glow[2], color);
+        bpTexSetQuadColor(panel->glow[2].vertices, color);
         break;
     }
 }
@@ -493,7 +492,7 @@ void sflPanelStartOpening(void)
     uv[1] = 0.0f / height;
     uv[2] = width / width;
     uv[3] = height / height;
-    bpTexSetQuadUvRect(&work->secondary, uv);
+    bpTexSetQuadUvRect(work->secondary.vertices, uv);
 
     image = sflResGetBaseRaster(0);
     width = (float)image[3];
@@ -502,7 +501,7 @@ void sflPanelStartOpening(void)
     uv[1] = 0.0f / height;
     uv[2] = 174.0f / width;
     uv[3] = 32.0f / height;
-    bpTexSetQuadUvRect(&work->base, uv);
+    bpTexSetQuadUvRect(work->base.vertices, uv);
 
     work->frame = 0;
     work->mode = SFL_PANEL_MODE_OPENING;
@@ -545,7 +544,7 @@ void sflPanelStartDoubleUpGlow(void)
             uv[1] = v0;
             uv[2] = u1;
             uv[3] = v1;
-            bpTexSetQuadUvRect(&work->effect[i], uv);
+            bpTexSetQuadUvRect(work->effect[i].vertices, uv);
             i++;
         }
     }
@@ -569,7 +568,7 @@ void sflPanelStartDoubleUpGlow(void)
             uv[1] = v0;
             uv[2] = u1;
             uv[3] = v1;
-            bpTexSetQuadUvRect(&work->glow[i], uv);
+            bpTexSetQuadUvRect(work->glow[i].vertices, uv);
             i++;
         }
     }
@@ -611,7 +610,7 @@ void sflPanelStartLastChanceGlow(void)
         uv[1] = v0;
         uv[2] = u1;
         uv[3] = v1;
-        bpTexSetQuadUvRect(&work->effect[i], uv);
+        bpTexSetQuadUvRect(work->effect[i].vertices, uv);
         i++;
     }
 
@@ -628,7 +627,7 @@ void sflPanelStartLastChanceGlow(void)
         uv[1] = v0;
         uv[2] = u1;
         uv[3] = v1;
-        bpTexSetQuadUvRect(&work->glow[i], uv);
+        bpTexSetQuadUvRect(work->glow[i].vertices, uv);
         i++;
     }
 

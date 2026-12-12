@@ -6,26 +6,13 @@
 #include "Utils.h"
 #include "rw/rtquat.h"
 #include "rw/rwplcore.h"
+#include "Main/Battle/Panel/sfl_dataTwinTypes.h"
 
 /*
  * Layout of the 0x600-byte panel embedded in each result entry
  * (initialized by sflDataInitPanel / sflDataSetupLayoutPanel).
  */
-typedef struct SflResultPanel
-{
-    u32 flags;                  // 0x000
-    u32 type;                   // 0x004
-    u32 pad_0x08[2];            // 0x008
-    RtQuat rotation;            // 0x010
-    RwV3d position;             // 0x020
-    RwV3d scale;                // 0x02c
-    void *model;                // 0x038
-    f32 elapsed;                // 0x03c
-    u8 color[4];                // 0x040
-    u8 pad_0x44[0x10];         // 0x044
-    u16 pad_54;                // 0x054. Two-byte gap: no function reads or writes it
-    u8 pad_0x56[0x5aa];        // 0x056
-} SflResultPanel;
+typedef PscModel SflResultPanel;
 
 typedef char SflResultPanel_size_must_be_0x600[
     sizeof(SflResultPanel) == 0x600 ? 1 : -1];
@@ -127,13 +114,14 @@ typedef char SflResultWork_size_must_be_0x3520[
 extern SflResultWork* gBrReward; // 007ce2e0
 
 /* Panel and pose helpers the result screens call (retail gc_model, sfl_data, gc_pose). */
-void sflDataSetupLayoutPanel(void* panel);
-void sflDataSetupFramePanel(void* panel);
-void pscModelSetSuitSpriteId(void* panel, u32 majorId, u32 minorId);
+void sflDataSetupLayoutPanel(PscModel* panel);
+void sflDataSetupQuadPanel(PscModel* panel);
+void sflDataSetupFramePanel(PscModel* panel);
+void pscModelSetSuitSpriteId(PscModel* panel, u32 majorId, u32 minorId);
 void brRewardAdvanceState(void);
 u32 gcResHasPendingRequests(void);
 u32 sflCardIsExiting(void);
-void sflDataUpdatePanelModel(void* panel);
+void sflDataUpdatePanelModel(PscModel* panel);
 void brRewardAnimateCurrentEntry(void);
 void brRewardReleaseResources(void);
 u32 brRewardHasEntry(const SflResultEntryHeader* request);

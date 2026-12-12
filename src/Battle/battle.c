@@ -782,7 +782,7 @@ u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous)
     {
         return false;
     }
-    source = (u8*)gBtlResCdvd->fileMemory;
+    source = (u8*)gBtlResCdvd->request.fileMemory;
     for (i = 0; (output = ((const BtlResSlot*)descriptor)[i + 1].output) != NULL; i++)
     {
         size = *(u32*)source;

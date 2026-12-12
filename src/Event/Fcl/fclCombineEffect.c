@@ -53,6 +53,7 @@
 #include "Scene/resrcManager.h"
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
+extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 extern u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags);
 extern u8 psModelIsAnimEnded(KwlnTask* task);
 u32 fclCmbEffCmdSetItemFlags(FclCmbEffWork *work, FclCmbEffCmdNode *node);
@@ -79,7 +80,6 @@ void fclDrawPackSprite();
  * declarations are needed). */
 
 static float sCombinePanelRingTilt; // 007cda68. Fusion ingredient panel ring tilt, in degrees
-extern f32 pscModelPanelScale(const f32 *value,f32 scale);
 void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task);
@@ -189,7 +189,7 @@ u32 fclCmbEffIsBusy(KwlnTask *task)
 }
 
 // FUN_004173E0
-u32 fclCmbEffGetModelTask(KwlnTask *task)
+KwlnTask *fclCmbEffGetModelTask(KwlnTask *task)
 {
     FclCmbEffWork *work;
 
@@ -377,15 +377,13 @@ u32 fclCmbEffInitLoad(FclCmbEffWork *work)
     return 0;
 }
 
-extern void func_00209f00(void *panel);
-extern void pscModelSetPersonaSpriteId(void *panel, s32 id);
+extern void pscModelSetPersonaSpriteId(PscModel *panel, s32 id);
 extern void func_0020cc80(void *panel, const RwRGBA *color);
-extern void pscModelSetAxisScale(void *panel, const RwV3d *scale);
-extern void pscModelSetCameraFrame(void *panel, RwFrame *frame);
+extern void pscModelSetCameraFrame(PscModel *panel, RwFrame *frame);
 extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
-extern void psModelSetPersona(u32 object, u32 value);
-extern u32 psModelIsReady(u32 task);
+extern u32 psModelSetPersona(KwlnTask* task, u32 personaId);
+extern u32 psModelIsReady(KwlnTask* task);
 /* measured: fclCmbEffUpdateLoad nd ~2 -> 0 with opt_loop_invariants on (the index-first addu of the panel id loops flips to base-first). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -451,7 +449,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                 break;
             }
             if (load->file != NULL) {
-                load->fileData = load->file->fileMemory;
+                load->fileData = load->file->request.fileMemory;
             }
             item = fclCmbEffPoolAddItem(work->pool, request->key.id);
             item->object = mdlEffectCreateFromResource(load->fileData);
@@ -472,7 +470,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                 break;
             }
             if (load->file != NULL) {
-                load->fileData = load->file->fileMemory;
+                load->fileData = load->file->request.fileMemory;
             }
             if (load->stream == NULL) {
                 load->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, request->path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "fclCombineEffect.c", 0x361);
@@ -521,7 +519,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
             gcResUpdate();
             if (finished != 0 || H_Cdvd_IsFileLoaded(load->file) != 0) {
                 if (load->file != NULL) {
-                    load->fileData = load->file->fileMemory;
+                    load->fileData = load->file->request.fileMemory;
                 }
                 gcResLoadResourcePack(load->fileData);
                 if (load->file != NULL) {
@@ -544,7 +542,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                     panel = fclCmbEffPoolAddItem(work->pool, (s16)(((i & 0xff) << 8) | FCLCMBEFF_ITEM_PANEL));
                     panel->flags |= FCLCMBEFF_PASS_SP;
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
-                    func_00209f00(panel->object);
+                    sflDataSetupLayoutPanel(panel->object);
                     pscModelSetPersonaSpriteId(panel->object, work->init.ingredientIds[i]);
                     func_0020cc80(panel->object, &color);
                     pscModelSetAxisScale(panel->object, &scale);
@@ -788,8 +786,8 @@ u32 fclCmbEffCmdSetPosition(FclCmbEffWork* work, FclCmbEffCmdNode* node)
             screen[1] = (f32)(command->arg1 / 0xffff);
             scale = (f32)(command->arg2 / 0xffff);
             scale = pscModelPanelScale(item->object, scale);
-            pscModelScreenPos((s32)item->object, screen, scale, &position);
-            pscModelSetSpritePosition(item->object, &position.x);
+            pscModelScreenPos(item->object, screen, scale, &position);
+            pscModelSetSpritePosition(item->object, &position);
         }
         break;
     case FCLCMBEFF_ITEM_SCENE:
@@ -875,7 +873,7 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     FclCmbEffItem *item;
     RwFrame *frame;
     RwMatrix matrix;
-    f32 position[3];
+    RwV3d position;
     f32 screen[2];
     f32 base;
     f32 wave;
@@ -892,7 +890,7 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         case FCLCMBEFF_ITEM_MODEL:
             break;
         case FCLCMBEFF_ITEM_PANEL:
-            pscModelGetSpritePosition(item->object, (f32 *)&node->base);
+            pscModelGetSpritePosition(item->object, &node->base);
             break;
         case FCLCMBEFF_ITEM_SCENE:
             switch (cmd->key.sub) {
@@ -908,15 +906,15 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     base = node->base.x;
     wave = 1.0f + sinf(-1.5707964f + (gPI2 * (f32)node->frame) / (f32)cmd->duration);
     delta = (base + (f32)(cmd->arg0 / 0xffff)) - base;
-    position[0] = base + (delta * wave) / 2.0f;
+    position.x = base + (delta * wave) / 2.0f;
     base = node->base.y;
     wave = 1.0f + sinf(-1.5707964f + (gPI2 * (f32)node->frame) / (f32)cmd->duration);
     delta = (base + (f32)(cmd->arg1 / 0xffff)) - base;
-    position[1] = base + (delta * wave) / 2.0f;
+    position.y = base + (delta * wave) / 2.0f;
     base = node->base.z;
     wave = 1.0f + sinf(-1.5707964f + (gPI2 * (f32)node->frame) / (f32)cmd->duration);
     delta = (base + (f32)(cmd->arg2 / 0xffff)) - base;
-    position[2] = base + (delta * wave) / 2.0f;
+    position.z = base + (delta * wave) / 2.0f;
     switch (cmd->key.kind) {
     case FCLCMBEFF_ITEM_EFFECT:
     case FCLCMBEFF_ITEM_MESH:
@@ -927,14 +925,14 @@ u32 fclCmbEffCmdMove(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         screen[1] = (f32)(cmd->arg1 / 0xffff);
         scale = (f32)(cmd->arg2 / 0xffff);
         scale = pscModelPanelScale(item->object, scale);
-        pscModelScreenPos((s32)item->object, screen, scale, position);
-        pscModelSetSpritePosition(item->object, position);
+        pscModelScreenPos(item->object, screen, scale, &position);
+        pscModelSetSpritePosition(item->object, &position);
         break;
     case FCLCMBEFF_ITEM_SCENE:
         switch (cmd->key.sub) {
         case 1:
             matrix = frame->modelling;
-            matrix.pos = *(RwV3d *)position;
+            matrix.pos = position;
             RwFrameTransform(frame, &matrix, 0);
             break;
         case FCLCMBEFF_SCENE_NPC_MODEL:
@@ -1056,7 +1054,7 @@ u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             s16 phase = cmd->arg0 >> 16;
             u16 duration = (u16)cmd->arg1;
             u16 flags = (u16)(cmd->arg1 >> 16);
-            psModelStartAnim((KwlnTask*)work->sceneHandle, phase, duration, flags);
+            psModelStartAnim(work->sceneHandle, phase, duration, flags);
             break;
         }
         }
@@ -1127,10 +1125,10 @@ u32 fclCmbEffCmdPlayResultAnim(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 
     if (node->frame == 0) {
         f32 start = datPsModelGetStartAnimation(0, fusionId);
-        psModelStartAnim((KwlnTask*)work->sceneHandle, (s16)(s32)start, 0, 0);
+        psModelStartAnim(work->sceneHandle, (s16)(s32)start, 0, 0);
     }
 
-    if (psModelIsAnimEnded((KwlnTask*)work->sceneHandle)) {
+    if (psModelIsAnimEnded(work->sceneHandle)) {
         u16 skipReset[] = {1, 11, 21, 45, 52, 57, 97, 107, 113, 141, 143, 163, 169};
         u32 i;
         for (i = 0; i < 13; i++) {
@@ -1138,7 +1136,7 @@ u32 fclCmbEffCmdPlayResultAnim(FclCmbEffWork* work, FclCmbEffCmdNode* node)
                 return 1;
             }
         }
-        psModelStartAnim((KwlnTask*)work->sceneHandle, 0, 30, 1);
+        psModelStartAnim(work->sceneHandle, 0, 30, 1);
         return 1;
     }
     node->frame++;
@@ -1305,7 +1303,7 @@ u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                     position.y += center.y;
                     position.z += center.z;
                     RtQuatRotate(&sprite->rotation, &spinAxis, sCombinePanelRingTilt, rwCOMBINEREPLACE);
-                    pscModelSetSpritePosition(sprite, &position.x);
+                    pscModelSetSpritePosition(sprite, &position);
                 }
             }
             effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, FCLCMBEFF_ITEM_MESH);
@@ -1400,7 +1398,7 @@ u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
             position.z += center.z;
             RtQuatRotate(&sprite->rotation, &spinAxis, -35.0f, rwCOMBINEREPLACE);
             RtQuatRotate(&sprite->rotation, &tiltAxis, 180.0f, rwCOMBINEPOSTCONCAT);
-            pscModelSetSpritePosition(sprite, &position.x);
+            pscModelSetSpritePosition(sprite, &position);
             panels->visibleMask &= ~mask;
         }
     }
@@ -1477,7 +1475,7 @@ u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
         position.x += center.x;
         position.y += center.y;
         position.z += center.z;
-        pscModelSetSpritePosition(sprite, &position.x);
+        pscModelSetSpritePosition(sprite, &position);
     }
     node->frame++;
     return (f32)node->frame > 5.0f;

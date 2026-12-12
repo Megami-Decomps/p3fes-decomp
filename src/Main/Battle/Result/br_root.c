@@ -238,7 +238,7 @@ extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
 
 extern void sflCameraInit(void* work);
-extern void gcPoseInit(void* work);
+extern void gcPoseInit(GcPoseManager* work);
 
 extern void sflGroundDraw(void);
 extern void sflCardDraw(void);
@@ -250,15 +250,12 @@ extern void sflPselOverlayShutdown(void);
 extern void sflScriptClearWork(void);
 extern void sflCameraShutdown(void);
 
-extern void func_0024fd10(void *pose);
 extern void sflCameraInitNode(void *node);
 extern void sflCameraRegisterNode(s32 id, void *node);
 extern void sflCameraSetPositionPose(void *node, void *pose);
 extern void sflCameraSetTargetPose(void *node, void *pose);
 extern void sflCameraSetCamera(void *camera);
 extern void sflCameraActivateNode(s32 id);
-extern void pscModelSetAxisScale(void *work, const f32 *value);
-extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
@@ -266,7 +263,6 @@ extern void sflResRequestBaseArchive(void);
 extern void *sflResGetBaseDataFile(s32 index);
 extern u16 datGetItemCount(s16 pcId, s16 itemId);
 extern void datSetMoney(u32 money);
-extern void pscModelSetSpritePosition(void *work, const float *value);
 extern void sflResRequestTutorialArchive(void);
 
 
@@ -1708,16 +1704,16 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     RwCameraSetViewWindow(kwlnGetMainCamera(), &viewWindow);
     work->flags |= BR_CARD_FLAG_ACTIVE;
     work->flags |= BR_CARD_FLAG_FIRST_UPDATE;
-    gcResInit(work->gcResWork);
+    gcResInit(&work->gcResWork);
     sflResInit(&work->resources);
     sflGroundInit(&work->groundMemory);
-    sflPanelInit(work->groundWork);
+    sflPanelInit(&work->groundWork);
     sflPanelActivate();
-    gcPoseInit(work->poseManager);
+    gcPoseInit(&work->poseManager);
     sflCameraInit(work->cameraWork);
     sflCardInit(&work->card);
     sflScriptInit(&work->scriptWork);
-    sflCursorInit(work->cursorWork);
+    sflCursorInit(&work->cursorWork);
     brRewardInit(&work->result);
     sflPselInit(&work->pselWork);
     sflPselOverlayInit(&work->overlay);
@@ -2427,29 +2423,29 @@ void brRootDestroyTaskHierarchy(KwlnTask *task)
 void brRootInitShuffleCamera(KwlnTask* task)
 {
     BrCardWork* work = (BrCardWork*)task->workData;
-    f32 rect[3];
+    RwV3d position;
 
     RwCameraSetNearClipPlane(kwlnGetMainCamera(), 1.0f);
     gcResRequestMiscCardTexture();
     work->reservedEntryCount = 0;
-    rect[0] = 0.0f;
-    rect[1] = 100.0f;
-    rect[2] = 0.0f;
-    func_0024fd10(work->cameraFrom);
-    gcPoseSetPosition(work->cameraFrom, rect);
-    gcPoseRegister(work->cameraFrom);
-    gcPoseStart(work->cameraFrom);
-    rect[0] = 0.0f;
-    rect[1] = 100.0f;
-    rect[2] = 200.0f;
-    func_0024fd10(work->cameraTo);
-    gcPoseSetPosition(work->cameraTo, rect);
-    gcPoseRegister(work->cameraTo);
-    gcPoseStart(work->cameraTo);
+    position.x = 0.0f;
+    position.y = 100.0f;
+    position.z = 0.0f;
+    gcPose0024fd10(&work->cameraFrom);
+    gcPoseSetPosition(&work->cameraFrom, &position);
+    gcPoseRegister(&work->cameraFrom);
+    gcPoseStart(&work->cameraFrom);
+    position.x = 0.0f;
+    position.y = 100.0f;
+    position.z = 200.0f;
+    gcPose0024fd10(&work->cameraTo);
+    gcPoseSetPosition(&work->cameraTo, &position);
+    gcPoseRegister(&work->cameraTo);
+    gcPoseStart(&work->cameraTo);
     sflCameraInitNode(work->cameraState);
     sflCameraRegisterNode(0, work->cameraState);
-    sflCameraSetPositionPose(work->cameraState, work->cameraFrom);
-    sflCameraSetTargetPose(work->cameraState, work->cameraTo);
+    sflCameraSetPositionPose(work->cameraState, &work->cameraFrom);
+    sflCameraSetTargetPose(work->cameraState, &work->cameraTo);
     sflCameraSetCamera(kwlnGetMainCamera());
     sflCameraActivateNode(0);
     work->groundReady = 1;

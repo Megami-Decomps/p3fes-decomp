@@ -47,36 +47,6 @@ typedef struct MdlEffectRingParameters {
     u8 geometryFlag; /* +0x3C */
 } MdlEffectRingParameters;
 
-/* Parameters and output entry of the direction initialiser (`mdlEffectInitDirectionEntry`). */
-typedef struct MdlEffectDirectionParameters {
-    u8 pad0[0x10];
-    u8 randomDirection; /* +0x10 */
-    u8 pad11[3];
-    f32 direction[3]; /* +0x14 */
-    u8 pad20[4];
-    f32 speed; /* +0x24 */
-    f32 speedSpread; /* +0x28 */
-    u8 pad2C[8];
-    u32 faceMode; /* +0x34 */
-    u8 pad38[0x24];
-    u8 *entries; /* +0x5C */
-} MdlEffectDirectionParameters;
-
-typedef struct MdlEffectDirectionEntry {
-    f32 direction[3];
-    f32 angle; /* +0x0C */
-    f32 speed; /* +0x10 */
-    s8 face; /* +0x14 */
-} MdlEffectDirectionEntry;
-
-/* Six-colour palette of the palette-blend callback (`mdlEffectMultiplyPaletteColorVU`): the cycle length is split into six
- * segments and the live colour is the blend of two neighbouring entries. */
-typedef struct MdlEffectPaletteParameters {
-    u8 pad0[0x38];
-    s32 duration; /* +0x38 */
-    s32 colors[6]; /* +0x3C */
-} MdlEffectPaletteParameters;
-
 typedef struct MdlEffectWindWork {
     u8 * entries; /* +0x0 */
     EffGeometryBlock * geometry; /* +0x4 */

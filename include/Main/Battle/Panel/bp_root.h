@@ -5,6 +5,8 @@
 #include "rw/std/stddef.h"
 #include "rw/rwplcore.h"
 #include "Main/Battle/Cmd/bsa_main.h"
+#include "Main/Battle/Cmd/bcm_main.h"
+#include "Main/Battle/Panel/baus_main.h"
 #include "Main/Battle/Cmd/bpp_main.h"
 #include "Main/Battle/Cmd/bp_res.h"
 #include "Main/Battle/Cmd/bp_tut.h"
@@ -29,8 +31,10 @@ typedef struct BpRootWork
     u32 selectionMode;                   // 0x0000c // Provisional name: 'selection mode' is the reading of one request function
     u32 analyzeUnitId;          // 0x00010
     u8 pad_0014[0xc];             // 0x00014
-    u8 command[0x77c0];        // 0x00020
-    u8 autoSupport[0x4760];    // 0x077e0
+    BcmWork command;           // 0x00020
+    u8 pad_77d4[0x77c0 - sizeof(BcmWork)];
+    BattlePanelWork autoSupport; // 0x077e0
+    u8 pad_a134[0x4760 - sizeof(BattlePanelWork)];
     BppMainWork partyPanels;    // 0x0bf40. The party status panels (bppMainInit initialises them)
     BsaWork analyze;            // 0x119b0
     BseSelectionWork selection; // 0x1c080
@@ -56,6 +60,8 @@ typedef struct BpRootWork
 } BpRootWork;
 
 typedef char BpRootWork_size_must_be_0x35030[sizeof(BpRootWork) == 0x35030 ? 1 : -1];
+typedef char BpRootSupportOffset[offsetof(BpRootWork, autoSupport) == 0x77e0 ? 1 : -1];
+typedef char BpRootPartyOffset[offsetof(BpRootWork, partyPanels) == 0xbf40 ? 1 : -1];
 typedef char BpRootWork_persona_at_0x34f00[offsetof(BpRootWork, persona) == 0x34f00 ? 1 : -1];
 typedef char BpRootWork_endScreen_at_0x34f10[offsetof(BpRootWork, endScreen) == 0x34f10 ? 1 : -1];
 

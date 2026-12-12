@@ -603,13 +603,13 @@ void bpcStartSelection(u32 mode)
         frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
         frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         frame = bpTexGetFrame(statusAtlas, 0x43);
-        bpTexSetQuadFrame(&work->descriptionSprites[0], frame);
-        bpTexSetQuadFrameMode(&work->descriptionSprites[1], frame, 1);
-        bpTexSetQuadFrame(&work->descriptionSprites[2], bpTexGetFrame(statusAtlas, 0x44));
-        bpTexSetQuadFrame(&work->descriptionSprites[3], bpTexGetFrame(statusAtlas, 0));
+        bpTexSetQuadFrame(work->descriptionSprites[0].vertices, frame);
+        bpTexSetQuadFrameMode(work->descriptionSprites[1].vertices, frame, 1);
+        bpTexSetQuadFrame(work->descriptionSprites[2].vertices, bpTexGetFrame(statusAtlas, 0x44));
+        bpTexSetQuadFrame(work->descriptionSprites[3].vertices, bpTexGetFrame(statusAtlas, 0));
         frame = bpTexGetFrame(statusAtlas, 0x42);
-        bpTexSetQuadFrame(&work->descriptionSprites[4], frame);
-        bpTexSetQuadFrame(&work->descriptionSprites[5], frame);
+        bpTexSetQuadFrame(work->descriptionSprites[4].vertices, frame);
+        bpTexSetQuadFrame(work->descriptionSprites[5].vertices, frame);
     }
     for (i = 0; i < (s32)work->selectedCount; i++)
     {
@@ -996,16 +996,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
-        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x11));
+        bpTexSetQuadFrame(work->affinitySprites[0].vertices, bpTexGetFrame(tex1, 0x3b));
+        bpTexSetQuadFrame(work->modifierSprites[0].vertices, bpTexGetFrame(tex3, 0x11));
         break;
     case BPC_MODIFIER_DOWN_ICON:
-        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
-        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x12));
+        bpTexSetQuadFrame(work->affinitySprites[0].vertices, bpTexGetFrame(tex1, 0x3b));
+        bpTexSetQuadFrame(work->modifierSprites[0].vertices, bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3c));
-        bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex1, 0x41));
+        bpTexSetQuadFrame(work->affinitySprites[0].vertices, bpTexGetFrame(tex1, 0x3c));
+        bpTexSetQuadFrame(work->modifierSprites[0].vertices, bpTexGetFrame(tex1, 0x41));
         break;
     }
 
@@ -1013,16 +1013,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
-        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x11));
+        bpTexSetQuadFrame(work->affinitySprites[1].vertices, bpTexGetFrame(tex1, 0x3d));
+        bpTexSetQuadFrame(work->modifierSprites[1].vertices, bpTexGetFrame(tex3, 0x11));
         break;
     case BPC_MODIFIER_DOWN_ICON:
-        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
-        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x12));
+        bpTexSetQuadFrame(work->affinitySprites[1].vertices, bpTexGetFrame(tex1, 0x3d));
+        bpTexSetQuadFrame(work->modifierSprites[1].vertices, bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3e));
-        bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex1, 0x41));
+        bpTexSetQuadFrame(work->affinitySprites[1].vertices, bpTexGetFrame(tex1, 0x3e));
+        bpTexSetQuadFrame(work->modifierSprites[1].vertices, bpTexGetFrame(tex1, 0x41));
         break;
     }
 
@@ -1030,16 +1030,16 @@ void bpcUpdateAffinitySprites(void)
     switch (state)
     {
     case 1:
-        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
-        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x11));
+        bpTexSetQuadFrame(work->affinitySprites[2].vertices, bpTexGetFrame(tex1, 0x3f));
+        bpTexSetQuadFrame(work->modifierSprites[2].vertices, bpTexGetFrame(tex3, 0x11));
         break;
     case BPC_MODIFIER_DOWN_ICON:
-        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
-        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x12));
+        bpTexSetQuadFrame(work->affinitySprites[2].vertices, bpTexGetFrame(tex1, 0x3f));
+        bpTexSetQuadFrame(work->modifierSprites[2].vertices, bpTexGetFrame(tex3, 0x12));
         break;
     case 0:
-        bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x40));
-        bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex1, 0x41));
+        bpTexSetQuadFrame(work->affinitySprites[2].vertices, bpTexGetFrame(tex1, 0x40));
+        bpTexSetQuadFrame(work->modifierSprites[2].vertices, bpTexGetFrame(tex1, 0x41));
         break;
     }
 }
@@ -1140,24 +1140,24 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
         }
         break;
     }
-    bpTexSetQuadFrame(&entry->sprites[0], bpTexGetFrame(texStatus, 3));
-    bpTexSetQuadFrame(&entry->sprites[2], bpTexGetFrame(texStatus, 2));
-    bpTexSetQuadFrame(&entry->sprites[5], bpTexGetFrame(texStatus, 0x2c));
-    bpTexSetQuadFrame(&entry->sprites[6], bpTexGetFrame(texStatus, 0x45));
-    bpTexSetQuadFrame(&entry->sprites[4], bpTexGetFrame(texStatus, 1));
-    bpTexSetQuadFrame(&entry->sprites[3], bpTexGetFrame(texCursor, 4));
+    bpTexSetQuadFrame(entry->sprites[0].vertices, bpTexGetFrame(texStatus, 3));
+    bpTexSetQuadFrame(entry->sprites[2].vertices, bpTexGetFrame(texStatus, 2));
+    bpTexSetQuadFrame(entry->sprites[5].vertices, bpTexGetFrame(texStatus, 0x2c));
+    bpTexSetQuadFrame(entry->sprites[6].vertices, bpTexGetFrame(texStatus, 0x45));
+    bpTexSetQuadFrame(entry->sprites[4].vertices, bpTexGetFrame(texStatus, 1));
+    bpTexSetQuadFrame(entry->sprites[3].vertices, bpTexGetFrame(texCursor, 4));
     switch (work->mode) {
     case 0:
     case 1:
-        bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texStatus, 4));
+        bpTexSetQuadFrame(entry->sprites[1].vertices, bpTexGetFrame(texStatus, 4));
         break;
     case BPC_MODE_ANALYZE:
-        bpTexSetQuadFrame(&entry->sprites[1], bpTexGetFrame(texOrder, 0x37));
+        bpTexSetQuadFrame(entry->sprites[1].vertices, bpTexGetFrame(texOrder, 0x37));
         if (entry->flags & BPC_ENTRY_UNANALYZED) {
-            bpTexSetQuadFrame(&entry->selectionSprite, bpTexGetFrame(texOrder, 0x39));
+            bpTexSetQuadFrame(entry->selectionSprite.vertices, bpTexGetFrame(texOrder, 0x39));
         }
-        bpTexSetQuadFrame(&entry->targetSprites[1], bpTexGetFrame(texStatus, 8));
-        bpTexSetQuadFrame(&entry->targetSprites[0], bpTexGetFrame(texOrder, 0x3d));
+        bpTexSetQuadFrame(entry->targetSprites[1].vertices, bpTexGetFrame(texStatus, 8));
+        bpTexSetQuadFrame(entry->targetSprites[0].vertices, bpTexGetFrame(texOrder, 0x3d));
         break;
     }
 }
@@ -1598,13 +1598,13 @@ void bpcDraw(void)
                 corner->x += entryX;
                 corner->y += entryY;
             }
-            bpTexSetQuadCorners(&entry->sprites[0], &corners[0].x);
+            bpTexSetQuadCorners(entry->sprites[0].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            bpTexSetQuadColor(&entry->sprites[0], &color.r);
+            bpTexSetQuadColor(entry->sprites[0].vertices, &color.r);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1714,19 +1714,19 @@ void bpcDraw(void)
             corners[0].y = screenY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            bpTexSetQuadRect(&entry->sprites[1], &corners[0].x);
+            bpTexSetQuadRect(entry->sprites[1].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            bpTexSetQuadColor(&entry->sprites[1], &color.r);
+            bpTexSetQuadColor(entry->sprites[1].vertices, &color.r);
             statusFrame = bpTexGetFrame(statusAtlas, 2);
             corners[0].x = entryX - (f32)(statusFrame->width / 2);
             corners[0].y = entryY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            bpTexSetQuadRect(&entry->sprites[2], &corners[0].x);
+            bpTexSetQuadRect(entry->sprites[2].vertices, &corners[0].x);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1742,7 +1742,7 @@ void bpcDraw(void)
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            bpTexSetQuadColor(&entry->sprites[2], &color.r);
+            bpTexSetQuadColor(entry->sprites[2].vertices, &color.r);
             /* Rotate the selection marker around its own offset center. */
             iconFrame = bpTexGetFrame(statusAtlas, 0x2c);
             {
@@ -1783,7 +1783,7 @@ void bpcDraw(void)
                     corner->y += pivotY;
                 }
             }
-            bpTexSetQuadCorners(&entry->sprites[5], &corners[0].x);
+            bpTexSetQuadCorners(entry->sprites[5].vertices, &corners[0].x);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1799,7 +1799,7 @@ void bpcDraw(void)
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            bpTexSetQuadColor(&entry->sprites[5], &color.r);
+            bpTexSetQuadColor(entry->sprites[5].vertices, &color.r);
             modeOrFlags = work->mode;
             switch (modeOrFlags) {
             case 0:
@@ -1815,13 +1815,13 @@ void bpcDraw(void)
             corners[0].y = entryY - (f32)(statusFrame->height / 2);
             corners[1].x = (f32)statusFrame->width;
             corners[1].y = (f32)statusFrame->height;
-            bpTexSetQuadRect(&entry->sprites[6], &corners[0].x);
+            bpTexSetQuadRect(entry->sprites[6].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             effect = opacity * 255.0f;
             color.a = (u8)effect;
-            bpTexSetQuadColor(&entry->sprites[6], &color.r);
+            bpTexSetQuadColor(entry->sprites[6].vertices, &color.r);
             /* Slide the HP gauge out while the entry disappears. */
             switch (work->mode) {
             case 0:
@@ -1855,12 +1855,12 @@ void bpcDraw(void)
                 corners[0].y = entryY;
                 corners[1].x = (f32)iconFrame->width;
                 corners[1].y = (f32)iconFrame->height;
-                bpTexSetQuadRect(&entry->sprites[4], &corners[0].x);
+                bpTexSetQuadRect(entry->sprites[4].vertices, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = (u8)(effect * 255.0f);
-                bpTexSetQuadColor(&entry->sprites[4], &color.r);
+                bpTexSetQuadColor(entry->sprites[4].vertices, &color.r);
                 frame = bpTexGetFrame(cursorAtlas, 4);
                 bpTexGetFrameUv(frame, &bounds[0].x);
                 {
@@ -1871,18 +1871,18 @@ void bpcDraw(void)
                 corners[0].y = bounds[0].y;
                 corners[1].x = fillWidth;
                 corners[1].y = bounds[1].y - bounds[0].y;
-                bpTexSetQuadUvRect(&entry->sprites[3], &corners[0].x);
+                bpTexSetQuadUvRect(entry->sprites[3].vertices, &corners[0].x);
                 corners[0].x = entryX + 8.0f + opacity;
                 corners[0].y = entryY + 4.0f;
                 corners[1].x = (f32)frame->width * hpRatio;
                 corners[1].y = (f32)frame->height;
-                bpTexSetQuadRect(&entry->sprites[3], &corners[0].x);
+                bpTexSetQuadRect(entry->sprites[3].vertices, &corners[0].x);
                 }
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = (u8)(effect * 255.0f);
-                bpTexSetQuadColor(&entry->sprites[3], &color.r);
+                bpTexSetQuadColor(entry->sprites[3].vertices, &color.r);
                 break;
             }
             switch (work->mode) {
@@ -1893,39 +1893,39 @@ void bpcDraw(void)
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                bpTexSetQuadRect(&entry->selectionSprite, &corners[0].x);
+                bpTexSetQuadRect(entry->selectionSprite.vertices, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                bpTexSetQuadColor(&entry->selectionSprite, &color.r);
+                bpTexSetQuadColor(entry->selectionSprite.vertices, &color.r);
                 opacity = bpcEntryTimerFade(entry, 2, 0, &transitionFade);
                 statusFrame = bpTexGetFrame(orderAtlas, 0x3d);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                bpTexSetQuadRect(&entry->targetSprites[0], &corners[0].x);
+                bpTexSetQuadRect(entry->targetSprites[0].vertices, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                bpTexSetQuadColor(&entry->targetSprites[0], &color.r);
+                bpTexSetQuadColor(entry->targetSprites[0].vertices, &color.r);
                 opacity = bpcEntryTimerFade(entry, 1, 0, &transitionFade);
                 statusFrame = bpTexGetFrame(statusAtlas, 8);
                 corners[0].x = entryX - (f32)(statusFrame->width / 2);
                 corners[0].y = entryY - (f32)(statusFrame->height / 2);
                 corners[1].x = (f32)statusFrame->width;
                 corners[1].y = (f32)statusFrame->height;
-                bpTexSetQuadRect(&entry->targetSprites[1], &corners[0].x);
+                bpTexSetQuadRect(entry->targetSprites[1].vertices, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 effect = opacity * 255.0f;
                 color.a = (u8)effect;
-                bpTexSetQuadColor(&entry->targetSprites[1], &color.r);
+                bpTexSetQuadColor(entry->targetSprites[1].vertices, &color.r);
                 break;
             }
         }
@@ -1956,12 +1956,12 @@ void bpcDraw(void)
         corners[0].y = 100.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        bpTexSetQuadRect(&work->descriptionSprites[0], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[0].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[0], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[0].vertices, &color.r);
         if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelLeft = (f32)iconFrame->width + 145.0f;
             panelWidth = 286.0f;
@@ -1973,12 +1973,12 @@ void bpcDraw(void)
         corners[0].y = 100.0f;
         corners[1].x = panelWidth;
         corners[1].y = (f32)iconFrame->height;
-        bpTexSetQuadRect(&work->descriptionSprites[1], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[1].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[1], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[1].vertices, &color.r);
         if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelX = 451.0f;
         } else {
@@ -1989,12 +1989,12 @@ void bpcDraw(void)
         corners[0].y = 100.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        bpTexSetQuadRect(&work->descriptionSprites[2], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[2].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[2], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[2].vertices, &color.r);
         iconFrame = bpTexGetFrame(statusAtlas, 0);
         if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             panelLeft = 116.0f;
@@ -2007,12 +2007,12 @@ void bpcDraw(void)
         corners[0].y = 54.0f;
         corners[1].x = panelWidth;
         corners[1].y = (f32)((iconFrame->height * 0x186) / 100);
-        bpTexSetQuadRect(&work->descriptionSprites[3], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[3].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[3], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[3].vertices, &color.r);
         panelX = centerX - textWidth / 2.0f;
         /* The text row is a float that retail converts at run time (lui 0x4426, cvt.w.s): not a folded literal. */
         textY = 41.5f;
@@ -2023,22 +2023,22 @@ void bpcDraw(void)
         corners[0].y = 91.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        bpTexSetQuadRect(&work->descriptionSprites[4], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[4].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[4], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[4].vertices, &color.r);
         corners[0].x = (centerX + textWidth / 2.0f + 28.0f) - 16.0f;
         corners[0].y = 91.0f;
         corners[1].x = (f32)iconFrame->width;
         corners[1].y = (f32)iconFrame->height;
-        bpTexSetQuadRect(&work->descriptionSprites[5], &corners[0].x);
+        bpTexSetQuadRect(work->descriptionSprites[5].vertices, &corners[0].x);
         color.r = 0xff;
         color.g = 0xff;
         color.b = 0xff;
         color.a = 0xff;
-        bpTexSetQuadColor(&work->descriptionSprites[5], &color.r);
+        bpTexSetQuadColor(work->descriptionSprites[5].vertices, &color.r);
         if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
             modeOrFlags = work->affinityStates[0];
             switch (modeOrFlags) {
@@ -2054,12 +2054,12 @@ void bpcDraw(void)
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            bpTexSetQuadRect(&work->affinitySprites[0], &corners[0].x);
+            bpTexSetQuadRect(work->affinitySprites[0].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            bpTexSetQuadColor(&work->affinitySprites[0], &color.r);
+            bpTexSetQuadColor(work->affinitySprites[0].vertices, &color.r);
             modeOrFlags = work->affinityStates[1];
             switch (modeOrFlags) {
             case 1:
@@ -2074,12 +2074,12 @@ void bpcDraw(void)
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            bpTexSetQuadRect(&work->affinitySprites[1], &corners[0].x);
+            bpTexSetQuadRect(work->affinitySprites[1].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            bpTexSetQuadColor(&work->affinitySprites[1], &color.r);
+            bpTexSetQuadColor(work->affinitySprites[1].vertices, &color.r);
             modeOrFlags = work->affinityStates[2];
             switch (modeOrFlags) {
             case 1:
@@ -2094,12 +2094,12 @@ void bpcDraw(void)
             corners[0].y = 113.0f;
             corners[1].x = (f32)iconFrame->width;
             corners[1].y = (f32)iconFrame->height;
-            bpTexSetQuadRect(&work->affinitySprites[2], &corners[0].x);
+            bpTexSetQuadRect(work->affinitySprites[2].vertices, &corners[0].x);
             color.r = 0xff;
             color.g = 0xff;
             color.b = 0xff;
             color.a = 0xff;
-            bpTexSetQuadColor(&work->affinitySprites[2], &color.r);
+            bpTexSetQuadColor(work->affinitySprites[2].vertices, &color.r);
             for (cornerIndex = 0; cornerIndex < 3; cornerIndex++) {
                 u32* state = &work->affinityStates[cornerIndex];
                 switch (*state) {
@@ -2117,12 +2117,12 @@ void bpcDraw(void)
                 corners[0].y = 113.0f;
                 corners[1].x = (f32)iconFrame->width;
                 corners[1].y = (f32)iconFrame->height;
-                bpTexSetQuadRect(&work->modifierSprites[cornerIndex], &corners[0].x);
+                bpTexSetQuadRect(work->modifierSprites[cornerIndex].vertices, &corners[0].x);
                 color.r = 0xff;
                 color.g = 0xff;
                 color.b = 0xff;
                 color.a = 0xff;
-                bpTexSetQuadColor(&work->modifierSprites[cornerIndex], &color.r);
+                bpTexSetQuadColor(work->modifierSprites[cornerIndex].vertices, &color.r);
             }
         }
     }

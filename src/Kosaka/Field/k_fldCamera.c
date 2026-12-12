@@ -621,7 +621,7 @@ u32 K_FldCamera_ReadCmr(HCdvd* cmrRequest, RwMatrix* matrix, f32* fov, u32* type
     {
         if (H_Cdvd_IsFileLoaded(cmrRequest))
         {
-            cmr = (CmrFile*)cmrRequest->fileMemory;
+            cmr = (CmrFile*)cmrRequest->request.fileMemory;
             if (matrix != NULL)
             {
                 *matrix = cmr->mat;
@@ -741,10 +741,10 @@ void K_FldCamera_LoadOpmap(void)
     sprintf(path, "field/table/opmap.bin");
     object = (HCdvd*)H_Cdvd_Request(path, 0);
     H_Cdvd_ReadSync(object);
-    fileSize = object->fileSize;
+    fileSize = object->request.fileSize;
     opmap = sSmapFloors = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-    fileSize = object->fileSize;
-    memcpy(opmap, object->fileMemory, fileSize);
+    fileSize = object->request.fileSize;
+    memcpy(opmap, object->request.fileMemory, fileSize);
     H_Cdvd_Destroy(object);
 }
 

@@ -54,8 +54,6 @@
 #include "Battle/btlStartInfo.h"
 #include "Graphics/Model/mdlEffectIds.h"
 extern u32 K_Scene_IsBossFloor(void);
-extern void* K_FldFrame_StartEplSlot(void* eplTask, const RwV3d* pos);
-extern void K_FldFrame_SetEplSlotStatus(void* task, void* index, u32 value);
 extern KwlnTask* K_FldUnit_CreateBadstatCtlTask(KwlnTask* parent, FldUnit* unit);
 typedef struct FldUnitNode
 {
@@ -1086,12 +1084,12 @@ u32 K_FldEvent_InstallTableData(void* resource)
         if (H_Cdvd_IsFileLoaded(cdvd) != false)
         {
             K_FldEvent_ReleaseTableData();
-            K_Field_Get()->tableCount = cdvd->fileSize / 0x2c;
-            fileSize = cdvd->fileSize;
+            K_Field_Get()->tableCount = cdvd->request.fileSize / 0x2c;
+            fileSize = cdvd->request.fileSize;
             K_Field_Get()->tableData = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
             field = K_Field_Get();
-            fileSize = cdvd->fileSize;
-            memcpy(field->tableData, cdvd->fileMemory, fileSize);
+            fileSize = cdvd->request.fileSize;
+            memcpy(field->tableData, cdvd->request.fileMemory, fileSize);
             H_Cdvd_Destroy(cdvd);
             return true;
         }
@@ -1305,7 +1303,6 @@ extern void K_Encount_DestroyTasks(void);
 extern void K_FldUnit_ApplyPcWeaponAnims(void);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
-extern void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, void* handle, const RwMatrix* matrix);
 extern u32 K_Fldrc_IsFpcLoaded(void);
 extern s32 K_Data_SelectNpcTalkMessage(void* record, void* conditions, s32 byteSize);
 extern void func_003c72d0(void* script);
@@ -1408,8 +1405,8 @@ static inline void K_FldEvent_SwingHitLine(FldEvent* work, const RwMatrix* swing
 void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
 {
     s32 modelReady;
-    void* hitHandle;
-    void* effectHandle;
+    s32 hitHandle;
+    s32 effectHandle;
     s32 blend;
     s32 flagIds[3];
     FldObject* object;

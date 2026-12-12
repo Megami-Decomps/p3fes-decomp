@@ -54,10 +54,10 @@ u32 btlCameraCommandHasFlag4000(BtlCamera* camera);
 u32 btlCameraAnyTargetIsDead(BtlCamera* camera);
 /* Target-local ABI aliases for btlCameraInitStateWin. */
 void btlCameraClearUnitFadeFlags(void);
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up);
+void btlCameraBuildLookAtFrame(RwMatrix* frame, const RwV3d* eye, const RwV3d* target, const RwV3d* up);
 extern u8 gBtlAttackDownCameraScriptShinjiroMetisDefault[];
 void btlCameraClearUnitFadeFlags(void);
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up);
+void btlCameraBuildLookAtFrame(RwMatrix* frame, const RwV3d* eye, const RwV3d* target, const RwV3d* up);
 /* b6070 exact call signatures */
 
 extern void btlCameraAdvanceKeyframes(BtlCamera* curve, f32 step);
@@ -872,7 +872,7 @@ void btlCameraKeyFrameCopy3(BtlCameraKeyFrame *destination, const BtlCameraKeyFr
 // FUN_002A4530
 
 
-void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const RwV3d* up)
+void btlCameraBuildLookAtFrame(RwMatrix* frame, const RwV3d* eye, const RwV3d* target, const RwV3d* up)
 {
   RwV3d diff;
   RwV3d cross1;
@@ -896,13 +896,12 @@ void btlCameraBuildLookAtFrame(RwMatrix* frame, RwV3d* eye, RwV3d* target, const
   return;
 }
 // FUN_002A4690
-void btlCameraLookAtQuat(void* out, const void* first, const void* second, const RwV3d* config)
+void btlCameraLookAtQuat(RtQuat* out, const void* position, const RwV3d* focus, const RwV3d* up)
 {
-  u8 matrix[64];
+  RwMatrix matrix;
 
-  btlCameraBuildLookAtFrame((RwMatrix*)matrix, (RwV3d*)second, (RwV3d*)first,
-               config);
-  RtQuatConvertFromMatrix((RtQuat*)out, (const RwMatrix*)matrix);
+  btlCameraBuildLookAtFrame(&matrix, focus, position, up);
+  RtQuatConvertFromMatrix(out, &matrix);
 }
 /* Main per-frame battle camera function: selects the boss or default camera state entry, runs the state's update,
  * updates the curve, writes the pose into the main camera frame and FOV, and fades blocking units when the state asks
@@ -2452,7 +2451,7 @@ void btlCameraFrameActionTargeting(BtlCamera* camera, s32 unused)
     frames[0].pos.x = focus.x + x;
     frames[0].pos.y = focus.y + y;
     frames[0].pos.z = focus.z + z;
-    btlCameraLookAtQuat(&frames[0].rot, &frames[0], &focus, &gBtlAxisY);
+    btlCameraLookAtQuat(&frames[0].rot, &frames[0].pos, &focus, &gBtlAxisY);
     mdlEffectStartCrossfade(0xc);
     btlCameraClampOffsetToLimit(&frames[0], &frames[0].pos);
     btlCameraClampOffsetToLimit(&frames[1], &frames[1].pos);
@@ -2746,7 +2745,7 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
     RwV3d direction;
     RwV3d transformed;
     RwV3d base;
-    f32 work[14];
+    BtlCameraKeyFrame frames[2];
     BtlUnit* unit;
     BtlUnit* persona;
     f32 radius1;
@@ -2822,14 +2821,14 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         direction.y = candidate.y - base.y;
         direction.z = candidate.z - base.z;
         RwV3dNormalize(&direction, &direction);
-        btlCameraLookAtQuat((work + 10), &candidate, &base, &gBtlAxisY);
+        btlCameraLookAtQuat(&frames[1].rot, &candidate, &base, &gBtlAxisY);
         radius1 = scale / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
         candidate.x = direction.x * radius1;
         candidate.y = direction.y * radius1;
         candidate.z = direction.z * radius1;
-        work[7] = base.x + candidate.x;
-        work[8] = base.y + candidate.y;
-        work[9] = base.z + candidate.z;
+        frames[1].pos.x = base.x + candidate.x;
+        frames[1].pos.y = base.y + candidate.y;
+        frames[1].pos.z = base.z + candidate.z;
         base = center1;
         f = 0.75f * height1;
         base.y = f;
@@ -2839,14 +2838,14 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         candidate.x = direction.x + base.x;
         candidate.y = direction.y + base.y;
         candidate.z = direction.z + base.z;
-        btlCameraLookAtQuat((work + 3), &candidate, &base, &gBtlAxisY);
+        btlCameraLookAtQuat(&frames[0].rot, &candidate, &base, &gBtlAxisY);
         f = 0.75f * radius1;
         candidate.x = transformed.x * f;
         candidate.y = transformed.y * f;
         candidate.z = transformed.z * f;
-        work[0] = base.x + candidate.x;
-        work[1] = base.y + candidate.y;
-        work[2] = base.z + candidate.z;
+        frames[0].pos.x = base.x + candidate.x;
+        frames[0].pos.y = base.y + candidate.y;
+        frames[0].pos.z = base.z + candidate.z;
     }
     else
     {
@@ -2867,7 +2866,7 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         direction.y = candidate.y - base.y;
         direction.z = candidate.z - base.z;
         RwV3dNormalize(&direction, &direction);
-        btlCameraLookAtQuat((work + 10), &candidate, &base, &gBtlAxisY);
+        btlCameraLookAtQuat(&frames[1].rot, &candidate, &base, &gBtlAxisY);
         halfHeight = 0.5f * height2;
         if (radius2 > halfHeight)
             radius1 = (1.25f * radius2) /
@@ -2879,9 +2878,9 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         candidate.x = direction.x * radius1;
         candidate.y = direction.y * radius1;
         candidate.z = direction.z * radius1;
-        work[7] = base.x + candidate.x;
-        work[8] = base.y + candidate.y;
-        work[9] = base.z + candidate.z;
+        frames[1].pos.x = base.x + candidate.x;
+        frames[1].pos.y = base.y + candidate.y;
+        frames[1].pos.z = base.z + candidate.z;
         base = center1;
         base.y = height1;
         direction.x = transformed.x * radius2;
@@ -2890,19 +2889,19 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         candidate.x = direction.x + base.x;
         candidate.y = direction.y + base.y;
         candidate.z = direction.z + base.z;
-        btlCameraLookAtQuat((work + 3), &candidate, &base, &gBtlAxisY);
+        btlCameraLookAtQuat(&frames[0].rot, &candidate, &base, &gBtlAxisY);
         f = 0.6f * radius1;
         candidate.x = transformed.x * f;
         candidate.y = transformed.y * f;
         candidate.z = transformed.z * f;
-        work[0] = base.x + candidate.x;
-        work[1] = base.y + candidate.y;
-        work[2] = base.z + candidate.z;
+        frames[0].pos.x = base.x + candidate.x;
+        frames[0].pos.y = base.y + candidate.y;
+        frames[0].pos.z = base.z + candidate.z;
     }
-    if (work[1] < 25.0f) work[1] = 25.0f;
-    if (work[8] < 25.0f) work[8] = 25.0f;
+    if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
+    if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
     btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-    btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)work, (BtlCameraKeyFrame *)(work + 7), 1);
+    btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     btlCameraSetCurveDuration(camera, 2.0f);
     if (suppressEffects != 0) mdlEffectStartCrossfade(0xc);
 }
@@ -3215,13 +3214,13 @@ extern BtlCameraSeqTable gBtlAttackDownCameraScriptKen[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptShinjiroMetis[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptKoromaru[];
 extern RwV3d gBtlAssistCameraPhase1StartPos;
-extern f32 gBtlAssistCameraPhase2StartPos[3];
+extern RwV3d gBtlAssistCameraPhase2StartPos[];
 extern RwV3d gBtlAssistCameraPhase1EndPos;
 extern RwV3d gBtlAssistCameraPhase2EndPos;
-extern u8 gBtlAssistCameraPhase1StartLook[];
-extern u8 gBtlAssistCameraPhase2StartLook[];
-extern u8 gBtlAssistCameraPhase1EndLook[];
-extern u8 gBtlAssistCameraPhase2EndLook[];
+extern RwV3d gBtlAssistCameraPhase1StartLook;
+extern RwV3d gBtlAssistCameraPhase2StartLook;
+extern RwV3d gBtlAssistCameraPhase1EndLook;
+extern RwV3d gBtlAssistCameraPhase2EndLook;
 extern u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, struct B64CameraWork* work);
 u32 btlCameraIsEnabled(B64CameraWork* work);
 
@@ -6784,7 +6783,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
     f32 pad94;
     RwV3d transformed;
     f32 padA4;
-    f32 output[3];
+    RwV3d output;
     f32 padb4;
     f32 bottom; // 0x78. btlUnitGetGroupBounds outBottom, never read
     f32 result;
@@ -6799,10 +6798,10 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   f32 product;
   ratio = btlUnitGetGroupBounds(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 1, &work.helper, &work.result, &work.bottom, 1);
   initial = ratio / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
-  work.output[0] = 0.0f;
-  work.output[1] = work.result;
-  work.output[2] = -ratio;
-  btlCameraLookAtQuat(&frame->rotation, work.output, &work.helper, &gBtlAxisY);
+  work.output.x = 0.0f;
+  work.output.y = work.result;
+  work.output.z = -ratio;
+  btlCameraLookAtQuat(&frame->rotation, &work.output, &work.helper, &gBtlAxisY);
   angle = btlTargetQuatAngle(&camera->pose.rot, &frame->rotation);
   if (!(angle <= 0.7853982f)) {
     factor = 0.7853982f / angle;
@@ -6842,10 +6841,10 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
       work.blend.real = work.values[3] * inverse + work.values[7] * factor;
     }
     RtQuatTransformVectors(&work.transformed, &gBtlAxisNegZ, 1, &work.blend);
-    work.output[0] = work.helper.x + work.transformed.x;
-    work.output[1] = work.helper.y + work.transformed.y;
-    work.output[2] = work.helper.z + work.transformed.z;
-    btlCameraLookAtQuat(&frame->rotation, work.output, &work.helper, &gBtlAxisY);
+    work.output.x = work.helper.x + work.transformed.x;
+    work.output.y = work.helper.y + work.transformed.y;
+    work.output.z = work.helper.z + work.transformed.z;
+    btlCameraLookAtQuat(&frame->rotation, &work.output, &work.helper, &gBtlAxisY);
   }
   if (initial < 700.0f) {
     initial = 700.0f;
@@ -7064,7 +7063,7 @@ void btlCameraInitStateWin(BtlCamera* camera)
         u32 transformedPad;
         RwV3d center;
         u32 centerPad;
-        f32 output[3];
+        RwV3d output;
     };
     f32 temp_f1;
     f32 var_f25;
@@ -7106,11 +7105,11 @@ void btlCameraInitStateWin(BtlCamera* camera)
         temp_f22 = scratch.transformed.x * var_f25;
         temp_f21_2 = scratch.transformed.y * var_f25;
         temp_f20_2 = scratch.transformed.z * var_f25;
-        scratch.output[0] = scratch.center.x + temp_f22;
-        scratch.output[1] = scratch.center.y + temp_f21_2;
-        scratch.output[2] = scratch.center.z + temp_f20_2;
+        scratch.output.x = scratch.center.x + temp_f22;
+        scratch.output.y = scratch.center.y + temp_f21_2;
+        scratch.output.z = scratch.center.z + temp_f20_2;
         btlCameraLookAtQuat(&scratch.records[(u16)recordIndex].rot,
-                     scratch.output, &scratch.center, &gBtlAxisY);
+                     &scratch.output, &scratch.center, &gBtlAxisY);
         scratch.records[(u16)recordIndex].pos.x = scratch.center.x + temp_f22;
         scratch.records[(u16)recordIndex].pos.y = scratch.center.y + temp_f21_2;
         scratch.records[(u16)recordIndex].pos.z = scratch.center.z + temp_f20_2;
@@ -7558,27 +7557,25 @@ void btlCameraInitStateAssist(BtlCamera* camera)
 void btlCameraUpdateStateAssist(int cameraAddress)
 {
   struct {
-    RwV3d first;
-    u8 firstTransform[16];
-    RwV3d second;
-    u8 secondTransform[16];
+    BtlCameraKeyFrame first;
+    BtlCameraKeyFrame second;
   } scratch;
   BtlCamera* cameraData;
 
   if (((BtlCamera*)cameraAddress)->updateCounter == 0) {
-    btlCameraLookAtQuat(scratch.firstTransform, &gBtlAssistCameraPhase1StartPos, gBtlAssistCameraPhase1StartLook, &gBtlAxisY);
-    scratch.first = gBtlAssistCameraPhase1StartPos;
-    btlCameraLookAtQuat(scratch.secondTransform, &gBtlAssistCameraPhase1EndPos, gBtlAssistCameraPhase1EndLook, &gBtlAxisY);
-    scratch.second = gBtlAssistCameraPhase1EndPos;
-    btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&scratch.first, (BtlCameraKeyFrame *)&scratch.second, 1);
+    btlCameraLookAtQuat(&scratch.first.rot, &gBtlAssistCameraPhase1StartPos, &gBtlAssistCameraPhase1StartLook, &gBtlAxisY);
+    scratch.first.pos = gBtlAssistCameraPhase1StartPos;
+    btlCameraLookAtQuat(&scratch.second.rot, &gBtlAssistCameraPhase1EndPos, &gBtlAssistCameraPhase1EndLook, &gBtlAxisY);
+    scratch.second.pos = gBtlAssistCameraPhase1EndPos;
+    btlMainCurveSetPoses(&gBtl->camera.curve, &scratch.first, &scratch.second, 1);
     cameraData = &gBtl->camera;
     btlCameraSetCurveDuration(cameraData, 1.2333333f);
   } else if (((BtlCamera*)cameraAddress)->updateCounter == 0x25) {
-    btlCameraLookAtQuat(scratch.firstTransform, gBtlAssistCameraPhase2StartPos, gBtlAssistCameraPhase2StartLook, &gBtlAxisY);
-    scratch.first = *(RwV3d*)gBtlAssistCameraPhase2StartPos;
-    btlCameraLookAtQuat(scratch.secondTransform, &gBtlAssistCameraPhase2EndPos, gBtlAssistCameraPhase2EndLook, &gBtlAxisY);
-    scratch.second = gBtlAssistCameraPhase2EndPos;
-    btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&scratch.first, (BtlCameraKeyFrame *)&scratch.second, 1);
+    btlCameraLookAtQuat(&scratch.first.rot, gBtlAssistCameraPhase2StartPos, &gBtlAssistCameraPhase2StartLook, &gBtlAxisY);
+    scratch.first.pos = gBtlAssistCameraPhase2StartPos[0];
+    btlCameraLookAtQuat(&scratch.second.rot, &gBtlAssistCameraPhase2EndPos, &gBtlAssistCameraPhase2EndLook, &gBtlAxisY);
+    scratch.second.pos = gBtlAssistCameraPhase2EndPos;
+    btlMainCurveSetPoses(&gBtl->camera.curve, &scratch.first, &scratch.second, 1);
     cameraData = &gBtl->camera;
     btlCameraSetCurveDuration(cameraData, 0.7f);
   }
@@ -7936,9 +7933,7 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
         RwV2d horizontal;
         RwV3d partyCenter;
         f32 pad_to_E0_2[1];
-        f32 spE0;
-        f32 spE4;
-        f32 spE8;
+        RwV3d focus;
         f32 pad_to_F0[1];
         f32 spF0;
         f32 spF4;
@@ -7960,9 +7955,6 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
 #define sp64 stack.sp64
 #define sp68 stack.sp68
 #define sp80 stack.sp80
-#define spE0 stack.spE0
-#define spE4 stack.spE4
-#define spE8 stack.spE8
 #define spF0 stack.spF0
 #define spF4 stack.spF4
 #define spF8 stack.spF8
@@ -8000,9 +7992,9 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     spF4 = temp_f2;
     temp_f1_2 = sp108 * temp_f1;
     spF8 = temp_f1_2;
-    spE0 = stack.partyCenter.x + temp_f3;
-    spE4 = stack.partyCenter.y + temp_f2;
-    spE8 = stack.partyCenter.z + temp_f1_2;
+    stack.focus.x = stack.partyCenter.x + temp_f3;
+    stack.focus.y = stack.partyCenter.y + temp_f2;
+    stack.focus.z = stack.partyCenter.z + temp_f1_2;
     if (var_f21 < 450.0f)
     {
         var_f21 = 450.0f;
@@ -8015,7 +8007,7 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     stack.actorCenter.x = sp100 * var_f21;
     stack.actorCenter.y = sp104 * var_f21;
     stack.actorCenter.z = sp108 * var_f21;
-    btlCameraLookAtQuat(&sp68, &stack.actorCenter.x, &spE0, &gBtlAxisY);
+    btlCameraLookAtQuat(&sp68, &stack.actorCenter, &stack.focus, &gBtlAxisY);
     RtQuatTransformVectors((RwV3d*)&spF0, &gBtlAxisNegZ, 1, &sp68);
     temp_f1_3 = 50.0f + temp_f20;
     temp_f0 = spF0 * temp_f1_3;
@@ -8029,12 +8021,12 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     stack.horizontal.x = sp100;
     stack.horizontal.y = sp108;
     RwV2dNormalize(&stack.horizontal, &stack.horizontal);
-    temp_f6 = (spE0) + stack.horizontal.y * temp_f1_4;
-    spE0 = temp_f6;
-    temp_f5 = (spE8) - stack.horizontal.x * temp_f1_4;
-    spE8 = temp_f5;
+    temp_f6 = (stack.focus.x) + stack.horizontal.y * temp_f1_4;
+    stack.focus.x = temp_f6;
+    temp_f5 = (stack.focus.z) - stack.horizontal.x * temp_f1_4;
+    stack.focus.z = temp_f5;
     sp5C = temp_f6 + sp100;
-    temp_e4 = spE4;
+    temp_e4 = stack.focus.y;
     sp60 = temp_e4 + sp104;
     sp64 = temp_f5 + sp108;
     sp4C = sp68;
@@ -8061,9 +8053,6 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
 #undef sp64
 #undef sp68
 #undef sp80
-#undef spE0
-#undef spE4
-#undef spE8
 #undef spF0
 #undef spF4
 #undef spF8

@@ -432,8 +432,8 @@ static void* hmallocUpdateHonpenItemTblDataReadTask(KwlnTask* task)
             if (H_Cdvd_IsFileLoaded(work->resourceA) == 1)
             {
                 HCdvd* resource = work->resourceA;
-                u32 fileSize = resource->fileSize;
-                memcpy(gItemTblFile, resource->fileMemory, fileSize);
+                u32 fileSize = resource->request.fileSize;
+                memcpy(gItemTblFile, resource->request.fileMemory, fileSize);
                 H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
                 datParseItemTblFile();
@@ -502,13 +502,13 @@ static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
                 H_Cdvd_IsFileLoaded(work->secondRequest) == 1)
             {
                 resource = work->resourceA;
-                fileSize = resource->fileSize;
+                fileSize = resource->request.fileSize;
                 destination = gItemTblFile;
-                memcpy(destination, resource->fileMemory, fileSize);
+                memcpy(destination, resource->request.fileMemory, fileSize);
                 resource = work->secondRequest;
-                fileSize = resource->fileSize;
+                fileSize = resource->request.fileSize;
                 destination = &gCalendarScenarioTable;
-                memcpy(destination, resource->fileMemory, fileSize);
+                memcpy(destination, resource->request.fileMemory, fileSize);
                 H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
                 H_Cdvd_Destroy(work->secondRequest);

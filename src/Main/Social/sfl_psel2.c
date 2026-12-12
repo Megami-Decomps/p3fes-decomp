@@ -15,8 +15,6 @@
 
 
 
-extern void bpTexSetQuadRect(void* destination, const f32* rect);
-extern void bpTexSetQuadColor(void* destination, const u8* color);
 
 
 

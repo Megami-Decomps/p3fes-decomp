@@ -132,8 +132,8 @@ static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 extern char sChoiceNoText;
 extern char sChoiceYesText;
 static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
-extern void func_00492d10(void* atomic, void* frame);
-extern void func_00491a80(void* atomic);
+extern RpAtomic* func_00492d10(RpAtomic* atomic, RwFrame* frame);
+extern RwBool func_00491a80(RpAtomic* atomic);
 #include "libc.h"
 #include "rwEngineCalls.h"
 #include "Graphics/Effect/eff_afpack.h"
@@ -148,8 +148,8 @@ extern char sIntPairFormatString;
 static u32 sImageDumpIndex; // 007ce2c4
 extern void* func_004bad50(void* file, const char* path);
 extern void func_004bf540();
-extern void* func_00491880(void);
-extern void func_004919b0(void* atomic, void* geometry, s32 flags);
+extern RpAtomic* func_00491880(void);
+extern RpAtomic* func_004919b0(RpAtomic* atomic, RpGeometry* geometry, u32 flags);
 extern void func_00493b60(void* geometry);
 static const u16 sQuadTriangleIndices[6] = // 006844e8
 {
@@ -2169,9 +2169,9 @@ u32 K_VPad_ReadHbn(HCdvd* request, HbnHeader** outFile, u16 majorId, u16 minorId
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            s32 fileSize = request->fileSize;
+            s32 fileSize = request->request.fileSize;
             *outFile = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-            memcpy(*outFile, request->fileMemory, request->fileSize);
+            memcpy(*outFile, request->request.fileMemory, request->request.fileSize);
             H_Cdvd_Destroy(request);
             return 1;
         }
@@ -2345,10 +2345,10 @@ s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            u32 fileSize = request->fileSize;
+            u32 fileSize = request->request.fileSize;
             K_Field_Get()->fieldBuffer = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-            K_Field_Get()->fieldBufferSize = request->fileSize;
-            memcpy(K_Field_Get()->fieldBuffer, request->fileMemory, request->fileSize);
+            K_Field_Get()->fieldBufferSize = request->request.fileSize;
+            memcpy(K_Field_Get()->fieldBuffer, request->request.fileMemory, request->request.fileSize);
             H_Cdvd_Destroy(request);
             return 1;
         }
@@ -2558,13 +2558,13 @@ void K_VPad_CaptureScreenshotToHost(void)
  * cursor bar with. */
 // Provisional name: 'ScreenQuads': purpose (ksk window borders, fill and cursor bar) is the callers' reading
 // FUN_001E78C0. Build the field quad geometry and attach its render manager.
-void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
+RpAtomic* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
 {
     RpGeometry* geometry;
     RpTriangle* triangle;
     const u16* indices;
     RpMorphTarget* vertexData;
-    void* manager;
+    RpAtomic* manager;
     RwSphere bounds;
     s32 base;
     s32 i;
@@ -2608,7 +2608,7 @@ void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
 
 // Provisional name: 'DestroyScreenQuads' pairs with CreateScreenQuads (purpose unproven)
 // FUN_001E7A60. Detach and destroy a field render manager.
-void K_SceneDraw_DestroyScreenQuads(void* renderData)
+void K_SceneDraw_DestroyScreenQuads(RpAtomic* renderData)
 {
     func_00492d10(renderData, NULL);
     func_00491a80(renderData);
@@ -2618,17 +2618,17 @@ void K_SceneDraw_DestroyScreenQuads(void* renderData)
 #pragma opt_propagation off
 // Provisional name: 'SetScreenQuadMaterial': which triangle halves the 0x10-byte entry holds
 // FUN_001E7AA0. Submit both halves of a field render sample.
-void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 quadIndex, KWindowColorData* data)
+void K_SceneDraw_SetScreenQuadMaterial(RpAtomic* atomic, s32 quadIndex, RpMaterial* data)
 {
     // measured: opt_propagation off nd 9 -> 0.
 
-    u8* entry;
-    u8* secondEntry;
+    RpTriangle* entry;
+    RpTriangle* secondEntry;
 
-    entry = work->currentObject->entries + quadIndex * 0x10;
-    secondEntry = entry + 8;
-    func_00493230(work->currentObject, entry);
-    func_00493230(work->currentObject, secondEntry, data);
+    entry = atomic->geometry->triangles + quadIndex * 2;
+    secondEntry = entry + 1;
+    func_00493230(atomic->geometry, entry, data);
+    func_00493230(atomic->geometry, secondEntry, data);
 }
 #pragma pop
 
@@ -2859,9 +2859,9 @@ void AfPackRefreshEndpoints(RuntimeWork* work)
                      ((RuntimeSelectionList*)work->requestFlags)->entries[i].first, firstMatrix);
         mdlGetHelperMatrix(((RuntimeSelectionList*)work->requestFlags)->owner,
                      ((RuntimeSelectionList*)work->requestFlags)->entries[i].second, secondMatrix);
-        ((RuntimeSelectedPair*)work->selection)[i].first =
+        work->selection[i].first =
             firstMatrix->pos;
-        ((RuntimeSelectedPair*)work->selection)[i].second =
+        work->selection[i].second =
             secondMatrix->pos;
         i++;
     }

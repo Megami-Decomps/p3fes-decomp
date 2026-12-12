@@ -74,8 +74,8 @@ void sflCountStart(void)
         transform[1] = 0.0f / height;
         transform[2] = width / width;
         transform[3] = height / height;
-        bpTexSetQuadUvRect(&work->animatedSlots[i], transform);
-        bpTexSetQuadUvRect(&work->fixedSlots[i], transform);
+        bpTexSetQuadUvRect(work->animatedSlots[i].vertices, transform);
+        bpTexSetQuadUvRect(work->fixedSlots[i].vertices, transform);
     }
     work->lifeFrames = 0;
     work->fadeFrames = 0;
@@ -192,12 +192,12 @@ void sflCountUpdate(void)
                 xy[0] += 319.0f;
                 xy[1] += 279.0f;
             }
-            bpTexSetQuadCorners(&work->animatedSlots[i], stack.points);
+            bpTexSetQuadCorners(work->animatedSlots[i].vertices, stack.points);
             stack.points[0] = 236.0f;
             stack.points[1] = 196.0f;
             stack.points[2] = extents.x;
             stack.points[3] = extents.y;
-            bpTexSetQuadRect(&work->fixedSlots[i], stack.points);
+            bpTexSetQuadRect(work->fixedSlots[i].vertices, stack.points);
             if (work->lifeFrames < startFrame) {
                 alpha = 0.0f;
             } else {
@@ -220,12 +220,12 @@ void sflCountUpdate(void)
             stack.color[2] = 0xff;
             opacity = 255.0f * alpha * fadeScale;
             stack.color[3] = (u8)(0.25f * opacity);
-            bpTexSetQuadColor(&work->animatedSlots[i], stack.color);
+            bpTexSetQuadColor(work->animatedSlots[i].vertices, stack.color);
             stack.color[0] = 0xff;
             stack.color[1] = 0xff;
             stack.color[2] = 0xff;
             stack.color[3] = (u8)opacity;
-            bpTexSetQuadColor(&work->fixedSlots[i], stack.color);
+            bpTexSetQuadColor(work->fixedSlots[i].vertices, stack.color);
         }
     }
 }

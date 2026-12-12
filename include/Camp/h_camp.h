@@ -228,9 +228,9 @@ void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth);
 u32 h_campGetRootMenuTransitionComplete(KwlnTask* task);
 u32 h_campRequestRootMenuTransition(KwlnTask* task, u32 command);
 
-struct CampMenuDrawItem;
+struct GsTransition;
 struct MaestroBlobNode;
-u32 h_campSystemUpdateCalendarRecords(struct CampMenuDrawItem* entries, struct MaestroBlobNode** resources,
+u32 h_campSystemUpdateCalendarRecords(struct GsTransition* entries, struct MaestroBlobNode** resources,
                  s32 month, s32 day);
 KwlnTask* h_campSystemCreateConfigMenuDrawTask(KwlnTask* parent);
 void* h_campUpdateMenuTask(KwlnTask* task);

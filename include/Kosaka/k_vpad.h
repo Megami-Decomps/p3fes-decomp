@@ -6,6 +6,8 @@
 #include "Graphics/Effect/effAfpackRenderTypes.h"
 
 struct RpGeometry;
+struct RpAtomic;
+struct RpMaterial;
 typedef struct KwlnTask KwlnTask;
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;
@@ -90,9 +92,9 @@ void* K_VPad_CreateCreateNpcTask(void* parent);
 void* K_VPad_CreateCreateNpcListTask(void* parent);
 void* K_FldPosEdit_CreateCreatePosTask(void* parent);
 void* K_FldPosEdit_CreateCreateNpcListTask(void* parent);
-void K_SceneDraw_DestroyScreenQuads(void* renderData);
-typedef struct KWindowColorData KWindowColorData;
-void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 index, KWindowColorData* data);
+struct RpAtomic* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags);
+void K_SceneDraw_DestroyScreenQuads(struct RpAtomic* renderData);
+void K_SceneDraw_SetScreenQuadMaterial(struct RpAtomic* atomic, s32 quadIndex, struct RpMaterial* data);
 s32 effAfterHistoryIndex(const RuntimeInterpolation* work, s32 index);
 void effAfterFrameNormal(const RuntimeInterpolation* queue, s32 section, RwV3d* output);
 void* effAfterCreateRibbon(RuntimeInterpolation* work, void* ribbonMaterial);

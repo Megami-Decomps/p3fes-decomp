@@ -84,21 +84,21 @@ void evtMenuFootstepDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu);
 u32 evtMenuSpuSeDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtMenuRunPage(s32 menuId, u32 layer, u32 column, u32 row, EvtEventWork* menu);
 void evtMenuHidePanels(EvtEventWork* menu);
-u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow);
-u32 evtMenuOpenLightWindow(EvtEventWork* menu);
-u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu);
-u32 evtMenuOpenPcControlWindow(EvtEventWork* menu);
-u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu);
-u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu);
-u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
-u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
-u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu);
-u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu);
-u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3);
-u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
-u32 evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
-u32 evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1);
-u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0);
+KwlnTask* evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow);
+KwlnTask* evtMenuOpenLightWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenFieldNoWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenPcControlWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenEffectCreateWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenEffectMoveWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
+KwlnTask* evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target);
+KwlnTask* evtMenuOpenCameraMoveWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenUseCounterWindow(EvtEventWork* menu);
+KwlnTask* evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3);
+KwlnTask* evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
+KwlnTask* evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2);
+KwlnTask* evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1);
+KwlnTask* evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0);
 
 // Defined in mt_evtMisc.c (event numbers, resource mode).
 // The resource picker's table of ids, its count, the selected index and the pointer to the edit window's value slot.

@@ -12,6 +12,9 @@
 #include "Kosaka/k_lbox.h"
 #include "rwEngineCalls.h"
 
+#define K_COLOR_BOX_X 256
+#define K_COLOR_BOX_Y 200
+
 /* List entries in the RGBA editor, not the NPC property list. */
 enum KColorBoxEntry {
     K_COLOR_BOX_BLUE = 2,
@@ -23,18 +26,18 @@ extern void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
 
 extern const char sColorBoxTaskName[];
 
-extern void* func_00491880(void);
+extern RpAtomic* func_00491880(void);
 extern void func_004919b0(void* atomic, void* renderObject, u32 flags);
-extern void func_00491a80(void* atomic);
+extern RwBool func_00491a80(RpAtomic* atomic);
 extern void* func_004912b0(void* atomic);
-extern void func_00492d10(void* atomic, void* frame);
+extern RpAtomic* func_00492d10(RpAtomic* atomic, RwFrame* frame);
 extern void func_00492e20(void* morphTarget, RwSphere* bounds);
 extern void func_00493210(void* renderObject, void* triangle, u32 vertex1, u32 vertex2, u32 vertex3);
-extern void func_00493230(void* renderObject, void* indexData, void* material);
+extern RpGeometry* func_00493230(RpGeometry* geometry, RpTriangle* triangle, RpMaterial* material);
 extern void* func_00493710(u32 vertexCount, u32 triangleCount, u32 format);
 extern void func_00493b60(void* renderObject);
-extern void* func_00494be0(void);
-extern void func_00494cc0(void* material);
+extern RpMaterial* func_00494be0(void);
+extern RwBool func_00494cc0(RpMaterial* material);
 extern RwFrame* func_004caf10(void);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 
@@ -199,7 +202,7 @@ void* K_Draw_UpdateColorBoxTask(KwlnTask* task)
     switch (work->state)
     {
     case 0:
-        work->renderTask = sdkLboxCreate(task, 0x100, 200);
+        work->renderTask = sdkLboxCreate(task, K_COLOR_BOX_X, K_COLOR_BOX_Y);
         sdkLboxSetEntryInt(work->renderTask,
                       sdkLboxAddEntry(work->renderTask,
                                     "RED"),
@@ -520,7 +523,7 @@ KwlnTask* K_Draw_CreateCircleTask(KwlnTask* parent)
     work->render->center.y = 0.0f;
     work->render->center.z = 0.0f;
     work->render->radius = 400.0f;
-    work->render->colorData = (RpMaterial*)func_00494be0();
+    work->render->colorData = func_00494be0();
     work->render->colorData->color = color;
     renderObject = (RpGeometry*)func_00493710(0x22, 0x20, 0x4a);
     triangle = renderObject->triangles;
@@ -572,7 +575,7 @@ KwlnTask* K_Draw_CreateCircleTask(KwlnTask* parent)
     geometry = renderObject->morphTarget;
     func_00492e20(geometry, &bounds);
     geometry->boundingSphere = bounds;
-    work->render->manager = (RpAtomic*)func_00491880();
+    work->render->manager = func_00491880();
     func_004919b0(work->render->manager, renderObject, 0);
     func_00493b60(renderObject);
     func_00492d10(work->render->manager, func_004caf10());

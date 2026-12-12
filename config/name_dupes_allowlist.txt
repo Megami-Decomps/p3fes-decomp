@@ -10,7 +10,6 @@
 # legacy name. The list may only shrink: fix the prototype (docs/notes/one-name-per-address.md has the list of
 # prototype debt), rename the uses, delete the line.
 include/Event/Fcl/fclMiscTypes.h FUN_00194b20 kwlnTaskCreate legacy declaration kept for the unit(s) that still spell it: fclFacility.c, mt_misc.c
-include/Event/mt_evtMiscTwinTypes.h FUN_00198590 kwlnGetMainCamera legacy declaration kept for the unit(s) that still spell it: mdlEffect.c
 include/Yajima/y_misc_callees.h FUN_00521250 memcpy legacy declaration kept for the unit(s) that still spell it: mt_misc.c, cri_adx.c, frFontRaster.c, frTagTable.c ...
 src/Battle/btlFormation.c btlFormationUpdateReformPacket btlFormation002b8dc0 the real prototype of btlFormation002b8dc0 rejects the unit's call sites (1990: if ((work->flags & 1) != 0) { | not a struct/union/class)
 src/Event/Fcl/fclBankManager.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only: the real prototype of kwlnTaskCreate rejects the unit's call sites (406: kwlnTaskCreate(0, DAT_006a3f60, 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0); | illegal implicit co...)
@@ -19,7 +18,6 @@ src/Event/Fcl/fclMisc.c FUN_00194b20 kwlnTaskCreate Fcl lane, pure renames only:
 src/Event/mt_evtCustomEvent.c FUN_003b5d10 MT_Scene_GetRes the real prototype of MT_Scene_GetRes rejects the unit's call sites (1510: resource = MT_Scene_GetRes((u16)resourceId); | illegal implicit conversion from '...)
 src/Event/mt_misc.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (347: memcpy(block,&defaults,0x20); | illegal implicit conversion from 'unsigned int' to...)
 src/Graphics/Effect/eff_afpack.c func_00494d50 RpMaterialSetTexture the real prototype of RpMaterialSetTexture rejects the unit's call sites (1044: RpMaterialSetTexture(node->renderObjects[i].material, material->texture); | illeg...)
-src/Graphics/Model/mdlEffect.c FUN_00198590 kwlnGetMainCamera the real prototype of kwlnGetMainCamera rejects the unit's call sites (5869: camera = kwlnGetMainCamera(); | illegal implicit conversion from 'struct RwCamera...)
 src/Graphics/Model/mdlEffect.c FUN_00521408 memset the real prototype of memset rejects the unit's call sites (10210: memset(instance,0,0x38); | illegal implicit conversion from 'unsigned int' to 'v...)
 src/Main/Social/gc_model.c func_004f1ed0 RwIm3DTransform the real prototype of RwIm3DTransform rejects the unit's call sites (308: RwIm3DTransform(model->u.m01.b0, 4, matrix, 3); | illegal implicit conversion from...)
 src/cri/cri_adx.c FUN_00521250 memcpy the real prototype of memcpy rejects the unit's call sites (16839: memcpy(uStack_50,uStack_60); | illegal implicit conversion from 'unsigned int' t...)

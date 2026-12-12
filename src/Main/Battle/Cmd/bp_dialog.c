@@ -91,15 +91,15 @@ void bpDialogOpen(u32 titleId, u32 yesId, u32 noId)
     }
 
     frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
-    bpTexSetQuadFrame(&dialog->bgSlots[0], frame);
+    bpTexSetQuadFrame(dialog->bgSlots[0].vertices, frame);
     frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
-    bpTexSetQuadFrameMode(&dialog->bgSlots[1], frame, 1);
+    bpTexSetQuadFrameMode(dialog->bgSlots[1].vertices, frame, 1);
     frame = bpTexGetFrame(tex0, dialog->bgRightFrameId);
-    bpTexSetQuadFrame(&dialog->bgSlots[2], frame);
+    bpTexSetQuadFrame(dialog->bgSlots[2].vertices, frame);
     frame = bpTexGetFrame(tex0, 0x59);
-    bpTexSetQuadFrame(&dialog->btnSlots[0], frame);
+    bpTexSetQuadFrame(dialog->btnSlots[0].vertices, frame);
     frame = bpTexGetFrame(tex0, 0x5a);
-    bpTexSetQuadFrame(&dialog->btnSlots[1], frame);
+    bpTexSetQuadFrame(dialog->btnSlots[1].vertices, frame);
 
     dialog->fadeInTimer = 0;
     dialog->fadeOutTimer = 0;
@@ -263,24 +263,24 @@ void bpDialogUpdate(void)
         frFontSetListColor(dialog->yesNode, noColor);
         frFontSetListColor(dialog->noNode, noColor);
 
-        frame = (BpTexFrameData*)bpTexGetFrame(tex0, dialog->bgLeftFrameId);
+        frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
         layout.rect[0] = 32.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&dialog->bgSlots[0], layout.rect);
+        bpTexSetQuadRect(dialog->bgSlots[0].vertices, layout.rect);
         layout.rect[0] = (f32)frame->width + 32.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = 419.0f;
         layout.rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&dialog->bgSlots[1], layout.rect);
+        bpTexSetQuadRect(dialog->bgSlots[1].vertices, layout.rect);
 
-        frame = (BpTexFrameData*)bpTexGetFrame(tex0, dialog->bgRightFrameId);
+        frame = bpTexGetFrame(tex0, dialog->bgRightFrameId);
         layout.rect[0] = 462.0f;
         layout.rect[1] = 282.0f;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&dialog->bgSlots[2], layout.rect);
+        bpTexSetQuadRect(dialog->bgSlots[2].vertices, layout.rect);
 
         layout.color[0] = 0xff;
         layout.color[1] = 0xff;
@@ -288,23 +288,23 @@ void bpDialogUpdate(void)
         layout.color[3] = (u8)titleAlpha;
         for (i = 0; i < 3; i++)
         {
-            bpTexSetQuadColor(&dialog->bgSlots[i], layout.color);
+            bpTexSetQuadColor(dialog->bgSlots[i].vertices, layout.color);
         }
 
-        frame = (BpTexFrameData*)bpTexGetFrame(tex0, 0x59);
+        frame = bpTexGetFrame(tex0, 0x59);
         layout.rect[0] = cursorX;
         layout.rect[1] = cursorY;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&dialog->btnSlots[0], layout.rect);
+        bpTexSetQuadRect(dialog->btnSlots[0].vertices, layout.rect);
 
-        frame = (BpTexFrameData*)bpTexGetFrame(tex0, 0x5a);
+        frame = bpTexGetFrame(tex0, 0x5a);
         noWidth = frFontNodeWidth(dialog->yesNode);
         layout.rect[0] = textStartX + (f32)noWidth + 25.0f;
         layout.rect[1] = cursorY;
         layout.rect[2] = (f32)frame->width;
         layout.rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&dialog->btnSlots[1], layout.rect);
+        bpTexSetQuadRect(dialog->btnSlots[1].vertices, layout.rect);
 
         layout.color[0] = 0xff;
         layout.color[1] = 0xff;
@@ -312,7 +312,7 @@ void bpDialogUpdate(void)
         layout.color[3] = (u8)optionAlpha;
         for (i = 0; i < 2; i++)
         {
-            bpTexSetQuadColor(&dialog->btnSlots[i], layout.color);
+            bpTexSetQuadColor(dialog->btnSlots[i].vertices, layout.color);
         }
     }
 }

@@ -3,24 +3,6 @@
 
 #include "particle_spawn_internal.h"
 
-/* Shared 0x30-byte emitter prefix: primary particles precede their trail
- * records. Kind-specific state has its own stride in each update routine. */
-typedef struct MdlEffectEmitter {
-    u16 kind;
-    u16 pad_0002;
-    u32 primaryCount;
-    u32 totalCount;
-    u32 flags;
-    s32 ticks;
-    f32 emissionAccumulator;
-    u8 *particles;
-    union { u8 *bytes; f32 *scalars; void *pointer; } state;
-    u8 *parameters;
-    u8 *originalParameters;
-    void *allocation;
-    u32 pad_002c;
-} MdlEffectEmitter;
-
 /* All controller readers agree on this common 0xC8-byte parameter prefix.
  * Key-block boundaries follow the sample calls, not guessed field meanings. */
 typedef struct MdlEffectEmitterParameters {
@@ -162,9 +144,10 @@ typedef struct MdlEffectHelixState {
     f32 sizeScale, angleOffset, angleScale;
 } MdlEffectHelixState;
 
-/* Typed emitter records: the shared 0x30-byte prefix of MdlEffectEmitter with the kind's own particle array, state and
- * parameters, as the update routine of each kind reads them. */
-typedef struct MdlEffectTrailEmitter {
+/* mdlEffectAllocTrackPath lays out this shared header, primary and trail particles, two copies of
+ * the parameters and the kind-specific state. Only the selected updater knows the state stride
+ * and parameter suffix. +0x28 remembers the allocation. */
+typedef struct MdlEffectEmitter {
     u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;
     s32 ticks;
@@ -175,7 +158,11 @@ typedef struct MdlEffectTrailEmitter {
     MdlEffectEmitterParameters *originalParameters;
     void *allocation;
     u32 pad_002c;
-} MdlEffectTrailEmitter;
+} MdlEffectEmitter;
+typedef char MdlEffectEmitterLayout[sizeof(MdlEffectEmitter) == 0x30 &&
+    sizeof(SpawnParticle) == 0x20 && sizeof(MdlEffectEmitterParameters) == 0xC8 ? 1 : -1];
+
+/* Kind-specific records specialize the state and parameter pointers. */
 typedef struct MdlEffectMotionEmitter {
     u16 kind, pad_0002;
     u32 primaryCount, totalCount, flags;

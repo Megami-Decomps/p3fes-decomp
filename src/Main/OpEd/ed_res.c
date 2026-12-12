@@ -26,7 +26,8 @@ typedef struct EdResWork {
 
 #include "Main/Battle/Result/brp_param.h"
 #include "libc.h"
-extern void frFontSlotLoadResource(s32 slotId, void* resource);
+struct FrFontFileHeader;
+extern void frFontSlotLoadResource(s32 slotId, struct FrFontFileHeader* resource);
 
 
 
@@ -91,7 +92,7 @@ void edResUpdate(void)
     u32 size;
     s32 i;
     void* data;
-    void* copy;
+    struct FrFontFileHeader* copy;
 
     if (gEdResWork == NULL) {
         K_Assert("ed_res.c", 0x31);

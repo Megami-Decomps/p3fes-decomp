@@ -70,7 +70,7 @@ void brpBirthCreate(void)
     BrpBirthWork* work;
 
     work = (BrpBirthWork*)BRP_BIRTH_ALLOC(0xC570, 0x40000);
-    gcResInit(work->cameraWork);
+    gcResInit(&work->cameraWork);
     sflResInit(&work->sflResources);
     brpResInit(&work->resourceWork);
     sflGroundInit(&work->renderWork);

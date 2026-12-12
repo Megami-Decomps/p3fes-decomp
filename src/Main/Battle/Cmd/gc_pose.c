@@ -731,15 +731,13 @@ void gcPoseGetPosition(void* pose, RwV3d* output)
 }
 
 // FUN_0024F9F0
-void gcPoseSetPosition(void* node, const void* source)
+void gcPoseSetPosition(GcPosePositionController* pose, const RwV3d* position)
 {
-    GcPoseController* pose = node;
-    const RwV3d* position = source;
-    K_ASSERT(pose->state.position.mode < 4, 0x37d);
-    switch (pose->state.position.mode) {
+    K_ASSERT(pose->mode < 4, 0x37d);
+    switch (pose->mode) {
         case 0:
         case GC_POSITION_TRANSLATION:
-            pose->state.position.value = *position;
+            pose->value = *position;
             break;
         default:
             K_ASSERT(0, 0x386);
@@ -798,10 +796,10 @@ void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation)
 }
 
 // FUN_0024FD10
-void gcPose0024fd10(GcPoseController* pose)
+void gcPose0024fd10(GcPosePositionController* pose)
 {
     pose->type = 0;
-    pose->state.position.mode = 0;
+    pose->mode = 0;
 }
 
 // Provisional name: mode names come from the setter bodies

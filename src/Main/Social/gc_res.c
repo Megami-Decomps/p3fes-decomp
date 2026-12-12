@@ -16,14 +16,6 @@ extern int sprintf(char* buffer, const char* format, ...);
 extern char* strcpy(char* destination, const char* source);
 
 /* The GC resource task owns this private work area (DAT_007ce2fc). */
-typedef struct GcResPair
-{
-    u32 flags;
-    s32 majorId;
-    s32 minorId;
-    void* raster;
-    u32 refs;
-} GcResPair;
 typedef struct GcResPairAtWork
 {
     u8 pad_00[0x4c];
@@ -34,44 +26,8 @@ typedef struct GcResPairAtWork
     u32 refs;
 } GcResPairAtWork;
 
-typedef struct GcResPersona
-{
-    u32 flags;
-    s16 id;
-    u16 pad06;
-    void* raster;
-    u32 refs;
-} GcResPersona;
 
-typedef struct GcResRequest
-{
-    u32 flags;
-    u32 state;
-    HCdvd* cdvd;
-    u8 pad_0c[0x104];
-    u32 type;
-    u32 slot;
-    u8 pad_118[0xc];
-} GcResRequest;
 
-typedef struct GcResWork
-{
-    u32 flags;
-    void* cardRaster;
-    void* miscRaster;
-    u32 loadedFlags;
-    u32 unused10; // 0x10. Only gcResInit stores 0, nothing reads it
-    u32 unused14; // 0x14. Only gcResInit stores 0, nothing reads it
-    u32 unused18; // 0x18. Only gcResInit stores 0, nothing reads it
-    u8 pad_1c[4];
-    void* cardResources[7];        // 0x20
-    void* miscResources[2];        // 0x3c
-    u32 unused44; // 0x44. Only gcResInit stores 0, nothing reads it
-    u32 pendingCount;              // 0x48
-    GcResPair pairs[0x10];         // 0x4c
-    GcResPersona personas[0x10];   // 0x18c
-    GcResRequest requests[0x20];   // 0x28c
-} GcResWork;
 
 /* Resolve the current request slot at each access; retail adds the work base first. */
 static inline GcResPair* gcResPairAt(GcResWork* work, u32 index)
@@ -101,7 +57,7 @@ typedef struct GcResTmxResource
     GcResTmxOffset offsets[10]; // 0x08. 7 card rasters, the card sheet, 2 misc rasters
 } GcResTmxResource;
 
-static u8* sGcRes;
+static GcResWork* sGcRes;
 
 
 s32 gcResIsSuitCardRequested(s32 majorId, s32 minorId);
@@ -116,38 +72,36 @@ void* gcResFindFreeRequestSlot(void);
 
 /* Initialises the card texture resource manager (request, suit-pair and persona slot tables). */
 // FUN_00219C90
-void gcResInit(void* work)
+void gcResInit(GcResWork* work)
 {
-    GcResWork* typedWork;
     GcResRequest* request;
     GcResPair* pair;
     GcResPersona* persona;
     s32 i;
 
     K_ASSERT(sGcRes == NULL, 0x95);
-    typedWork = (GcResWork*)work;
-    typedWork->flags = 0;
-    typedWork->unused14 = 0;
-    typedWork->unused18 = 0;
-    typedWork->loadedFlags = 0;
-    typedWork->unused10 = 0;
-    typedWork->cardRaster = NULL;
-    typedWork->miscRaster = NULL;
-    typedWork->unused44 = 0;
-    typedWork->pendingCount = 0;
+    work->flags = 0;
+    work->unused14 = 0;
+    work->unused18 = 0;
+    work->loadedFlags = 0;
+    work->unused10 = 0;
+    work->cardRaster = NULL;
+    work->miscRaster = NULL;
+    work->unused44 = 0;
+    work->pendingCount = 0;
     for (i = 0; i < 0x20; i++) {
-        request = &typedWork->requests[i];
+        request = &work->requests[i];
         request->flags = 0;
     }
     for (i = 0; i < 0x10; i++) {
-        pair = &typedWork->pairs[i];
+        pair = &work->pairs[i];
         pair->flags = 0;
     }
     for (i = 0; i < 0x10; i++) {
-        persona = &typedWork->personas[i];
+        persona = &work->personas[i];
         persona->flags = 0;
     }
-    sGcRes = (u8*)typedWork;
+    sGcRes = work;
 }
 
 /* Per-frame update of the card texture loader: finishes the finished file requests into rasters. */
@@ -159,7 +113,7 @@ void gcResUpdate(void)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x20; i++)
     {
         request = &work->requests[i];
@@ -184,14 +138,14 @@ void gcResUpdate(void)
                 {
                 case 0:
                     K_ASSERT((~work->loadedFlags & 1) != 0, 0xcf);
-                    work->cardRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
+                    work->cardRaster = bpTexCreateTmxRaster(request->cdvd->request.fileMemory);
                     work->loadedFlags |= GC_RES_LOADED_CARD_RASTER;
                     H_Cdvd_Destroy(request->cdvd);
                     request->flags &= ~1u;
                     break;
                 case 1:
                     K_ASSERT((~work->loadedFlags & 2) != 0, 0xd6);
-                    work->miscRaster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
+                    work->miscRaster = bpTexCreateTmxRaster(request->cdvd->request.fileMemory);
                     work->loadedFlags |= GC_RES_LOADED_MISC_RASTER;
                     work->pendingCount = 1;
                     work->flags &= ~4u;
@@ -203,7 +157,7 @@ void gcResUpdate(void)
             case 0:
                 K_ASSERT((~gcResPairAt(work, request->slot)->flags & 2) != 0, 0xe3);
                 {
-                    void* raster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
+                    void* raster = bpTexCreateTmxRaster(request->cdvd->request.fileMemory);
                     gcResPairAt(work, request->slot)->raster = raster;
                 }
                 gcResPairAt(work, request->slot)->flags |= 2;
@@ -213,7 +167,7 @@ void gcResUpdate(void)
             case 1:
                 K_ASSERT((~gcResPersonaAt(work, request->slot)->flags & 2) != 0, 0xeb);
                 {
-                    void* raster = bpTexCreateTmxRaster(request->cdvd->fileMemory);
+                    void* raster = bpTexCreateTmxRaster(request->cdvd->request.fileMemory);
                     gcResPersonaAt(work, request->slot)->raster = raster;
                 }
                 gcResPersonaAt(work, request->slot)->flags |= 2;
@@ -237,7 +191,7 @@ u32 gcResHasPendingRequests(void)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x20; i++)
     {
         if (((GcResRequest*)&work->requests[i])->flags & 1 != 0)
@@ -257,7 +211,7 @@ void gcResShutdown(void)
     s32 rosterIndex;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     if ((work->loadedFlags & GC_RES_LOADED_CARD_RASTER) != 0)
     {
         func_004cde90(work->cardRaster);
@@ -309,7 +263,7 @@ void* gcResGetCardRaster(void)
     GcResWork* work;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     K_ASSERT((work->loadedFlags & 1) != 0, 0x143);
     return work->cardRaster;
 }
@@ -320,7 +274,7 @@ void* gcResGetMiscRaster(void)
     GcResWork* work;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     K_ASSERT((work->loadedFlags & 2) != 0, 0x14b);
     return work->miscRaster;
 }
@@ -335,7 +289,7 @@ void* gcResGetSuitCardRaster(s32 majorId, s32 minorId)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         if (work->pairs[i].majorId == majorId && work->pairs[i].minorId == minorId)
@@ -359,7 +313,7 @@ void* gcResGetPersonaCardRaster(u16 id)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     i = 0;
     target = (u16)id;
     while (i < 0x10)
@@ -419,7 +373,7 @@ void gcResRequestMiscCardTexture(void)
     GcResRequest* request;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     if ((work->flags & 4) != 0) {
         K_ASSERT(work->pendingCount != 0, 0x1ca);
         work->pendingCount++;
@@ -448,7 +402,7 @@ void gcResRequestSuitCardTexture(s32 majorId, s32 minorId)
     char suffix;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     if (gcResIsSuitCardRequested(majorId, minorId) != false) {
         gcResAddSuitCardRef(majorId, minorId);
         return;
@@ -519,7 +473,7 @@ void gcResRequestPersonaCardTexture(s16 id)
     s32 index;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     if (gcResIsPersonaCardRequested(id) != false)
     {
         gcResAddPersonaCardRef(id);
@@ -549,7 +503,7 @@ s32 gcResIsSuitCardRequested(s32 majorId, s32 minorId)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         pair = &work->pairs[i];
@@ -571,7 +525,7 @@ void* gcResFindSuitCardSlot(s32 majorId, s32 minorId)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         pair = &work->pairs[i];
@@ -595,7 +549,7 @@ void gcResAddSuitCardRef(s32 majorId, s32 minorId)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         pair = &work->pairs[i];
@@ -618,7 +572,7 @@ s32 gcResFindFreeSuitSlot(void)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         if (((~((GcResPair*)&work->pairs[i])->flags) & 1) != 0)
@@ -639,7 +593,7 @@ u32 gcResIsPersonaCardRequested(s16 id)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     i = 0;
     target = (u16)id;
     while (i < 0x10)
@@ -663,7 +617,7 @@ void* gcResFindPersonaCardSlot(s16 id)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     i = 0;
     target = (u16)id;
     while (i < 0x10)
@@ -686,7 +640,7 @@ s32 gcResFindFreePersonaSlot(void)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x10; i++)
     {
         if (((~((GcResPersona*)&work->personas[i])->flags) & 1) != 0)
@@ -708,7 +662,7 @@ void gcResAddPersonaCardRef(s16 id)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     i = 0;
     target = (u16)id;
     while (i < 0x10)
@@ -731,7 +685,7 @@ void* gcResFindFreeRequestSlot(void)
     s32 i;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     for (i = 0; i < 0x20; i++)
     {
         /* Retail forms the request address base first (E.5). */
@@ -755,7 +709,7 @@ void* gcResGetCardResourceRaster(s32 index)
 
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     K_ASSERT((work->loadedFlags & 4) != 0, 0x2eb);
     return work->cardResources[index];
 }
@@ -767,7 +721,7 @@ void* gcResGetMiscResourceRaster(s32 index)
 
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     K_ASSERT((work->loadedFlags & 8) != 0, 0x2f3);
     return work->miscResources[index];
 }
@@ -784,7 +738,7 @@ void gcResLoadResourcePack(void* resourceData)
     s32 j;
 
     K_ASSERT(sGcRes != NULL, 0x7c);
-    work = (GcResWork*)sGcRes;
+    work = sGcRes;
     K_ASSERT((~work->loadedFlags & 4) != 0, 0x317);
     K_ASSERT((~work->loadedFlags & 8) != 0, 0x318);
     K_ASSERT((~work->loadedFlags & 1) != 0, 0x319);

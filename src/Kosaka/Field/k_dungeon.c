@@ -56,7 +56,6 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData);
 u32 K_FldDungeon_CreateBattleEffectTasks(void);
 u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 void K_FldDungeon_DestroyBattleEffectTasks(void);
-s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 entryId,
                          s16 fieldVariant, s16 altMinorId, u32 flags, u8 minRooms, u8 maxRooms,
                          s16 teleportChance, s32 eventId, s32 variantId, s32 subVariantId,
@@ -1499,8 +1498,8 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
 {
     FldDungeon* dungeon;
     char eplPath[48];
-    u8 effectData[12];
-    u8 reloadEffectData[12];
+    RwV3d effectData;
+    RwV3d reloadEffectData;
     u32 i;
     u8* effectDataPtr;
     s32 j;
@@ -1546,7 +1545,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             dungeon->state++;
 
         case FLDDUNGEON_STATE_WAIT_EFFECT:
-            effectDataPtr = effectData;
+            effectDataPtr = (u8*)&effectData;
             j = 12;
             if (effectDataPtr != NULL)
             {
@@ -1563,7 +1562,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                     break;
                 }
 
-                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, effectData);
+                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, &effectData);
             }
 
             dungeon->state++;
@@ -1626,7 +1625,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             break;
 
         case FLDDUNGEON_STATE_RELOAD_FIELD:
-            effectDataPtr = reloadEffectData;
+            effectDataPtr = (u8*)&reloadEffectData;
             j = 12;
             if (effectDataPtr != NULL)
             {
@@ -1656,7 +1655,7 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                     break;
                 }
 
-                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, reloadEffectData);
+                dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, &reloadEffectData);
             }
 
             dungeon->floorEffect = K_FldDungeon_RollFloorEffect(&dungeon->floorsData[dungeon->currFloor]);
@@ -1999,7 +1998,7 @@ void K_FldDungeon_StopEffectEpl(void)
 void K_FldDungeon_StartEffectEpl(void)
 {
     FldDungeon* dungeon;
-    u8 data[12];
+    RwV3d data;
     u8* dataPtr;
     s32 i;
 
@@ -2012,7 +2011,7 @@ void K_FldDungeon_StartEffectEpl(void)
     {
         return;
     }
-    dataPtr = data;
+    dataPtr = (u8*)&data;
     i = sizeof(data);
     if (dataPtr != NULL)
     {
@@ -2023,7 +2022,7 @@ void K_FldDungeon_StartEffectEpl(void)
             i--;
         } while (i != 0);
     }
-    dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, data);
+    dungeon->effectEplSlot = K_FldFrame_StartEplSlot(dungeon->effectEplTask, &data);
 }
 // FUN_001c0190. Request a cdvd stream to load main tartarus script
 HCdvd* K_FldDungeon_RequestScript(void)
@@ -2073,10 +2072,10 @@ u32 K_FldDungeon_CreateScrMemory(HCdvd* scrCdvd)
 
     if (H_Cdvd_IsFileLoaded(scrCdvd))
     {
-        fileSize = scrCdvd->fileSize;
+        fileSize = scrCdvd->request.fileSize;
         dungeon->scrMemory = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-        dungeon->scrSize = scrCdvd->fileSize;
-        memcpy(dungeon->scrMemory, scrCdvd->fileMemory, (s32)scrCdvd->fileSize);
+        dungeon->scrSize = scrCdvd->request.fileSize;
+        memcpy(dungeon->scrMemory, scrCdvd->request.fileMemory, (s32)scrCdvd->request.fileSize);
 
         H_Cdvd_Destroy(scrCdvd);
 

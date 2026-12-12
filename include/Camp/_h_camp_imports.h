@@ -19,18 +19,18 @@ extern void* gCampScreenSprites[12];
 void* h_campUpdatePersonaKaniControlTask(KwlnTask* task);
 
 typedef struct KwlnTask KwlnTask;
-typedef struct CampMainDrawItem CampMainDrawItem;
+struct GsTransition;
 struct MaestroBlobNode;
 
 // Persona display-control screen (camp main menu / status persona selector).
 void* h_campPersonaUpdateDispCtlDrawTask(KwlnTask* task);
 KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth, u32 personaId, u32 tint);
 void h_campPersonaDispCtlDraw(KwlnTask* task);
-u32 h_campStatusUpdatePersonaListRecords(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaListRecords(struct GsTransition* items, struct MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected);
-void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, struct MaestroBlobNode* const* resources, s32 recordIndex,
+void h_campStatusDrawPersonaDetailRecord(struct GsTransition* item, struct MaestroBlobNode* const* resources, s32 recordIndex,
                   const s16* personaIds, s16 selected, s16 personaIndex);
-u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, struct MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaDetailRecords(struct GsTransition* items, struct MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected, s16 personaIndex);
 
 // Draws a number or string field at a fixed width (same declaration as Event/Fcl/fclShopDraw.h).

@@ -127,8 +127,8 @@ void brpResUpdate(void)
     {
         if (H_Cdvd_IsFileLoaded(work->message))
         {
-            work->messageData = BRP_RES_ALLOC(work->message->fileSize, 0x40000);
-            memcpy(work->messageData, work->message->fileMemory, work->message->fileSize);
+            work->messageData = BRP_RES_ALLOC(work->message->request.fileSize, 0x40000);
+            memcpy(work->messageData, work->message->request.fileMemory, work->message->request.fileSize);
             work->loaded |= BRP_RES_COMBINE_MESSAGES;
             H_Cdvd_Destroy(work->message);
             work->flags &= ~2;

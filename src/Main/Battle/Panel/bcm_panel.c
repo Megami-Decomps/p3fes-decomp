@@ -99,17 +99,17 @@ void bcmPanelOpen(u32 selection)
         panel->flags |= BCM_PANEL_FLAG_HIDE_RUSH_HINT;
     }
     frame = bpTexGetFrame(texture, 0x10);
-    bpTexSetQuadFrame(&panel->slot0010, frame);
+    bpTexSetQuadFrame(panel->slot0010.vertices, frame);
     frame = bpTexGetFrame(texture, 0x1b);
-    bpTexSetQuadFrame(&panel->slot0110, frame);
+    bpTexSetQuadFrame(panel->slot0110.vertices, frame);
     frame = bpTexGetFrame(texture, 0x1c);
-    bpTexSetQuadFrame(&panel->slot0210, frame);
+    bpTexSetQuadFrame(panel->slot0210.vertices, frame);
     frame = bpTexGetFrame(texture, 0x22);
-    bpTexSetQuadFrame(&panel->slot1430, frame);
+    bpTexSetQuadFrame(panel->slot1430.vertices, frame);
     frame = bpTexGetFrame(texture, 0x0e);
-    bpTexSetQuadFrame(&panel->slot0310, frame);
+    bpTexSetQuadFrame(panel->slot0310.vertices, frame);
     frame = bpTexGetFrame(texture, (s32)selection);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     for (i = 0; i < 7; i++)
     {
         itemFlag = &panel->itemFlags[i];
@@ -121,12 +121,12 @@ void bcmPanelOpen(u32 selection)
         {
             frame = bpTexGetFrame(texture, 0x41);
         }
-        bpTexSetQuadFrame(&panel->slotsF[i], frame);
+        bpTexSetQuadFrame(panel->slotsF[i].vertices, frame);
     }
     for (i = 0; i < 7; i++)
     {
         frame = bpTexGetFrame(texture, i + 0x14);
-        bpTexSetQuadFrame(&panel->slotsG[i], frame);
+        bpTexSetQuadFrame(panel->slotsG[i].vertices, frame);
     }
     bcmPanelInitHintIconQuads();
     panel->curSel = selection;
@@ -278,13 +278,13 @@ void bcmPanelDraw(void)
     rect[1] = backgroundY;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    bpTexSetQuadRect(&panel->slot0010, rect);
+    bpTexSetQuadRect(panel->slot0010.vertices, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     backgroundY = 255.0f * opacity;
     color[3] = (u8)backgroundY;
-    bpTexSetQuadColor(&panel->slot0010, color);
+    bpTexSetQuadColor(panel->slot0010.vertices, color);
     switch (panel->mode) {
     case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
@@ -324,7 +324,7 @@ void bcmPanelDraw(void)
     rect[1] = commandY;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    bpTexSetQuadRect(&panel->slotA, rect);
+    bpTexSetQuadRect(panel->slotA.vertices, rect);
     switch (panel->mode) {
     case 1:
     case BCM_PANEL_MODE_CURSOR_UP:
@@ -335,7 +335,7 @@ void bcmPanelDraw(void)
             rect[1] = commandY;
             rect[2] = (f32) frame->width;
             rect[3] = (f32) frame->height;
-            bpTexSetQuadRect(&panel->slotB, rect);
+            bpTexSetQuadRect(panel->slotB.vertices, rect);
         }
         break;
     default:
@@ -344,7 +344,7 @@ void bcmPanelDraw(void)
         rect[1] = commandY;
         rect[2] = (f32) frame->width;
         rect[3] = (f32) frame->height;
-        bpTexSetQuadRect(&panel->slotB, rect);
+        bpTexSetQuadRect(panel->slotB.vertices, rect);
         break;
     }
     color[0] = 0xFF;
@@ -361,29 +361,29 @@ void bcmPanelDraw(void)
             fade = (0.5f * (f32)(s32)panel->cursorFrame) / commandY;
         }
         color[3] = (u8)(255.0f * fade * opacity);
-        bpTexSetQuadColor(&panel->slotA, color);
+        bpTexSetQuadColor(panel->slotA.vertices, color);
         fade = (f32)(4 - (s32)panel->cursorFrame) / commandY;
         color[3] = (u8)(255.0f * fade * opacity);
-        bpTexSetQuadColor(&panel->slotB, color);
+        bpTexSetQuadColor(panel->slotB.vertices, color);
         break;
     case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
         case 0:
             color[3] = (u8)(255.0f * ((f32)(s32)panel->transitionFrame / 3.0f) * opacity);
-            bpTexSetQuadColor(&panel->slotA, color);
+            bpTexSetQuadColor(panel->slotA.vertices, color);
             fade = (f32)(3 - (s32)panel->transitionFrame) / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            bpTexSetQuadColor(&panel->slotB, color);
+            bpTexSetQuadColor(panel->slotB.vertices, color);
             break;
         case 1:
         case BCM_TAB_SKILL:
         case BCM_TAB_OPERATION:
         case BCM_TAB_PERSONA:
             color[3] = (u8)(255.0f * ((f32)(3 - (s32)panel->transitionFrame) / 3.0f) * opacity);
-            bpTexSetQuadColor(&panel->slotA, color);
+            bpTexSetQuadColor(panel->slotA.vertices, color);
             fade = (f32)(s32)panel->transitionFrame / 3.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            bpTexSetQuadColor(&panel->slotB, color);
+            bpTexSetQuadColor(panel->slotB.vertices, color);
             break;
         }
         break;
@@ -391,10 +391,10 @@ void bcmPanelDraw(void)
         switch (panel->curTab) {
         case 0:
             color[3] = (u8)backgroundY;
-            bpTexSetQuadColor(&panel->slotA, color);
+            bpTexSetQuadColor(panel->slotA.vertices, color);
             fade = 0.0f;
             color[3] = (u8)(fade * opacity);
-            bpTexSetQuadColor(&panel->slotB, color);
+            bpTexSetQuadColor(panel->slotB.vertices, color);
             break;
         case 1:
         case BCM_TAB_SKILL:
@@ -402,10 +402,10 @@ void bcmPanelDraw(void)
         case BCM_TAB_PERSONA:
             invisible = 0.0f;
             color[3] = (u8)(invisible * opacity);
-            bpTexSetQuadColor(&panel->slotA, color);
+            bpTexSetQuadColor(panel->slotA.vertices, color);
             fade = 1.0f;
             color[3] = (u8)(255.0f * fade * opacity);
-            bpTexSetQuadColor(&panel->slotB, color);
+            bpTexSetQuadColor(panel->slotB.vertices, color);
             break;
         }
         break;
@@ -485,12 +485,12 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    bpTexSetQuadCorners(&panel->slot0110, &quad[0][0]);
+    bpTexSetQuadCorners(panel->slot0110.vertices, &quad[0][0]);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)backgroundY;
-    bpTexSetQuadColor(&panel->slot0110, color);
+    bpTexSetQuadColor(panel->slot0110.vertices, color);
     frame = bpTexGetFrame(atlas, 0x1C);
     left = (centerX - 79.0f) - 0.5f;
     top = (centerY - 85.0f) - 0.5f;
@@ -537,7 +537,7 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    bpTexSetQuadCorners(&panel->slot0210, &quad[0][0]);
+    bpTexSetQuadCorners(panel->slot0210.vertices, &quad[0][0]);
     switch (panel->mode) {
     case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
@@ -570,7 +570,7 @@ void bcmPanelDraw(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * fade * opacity);
-    bpTexSetQuadColor(&panel->slot0210, color);
+    bpTexSetQuadColor(panel->slot0210.vertices, color);
     frame = bpTexGetFrame(atlas, 0x22);
     switch (panel->mode) {
     case BCM_PANEL_MODE_TAB_TRANSITION:
@@ -635,7 +635,7 @@ void bcmPanelDraw(void)
             quad[translateOut][1] += centerY;
         }
     }
-    bpTexSetQuadCorners(&panel->slot1430, &quad[0][0]);
+    bpTexSetQuadCorners(panel->slot1430.vertices, &quad[0][0]);
     switch (panel->mode) {
     case BCM_PANEL_MODE_TAB_TRANSITION:
         switch (panel->curTab) {
@@ -668,7 +668,7 @@ void bcmPanelDraw(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * fade * opacity);
-    bpTexSetQuadColor(&panel->slot1430, color);
+    bpTexSetQuadColor(panel->slot1430.vertices, color);
     /* Position the icon and label against the same orbit center. */
     iconIndex = 0;
     arcRadius = 57.0f;
@@ -706,7 +706,7 @@ void bcmPanelDraw(void)
         rect[1] = spriteY;
         rect[2] = (f32) icon->width;
         rect[3] = (f32) icon->height;
-        bpTexSetQuadRect(&panel->slotsF[iconIndex], rect);
+        bpTexSetQuadRect(panel->slotsF[iconIndex].vertices, rect);
         label = bpTexGetFrame(atlas, iconIndex + 0x14);
         spriteX = arcX - (f32)(label->width / 2);
         spriteY = arcY - (f32)(label->height / 2);
@@ -716,7 +716,7 @@ void bcmPanelDraw(void)
         rect[1] = spriteY;
         rect[2] = (f32) label->width;
         rect[3] = (f32) label->height;
-        bpTexSetQuadRect(&panel->slotsG[iconIndex], rect);
+        bpTexSetQuadRect(panel->slotsG[iconIndex].vertices, rect);
     }
     switch (panel->curTab) {
     case 0:
@@ -754,14 +754,14 @@ void bcmPanelDraw(void)
     rect[1] = (352.0f + centerY) - 361.0f;
     rect[2] = (f32) frame->width;
     rect[3] = (f32) frame->height;
-    bpTexSetQuadRect(&panel->slot0310, rect);
+    bpTexSetQuadRect(panel->slot0310.vertices, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     /* Reuse the now-dead orbit coordinates for the color pass. */
     arcCenterY = 255.0f * fade;
     color[3] = (u8)(arcCenterY * opacity);
-    bpTexSetQuadColor(&panel->slot0310, color);
+    bpTexSetQuadColor(panel->slot0310.vertices, color);
     for (i = 0; i < 7; i++) {
         f32 coefficient;
         switch (panel->mode) {
@@ -801,12 +801,12 @@ void bcmPanelDraw(void)
             }
             arcY = 255.0f * brightness;
             color[3] = (u8)(opacity * (arcY * labelAlpha));
-            bpTexSetQuadColor(&panel->slotsG[i], color);
+            bpTexSetQuadColor(panel->slotsG[i].vertices, color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (arcY * (1.0f - centerY)));
-            bpTexSetQuadColor(&panel->slotsF[i], color);
+            bpTexSetQuadColor(panel->slotsF[i].vertices, color);
         } else if (i == panel->prevSel) {
             f32 labelAlpha;
             if (panel->itemFlags[i] & BCM_WHEEL_ITEM_ENABLED) {
@@ -824,12 +824,12 @@ void bcmPanelDraw(void)
                 labelAlpha = 1.0f;
             }
             color[3] = (u8)(opacity * (labelAlpha * (255.0f * brightness * fade)));
-            bpTexSetQuadColor(&panel->slotsG[i], color);
+            bpTexSetQuadColor(panel->slotsG[i].vertices, color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (centerY * (arcCenterY * brightness)));
-            bpTexSetQuadColor(&panel->slotsF[i], color);
+            bpTexSetQuadColor(panel->slotsF[i].vertices, color);
         } else {
             f32 labelAlpha;
             if (panel->itemFlags[i] & BCM_WHEEL_ITEM_ENABLED) {
@@ -844,12 +844,12 @@ void bcmPanelDraw(void)
                 labelAlpha = 1.0f;
             }
             color[3] = (u8)(opacity * (arcCenterY * labelAlpha));
-            bpTexSetQuadColor(&panel->slotsG[i], color);
+            bpTexSetQuadColor(panel->slotsG[i].vertices, color);
             color[0] = 0xFF;
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = (u8)(opacity * (arcCenterY * brightness));
-            bpTexSetQuadColor(&panel->slotsF[i], color);
+            bpTexSetQuadColor(panel->slotsF[i].vertices, color);
         }
     }
     /* Dispatch the tab-specific panels after the common command ring. */
@@ -1239,9 +1239,9 @@ void bcmPanelMoveCursorDown(u32 sel)
     panel->curSel = sel;
     panel->cursorFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->prevSel);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
 }
 /*
  * The command panel stores all of its render records in one work area.  The
@@ -1277,9 +1277,9 @@ void bcmPanelMoveCursorUp(u32 sel)
     panel->curSel = sel;
     panel->cursorFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->prevSel);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
 }
 
 // FUN_00222870
@@ -1297,9 +1297,9 @@ void bcmPanelResetCursor(void)
     panel->curSel = 0;
     panel->cursorFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->prevSel);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
 }
 
 /* Start the tab transition that opens the Item list (flags2 = 1).
@@ -1324,14 +1324,14 @@ void bcmPanelOpenItemList(void)
     panel->transitionFrame = 0;
     panel->overlayKind = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
     bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x23);
-    bpTexSetQuadFrame(&panel->slotC, frame);
+    bpTexSetQuadFrame(panel->slotC.vertices, frame);
     frame = bpTexGetFrame(table, 0x23);
-    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(panel->slotD.vertices, frame, 1);
     bcmPanelRefreshItemRows();
 }
 /* Start the tab transition that opens the Skill list (flags2 = 2).
@@ -1355,14 +1355,14 @@ void bcmPanelOpenSkillList(void)
     panel->transitionFrame = 0;
     panel->overlayKind = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
     bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x23);
-    bpTexSetQuadFrame(&panel->slotC, frame);
+    bpTexSetQuadFrame(panel->slotC.vertices, frame);
     frame = bpTexGetFrame(table, 0x23);
-    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(panel->slotD.vertices, frame, 1);
     bcmPanelRefreshSkillRows();
 }
 
@@ -1411,19 +1411,19 @@ void bcmPanelRefreshSkillRows(void)
             resource = bpTexGetFrame(table0, 0x31);
             break;
         }
-        bpTexSetQuadFrame(&record->icon, resource);
+        bpTexSetQuadFrame(record->icon.vertices, resource);
         {
             BcmPanelSlot* glyphs = record->cost;
             s32 capacity = ARRAY_SIZE(record->cost);
-            bpIFontSetNumber(glyphs, capacity, record->costValue, 1);
+            bpIFontSetNumber(&glyphs->vertices, capacity, record->costValue, 1);
         }
         resource = bpTexGetFrame(table6, 0x2b);
-        bpTexSetQuadFrame(&record->badge, resource);
+        bpTexSetQuadFrame(record->badge.vertices, resource);
         i++;
     }
     if (work->skillIconVisible != 0) {
         resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
-        bpTexSetQuadFrame(&work->slot6900, resource);
+        bpTexSetQuadFrame(work->slot6900.vertices, resource);
     }
 }
 #pragma pop
@@ -1453,17 +1453,17 @@ void bcmPanelRefreshItemRows(void)
     i = 0;
     while (i < work->recordCount) {
         record = records + i;
-        bpTexSetQuadFrame(&record->icon, bpTexGetFrame(table0, 0x28));
+        bpTexSetQuadFrame(record->icon.vertices, bpTexGetFrame(table0, 0x28));
         {
             BcmPanelSlot* digits = &record->text;
             s32 capacity = 2;
-            bpIFontSetNumber(digits, capacity, record->itemCount, 1);
+            bpIFontSetNumber(&digits->vertices, capacity, record->itemCount, 1);
         }
-        bpTexSetQuadFrame(&record->badge, bpTexGetFrame(table6, 0x1a));
+        bpTexSetQuadFrame(record->badge.vertices, bpTexGetFrame(table6, 0x1a));
         i++;
     }
     if (work->skillIconVisible != 0) {
-        bpTexSetQuadFrame(&work->slot6900,
+        bpTexSetQuadFrame(work->slot6900.vertices,
                      bpTexGetFrame(table6, work->skillIconIndex + 0x20));
     }
 }
@@ -1485,9 +1485,9 @@ void bcmPanelCloseList(void)
     panel->curTab = 0;
     panel->transitionFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
 }
 
 /* W389 measured opt_dead_assignments off: nd1212/1760B -> nd1211/1748B (window 1792B). */
@@ -1512,14 +1512,14 @@ void bcmPanelOpenOperationList(void)
     panel->transitionFrame = 0;
     panel->overlayFrame = 0;
     frame = bpTexGetFrame(table, panel->curSel);
-    bpTexSetQuadFrame(&panel->slotA, frame);
+    bpTexSetQuadFrame(panel->slotA.vertices, frame);
     frame = bpTexGetFrame(table, panel->curSel + 7);
-    bpTexSetQuadFrame(&panel->slotB, frame);
+    bpTexSetQuadFrame(panel->slotB.vertices, frame);
     bcmPanelInitListFrameQuads();
     frame = bpTexGetFrame(table, 0x24);
-    bpTexSetQuadFrame(&panel->slotC, frame);
+    bpTexSetQuadFrame(panel->slotC.vertices, frame);
     frame = bpTexGetFrame(table, 0x24);
-    bpTexSetQuadFrameMode(&panel->slotD, frame, 1);
+    bpTexSetQuadFrameMode(panel->slotD.vertices, frame, 1);
     bcmPanelRefreshOperationRows();
 }
 
@@ -1561,19 +1561,19 @@ void bcmPanelRefreshOperationRows(void)
         switch (record->type) {
         case 0:
         case BCM_OPERATION_DISPLAY_SUPPORT:
-            bpTexSetQuadFrame(record->slots,
+            bpTexSetQuadFrame(record->slots[0].vertices,
                          bpTexGetFrame(table0, 0x2f));
             break;
         case 1:
             j = 0;
             while (j < 2) {
-                bpTexSetQuadFrame(&record->slots[j],
+                bpTexSetQuadFrame(record->slots[j].vertices,
                              bpTexGetFrame(table0, 0x29));
                 j++;
             }
             j = 2;
             while (j < 4) {
-                bpTexSetQuadFrame(&record->slots[j],
+                bpTexSetQuadFrame(record->slots[j].vertices,
                              bpTexGetFrame(table0, 0x2a));
                 j++;
             }
@@ -1649,21 +1649,21 @@ void bcmPanelDrawOperationList(void)
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotC, rect);
+    bpTexSetQuadRect(work->slotC.vertices, rect);
 
     frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotD, rect);
+    bpTexSetQuadRect(work->slotD.vertices, rect);
 
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    bpTexSetQuadColor(&work->slotC, color);
-    bpTexSetQuadColor(&work->slotD, color);
+    bpTexSetQuadColor(work->slotC.vertices, color);
+    bpTexSetQuadColor(work->slotD.vertices, color);
 
     work->flags &= ~4u;
     switch (work->curTab) {
@@ -1736,17 +1736,17 @@ void bcmPanelDrawOperationList(void)
     }
     if (work->flags & BCM_PANEL_FLAG_DRAW_OPERATION_TAIL) {
         frame = bpTexGetFrame(atlas, 0x2f);
-        bpTexSetQuadFrame(&records->tail.slot, frame);
+        bpTexSetQuadFrame(records->tail.slot.vertices, frame);
         rect[0] = 178.0f + origin->x;
         rect[1] = 55.0f + origin->y;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&records->tail.slot, rect);
+        bpTexSetQuadRect(records->tail.slot.vertices, rect);
         color[0] = 255;
         color[1] = 255;
         color[2] = 255;
         color[3] = 255 - alpha;
-        bpTexSetQuadColor(&records->tail.slot, color);
+        bpTexSetQuadColor(records->tail.slot.vertices, color);
     }
 
     rowIndex = 0;
@@ -1817,12 +1817,12 @@ void bcmPanelDrawOperationList(void)
             rect[1] = 28.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->slots[0], rect);
+            bpTexSetQuadRect(row->slots[0].vertices, rect);
             color[0] = 255;
             color[1] = 255;
             color[2] = 255;
             color[3] = alpha;
-            bpTexSetQuadColor(&row->slots[0], color);
+            bpTexSetQuadColor(row->slots[0].vertices, color);
             break;
         case 1:
             label = row->label;
@@ -1843,23 +1843,23 @@ void bcmPanelDrawOperationList(void)
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->slots[0], rect);
+            bpTexSetQuadRect(row->slots[0].vertices, rect);
             rect[0] = 99.0f + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->slots[1], rect);
+            bpTexSetQuadRect(row->slots[1].vertices, rect);
             frame = bpTexGetFrame(atlas, 0x2a);
             rect[0] = 253.0f + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->slots[2], rect);
+            bpTexSetQuadRect(row->slots[2].vertices, rect);
             rect[0] = (f32)273 + origin->x;
             rect[1] = 29.0f + origin->y + (f32)rowY;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->slots[3], rect);
+            bpTexSetQuadRect(row->slots[3].vertices, rect);
             {
                 s32 part;
                 for (part = 0; part < 4; part++) {
@@ -1867,7 +1867,7 @@ void bcmPanelDrawOperationList(void)
                     color[1] = 255;
                     color[2] = 255;
                     color[3] = alpha;
-                    bpTexSetQuadColor(&row->slots[part], color);
+                    bpTexSetQuadColor(row->slots[part].vertices, color);
                 }
             }
             break;
@@ -2014,17 +2014,17 @@ void bcmPanelOpenPersonaList(void)
     work->curTab = 4;
     work->transitionFrame = 0;
     bcmPanelInitListFrameQuads();
-    bpTexSetQuadFrame(&work->slotA,
+    bpTexSetQuadFrame(work->slotA.vertices,
                  bpTexGetFrame(table0, work->curSel));
-    bpTexSetQuadFrame(&work->slotB,
+    bpTexSetQuadFrame(work->slotB.vertices,
                  bpTexGetFrame(table0, work->curSel + 7));
-    bpTexSetQuadFrame(&work->slotC, bpTexGetFrame(table0, 0x24));
-    bpTexSetQuadFrameMode(&work->slotD, bpTexGetFrame(table0, 0x24), 1);
-    bpTexSetQuadFrame(&records[5].icon, bpTexGetFrame(table3, 0x13));
-    bpTexSetQuadFrame(&records[5].text, bpTexGetFrame(table1, 0x4b));
+    bpTexSetQuadFrame(work->slotC.vertices, bpTexGetFrame(table0, 0x24));
+    bpTexSetQuadFrameMode(work->slotD.vertices, bpTexGetFrame(table0, 0x24), 1);
+    bpTexSetQuadFrame(records[5].icon.vertices, bpTexGetFrame(table3, 0x13));
+    bpTexSetQuadFrame(records[5].text.vertices, bpTexGetFrame(table1, 0x4b));
     i = 0;
     while (i < work->recordCount) {
-        bpTexSetQuadFrame(&records[i].icon,
+        bpTexSetQuadFrame(records[i].icon.vertices,
                      bpTexGetFrame(table0, 0x44));
         i++;
     }
@@ -2056,7 +2056,7 @@ void bcmPanelRefreshPersonaRows(void)
     K_ASSERT((base->flags2 & BCM_PANEL_LIST_PERSONA) != 0, 0x88e);
     for (i = 0; i < base->recordCount; ++i) {
         BcmPanelRecordD* record = records + i;
-        bpIFontSetNumber(&record->text, 2, record->level, 1);
+        bpIFontSetNumber(&record->text.vertices, 2, record->level, 1);
     }
 }
 
@@ -2108,21 +2108,21 @@ void bcmPanelDrawPersonaList(void)
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotC, rect);
+    bpTexSetQuadRect(work->slotC.vertices, rect);
 
     frame = bpTexGetFrame(atlas, 0x24);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
     rect[1] = 19.0f + origin->y + (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotD, rect);
+    bpTexSetQuadRect(work->slotD.vertices, rect);
 
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    bpTexSetQuadColor(&work->slotC, color);
-    bpTexSetQuadColor(&work->slotD, color);
+    bpTexSetQuadColor(work->slotC.vertices, color);
+    bpTexSetQuadColor(work->slotD.vertices, color);
 
     rowIndex = 0;
     textAlpha = alpha;
@@ -2153,7 +2153,7 @@ void bcmPanelDrawPersonaList(void)
         rect[1] = 30.0f + origin->y + (f32)rowY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&row->icon, rect);
+        bpTexSetQuadRect(row->icon.vertices, rect);
         if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 245;
             color[1] = 245;
@@ -2164,11 +2164,11 @@ void bcmPanelDrawPersonaList(void)
             color[2] = 90;
         }
         color[3] = alpha;
-        bpTexSetQuadColor(&row->icon, color);
+        bpTexSetQuadColor(row->icon.vertices, color);
 
         rect[0] = 95.0f + origin->x;
         rect[1] = 30.0f + origin->y + (f32)rowY;
-        bpIFontLayoutNumberCentered(&row->text, 2, row->level, 1, rect);
+        bpIFontLayoutNumberCentered(&row->text.vertices, 2, row->level, 1, rect);
         if (rowIndex == work->listSelected - work->listScroll) {
             color[0] = 255;
             color[1] = 255;
@@ -2180,7 +2180,7 @@ void bcmPanelDrawPersonaList(void)
         }
         color[3] = alpha;
         for (digit = 0; digit < 2; digit++) {
-            bpTexSetQuadColor(&row->slots[1] + digit, color);
+            bpTexSetQuadColor((&row->slots[1] + digit)->vertices, color);
         }
     }
 
@@ -2190,24 +2190,24 @@ void bcmPanelDrawPersonaList(void)
     rect[1] = 126.0f + origin->y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&records[5].icon, rect);
+    bpTexSetQuadRect(records[5].icon.vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    bpTexSetQuadColor(&records[5].icon, color);
+    bpTexSetQuadColor(records[5].icon.vertices, color);
 
     frame = bpTexGetFrame(numberAtlas, 0x4b);
     rect[0] = (f32)287 + origin->x;
     rect[1] = 126.0f + origin->y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&records[5].text, rect);
+    bpTexSetQuadRect(records[5].text.vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = alpha;
-    bpTexSetQuadColor(&records[5].text, color);
+    bpTexSetQuadColor(records[5].text.vertices, color);
 }
 
 /* measured: retail takes `&rwGlobals.device.setRenderState` / `.fpIm2DRenderTriangle` into a saved register for each draw group
@@ -2324,11 +2324,11 @@ void bcmPanelOpenOverlay(void)
     work->overlayKind = 1;
     bcmPanelInitOverlayFrameQuads();
     resource = bpTexGetFrame(table0, 0x25);
-    bpTexSetQuadFrame(&work->slot4430, resource);
+    bpTexSetQuadFrame(work->slot4430.vertices, resource);
     resource = bpTexGetFrame(table0, 0x25);
-    bpTexSetQuadFrameMode(&work->slot4530, resource, 1);
+    bpTexSetQuadFrameMode(work->slot4530.vertices, resource, 1);
     resource = bpTexGetFrame(table0, 0x2f);
-    bpTexSetQuadFrame(&records->tail.slot, resource);
+    bpTexSetQuadFrame(records->tail.slot.vertices, resource);
     bcmPanelRefreshOverlay();
 }
 
@@ -2380,7 +2380,7 @@ void bcmPanelRefreshOverlay(void)
     for (i = 0; i < overlay0->count; ++i) {
         resource = bpTexGetFrame(table0, 0x29);
         overlayI = overlay0->entries + i;
-        bpTexSetQuadFrame(&overlayI->slot, resource);
+        bpTexSetQuadFrame(overlayI->slot.vertices, resource);
     }
     frame = bpTexGetFrame(table0, 0x1d);
     {
@@ -2398,7 +2398,7 @@ void bcmPanelRefreshOverlay(void)
     rect[1] = 237.0f + offsetY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot3730, rect);
+    bpTexSetQuadRect(work->slot3730.vertices, rect);
 }
 
 /* measured: bcmPanelDrawOverlayList opt_loop_invariants on, nd 1036 -> 0.
@@ -2464,7 +2464,7 @@ void bcmPanelDrawOverlayList(void)
               (f32)((overlay->selected - overlay->offset) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot4430, rect);
+    bpTexSetQuadRect(work->slot4430.vertices, rect);
 
     frame = bpTexGetFrame(atlas, 0x24);
     rightX = 47.0f + rowOrigin->x;
@@ -2474,14 +2474,14 @@ void bcmPanelDrawOverlayList(void)
               (f32)((overlay->selected - overlay->offset) * 26);
     rect[2] = 276.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot4530, rect);
+    bpTexSetQuadRect(work->slot4530.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = panelAlpha;
-    bpTexSetQuadColor(&work->slot4430, color);
-    bpTexSetQuadColor(&work->slot4530, color);
+    bpTexSetQuadColor(work->slot4430.vertices, color);
+    bpTexSetQuadColor(work->slot4530.vertices, color);
 
     i = 0;
     rowAlpha = panelAlpha;
@@ -2523,13 +2523,13 @@ void bcmPanelDrawOverlayList(void)
         rect[1] = 29.0f + rowOrigin->y + (f32)rowOffset;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&entry->slot, rect);
+        bpTexSetQuadRect(entry->slot.vertices, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = panelAlpha;
-        bpTexSetQuadColor(&entry->slot, color);
+        bpTexSetQuadColor(entry->slot.vertices, color);
     }
 
     switch (work->curTab) {
@@ -2666,25 +2666,25 @@ void bcmPanelInitListFrameQuads(void)
     case 0:
     case 1:
     case 2:
-        bpTexSetQuadFrame(&base->slots1530[0], bpTexGetFrame(table, 0x1e));
-        bpTexSetQuadFrame(&base->slots1530[1], bpTexGetFrame(table, 0x1f));
-        bpTexSetQuadFrame(&base->slots1530[2], bpTexGetFrame(table, 0x20));
-        bpTexSetQuadFrame(&base->slots1530[3], bpTexGetFrame(table, 0x21));
-        bpTexSetQuadFrameMode(&base->slots1530[4], bpTexGetFrame(table, 0x1e), 1);
-        bpTexSetQuadFrameMode(&base->slots1530[5], bpTexGetFrame(table, 0x1f), 1);
-        bpTexSetQuadFrameMode(&base->slots1530[6], bpTexGetFrame(table, 0x1f), 0);
-        bpTexSetQuadFrameMode(&base->slots1530[7], bpTexGetFrame(table, 0x21), 0);
-        bpTexSetQuadFrameMode(&base->slots1530[8], bpTexGetFrame(table, 0x1f), BP_QUAD_EDGE_TOP_RIGHT);
+        bpTexSetQuadFrame(base->slots1530[0].vertices, bpTexGetFrame(table, 0x1e));
+        bpTexSetQuadFrame(base->slots1530[1].vertices, bpTexGetFrame(table, 0x1f));
+        bpTexSetQuadFrame(base->slots1530[2].vertices, bpTexGetFrame(table, 0x20));
+        bpTexSetQuadFrame(base->slots1530[3].vertices, bpTexGetFrame(table, 0x21));
+        bpTexSetQuadFrameMode(base->slots1530[4].vertices, bpTexGetFrame(table, 0x1e), 1);
+        bpTexSetQuadFrameMode(base->slots1530[5].vertices, bpTexGetFrame(table, 0x1f), 1);
+        bpTexSetQuadFrameMode(base->slots1530[6].vertices, bpTexGetFrame(table, 0x1f), 0);
+        bpTexSetQuadFrameMode(base->slots1530[7].vertices, bpTexGetFrame(table, 0x21), 0);
+        bpTexSetQuadFrameMode(base->slots1530[8].vertices, bpTexGetFrame(table, 0x1f), BP_QUAD_EDGE_TOP_RIGHT);
         break;
     }
-    bpTexSetQuadFrame(&base->slot2130, bpTexGetFrame(table, 0x1d));
-    bpTexSetQuadFrame(&base->slots1e30[0], bpTexGetFrame(table, 0x26));
-    bpTexSetQuadFrame(&base->slots1e30[1], bpTexGetFrame(table, 0x27));
-    bpTexSetQuadFrameMode(&base->slots1e30[2], bpTexGetFrame(table, 0x26), 2);
+    bpTexSetQuadFrame(base->slot2130.vertices, bpTexGetFrame(table, 0x1d));
+    bpTexSetQuadFrame(base->slots1e30[0].vertices, bpTexGetFrame(table, 0x26));
+    bpTexSetQuadFrame(base->slots1e30[1].vertices, bpTexGetFrame(table, 0x27));
+    bpTexSetQuadFrameMode(base->slots1e30[2].vertices, bpTexGetFrame(table, 0x26), 2);
     resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 6; ++i) {
-        bpTexSetQuadFrame(&base->pairs[i].a, resource);
-        bpTexSetQuadFrameMode(&base->pairs[i].b, resource, 1);
+        bpTexSetQuadFrame(base->pairs[i].a.vertices, resource);
+        bpTexSetQuadFrameMode(base->pairs[i].b.vertices, resource, 1);
     }
 }
 
@@ -2892,7 +2892,7 @@ void bcmPanelDrawListFrame(void)
             rect[3] = shiftDown;
             break;
         }
-        bpTexSetQuadRect(&panel->slots1530[i], rect);
+        bpTexSetQuadRect(panel->slots1530[i].vertices, rect);
     }
     switch (panel->curTab) {
     case BCM_TAB_OPERATION:
@@ -2919,7 +2919,7 @@ void bcmPanelDrawListFrame(void)
     color[2] = (u8)(30.0f + 225.0f * slide);
     color[3] = (u8)(weight * (255.0f * (80.0f + 20.0f * slide) / 100.0f * fade));
     for (i = 0; i < 9; i++) {
-        bpTexSetQuadColor(&panel->slots1530[i], color);
+        bpTexSetQuadColor(panel->slots1530[i].vertices, color);
     }
     frame = bpTexGetFrame(atlas, 0x26);
     frameX = 20.0f + origin.x;
@@ -2928,19 +2928,19 @@ void bcmPanelDrawListFrame(void)
     rect[1] = y - 3.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&panel->slots1e30[0], rect);
+    bpTexSetQuadRect(panel->slots1e30[0].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x27);
     rect[0] = frameX;
     rect[1] = 102.0f + origin.y + shiftDown;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&panel->slots1e30[1], rect);
+    bpTexSetQuadRect(panel->slots1e30[1].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x26);
     rect[0] = frameX;
     rect[1] = (16.0f + y) - 3.0f;
     rect[2] = (f32)frame->width;
     rect[3] = 57.0f + shiftDown;
-    bpTexSetQuadRect(&panel->slots1e30[2], rect);
+    bpTexSetQuadRect(panel->slots1e30[2].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x1d);
     thumbTop = (36.0f + origin.y + shiftUp) - 3.0f;
     thumbBottom = 91.0f + origin.y + shiftUp;
@@ -2952,15 +2952,15 @@ void bcmPanelDrawListFrame(void)
     }
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&panel->slot2130, rect);
+    bpTexSetQuadRect(panel->slot2130.vertices, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * fade * weight);
     for (i = 0; i < 3; i++) {
-        bpTexSetQuadColor(&panel->slots1e30[i], color);
+        bpTexSetQuadColor(panel->slots1e30[i].vertices, color);
     }
-    bpTexSetQuadColor(&panel->slot2130, color);
+    bpTexSetQuadColor(panel->slot2130.vertices, color);
     rowFrame = bpTexGetFrame(atlas, 0x2c);
     for (j = 0; j < 6; j++) {
         rowX = 47.0f + origin.x;
@@ -2970,12 +2970,12 @@ void bcmPanelDrawListFrame(void)
         rect[1] = y;
         rect[2] = (f32)rowFrame->width;
         rect[3] = (f32)rowFrame->height;
-        bpTexSetQuadRect(&panel->pairs[j].a, rect);
+        bpTexSetQuadRect(panel->pairs[j].a.vertices, rect);
         rect[0] = rowX + (f32)rowFrame->width;
         rect[1] = y;
         rect[2] = (f32)311;
         rect[3] = (f32)rowFrame->height;
-        bpTexSetQuadRect(&panel->pairs[j].b, rect);
+        bpTexSetQuadRect(panel->pairs[j].b.vertices, rect);
     }
     switch (panel->curTab) {
     case BCM_TAB_SKILL:
@@ -3004,8 +3004,8 @@ void bcmPanelDrawListFrame(void)
     color[2] = 0xff;
     color[3] = (u8)(weight * (fade * (f32)(u32)bright));
     for (j = 0; j < 2; j++) {
-        bpTexSetQuadColor(&panel->pairs[j].a, color);
-        bpTexSetQuadColor(&panel->pairs[j].b, color);
+        bpTexSetQuadColor(panel->pairs[j].a.vertices, color);
+        bpTexSetQuadColor(panel->pairs[j].b.vertices, color);
     }
     bright = (u8)(255.0f * slide);
     color[0] = 0xff;
@@ -3013,8 +3013,8 @@ void bcmPanelDrawListFrame(void)
     color[2] = 0xff;
     color[3] = (u8)(weight * (fade * (f32)(u32)bright));
     for (j = 2; j < 6; j++) {
-        bpTexSetQuadColor(&panel->pairs[j].a, color);
-        bpTexSetQuadColor(&panel->pairs[j].b, color);
+        bpTexSetQuadColor(panel->pairs[j].a.vertices, color);
+        bpTexSetQuadColor(panel->pairs[j].b.vertices, color);
     }
 }
 #pragma pop
@@ -3126,28 +3126,27 @@ void bcmPanelDrawListFrameQuads(void)
 void bcmPanelInitOverlayFrameQuads(void)
 {
     s32 i;
-    u8* base;
-    void*table;
-    void*resource;
+    BcmPanel* base;
+    void* table;
+    BpTexFrameData* resource;
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    base = (u8*)sBcmPanel;
+    base = sBcmPanel;
     table = bpResGetTexture(0);
-    bpTexSetQuadFrame(base + 0x2e30, bpTexGetFrame(table, 0x1e));
-    bpTexSetQuadFrame(base + 0x2f30, bpTexGetFrame(table, 0x1f));
-    bpTexSetQuadFrame(base + 0x3030, bpTexGetFrame(table, 0x20));
-    bpTexSetQuadFrame(base + 0x3130, bpTexGetFrame(table, 0x21));
-    bpTexSetQuadFrameMode(base + 0x3230, bpTexGetFrame(table, 0x1e), 1);
-    bpTexSetQuadFrameMode(base + 0x3330, bpTexGetFrame(table, 0x1f), 1);
-    bpTexSetQuadFrame(base + 0x3730, bpTexGetFrame(table, 0x1d));
-    bpTexSetQuadFrame(base + 0x3430, bpTexGetFrame(table, 0x26));
-    bpTexSetQuadFrame(base + 0x3530, bpTexGetFrame(table, 0x27));
-    bpTexSetQuadFrameMode(base + 0x3630, bpTexGetFrame(table, 0x26), 2);
+    bpTexSetQuadFrame(base->slots2e30[0].vertices, bpTexGetFrame(table, 0x1e));
+    bpTexSetQuadFrame(base->slots2e30[1].vertices, bpTexGetFrame(table, 0x1f));
+    bpTexSetQuadFrame(base->slots2e30[2].vertices, bpTexGetFrame(table, 0x20));
+    bpTexSetQuadFrame(base->slots2e30[3].vertices, bpTexGetFrame(table, 0x21));
+    bpTexSetQuadFrameMode(base->slots2e30[4].vertices, bpTexGetFrame(table, 0x1e), 1);
+    bpTexSetQuadFrameMode(base->slots2e30[5].vertices, bpTexGetFrame(table, 0x1f), 1);
+    bpTexSetQuadFrame(base->slot3730.vertices, bpTexGetFrame(table, 0x1d));
+    bpTexSetQuadFrame(base->slots3430[0].vertices, bpTexGetFrame(table, 0x26));
+    bpTexSetQuadFrame(base->slots3430[1].vertices, bpTexGetFrame(table, 0x27));
+    bpTexSetQuadFrameMode(base->slots3430[2].vertices, bpTexGetFrame(table, 0x26), 2);
     resource = bpTexGetFrame(table, 0x2c);
     for (i = 0; i < 5; ++i) {
-        u8* record = base + (i << 9);
-        bpTexSetQuadFrame(record + 0x3830, resource);
-        bpTexSetQuadFrameMode(record + 0x3930, resource, 1);
+        bpTexSetQuadFrame(base->pairs3830[i].a.vertices, resource);
+        bpTexSetQuadFrameMode(base->pairs3830[i].b.vertices, resource, 1);
     }
 }
 
@@ -3278,7 +3277,7 @@ void bcmPanelDrawOverlayFrame(void)
             rect[3] = (f32)frame->height;
             break;
         }
-        bpTexSetQuadRect(&panel->slots2e30[i], rect);
+        bpTexSetQuadRect(panel->slots2e30[i].vertices, rect);
     }
     switch (panel->curTab) {
     case BCM_TAB_SKILL:
@@ -3323,7 +3322,7 @@ void bcmPanelDrawOverlayFrame(void)
     color[2] = 0xff;
     color[3] = alpha;
     for (i = 0; i < 6; i++) {
-        bpTexSetQuadColor(&panel->slots2e30[i], color);
+        bpTexSetQuadColor(panel->slots2e30[i].vertices, color);
     }
     frame = bpTexGetFrame(atlas, 0x26);
     frameX = 20.0f + origin.x;
@@ -3332,19 +3331,19 @@ void bcmPanelDrawOverlayFrame(void)
     rect[1] = y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&panel->slots3430[0], rect);
+    bpTexSetQuadRect(panel->slots3430[0].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x27);
     rect[0] = frameX;
     rect[1] = 102.0f + origin.y;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&panel->slots3430[1], rect);
+    bpTexSetQuadRect(panel->slots3430[1].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x26);
     rect[0] = frameX;
     rect[1] = 16.0f + y;
     rect[2] = (f32)frame->width;
     rect[3] = 54.0f;
-    bpTexSetQuadRect(&panel->slots3430[2], rect);
+    bpTexSetQuadRect(panel->slots3430[2].vertices, rect);
     frame = bpTexGetFrame(atlas, 0x1d);
     thumbTop = (36.0f + origin.y) - 3.0f;
     thumbBottom = (91.0f + origin.y) - 3.0f;
@@ -3371,9 +3370,9 @@ void bcmPanelDrawOverlayFrame(void)
     }
     color[3] = (u8)(255.0f * fade * weight);
     for (i = 0; i < 3; i++) {
-        bpTexSetQuadColor(&panel->slots3430[i], color);
+        bpTexSetQuadColor(panel->slots3430[i].vertices, color);
     }
-    bpTexSetQuadColor(&panel->slot3730, color);
+    bpTexSetQuadColor(panel->slot3730.vertices, color);
     rowFrame = bpTexGetFrame(atlas, 0x2c);
     for (j = 0; j < 4; j++) {
         rowX = 47.0f + origin.x;
@@ -3383,12 +3382,12 @@ void bcmPanelDrawOverlayFrame(void)
         rect[1] = y;
         rect[2] = (f32)rowFrame->width;
         rect[3] = (f32)rowFrame->height;
-        bpTexSetQuadRect(&panel->pairs3830[j].a, rect);
+        bpTexSetQuadRect(panel->pairs3830[j].a.vertices, rect);
         rect[0] = rowX + (f32)rowFrame->width;
         rect[1] = y;
         rect[2] = 276.0f;
         rect[3] = (f32)rowFrame->height;
-        bpTexSetQuadRect(&panel->pairs3830[j].b, rect);
+        bpTexSetQuadRect(panel->pairs3830[j].b.vertices, rect);
     }
     color[0] = 0xff;
     color[1] = 0xff;
@@ -3405,8 +3404,8 @@ void bcmPanelDrawOverlayFrame(void)
             break;
         }
         color[3] = (u8)(255.0f * fade * weight);
-        bpTexSetQuadColor(&panel->pairs3830[j].a, color);
-        bpTexSetQuadColor(&panel->pairs3830[j].b, color);
+        bpTexSetQuadColor(panel->pairs3830[j].a.vertices, color);
+        bpTexSetQuadColor(panel->pairs3830[j].b.vertices, color);
     }
 }
 #pragma pop
@@ -3574,7 +3573,7 @@ void bcmPanelDrawSkillList(void)
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotC, rect);
+    bpTexSetQuadRect(work->slotC.vertices, rect);
 
     frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
@@ -3582,15 +3581,15 @@ void bcmPanelDrawSkillList(void)
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotD, rect);
+    bpTexSetQuadRect(work->slotD.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     scaledAlpha = 255.0f * rowFade * weight;
     color[3] = (u8)scaledAlpha;
-    bpTexSetQuadColor(&work->slotC, color);
-    bpTexSetQuadColor(&work->slotD, color);
+    bpTexSetQuadColor(work->slotC.vertices, color);
+    bpTexSetQuadColor(work->slotD.vertices, color);
 
     rowIndex = 0;
     dimmedColor = ((u8)scaledAlpha * 50 / 100) | 0xffffff00u;
@@ -3629,17 +3628,17 @@ void bcmPanelDrawSkillList(void)
         rect[1] = 32.0f + origin->y + (f32)iconY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&record->icon, rect);
+        bpTexSetQuadRect(record->icon.vertices, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->icon, color);
+        bpTexSetQuadColor(record->icon.vertices, color);
 
         rect[0] = (f32)281 + origin->x;
         rect[1] = 30.0f + origin->y + (f32)iconY;
-        bpIFontLayoutNumberRight(&record->cost[0], 3, record->costValue, 1, rect);
+        bpIFontLayoutNumberRight(&record->cost[0].vertices, 3, record->costValue, 1, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -3652,16 +3651,16 @@ void bcmPanelDrawSkillList(void)
             color[2] = 0x5a;
         }
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->cost[0], color);
-        bpTexSetQuadColor(&record->cost[1], color);
-        bpTexSetQuadColor(&record->cost[2], color);
+        bpTexSetQuadColor(record->cost[0].vertices, color);
+        bpTexSetQuadColor(record->cost[1].vertices, color);
+        bpTexSetQuadColor(record->cost[2].vertices, color);
 
         frame = bpTexGetFrame(badgeAtlas, 0x2b);
         rect[0] = 56.0f + origin->x;
         rect[1] = 16.0f + origin->y + (f32)labelY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&record->badge, rect);
+        bpTexSetQuadRect(record->badge.vertices, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -3674,7 +3673,7 @@ void bcmPanelDrawSkillList(void)
             color[2] = 0x50;
         }
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->badge, color);
+        bpTexSetQuadColor(record->badge.vertices, color);
     }
 
     switch (work->overlayKind) {
@@ -3709,7 +3708,7 @@ void bcmPanelDrawSkillList(void)
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&detail->icon, rect);
+        bpTexSetQuadRect(detail->icon.vertices, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
@@ -3718,21 +3717,21 @@ void bcmPanelDrawSkillList(void)
         detailAlpha *= detailFade;
         detailAlpha *= weight;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->icon, color);
+        bpTexSetQuadColor(detail->icon.vertices, color);
 
         rect[0] = (f32)281 + origin->x;
         baseY = 31.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
-        bpIFontLayoutNumberRight(&detail->cost[0], 3, detail->costValue, 1, rect);
+        bpIFontLayoutNumberRight(&detail->cost[0].vertices, 3, detail->costValue, 1, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->cost[0], color);
-        bpTexSetQuadColor(&detail->cost[1], color);
-        bpTexSetQuadColor(&detail->cost[2], color);
+        bpTexSetQuadColor(detail->cost[0].vertices, color);
+        bpTexSetQuadColor(detail->cost[1].vertices, color);
+        bpTexSetQuadColor(detail->cost[2].vertices, color);
 
         frame = bpTexGetFrame(badgeAtlas, 0x2b);
         rect[0] = 56.0f + origin->x;
@@ -3741,13 +3740,13 @@ void bcmPanelDrawSkillList(void)
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&detail->badge, rect);
+        bpTexSetQuadRect(detail->badge.vertices, rect);
 
         color[0] = frame->corners[0].red;
         color[1] = frame->corners[0].green;
         color[2] = frame->corners[0].blue;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->badge, color);
+        bpTexSetQuadColor(detail->badge.vertices, color);
         break;
     }
     }
@@ -3943,7 +3942,7 @@ void bcmPanelDrawItemList(void)
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotC, rect);
+    bpTexSetQuadRect(work->slotC.vertices, rect);
 
     frame = bpTexGetFrame(panelAtlas, 0x23);
     rect[0] = 47.0f + origin->x + (f32)frame->width;
@@ -3951,15 +3950,15 @@ void bcmPanelDrawItemList(void)
               (f32)((work->listSelected - work->listScroll) * 26);
     rect[2] = 312.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slotD, rect);
+    bpTexSetQuadRect(work->slotD.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     scaledAlpha = 255.0f * rowFade * weight;
     color[3] = (u8)scaledAlpha;
-    bpTexSetQuadColor(&work->slotC, color);
-    bpTexSetQuadColor(&work->slotD, color);
+    bpTexSetQuadColor(work->slotC.vertices, color);
+    bpTexSetQuadColor(work->slotD.vertices, color);
 
     rowIndex = 0;
     selectedColor = (u32)scaledAlpha | 0xffffff00u;
@@ -3986,17 +3985,17 @@ void bcmPanelDrawItemList(void)
         rect[1] = 31.0f + origin->y + (f32)iconY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&record->icon, rect);
+        bpTexSetQuadRect(record->icon.vertices, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->icon, color);
+        bpTexSetQuadColor(record->icon.vertices, color);
 
         rect[0] = (f32)315 + origin->x;
         rect[1] = 29.0f + origin->y + (f32)iconY;
-        bpIFontLayoutNumberRight(&record->text, 2, record->itemCount, 1, rect);
+        bpIFontLayoutNumberRight(&record->text.vertices, 2, record->itemCount, 1, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -4009,16 +4008,16 @@ void bcmPanelDrawItemList(void)
             color[2] = 0x5a;
         }
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->text, color);
-        bpTexSetQuadColor(&record->value, color);
-        bpTexSetQuadColor(&record->badge, color);
+        bpTexSetQuadColor(record->text.vertices, color);
+        bpTexSetQuadColor(record->value.vertices, color);
+        bpTexSetQuadColor(record->badge.vertices, color);
 
         frame = bpTexGetFrame(badgeAtlas, 0x1a);
         rect[0] = 56.0f + origin->x;
         rect[1] = 16.0f + origin->y + (f32)labelY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&record->badge, rect);
+        bpTexSetQuadRect(record->badge.vertices, rect);
 
         current = work->listSelected - work->listScroll;
         if (rowIndex == current) {
@@ -4031,7 +4030,7 @@ void bcmPanelDrawItemList(void)
             color[2] = 0x50;
         }
         color[3] = (u8)scaledAlpha;
-        bpTexSetQuadColor(&record->badge, color);
+        bpTexSetQuadColor(record->badge.vertices, color);
     }
 
     switch (work->overlayKind) {
@@ -4059,27 +4058,27 @@ void bcmPanelDrawItemList(void)
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&detail->icon, rect);
+        bpTexSetQuadRect(detail->icon.vertices, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->icon, color);
+        bpTexSetQuadColor(detail->icon.vertices, color);
 
         rect[0] = (f32)315 + origin->x;
         baseY = 31.0f + origin->y;
         baseY += 77.0f;
         rect[1] = baseY;
-        bpIFontLayoutNumberRight(&detail->text, 2, detail->itemCount, 1, rect);
+        bpIFontLayoutNumberRight(&detail->text.vertices, 2, detail->itemCount, 1, rect);
 
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->text, color);
-        bpTexSetQuadColor(&detail->value, color);
-        bpTexSetQuadColor(&detail->badge, color);
+        bpTexSetQuadColor(detail->text.vertices, color);
+        bpTexSetQuadColor(detail->value.vertices, color);
+        bpTexSetQuadColor(detail->badge.vertices, color);
 
         frame = bpTexGetFrame(badgeAtlas, 0x1a);
         rect[0] = 56.0f + origin->x;
@@ -4088,13 +4087,13 @@ void bcmPanelDrawItemList(void)
         rect[1] = baseY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&detail->badge, rect);
+        bpTexSetQuadRect(detail->badge.vertices, rect);
 
         color[0] = frame->corners[0].red;
         color[1] = frame->corners[0].green;
         color[2] = frame->corners[0].blue;
         color[3] = (u8)detailAlpha;
-        bpTexSetQuadColor(&detail->badge, color);
+        bpTexSetQuadColor(detail->badge.vertices, color);
         break;
     }
     }
@@ -4238,7 +4237,7 @@ void bcmPanelInitHintIconQuads(void)
     table = bpResGetTexture(0);
     for (i = 0; i < 3; i++) {
         frame = bpTexGetFrame(table, i + 0x3e);
-        bpTexSetQuadFrame(&panel->slotsE[i], frame);
+        bpTexSetQuadFrame(panel->slotsE[i].vertices, frame);
     }
 }
 
@@ -4315,7 +4314,7 @@ void bcmPanelDrawHints(void)
         rect[2] = (f32)icon->width;
         rect[3] = (f32)icon->height;
         iconSlot = &work->slotsE[iconIndex];
-        bpTexSetQuadRect(iconSlot, rect);
+        bpTexSetQuadRect(iconSlot->vertices, rect);
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             BpTexColor* dest;
             const BpTexColor* source;
@@ -4374,12 +4373,12 @@ void bcmPanelDrawHints(void)
             rect[1] = 380.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&work->slot6900, rect);
+            bpTexSetQuadRect(work->slot6900.vertices, rect);
             labelColor[0] = 0x8c;
             labelColor[1] = 0x96;
             labelColor[2] = 0xb4;
             labelColor[3] = (u8)(255.0f * weight);
-            bpTexSetQuadColor(&work->slot6900, labelColor);
+            bpTexSetQuadColor(work->slot6900.vertices, labelColor);
         }
         break;
     case BCM_TAB_OPERATION:
@@ -4500,14 +4499,14 @@ void bcmPanelShowConfirmedSkill(void)
         resource = bpTexGetFrame(table0, 0x31);
         break;
     }
-    bpTexSetQuadFrame(&slot->icon, resource);
+    bpTexSetQuadFrame(slot->icon.vertices, resource);
     {
         BcmPanelSlot* glyphs = slot->cost;
         s32 capacity = ARRAY_SIZE(slot->cost);
-        bpIFontSetNumber(glyphs, capacity, slot->costValue, 1);
+        bpIFontSetNumber(&glyphs->vertices, capacity, slot->costValue, 1);
     }
     resource = bpTexGetFrame(table6, 0x2b);
-    bpTexSetQuadFrame(&slot->badge, resource);
+    bpTexSetQuadFrame(slot->badge.vertices, resource);
     base->overlayKind = 3;
 }
 #pragma pop
@@ -4602,14 +4601,14 @@ void bcmPanelShowConfirmedItem(void)
     table6 = bpResGetTexture(6);
     bcmPanelInitConfirmedQuads();
     slot = &base->single.b;
-    bpTexSetQuadFrame(&slot->icon,
+    bpTexSetQuadFrame(slot->icon.vertices,
                  bpTexGetFrame(table0, 0x28));
     {
         BcmPanelSlot* digits = &slot->text;
         s32 capacity = 2;
-        bpIFontSetNumber(digits, capacity, slot->itemCount, 1);
+        bpIFontSetNumber(&digits->vertices, capacity, slot->itemCount, 1);
     }
-    bpTexSetQuadFrame(&slot->badge,
+    bpTexSetQuadFrame(slot->badge.vertices,
                  bpTexGetFrame(table6, 0x1a));
     base->overlayKind = 4;
 }
@@ -4625,17 +4624,17 @@ void bcmPanelHideConfirmedItem(void)
 // FUN_0022C210
 void bcmPanelInitConfirmedQuads(void)
 {
-    u8* base;
-    void*table;
-    void*resource;
+    BcmPanel* base;
+    void* table;
+    BpTexFrameData* resource;
 
     K_ASSERT(sBcmPanel != NULL, 0xe6);
-    base = (u8*)sBcmPanel;
+    base = sBcmPanel;
     table = bpResGetTexture(0);
     resource = bpTexGetFrame(table, 0x42);
-    bpTexSetQuadFrame(base + 0x6a00, resource);
-    bpTexSetQuadFrameMode(base + 0x6b00, resource, 1);
-    bpTexSetQuadFrame(base + 0x6c00,
+    bpTexSetQuadFrame(base->slot6a00.vertices, resource);
+    bpTexSetQuadFrameMode(base->slot6b00.vertices, resource, 1);
+    bpTexSetQuadFrame(base->slot6c00.vertices,
                  bpTexGetFrame(table, 0x43));
 }
 
@@ -4656,43 +4655,43 @@ void bcmPanelDrawConfirmedPanelLayout(void)
     table0 = bpResGetTexture(0);
     weight = work->weight;
 
-    frame = (BpTexFrameData*)bpTexGetFrame(table0, 0x42);
+    frame = bpTexGetFrame(table0, 0x42);
     rect[0] = 57.0f;
     rect[1] = (f32)0x13d;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot6a00, rect);
+    bpTexSetQuadRect(work->slot6a00.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    bpTexSetQuadColor(&work->slot6a00, color);
+    bpTexSetQuadColor(work->slot6a00.vertices, color);
 
     rect[0] = 57.0f + (f32)frame->width;
     rect[1] = (f32)0x13d;
     rect[2] = 133.0f;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot6b00, rect);
+    bpTexSetQuadRect(work->slot6b00.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    bpTexSetQuadColor(&work->slot6b00, color);
+    bpTexSetQuadColor(work->slot6b00.vertices, color);
 
-    frame = (BpTexFrameData*)bpTexGetFrame(table0, 0x43);
+    frame = bpTexGetFrame(table0, 0x43);
     rect[0] = 400.0f;
     rect[1] = (f32)0x13d;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->slot6c00, rect);
+    bpTexSetQuadRect(work->slot6c00.vertices, rect);
 
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)(255.0f * weight);
-    bpTexSetQuadColor(&work->slot6c00, color);
+    bpTexSetQuadColor(work->slot6c00.vertices, color);
 }
 
 

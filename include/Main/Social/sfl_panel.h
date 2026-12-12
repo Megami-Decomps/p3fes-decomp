@@ -23,6 +23,8 @@ typedef struct SflPanelWork
     SflPanelQuad glow[3];   // 0x410
 } SflPanelWork;
 
+void sflPanelInit(SflPanelWork* work);
+
 void sflPanelClearFlag8(void);
 void sflPanelShutdown(void);
 void sflPanelDeactivate(void);

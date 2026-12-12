@@ -11,13 +11,9 @@
 
 typedef struct KwlnTask KwlnTask;
 
-// 8 bytes. Packed pair of calendar drawing coordinates.
-typedef struct GsPosition
-{
-    f32 valueF[2];
-} GsPosition;
-
-// 68 bytes. Calendar sprite transition state.
+/* 0x44 bytes per entry, shared by calendar, cut-in, fusion and Camp draw lists.
+ * h_permixefcStepTransition advances elapsed and stores the current position and fade;
+ * the Camp draw callbacks also use depth and endPos.x directly. */
 typedef struct GsTransition
 {
     void* sprite;          // 0x00
@@ -32,9 +28,10 @@ typedef struct GsTransition
     f32 depth;             // 0x24
     CampPair startPos;     // 0x28
     CampPair endPos;       // 0x30
-    GsPosition position;   // 0x38
+    CampPair position;     // 0x38
     s32 fade;             // 0x40 // Provisional name: it is passed on as an alpha cutoff by the sprite draws so some users may read it as an alpha and the struct is shared by many camp and field callers
 } GsTransition;
+typedef char GsTransitionSizeCheck[sizeof(GsTransition) == 0x44 ? 1 : -1];
 
 // 4 bytes. Dated calendar event record.
 typedef struct CalendarDateRecord

@@ -39,11 +39,11 @@ void bpRushSetup(void)
     dialog = gBpRushWork;
     resource = bsRootGetRushRaster();
     image = bpTexGetFrame(resource, 0);
-    bpTexSetQuadFrame(&dialog->mainQuad, image);
+    bpTexSetQuadFrame(dialog->mainQuad.vertices, image);
     resource = bpTexGetFrame(resource, 1);
     for (i = 0; i < 7; i++)
     {
-        bpTexSetQuadFrame(&dialog->spinnerQuads[i], resource);
+        bpTexSetQuadFrame(dialog->spinnerQuads[i].vertices, resource);
     }
     dialog->mainVisibility = 0;
     dialog->spinnerVisibility = 0;

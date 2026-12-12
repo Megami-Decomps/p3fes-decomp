@@ -2,6 +2,7 @@
 #define H_CDVD_H
 
 #include "Utils.h"
+#include "rw/std/stddef.h"
 
 #include "cri_adxf.h"
 
@@ -23,29 +24,37 @@ typedef struct HCdvd HCdvd;
 #define HCDVD_REQUEST_ARCHIVE ((HCdvd*)1)
 
 // 868 bytes
+/* The archive parser and cache use this suffix, not the list node address. */
+typedef struct HCdvdRequest
+{
+    u32 hasExternalMemory;          // 0x000
+    u32 readState;                  // 0x004. See HCdvdReadState
+    char path[256];                 // 0x008
+    void* fileMemory;               // 0x108. 64-byte aligned loaded file buffer
+    void* unalignedFileMemory;      // 0x10c. Allocation to pass to RwFree
+    u32 fileSize;                   // 0x110. Exact file size in bytes
+    u8 unused011c[8];                  // 0x114
+    u32 readByteSize;               // 0x11c. Exact byte size reported by ADXFS
+    u8 unused0128[0x28];               // 0x120
+    u32 fileMode;                   // 0x148. See HCDVD_FILE*
+    ADXF adxf;                      // 0x14c
+    char fileName[256];             // 0x150
+    char dir[256];                  // 0x250
+    s16 archiveFileCount;           // 0x350
+    s16 refCount;                   // 0x352
+    s16 pendingDestroyCount;        // 0x354
+    s16 readPollCount;              // 0x356
+    u8 unused0360[4];                  // 0x358
+} HCdvdRequest;
+
 struct HCdvd
 {
     HCdvd* prev;                    // 0x000
     HCdvd* next;                    // 0x004
-    u32 hasExternalMemory;          // 0x008
-    u32 readState;                  // 0x00c. See HCdvdReadState
-    char path[256];                 // 0x010
-    void* fileMemory;               // 0x110. 64-byte aligned loaded file buffer
-    void* unalignedFileMemory;      // 0x114. Allocation to pass to RwFree
-    u32 fileSize;                   // 0x118. Exact file size in bytes
-    u8 unused011c[8];                  // 0x11c
-    u32 readByteSize;               // 0x124. Exact byte size reported by ADXFS
-    u8 unused0128[0x28];               // 0x128
-    u32 fileMode;                   // 0x150. See HCDVD_FILE*
-    ADXF adxf;                      // 0x154
-    char fileName[256];             // 0x158
-    char dir[256];                  // 0x258
-    s16 archiveFileCount;           // 0x358
-    s16 refCount;                   // 0x35a
-    s16 pendingDestroyCount;        // 0x35c
-    s16 readPollCount;              // 0x35e
-    u8 unused0360[4];                  // 0x360
+    HCdvdRequest request;           // 0x008
 };
+typedef char HCdvdLayout[sizeof(HCdvd) == 0x364 && offsetof(HCdvd, request) == 8 &&
+    offsetof(HCdvd, request.fileMemory) == 0x110 && offsetof(HCdvd, request.archiveFileCount) == 0x358 ? 1 : -1];
 
 // 256 bytes. Header for an entry in an archive file (.PAC, .PAK or .BIN)
 typedef struct ArchiveEntryHeader
@@ -58,7 +67,7 @@ typedef struct ArchiveEntryHeader
 typedef struct HCdvdCache
 {
     u32 isValid;      // 0x00
-    void* requestData;  // 0x04. Pointer to HCdvd::hasExternalMemory
+    void* requestData;  // 0x04. Archive entries point to HCdvd::request
     char path[128];   // 0x08
     void* fileMemory; // 0x88
     u32 fileSize;     // 0x8c
@@ -94,8 +103,8 @@ s32 H_Cdvd_IsCached(void* unused, const char* path);
 void* H_Cdvd_CreateArchiveFileSystem(s32 count, void* slotSource, s32 slotStride,
                      void* prefix, void* name);
 void H_Cdvd_InitFileSystems(void);
-void H_Cdvd_ParseArchive(void* requestData);
-void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
+void H_Cdvd_ParseArchive(HCdvdRequest* request);
+void H_Cdvd_CacheAddEntry(HCdvdRequest* requestData, void* fileMemory, u32 fileSize,
                    const char* path);
 const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 void H_Cdvd_StartPlayback(void* handle, const char* path, s32 synchronous);

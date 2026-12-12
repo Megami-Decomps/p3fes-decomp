@@ -4,6 +4,7 @@
 #include "type.h"
 #include "rw/std/stddef.h"
 #include "eff_geometry_block_internal.h"
+#include "mdl_effect_emitter_internal.h"
 
 /* Primitive table entries receive a source descriptor or an existing instance
  * and return the allocated instance, or NULL for an unsupported primitive. */
@@ -19,21 +20,38 @@ typedef struct ObjectParticleRecord {
     u8 pad15[3];
 } ObjectParticleRecord;
 
+/* ObjectParticleCreateFromSource copies these 0x44 bytes to instance+0x10.
+ * The direction seed, palette sampler and draw pass read different fields of this block. */
+typedef struct ObjectParticleSettings {
+    u8 randomDirection; /* +0x00 */
+    u8 pad01[3];
+    f32 direction[3]; /* +0x04 */
+    u8 pad10[4];
+    f32 speed; /* +0x14 */
+    f32 speedSpread; /* +0x18 */
+    f32 ageFactor; /* +0x1C */
+    u16 field_0x30; /* +0x20, instance+0x30 */
+    u8 drawFlags; /* +0x22 */
+    u8 pad23;
+    u32 faceMode; /* +0x24 */
+    s32 duration; /* +0x28 */
+    s32 colors[6]; /* +0x2C */
+} ObjectParticleSettings;
+typedef char ObjectParticleSettingsSize[sizeof(ObjectParticleSettings) == 0x44 ? 1 : -1];
+
 /* Both the source constructor and the parent copy reserve 0x68 bytes. The final word is the singly linked
- * pool entry (MdlPoolKind3), not a link pair. */
+ * pool entry, not a link pair. */
 typedef struct ObjectParticleInstance {
     u32 recordCount;         /* +0x00: record count written at create (source count times multiplier, capped at 100) */
     u32 packedColour;        /* +0x04: packed colour word read by the draw path; create stores -1 */
-    f32 field_0x08;          /* create stores the bit pattern 0x3F800000 (1.0f) */
+    f32 scale;          /* create stores the bit pattern 0x3F800000 (1.0f) */
     u16 kind;                /* +0x0C: record kind compared by the update and draw switches */
-    u8 field_0x0E[0x2C - 0x0E];
-    f32 ageFactor;           /* +0x2C: multiplies the age in the draw path's trail step */
-    u16 field_0x30;
-    u8 field_0x32[0x54 - 0x32];
-    u8 *clump;               /* +0x54 */
-    u8 *list;                /* +0x58: record list; count at +0x8, entries at +0x18 */
-    u8 *entries;             /* +0x5C: per-entry table walked by the update and draw paths */
-    u8 *recordTable;         /* +0x60: owned allocation with 0x18 bytes per record; ObjectParticleFree releases it */
+    u8 pad0E[2];
+    ObjectParticleSettings settings; /* +0x10 */
+    struct RpClump *clump; /* +0x54 */
+    MdlEffectEmitter *list; /* +0x58 */
+    ObjectParticleRecord *entries; /* +0x5C */
+    ObjectParticleRecord *recordTable; /* +0x60: owned allocation */
     struct ObjectParticleInstance *next; /* +0x64 */
 } ObjectParticleInstance;
 typedef char ObjectParticleLayout[sizeof(ObjectParticleInstance) == 0x68 &&
@@ -43,11 +61,7 @@ typedef char ObjectParticleLayout[sizeof(ObjectParticleInstance) == 0x68 &&
  * bytes are the object particle header copied into the instance at +0x10. */
 typedef struct EffSourceBlock {
     u8 header[0x44];
-    u8 field_0x44[0x64 - 0x44];  /* +0x44: record sub-block passed to ObjectParticleRebuildRecords */
-    s32 recordCount;             /* +0x64: zero selects fallbackCount */
-    u32 recordMultiplier;        /* +0x68: record count is recordCount (or fallbackCount) times this */
-    u8 field_0x6C[0xFC - 0x6C];
-    u32 fallbackCount;           /* +0xFC */
+    MdlEffectEmitterParameters parameters; /* +0x44 */
 } EffSourceBlock;
 
 /* Source descriptor received by ObjectParticleCreateFromSource. Only the fields read by the
@@ -73,23 +87,21 @@ typedef struct EffParticleInstance {
     u8 pad10[0x24];
     struct MdlEffectRecordBlock **children;           /* +0x34 */
     void *childAllocation;   /* +0x38 */
-    u8 **models;             /* +0x3C */
+    struct MdlEffectRoot **models;             /* +0x3C */
     void *modelAllocation;   /* +0x40 */
     struct MdlEffectTrackInstance *animation; /* +0x44: animation handle object */
     struct MdlEffectFrameAnim *tlpRef; /* +0x48: TLP handle, reference-counted by ParticleCopyModeFromSource */
-    void *emitter;           /* +0x4C: emitter record owned by the particle (a wave or track emitter, by kind) */
+    MdlEffectEmitter *emitter; /* +0x4C: track header, borrowed unless flags bit 0 is set */
     EffGeometryBlock *geometry; /* +0x50 */
     f32 texScaleX;           /* +0x54: texture scale, the texture's +0xC word divided by 32 */
     f32 texScaleY;           /* +0x58: texture scale, the texture's +0x10 word divided by 32 */
     struct EffParticleInstance *next; /* +0x5C: draw-queue link, the pool kind 2 chain (mdlEffectQueueParticle queues the particle by it) */
 } EffParticleInstance;
+typedef char EffParticleInstanceSize[sizeof(EffParticleInstance) == 0x60 ? 1 : -1];
 
 /* Header of a distort particle instance: copied settings occupy +0x0C..+0x53 and the two running
  * scroll values end at +0x5C. */
-typedef struct DistortParticleHeader {
-    u32 recordCount; /* +0x00 */
-    s32 color; /* +0x04 */
-    u32 scale; /* +0x08 */
+typedef struct DistortParticleSettings { /* offsets from the instance base */
     f32 sizeVariation; /* +0x0C */
     f32 xAmplitude; /* +0x10 */
     f32 yAmplitude; /* +0x14 */
@@ -99,7 +111,16 @@ typedef struct DistortParticleHeader {
     f32 fadeVariation; /* +0x24 */
     f32 xSize; /* +0x28 */
     f32 ySize; /* +0x2C */
-    u8 pad30[0x24];
+    u8 drawFlags; /* +0x30 */
+    u8 pad31[0x23];
+} DistortParticleSettings;
+typedef char DistortParticleSettingsSize[sizeof(DistortParticleSettings) == 0x48 ? 1 : -1];
+
+typedef struct DistortParticleHeader {
+    u32 recordCount; /* +0x00 */
+    s32 color; /* +0x04 */
+    f32 scale; /* +0x08 */
+    DistortParticleSettings settings; /* +0x0C */
     union {
         f32 scalar;
         s32 signedValue;
@@ -114,11 +135,11 @@ typedef struct DistortParticleHeader {
  * holds the copied settings, +0x5C is the emitter record list, +0x60 the texture object and +0x68 the record table. */
 typedef struct DistortParticleInstance {
     DistortParticleHeader header; /* +0x00 */
-    struct WaveSpawnEmitter *list; /* +0x5C: released by DistortParticleFree and DistortParticleResetEmitterTicks */
+    MdlEffectEmitter *list; /* +0x5C: released by DistortParticleFree and DistortParticleResetEmitterTicks */
     struct RwTexture *texture; /* +0x60: reference-counted RenderWare texture */
-    u8 *field_0x64;
-    u8 *table;               /* +0x68: 0x1c-byte records, unlike the 0x18-byte object records */
-    struct DistortParticleInstance *next; /* +0x6c: MdlPoolKind1 draw-list link */
+    struct DistortParticleRecord *records; /* +0x64 */
+    struct DistortParticleRecord *table;               /* +0x68: 0x1c-byte records, unlike the 0x18-byte object records */
+    struct DistortParticleInstance *next; /* +0x6c: draw-list link */
 } DistortParticleInstance;
 typedef char DistortParticleLayout[sizeof(DistortParticleInstance) == 0x70 &&
     offsetof(DistortParticleInstance, next) == 0x6c ? 1 : -1];

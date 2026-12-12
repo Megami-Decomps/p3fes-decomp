@@ -52,6 +52,12 @@ typedef struct RuntimeRibbonConfig
 
 typedef char RuntimeRibbonConfig_size_must_be_0x18[sizeof(RuntimeRibbonConfig) == 0x18 ? 1 : -1];
 
+typedef struct AfPackTiming
+{
+    s32 start;
+    s32 end;
+} AfPackTiming;
+
 // 0x24 bytes. Relocated afterimage pack: header counts, then the section/parameter/material/timing/command tables
 typedef struct AfPack
 {
@@ -63,7 +69,7 @@ typedef struct AfPack
     RuntimeRibbonConfig* sections; // 0x0c. sectionCount configurations
     RuntimeRibbonParam* parameters; // 0x10
     RuntimeRibbonMaterial* materials; // 0x14
-    void* timing;                  // 0x18. A start/end pair per section
+    AfPackTiming* timing;          // 0x18. A start/end pair per section
     u8** commands;                 // 0x1c. A command stream per section
     void* owner;                   // 0x20
 } AfPack;
@@ -79,20 +85,11 @@ typedef struct RuntimeRenderObject
 
 typedef char RuntimeRenderObject_size_must_be_0x08[sizeof(RuntimeRenderObject) == 0x08 ? 1 : -1];
 
-// 0x08 bytes. A material's colour follows its flags word.
-typedef struct RuntimeRenderMaterial
-{
-    u32 flags;     // 0x00. Bit zero marks a resource-backed material
-    RwRGBA color;  // 0x04
-} RuntimeRenderMaterial;
-
-typedef char RuntimeRenderMaterial_size_must_be_0x08[sizeof(RuntimeRenderMaterial) == 0x08 ? 1 : -1];
-
 // 0x08 bytes. One padded slot in the node's render-object pointer array.
 typedef struct RuntimeRenderObjectSlot
 {
     struct RpAtomic* atomic;       // 0x00. Its frame is the parent of the RenderWare object
-    RuntimeRenderMaterial* material; // 0x04. Material with trailing colour bytes
+    struct RpMaterial* material;   // 0x04. The ribbon triangles share this material
 } RuntimeRenderObjectSlot;
 
 typedef char RuntimeRenderObjectSlot_size_must_be_0x08[sizeof(RuntimeRenderObjectSlot) == 0x08 ? 1 : -1];

@@ -224,7 +224,7 @@ u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 min
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            FbnCreateModels(request->fileMemory);
+            FbnCreateModels(request->request.fileMemory);
             return 1;
         }
     }
@@ -276,7 +276,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, struct FieldNpcFileHeader* file)
     }
     if (K_Fldrc_GetFldPacCdvd() == NULL)
     {
-        header = request->fileMemory;
+        header = request->request.fileMemory;
     }
     else if (file != NULL)
     {

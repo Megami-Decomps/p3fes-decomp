@@ -10,6 +10,7 @@
 #include "rw/rwcore.h"
 #include "rw/rpgeometry.h"
 #include "rw/rpworldTypes.h"
+#include "Kosaka/Field/k_fldrc.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_majorIds.h"
 
@@ -36,7 +37,7 @@ typedef struct FldShadowRenderTex
     u16 mode;               // 0x0a
     Resrc* res;             // 0x0c
     Model* model;           // 0x10
-    void* largestAtomic;    // 0x14. Largest atomic of the shadow model (FldShadowBoundsAccum.largestAtomic from FldShadow_AccumulateAtomicBounds, stored in K_SPipe_UpdateRenderTexForShadowTask next to boundsCenter/boundsRadius); never read. FldShadowRenderTex is declared in both k_shadow.c and k_spipe.c with different splits of 0x1c-0x3b
+    RpAtomic* largestAtomic;    // 0x14. Largest atomic of the shadow model (FldShadowBoundsAccum.largestAtomic from FldShadow_AccumulateAtomicBounds, stored in K_SPipe_UpdateRenderTexForShadowTask next to boundsCenter/boundsRadius); never read. FldShadowRenderTex is declared in both k_shadow.c and k_spipe.c with different splits of 0x1c-0x3b
     f32 projectionDistance; // 0x18
     u8 pad_001c[0x10];
     RwV3d boundsCenter;     // 0x2c. Centre of the model's largest atomic (x and z are cleared)
@@ -60,8 +61,8 @@ extern void* func_00464120(void* atomic, void* intersection, void* callback, voi
 extern void func_004f2150(s32 primitiveType);
 extern void func_004f1f80(void);
 extern RwRGBA gFldShadowRingColor;
-extern void* func_00494cc0(void* material);
-extern void* func_00491a80(void* atomic);
+extern RwBool func_00494cc0(RpMaterial* material);
+extern RwBool func_00491a80(RpAtomic* atomic);
 extern RpMaterial* func_00494be0(void);
 extern RpGeometry* func_00493710(s32 numVertices, s32 triangleCount, u32 format);
 extern RpGeometry* func_00493210(RpGeometry* geometry, RpTriangle* triangle, RwUInt16 vertex1, RwUInt16 vertex2, RwUInt16 vertex3);
@@ -86,7 +87,7 @@ typedef struct FldShadowBoundsAccum
     RwV3d center;                 // 0x00
     f32 radius;                   // 0x0c
     s32 count;                    // 0x10
-    void* largestAtomic;          // 0x14
+    RpAtomic* largestAtomic;          // 0x14
 } FldShadowBoundsAccum;
 typedef struct FldShadowProjectionTail
 {
@@ -109,12 +110,11 @@ typedef struct FldShadowProjectionWork
 } FldShadowProjectionWork;
 typedef struct FldShadowAtomicContext
 {
-    void* geometry;               // 0x00
+    struct RpIntersection* intersection; // 0x00
     FldShadowProjectionWork* work; // 0x04
-    void* atomic;                 // 0x08
+    RpAtomic* atomic;             // 0x08
 } FldShadowAtomicContext;
 extern void* func_00464020(void* world, void* intersection, void* callback, void* data);
-extern void* func_004916d0(void* clump, void* callback, void* context);
 void* FldShadow_ProjectTriangle(void* ignored1,
                     void* ignored2,
                     const FldShadowTriangle* tri,
@@ -340,8 +340,9 @@ void FldShadow_DestroyCamera(RwCamera* camera)
 
 /* W377: stacking opt_loop_invariants on and opt_propagation off improves func_0019a420 (nd1122 -> nd1083; object 1748/1808). */
 // FUN_00199cf0
-void* FldShadow_AccumulateAtomicBounds(void* atomic, FldShadowBoundsAccum* accum)
+RpAtomic* FldShadow_AccumulateAtomicBounds(RpAtomic* atomic, void* data)
 {
+    FldShadowBoundsAccum* accum = data;
     const RwSphere* sphere;
 
     sphere = func_004912b0(atomic);
@@ -569,7 +570,7 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
     for (i = 0; i < 3; i++)
     {
         RwV3dTransformPoints(&skinned[i], triangle->vertices[i], 1,
-                      RwFrameGetLTM(((RwObjectHasFrame*)context->atomic)->object.parent));
+                      RwFrameGetLTM(context->atomic->object.object.parent));
     }
     dot = normal.x * direction->x + normal.y * direction->y + normal.z * direction->z;
     if (dot > 0.0f)
@@ -716,10 +717,12 @@ void* FldShadow_ProjectSkinnedTriangle(void* ignored,
 
 /* Removing this worsens FldShadow_ProjectOntoWorld (nd1126 -> nd1129) - measured W161. */
 // FUN_0019ab30
-void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
+RpAtomic* FldShadow_ProjectAtomic(RpAtomic* atomic, void* data)
 {
+    FldShadowAtomicContext* context = data;
+
     context->atomic = atomic;
-    func_00464120(atomic, context->geometry, FldShadow_ProjectSkinnedTriangle, context);
+    func_00464120(atomic, context->intersection, FldShadow_ProjectSkinnedTriangle, context);
     return atomic;
 }
 
@@ -733,7 +736,7 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 /* measured: FldShadow_ProjectOntoWorld edits 70 -> 0 with opt_loop_invariants on and 36 -> 0 with opt_lifetimes on. What closed the last 56:
  * - RwRenderStateSet instead of a pointer local to the device slot (56 -> 19);
  * - the dungeon ranges as `>= 0x33 && <= 0x3a` (k_fldrc's spelling; retail's `slti $at` at 0x0019AE1C), read from gMtScene per term;
- * - FldShadowField::clumps is an array in the record (retail indexes the record address and loads at 0x18, 0x0019B100);
+ * - FldrcRes::entries is an array in the record (retail indexes the record address and loads at 0x18, 0x0019B100);
  * - FldShadowProjectionWork::vertexCount is unsigned, as RwIm3DTransform takes it (retail loads it after the buffer argument);
  * - the camera matrix address is formed before the at-vector copy (0x0019AC9C). */
 #pragma opt_loop_invariants on
@@ -741,7 +744,7 @@ void* FldShadow_ProjectAtomic(void* atomic, FldShadowAtomicContext* context)
 /* Project the shadow raster onto world triangles (kind 0) or scene atomics (1). Opacity sign selects blending;
  * magnitude sets alpha. Change render state, flush the batch and record triangleCount; return 1 even if empty. */
 // FUN_0019AB80
-s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s32 collisionKind, void* intersection, f32 opacity, f32 depth,
+s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s32 collisionKind, RpIntersection* intersection, f32 opacity, f32 depth,
                   s32 fadeWithDepth, FldShadowProjectionWork* projection)
 {
     s32 index;
@@ -749,7 +752,7 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
     s32 i;
     s32 count;
     s32 xGrid;
-    FldShadowField* field;
+    FldrcRes* field;
     s32 zGrid;
     ResrcFld* sceneResource;
     f32 viewWindow;
@@ -796,21 +799,21 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
     projection->vertexCount = 0;
     if (collisionKind == 0)
     {
-        field = (FldShadowField*)sceneResource->fieldData;
-        if (field->alternateWorld != NULL)
+        field = sceneResource->fieldData;
+        if (field->shadowCollision != NULL)
         {
-            collisionWorld = field->alternateWorld;
+            collisionWorld = field->shadowCollision;
         }
         else
         {
-            collisionWorld = field->primaryWorld;
+            collisionWorld = field->collisionWorld;
         }
         func_00464020(collisionWorld, intersection, FldShadow_ProjectTriangle, projection);
     }
     else if (collisionKind == 1)
     {
         count = 0;
-        context.geometry = intersection;
+        context.intersection = intersection;
         context.work = projection;
         if (K_Scene_IsRandomDungeonFloor() == 1 || (gMtScene->fldMajorId >= FLD_MAJOR_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_BOSS_LAST) ||
             (gMtScene->fldMajorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && gMtScene->fldMajorId <= FLD_MAJOR_ANSWER_BOSS_LAST))
@@ -898,18 +901,18 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
         {
             ResrcFld* resource = resources[index];
 
-            field = (FldShadowField*)resource->fieldData;
-            if (field->alternateWorld != NULL)
+            field = resource->fieldData;
+            if (field->shadowCollision != NULL)
             {
-                func_004916d0(field->alternateWorld, FldShadow_ProjectAtomic, &context);
+                func_004916d0(field->shadowCollision, FldShadow_ProjectAtomic, &context);
             }
             else
             {
                 u32 k;
 
-                for (k = 0; k < ((FldShadowField*)resource->fieldData)->clumpCount; k++)
+                for (k = 0; k < ((FldrcRes*)resource->fieldData)->entryCount; k++)
                 {
-                    func_004916d0(((FldShadowField*)resources[index]->fieldData)->clumps[k], FldShadow_ProjectAtomic, &context);
+                    func_004916d0(((FldrcRes*)resources[index]->fieldData)->entries[k], FldShadow_ProjectAtomic, &context);
                 }
             }
         }
@@ -1080,7 +1083,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
                 if (fieldRes != NULL)
                 {
-                    if ((*(u32*)fieldRes->fieldData) & 1)
+                    if (((FldrcRes*)fieldRes->fieldData)->flags & 1)
                     {
                         FldShadow_ProjectOntoWorld(shadow->camera, shadow->raster, 0, &intersection, 1.0f,
                                       shadow->projectionDistance / 2.0f, 0, shadow->projectionWork);

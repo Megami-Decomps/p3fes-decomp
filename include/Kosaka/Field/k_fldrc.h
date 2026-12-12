@@ -80,7 +80,7 @@ typedef struct FldrcRes
     void* staticCollision;// 0x0c. Static collision tree
     void* shadowCollision;// 0x10. Collision world whose materials carry the 'per3ShadowCollis' user data (FldRc_PollPayloadReaders routes it here instead of staticCollision / collisionWorld)
     u32 entryCount;       // 0x14
-    void* entries[32];    // 0x18. Model of each entry
+    struct RpClump* entries[32]; // 0x18. Loaded or cloned clumps
     void* entryRender[32]; // 0x98. Render data of each entry
     u32 modelCount;       // 0x118
     FldrcModelRec models[96]; // 0x11c
@@ -130,7 +130,8 @@ void* FldRc_FindObjectFrame(FldrcRes* res, u32 wanted, u32* hasOverlay);
 FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 direction);
 
 KwlnTask* K_Fldrc_CreateFilterTask(KwlnTask* parent);
-void K_Fldrc_EnsureMaterialColorBackup(u8* color);
+struct RpMaterial;
+void K_Fldrc_EnsureMaterialColorBackup(struct RpMaterial* material);
 KwlnTask* K_Fldrc_CreateEverydayScriptTask(KwlnTask* parent);
 u32 K_Fldrc_ArePacksLoaded(void);
 
@@ -184,6 +185,7 @@ typedef struct HbnPoint
 } HbnPoint;
 
 void FldRc_Destroy(FldrcRes* resource);
+void FldRc_ScaleMaterialColors(FldrcRes* resource, const f32* color);
 void K_Fldrc_SetMaterialColorUserData(u32 value, const u8* rgba);
 
 void K_Fldrc_SetFilterIndex(KwlnTask* task, s32 value);

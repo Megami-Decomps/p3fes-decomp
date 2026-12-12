@@ -40,8 +40,8 @@ typedef enum GsTransitionFadeMode
     GS_TRANSITION_FADE_OUT = 2   /* elapsed * 0xff / total: visible at the beginning, invisible at the end (the pages close with it) */
 } GsTransitionFadeMode;
 
-void h_permixefcStartTransition(void* transition, s32 drawMode, s32 positionMode,
-                   s32 alphaMode, CampPair start, CampPair end, s32 sprite,
+void h_permixefcStartTransition(struct GsTransition* work, s32 drawMode, s32 positionMode,
+                   s32 alphaMode, CampPair startPos, CampPair endPos, s32 sprite,
                    s32 tile, f32 depth, s32 startFrame, s32 endFrame);
 
 #endif

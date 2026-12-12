@@ -147,8 +147,8 @@ u32 K_FldEnemy_InstallTable(HCdvd* cdvd)
         return 0;
     }
     gUnitRadiusTable = gFldEnemyTableBuffer.radius;
-    fileSize = cdvd->fileSize;
-    memcpy(&gFldEnemyTableBuffer, cdvd->fileMemory, fileSize);
+    fileSize = cdvd->request.fileSize;
+    memcpy(&gFldEnemyTableBuffer, cdvd->request.fileMemory, fileSize);
     gFldWeaponTimings = (FldEventWeaponTiming*)&gUnitRadiusTable[6];
     H_Cdvd_Destroy(cdvd);
     return 1;

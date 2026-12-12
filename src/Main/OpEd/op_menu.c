@@ -16,16 +16,6 @@ void opMenuShowGameList(void);
 void opMenuStartEntrance(void);
 
 /* Opening menu work area (partial layout). */
-// 0x14 bytes. Frame info of an atlas entry (bpTexGetFrame result).
-typedef struct OpMenuFrame
-{
-    u32 texture; // 0x00
-    u32 id; // 0x04
-    u32 rasterIndex; // 0x08
-    s32 width;  // 0x0c
-    s32 height; // 0x10
-} OpMenuFrame;
-
 // 0x310 bytes
 typedef struct OpMenuItem
 {
@@ -78,7 +68,7 @@ static inline void opMenuColor(BcmPanelSlot* quad, f32 alpha, u8* color)
     color[1] = 0xff;
     color[2] = 0xff;
     color[3] = (u8)alpha;
-    bpTexSetQuadColor(quad, color);
+    bpTexSetQuadColor(quad->vertices, color);
 }
 
 
@@ -88,7 +78,7 @@ static inline void opMenuSetRect(f32* rect, BcmPanelSlot* sprite, f32 x, f32 y, 
     rect[1] = y;
     rect[2] = width;
     rect[3] = height;
-    bpTexSetQuadRect(sprite, rect);
+    bpTexSetQuadRect(sprite->vertices, rect);
 }
 
 
@@ -123,7 +113,7 @@ void opMenuShutdown(void)
 // FUN_0026A2C0
 void opMenuUpdate(void)
 {
-    OpMenuFrame* frame;
+    BpTexFrameData* frame;
     void* atlas;
     s32 id;
     f32* px;
@@ -227,7 +217,7 @@ void opMenuUpdate(void)
         ease = (f32)work->bgClocks[0] / 1300.0f;
         opMenuSetRect(poly, &work->sprites[2], 1100.0f + (-320.0f - 1100.0f * (1.0f - ease)), 0.0f, 1280.0f, 448.0f);
         opMenuColor(&work->sprites[1], 255.0f * fadeBar * shimmer, color);
-        bpTexSetQuadColor(&work->sprites[2], color);
+        bpTexSetQuadColor(work->sprites[2].vertices, color);
 
         angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * ((f32)work->clocks[2] / 150.0f)))) / 360.0f));
         poly[0] = 0.0f;
@@ -261,7 +251,7 @@ void opMenuUpdate(void)
             px[0] += 320.0f;
             px[1] += 224.0f;
         }
-        bpTexSetQuadCorners(&work->sprites[3], poly);
+        bpTexSetQuadCorners(work->sprites[3].vertices, poly);
 
         angle = 3.1415927f * (2.0f * ((1.5f * sinf(3.1415927f * (2.0f * (0.2f + (f32)work->clocks[4] / 150.0f)))) / 360.0f));
         if (work->clocks[3] < 0x41) {
@@ -307,7 +297,7 @@ void opMenuUpdate(void)
             px[0] += 320.0f;
             px[1] += 224.0f;
         }
-        bpTexSetQuadCorners(&work->sprites[4], poly);
+        bpTexSetQuadCorners(work->sprites[4].vertices, poly);
         opMenuColor(&work->sprites[3], 255.0f, color);
         opMenuColor(&work->sprites[4], 255.0f, color);
 
@@ -347,8 +337,8 @@ void opMenuUpdate(void)
             px[0] += 320.0f;
             px[1] += 224.0f;
         }
-        bpTexSetQuadCorners(&work->sprites[5], poly);
-        bpTexSetQuadCorners(&work->sprites[6], poly);
+        bpTexSetQuadCorners(work->sprites[5].vertices, poly);
+        bpTexSetQuadCorners(work->sprites[6].vertices, poly);
         opMenuColor(&work->sprites[5], 255.0f * fadeBar, color);
         age = work->clocks[3];
         if (age < 0x41) {
@@ -387,7 +377,7 @@ void opMenuUpdate(void)
         color[1] = 0xff;
         color[2] = 0xff;
         color[3] = 0xff;
-        bpTexSetQuadColor(&work->titleSprite, color);
+        bpTexSetQuadColor(work->titleSprite.vertices, color);
 
         if (work->flags & OPMENU_SHOW_MAIN_LIST) {
             for (i = 0; i < 4; i++) {
@@ -431,13 +421,13 @@ void opMenuUpdate(void)
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
-                bpTexSetQuadRect(&item->sprites[0], poly);
+                bpTexSetQuadRect(item->sprites[0].vertices, poly);
                 appear = (1.0f - (f32)item->deselectFrame / 16.0f);
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = (u8)(255.0f * appear * rowFade);
-                bpTexSetQuadColor(&item->sprites[0], color);
+                bpTexSetQuadColor(item->sprites[0].vertices, color);
                 switch (i) {
                 case 0: id = 1; break;
                 case 1: id = 3; break;
@@ -454,13 +444,13 @@ void opMenuUpdate(void)
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
-                bpTexSetQuadRect(&item->sprites[1], poly);
+                bpTexSetQuadRect(item->sprites[1].vertices, poly);
                 appear = (1.0f - (f32)item->state / 8.0f);
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = (u8)(127.5f * appear * rowFade);
-                bpTexSetQuadColor(&item->sprites[1], color);
+                bpTexSetQuadColor(item->sprites[1].vertices, color);
                 switch (i) {
                 case 0: id = 6; break;
                 case 1: id = 7; break;
@@ -477,13 +467,13 @@ void opMenuUpdate(void)
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
-                bpTexSetQuadRect(&item->sprites[2], poly);
+                bpTexSetQuadRect(item->sprites[2].vertices, poly);
                 appear = (f32)item->deselectFrame / 16.0f;
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = (u8)(255.0f * appear * rowFade);
-                bpTexSetQuadColor(&item->sprites[2], color);
+                bpTexSetQuadColor(item->sprites[2].vertices, color);
             }
             cursor = &work->cursor;
             frame = bpTexGetFrame(atlas, 0x22);
@@ -491,20 +481,20 @@ void opMenuUpdate(void)
             poly[1] = 115.0f;
             poly[2] = (f32)frame->width;
             poly[3] = (f32)frame->height;
-            bpTexSetQuadRect(&cursor->sprites[0], poly);
+            bpTexSetQuadRect(cursor->sprites[0].vertices, poly);
             frame = bpTexGetFrame(atlas, 0x23);
             poly[0] = (f32)0x143;
             poly[1] = 115.0f;
             poly[2] = (f32)frame->width;
             poly[3] = (f32)frame->height;
-            bpTexSetQuadRect(&cursor->sprites[1], poly);
+            bpTexSetQuadRect(cursor->sprites[1].vertices, poly);
             appear = (f32)cursor->fadeFrame / 8.0f;
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)(255.0f * appear);
-            bpTexSetQuadColor(&cursor->sprites[0], color);
-            bpTexSetQuadColor(&cursor->sprites[1], color);
+            bpTexSetQuadColor(cursor->sprites[0].vertices, color);
+            bpTexSetQuadColor(cursor->sprites[1].vertices, color);
         } else {
             for (i = 0; i < 2; i++) {
                 f32 rowSlide;
@@ -543,13 +533,13 @@ void opMenuUpdate(void)
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
-                bpTexSetQuadRect(&item->sprites[0], poly);
+                bpTexSetQuadRect(item->sprites[0].vertices, poly);
                 appear = (1.0f - (f32)item->deselectFrame / 16.0f);
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = (u8)(255.0f * appear * rowFade);
-                bpTexSetQuadColor(&item->sprites[0], color);
+                bpTexSetQuadColor(item->sprites[0].vertices, color);
                 switch (i) {
                 case 0: id = 0x1d; break;
                 case 1: id = 0x1f; break;
@@ -562,13 +552,13 @@ void opMenuUpdate(void)
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
-                bpTexSetQuadRect(&item->sprites[1], poly);
+                bpTexSetQuadRect(item->sprites[1].vertices, poly);
                 appear = (f32)item->deselectFrame / 16.0f;
                 color[0] = 0xff;
                 color[1] = 0xff;
                 color[2] = 0xff;
                 color[3] = (u8)(255.0f * appear * rowFade);
-                bpTexSetQuadColor(&item->sprites[1], color);
+                bpTexSetQuadColor(item->sprites[1].vertices, color);
             }
         }
 
@@ -850,47 +840,47 @@ void opMenuStart(void)
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[0], layout);
-    bpTexSetQuadDepth(&work->sprites[0], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[0].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[0].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[1], layout);
-    bpTexSetQuadDepth(&work->sprites[1], 0.0f);
-    bpTexSetQuadUvCorners(&work->sprites[2], layout);
-    bpTexSetQuadDepth(&work->sprites[2], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[1].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[1].vertices, 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[2].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[2].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[3], layout);
-    bpTexSetQuadDepth(&work->sprites[3], 0.0f);
-    bpTexSetQuadUvCorners(&work->sprites[4], layout);
-    bpTexSetQuadDepth(&work->sprites[4], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[3].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[3].vertices, 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[4].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[4].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[5], layout);
-    bpTexSetQuadDepth(&work->sprites[5], 0.0f);
-    bpTexSetQuadUvCorners(&work->sprites[6], layout);
-    bpTexSetQuadDepth(&work->sprites[6], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[5].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[5].vertices, 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[6].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[6].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[7], layout);
-    bpTexSetQuadDepth(&work->sprites[7], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[7].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[7].vertices, 0.0f);
     layout[0] = 0.0f;
     layout[1] = 0.0f;
     layout[2] = 1.0f;
     layout[3] = 1.0f;
-    bpTexSetQuadUvCorners(&work->sprites[8], layout);
-    bpTexSetQuadDepth(&work->sprites[8], 0.0f);
+    bpTexSetQuadUvCorners(work->sprites[8].vertices, layout);
+    bpTexSetQuadDepth(work->sprites[8].vertices, 0.0f);
 
     frame = bpTexGetFrame(atlas, 0x15);
-    bpTexSetQuadFrame(&work->titleSprite, frame);
+    bpTexSetQuadFrame(work->titleSprite.vertices, frame);
 
     work->selected = 0;
     for (i = 0; i < 4; i++)
@@ -917,7 +907,7 @@ void opMenuStart(void)
             break;
         }
         frame = bpTexGetFrame(atlas, choice);
-        bpTexSetQuadFrame(&work->items[i].sprites[0], frame);
+        bpTexSetQuadFrame(work->items[i].sprites[0].vertices, frame);
         switch (i)
         {
         case 0:
@@ -934,7 +924,7 @@ void opMenuStart(void)
             break;
         }
         frame = bpTexGetFrame(atlas, choice);
-        bpTexSetQuadFrame(&work->items[i].sprites[1], frame);
+        bpTexSetQuadFrame(work->items[i].sprites[1].vertices, frame);
         switch (i)
         {
         case 0:
@@ -951,16 +941,16 @@ void opMenuStart(void)
             break;
         }
         frame = bpTexGetFrame(atlas, choice);
-        bpTexSetQuadFrame(&work->items[i].sprites[2], frame);
+        bpTexSetQuadFrame(work->items[i].sprites[2].vertices, frame);
     }
 
     work->cursor.fadeFrame = 0;
     work->cursor.unused04 = 0;
     frame = bpTexGetFrame(atlas, 0x22);
-    bpTexSetQuadFrame(&work->cursor.sprites[0], frame);
+    bpTexSetQuadFrame(work->cursor.sprites[0].vertices, frame);
     choice = 0x23;
     frame = bpTexGetFrame(atlas, choice);
-    bpTexSetQuadFrame(&work->cursor.sprites[1], frame);
+    bpTexSetQuadFrame(work->cursor.sprites[1].vertices, frame);
 
     work->selected2 = 0;
     for (i = 0; i < 2; i++)
@@ -981,7 +971,7 @@ void opMenuStart(void)
             break;
         }
         frame = bpTexGetFrame(atlas, choice);
-        bpTexSetQuadFrame(&work->items2[i].sprites[0], frame);
+        bpTexSetQuadFrame(work->items2[i].sprites[0].vertices, frame);
         switch (i)
         {
         case 0:
@@ -992,7 +982,7 @@ void opMenuStart(void)
             break;
         }
         frame = bpTexGetFrame(atlas, choice);
-        bpTexSetQuadFrame(&work->items2[i].sprites[1], frame);
+        bpTexSetQuadFrame(work->items2[i].sprites[1].vertices, frame);
     }
 
     work->triangle[0].u.els.u = 0;

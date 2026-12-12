@@ -207,7 +207,8 @@ typedef char GcPoseVectorController_size_must_be_0x2c[
 /* Callers hold the vectors as float[3], RwV3d or raw bytes, and pass the position or the rotation controller alike. */
 void gcPoseGetPosition(void* pose, RwV3d* output);
 void gcPoseStart(void* node);
-void gcPoseSetPosition(void* node, const void* source);
+void gcPose0024fd10(GcPosePositionController* pose);
+void gcPoseSetPosition(GcPosePositionController* pose, const RwV3d* position);
 void gcPoseRegister(void* node);
 RwV3d* gcPoseGetVectorPtr(void* pose);
 void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation);

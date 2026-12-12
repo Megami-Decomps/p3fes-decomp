@@ -55,33 +55,9 @@ static RwRGBA sDebugSphereColor2 = {255, 0, 0, 255}; // the second function has 
 KwlnTask* K_FldFrame_CreateCollisSphereTask(KwlnTask* parent);
 void K_FldFrame_CollisSphereSetDrawEnabled(KwlnTask* collisSphereTask, u32 drawEnabled);
 
-typedef struct FldFrameResourceCollision
-{
-    u8 pad_0000[8];
-    void* collisionWorld;
-} FldFrameResourceCollision;
 
 extern RwSphere* func_004912b0(void* atomic);
 // Output of an atomic material query: set of atomics carrying the wall material
-typedef struct FldFrameTriangle
-{
-    u16 vertIndex[3];
-    u16 matIndex;       // 0x06
-} FldFrameTriangle;
-typedef struct FldFrameGeometry
-{
-    u8 pad_0000[0x08];
-    u32 flags;                 // 0x08
-    u8 pad_000c[0x14];
-    RpMaterial** materials;    // 0x20
-    u8 pad_0024[0x08];
-    FldFrameTriangle* triangles; // 0x2c
-} FldFrameGeometry;
-typedef struct FldFrameAtomic
-{
-    u8 pad_0000[0x18];
-    FldFrameGeometry* geometry; // 0x18
-} FldFrameAtomic;
 
 // 44 bytes. Callback state passed through RenderWare field raycasts.
 typedef struct FldFrameRaycast
@@ -98,7 +74,7 @@ typedef struct FldFrameAtomicQuery
     FldFrameAtomicOutput* output;
     RpIntersection intersection; // 0x04
     u8 pad_0020[0x10];
-    void* atomic;               // 0x30
+    RpAtomic* atomic;           // 0x30
 } FldFrameAtomicQuery;
 typedef char FldFrameAtomicQuerySizeCheck[(sizeof(FldFrameAtomicQuery) == 0x34) ? 1 : -1];
 extern s32 FldFrame_SphereSweepWorld(void* collisionWorld, const RwV3d* origin, RwV3d* vector, f32 radius);
@@ -267,24 +243,7 @@ extern u32 K_FldFrame_AddPushPoint(KwlnTask* task, const RwV3d* position, f32 du
 #include "Kosaka/k_vpad.h"
 #include "Kosaka/k_draw.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state);
-typedef void* (*KClumpCallback)(void* object, void* data);
-typedef struct FldFrameRenderable
-{
-    u8 pad_0000[0x48];
-    void (*renderCallBack)(void* object); // 0x48. RpAtomic render callback
-} FldFrameRenderable;
-typedef struct KClumpContainer
-{
-    u8 pad_0000[0x18];
-    void* resources;     // 0x18
-} KClumpContainer;
-typedef struct KClumpResourceList
-{
-    u8 pad_0000[0x20];
-    void** materials;     // 0x20
-    u32 count;            // 0x24
-} KClumpResourceList;
+RpAtomic* FldFrame_SphereAtomicCallback(RpAtomic* atomic, void* state);
 typedef struct FldFrameStepSoundWork
 {
     FldUnit* unit; // 0x00
@@ -296,11 +255,9 @@ typedef struct KClumpUserDataContext
     char name[0x40];
     u32 count;
 } KClumpUserDataContext;
-extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
-extern void* mdlEffectFlushInLayer(void* effect, u16 layer);
-extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
+extern void mdlEffectFlushInLayer(struct MdlEffectRoot* effect, u16 layer);
+extern void K_Clump_ApplyMaterialColorScale(RpAtomic* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
-extern s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 
 /* qsort comparator: orders two nodes by their distance to the main camera (left minus right). */
 // FUN_001a89c0
@@ -360,7 +317,7 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x72001);
                 if (item->kind == K_CLUMP_MAT_DUAL_PASS)
                 {
-                    ((FldFrameRenderable*)item->object)->renderCallBack(item->object);
+                    item->object->renderCallBack(item->object);
                 }
                 RwRenderStateSet(6, 1);
                 RwRenderStateSet(8, 0);
@@ -385,7 +342,7 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
                 }
                     break;
                 }
-                ((FldFrameRenderable*)item->object)->renderCallBack(item->object);
+                item->object->renderCallBack(item->object);
             }
             if (item->fogDisabled == 1)
             {
@@ -406,7 +363,7 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
-    void** slot;
+    struct MdlEffectRoot** slot;
     u16* status;
     u32 mode;
 
@@ -423,7 +380,7 @@ void* K_FldFrame_UpdateEplTask(KwlnTask* task)
             }
             if (work->cdvd != NULL)
             {
-                work->stream = mdlEffectCreateFromResource(work->cdvd->fileMemory);
+                work->stream = mdlEffectCreateFromResource(work->cdvd->request.fileMemory);
                 H_Cdvd_Destroy(work->cdvd);
                 work->cdvd = NULL;
             }
@@ -498,7 +455,7 @@ void K_FldFrame_DestroyEplTask(KwlnTask* task)
     work = (KClumpStreamWork*)task->workData;
     for (i = 0; i < 8; i++)
     {
-        void** slot = &work->queuedStreams[i];
+        struct MdlEffectRoot** slot = &work->queuedStreams[i];
 
         if (*slot != NULL)
         {
@@ -555,11 +512,11 @@ u32 K_FldFrame_IsEplLoaded(const KwlnTask* task)
 /* Starts one instance of the loaded effect at a position: with the first instance running it takes the next free of
  * eight queued slots (returns its index), otherwise it uses the main stream (returns -1); sets the task's state to 2. */
 // FUN_001a91b0
-s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
+s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position)
 {
     KClumpStreamWork* work;
     s32 index;
-    void* stream;
+    struct MdlEffectRoot* stream;
 
     work = (KClumpStreamWork*)eplTask->workData;
     index = -1;
@@ -568,7 +525,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
         index = 0;
         while (index < 8)
         {
-            void** slot = &work->queuedStreams[index];
+            struct MdlEffectRoot** slot = &work->queuedStreams[index];
 
             if (*slot == NULL)
             {
@@ -578,7 +535,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
         }
         work->queuedStreams[index] = mdlEffectClone(work->stream);
         stream = work->queuedStreams[index];
-        mdlEffectSetChildPositionVec(stream, data);
+        mdlEffectSetChildPositionVec(stream, &position->x);
         work->queuedValues[index] = 0;
         work->queuedStatus[index] = 2;
         work->count++;
@@ -586,7 +543,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
     else
     {
         mdlEffectStart(work->stream);
-        mdlEffectSetChildPositionVec(work->stream, data);
+        mdlEffectSetChildPositionVec(work->stream, &position->x);
         work->current = 0;
         work->mode = 1;
         work->currentStatus = 2;
@@ -596,42 +553,42 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data)
 }
 
 // FUN_001a92d0
-void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, void* pos)
+void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, const RwV3d* position)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
-    void* stream;
+    struct MdlEffectRoot* stream;
 
     if (index >= 0)
     {
         stream = work->queuedStreams[index];
         if (stream != NULL)
         {
-            mdlEffectSetChildPositionVec(stream, pos);
+            mdlEffectSetChildPositionVec(stream, &position->x);
         }
     }
     else
     {
-        mdlEffectSetChildPositionVec(work->stream, pos);
+        mdlEffectSetChildPositionVec(work->stream, &position->x);
     }
 }
 
 // FUN_001a9330
-void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, s32 index, void* data)
+void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, s32 index, const RwMatrix* matrix)
 {
     KClumpStreamWork* work = (KClumpStreamWork*)task->workData;
-    void* stream;
+    struct MdlEffectRoot* stream;
 
     if (index >= 0)
     {
         stream = work->queuedStreams[index];
         if (stream != NULL)
         {
-            mdlEffectSetMatrixPose(stream, data);
+            mdlEffectSetMatrixPose(stream, matrix);
         }
     }
     else
     {
-        mdlEffectSetMatrixPose((struct MdlEffectNode*)work->stream, data);
+        mdlEffectSetMatrixPose(work->stream, matrix);
     }
 }
 
@@ -689,7 +646,7 @@ void K_FldFrame_StopAllEplSlots(KwlnTask* task)
 {
     KClumpStreamWork* work;
     s32 i;
-    void** slot;
+    struct MdlEffectRoot** slot;
 
     if (task == NULL)
     {
@@ -1861,13 +1818,13 @@ RpCollisionTriangle* FldFrame_CollectSphereHits(RpIntersection* intersection,
 #pragma opt_loop_invariants reset
 
 // FUN_001ABCD0
-void* FldFrame_SphereAtomicCallback(void* collisionWorld, void* state)
+RpAtomic* FldFrame_SphereAtomicCallback(RpAtomic* atomic, void* state)
 {
     FldFrameCollisionCollector *collector = state;
-    collector->atomic = collisionWorld;
-    func_00464120(collisionWorld, &collector->intersection,
+    collector->atomic = atomic;
+    func_00464120(atomic, &collector->intersection,
                   FldFrame_CollectSphereHits, collector);
-    return collisionWorld;
+    return atomic;
 }
 
 #pragma push
@@ -2148,7 +2105,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
+                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
                 break;
             }
             fldRes = fldRes->next;
@@ -2318,7 +2275,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldFrameResourceCollision*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
+                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
                 break;
             }
             fldRes = fldRes->next;
@@ -2455,18 +2412,18 @@ void K_FldFrame_FindTransWallsInClump(RpClump* collisionWorld, const RwSphere* s
 // FUN_001ad120
 void* FldFrame_TransWallAtomicTriangleCallback(void* unused, RpCollisionTriangle* triangle, FldFrameAtomicQuery* query)
 {
-    FldFrameGeometry* geometry;
-    FldFrameTriangle* triangles;
+    RpGeometry* geometry;
+    RpTriangle* triangles;
     u16 matIndex;
     FldFrameAtomicOutput* output;
     RpMaterial* material;
     s32 i;
 
-    geometry = ((FldFrameAtomic*)query->atomic)->geometry;
+    geometry = query->atomic->geometry;
     triangles = geometry->triangles;
-    geometry->flags |= 0x40;
+    geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
     matIndex = triangles[triangle->index].matIndex;
-    material = geometry->materials[matIndex];
+    material = geometry->matList.materials[matIndex];
     if (!K_Clump_MatUsrDataHasData(material, sFldFrameMaterialName))
     {
         return triangle;
@@ -2474,7 +2431,7 @@ void* FldFrame_TransWallAtomicTriangleCallback(void* unused, RpCollisionTriangle
 
     for (i = 0; i < 64; i++)
     {
-        void** slot;
+        RpAtomic** slot;
 
         output = query->output;
         slot = &output->atomics[i];

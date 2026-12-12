@@ -73,12 +73,6 @@ void MT_Scene_ApplyCameraResource(ResrcType07* res);
  * count byte, then the curve control points and weights, then the two
  * floats the sampler writes back. */
 typedef RwV3d ScenePathPoint;
-typedef struct ScenePath
-{
-  s8 count;
-  u8 pad01[3];
-  ScenePathPoint points[1];
-} ScenePath;
 
 typedef struct ScenePathSample
 {
@@ -146,8 +140,8 @@ void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out);
 float MT_Scene_EvalEasing(u32 easeMode,float length,float elapsed);
 float MT_Scene_GetCurveSegmentLength(float t0,float t1,float *cx,float *cy,
                   float *cz,float *start,float *end);
-float MT_Scene_GetCurveLength(ScenePath* path);
-float MT_Scene_SamplePath(char *pathData,float elapsedDistance,float totalDistance,float *position,float *rotation);
+float MT_Scene_GetCurveLength(ResrcPathBlock* path);
+float MT_Scene_SamplePath(ResrcPathBlock *path,float elapsedDistance,float totalDistance,float *position,float *rotation);
 /* Retail call: MT_Scene_ChangeResMotion + 0x160. */
 // Retail animation helpers use the model/slot/id widths directly.
 /* Retail calls: FUN_003bc220 + 0x1e8, + 0x494. */
@@ -189,8 +183,8 @@ u32 MT_Scene_BeginResPathAnim(Resrc* res, ResrcPathBlock* path, f32 speed, u32 l
             K_Assert("mt_sceneFunc.c", 0x23b);
         }
     }
-    *(ResrcPathBlock*)res->ownedData = *path;
-    res->moveParam.length = MT_Scene_GetCurveLength((ScenePath*)res->ownedData);
+    *res->ownedData = *path;
+    res->moveParam.length = MT_Scene_GetCurveLength(res->ownedData);
     printf("path bezier max kyori = %f \n", res->moveParam.length);
     return 1;
 }
@@ -1762,7 +1756,7 @@ float MT_Scene_GetCurveSegmentLength(float t0, float t1, float* cx, float* cy,
 /* Approximate total path length in coordinate units by summing 20 chords per cubic segment. Adjacent segments
  * share an endpoint; an empty path returns zero. */
 // FUN_003BC0E0
-float MT_Scene_GetCurveLength(ScenePath* path)
+float MT_Scene_GetCurveLength(ResrcPathBlock* path)
 {
   int segment;
   int index;
@@ -1776,7 +1770,7 @@ float MT_Scene_GetCurveLength(ScenePath* path)
   float cz[4];
 
   total = 0.0f;
-  for (segment = 0; segment < path->count; segment = segment + 1) {
+  for (segment = 0; segment < path->segmentCount; segment = segment + 1) {
     for (index = 0; index < 4; index = index + 1) {
       cx[index] = path->points[segment * 3 + index].x;
       cy[index] = path->points[segment * 3 + index].y;
@@ -1803,7 +1797,7 @@ float MT_Scene_GetCurveLength(ScenePath* path)
 #pragma opt_loop_invariants on
 // Samples a scene path at the elapsed distance, writing position and rotation.
 // FUN_003BC220
-float MT_Scene_SamplePath(char *pathData, float elapsedDistance, float totalDistance,
+float MT_Scene_SamplePath(ResrcPathBlock *path, float elapsedDistance, float totalDistance,
                           float *position, float *rotation)
 {
   f32 ax0, ax1, ay0, ay1, az0, az1;
@@ -1833,12 +1827,10 @@ float MT_Scene_SamplePath(char *pathData, float elapsedDistance, float totalDist
   s32 sampleIndex;
   s8 segmentCount;
   s32 pointIndex;
-  ScenePath *path;
   ScenePathPoint *points;
 
-  path = (ScenePath *)pathData;
   accumulatedDistance = 0.0f;
-  segmentCount = path->count;
+  segmentCount = path->segmentCount;
   step = (1.0f / (f32)segmentCount) / 20.0f;
   pathTime = accumulatedDistance;
   if (totalDistance <= elapsedDistance) {
@@ -1867,7 +1859,7 @@ float MT_Scene_SamplePath(char *pathData, float elapsedDistance, float totalDist
     MT_Scene_GetDirectionYaw(&dir.x, rotation);
     return 1.0f;
   }
-  for (segmentIndex = 0; segmentIndex < path->count; segmentIndex++) {
+  for (segmentIndex = 0; segmentIndex < path->segmentCount; segmentIndex++) {
     s32 controlIndex;
 
     for (controlIndex = 0; controlIndex < 4; controlIndex++) {

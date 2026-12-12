@@ -1052,7 +1052,7 @@ BmdHeader* itfMesObjectSetRecord(ItfMes* mes, BmdHeader* bmd)
 {
     BmdHeader* old;
     ItfMesRecordTail* tail;
-    u32 font;
+    struct FrFontFileHeader* font;
 
     K_ASSERT(mes != NULL, 0xc0d);
     old = mes->bmd;

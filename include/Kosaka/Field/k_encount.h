@@ -24,7 +24,7 @@ typedef struct EncounterWork
     u32 state;                 // 0x00
     u32 taskSlot;              // 0x04
     u32 paused;                // 0x08
-    void* effectHandle;        // 0x0c
+    s32 effectHandle;          // 0x0c. EPL slot index
     s32 pcCount;               // 0x10
     s32 ecCount;               // 0x14
     FldUnit* pc[4];            // 0x18

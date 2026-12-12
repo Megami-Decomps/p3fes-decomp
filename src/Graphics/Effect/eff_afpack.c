@@ -108,19 +108,19 @@ typedef struct RuntimeTransitionAngles
     RuntimeVec3 value;
 } RuntimeTransitionAngles;
 
-extern void func_00492d10(void* atomic, void* frame);
-extern void func_00491a80(void* atomic);
+extern RpAtomic* func_00492d10(RpAtomic* atomic, RwFrame* frame);
+extern RwBool func_00491a80(RpAtomic* atomic);
 
 
 
 
-extern void* func_00491880(void);
+extern RpAtomic* func_00491880(void);
 extern void func_004919b0(void* atomic, void* geometry, s32 flags);
 extern void func_00493b60(void* geometry);
-extern void func_00494cc0(void* material);
-extern void* func_00494be0(void);
+extern RwBool func_00494cc0(RpMaterial* material);
+extern RpMaterial* func_00494be0(void);
 extern void func_00494d50(void* material, void* texture);
-extern void* func_004caf10(void);
+extern RwFrame* func_004caf10(void);
 #define FIELD_RUNTIME_ALLOCATOR RwCalloc
 #define FIELD_RUNTIME_PRIMARY_ALLOCATOR RwMalloc
 extern RuntimeListNode* gAfPackNodeTail;
@@ -277,11 +277,6 @@ typedef struct AfPackSectionRecord65
     f32 width;            // 0x18
     u32 commandBytes;     // 0x1c
 } AfPackSectionRecord65;
-typedef struct AfPackTiming
-{
-    s32 start;
-    s32 end;
-} AfPackTiming;
 
 /* The colour kind is read through `materialRecords[recordIndex]` at its use, not through the `record` cached for the texture kind: the block then holds two
  * occurrences of `recordIndex * 4` and forms its own temporary (retail's second `sll $v0,$s3,2` after the assert call); with the cached `record` the singleton
@@ -394,7 +389,7 @@ AfPack* AfPackBindResource(const void* resourceData)
             break;
         }
     }
-    size += header->sectionCount * 8;
+    size += header->sectionCount * sizeof(AfPackTiming);
     base = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
     node = (AfPack*)base;
     base = base + 0x24;
@@ -419,7 +414,7 @@ AfPack* AfPackBindResource(const void* resourceData)
             break;
         }
     }
-    node->timing = base;
+    node->timing = (AfPackTiming*)base;
     node->flags = header->flags;
     node->sectionCount = header->sectionCount;
     node->parameterCount = header->parameterCount;
@@ -560,12 +555,12 @@ AfPack* AfPackBindResource(const void* resourceData)
         switch (header->kind)
         {
         case AFPACK_KIND_BASIC:
-            ((AfPackTiming*)node->timing)[sectionIndex].start = src->start;
-            ((AfPackTiming*)node->timing)[sectionIndex].end = src->end;
+            node->timing[sectionIndex].start = src->start;
+            node->timing[sectionIndex].end = src->end;
             break;
         case AFPACK_KIND_EXTENDED:
-            ((AfPackTiming*)node->timing)[sectionIndex].start = src->start;
-            ((AfPackTiming*)node->timing)[sectionIndex].end = src->end;
+            node->timing[sectionIndex].start = src->start;
+            node->timing[sectionIndex].end = src->end;
             break;
         }
         switch (header->kind)

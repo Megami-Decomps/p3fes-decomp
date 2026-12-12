@@ -173,38 +173,9 @@ typedef struct CampUiRecord
 
 
 
-/*
- * Camp's menu renderer stores one draw record per sprite.  The records are
- * allocated by the screen-specific tasks, so this file deliberately keeps the
- * unknown prefix opaque while documenting the fields used by these callbacks.
- */
-typedef struct CampMenuDrawItem
-{
-    u8 pad_00[4];
-    u32 active;          // 0x04. Non-zero while the record is in use
-    u8 pad_08[0x10];
-    u32 current;         // 0x18. Draw progress, compared with target
-    u8 pad_1c[4];
-    u32 target;          // 0x20
-    f32 scale;           // 0x24
-    u8 pad_28[8];
-    f32 scrollX;              /* 0x30: horizontal scroll within the equipped banner */
-    f32 progress;
-    union
-    {
-        struct
-        {
-            f32 x;
-            f32 y;
-        };
-        CampPair position;   /* 0x38: the item's corner pair, read whole by the status page */
-    };
-    s32 alpha;                /* 0x40: ARGB word, the alpha byte is the high byte */
-} CampMenuDrawItem;
-
 /* Record i of a menu draw-item array. The settle checks re-form the address through this accessor after the
  * draw callback: retail adds the array base before the scaled index there (docs/matching-levers.md E.5). */
-static inline CampMenuDrawItem* campMenuItemAt(CampMenuDrawItem* items, s32 index)
+static inline GsTransition* campMenuItemAt(GsTransition* items, s32 index)
 {
     return &items[index];
 }
@@ -1085,8 +1056,8 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
 
     for (i = 0; i < 7; i++) {
         if (h_permixefcStepTransition(&gCampTransitions[i]) != 0) {
-            x = gCampTransitions[i].position.valueF[0];
-            y = gCampTransitions[i].position.valueF[1];
+            x = gCampTransitions[i].position.x;
+            y = gCampTransitions[i].position.y;
             fade = gCampTransitions[i].fade;
             if (i == 5) {
                 if (datGetScenarioMode() != 0) {
@@ -1103,21 +1074,21 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         }
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION]) != 0) {
-        x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.valueF[1];
+        x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.y;
         fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0xe, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
-        x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.valueF[1];
+        x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.y;
         fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x11, x - 27.0f, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], work->selectedEntry + 7, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
-        x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.valueF[1];
+        x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.y;
         fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].fade;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 0, x, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 1, 117.0f + x, y, 0, fade, alpha);
@@ -1211,8 +1182,8 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN02], i, x, rowY, 0x78, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
-        x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.valueF[1];
+        x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.y;
         fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].fade;
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], 0, x, y, fade, alpha);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], work->selectedEntry + 1, 16.0f + x, y, fade, alpha);
@@ -1220,12 +1191,12 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, ((f32)561 + x) - 44.0f, y, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
-        x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
+        x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.y;
         fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].fade;
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_MAIN05], 2, x, y, fade, alpha);
-        x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[0];
-        y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.valueF[1];
+        x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.x;
+        y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.y;
         sprintf(text, "%d", datGetMoney());
         fclDrawNumber((s32)(x - 2.0f), (s32)(3.0f + y), alpha, 0xff - fade, 4, text, (FCL_NUMBER_ALIGN_RIGHT | FCL_NUMBER_GROUP_THOUSANDS));
     }

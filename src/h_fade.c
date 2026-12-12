@@ -14,7 +14,6 @@
 
 
 
-typedef struct FadeDayEpl FadeDayEpl;
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 
 
@@ -24,7 +23,7 @@ static inline f32 MaestroBig2_mulFirst(f32 left, f32 right)
     return right * left;
 }
 
-extern void mdlEffectFlushInLayer(FadeDayEpl* effect, s32 layer);
+extern void mdlEffectFlushInLayer(struct MdlEffectRoot * effect, s32 layer);
 
 static s16 sFadeType;                  // 007cdf08
 static s16 sFadeCounter;               // 007cdf04
@@ -36,7 +35,7 @@ static u8 sFadeBlue;                   // 007cdef0
 static s16 sFadeDayEplAlphaFrame;      // 007cdeec
 static HSfdAsyncEntry* sFadeDayTmxRequest; // 007cdee8
 static struct RwTexture* sFadeDayTmx;  // 007cdee4
-static FadeDayEpl* sFadeDayEpl;        // 007cdee0
+static struct MdlEffectRoot * sFadeDayEpl;        // 007cdee0
 static KwlnTask* sMaestroInTask;       // 007cdedc
 static KwlnTask* sMaestroOutTask;      // 007cded8
 static u32 sFadeActive;                // 007cded4

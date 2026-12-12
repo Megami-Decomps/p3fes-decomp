@@ -616,7 +616,7 @@ void datPsModelLoadTable(void)
 
     cdvd = H_Cdvd_Request("facility/ps_model.bin", 0);
     H_Cdvd_ReadSync(cdvd);
-    file = cdvd->fileMemory;
+    file = cdvd->request.fileMemory;
     gDatPsModelTable = RwMalloc(
         (((file->groups[0].recordCount + file->groups[1].recordCount) << 5) + 0x20) +
         ((file->groups[0].lightRotationCount + file->groups[1].lightRotationCount) << 4), rwMEMHINTDUR_GLOBAL);
@@ -675,8 +675,8 @@ void datLoadHelpAndItemTables(void)
     sItemTblRequest = H_Cdvd_Request("event/itemtbl.bin", 0);
     H_Cdvd_ReadSync(sItemTblRequest);
     cdvd = sItemTblRequest;
-    copySize = cdvd->fileSize;
-    memcpy(gItemTblFile, cdvd->fileMemory, copySize);
+    copySize = cdvd->request.fileSize;
+    memcpy(gItemTblFile, cdvd->request.fileMemory, copySize);
 
     H_Cdvd_Destroy(sItemTblRequest);
     datParseItemTblFile();

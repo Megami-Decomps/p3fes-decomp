@@ -160,12 +160,12 @@ void brItemUpdateStockOverBg(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    bpTexSetQuadRect(&work->itemQuad, rect);
+    bpTexSetQuadRect(work->itemQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->itemQuad, color);
+    bpTexSetQuadColor(work->itemQuad, color);
 
     /* text quad */
     width = maestroBlobGetEntryWidth(work->sprite, 0x35);
@@ -201,12 +201,12 @@ void brItemUpdateStockOverBg(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    bpTexSetQuadRect(&work->textQuad, rect);
+    bpTexSetQuadRect(work->textQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->textQuad, color);
+    bpTexSetQuadColor(work->textQuad, color);
 
     /* number quad */
     width = maestroBlobGetEntryWidth(work->sprite, 0x36);
@@ -242,12 +242,12 @@ void brItemUpdateStockOverBg(void)
     }
     rect[2] = (f32)width;
     rect[3] = (f32)height;
-    bpTexSetQuadRect(&work->numQuad, rect);
+    bpTexSetQuadRect(work->numQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->numQuad, color);
+    bpTexSetQuadColor(work->numQuad, color);
 
     /* dark wedge behind the panel */
     switch (work->state) {
@@ -301,13 +301,13 @@ void brItemUpdateStockOverBg(void)
         }
         break;
     }
-    bpTexSetQuadCorners(&work->bg0, rect);
-    bpTexSetQuadDepth(&work->bg0, bpTexGetDepth(0x32));
+    bpTexSetQuadCorners(work->bg0, rect);
+    bpTexSetQuadDepth(work->bg0, bpTexGetDepth(0x32));
     color[0] = 0;
     color[1] = 0;
     color[2] = 0;
     color[3] = 0;
-    bpTexSetQuadColor(&work->bg0, color);
+    bpTexSetQuadColor(work->bg0, color);
 
     /* two bands */
     switch (work->state) {
@@ -353,13 +353,13 @@ void brItemUpdateStockOverBg(void)
         }
         break;
     }
-    bpTexSetQuadCorners(&work->bg1, rect);
-    bpTexSetQuadDepth(&work->bg1, bpTexGetDepth(0x23));
+    bpTexSetQuadCorners(work->bg1, rect);
+    bpTexSetQuadDepth(work->bg1, bpTexGetDepth(0x23));
     color[0] = 4;
     color[1] = 0x29;
     color[2] = 0x46;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->bg1, color);
+    bpTexSetQuadColor(work->bg1, color);
 
     switch (work->state) {
     case 0:
@@ -390,24 +390,24 @@ void brItemUpdateStockOverBg(void)
         rect[7] = -320.0f + edge + shift;
         break;
     }
-    bpTexSetQuadCorners(&work->bg2, rect);
-    bpTexSetQuadDepth(&work->bg2, bpTexGetDepth(0x23));
+    bpTexSetQuadCorners(work->bg2, rect);
+    bpTexSetQuadDepth(work->bg2, bpTexGetDepth(0x23));
     color[0] = 0x4F;
     color[1] = 0xA4;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    bpTexSetQuadColor(&work->bg2, color);
+    bpTexSetQuadColor(work->bg2, color);
 
     rect[0] = 0.0f;
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    bpTexSetQuadRect(&work->iconQuad, rect);
+    bpTexSetQuadRect(work->iconQuad, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    bpTexSetQuadColor(&work->iconQuad, color);
+    bpTexSetQuadColor(work->iconQuad, color);
 
     work->tri[0].u.els.scrVertex.x = 517.0f;
     work->tri[0].u.els.scrVertex.y = 448.0f;

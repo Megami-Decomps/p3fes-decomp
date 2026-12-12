@@ -95,7 +95,6 @@ static KwlnTask* sBtlPanelTask; // 007ce2e4
 
 void* bpRootUpdateBattlePanelTask(KwlnTask* task);
 void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task);
-void bcmInit(void* work);
 void biMainInit(void* work);
 void bpDialogInit(void* work);
 void bpSelectInit(void* work);
@@ -125,8 +124,8 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     workData->drawTask = drawTask;
     kwlnTaskAddChild(task, drawTask);
     sBtlPanelTask = task;
-    bausInit(workData->autoSupport);
-    bcmInit(workData->command);
+    bausInit(&workData->autoSupport);
+    bcmInit(&workData->command);
     bppMainInit(&workData->partyPanels);
     bsaMainInit(&workData->analyze);
     bseInit(&workData->selection);

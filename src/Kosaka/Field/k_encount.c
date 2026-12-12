@@ -233,9 +233,6 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 extern u32 pbTryAutoHeal(DatUnit* unit);
 extern u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
-extern void* K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position);
-extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, void* index, u32 value);
-extern void K_FldFrame_StopEplSlot(KwlnTask* task, void* handle);
 
 /* The address of an enemy slot as a value (retail forms it base first at every use, and again after the calls of the removal loop). */
 static inline FldUnit** encounterEnemySlot(EncounterWork* work, u32 index)

@@ -50,10 +50,9 @@ extern u32 sKskListL2HoldFrames;
 extern u32 sKskListR2HoldFrames;
 extern char gFalseText; /* "FALSE", read through a sized object so the access is gp-relative */
 static RwRGBA sKskWindowTint = { 0, 84, 0, 168 }; // 007cc1b4
-extern void func_00494cc0(void* material);
+extern RwBool func_00494cc0(RpMaterial* material);
 extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
-extern void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags);
-extern void* func_00494be0(void);
+extern RpMaterial* func_00494be0(void);
 // Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced; runev2 poked the colour word to opaque red and shot the Koromaru party-talk menu: identical, because that window is the message manager's, not the KSK window (no KSK window / list box notice was on screen); the poke of the judged object would not count as evidence either way
 extern RwRGBA sKskWindowQuadColor;
 /* One window quad = four consecutive RwV3d of the layout geometry's morph-target verts (a view of RpMorphTarget::verts, 4 per quad). */
@@ -61,14 +60,6 @@ typedef struct KWindowQuad
 {
     RwV3d vertex[4];
 } KWindowQuad;
-typedef struct KWindowRenderData KWindowRenderData;
-struct KWindowRenderData
-{
-    u8 pad_0000[0x18];
-    RpGeometry* layout;    // 0x18
-    u8 pad_001c[0x2c];
-    void (*renderHook)(KWindowRenderData* self); // 0x48. Draw callback, called with the render object
-};
 typedef struct KWindowCallbackArgs
 {
     void* value;
@@ -92,7 +83,6 @@ void sdkLboxSetEntryFloat(KwlnTask* task, u32 id, s32 value, s32 minValue,
 
 
 extern void mdlDraw(Model* mdl);
-extern void FldRc_ScaleMaterialColors(void* fieldData, const void* color);
 extern void* func_004d1110(void* manager, void* object);
 extern void* func_004d1170(void* manager, void* object);
 extern void* func_004d11f0(void);
@@ -1049,7 +1039,7 @@ void K_Scene_SetFieldColorScale(const RwRGBAReal* color)
     fld = (ResrcFld*)MT_Scene_GetResListHead(RESRC_TYPE_FLD);
     while (fld != NULL)
     {
-        FldRc_ScaleMaterialColors(fld->fieldData, color);
+        FldRc_ScaleMaterialColors(fld->fieldData, &color->r);
         fld = (ResrcFld*)fld->base.next;
     }
 
@@ -2020,13 +2010,13 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         {
             K_SceneDraw_SetScreenQuadMaterial(work->renderData, i, work->colorDataA);
             quadIndex = i * 4;
-            colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + quadIndex;
+            colors = work->renderData->geometry->preLitLum + quadIndex;
             color = sKskWindowQuadColor;
             colors[0] = color;
             colors[1] = color;
             colors[2] = color;
             colors[3] = color;
-            vertex = (RwV3d*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts + quadIndex;
+            vertex = work->renderData->geometry->morphTarget->verts + quadIndex;
             vertex[0].x = 0.0f;
             vertex[0].y = 0.0f;
             vertex[1].x = 0.0f;
@@ -2038,13 +2028,13 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
             K_SceneDraw_ProjectScreenQuad(vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         }
         K_SceneDraw_SetScreenQuadMaterial(work->renderData, 4, work->colorDataB);
-        colors = (RwRGBA*)((KWindowRenderData*)work->renderData)->layout->preLitLum + 16;
+        colors = work->renderData->geometry->preLitLum + 16;
         lastColor = sKskWindowQuadColor;
         colors[0] = lastColor;
         colors[1] = lastColor;
         colors[2] = lastColor;
         colors[3] = lastColor;
-        quad = (KWindowQuad*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts + 4;
+        quad = (KWindowQuad*)work->renderData->geometry->morphTarget->verts + 4;
         quad->vertex[0].x = (f32)work->rect.x;
         quad->vertex[0].y = (f32)work->rect.y;
         quad->vertex[1].x = (f32)(work->rect.x + work->rect.w);
@@ -2054,19 +2044,19 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[3].x = (f32)(work->rect.x + work->rect.w);
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffc0));
-        RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+        RpGeometryUnlock(work->renderData->geometry);
         work->state++;
         /* fall through */
     default:
         break;
     case 1:
-        RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
+        RpGeometryLock(work->renderData->geometry, 2);
         if (!(work->horizontalOffset < (f32)work->rect.w))
         {
             work->horizontalOffset = (f32)work->rect.w;
             work->state++;
         }
-        quad = (KWindowQuad*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+        quad = (KWindowQuad*)work->renderData->geometry->morphTarget->verts;
         quad->vertex[0].x = (f32)work->rect.x;
         quad->vertex[0].y = (f32)work->rect.y;
         quad->vertex[1].x = (f32)work->rect.x + work->horizontalOffset;
@@ -2077,16 +2067,16 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[3].y = (f32)(work->rect.y + 2);
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->horizontalOffset = work->horizontalOffset + (f32)work->rect.w / 2.0f;
-        RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+        RpGeometryUnlock(work->renderData->geometry);
         break;
     case K_WINDOW_DRAW_RIGHT_EDGE:
-        RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
+        RpGeometryLock(work->renderData->geometry, 2);
         if (!(work->verticalOffset < (f32)work->rect.h))
         {
             work->verticalOffset = (f32)work->rect.h;
             work->state++;
         }
-        quad = (KWindowQuad*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts + 1;
+        quad = (KWindowQuad*)work->renderData->geometry->morphTarget->verts + 1;
         quad->vertex[0].x = (f32)(work->rect.x + work->rect.w - 2);
         quad->vertex[0].y = (f32)work->rect.y;
         quad->vertex[1].x = (f32)(work->rect.x + work->rect.w);
@@ -2097,16 +2087,16 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[3].y = (f32)work->rect.y + work->verticalOffset;
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->verticalOffset = work->verticalOffset + (f32)work->rect.h / 2.0f;
-        RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+        RpGeometryUnlock(work->renderData->geometry);
         break;
     case K_WINDOW_DRAW_BOTTOM_EDGE:
-        RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
+        RpGeometryLock(work->renderData->geometry, 2);
         if (!(work->horizontalInset < (f32)work->rect.w))
         {
             work->horizontalInset = (f32)work->rect.w;
             work->state++;
         }
-        quad = (KWindowQuad*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts + 2;
+        quad = (KWindowQuad*)work->renderData->geometry->morphTarget->verts + 2;
         quad->vertex[0].x = (f32)(work->rect.x + work->rect.w) - work->horizontalInset;
         quad->vertex[0].y = (f32)(work->rect.y + work->rect.h - 2);
         quad->vertex[1].x = (f32)(work->rect.x + work->rect.w);
@@ -2117,16 +2107,16 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->horizontalInset = work->horizontalInset + (f32)work->rect.w / 2.0f;
-        RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+        RpGeometryUnlock(work->renderData->geometry);
         break;
     case K_WINDOW_DRAW_LEFT_EDGE:
-        RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2);
+        RpGeometryLock(work->renderData->geometry, 2);
         if (!(work->verticalInset < (f32)work->rect.h))
         {
             work->verticalInset = (f32)work->rect.h;
             work->state++;
         }
-        quad = (KWindowQuad*)((KWindowRenderData*)work->renderData)->layout->morphTarget->verts + 3;
+        quad = (KWindowQuad*)work->renderData->geometry->morphTarget->verts + 3;
         quad->vertex[0].x = (f32)work->rect.x;
         quad->vertex[0].y = (f32)(work->rect.y + work->rect.h) - work->verticalInset;
         quad->vertex[1].x = (f32)(work->rect.x + 2);
@@ -2137,7 +2127,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         quad->vertex[3].y = (f32)(work->rect.y + work->rect.h);
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xffd0));
         work->verticalInset = work->verticalInset + (f32)work->rect.h / 2.0f;
-        RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+        RpGeometryUnlock(work->renderData->geometry);
         break;
     case K_WINDOW_FADE_IN:
         i = (u8)work->alphaStep; /* target alpha shares the scratch int; a separate local hoists the colorB.a load above the conversion */
@@ -2185,7 +2175,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
-        ((KWindowRenderData*)work->renderData)->renderHook(((KWindowRenderData*)work->renderData));
+        work->renderData->renderCallBack(work->renderData);
     }
     return KWLNTASK_CONTINUE;
 }
@@ -2286,7 +2276,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         return;
     }
 
-    RpGeometryLock(((KWindowRenderData*)work->renderData)->layout, 2); /* rpGEOMETRYLOCKVERTICES */
+    RpGeometryLock(work->renderData->geometry, 2); /* rpGEOMETRYLOCKVERTICES */
 
     /* Top border. */
     {
@@ -2297,7 +2287,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         f32 bottomY;
 
         quad = (KWindowQuad*)
-            ((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+            work->renderData->geometry->morphTarget->verts;
         leftX = (f32)localRect.x;
         quad[0].vertex[0].x = leftX;
         topY = (f32)localRect.y;
@@ -2324,7 +2314,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         f32 bottomY;
 
         quad = (KWindowQuad*)
-            ((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+            work->renderData->geometry->morphTarget->verts;
         border = &quad[1];
         leftX = (f32)(right - 2);
         quad[1].vertex[0].x = leftX;
@@ -2352,7 +2342,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         f32 bottomY;
 
         quad = (KWindowQuad*)
-            ((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+            work->renderData->geometry->morphTarget->verts;
         border = &quad[2];
         leftX = (f32)localRect.x;
         quad[2].vertex[0].x = leftX;
@@ -2379,7 +2369,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         f32 bottomY;
 
         quad = (KWindowQuad*)
-            ((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+            work->renderData->geometry->morphTarget->verts;
         border = &quad[3];
         leftX = (f32)localRect.x;
         quad[3].vertex[0].x = leftX;
@@ -2406,7 +2396,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         f32 bottomY;
 
         quad = (KWindowQuad*)
-            ((KWindowRenderData*)work->renderData)->layout->morphTarget->verts;
+            work->renderData->geometry->morphTarget->verts;
         border = &quad[4];
         leftX = (f32)localRect.x;
         quad[4].vertex[0].x = leftX;
@@ -2423,7 +2413,7 @@ void K_SceneDraw_LayoutKskWindow(KwlnTask* task, const RwRect* rect)
         K_SceneDraw_ProjectScreenQuad(border->vertex, K_SceneDraw_DepthToViewZ(0xffe0));
     }
 
-    RpGeometryUnlock(((KWindowRenderData*)work->renderData)->layout);
+    RpGeometryUnlock(work->renderData->geometry);
 }
 #pragma pop
 
@@ -2606,16 +2596,16 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         }
         manager->renderData = K_SceneDraw_CreateScreenQuads(1, 0x48);
         manager->colorData = func_00494be0();
-        ((KWindowColorData*)manager->colorData)->color = sKskCursorBarColor;
+        manager->colorData->color = sKskCursorBarColor;
         K_SceneDraw_SetScreenQuadMaterial(manager->renderData, 0, manager->colorData);
-        layout = ((KWindowRenderData*)manager->renderData)->layout;
+        layout = manager->renderData->geometry;
         tile = layout->preLitLum;
         tint = sKskWindowTint;
         tile[0] = tint;
         tile[1] = tint;
         tile[2] = tint;
         tile[3] = tint;
-        quad = (KWindowQuad*)((KWindowRenderData*)manager->renderData)->layout->morphTarget->verts;
+        quad = (KWindowQuad*)manager->renderData->geometry->morphTarget->verts;
         quad->vertex[0].x = 0.0f;
         quad->vertex[0].y = 0.0f;
         quad->vertex[1].x = 0.0f;
@@ -2625,7 +2615,7 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         quad->vertex[3].x = 0.0f;
         quad->vertex[3].y = 0.0f;
         K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
-        RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
+        RpGeometryUnlock(manager->renderData->geometry);
         manager->state++;
         break;
     case K_LIST_BOX_WAIT_WINDOW:
@@ -2656,9 +2646,9 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
         {
             if (!(manager->flags & 1))
             {
-                layout = ((KWindowRenderData*)manager->renderData)->layout;
+                layout = manager->renderData->geometry;
                 RpGeometryLock(layout, 2);
-                quad = (KWindowQuad*)((KWindowRenderData*)manager->renderData)->layout->morphTarget->verts;
+                quad = (KWindowQuad*)manager->renderData->geometry->morphTarget->verts;
                 quad->vertex[0].x = (f32)(manager->x + 2);
                 quad->vertex[0].y = (f32)(manager->y + 2 + manager->cursor * 12);
                 quad->vertex[1].x = (f32)(manager->x + 2 + (manager->width - 4));
@@ -2668,12 +2658,12 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 quad->vertex[3].x = (f32)(manager->x + 2 + (manager->width - 4));
                 quad->vertex[3].y = (f32)(manager->y + 0xe + manager->cursor * 12);
                 K_SceneDraw_ProjectScreenQuad(quad->vertex, K_SceneDraw_DepthToViewZ(0xfff0));
-                RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
+                RpGeometryUnlock(manager->renderData->geometry);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
-                ((KWindowRenderData*)manager->renderData)->renderHook((KWindowRenderData*)manager->renderData);
+                manager->renderData->renderCallBack(manager->renderData);
             }
             K_SceneDraw_DrawKskListBoxEntries(task);
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP)

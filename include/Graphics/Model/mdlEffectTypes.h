@@ -25,7 +25,7 @@ typedef struct MdlEffectTrackResource {
     u8 *image;
     u8 *entries;
     s32 trackCount;
-    u32 streamCount;
+    s32 streamCount;
     s32 references;
     struct RwTexture **streams;
     u8 *allocation;
@@ -104,7 +104,7 @@ typedef struct MdlEffectSpriteInstance {
     u8 pad88[8];
     s32 duration; /* +0x90 */
     f32 animationSpeed; /* +0x94 */
-    u8 **children; /* +0x98, one tree root per matrix index */
+    struct MdlEffectRoot **children; /* +0x98, one tree root per matrix index */
     s32 drawable;
     Model *model;
     u8 padA4[0x24];
@@ -129,48 +129,13 @@ typedef struct MdlCallbackObject {
 /* Source resources concatenate the copied 0x1C-byte track record and emitter parameters. */
 typedef struct EffTrackSourceRecord {
     EffTrackRecord record;
-    EffTrackPathParameters parameters;
+    MdlEffectEmitterParameters parameters;
 } EffTrackSourceRecord;
-
-/* Source-owned record list: the record count is read at +8. */
-typedef struct MdlEffectRecordList {
-    u8 pad0[8];
-    s32 count; /* +0x08 */
-} MdlEffectRecordList;
-
-/* 0x68-byte object particle built by ObjectParticleCreateFromSource. */
-typedef struct MdlEffectObjectParticle {
-    u32 recordCount;   /* +0x00 */
-    s32 packedColor;   /* +0x04 */
-    f32 scale;         /* +0x08 */
-    u16 kind;          /* +0x0C */
-    u8 pad0E[2];
-    u8 header[0x44];   /* +0x10: copied source header */
-    u8 clump[4];
-    MdlEffectRecordList *list; /* +0x58 */
-    u8 pad5C[0xC];
-} MdlEffectObjectParticle;
-
-/* 0x70-byte distortion particle built by DistortParticleCreateFromSource. */
-typedef struct MdlEffectDistortParticle {
-    u32 recordCount;   /* +0x00 */
-    s32 packedColor;   /* +0x04 */
-    f32 scale;         /* +0x08 */
-    u8 header[0x48];   /* +0x0C: copied source header */
-    u32 xScroll;         /* +0x54 */
-    u32 yScroll;         /* +0x58 */
-    MdlEffectRecordList *list; /* +0x5C */
-    u8 pad60[0x10];
-} MdlEffectDistortParticle;
 
 /* Distortion source block: counts follow the 0x48-byte header and its record data. */
 typedef struct MdlEffectDistortSource {
     u8 header[0x48];
-    u8 records[0x68 - 0x48];
-    s32 recordCount;       /* +0x68 */
-    u32 recordMultiplier;  /* +0x6C */
-    u8 pad70[0x100 - 0x70];
-    u32 fallbackCount;     /* +0x100 */
+    MdlEffectEmitterParameters parameters; /* +0x48 */
 } MdlEffectDistortSource;
 
 /* Dark-overlay effect: age at +0x28 and the parameter block at +0x38. */

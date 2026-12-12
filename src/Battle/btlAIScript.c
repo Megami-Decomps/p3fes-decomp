@@ -547,7 +547,7 @@ void btlAICommandSetCommandFromWord(BtlAction *action, BtlTarget *target, u16 co
         target->summonIds[0] = command & ~BTLAI_ACTION_CATEGORY_MASK;
         break;
     case BTLAI_ACTION_WAIT_MESSAGE:
-        action->messageId = command & ~BTLAI_ACTION_CATEGORY_MASK;
+        action->resolution.messageId = command & ~BTLAI_ACTION_CATEGORY_MASK;
     case BTLAI_ACTION_WAIT:
         target->commandId = BTL_COMMAND_WAIT;
         break;
@@ -863,7 +863,7 @@ u32 btlAICommandScriptSetWaitMessage(void)
 
     action = scrGetUserData();
     value = scrGetIntPara(0);
-    action->messageId = value;
+    action->resolution.messageId = value;
     btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT);
     return 1;
 }

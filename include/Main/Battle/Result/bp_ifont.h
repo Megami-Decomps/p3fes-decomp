@@ -3,13 +3,16 @@
 
 #include "Utils.h"
 
-struct BpFontQuad;
+#include "rw/rwplcore.h"
 
-void bpIFontSetNumber(void* glyphs, s32 capacity, u32 value, s32 style);
-void bpIFontLayoutNumber(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
-void bpIFontLayoutNumberRight(void* glyphs, s32 capacity, s32 value, s32 font, const float* origin);
-void bpIFontLayoutNumberCentered(void* glyphs, s32 capacity, u32 value, s32 font, const float* origin);
-void bpIFontSetDigitQuad(struct BpFontQuad* quad, s32 character, s32 style);
+/* One 0x100-byte digit. The renderer and panel helpers use the same four vertices. */
+typedef RwIm2DVertex BpFontQuad[4];
+
+void bpIFontSetNumber(BpFontQuad* quads, s32 capacity, u32 value, s32 style);
+void bpIFontLayoutNumber(BpFontQuad* quads, s32 capacity, s32 value, s32 font, const float* origin);
+void bpIFontLayoutNumberRight(BpFontQuad* quads, s32 capacity, s32 value, s32 font, const float* origin);
+void bpIFontLayoutNumberCentered(BpFontQuad* quads, s32 capacity, u32 value, s32 font, const float* origin);
+void bpIFontSetDigitQuad(RwIm2DVertex* quad, s32 character, s32 style);
 void* bpIFontGetTexture(s32 font);
 
 #endif

@@ -106,7 +106,6 @@ u32 sflGroundIsBannerPhaseActive(void);
 u32 sflGroundIsDoubleUpRibbonsActive(void);
 u32 sflGroundIsLastChanceRibbonsActive(void);
 u32 sflGroundIsFlashActive(void);
-void sflPanelInit(void* work);
 void sflGroundInit(SflGroundWork* work);
 
 void sflGroundInitBanner(struct SflGroundBanner* banner);

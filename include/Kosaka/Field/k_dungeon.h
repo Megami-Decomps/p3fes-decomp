@@ -47,7 +47,7 @@ typedef char DungeonPatternSizeCheck[(sizeof(DungeonPattern) == 0x56) ? 1 : -1];
 // 44 bytes. Node of a render list of a field model or room entry (an atomic with a fade-in/out alpha)
 typedef struct DungeonNode
 {
-    void* atomic;       // 0x00. RenderWare atomic tested by field-node probes
+    struct RpAtomic* atomic; // 0x00. RenderWare atomic tested by field-node probes
     u32 pad_0004;         // 0x04
     u32 active;         // 0x08
     u8 pad_000c[0x0c];

@@ -80,10 +80,10 @@ void sflGroundInit(SflGroundWork* work)
 INCLUDE_ASM("Main/Social/sfl_ground", sflGroundInit);
 #endif
 
-void bpTexSetQuadColor(void* destination, const void* color);
+void bpTexSetQuadColor(RwIm2DVertex* quad, const void* color);
 void bpTexSetQuadRotated(RwIm2DVertex* quad, const f32* center,
                    const f32* direction, const f32* size);
-void bpTexSetQuadUvRect(void* destination, const f32* layout);
+void bpTexSetQuadUvRect(RwIm2DVertex* quad, const f32* layout);
 void sflGroundSetBannerColor();
 
 
@@ -108,7 +108,7 @@ extern f32 opTitleSinf(f32 angle);
 extern f32 opTitleCosf(f32 angle);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void bpTexSetQuadRect(void* destination, const f32* rect);
+extern void bpTexSetQuadRect(RwIm2DVertex* quad, const f32* rect);
 extern void sflGroundPlaceBanner(SflGroundBanner* banner, const f32 position[2],
                          const f32 direction[2], const f32 scale[2]);
 
@@ -242,12 +242,12 @@ void sflGroundUpdate(void)
         rect[1] = 0.0f;
         rect[2] = 640.0f;
         rect[3] = 448.0f;
-        bpTexSetQuadRect(&work->background, rect);
+        bpTexSetQuadRect(work->background.vertex, rect);
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        bpTexSetQuadColor(&work->background, &color);
+        bpTexSetQuadColor(work->background.vertex, &color);
         break;
     case SFL_GROUND_MODE_BACKDROP:
         backgroundFade = 1.0f;
@@ -301,7 +301,7 @@ void sflGroundUpdate(void)
         rect[1] = 220.0f;
         rect[2] = 640.0f;
         rect[3] = 238.0f;
-        bpTexSetQuadRect(&work->flashA, rect);
+        bpTexSetQuadRect(work->flashA.vertex, rect);
         switch (work->mode) {
         case SFL_GROUND_MODE_FLASH:
             if (work->timer < 30) {
@@ -319,7 +319,7 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)((20.0f * (255.0f * fade)) / 100.0f);
-        bpTexSetQuadColor(&work->flashA, &color);
+        bpTexSetQuadColor(work->flashA.vertex, &color);
         break;
     }
     }
@@ -354,12 +354,12 @@ void sflGroundUpdate(void)
         rect[1] = 206.0f + slide;
         rect[2] = 640.0f;
         rect[3] = 252.16f;
-        bpTexSetQuadRect(&work->flashB, rect);
+        bpTexSetQuadRect(work->flashB.vertex, rect);
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(102.0f * fade);
-        bpTexSetQuadColor(&work->flashB, &color);
+        bpTexSetQuadColor(work->flashB.vertex, &color);
         break;
     }
     }
@@ -600,7 +600,7 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(alpha * (255.0f * particleFade * fade));
-        bpTexSetQuadColor(&particle->quad, &color);
+        bpTexSetQuadColor(particle->quad.vertex, &color);
     }
 
     switch (work->mode) {
@@ -646,7 +646,7 @@ void sflGroundUpdate(void)
                 color.g = 255;
                 color.b = 255;
                 color.a = (u8)(255.0f * ribbonOpacity * waveFade);
-                bpTexSetQuadColor(&ribbon->quad[j], &color);
+                bpTexSetQuadColor(ribbon->quad[j].vertex, &color);
             }
         }
         break;
@@ -664,7 +664,7 @@ void sflGroundUpdate(void)
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[0], rect);
+        bpTexSetQuadRect(work->strip[0].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -674,14 +674,14 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[0], &color);
+        bpTexSetQuadColor(work->strip[0].vertex, &color);
 
         shift = (f32)((work->stripTimer + 160) % 240) / 240.0f;
         rect[0] = 1659.0f * (1.0f - shift) - 503.0f;
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[1], rect);
+        bpTexSetQuadRect(work->strip[1].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -691,14 +691,14 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[1], &color);
+        bpTexSetQuadColor(work->strip[1].vertex, &color);
 
         shift = (f32)((work->stripTimer + 80) % 240) / 240.0f;
         rect[0] = 1659.0f * (1.0f - shift) - 503.0f;
         rect[1] = 0.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[2], rect);
+        bpTexSetQuadRect(work->strip[2].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -708,14 +708,14 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[2], &color);
+        bpTexSetQuadColor(work->strip[2].vertex, &color);
 
         shift = (f32)work->stripTimer / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[3], rect);
+        bpTexSetQuadRect(work->strip[3].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -725,14 +725,14 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[3], &color);
+        bpTexSetQuadColor(work->strip[3].vertex, &color);
 
         shift = (f32)((work->stripTimer + 160) % 240) / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[4], rect);
+        bpTexSetQuadRect(work->strip[4].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -742,14 +742,14 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[4], &color);
+        bpTexSetQuadColor(work->strip[4].vertex, &color);
 
         shift = (f32)((work->stripTimer + 80) % 240) / 240.0f;
         rect[0] = 1659.0f * shift - 503.0f;
         rect[1] = 404.0f;
         rect[2] = 503.0f;
         rect[3] = 44.0f;
-        bpTexSetQuadRect(&work->strip[5], rect);
+        bpTexSetQuadRect(work->strip[5].vertex, rect);
         if (work->timer < 30) {
             stripFade = (f32)work->timer / 30.0f;
         } else {
@@ -759,7 +759,7 @@ void sflGroundUpdate(void)
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * stripFade);
-        bpTexSetQuadColor(&work->strip[5], &color);
+        bpTexSetQuadColor(work->strip[5].vertex, &color);
         break;
     }
     }
@@ -966,12 +966,12 @@ void sflGroundInitBanner(SflGroundBanner* banner)
     rect[1] = 1.0f / height;
     rect[2] = 253.0f / width;
     rect[3] = 51.0f / height;
-    bpTexSetQuadUvRect(&banner->quad[0], rect);
+    bpTexSetQuadUvRect(banner->quad[0].vertex, rect);
     rect[0] = invWidth;
     rect[1] = 52.0f / height;
     rect[2] = 182.0f / width;
     rect[3] = 75.0f / height;
-    bpTexSetQuadUvRect(&banner->quad[1], rect);
+    bpTexSetQuadUvRect(banner->quad[1].vertex, rect);
     for (i = 0; i < 2; i++) {
         j = 0;
         quad = &banner->quad[i];
@@ -987,7 +987,7 @@ void sflGroundInitBanner(SflGroundBanner* banner)
 extern f32 sqrtf(f32 value);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
-extern void bpTexSetQuadCorners(void* destination, const f32* layout);
+extern void bpTexSetQuadCorners(RwIm2DVertex* quad, const f32* layout);
 
 /* Measured: lose lifetimes nd 0 -> 65, loop invariants nd 0 -> 307.
  * Keep the original vertex passes and the two trig expressions per point. */
@@ -1049,7 +1049,7 @@ void sflGroundPlaceBanner(SflGroundBanner* banner, const f32 position[2],
         }
     }
     for (layer = 0; layer < 2; layer++) {
-        bpTexSetQuadCorners(&banner->quad[layer], &vertices[layer][0].x);
+        bpTexSetQuadCorners(banner->quad[layer].vertex, &vertices[layer][0].x);
     }
 }
 #pragma pop
@@ -1060,7 +1060,7 @@ void sflGroundSetBannerColor(SflGroundBanner* banner, const SflGroundColor* colo
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        bpTexSetQuadColor(&banner->quad[i], color);
+        bpTexSetQuadColor(banner->quad[i].vertex, color);
     }
 }
 
@@ -1116,7 +1116,7 @@ void sflGroundStartDoubleUpRibbons(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    bpTexSetQuadUvRect(&work->flashB, rect);
+    bpTexSetQuadUvRect(work->flashB.vertex, rect);
     raster = sflResGetEffectRaster(4);
     width = (f32)raster->width;
     height = (f32)raster->height;
@@ -1127,7 +1127,7 @@ void sflGroundStartDoubleUpRibbons(void)
     for (ribbonIndex = 0; ribbonIndex < 7; ribbonIndex++) {
         ribbon = &work->ribbon[ribbonIndex];
         for (quadIndex = 0; quadIndex < 4; quadIndex++) {
-            bpTexSetQuadUvRect(&ribbon->quad[quadIndex], rect);
+            bpTexSetQuadUvRect(ribbon->quad[quadIndex].vertex, rect);
         }
     }
     for (quadIndex = 0; quadIndex < 7; quadIndex++) {
@@ -1144,7 +1144,7 @@ void sflGroundStartDoubleUpRibbons(void)
     rect[2] = 503.0f / width;
     rect[3] = 44.0f / height;
     for (stripIndex = 0; stripIndex < 6; stripIndex++) {
-        bpTexSetQuadUvRect(&work->strip[stripIndex], rect);
+        bpTexSetQuadUvRect(work->strip[stripIndex].vertex, rect);
         work->strip[stripIndex].vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
         work->strip[stripIndex].vertex[0].u.els.recipZ = cameraScale;
     }
@@ -1192,7 +1192,7 @@ void sflGroundStartLastChanceRibbons(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    bpTexSetQuadUvRect(&work->flashB, rect);
+    bpTexSetQuadUvRect(work->flashB.vertex, rect);
     raster = sflResGetEffectRaster(4);
     width = (f32)raster->width;
     height = (f32)raster->height;
@@ -1203,7 +1203,7 @@ void sflGroundStartLastChanceRibbons(void)
     for (ribbonIndex = 0; ribbonIndex < 7; ribbonIndex++) {
         ribbon = &work->ribbon[ribbonIndex];
         for (quadIndex = 0; quadIndex < 4; quadIndex++) {
-            bpTexSetQuadUvRect(&ribbon->quad[quadIndex], rect);
+            bpTexSetQuadUvRect(ribbon->quad[quadIndex].vertex, rect);
         }
     }
     for (quadIndex = 0; quadIndex < 7; quadIndex++) {
@@ -1220,7 +1220,7 @@ void sflGroundStartLastChanceRibbons(void)
     rect[2] = 511.0f / width;
     rect[3] = 44.0f / height;
     for (stripIndex = 0; stripIndex < 6; stripIndex++) {
-        bpTexSetQuadUvRect(&work->strip[stripIndex], rect);
+        bpTexSetQuadUvRect(work->strip[stripIndex].vertex, rect);
         work->strip[stripIndex].vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
         work->strip[stripIndex].vertex[0].u.els.recipZ = cameraScale;
     }
@@ -1258,7 +1258,7 @@ void sflGroundStartFlash(void)
     rect[1] = 0.0f / height;
     rect[2] = width / width;
     rect[3] = height / height;
-    bpTexSetQuadUvRect(&work->flashA, rect);
+    bpTexSetQuadUvRect(work->flashA.vertex, rect);
     sflEffIconBuild(&work->icon);
     work->timer = 0;
     work->flags |= SFL_GROUND_FLAG_FLASH;
@@ -1319,7 +1319,7 @@ void sflGroundInitParticles(void)
         rect[1] = rect1;
         rect[2] = rect2;
         rect[3] = rect3;
-        bpTexSetQuadUvRect(&particle->quad, rect);
+        bpTexSetQuadUvRect(particle->quad.vertex, rect);
     }
     for (j = 0; j < 48; j++) {
         particle = &work->particle[j];
@@ -1360,7 +1360,7 @@ void sflGroundInitBackground(void)
     rect[1] = 1.0f / height;
     rect[2] = (width - 2.0f) / width;
     rect[3] = (height - 2.0f) / height;
-    bpTexSetQuadUvRect(&work->background, rect);
+    bpTexSetQuadUvRect(work->background.vertex, rect);
     white = 255.0f;
     row = 0;
     for (; row < 9; row++) {

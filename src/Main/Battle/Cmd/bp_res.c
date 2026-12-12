@@ -299,7 +299,7 @@ void bpResUpdate(void)
     {
         work->requestFlags &= ~2u;
         K_ASSERT((~work->destroyFlags & 0x80) != 0, 0x15b);
-        work->tmxRaster = bpTexCreateTmxRaster(work->tmxCdvd->fileMemory);
+        work->tmxRaster = bpTexCreateTmxRaster(work->tmxCdvd->request.fileMemory);
         work->destroyFlags |= BP_RES_READY_TMX;
         H_Cdvd_Destroy(work->tmxCdvd);
     }

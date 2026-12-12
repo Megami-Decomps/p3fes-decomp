@@ -476,11 +476,11 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 }
                 else if (work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->request.fileMemory, 0);
                 }
                 else if (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->request.fileMemory, 0);
                 }
                 else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
                          work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)

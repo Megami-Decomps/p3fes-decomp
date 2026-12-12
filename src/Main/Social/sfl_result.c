@@ -9,7 +9,7 @@
 #include "Main/Social/sfl_ids.h"
 #include "itfMesIds.h"
 #include "hsndIds.h"
-extern void pscModelSetPersonaSpriteId(void* panel, u16 id);
+extern void pscModelSetPersonaSpriteId(PscModel* panel, u16 id);
 #include "Main/Battle/Result/br_root.h"
 #include "Main/Battle/Result/br_card.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -70,10 +70,6 @@ extern void sflCardDraw(void);
 extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
-extern void pscModelDraw(void *model);
-extern f32 pscModelPanelScale(void *value, f32 scale);
-extern void pscModelSetAxisScale(void *work, const f32 *value);
-extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16 personaId);
 extern void sflPselOpen(void);
@@ -387,7 +383,7 @@ void brRewardUpdate(void)
             color.a = 255.0f * (f32)work->fade1Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
-            pscModelSetSpritePosition(&entry->panel, &position.x);
+            pscModelSetSpritePosition(&entry->panel, &position);
             sflDataUpdatePanelModel(&entry->panel);
         }
         for (i = 0; i < work->nonPersonaCount; i++) {
@@ -400,7 +396,7 @@ void brRewardUpdate(void)
             color.a = 255.0f * (f32)work->fade2Alpha / 256.0f;
             pscPanelSetColor(&entry->panel, &color);
             gcPoseGetPosition(&entry->pose, &position);
-            pscModelSetSpritePosition(&entry->panel, &position.x);
+            pscModelSetSpritePosition(&entry->panel, &position);
             sflDataUpdatePanelModel(&entry->panel);
         }
         break;
@@ -461,8 +457,8 @@ void brRewardPrepareEntries(void)
     s32 owned;
     s32 capacity;
     f32 position[2];
-    f32 output[3];
-    f32 scale[3];
+    RwV3d output;
+    RwV3d scale;
     RtQuat rotation;
     RwV3d axis;
 
@@ -507,15 +503,15 @@ void brRewardPrepareEntries(void)
                 pscModelSetSuitSpriteId(&entry->panel, entry->header.data.blank.majorId, entry->header.data.blank.minorId);
                 break;
             }
-            scale[0] = 10.0f;
-            scale[1] = 10.0f;
-            scale[2] = 10.0f;
-            pscModelSetAxisScale(&entry->panel, scale);
+            scale.x = 10.0f;
+            scale.y = 10.0f;
+            scale.z = 10.0f;
+            pscModelSetAxisScale(&entry->panel, &scale);
             axis.x = 0.0f;
             axis.y = 1.0f;
             axis.z = 0.0f;
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
-            pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
+            pscModelSetSpriteRotation(&entry->panel, &rotation);
             gcPoseSetTranslationPositionMode(&entry->pose);
             gcPoseRegister(&entry->pose);
             gcPoseStart(&entry->pose);
@@ -524,17 +520,17 @@ void brRewardPrepareEntries(void)
             entry = &work->entries[work->personaIndices[i]];
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
-            output[1] += 100.0f;
-            gcPoseSetPosition(&entry->pose, output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), &output);
+            output.y += 100.0f;
+            gcPoseSetPosition(&entry->pose, &output);
         }
         for (i = 0; i < work->nonPersonaCount; i++) {
             entry = &work->entries[work->nonPersonaIndices[i]];
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
-            output[1] += 100.0f;
-            gcPoseSetPosition(&entry->pose, output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), &output);
+            output.y += 100.0f;
+            gcPoseSetPosition(&entry->pose, &output);
         }
         work->fade1Alpha = 0;
         work->fade2Alpha = 0;
@@ -689,7 +685,7 @@ void brRewardAnimateCurrentEntry(void)
             position[0] = (f32)(i - work->personaCursor) * 220.0f + 320.0f;
             position[1] = 184.0f;
             scale = pscModelPanelScale(&item->panel, 200.0f);
-            pscModelScreenPosHalfPixel(&item->panel, position, scale, &output.x);
+            pscModelScreenPosHalfPixel(&item->panel, position, scale, &output);
             output.y += 100.0f;
             gcPoseStartEaseOutTranslation(&item->pose, &output, 0x14);
         }
@@ -1599,7 +1595,7 @@ void brRewardApplySuitCard(void)
             position[0] = 320.0f + (f32)(i - work->nonPersonaCursor) * 220.0f;
             position[1] = 184.0f;
             scale = pscModelPanelScale(&entry->panel, 200.0f);
-            pscModelScreenPosHalfPixel(&entry->panel, position, scale, &output.x);
+            pscModelScreenPosHalfPixel(&entry->panel, position, scale, &output);
             output.y += 100.0f;
             gcPoseStartEaseOutTranslation(&entry->pose, &output, 0x14);
         }
@@ -1919,8 +1915,8 @@ void brRewardPlaceSuitEntries(void)
     s32 i;
     SflResultEntry* entry;
     f32 position[2];
-    f32 output[3];
-    f32 scale[3];
+    RwV3d output;
+    RwV3d scale;
     RtQuat rotation;
     RwV3d axis;
 
@@ -1933,20 +1929,20 @@ void brRewardPlaceSuitEntries(void)
             u32* indexPtr = &work->nonPersonaIndices[i];
 
             entry = &work->entries[*indexPtr];
-            scale[0] = 10.0f;
-            scale[1] = 10.0f;
-            scale[2] = 10.0f;
-            pscModelSetAxisScale(&entry->panel, scale);
+            scale.x = 10.0f;
+            scale.y = 10.0f;
+            scale.z = 10.0f;
+            pscModelSetAxisScale(&entry->panel, &scale);
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
-            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);
-            output[1] += 100.0f;
-            pscModelSetSpritePosition(&entry->panel, output);
+            pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), &output);
+            output.y += 100.0f;
+            pscModelSetSpritePosition(&entry->panel, &output);
             axis.x = 0.0f;
             axis.y = 1.0f;
             axis.z = 0.0f;
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
-            pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
+            pscModelSetSpriteRotation(&entry->panel, &rotation);
         }
         work->fade2Alpha = 0;
         work->fade2Timer = 0;

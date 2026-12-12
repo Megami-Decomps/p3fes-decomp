@@ -24,15 +24,6 @@ typedef struct BppDigit {
     RwIm2DVertex vertex[4];
 } BppDigit;
 
-typedef struct BppFrame
-{
-    u8 pad_00[0x0c];
-    s32 width;       /* 0x0c */
-    s32 height;      /* 0x10 */
-    u8 pad_14[8];
-    u8 color[4][4];  /* 0x1c: per-corner RGBA */
-} BppFrame;
-
 /* A 2D point or offset in panel space. */
 typedef struct BppVec2
 {

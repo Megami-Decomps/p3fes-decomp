@@ -114,7 +114,6 @@ void Y_Misc_SetFollowerMode(char slot, u8 value);
 
 
 extern f32 datPsModelGetStartAnimation(u32 group,u32 personaId);
-extern void pscModelScreenPos(s32 unused,const f32 *source,f32 scale,void *viewport);
 f32 datPsModelGetScale(u32 group, u32 personaId);
 f32 datPsModelGetOffsetX(u32 group, u32 personaId);
 f32 datPsModelGetOffsetY(u32 group, u32 personaId);
@@ -494,9 +493,9 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         {
             /* The size goes in as an int at both calls: retail loads it ahead of the plain arguments (0x0043cb60,
              * 0x0043cb90), as the script loads of k_unit.c and k_dungeon.c do. */
-            work->scriptMemory = RwCalloc(1, (s32)work->file->fileSize, rwMEMHINTDUR_GLOBAL);
-            work->scriptSize = work->file->fileSize;
-            memcpy(work->scriptMemory, work->file->fileMemory, (s32)work->file->fileSize);
+            work->scriptMemory = RwCalloc(1, (s32)work->file->request.fileSize, rwMEMHINTDUR_GLOBAL);
+            work->scriptSize = work->file->request.fileSize;
+            memcpy(work->scriptMemory, work->file->request.fileMemory, (s32)work->file->request.fileSize);
             work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptMemory, work->scriptSize, 0);
             if (work->file != NULL)
             {

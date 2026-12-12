@@ -419,7 +419,7 @@ typedef struct FclCmbEffWork {
     KwlnTask *draw3DTask;       /* 0x0c fclCmbEffDraw3D */
     KwlnTask *draw2DLowTask;    /* 0x10 fclCmbEffDraw2DLow */
     KwlnTask *drawSPTask;       /* 0x14 fclCmbEffDrawSP */
-    u32 sceneHandle;            /* 0x18 */
+    KwlnTask *sceneHandle;      /* 0x18: psModelCreateTask */
     FclCombineSummary init;         /* 0x1c */
     FclCmbEffLoad *load;        /* 0x34 */
     RwFrame *cameraFrame;       /* 0x38 */
@@ -437,10 +437,7 @@ typedef struct FclCmbEffPanelSet {
 } FclCmbEffPanelSet;
 
 /* Layout panel owned by an item of kind 6. */
-typedef struct FclCmbEffSprite {
-    u8 pad_00[0x10];
-    RtQuat rotation;            /* 0x10 */
-} FclCmbEffSprite;
+typedef struct PscModel FclCmbEffSprite;
 
 /* Scene resource of type 0x14 holding the event camera. */
 typedef struct FclCmbEffCameraRes {

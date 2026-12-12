@@ -55,8 +55,8 @@ typedef struct KWindowManagerWork
     s32 y;                          /* 0x14 */
     s32 width;                      /* 0x18 */
     s32 height;                     /* 0x1c */
-    void* renderData;               /* 0x20 */
-    void* colorData;                /* 0x24 */
+    RpAtomic* renderData;               /* 0x20 */
+    RpMaterial* colorData;                /* 0x24 */
     KwlnTask* windowTask;           /* 0x28 */
     s32 cursor;                     /* 0x2c. Highlighted row inside the window */
     s32 firstVisible;               /* 0x30. Index of the first entry drawn */
@@ -71,7 +71,11 @@ void sdkLboxSetEntryInt(KwlnTask* task, u32 id, s32 value, s32 minValue, s32 max
 
 u32 sdkLboxAddEntry(KwlnTask* task, const char* name);
 char* sdkLboxGetEntryName(KwlnTask* task, s32 id);
+KwlnTask* sdkLboxCreate(KwlnTask* parent, u32 x, u32 y);
+void sdkLboxAddDescriptors(KwlnTask* task, const KWindowEntryDescriptor* descriptors, u32 count);
+void sdkLboxSetRequest(KwlnTask* task, u32 request);
 void* sdkLboxGetValuePtr(KwlnTask* task, u32 id);
+f32* sdkLboxGetFloatValuePtr(KwlnTask* task, u32 id);
 
 /* KWindowManagerWork.state. */
 enum KListBoxState {

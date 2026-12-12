@@ -113,7 +113,7 @@ void K_FldFilter_Init()
     cdvd = H_Cdvd_Request("field/FILTER.FLD", HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(cdvd);
 
-    memcpy(sFilterFile, cdvd->fileMemory, FLDFILTER_FILE_SIZE);
+    memcpy(sFilterFile, cdvd->request.fileMemory, FLDFILTER_FILE_SIZE);
 
     H_Cdvd_Destroy(cdvd);
 

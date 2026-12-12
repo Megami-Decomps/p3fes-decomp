@@ -27,7 +27,6 @@ void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
 RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task);
-void K_FldFrame_SetEplSlotStatus(void *task, s32 index, u16 value);
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
 void K_FldFrame_SetMovePoint(void *task, s32 index, const void *point);
 void K_FldFrame_SetMoverUpdateMode(KwlnTask* task, s32 mode);
@@ -130,7 +129,6 @@ void FUN_00521250(void *destination, const void *source, u32 size);
 
 
 
-s32 K_FldFrame_StartEplSlot(KwlnTask *eplTask, void *position);
 
 
 #endif

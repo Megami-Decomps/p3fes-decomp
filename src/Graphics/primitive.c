@@ -108,7 +108,7 @@ typedef struct
     PrimFuncA funcA;
     PrimFuncB funcB;
     PrimFuncB funcB2;
-    PrimFuncStub funcC;
+    void (*funcC)(PrimInterpData*, const PrimInterpData*, const PrimInterpData*);
     PrimFuncE funcD;
     PrimFuncD funcE;
     PrimFuncC funcF;
@@ -121,7 +121,6 @@ typedef struct
 #ifndef CONCAT12
 #define CONCAT12(hi, lo) ((u32)((((u32)(u8)(hi)) << 16) | (u16)(lo)))
 #endif
-extern void LAB_0035aa10(void);
 s32 PrimGetSerializedEntriesSize(void* animation);
 extern void* FUN_004c33d0(void* matrix, const void* scale, int combineOp);
 extern void FUN_004c2f30(int dst, u8* left, float* right);
@@ -922,15 +921,8 @@ void PrimInterpDelta(void* destination, void* source)
 /* Composes two animation frames: the quaternion product of the two and the sum of the six translation / scale values.
  * (Registered by PrimInterpRegister, address 0x35aa10 is stored as the descriptor's `funcC`.) */
 // FUN_0035AA10
-void PrimInterpCompose(void *destination, void *first, void *second)
+void PrimInterpCompose(PrimInterpData *out, const PrimInterpData *a, const PrimInterpData *b)
 {
-    PrimInterpData *out;
-    const PrimInterpData *a;
-    const PrimInterpData *b;
-
-    out = (PrimInterpData *)destination;
-    a = (const PrimInterpData *)first;
-    b = (const PrimInterpData *)second;
 
     out->quat.w = a->quat.w * b->quat.w -
                   (a->quat.x * b->quat.x +
@@ -967,7 +959,7 @@ u32 PrimInterpRegister(void)
     desc.funcA = PrimInterpToMatrix;
     desc.funcB = PrimInterpSlerp;
     desc.funcB2 = PrimInterpByTime;
-    desc.funcC = &LAB_0035aa10;
+    desc.funcC = PrimInterpCompose;
     desc.funcD = PrimInterpDelta;
     desc.funcE = PrimDeserializeEntries;
     desc.funcF = PrimSerializeEntries;

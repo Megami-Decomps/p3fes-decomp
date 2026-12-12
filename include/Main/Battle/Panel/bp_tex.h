@@ -6,7 +6,7 @@
 
 typedef struct RwRaster RwRaster;
 struct SflCardNode;
-struct SflResultPanel;
+struct PscModel;
 struct BcmPanel;
 
 typedef struct BpTexColor {
@@ -17,6 +17,7 @@ typedef struct BpTexColor {
 } BpTexColor;
 typedef char BpTexColorSizeCheck[(sizeof(BpTexColor) == 4) ? 1 : -1];
 
+struct BpTexSprHeader;
 struct BpTexTexture;
 typedef struct BpTexFrameData
 {
@@ -34,25 +35,25 @@ typedef struct BpTexFrameData
  * bpTexSetQuadRect reads the first two pairs as the origin and extent. */
 typedef f32 BpTexGeometry[8];
 
-void* bpTexCreateFromSpr(void* sprMemory);
+struct BpTexTexture* bpTexCreateFromSpr(struct BpTexSprHeader* source);
 RwRaster* bpTexCreateTmxRaster(void* tmxMemory);
 
-void bpTexDestroy(void* textureData);
-void* bpTexGetFrame(void* textureData, s32 index);
+void bpTexDestroy(struct BpTexTexture* texture);
+BpTexFrameData* bpTexGetFrame(const struct BpTexTexture* texture, s32 index);
 RwRaster* bpTexGetFrameRaster(const BpTexFrameData* frameData);
-void bpTexGetFrameUv(void* frameData, f32* uv);
+void bpTexGetFrameUv(BpTexFrameData* frame, f32* uv);
 void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode);
-void bpTexSetQuadFrame(void* destination, void* frameData);
-void bpTexSetQuadCorners(void* destination, const f32* vertices);
-void bpTexSetQuadRect(void* destination, const f32* rect);
-void bpTexSetQuadColor(void* destination, const u8* color);
+void bpTexSetQuadFrame(RwIm2DVertex* quad, BpTexFrameData* frame);
+void bpTexSetQuadCorners(RwIm2DVertex* quad, const f32* vertices);
+void bpTexSetQuadRect(RwIm2DVertex* quad, const f32* rect);
+void bpTexSetQuadColor(RwIm2DVertex* quad, const u8* color);
 void bpTexSetQuadCornerColors(RwIm2DVertex* quad, const BpTexColor* colors);
 void bpTexSetQuadRotated(RwIm2DVertex* quad, const f32* center, const f32* direction, const f32* size);
-void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode);
+void bpTexSetQuadFrameMode(RwIm2DVertex* quad, BpTexFrameData* frame, u32 mode);
 f32 bpTexGetDepth(s32 duration);
-void bpTexSetQuadDepth(void* destination, f32 value);
-void bpTexSetQuadUvCorners(void* destination, const f32* rect);
-void bpTexSetQuadUvRect(void* destination, const f32* rect);
+void bpTexSetQuadDepth(RwIm2DVertex* quad, f32 value);
+void bpTexSetQuadUvCorners(RwIm2DVertex* quad, const f32* rect);
+void bpTexSetQuadUvRect(RwIm2DVertex* quad, const f32* rect);
 
 void sflCardDraw(void);
 void sflCardBeginRender(void);
@@ -70,10 +71,10 @@ struct SflCardNode* sflCardFindNodeById(u32 id);
 void sflCardApplyGlobalAlpha(f32 amount, void* node);
 u32 sflCardHasPendingNode(void);
 void sflCardUpdateNode(struct SflCardNode* node);
-void sflCardCollectLeafPos(struct SflCardNode* node, struct SflResultPanel** panels, s32* count);
+void sflCardCollectLeafPos(struct SflCardNode* node, struct PscModel** panels, s32* count);
 void sflCardCollectLeaves(struct SflCardNode* node, struct SflCardNode** leaves, s32* count);
-void sflCardBuildPosition(f32* output, u32 index, void* source, u32 count);
-void sflCardBuildFixedPosition(f32* output, void* source);
+void sflCardBuildPosition(RwV3d* output, u32 index, const struct PscModel* source, u32 count);
+void sflCardBuildFixedPosition(RwV3d* output, const struct PscModel* source);
 void bcmPanelInit(struct BcmPanel* work);
 void bcmPanelDestroy(void);
 void bcmPanelOpen(u32 selection);

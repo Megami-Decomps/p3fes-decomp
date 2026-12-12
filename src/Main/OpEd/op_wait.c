@@ -520,12 +520,12 @@ void opWaitUpdateQuads(void)
     geometry[1] = 0.0f;
     geometry[2] = 640.0f;
     geometry[3] = 448.0f;
-    bpTexSetQuadRect(&work->quads[0], geometry);
+    bpTexSetQuadRect(work->quads[0].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[0], color);
+    bpTexSetQuadColor(work->quads[0].vertices, color);
 
     /* quad 1: shimmering band, only stretched vertically (scale 1.0) */
     switch (work->mode) {
@@ -560,12 +560,12 @@ void opWaitUpdateQuads(void)
             geometry[k * 2 + 1] += 448.0f;
         }
     }
-    bpTexSetQuadCorners(&work->quads[1], geometry);
+    bpTexSetQuadCorners(work->quads[1].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha * shimmer);
-    bpTexSetQuadColor(&work->quads[1], color);
+    bpTexSetQuadColor(work->quads[1].vertices, color);
 
     /* quad 2 */
     switch (work->mode) {
@@ -587,12 +587,12 @@ void opWaitUpdateQuads(void)
     geometry[1] = y;
     geometry[2] = 256.0f;
     geometry[3] = 256.0f;
-    bpTexSetQuadRect(&work->quads[2], geometry);
+    bpTexSetQuadRect(work->quads[2].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[2], color);
+    bpTexSetQuadColor(work->quads[2].vertices, color);
 
     /* quad 3 */
     switch (work->mode) {
@@ -602,7 +602,7 @@ void opWaitUpdateQuads(void)
         geometry[1] = 0.0f;
         geometry[2] = 640.0f;
         geometry[3] = 448.0f;
-        bpTexSetQuadRect(&work->quads[3], geometry);
+        bpTexSetQuadRect(work->quads[3].vertices, geometry);
         break;
     case 1:
         phase = opWaitClamp01(work->timer, 0, 30);
@@ -632,14 +632,14 @@ void opWaitUpdateQuads(void)
                 geometry[k * 2 + 1] += 150.0f;
             }
         }
-        bpTexSetQuadCorners(&work->quads[3], geometry);
+        bpTexSetQuadCorners(work->quads[3].vertices, geometry);
         break;
     }
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[3], color);
+    bpTexSetQuadColor(work->quads[3].vertices, color);
 
     /* quad 4 */
     switch (work->mode) {
@@ -656,7 +656,7 @@ void opWaitUpdateQuads(void)
         geometry[1] = 32.0f + y;
         geometry[2] = 232.0f;
         geometry[3] = 416.0f;
-        bpTexSetQuadRect(&work->quads[4], geometry);
+        bpTexSetQuadRect(work->quads[4].vertices, geometry);
         break;
     case 1:
         ease = opWaitClamp01(work->timer, 10, 10);
@@ -694,14 +694,14 @@ void opWaitUpdateQuads(void)
                 geometry[k * 2 + 1] += centerY;
             }
         }
-        bpTexSetQuadCorners(&work->quads[4], geometry);
+        bpTexSetQuadCorners(work->quads[4].vertices, geometry);
         break;
     }
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[4], color);
+    bpTexSetQuadColor(work->quads[4].vertices, color);
 
     /* quad 6 */
     switch (work->mode) {
@@ -718,7 +718,7 @@ void opWaitUpdateQuads(void)
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha * shimmer);
-    bpTexSetQuadColor(&work->quads[6], color);
+    bpTexSetQuadColor(work->quads[6].vertices, color);
 
     /* quad 7: retail keeps a `beq mode, 1` to the next instruction (0x0026ff5c), the trace of a fade ramp emptied by
        dead-code removal: the same switch as quads 0-6, whose result Q7's own phase overwrites (Q7 is drawn opaque).
@@ -738,12 +738,12 @@ void opWaitUpdateQuads(void)
     geometry[1] = geometry[0];
     geometry[2] = 0.3f + (0.5f + inv);
     geometry[3] = geometry[2];
-    bpTexSetQuadUvCorners(&work->quads[7], geometry);
+    bpTexSetQuadUvCorners(work->quads[7].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = 0xFF;
-    bpTexSetQuadColor(&work->quads[7], color);
+    bpTexSetQuadColor(work->quads[7].vertices, color);
 
     /* quad 8: breathing full-screen glow */
     switch (work->mode) {
@@ -783,12 +783,12 @@ void opWaitUpdateQuads(void)
             geometry[k * 2 + 1] += centerY;
         }
     }
-    bpTexSetQuadCorners(&work->quads[8], geometry);
+    bpTexSetQuadCorners(work->quads[8].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[8], color);
+    bpTexSetQuadColor(work->quads[8].vertices, color);
 
     /* quads 10 and 9: bottom labels sliding out */
     switch (work->mode) {
@@ -810,23 +810,23 @@ void opWaitUpdateQuads(void)
     geometry[1] = endX;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->quads[10], geometry);
+    bpTexSetQuadRect(work->quads[10].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[10], color);
+    bpTexSetQuadColor(work->quads[10].vertices, color);
     frame = bpTexGetFrame(atlas, 0x13);
     geometry[0] = 416.0f + x;
     geometry[1] = endX;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->quads[9], geometry);
+    bpTexSetQuadRect(work->quads[9].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[9], color);
+    bpTexSetQuadColor(work->quads[9].vertices, color);
 
     /* quad 11 */
     switch (work->mode) {
@@ -847,12 +847,12 @@ void opWaitUpdateQuads(void)
     geometry[1] = 15.0f + y;
     geometry[2] = (f32)frame->width;
     geometry[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->quads[11], geometry);
+    bpTexSetQuadRect(work->quads[11].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[11], color);
+    bpTexSetQuadColor(work->quads[11].vertices, color);
 
     /* quad 13 */
     switch (work->mode) {
@@ -882,12 +882,12 @@ void opWaitUpdateQuads(void)
     geometry[1] = 256.0f;
     geometry[2] = 374.0f;
     geometry[3] = 202.0f;
-    bpTexSetQuadRect(&work->quads[13], geometry);
+    bpTexSetQuadRect(work->quads[13].vertices, geometry);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->quads[13], color);
+    bpTexSetQuadColor(work->quads[13].vertices, color);
 
     /* the three band segments */
     for (i = 0; i < 3; i++) {
@@ -1048,12 +1048,12 @@ void opWaitUpdateQuads(void)
                 geometry[k * 2 + 1] += posY;
             }
         }
-        bpTexSetQuadCorners(&part->quad, geometry);
+        bpTexSetQuadCorners(part->quad.vertices, geometry);
         color[0] = 0xFF;
         color[1] = 0xFF;
         color[2] = 0xFF;
         color[3] = (u8)(255.0f * alpha * y);
-        bpTexSetQuadColor(&part->quad, color);
+        bpTexSetQuadColor(part->quad.vertices, color);
     }
 
     cb.user = work;

@@ -18,7 +18,6 @@
 
 
 
-void bpTexSetQuadFrame(void* destination, void* frameData);
 
 // FUN_00252e60
 void bpdInit(BpdPanelWork* work)
@@ -138,12 +137,12 @@ void bpdUpdate(void)
             layout.rect.y = offsetY + ((y - height / 2.0f) - 10.0f);
             layout.rect.z = width;
             layout.rect.w = height;
-            bpTexSetQuadRect(&entry->slot, &layout.rect.x);
+            bpTexSetQuadRect(entry->slot.vertices, &layout.rect.x);
             layout.color.r = 0xff;
             layout.color.g = 0xff;
             layout.color.b = 0xff;
             layout.color.a = (u8)(255.0f * alpha);
-            bpTexSetQuadColor(&entry->slot, &layout.color.r);
+            bpTexSetQuadColor(entry->slot.vertices, &layout.color.r);
         }
     }
 }
@@ -191,7 +190,7 @@ void bpdLoadSlots(void)
     frame = bpTexGetFrame(bpResGetTexture(1), 0x4c);
     for (i = 0; i < 10; i++)
     {
-        bpTexSetQuadFrame(&work->entries[i].slot, frame);
+        bpTexSetQuadFrame(work->entries[i].slot.vertices, frame);
     }
     work->count = 0;
     work->flags |= 2;

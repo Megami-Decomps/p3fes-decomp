@@ -3495,7 +3495,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     s32 slot = step->minor;
                     HCdvd *request = shop->messageFiles[slot].handle;
                     if (request != NULL) {
-                        void *data = request->fileMemory;
+                        void *data = request->request.fileMemory;
                         shop->messageFiles[slot].data = data;
                     }
                     loaded = 1;
@@ -3506,7 +3506,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
                     s32 slot = step->minor;
                     HCdvd *request = shop->messageFiles[slot].handle;
                     if (request != NULL) {
-                        void *data = request->fileMemory;
+                        void *data = request->request.fileMemory;
                         shop->messageFiles[slot].data = data;
                     }
                     loaded = 1;
@@ -3527,7 +3527,7 @@ NmCallback fclShopLoadNodeUpdate(NmContext *context, NmNode *node)
             case FCL_SHOP_LOAD_PACKAGE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(shop->cdvdHandle) != 0) {
                     if (shop->cdvdHandle != NULL) {
-                        shop->package = shop->cdvdHandle->fileMemory;
+                        shop->package = shop->cdvdHandle->request.fileMemory;
                     }
                     loaded = 1;
                 }

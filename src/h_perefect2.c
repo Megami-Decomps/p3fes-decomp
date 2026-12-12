@@ -536,8 +536,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf6);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0xf7);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -561,8 +561,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x113);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x115);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -593,8 +593,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x139);
                     work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x13a);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 2;
@@ -610,8 +610,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
                     work->streams[1] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14e);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 3, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -627,8 +627,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[2] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x161);
                     work->streams[3] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x162);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 4, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 1;
@@ -647,8 +647,8 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     work->streams[4] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17a);
                     work->streams[5] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "battle/cutin/c71_c80_L_L_1/back00.tmx", NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x17c);
                     for (i = 0; i <= 0; i++) {
-                        work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].fileSize);
-                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
+                        work->archive[i].request.fileMemory = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 5, &work->archive[i].request.fileSize);
+                        H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].request.fileMemory);
                     }
                     dimensions.values[0] = 0x28;
                     dimensions.values[1] = 2;
@@ -820,9 +820,9 @@ void h_perefect2DestroyPerEfect2DrawTask(KwlnTask* task)
     void** entry;
 
     work = (MaestroPerEffectWork*)task->workData;
-    if (work->archive[0].fileMemory != NULL)
+    if (work->archive[0].request.fileMemory != NULL)
     {
-        H_Cdvd_CacheRemove(work->archive[0].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[0].request.fileMemory);
     }
     campD8FreeSpritePack(work->blob);
     {
@@ -948,8 +948,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             s32 scale;
 
             node->depth = anim->depth;
-            node->x = anim->position.valueF[0];
-            node->y = anim->position.valueF[1];
+            node->x = anim->position.x;
+            node->y = anim->position.y;
             elapsed = anim->elapsed - anim->start;
             scale = 0x34cc - (0x24cc * elapsed) / (anim->end - anim->start);
             node->xScale = scale;
@@ -976,8 +976,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             anim = &work->animation;
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = anim->depth;
-            node->x = anim->position.valueF[0];
-            node->y = anim->position.valueF[1];
+            node->x = anim->position.x;
+            node->y = anim->position.y;
             node->pivotX = 0x10;
             node->pivotY = 0x60;
             node->angle = (f32)((frame * 0x1e) / 3 - 0x14);
@@ -1000,8 +1000,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             anim = &work->animation;
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = anim->depth;
-            node->x = anim->position.valueF[0];
-            node->y = anim->position.valueF[1];
+            node->x = anim->position.x;
+            node->y = anim->position.y;
             node->pivotX = 0x10;
             node->pivotY = 0x60;
             node->angle = (f32)(10 - (frame * 10) / 3);
@@ -1024,8 +1024,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             anim = &work->animation;
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = anim->depth;
-            node->x = anim->position.valueF[0];
-            node->y = anim->position.valueF[1];
+            node->x = anim->position.x;
+            node->y = anim->position.y;
             node->pivotX = 0x10;
             node->pivotY = 0x60;
             if (work->frame < 15) {

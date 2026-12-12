@@ -202,17 +202,12 @@ typedef u8 undefined1; typedef u16 undefined2; typedef u32 undefined4; typedef u
 typedef u8 undefined; typedef u32 uint3;
 typedef u64 (*code)();
 #define CONCAT44(a, b) ((((u64)(u32)(a)) << 32) | (u32)(b))
-typedef struct {
-  f32 x;
-  f32 y;
-  f32 z;
-} VoiceVector;
 // Provisional name: 'Duration' is one s16 read as frames at 30 fps while the other words of the table are not decoded
 extern s16 gBtlBossCameraAttackSet2Duration[];
-extern f32 gBtlBossCameraAttackSet2StartPos[];
-extern f32 gBtlBossCameraAttackSet2StartLook[];
-extern f32 gBtlBossCameraAttackSet2EndPos[];
-extern f32 gBtlBossCameraAttackSet2EndLook[];
+extern RwV3d gBtlBossCameraAttackSet2StartPos[];
+extern RwV3d gBtlBossCameraAttackSet2StartLook;
+extern RwV3d gBtlBossCameraAttackSet2EndPos[];
+extern RwV3d gBtlBossCameraAttackSet2EndLook;
 extern void H_Maestro_StartPerEfect0(KwlnTask* task);
 extern void H_Maestro_RequestEndPerEfect0(KwlnTask* task);
 extern void H_Maestro_StartPerEfect1(KwlnTask* task);
@@ -311,22 +306,18 @@ typedef struct
 } BtlVoiceCameraWork;
 
 static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
-                                           f32 *startTransform,
-                                           f32 *endTransform,
-                                           RwV3d *startPosition,
-                                           RwV3d *endPosition)
+                                           BtlCameraKeyFrame *start, BtlCameraKeyFrame *end)
 {
   f32 duration;
 
-  btlCameraLookAtQuat(startTransform, &key->startPos, &key->startAt,
+  btlCameraLookAtQuat(&start->rot, &key->startPos, &key->startAt,
                &gBtlAxisY);
-  *startPosition = key->startPos;
-  btlCameraLookAtQuat(endTransform, &key->endPos, &key->endAt,
+  start->pos = key->startPos;
+  btlCameraLookAtQuat(&end->rot, &key->endPos, &key->endAt,
                &gBtlAxisY);
-  *endPosition = key->endPos;
+  end->pos = key->endPos;
   duration = (f32)key->duration / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera.curve,
-               (BtlCameraKeyFrame *)startPosition, (BtlCameraKeyFrame *)endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, start, end, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
@@ -2892,10 +2883,8 @@ void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
 void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 {
   typedef struct {
-    RwV3d startPosition;
-    f32 startTransform[4];
-    RwV3d endPosition;
-    f32 endTransform[4];
+    BtlCameraKeyFrame start;
+    BtlCameraKeyFrame end;
   } BtlVoicePlayback;
   BtlVoiceCameraWork* work;
   u16 modeFlags;
@@ -2957,9 +2946,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 
       randomIndex = (u16)datCalcRand(2);
       voiceData = &gBtl->bossScriptData->cameraKeysA[randomIndex];
-      btlVoicePlayCameraVoice(voiceData, playbackA.startTransform,
-                              playbackA.endTransform, &playbackA.startPosition,
-                              &playbackA.endPosition);
+      btlVoicePlayCameraVoice(voiceData, &playbackA.start, &playbackA.end);
       btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
       break;
     }
@@ -2970,10 +2957,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
         BtlBossCameraKey* voiceData;
 
         voiceData = &gBtl->bossScriptData->cameraKeyFixed;
-        btlVoicePlayCameraVoice(voiceData, playbackB.startTransform,
-                                playbackB.endTransform,
-                                &playbackB.startPosition,
-                                &playbackB.endPosition);
+        btlVoicePlayCameraVoice(voiceData, &playbackB.start, &playbackB.end);
       }
       else {
         BtlVoicePlayback playbackC;
@@ -2982,10 +2966,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 
         randomIndex = (u16)datCalcRand(2);
         voiceData = &gBtl->bossScriptData->cameraKeysB[randomIndex];
-        btlVoicePlayCameraVoice(voiceData, playbackC.startTransform,
-                                playbackC.endTransform,
-                                &playbackC.startPosition,
-                                &playbackC.endPosition);
+        btlVoicePlayCameraVoice(voiceData, &playbackC.start, &playbackC.end);
       }
       btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     }
@@ -3165,14 +3146,13 @@ void btlBossCameraInitStateOrder(BtlCamera* camera)
   BtlBossVoicePose *pose;
   struct {
     BtlCameraKeyFrame start;
-    RwV3d position;
-    f32 end[6];
+    BtlCameraKeyFrame end;
   } work;
   btlCameraKeyFrameCopy(&work.start, &camera->pose);
   pose = &gBtl->bossScriptData->voicePosesExtra[0];
-  btlCameraLookAtQuat(work.end, &pose->position, &pose->lookAt, &gBtlAxisY);
-  work.position = pose->position;
-  btlMainCurveSetPoses(&camera->curve, &work.start, (BtlCameraKeyFrame *)&work.position, 1);
+  btlCameraLookAtQuat(&work.end.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
+  work.end.pos = pose->position;
+  btlMainCurveSetPoses(&camera->curve, &work.start, &work.end, 1);
   btlCameraSetCurveDuration(camera, 0.75f);
 }
 
@@ -3180,10 +3160,8 @@ void btlBossCameraInitStateOrder(BtlCamera* camera)
 void btlBossCameraInitStateAll(BtlCamera* camera)
 {
   struct {
-    RwV3d startPosition;
-    f32 start[4];
-    RwV3d endPosition;
-    f32 end[6];
+    BtlCameraKeyFrame start;
+    BtlCameraKeyFrame end;
   } work;
   u32 characterId;
   BtlBossCameraKey* key;
@@ -3191,13 +3169,13 @@ void btlBossCameraInitStateAll(BtlCamera* camera)
 
   characterId = (u16)datCalcRand(2);
   key = &gBtl->bossScriptData->cameraKeysB[characterId];
-  btlCameraLookAtQuat(work.start, &key->startPos, &key->startAt, &gBtlAxisY);
-  work.startPosition = key->startPos;
-  btlCameraLookAtQuat(work.end, &key->endPos, &key->endAt, &gBtlAxisY);
-  work.endPosition = key->endPos;
+  btlCameraLookAtQuat(&work.start.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+  work.start.pos = key->startPos;
+  btlCameraLookAtQuat(&work.end.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+  work.end.pos = key->endPos;
   duration = (float)key->duration / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
-               (BtlCameraKeyFrame *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, &work.start,
+               &work.end, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
@@ -3205,10 +3183,8 @@ void btlBossCameraInitStateAll(BtlCamera* camera)
 void btlBossCameraInitStateEnemyAll(BtlCamera* camera)
 {
   struct {
-    RwV3d startPosition;
-    f32 start[4];
-    RwV3d endPosition;
-    f32 end[6];
+    BtlCameraKeyFrame start;
+    BtlCameraKeyFrame end;
   } work;
   u32 characterId;
   BtlBossCameraKey* key;
@@ -3216,13 +3192,13 @@ void btlBossCameraInitStateEnemyAll(BtlCamera* camera)
 
   characterId = (u16)datCalcRand(2);
   key = &gBtl->bossScriptData->cameraKeysA[characterId];
-  btlCameraLookAtQuat(work.start, &key->startPos, &key->startAt, &gBtlAxisY);
-  work.startPosition = key->startPos;
-  btlCameraLookAtQuat(work.end, &key->endPos, &key->endAt, &gBtlAxisY);
-  work.endPosition = key->endPos;
+  btlCameraLookAtQuat(&work.start.rot, &key->startPos, &key->startAt, &gBtlAxisY);
+  work.start.pos = key->startPos;
+  btlCameraLookAtQuat(&work.end.rot, &key->endPos, &key->endAt, &gBtlAxisY);
+  work.end.pos = key->endPos;
   duration = (float)key->duration / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition,
-               (BtlCameraKeyFrame *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, &work.start,
+               &work.end, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
@@ -3230,19 +3206,17 @@ void btlBossCameraInitStateEnemyAll(BtlCamera* camera)
 void btlBossCameraInitStateAttackSet2(void)
 {
   struct {
-    VoiceVector startPosition;
-    f32 start[4];
-    VoiceVector endPosition;
-    f32 end[6];
+    BtlCameraKeyFrame start;
+    BtlCameraKeyFrame end;
   } work;
   float duration;
 
-  btlCameraLookAtQuat(work.start, gBtlBossCameraAttackSet2StartPos, gBtlBossCameraAttackSet2StartLook, &gBtlAxisY);
-  work.startPosition = *(VoiceVector *)gBtlBossCameraAttackSet2StartPos;
-  btlCameraLookAtQuat(work.end, gBtlBossCameraAttackSet2EndPos, gBtlBossCameraAttackSet2EndLook, &gBtlAxisY);
-  work.endPosition = *(VoiceVector *)gBtlBossCameraAttackSet2EndPos;
+  btlCameraLookAtQuat(&work.start.rot, gBtlBossCameraAttackSet2StartPos, &gBtlBossCameraAttackSet2StartLook, &gBtlAxisY);
+  work.start.pos = gBtlBossCameraAttackSet2StartPos[0];
+  btlCameraLookAtQuat(&work.end.rot, gBtlBossCameraAttackSet2EndPos, &gBtlBossCameraAttackSet2EndLook, &gBtlAxisY);
+  work.end.pos = gBtlBossCameraAttackSet2EndPos[0];
   duration = (float)gBtlBossCameraAttackSet2Duration[0] / 30.0f;
-  btlMainCurveSetPoses(&gBtl->camera.curve, (BtlCameraKeyFrame *)&work.startPosition, (BtlCameraKeyFrame *)&work.endPosition, 1);
+  btlMainCurveSetPoses(&gBtl->camera.curve, &work.start, &work.end, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
 
@@ -5495,7 +5469,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             delay = 0;
             for (i = 0; i < action->target.targetedCount; i++) {
                 target = action->target.targetedActions[i];
-                resultCount = target->resultCount;
+                resultCount = target->resolution.resultCount;
                 packet = btlPacketCreateHpRatio(target->unit);
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -5516,12 +5490,12 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
                         packet->actionUID = actionUID;
                         btlPacketRegister(packet, BTLPACKET_TYPE_2D);
                     }
-                    packet = btlFormationCreate050aPacket(action->unit, target->unit, action->target.specificId, target->hitOutcome, target->hitKind, j, resultCount, &target->results[j]);
+                    packet = btlFormationCreate050aPacket(action->unit, target->unit, action->target.specificId, target->resolution.hitOutcome, target->resolution.hitKind, j, resultCount, &target->results[j]);
                     packet->waitType = 5;
                     packet->parentUID = animPacket->uid;
                     packet->actionUID = actionUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_2D);
-                    packet = btlTargetCreateResultPacket(action, target, &target->results[j], target->hitOutcome, target->hitKind);
+                    packet = btlTargetCreateResultPacket(action, target, &target->results[j], target->resolution.hitOutcome, target->resolution.hitKind);
                     packet->waitType = 5;
                     packet->parentUID = animPacket->uid;
                     packet->actionUID = actionUID;
@@ -8081,7 +8055,7 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
         packet->parentUID = lastPacket->uid;
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        for (resultIndex = 0; resultIndex < target->resultCount; resultIndex++) {
+        for (resultIndex = 0; resultIndex < target->resolution.resultCount; resultIndex++) {
             animPacket = btlUnitCreateAnimPacket(target->unit, target->results[resultIndex].reactionAnimId, 0, 1.0f, 0);
             animPacket->waitType = 0xb;
             animPacket->parentUID = lastPacket->uid;
@@ -8094,12 +8068,12 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_2D);
             }
-            packet = btlFormationCreate050aPacket(action->unit, target->unit, action->target.specificId, target->hitOutcome, target->hitKind, resultIndex, target->resultCount, &target->results[resultIndex]);
+            packet = btlFormationCreate050aPacket(action->unit, target->unit, action->target.specificId, target->resolution.hitOutcome, target->resolution.hitKind, resultIndex, target->resolution.resultCount, &target->results[resultIndex]);
             packet->waitType = 5;
             packet->parentUID = animPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_2D);
-            packet = btlTargetCreateResultPacket(action, target, &target->results[resultIndex], target->hitOutcome, target->hitKind);
+            packet = btlTargetCreateResultPacket(action, target, &target->results[resultIndex], target->resolution.hitOutcome, target->resolution.hitKind);
             packet->waitType = 5;
             packet->parentUID = animPacket->uid;
             packet->actionUID = actionUID;

@@ -9,13 +9,6 @@
 /*
  * Layout recovered from sfl_psel.c and br_root.c (work + 0x23280..0x29320).
  */
-typedef struct SflPselSpriteFrame
-{
-    u8 pad_0x00[0x0c];  // 0x00
-    s32 width;          // 0x0c
-    s32 height;         // 0x10
-} SflPselSpriteFrame;
-
 typedef struct SflPselSprite
 {
     RwIm2DVertex vertices[4]; // 0x000

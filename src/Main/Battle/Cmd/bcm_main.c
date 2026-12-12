@@ -1018,17 +1018,14 @@ void bcmDraw(void)
 }
 
 // FUN_00201730
-void bcmInit(void* work)
+void bcmInit(BcmWork* work)
 {
-    BcmWork* p;
-
-    p = (BcmWork*)work;
-    p->flags = 0;
-    p->panelFlags = 0;
-    p->tutorialFlags = 0;
-    p->supportKind = bpMiscGetSupportKind();
-    bcmPanelInit(&p->panel);
-    gBcmWork = p;
+    work->flags = 0;
+    work->panelFlags = 0;
+    work->tutorialFlags = 0;
+    work->supportKind = bpMiscGetSupportKind();
+    bcmPanelInit(&work->panel);
+    gBcmWork = work;
 }
 
 

@@ -51,7 +51,7 @@ extern void func_00320640(u32 track, f32 start, f32 end);
 extern void mdlEffectDrawImmediateLayer(s32 mode);
 
 extern RwMatrix* FUN_004c2f30(RwMatrix* dst, const RwMatrix* left, const RwMatrix* right);
-extern s32 K_Clump_CountIntUsrData(void* object, const char* name);
+extern s32 K_Clump_CountIntUsrData(RpClump* object, const char* name);
 void func_00320290(void* resource);
 void mdlAnimSlotInit(MdlAnimSlot* slot);
 void mdlAnimSlotRelease(MdlAnimSlot* slot);
@@ -133,25 +133,7 @@ u32 mdlStreamParseChunks(Model* mdl);
 u32 mdlStreamPollRequests(Model* mdl);
 /* ---- plausible declarations ---- */
 
-typedef struct MdlMaterial {
-    void *texture;
-    RwRGBA color;
-    void *pipeline;
-    RwV3d surfaceProperties;
-} MdlMaterial;
-
-typedef struct MdlGeometry {
-    u8 pad00[8];
-    u32 flags;
-    u8 pad0C[0xC];
-    s32 morphTargetCount;
-    s32 texCoordSetCount;
-    MdlMaterial **materials;
-    u32 count;
-    u8 pad28[0x34];
-    u8 *morphTargets;
-} MdlGeometry;
-void mdlSetupMatFXMaterial(MdlMaterial* material);
+void mdlSetupMatFXMaterial(RpMaterial* material);
 extern void* func_0046a890(u32 pipelineId);
 void mdlAnimResourceSetUpdate(MdlAnimResourceSet* res, Model* mdl);
 void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
@@ -950,7 +932,7 @@ void mdlHierarchyUpdateWithScaleKey(RpHAnimHierarchy *hierarchy, MdlAnimSlot *sl
 /* Per-material MatFX setup: switch on RpMatFXMaterialGetEffects (types 1-6) and select the matching render pipeline
  * id (0x10021..0x1002b), default 0x10020. Called for every material of the model's skinned atoms. */
 // FUN_00312E80
-void mdlSetupMatFXMaterial(MdlMaterial* material)
+void mdlSetupMatFXMaterial(RpMaterial* material)
 {
     u32 effects;
 
@@ -988,13 +970,13 @@ void mdlSetupMatFXMaterial(MdlMaterial* material)
 void* mdlSetupAtomicMatFX(void* atomic, void* data)
 {
     struct RpAtomic* modelAtomic = (struct RpAtomic*)atomic;
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 skin;
     u32 boneCount;
     int materialCount;
     int materialIndex;
 
-    geometry = (MdlGeometry*)modelAtomic->geometry;
+    geometry = modelAtomic->geometry;
     if (geometry == NULL) {
         return atomic;
     }
@@ -1011,10 +993,10 @@ void* mdlSetupAtomicMatFX(void* atomic, void* data)
 
     if (atomic != 0) {
         modelAtomic->pipeline = func_0046a890(MDL_PIPELINE_ATOMIC_SKIN_OVER_64_BONES);
-        geometry = (MdlGeometry*)modelAtomic->geometry;
-        materialCount = geometry->count;
+        geometry = modelAtomic->geometry;
+        materialCount = geometry->matList.numMaterials;
         for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
-            mdlSetupMatFXMaterial(geometry->materials[materialIndex]);
+            mdlSetupMatFXMaterial(geometry->matList.materials[materialIndex]);
         }
         return atomic;
     }
@@ -1606,23 +1588,23 @@ void mdlSetupUvAnims(MdlTrackAnim* uvControl, RpClump* clump)
 // FUN_00314510
 void* mdlAtomicRefreshMatFXMode(struct RpAtomic* atomic)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     int count;
     int index;
     int found;
     s32 state;
 
-    geometry = (MdlGeometry*)atomic->geometry;
+    geometry = atomic->geometry;
     if (geometry == NULL) {
         return atomic;
     }
     state = func_0048a2c0(geometry);
     if (state != 0) {
         found = false;
-        count = geometry->count;
+        count = geometry->matList.numMaterials;
         index = 0;
         while ((index < count && (!found))) {
-            state = func_00469030((u32)geometry->materials[index]);
+            state = func_00469030((u32)geometry->matList.materials[index]);
             if (state != 0) {
                 found = true;
             }
@@ -1647,13 +1629,13 @@ void* mdlAtomicRefreshMatFXMode(struct RpAtomic* atomic)
 // FUN_00314650
 void* mdlSetupMatFXMaterials(void* atomic, void* data)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     int materialCount;
     u32 skin;
     u32 boneCount;
     int materialIndex;
 
-    geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
+    geometry = ((struct RpAtomic*)atomic)->geometry;
     if (geometry == NULL) {
         return atomic;
     }
@@ -1668,9 +1650,9 @@ void* mdlSetupMatFXMaterials(void* atomic, void* data)
         return atomic;
     }
 
-    materialCount = geometry->count;
+    materialCount = geometry->matList.numMaterials;
     for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
-        mdlSetupMatFXMaterial(geometry->materials[materialIndex]);
+        mdlSetupMatFXMaterial(geometry->matList.materials[materialIndex]);
     }
 
     return atomic;
@@ -2286,16 +2268,16 @@ void mdlDrawSpecialTransparent(Model* mdl)
 // FUN_00315ED0
 void* mdlEnsureAtomicMatColors(void* atomic, void* data)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 materialCount;
     u32 materialIndex;
 
-    geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
-    materialCount = geometry->count;
+    geometry = ((struct RpAtomic*)atomic)->geometry;
+    materialCount = geometry->matList.numMaterials;
     for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
         /* Seed per3modelMatColor only if absent: RGBA at +4 as AARRGGBB. Material channel 0 can change its
          * stored alpha. */
-        K_Fldrc_EnsureMaterialColorBackup((u8*)geometry->materials[materialIndex]);
+        K_Fldrc_EnsureMaterialColorBackup(geometry->matList.materials[materialIndex]);
     }
 
     return atomic;
@@ -2313,25 +2295,25 @@ typedef struct MdlColorScale {
 // FUN_00315F50
 void* mdlMatColorScaleCallback(void* atomic, void* context)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 count;
     const RwRGBA* tint;
     RwRGBAReal scale;
     u32 index;
-    geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
+    geometry = ((struct RpAtomic*)atomic)->geometry;
     /* Geometry mask 0x40, distinct from model Z-test and Z-write. The tint scales the stored backup. */
-    geometry->flags |= 0x40;
-    count = geometry->count;
+    geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
+    count = geometry->matList.numMaterials;
     tint = ((MdlColorScale *)context)->color;
     scale.r = (f32)(u32)tint->r * (1.0f / 255.0f);
     scale.g = (f32)(u32)tint->g * (1.0f / 255.0f);
     scale.b = (f32)(u32)tint->b * (1.0f / 255.0f);
     scale.a = (f32)(u32)tint->a * (1.0f / 255.0f);
     for (index = 0; index < count; ++index) {
-        MdlMaterial* material = geometry->materials[index];
+        RpMaterial* material = geometry->matList.materials[index];
         RwRGBA color;
         RwRGBAReal real;
-        u32 packed = (u32)K_Clump_MatUsrDataGetInt((const RpMaterial*)material, "per3modelMatColor");
+        u32 packed = (u32)K_Clump_MatUsrDataGetInt(material, "per3modelMatColor");
         color.b = packed;
         color.g = packed >> 8;
         color.r = packed >> 16;
@@ -2369,16 +2351,16 @@ void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags)
 // FUN_00316360
 u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 materialCount;
     u32 color;
     u32 materialIndex;
 
-    geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
-    materialCount = geometry->count;
+    geometry = ((struct RpAtomic*)atomic)->geometry;
+    materialCount = geometry->matList.numMaterials;
     materialIndex = 0;
     while (materialIndex < materialCount) {
-        color = K_Clump_MatUsrDataGetInt((const RpMaterial*)geometry->materials[materialIndex], "per3modelMatColor");
+        color = K_Clump_MatUsrDataGetInt(geometry->matList.materials[materialIndex], "per3modelMatColor");
         if (color >> 0x18 != 0) {
             *uncolored = 0;
             return 0;
@@ -2393,15 +2375,15 @@ u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored)
 u32 mdlAtomicEnableEnvMapState(struct RpAtomic* atomic)
 {
     extern void func_00469510(u32 material, u32 envMapValue);
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 count;
     u32 index;
-    MdlMaterial* material;
+    RpMaterial* material;
 
-    geometry = (MdlGeometry*)atomic->geometry;
-    count = geometry->count;
+    geometry = atomic->geometry;
+    count = geometry->matList.numMaterials;
     for (index = 0; index < count; index++) {
-        material = geometry->materials[index];
+        material = geometry->matList.materials[index];
         if ((func_00469030((u32)material) & rpMATFXEFFECTENVMAP) != 0) {
             func_00469510((u32)material, 1);
         }
@@ -2470,22 +2452,22 @@ void mdlApplyScaleChunk(Model* mdl, const MdlScaleChunk* chunk)
 // FUN_003165E0
 void* mdlDoubleAtomicEntryW(void* atomic)
 {
-    MdlGeometry* geometry;
+    RpGeometry* geometry;
     u32 targetCount;
     u32 targetIndex;
-    MdlMorphTarget* target;
-    MdlBoundingSphere sphere;
+    RpMorphTarget* target;
+    RwSphere sphere;
 
-    geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
+    geometry = ((struct RpAtomic*)atomic)->geometry;
     if (geometry != NULL) {
-        targetCount = geometry->morphTargetCount;
+        targetCount = geometry->numMorphTargets;
         for (targetIndex = 0; targetIndex < targetCount; targetIndex++) {
-            target = (MdlMorphTarget*)geometry->morphTargets + targetIndex;
-            sphere.center.x = target->sphere.center.x;
-            sphere.center.y = target->sphere.center.y;
-            sphere.center.z = target->sphere.center.z;
-            sphere.radius = 2.0f * target->sphere.radius;
-            target->sphere = sphere;
+            target = geometry->morphTarget + targetIndex;
+            sphere.center.x = target->boundingSphere.center.x;
+            sphere.center.y = target->boundingSphere.center.y;
+            sphere.center.z = target->boundingSphere.center.z;
+            sphere.radius = 2.0f * target->boundingSphere.radius;
+            target->boundingSphere = sphere;
         }
     }
     ((struct RpAtomic*)atomic)->interpolator.flags |= 2;
@@ -2704,8 +2686,8 @@ Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
         u32 rmdSize;
         Model* model;
 
-        memory = archive->fileMemory;
-        fileSize = archive->fileSize;
+        memory = archive->request.fileMemory;
+        fileSize = archive->request.fileSize;
         rmdSize = fileSize;
         model = mdlInit(type, id);
         if (readMode & MDL_READSYNC) {
@@ -3821,7 +3803,7 @@ u32 mdlGetHelperMatrix(Model* mdl, u32 key, RwMatrix* outMatrix)
 {
     MdlRuntimeBlock* table;
     u32 result;
-    u8* sourceBytes;
+    RwFrame* frame;
 
     table = mdl->runtimeData.refCountedData;
     if (table != NULL)
@@ -3830,15 +3812,14 @@ u32 mdlGetHelperMatrix(Model* mdl, u32 key, RwMatrix* outMatrix)
     }
     else
     {
-        sourceBytes = (u8*)K_Clump_FindIntUsrDataFrame(mdl->clump, "per3HelperId", key);
-        if (sourceBytes == NULL)
+        frame = K_Clump_FindIntUsrDataFrame(mdl->clump, "per3HelperId", key);
+        if (frame == NULL)
         {
             result = 0;
         }
         else
         {
-            sourceBytes = (u8*)RwFrameGetLTM((RwFrame *)sourceBytes);
-            *outMatrix = *(RwMatrix*)sourceBytes;
+            *outMatrix = *RwFrameGetLTM(frame);
             result = 1;
         }
     }
@@ -4862,8 +4843,8 @@ u32 mdlStreamAdvance(Model* mdl)
                     break;
                 }
                 if (stream->isInPacFile == 0) {
-                    stream->rmd.memory = stream->cdvd->fileMemory;
-                    stream->rmd.size = stream->cdvd->fileSize;
+                    stream->rmd.memory = stream->cdvd->request.fileMemory;
+                    stream->rmd.size = stream->cdvd->request.fileSize;
                 } else {
                     stream->rmd.memory = H_Cdvd_ArchiveGetFile(stream->cdvd, MDL_PACK_RMD, &fileSize);
                     stream->rmd.size = fileSize;

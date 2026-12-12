@@ -55,18 +55,4 @@ typedef struct MdlFrameSearch {
     s32 id;
 } MdlFrameSearch;
 
-/* Bounding sphere of a geometry morph target (rw/world/bageomet.h RpMorphTarget). */
-typedef struct MdlBoundingSphere {
-    RwV3d center;
-    f32 radius;
-} MdlBoundingSphere;
-
-/* 28-byte morph target. */
-typedef struct MdlMorphTarget {
-    void* parentGeometry;     /* 0x00 */
-    MdlBoundingSphere sphere; /* 0x04 */
-    void* vertices;           /* 0x14 */
-    void* normals;            /* 0x18 */
-} MdlMorphTarget;
-
 #endif

@@ -650,7 +650,7 @@ u32 K_Fldrc_Init(void)
         }
         majorId = gMtScene->fldMajorId;
         if ((majorId >= FLD_MAJOR_BOSS_FIRST && majorId <= FLD_MAJOR_BOSS_LAST) || (majorId >= FLD_MAJOR_ANSWER_BOSS_FIRST && majorId <= FLD_MAJOR_ANSWER_BOSS_LAST)) {
-            FldrcDungeonMap* map = K_Field_Get()->dungeonDataRequest->fileMemory;
+            FldrcDungeonMap* map = K_Field_Get()->dungeonDataRequest->request.fileMemory;
             memcpy(K_Field_Get()->dungeonCells, map->cells, sizeof(map->cells));
             K_VPad_DestroyRequest(K_Field_Get()->dungeonDataRequest);
             K_Field_Get()->dungeonDataRequest = K_VPad_RequestHbn(gMtScene->fldMajorId, gMtScene->fldMinorId);
@@ -1121,7 +1121,7 @@ void FldRc_QueuePackChunks(FldrcRes* resource)
 }
 #pragma pop
 
-extern u32 K_Clump_ClumpHasMatUsrData(void* clump, const char* name);
+extern u32 K_Clump_ClumpHasMatUsrData(RpClump* clump, const char* name);
 extern void func_004bcbf0(RpWorld* world, RwCamera* camera);
 static const char sFldShadowCollisionKey[] = "per3ShadowCollis";
 
@@ -1429,7 +1429,7 @@ u32 FldRc_FinishModelLoad(FldrcRes* resource)
                 if (cdvd != NULL) {
                     void** effect = &resource->models[j].effect;
                     RwMatrix* matrix;
-                    *effect = mdlEffectCreateFromResource(cdvd->fileMemory);
+                    *effect = mdlEffectCreateFromResource(cdvd->request.fileMemory);
                     matrix = RwFrameGetLTM(resource->models[j].frame);
                     mdlEffectSetChildPositionVec(*effect, &matrix->pos.x);
                     H_Cdvd_Destroy(*source);
@@ -1890,13 +1890,13 @@ void FldRc_Translate(FldrcRes* resource, const RwV3d* offset, f32 angle)
         }
     }
     for (i = 0; i < resource->entryCount; i++) {
-        RwObject* object = resource->entries[i];
-        if (object != NULL) {
+        RpClump* entry = resource->entries[i];
+        if (entry != NULL) {
             RwFrame* frame;
             RwV3d position;
             RwMatrixTolerance tolerance;
 
-            frame = object->parent;
+            frame = entry->object.parent;
             position = RwFrameGetLTM(frame)->pos;
             position.x += offset->x;
             position.y += offset->y;
@@ -1960,7 +1960,7 @@ void FldRc_RotateY(FldrcRes* resource, f32 angle)
     {
         if (resource->entries[i] != NULL)
         {
-            RwFrameRotate(((RwObject*)resource->entries[i])->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
+            RwFrameRotate(resource->entries[i]->object.parent, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
     }
     for (i = 0; i < resource->modelCount; i++)
@@ -2015,7 +2015,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
     for (i = 0; i < resource->entryCount; i++) {
         RpClump* entry = resource->entries[i];
         if (entry != NULL) {
-            void** dst = &copy->entries[i];
+            RpClump** dst = &copy->entries[i];
             *dst = RpClumpClone(entry);
             copy->entryRender[i] = K_Clump_CreateBuckets(*dst);
         }
@@ -2041,7 +2041,7 @@ void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color)
 {
     u32 i;
     ResrcModelFld* node;
-    void** entry;
+    RpClump** entry;
     RpClump* model;
 
     node = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
@@ -2069,7 +2069,7 @@ void FldRc_ScaleMaterialColors(FldrcRes* resource, const f32* color)
 {
     u32 i;
     ResrcModelFld* node;
-    void** entry;
+    RpClump** entry;
     RwRGBA rgba;
     Model* model;
 
@@ -2174,19 +2174,19 @@ void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value)
     K_FldFilter_SetAlpha(value);
 }
 // FUN_001b5a30
-void K_Fldrc_EnsureMaterialColorBackup(u8* color)
+void K_Fldrc_EnsureMaterialColorBackup(RpMaterial* material)
 {
     u32 value;
     u32 packed;
 
-    if (FUN_001a64f0(color, "per3modelMatColor") == 0)
+    if (FUN_001a64f0(material, "per3modelMatColor") == 0)
     {
-        packed = (u32)color[7] << 24 |
-                 (u32)color[4] << 16 |
-                 (u32)color[5] << 8 |
-                 (u32)color[6];
-        value = FUN_0048ee70(color, "per3modelMatColor", 1, 1);
-        value = FUN_0048eed0(color, value);
+        packed = (u32)material->color.a << 24 |
+                 (u32)material->color.r << 16 |
+                 (u32)material->color.g << 8 |
+                 (u32)material->color.b;
+        value = FUN_0048ee70(material, "per3modelMatColor", 1, 1);
+        value = FUN_0048eed0(material, value);
         FUN_0048efa0(value, 0, packed);
     }
 }
@@ -2383,7 +2383,7 @@ u32 K_Fldrc_ApplyEnv(HCdvd* request, s32 archiveEntry)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            fldrc_apply_field_config(request->fileMemory);
+            fldrc_apply_field_config(request->request.fileMemory);
             H_Cdvd_Destroy(request);
             return 1;
         }
@@ -2545,7 +2545,7 @@ void* K_Fldrc_UpdateEverydayScriptTask(KwlnTask* task)
     case 0:
         if (H_Cdvd_IsFileLoaded(work->request) != 0)
         {
-            work->scrTask = (KwlnTask*)scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->request->fileMemory, 0);
+            work->scrTask = (KwlnTask*)scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->request->request.fileMemory, 0);
             work->state++;
         }
         break;

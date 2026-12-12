@@ -123,20 +123,6 @@ struct HCdvdStreamSlot
     u8 unused0104[0x0c]; /* part of a whole-struct copy; no code reads it */
 };
 
-typedef struct HCdvdRequestView
-{
-    u32 hasExternalMemory;
-    u32 readState;
-    char path[0x100];
-    u8* fileMemory;
-    u8 unused010c[0x10]; /* part of a whole-struct copy; no code reads it */
-    u32 readByteSize;
-    u8 unused0120[0x28]; /* part of a whole-struct copy; no code reads it */
-    u32 fileMode;
-    u8 unused014c[0x204]; /* part of a whole-struct copy; no code reads it */
-    s16 archiveFileCount;
-} HCdvdRequestView;
-
 static const char* const sBtlModelDirNames[26] = {
     "\\", "\\BATTLE\\", "\\BATTLE\\CUTIN\\",
     "\\BATTLE\\CUTIN\\C71_C80_L_L_1\\", "\\BATTLE\\CUTIN\\C82_L_L_1\\", "\\BATTLE\\CUTIN\\C90_L_L_1\\",
@@ -220,12 +206,12 @@ extern void func_00584290(void* handle, const char* name);
 #define HCDVD_ALLOC(count, size, flags) \
     RwCalloc((count), (size), (flags))
 #define HCDVD_FREE(ptr) RwFree((ptr))
-extern void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
+extern void H_Cdvd_CacheAddEntry(HCdvdRequest* requestData, void* fileMemory, u32 fileSize,
                           const char* path);
 
 extern void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst);
 extern void H_Cdvd_SelectDirectory(const char* dir);
-extern void H_Cdvd_ParseArchive(void* requestData);
+extern void H_Cdvd_ParseArchive(HCdvdRequest* request);
 extern ADXF func_0053c910(const char* path, s32 mode);
 extern void func_0053cdd0(ADXF adxf);
 extern u32 func_0053d380(ADXF adxf, u32 sectorCount, void* buffer);
@@ -288,9 +274,9 @@ void H_Cdvd_Init()
 
     sCdvdListHead.prev = NULL;
     sCdvdListHead.next = NULL;
-    sCdvdListHead.fileMemory = NULL;
-    sCdvdListHead.fileSize = 0;
-    sCdvdListHead.hasExternalMemory = false;
+    sCdvdListHead.request.fileMemory = NULL;
+    sCdvdListHead.request.fileSize = 0;
+    sCdvdListHead.request.hasExternalMemory = false;
 
     i = 0;
     cache = sCdvdCache;
@@ -299,7 +285,7 @@ void H_Cdvd_Init()
         cache[i].isValid = false;
     }
 
-    sCdvdListHead.adxf = NULL;
+    sCdvdListHead.request.adxf = NULL;
 }
 
 /* Tests whether a file exists on the disc: builds the upper-case volume path, selects its directory, tries to open it
@@ -356,39 +342,39 @@ void H_Cdvd_Read(void)
     }
     do
     {
-        switch (cdvd->readState)
+        switch (cdvd->request.readState)
         {
         case HCDVD_READ_QUEUED:
-            cdvd->readPollCount = 0;
-            H_Cdvd_SelectDirectory(cdvd->dir);
-            cdvd->adxf = func_0053c910(cdvd->fileName, 0);
-            if (cdvd->adxf == NULL)
+            cdvd->request.readPollCount = 0;
+            H_Cdvd_SelectDirectory(cdvd->request.dir);
+            cdvd->request.adxf = func_0053c910(cdvd->request.fileName, 0);
+            if (cdvd->request.adxf == NULL)
         {
             break;
         }
 
-            cdvd->readByteSize = cdvd->adxf->fileSize;
-            cdvd->fileSize = cdvd->readByteSize;
-            cdvd->readState = HCDVD_READ_OPENED;
+            cdvd->request.readByteSize = cdvd->request.adxf->fileSize;
+            cdvd->request.fileSize = cdvd->request.readByteSize;
+            cdvd->request.readState = HCDVD_READ_OPENED;
         /* fallthrough */
 
         case HCDVD_READ_OPENED:
-            if (cdvd->fileMemory == NULL)
+            if (cdvd->request.fileMemory == NULL)
         {
-            if (cdvd->fileMode == HCDVD_FILENORMAL)
+            if (cdvd->request.fileMode == HCDVD_FILENORMAL)
             {
-                cdvd->unalignedFileMemory =
-                    RwMalloc(func_0053d968(cdvd->adxf) * 0x800 + 0x40,
+                cdvd->request.unalignedFileMemory =
+                    RwMalloc(func_0053d968(cdvd->request.adxf) * 0x800 + 0x40,
                              rwMEMHINTDUR_GLOBAL);
             }
             else
             {
-                cdvd->unalignedFileMemory =
-                    RwMalloc(func_0053d968(cdvd->adxf) * 0x800 + 0x140,
+                cdvd->request.unalignedFileMemory =
+                    RwMalloc(func_0053d968(cdvd->request.adxf) * 0x800 + 0x140,
                              rwMEMHINTDUR_GLOBAL);
             }
 
-            if (cdvd->unalignedFileMemory == NULL)
+            if (cdvd->request.unalignedFileMemory == NULL)
             {
                 return;
             }
@@ -397,45 +383,45 @@ void H_Cdvd_Read(void)
                 s32 address;
                 s32 alignedAddress;
 
-                address = (s32)(uintptr_t)cdvd->unalignedFileMemory;
+                address = (s32)(uintptr_t)cdvd->request.unalignedFileMemory;
                 alignedAddress = (address / 0x40) * 0x40;
                 if ((address % 0x40) != 0)
                 {
                     alignedAddress += 0x40;
                 }
-                cdvd->fileMemory = (void*)alignedAddress;
+                cdvd->request.fileMemory = (void*)alignedAddress;
             }
         }
 
-            readResult = func_0053d380(cdvd->adxf, func_0053d968(cdvd->adxf), cdvd->fileMemory);
-            if (readResult != func_0053d968(cdvd->adxf))
+            readResult = func_0053d380(cdvd->request.adxf, func_0053d968(cdvd->request.adxf), cdvd->request.fileMemory);
+            if (readResult != func_0053d968(cdvd->request.adxf))
         {
-            func_0053cdd0(cdvd->adxf);
-            cdvd->adxf = NULL;
+            func_0053cdd0(cdvd->request.adxf);
+            cdvd->request.adxf = NULL;
 
-            if (cdvd->hasExternalMemory == false)
+            if (cdvd->request.hasExternalMemory == false)
             {
-                RwFree(cdvd->unalignedFileMemory);
-                cdvd->fileMemory = NULL;
-                cdvd->unalignedFileMemory = NULL;
+                RwFree(cdvd->request.unalignedFileMemory);
+                cdvd->request.fileMemory = NULL;
+                cdvd->request.unalignedFileMemory = NULL;
             }
 
-            cdvd->readState = HCDVD_READ_QUEUED;
+            cdvd->request.readState = HCDVD_READ_QUEUED;
             break;
         }
 
-            cdvd->readState = HCDVD_READ_IN_PROGRESS;
+            cdvd->request.readState = HCDVD_READ_IN_PROGRESS;
         /* fallthrough */
 
         case HCDVD_READ_IN_PROGRESS:
-            cdvd->readPollCount++;
-            readResult = func_0053db90(cdvd->adxf);
+            cdvd->request.readPollCount++;
+            readResult = func_0053db90(cdvd->request.adxf);
             if (readResult == HCDVD_READ_FINALIZING)
         {
-            cdvd->readState = HCDVD_READ_FINALIZING;
-            if (cdvd->fileMode != HCDVD_FILENORMAL)
+            cdvd->request.readState = HCDVD_READ_FINALIZING;
+            if (cdvd->request.fileMode != HCDVD_FILENORMAL)
             {
-                memset((u8*)cdvd->fileMemory + cdvd->readByteSize, 0, 0x100);
+                memset((u8*)cdvd->request.fileMemory + cdvd->request.readByteSize, 0, 0x100);
             }
         }
             else
@@ -444,15 +430,15 @@ void H_Cdvd_Read(void)
             {
                 break;
             }
-            func_0053cdd0(cdvd->adxf);
-            cdvd->adxf = NULL;
-            cdvd->readState = HCDVD_READ_QUEUED;
+            func_0053cdd0(cdvd->request.adxf);
+            cdvd->request.adxf = NULL;
+            cdvd->request.readState = HCDVD_READ_QUEUED;
 
-            if (cdvd->hasExternalMemory == false)
+            if (cdvd->request.hasExternalMemory == false)
             {
-                RwFree(cdvd->unalignedFileMemory);
-                cdvd->fileMemory = NULL;
-                cdvd->unalignedFileMemory = NULL;
+                RwFree(cdvd->request.unalignedFileMemory);
+                cdvd->request.fileMemory = NULL;
+                cdvd->request.unalignedFileMemory = NULL;
             }
 
             return;
@@ -460,24 +446,24 @@ void H_Cdvd_Read(void)
         /* fallthrough */
 
         case HCDVD_READ_FINALIZING:
-            H_Cdvd_ParseArchive(&cdvd->hasExternalMemory);
-            cdvd->readState = HCDVD_READ_COMPLETE;
-            func_0053cdd0(cdvd->adxf);
-            cdvd->adxf = NULL;
+            H_Cdvd_ParseArchive(&cdvd->request);
+            cdvd->request.readState = HCDVD_READ_COMPLETE;
+            func_0053cdd0(cdvd->request.adxf);
+            cdvd->request.adxf = NULL;
         /* fallthrough */
 
         case HCDVD_READ_COMPLETE:
             break;
         }
-            if (cdvd->readState != HCDVD_READ_COMPLETE)
+            if (cdvd->request.readState != HCDVD_READ_COMPLETE)
         {
             return;
         }
 
             next = cdvd->next;
-            cdvd->refCount -= cdvd->pendingDestroyCount;
-            cdvd->pendingDestroyCount = 0;
-            if (cdvd->refCount < 1)
+            cdvd->request.refCount -= cdvd->request.pendingDestroyCount;
+            cdvd->request.pendingDestroyCount = 0;
+            if (cdvd->request.refCount < 1)
         {
             {
                 HCdvd* next2;
@@ -491,26 +477,26 @@ void H_Cdvd_Read(void)
                 }
             }
 
-            if (cdvd->fileMemory != NULL && cdvd->hasExternalMemory == false)
+            if (cdvd->request.fileMemory != NULL && cdvd->request.hasExternalMemory == false)
             {
-                RwFree(cdvd->unalignedFileMemory);
-                cdvd->fileMemory = NULL;
-                cdvd->unalignedFileMemory = NULL;
+                RwFree(cdvd->request.unalignedFileMemory);
+                cdvd->request.fileMemory = NULL;
+                cdvd->request.unalignedFileMemory = NULL;
             }
 
             for (i = 0; i < HCDVD_CACHE_MAX; i++)
             {
                 if (sCdvdCache[i].isValid &&
-                    sCdvdCache[i].requestData == &cdvd->hasExternalMemory)
+                    sCdvdCache[i].requestData == &cdvd->request)
                 {
                     sCdvdCache[i].isValid = false;
                 }
             }
 
-            if (cdvd->adxf != NULL)
+            if (cdvd->request.adxf != NULL)
             {
-                func_0053cdd0(cdvd->adxf);
-                cdvd->adxf = NULL;
+                func_0053cdd0(cdvd->request.adxf);
+                cdvd->request.adxf = NULL;
             }
 
             RwFree(cdvd);
@@ -539,9 +525,9 @@ HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
     {
         while (true)
         {
-            if (strcmp(uppercasePath, previous->path) == 0)
+            if (strcmp(uppercasePath, previous->request.path) == 0)
             {
-                previous->refCount++;
+                previous->request.refCount++;
                 return previous;
             }
 
@@ -557,18 +543,18 @@ HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
 
     cdvd = RwCalloc(
         1, sizeof(HCdvd), rwMEMHINTDUR_GLOBAL);
-    H_Cdvd_BuildPathUppercase(path, cdvd->path);
-    H_Cdvd_BuildVolumePaths(cdvd->path, cdvd->fileName, cdvd->dir);
+    H_Cdvd_BuildPathUppercase(path, cdvd->request.path);
+    H_Cdvd_BuildVolumePaths(cdvd->request.path, cdvd->request.fileName, cdvd->request.dir);
 
-    cdvd->readState = HCDVD_READ_QUEUED;
+    cdvd->request.readState = HCDVD_READ_QUEUED;
     previous->next = cdvd;
     cdvd->prev = previous;
     cdvd->next = NULL;
-    cdvd->fileMemory = NULL;
-    cdvd->hasExternalMemory = false;
-    cdvd->fileMode = fileMode;
-    cdvd->refCount = 1;
-    cdvd->adxf = NULL;
+    cdvd->request.fileMemory = NULL;
+    cdvd->request.hasExternalMemory = false;
+    cdvd->request.fileMode = fileMode;
+    cdvd->request.refCount = 1;
+    cdvd->request.adxf = NULL;
     return cdvd;
 }
 
@@ -585,14 +571,14 @@ u32 H_Cdvd_Destroy(HCdvd* cdvd)
     HCdvd* next;
     s32 i;
 
-    if (cdvd->readState != HCDVD_READ_QUEUED)
+    if (cdvd->request.readState != HCDVD_READ_QUEUED)
     {
-        cdvd->pendingDestroyCount++;
+        cdvd->request.pendingDestroyCount++;
         return true;
     }
 
-    cdvd->refCount--;
-    if (cdvd->refCount > 0)
+    cdvd->request.refCount--;
+    if (cdvd->request.refCount > 0)
     {
         return true;
     }
@@ -605,26 +591,26 @@ u32 H_Cdvd_Destroy(HCdvd* cdvd)
         next->prev = prev;
     }
 
-    if (cdvd->fileMemory != NULL && cdvd->hasExternalMemory == false)
+    if (cdvd->request.fileMemory != NULL && cdvd->request.hasExternalMemory == false)
     {
-        RwFree(cdvd->unalignedFileMemory);
-        cdvd->fileMemory = NULL;
-        cdvd->unalignedFileMemory = NULL;
+        RwFree(cdvd->request.unalignedFileMemory);
+        cdvd->request.fileMemory = NULL;
+        cdvd->request.unalignedFileMemory = NULL;
     }
 
     for (i = 0; i < HCDVD_CACHE_MAX; i++)
     {
         if (sCdvdCache[i].isValid &&
-            sCdvdCache[i].requestData == &cdvd->hasExternalMemory)
+            sCdvdCache[i].requestData == &cdvd->request)
         {
             sCdvdCache[i].isValid = false;
         }
     }
 
-    if (cdvd->adxf != NULL)
+    if (cdvd->request.adxf != NULL)
     {
-        func_0053cdd0(cdvd->adxf);
-        cdvd->adxf = NULL;
+        func_0053cdd0(cdvd->request.adxf);
+        cdvd->request.adxf = NULL;
     }
 
     RwFree(cdvd);
@@ -882,7 +868,7 @@ void H_Cdvd_SelectDirectory(const char* dir)
 // FUN_001016b0
 u32 H_Cdvd_IsFileLoaded(HCdvd* cdvd)
 {
-    return cdvd->readState == 4;
+    return cdvd->request.readState == 4;
 }
 
 /* Stream-open callback of the 'pak:' file system: finds the normalised path in the file cache and copies that entry
@@ -1161,12 +1147,12 @@ void H_Cdvd_InitFileSystems(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 #pragma opt_dead_assignments off
-/* requestData starts at HCdvd.hasExternalMemory (+8), not the request base. NORMAL registers the whole buffer.
+/* The request starts at HCdvd.request (+8), not the request base. NORMAL registers the whole buffer.
  * For archives register directory + member name, uppercased with backslashes, until an empty name (H_Cdvd_Read
  * zeroes a 0x100-byte tail). The cache borrows the data, copies 128 path bytes per slot and silently skips
  * insertion if all 256 slots are full. */
 // FUN_00101E30
-void H_Cdvd_ParseArchive(void* requestData)
+void H_Cdvd_ParseArchive(HCdvdRequest* request)
 {
     enum { nameSize = sizeof(((ArchiveEntryHeader*)0)->fileName),
            sizeOffset = offsetof(ArchiveEntryHeader, fileSize) };
@@ -1184,12 +1170,12 @@ void H_Cdvd_ParseArchive(void* requestData)
     s32 i;
     s32 scan;
     char* cursor;
-    HCdvdRequestView* request = (HCdvdRequestView*)requestData;
+    u8* data;
 
     if (request->fileMode == HCDVD_FILENORMAL)
     {
         u32 readByteSize = request->readByteSize;
-        H_Cdvd_CacheAddEntry(requestData, request->fileMemory, readByteSize, request->path);
+        H_Cdvd_CacheAddEntry(request, request->fileMemory, readByteSize, request->path);
         request->archiveFileCount = 1;
         return;
     }
@@ -1224,13 +1210,18 @@ void H_Cdvd_ParseArchive(void* requestData)
     while (true)
     {
         memcpy(work.entryPath, work.directory, nameSize);
-        memcpy(work.fileName, request->fileMemory + offset, nameSize);
+        data = request->fileMemory;
+        memcpy(work.fileName, data + offset, nameSize);
         if (work.fileName[0] == '\0')
         {
             return;
         }
         request->archiveFileCount++;
-        memcpy(&fileSize, request->fileMemory + (offset + sizeOffset), sizeof(fileSize));
+        {
+            u32 fieldOffset = offset + sizeOffset;
+            data = request->fileMemory;
+            memcpy(&fileSize, data + fieldOffset, sizeof(fileSize));
+        }
         offset += (s32)sizeof(ArchiveEntryHeader);
         strcat(work.entryPath, work.fileName);
         i = 0;
@@ -1255,7 +1246,8 @@ void H_Cdvd_ParseArchive(void* requestData)
             }
             i++;
         }
-        H_Cdvd_CacheAddEntry(requestData, request->fileMemory + offset, fileSize, work.entryPath);
+        data = request->fileMemory;
+        H_Cdvd_CacheAddEntry(request, data + offset, fileSize, work.entryPath);
         fileSize = ((s32)(fileSize + 0x3f) / 0x40) * 0x40;
         offset += fileSize;
     }
@@ -1267,7 +1259,7 @@ void H_Cdvd_ParseArchive(void* requestData)
 #pragma opt_loop_invariants on
 // Provisional name: role read from the body and callers (Adds one file to the cdvd file cache (a second compiled copy of ...)
 // FUN_00102030
-void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
+void H_Cdvd_CacheAddEntry(HCdvdRequest* requestData, void* fileMemory, u32 fileSize,
                    const char* path)
 {
     s32 i;
@@ -1299,7 +1291,7 @@ void* H_Cdvd_ArchiveGetFile(HCdvd* cdvd, s32 fileIdx, u32* fileSize)
     s32 alignedSize;
     s32 i;
 
-    fileMemoryAddr = cdvd->fileMemory;
+    fileMemoryAddr = cdvd->request.fileMemory;
     for (i = 0; i < fileIdx; i++)
     {
         memcpy(&entryHeader, fileMemoryAddr, sizeof(ArchiveEntryHeader));
@@ -1361,7 +1353,7 @@ const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex)
     u8* entry;
     ArchiveEntryHeader header;
 
-    entry = (u8*)cdvd->fileMemory;
+    entry = (u8*)cdvd->request.fileMemory;
     for (i = 0; i < entryIndex; i++)
     {
         memcpy(&header, entry, sizeof(header));

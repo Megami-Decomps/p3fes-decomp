@@ -168,7 +168,7 @@ typedef struct ItfMes
 {
     u32 flags;         // 0x000 phase groups: 0x7 row, 0x38 choice, 0x300/0xc00 boxes
     BmdHeader* bmd;    // 0x004
-    u32 fontData;      // 0x008 font data of the MSG1 record's tail (itfMesObjectSetRecord); the page and choice builders load it into font slot 8
+    struct FrFontFileHeader* fontData; // 0x008 font data of the MSG1 record's tail (itfMesObjectSetRecord); the page and choice builders load it into font slot 8
     u32 value;         // 0x00c
     u8 pad_10[0x02];
     s16 type;          // 0x012 window style
@@ -204,7 +204,7 @@ typedef struct ItfMesRecordTail
 {
     u32 names;         // 0x00
     s32 unused04;        // 0x04
-    u32 font;          // 0x08
+    struct FrFontFileHeader* font; // 0x08 after itfMesRecordFixup
 } ItfMesRecordTail;
 
 /* Manager globals at 0x959ec0; the pool of entries follows the 0x20 byte header. */

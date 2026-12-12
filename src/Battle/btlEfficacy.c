@@ -2669,7 +2669,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     }
 
     if ((effectInfo->flags & BTLENCOUNT_FLAG_1000) != 0 &&
-        ((BtlPreloadEntry*)gBtl->soundBankCdvd->fileMemory)[(u16)result].skipInBossFight != 0)
+        ((BtlPreloadEntry*)gBtl->soundBankCdvd->request.fileMemory)[(u16)result].skipInBossFight != 0)
     {
         return 1;
     }
@@ -2683,7 +2683,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
         case BTLENCOUNT_YUKARI_MITSURU:
             {
                 /* retail reads the pair as one halfword (lhu, sra 8, andi 0xffff) */
-                u16 mode = ((BtlPreloadEntry*)gBtl->soundBankCdvd->fileMemory)[(u16)result].flags >> 8;
+                u16 mode = ((BtlPreloadEntry*)gBtl->soundBankCdvd->request.fileMemory)[(u16)result].flags >> 8;
 
                 if (mode != 0)
                 {
@@ -2731,7 +2731,7 @@ void btlSoundUpdateRecordRequest(void)
     case 2:
         /* The loaded sound bank is a byte stream.  Its entry table sits at the
          * start and names each record's byte offset. */
-        stream = gBtl->soundBankCdvd->fileMemory;
+        stream = gBtl->soundBankCdvd->request.fileMemory;
         entries = (BtlPreloadEntry*)stream;
         offset = entries[(u16)gBtl->preloadSlots[1].id].offset;
         record = (BmdHeader*)(stream + offset);

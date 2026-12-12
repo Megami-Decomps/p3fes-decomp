@@ -42,12 +42,8 @@ static const BrpBirthVec sBrpBirthTranslation = {0.0f, 100.0f, 200.0f};
 static const BrpBirthVec sBrpBirthCameraAxis = {0.0f, 1.0f, 0.0f}; // 0068e908
 static const BrpBirthVec sBrpBirthTiltAxis = {0.0f, 1.0f, 0.0f};   // 0068e918
 extern void sflGroundDraw(void);
-extern void sflDataSetupFramePanel(void* frame);
-extern void sflDataSetupLayoutPanel(void* frame);
-extern void pscModelSetPersonaSpriteId(void* frame, u16 value);
-extern void pscModelDraw(void* frame);
+extern void pscModelSetPersonaSpriteId(PscModel* frame, u16 value);
 extern void gcResRequestPersonaCardTexture(s32 value);
-extern void mdlEffectDestroy(void* resource);
 extern void mdlEffectFlushInLayer(void* effect, s32 layer);
 extern KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 extern u32 psModelSetPersona(KwlnTask* task, u16 personaId);

@@ -104,7 +104,7 @@ static inline u8 frFontLog2(u32 value)
 /* Installs a loaded font resource into font slot `slotId` (frFontSlotLoad with the resource argument). */
 // Provisional name: whether the slot owns the buffer or the loaded file stays cache-owned; the P4 twin spells it LoadData
 // FUN_003AF770
-void frFontSlotLoadResource(int slotId, int resource)
+void frFontSlotLoadResource(int slotId, FrFontFileHeader *resource)
 {
   frFontSlotLoad(slotId, 0, resource);
 }
@@ -178,11 +178,10 @@ void frFontTaskDestroy(KwlnTask* task)
 /* Installs a font binary into font slot `slotId`: reads the header, the two optional size-prefixed blocks and the
  * glyph table pointers into the FrFontSlot. */
 // FUN_003AFAD0
-void frFontSlotLoad(int slotId, int fontData, int resource)
+void frFontSlotLoad(int slotId, FrFontFileHeader *fontData, FrFontFileHeader *resource)
 {
   u8 id;
   FrFontSlot *slot;
-  FrFontFileHeader *header;
   u8 *data;
   int offset;
 
@@ -197,12 +196,11 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
   if (id >= 9) {
     H_PrintMessageForever("FONT SYS : Illegal style no error.(%x)\n", id);
   }
-  slot->resource = (void *)resource;
-  slot->font_data = (FrFontFileHeader *)fontData;
-  header = (FrFontFileHeader *)fontData;
+  slot->resource = resource;
+  slot->font_data = fontData;
   data = (u8 *)fontData;
-  offset = header->dataOffset + header->entryCount * 0x40;
-  if (header->hasBlocks != 0) {
+  offset = fontData->dataOffset + fontData->entryCount * 0x40;
+  if (fontData->hasBlocks != 0) {
     slot->block0_size = *(u32 *)(data + offset);
     slot->block0 = data + (offset + 4);
     offset += slot->block0_size + 4;
@@ -218,7 +216,7 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
   slot->unused18 = (u32)(data + offset);
   printf("font trans ADDR=0x%x tbloffset=0x%x fontNum=%d\n", data + offset, offset,
                slot->font_data->glyphCount);
-  slot->glyphData = (u8 *)fontData +
+  slot->glyphData = data +
                  (offset + slot->font_data->glyphCount * 4);
 }
 // FUN_003AFC30
@@ -231,7 +229,7 @@ void frFontSlotFree(u32 slot)
 void frFontLoadDefaultFont(void)
 {
     HCdvd* cdvd;
-    void* fontData;
+    FrFontFileHeader* fontData;
     u32 fileSize;
 
     if (gFrFontManager.slots[0].glyphData != NULL) {
@@ -243,7 +241,7 @@ void frFontLoadDefaultFont(void)
         gFrFontManager.allocations[0] = cdvd;
         H_Cdvd_ReadSync(cdvd);
         fontData = H_Cdvd_CacheFindFile("font/font0.fnt", &fileSize);
-        frFontSlotLoad(0, 0, (u32)fontData);
+        frFontSlotLoad(0, NULL, fontData);
     }
 
     gFrFontManager.slots[1] = gFrFontManager.slots[0];
@@ -1269,9 +1267,9 @@ FrFontLineLayout *frFontAppendList(FrFontLineLayout *firstList,
 
 #undef frFontSlotLoad
 // FUN_003B19A0
-void frFontLoadSystemSlot(u32 fontDataAddress)
+void frFontLoadSystemSlot(FrFontFileHeader *fontData)
 {
-  frFontSlotLoad(8, (s32)fontDataAddress, 0);
+  frFontSlotLoad(8, fontData, NULL);
 }
 #undef frFontNodeWidth
 // FUN_003B19D0

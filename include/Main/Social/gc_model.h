@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "rw/rwplcore.h"
+#include "Main/Battle/Panel/sfl_dataTwinTypes.h"
 
 /* Vertex and mesh of the panel tile builder: nine alternating 8/7-point rows make 68 vertices. */
 typedef struct PanelTileVertex
@@ -31,19 +32,26 @@ typedef struct PanelTileMesh
 typedef char PanelTileMesh_size_must_be_0x9a8[
     sizeof(PanelTileMesh) == 0x9a8 ? 1 : -1];
 
-struct PscModel;
+void pscModelDraw(PscModel* model);
+void pscModelSetAxisScale(PscModel* work, const RwV3d* value);
+void pscModelSetSpriteRotation(PscModel* work, const RtQuat* value);
+void pscModelSetPersonaSpriteLocked(PscModel* work);
+void pscModelSetPersonaSpriteRange(PscModel* work);
+void pscModelSetSuitSpriteScale(PscModel* work, f32 value);
+f32 pscModelPanelScale(const PscModel* model, f32 scale);
+void pscModelInitQuadVertices(PscLight* quad);
 void pscModelBuildTileVertices(PanelTileMesh* mesh, struct PscModel* transform);
 void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform);
 
 f32 pscCardSlotX(s32 value, s32 mode);
-void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport);
-void pscPanelWriteVertexColors(void* work, const u8* color);
-void pscModelSetSpriteMesh(void* work, PanelTileMesh* resource);
-void pscModelSetSpritePosition(void* work, const f32* value);
-void pscModelGetSpritePosition(const void* work, f32* value);
+void pscModelScreenPos(const PscModel* unused, const f32* source, f32 scale, RwV3d* out);
+void pscPanelWriteVertexColors(PscLight* quad, const RwRGBA* color);
+void pscModelSetSpriteMesh(PscModel* work, PanelTileMesh* resource);
+void pscModelSetSpritePosition(PscModel* work, const RwV3d* value);
+void pscModelGetSpritePosition(const PscModel* work, RwV3d* value);
 
-void pscModelScreenPosHalfPixel(void* unused, const f32* source, f32 scale, void* viewport);
-void pscPanelSetColor(void* work, const RwRGBA* color);
+void pscModelScreenPosHalfPixel(const PscModel* unused, const f32* source, f32 scale, RwV3d* out);
+void pscPanelSetColor(PscModel* work, const RwRGBA* color);
 
 typedef enum PscModelFlags
 {

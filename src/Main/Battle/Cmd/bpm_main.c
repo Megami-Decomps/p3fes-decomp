@@ -128,12 +128,12 @@ void bpmUpdateLayout(void)
     rect[1] = 100.0f;
     rect[2] = (f32)leftFrame->width;
     rect[3] = (f32)leftFrame->height;
-    bpTexSetQuadRect(&work->glyphs[0], rect);
+    bpTexSetQuadRect(work->glyphs[0].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[0], color);
+    bpTexSetQuadColor(work->glyphs[0].vertices, color);
 
     middleLeft = (f32)leftFrame->width + leftEdge;
     labelRight = (f32)309 + halfWidth;
@@ -144,24 +144,24 @@ void bpmUpdateLayout(void)
     rect[1] = 100.0f;
     rect[2] = middleWidth;
     rect[3] = (f32)leftFrame->height;
-    bpTexSetQuadRect(&work->glyphs[1], rect);
+    bpTexSetQuadRect(work->glyphs[1].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[1], color);
+    bpTexSetQuadColor(work->glyphs[1].vertices, color);
 
     frame = bpTexGetFrame(atlas, 0x44);
     rect[0] = rightEdge;
     rect[1] = 100.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->glyphs[2], rect);
+    bpTexSetQuadRect(work->glyphs[2].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[2], color);
+    bpTexSetQuadColor(work->glyphs[2].vertices, color);
 
     frame = bpTexGetFrame(atlas, 0);
     middleLeft = labelLeft - 86.0f;
@@ -169,12 +169,12 @@ void bpmUpdateLayout(void)
     rect[1] = 54.0f;
     rect[2] = (86.0f + labelRight) - middleLeft;
     rect[3] = (f32)((frame->height * 390) / 100);
-    bpTexSetQuadRect(&work->glyphs[3], rect);
+    bpTexSetQuadRect(work->glyphs[3].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[3], color);
+    bpTexSetQuadColor(work->glyphs[3].vertices, color);
 
     remaining = 0.0f;
     for (line = work->font; line != NULL; line = line->prev) {
@@ -209,23 +209,23 @@ void bpmUpdateLayout(void)
     rect[1] = 91.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->glyphs[4], rect);
+    bpTexSetQuadRect(work->glyphs[4].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[4], color);
+    bpTexSetQuadColor(work->glyphs[4].vertices, color);
 
     rect[0] = (28.0f + ((f32)309 + cornerHalfWidth)) - 16.0f;
     rect[1] = 91.0f;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->glyphs[5], rect);
+    bpTexSetQuadRect(work->glyphs[5].vertices, rect);
     color[0] = 255;
     color[1] = 255;
     color[2] = 255;
     color[3] = 255;
-    bpTexSetQuadColor(&work->glyphs[5], color);
+    bpTexSetQuadColor(work->glyphs[5].vertices, color);
 }
 #pragma pop
 
@@ -311,13 +311,13 @@ void bpmSetLabel(FrFontLineLayout* label)
     frFontSetListColor(label, (u32)-1);
     work->font = label;
     frame = bpTexGetFrame(texture, 0x43);
-    bpTexSetQuadFrame(&work->glyphs[0], frame);
-    bpTexSetQuadFrameMode(&work->glyphs[1], frame, 1);
-    bpTexSetQuadFrame(&work->glyphs[2], bpTexGetFrame(texture, 0x44));
-    bpTexSetQuadFrame(&work->glyphs[3], bpTexGetFrame(texture, 0));
+    bpTexSetQuadFrame(work->glyphs[0].vertices, frame);
+    bpTexSetQuadFrameMode(work->glyphs[1].vertices, frame, 1);
+    bpTexSetQuadFrame(work->glyphs[2].vertices, bpTexGetFrame(texture, 0x44));
+    bpTexSetQuadFrame(work->glyphs[3].vertices, bpTexGetFrame(texture, 0));
     frame = bpTexGetFrame(texture, 0x42);
-    bpTexSetQuadFrame(&work->glyphs[4], frame);
-    bpTexSetQuadFrame(&work->glyphs[5], frame);
+    bpTexSetQuadFrame(work->glyphs[4].vertices, frame);
+    bpTexSetQuadFrame(work->glyphs[5].vertices, frame);
     work->state = 0;
     flags = work->flags | BPM_FLAG_ACTIVE;
     work->flags = flags;

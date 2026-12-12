@@ -57,7 +57,7 @@ typedef struct FldFrameAtomicOutput
     s32 itemCount;      // 0x00. Results of the clump-level query
     s32 count;          // 0x04. Results of the atomic-level query
     void* items[64];    // 0x08
-    void* atomics[64];  // 0x108
+    struct RpAtomic* atomics[64]; // 0x108
 } FldFrameAtomicOutput;
 typedef char FldFrameAtomicOutputSizeCheck[(sizeof(FldFrameAtomicOutput) == 0x208) ? 1 : -1];
 
@@ -92,6 +92,12 @@ void K_FldFrame_CtlRotate(KwlnTask* collisCtlTask, const RwV3d* axis, f32 angle)
 KwlnTask* K_FldFrame_CreateDeathSeTask(KwlnTask* parent, FldUnit* unit);
 u32 K_FldFrame_IsEplLoaded(const KwlnTask* task);
 void K_FldFrame_ClearMovePoints(KwlnTask* task);
+/* Slot -1 refers to the main stream. Nonnegative indices address the queued clones. */
+s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position);
+void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
+void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, s32 index, const RwMatrix* matrix);
+void K_FldFrame_SetEplSlotPosition(KwlnTask* task, s32 index, const RwV3d* position);
+void K_FldFrame_StopEplSlot(KwlnTask* task, s32 index);
 void K_FldFrame_StopAllEplSlots(KwlnTask* task);
 KwlnTask* K_FldFrame_CreateEplTask(KwlnTask* parent, const char* path, u32 duration, HCdvd* cdvd);
 KwlnTask* K_FldFrame_CreateEplDelayTask(KwlnTask* parent);

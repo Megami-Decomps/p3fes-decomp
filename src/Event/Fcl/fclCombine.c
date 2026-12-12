@@ -56,7 +56,7 @@ static char sFclFusionExpFormat[4] = "%d"; // 007CD76C
 static char sFclFusionNameFormat[4] = "%s"; // 007CD750
 static RwRGBA sFclLevelUpShade = {255, 255, 255, 0}; // 007CD768
 extern int printf(const char* fmt, ...);
-u32 fclCmbEffGetModelTask(KwlnTask *task);
+KwlnTask *fclCmbEffGetModelTask(KwlnTask *task);
 /* FUSION_PROTOS */
 
 
@@ -245,7 +245,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
             case FCL_LOAD_MESSAGE_FILE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->messageRequest) != 0) {
                     if (bank->messageRequest != NULL) {
-                        bank->message = bank->messageRequest->fileMemory;
+                        bank->message = bank->messageRequest->request.fileMemory;
                     }
                     loaded = 1;
                 }
@@ -264,7 +264,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
             case FCL_LOAD_BRP_BASE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->brpBaseRequest) != 0) {
                     if (bank->brpBaseRequest != NULL) {
-                        bank->brpBaseData = bank->brpBaseRequest->fileMemory;
+                        bank->brpBaseData = bank->brpBaseRequest->request.fileMemory;
                     }
                     loaded = 1;
                 }
@@ -272,7 +272,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
             case FCL_LOAD_PACKAGE:
                 if (loaded != 0 || H_Cdvd_IsFileLoaded(bank->packageRequest) != 0) {
                     if (bank->packageRequest != NULL) {
-                        bank->package = bank->packageRequest->fileMemory;
+                        bank->package = bank->packageRequest->request.fileMemory;
                     }
                     loaded = 1;
                 }
@@ -1112,7 +1112,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             brpRootLoadResources(work->brpBaseData);
             brpRootSetupPersonaDisplay(bank->personaPanel, work->resultPersona.id);
             levelUpShade = sFclLevelUpShade;
-            psModelFadeColor((KwlnTask *)fclCmbEffGetModelTask(work->effectTask), &levelUpShade, 5);
+            psModelFadeColor(fclCmbEffGetModelTask(work->effectTask), &levelUpShade, 5);
             work->initialBonusExp = work->bonusExp;
             psStatusSetStateON(bank->personaPanel, PS_STATUS_FADE_IN);
             psStatusSetLabelMode(bank->personaPanel, 0);

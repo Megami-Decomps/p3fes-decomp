@@ -55,7 +55,7 @@ u32 datAddItemCount(s16 pcId, s16 itemId, s16 delta);
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
 typedef u32 int3;
 typedef u32 undefined3;
-void frFontSlotLoad(int slotId, int fontData, int resource);
+void frFontSlotLoad(int slotId, FrFontFileHeader *fontData, FrFontFileHeader *resource);
 void frFontLoadDefaultFont(void);
 void frFontReleaseSlots(void);
 void frFontLoadClutStub(void);
@@ -90,7 +90,7 @@ FrFontLineLayout * frFontAppendList(FrFontLineLayout *firstList, FrFontLineLayou
 s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 u32 frFontFadeNodes(FrFontLineLayout* line);
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
-void frFontLoadSystemSlot(u32 fontDataAddress);
+void frFontLoadSystemSlot(FrFontFileHeader *fontData);
 u32 frFontMaskFlags(u32 mask);
 int frFontNodeWidth(FrFontLineLayout *node);
 /* ---- end canonical prototypes ---- */

@@ -131,7 +131,7 @@ typedef struct FldUnitStatusWork
     s32 pad_0000;       // 0x00
     FldUnit* unit;    // 0x04
     s32 effectShown;  // 0x08
-    void* effect;     // 0x0c. Handle in the Field effect task list
+    s32 effect;       // 0x0c. EPL slot index
     u32 lastDamage;   // 0x10. Collision controller distance at the last damage tick
 } FldUnitStatusWork;
 

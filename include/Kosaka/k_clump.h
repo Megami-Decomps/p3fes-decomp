@@ -4,16 +4,20 @@
 #include "rw/rwcore.h"
 #include "Utils.h"
 
+typedef struct RpAtomic RpAtomic;
 typedef struct RpMaterial RpMaterial;
 typedef struct RpClump RpClump;
 typedef struct RpWorld RpWorld;
 typedef struct RpHAnimHierarchy RpHAnimHierarchy;
 typedef struct HCdvd HCdvd;
 
+typedef RpAtomic* (*KAtomicCallback)(RpAtomic* atomic, void* data);
+extern RpClump* func_004916d0(RpClump* clump, KAtomicCallback callback, void* data);
+
 // 44 bytes. Render-list entry used by the field clump material callbacks.
 typedef struct KClumpMaterialNode
 {
-    void* object;                    // 0x00
+    RpAtomic* object;                // 0x00
     u32 fogDisabled;                 // 0x04. 1 when the material carries "per3FogDisable" user data: the draw passes switch fog off around the atomic
     u32 transWall;                   // 0x08. 1 when the material carries "per3TrnsWall" user data: the passes queue a node whose colorScale alpha is in (0, 1) for the blend pass
     f32 colorScale[4];               // 0x0c
@@ -52,12 +56,12 @@ typedef struct KClumpStreamWork
     u32 duration;         // 0x08
     u32 fromMemory;       // 0x0c
     u32 mode;             // 0x10
-    void* stream;         // 0x14
+    struct MdlEffectRoot* stream;         // 0x14
     u32 current;          // 0x18
     u16 currentStatus;    // 0x1c
     u16 pad1e;            // 0x1e
     u32 count;            // 0x20
-    void* queuedStreams[8]; // 0x24
+    struct MdlEffectRoot* queuedStreams[8]; // 0x24
     u32 queuedValues[8];  // 0x44
     u16 queuedStatus[8];  // 0x64
     char path[0x40];      // 0x74
@@ -94,19 +98,19 @@ extern KClumpNodeList gKClumpBlendList; // 008668f0. The field clump material li
 typedef struct KClumpIntPropertyResult
 {
     s32 value;
-    void* frame;
+    RwFrame* frame;
 } KClumpIntPropertyResult;
 
-s32 K_Clump_CountIntUsrData(void* object, const char* name);
+s32 K_Clump_CountIntUsrData(RpClump* object, const char* name);
 /* Retail callers load a0 = 0 before the jal and the callee ignores it. */
 void K_Clump_CreateKillMetricsTask(s32 unused);
 /* Stub: returns NULL; its callers also load a0 = 0 (see K_Clump_CreateKillMetricsTask). */
 void* K_Clump_CreateMetricsDrawTask(s32 unused);
-void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, const char* name, s32 index);
+void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, RpClump* object, const char* name, s32 index);
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name);
 u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name);
 
-void* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value);
+RwFrame* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value);
 
 u32 K_Clump_HasBlendPassEntries(const KClumpFreeState* state);
 void K_Clump_FreeState(KClumpFreeState* state);

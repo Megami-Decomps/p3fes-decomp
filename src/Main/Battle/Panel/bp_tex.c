@@ -84,10 +84,9 @@ typedef struct BpTexSprFrame
  * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData)
  * bytes, fills the frames and creates each raster (bpTexCreateTmxRaster). */
 // FUN_0021C9F0
-void* bpTexCreateFromSpr(void* sprMemory)
+struct BpTexTexture* bpTexCreateFromSpr(struct BpTexSprHeader* source)
 {
     u8* file;
-    const BpTexSprHeader* source;
     BpTexTexture* texture;
     BpTexFrameData* frameBase;
     BpTexSprEntry* rasterTable;
@@ -95,13 +94,12 @@ void* bpTexCreateFromSpr(void* sprMemory)
     s32 i;
     u32 allocationSize;
 
-    file = sprMemory;
-    source = sprMemory;
+    file = (u8*)source;
     allocationSize = 0;
-    allocationSize += 0x14;
+    allocationSize += sizeof(*texture);
     allocationSize += (u32)source->frameCount * sizeof(BpTexFrameData);
     allocationSize += (u32)source->rasterCount * 4;
-    texture = (BpTexTexture*)RwMalloc(allocationSize, rwMEMHINTDUR_GLOBAL);
+    texture = RwMalloc(allocationSize, rwMEMHINTDUR_GLOBAL);
     frameBase = (BpTexFrameData*)(texture + 1);
     texture->frames = frameBase;
     texture->rasters = (RwRaster**)(frameBase + source->frameCount);
@@ -159,9 +157,8 @@ void* bpTexCreateFromSpr(void* sprMemory)
 
 
 // FUN_0021CC20
-void bpTexDestroy(void* textureData)
+void bpTexDestroy(struct BpTexTexture* texture)
 {
-    BpTexTexture* texture = (BpTexTexture*)textureData;
     s32 i;
 
     for (i = 0; i < (s32)texture->rasterCount; i++)
@@ -171,9 +168,8 @@ void bpTexDestroy(void* textureData)
     RwFree(texture);
 }
 // FUN_0021CCA0
-void* bpTexGetFrame(void* textureData, s32 index)
+BpTexFrameData* bpTexGetFrame(const struct BpTexTexture* texture, s32 index)
 {
-    BpTexTexture* texture = (BpTexTexture*)textureData;
 
     if (texture == NULL)
     {
@@ -194,13 +190,11 @@ RwRaster* bpTexGetFrameRaster(const BpTexFrameData* frame)
  * Converts the frame's x/y/width/height into normalised u0,v0,u1,v1 of its raster (rasterWidth/Height) written to
  * uv[4]. */
 // FUN_0021cd00
-void bpTexGetFrameUv(void* frameData, f32* uv)
+void bpTexGetFrameUv(BpTexFrameData* frame, f32* uv)
 {
-    BpTexFrameData* frame;
     BpTexTexture* texture;
     RwRaster* raster;
 
-    frame = (BpTexFrameData*)frameData;
     texture = frame->texture;
     raster = texture->rasters[frame->rasterIndex];
     {
@@ -395,10 +389,8 @@ void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
  * For the four Im2D vertices of the quad: u/v from bpTexGetFrameUv, reciprocalDepth = 1 / camera->nearPlane, depth =
  * RwIm2DGetNearScreenZ(), colours from the frame's corner colours. */
 // FUN_0021D3B0
-void bpTexSetQuadFrame(void* destination, void* frameData)
+void bpTexSetQuadFrame(RwIm2DVertex* quad, BpTexFrameData* frame)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
-    BpTexFrameData* frame = (BpTexFrameData*)frameData;
     RwCamera* camera;
     f32 uv[4];
     f32 reciprocalDepth;
@@ -441,9 +433,8 @@ void bpTexSetQuadFrame(void* destination, void* frameData)
 }
 
 // FUN_0021D890
-void bpTexSetQuadCorners(void* destination, const f32* vertices)
+void bpTexSetQuadCorners(RwIm2DVertex* quad, const f32* vertices)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
     quad[0].u.els.scrVertex.x = vertices[0];
     quad[0].u.els.scrVertex.y = vertices[1];
@@ -456,9 +447,8 @@ void bpTexSetQuadCorners(void* destination, const f32* vertices)
 }
 
 // FUN_0021D8E0
-void bpTexSetQuadRect(void* destination, const f32* rect)
+void bpTexSetQuadRect(RwIm2DVertex* quad, const f32* rect)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
     quad[0].u.els.scrVertex.x = rect[0];
     quad[0].u.els.scrVertex.y = rect[1];
@@ -471,9 +461,8 @@ void bpTexSetQuadRect(void* destination, const f32* rect)
 }
 
 // FUN_0021D950
-void bpTexSetQuadColor(void* destination, const u8* color)
+void bpTexSetQuadColor(RwIm2DVertex* quad, const u8* color)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
     quad[0].u.els.color.r = (f32)color[0];
     quad[0].u.els.color.g = (f32)color[1];
@@ -596,10 +585,8 @@ void bpTexSetQuadRotated(RwIm2DVertex* quad,
  * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via bpTexGetFrameUvMode). */
 // Provisional name: ablation: only banner-a changes (x 200-423, y 104-113, 1,933 px): the thin dark bar joining the two diamond end caps under the 'Strike Attack' banner vanishes and the right cap sits elsewhere; the function has 37 callers and the 0..7 mode values (mirrored UV / colour orders) are not named or read per caller
 // FUN_0021e380
-void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
+void bpTexSetQuadFrameMode(RwIm2DVertex* quad, BpTexFrameData* frame, u32 mode)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
-    BpTexFrameData* frame;
     RwCamera* camera;
     const BpTexColor* firstColor;
     const BpTexColor* secondColor;
@@ -609,7 +596,6 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
     f32 reciprocalDepth;
 
     camera = kwlnGetMainCamera();
-    frame = (BpTexFrameData*)frameData;
     reciprocalDepth = 1.0f / camera->nearPlane;
     switch (mode)
     {
@@ -728,9 +714,8 @@ f32 bpTexGetDepth(s32 duration)
 }
 
 // FUN_0021EAC0
-void bpTexSetQuadDepth(void* destination, f32 value)
+void bpTexSetQuadDepth(RwIm2DVertex* quad, f32 value)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
 
     quad[0].u.els.scrVertex.z = value;
     quad[1].u.els.scrVertex.z = value;
@@ -740,9 +725,8 @@ void bpTexSetQuadDepth(void* destination, f32 value)
 
 // Provisional name: argument is (u0, v0, u1, v1): 'Corners' vs 'Rect' wording
 // FUN_0021EAE0
-void bpTexSetQuadUvCorners(void* destination, const f32* rect)
+void bpTexSetQuadUvCorners(RwIm2DVertex* quad, const f32* rect)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     RwCamera* camera;
     f32 reciprocalDepth;
 
@@ -766,9 +750,8 @@ void bpTexSetQuadUvCorners(void* destination, const f32* rect)
  * u/v of the four vertices from rect = (u, v, width, height) plus reciprocalDepth. */
 // Provisional name: argument is (u, v, w, h)
 // FUN_0021EB80
-void bpTexSetQuadUvRect(void* destination, const f32* rect)
+void bpTexSetQuadUvRect(RwIm2DVertex* quad, const f32* rect)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     RwCamera* camera;
     f32 reciprocalDepth;
 

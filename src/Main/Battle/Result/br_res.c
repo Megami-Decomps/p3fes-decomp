@@ -25,9 +25,6 @@ static BrRes* sBrRes; // puGpffffb61c
 
 extern u8 datGetLevel(s16 pcId);
 extern const char* datGetItemName(s16 id, s16 rank);
-extern void bpTexSetQuadFrame(void* panel, void* frameData);
-extern void bpTexSetQuadRect(void* destination, const float* rect);
-extern void bpTexSetQuadColor(void* destination, const u8* color);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);

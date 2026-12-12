@@ -118,7 +118,7 @@ void mdlFileEffectListClear(u32 *list);
 void mdlEffectListReleaseNodes(u32 *list);
 void mdlEffectListReleaseHandles(u32 *list);
 /* All three retail callers pass the owning model, but this updater does not read it. */ void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
-void mdlSetWrapperValue(int wrapper,u32 value);
+void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
 int mdlFileSelectCacheSlot(u16 type, u16 id);
@@ -1574,17 +1574,17 @@ void mdlAttachmentSetColor(u8 *attachment, void *color)
 
 
 // FUN_0031E270
-void mdlSetWrapperValue(int wrapper,u32 value)
+void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value)
 {
   u32 resource;
 
   u32 result;
 
-  resource = mdlReadResourceHeaderWord((u32 *)wrapper);
+  resource = mdlReadResourceHeaderWord(&wrapper->resource);
 
   result = AfPackCreate(resource,value);
 
-  ((MdlFileAttachment *)wrapper)->handle = result;
+  wrapper->handle = result;
 
   return;
 
@@ -1891,8 +1891,8 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
             if (H_Cdvd_IsFileLoaded(cue->request) != 0) {
                 loaded = owner->cue;
                 request = loaded->request;
-                fileSize = request->fileSize;
-                fileData = request->fileMemory;
+                fileSize = request->request.fileSize;
+                fileData = request->request.fileMemory;
                 copy = RwMalloc(fileSize, 0x40000);
                 loaded->channel = (s32)copy;
                 memcpy(copy, fileData, fileSize);
@@ -2953,7 +2953,7 @@ void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context)
     materialCount = geometry->matList.numMaterials;
     for (materialIndex = 0; materialIndex < materialCount; materialIndex++) {
         if (mdlMatAnimCollectMaterial(geometry->matList.materials[materialIndex], context) == NULL) {
-            geometry->flags |= 0x40;
+            geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
             break;
         }
     }

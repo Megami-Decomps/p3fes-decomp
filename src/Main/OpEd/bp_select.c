@@ -134,7 +134,7 @@ void bpSelectUpdateQuad(void)
     values[1] = work->position.y;
     values[2] = (f32)descriptor->width;
     values[3] = (f32)descriptor->height;
-    bpTexSetQuadRect(&work->quad, values);
+    bpTexSetQuadRect(work->quad.vertices, values);
     if ((work->flags & BP_SELECT_FLAG_HIDING) != 0) {
         if (work->timer < 0x14) {
             alpha = 1.0f - (f32)work->timer / 20.0f;
@@ -150,7 +150,7 @@ void bpSelectUpdateQuad(void)
     color.rgba[1] = 0xff;
     color.rgba[2] = 0xff;
     color.rgba[3] = (u8)(alpha * 255.0f);
-    bpTexSetQuadColor(&work->quad, color.rgba);
+    bpTexSetQuadColor(work->quad.vertices, color.rgba);
 }
 
 // FUN_0027b880
@@ -186,7 +186,7 @@ void bpSelectShow(void)
     K_ASSERT(gBpSelectWork != NULL, 0x27);
     work = gBpSelectWork;
     texture = bpTexGetFrame(bpResGetTexture(2), 0x3a);
-    bpTexSetQuadFrame(&work->quad, texture);
+    bpTexSetQuadFrame(work->quad.vertices, texture);
     work->timer = 0;
     work->flags &= ~2u;
     bpSelectUpdateQuad();

@@ -9,39 +9,9 @@
 #include "Main/Social/gc_res.h"
 #include "Main/Social/gc_model.h"
 
-/* Vertex of the sprite quad (0x24 bytes). */
-typedef struct SflQuadVertex
-{
-    RwV3d position;             /* 0x00 */
-    u8 color[4];                /* 0x0c */
-    u8 pad_10[0xc];
-    f32 u;                      /* 0x1c */
-    f32 v;                      /* 0x20 */
-} SflQuadVertex;
-
-/* Sprite work of the social-link panels (partial). */
-typedef struct SflSprite
-{
-    u32 flags;                  /* 0x000 */
-    u32 kind;                   /* 0x004 */
-    u8 pad_008[0x18];
-    RwV3d position;             /* 0x020 */
-    u8 pad_02c[0xb0];
-    void* resource;             /* 0x0dc */
-    SflQuadVertex vertices[4];  /* 0x0e0 */
-    u32 value;                  /* 0x170 */
-    union {
-        u32 valueB;             /* 0x174 */
-        s16 shortValue;         /* 0x174 */
-    };
-    u8 pad_178[0x1b0];
-    f32 scale;                  /* 0x328 */
-} SflSprite;
-
 
 
 #include "Utils.h"
-#include "Main/Social/gc_modelTwinTypes.h"
 #include "Main/Battle/Panel/sfl_dataTwinTypes.h"
 #include "libc.h"
 #include "rwEngineCalls.h"
@@ -87,15 +57,13 @@ void sflResDestroyPersonaChangeSprite(void);
 
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void pscModelSetAxisScale(void* work, const f32* value);
-void pscModelSetSpriteRotation(void* work, const f32* value);
 
 
 /* Draws one card panel model (three modes: persona, suit, blank) with its textures, colour and alpha. */
 // FUN_0020B250
 void pscModelDraw(PscModel* model)
 {
-    PscColor tint;
+    RwRGBA tint;
     RwMatrix* matrix;
     PscModel* modeZeroModel;
     PscModel* modeOneModel;
@@ -126,64 +94,64 @@ void pscModelDraw(PscModel* model)
     pscBuildModelMatrix(matrix, model);
     if (model->flags & PSC_MODEL_REFRESH_COLORS)
     {
-        pscPanelWriteVertexColors(lightQuad, model->color.c);
+        pscPanelWriteVertexColors(lightQuad, &model->color);
         switch (model->mode)
         {
         case 0:
-            pscPanelWriteVertexColors(modeZeroModel->u.m01.b0, model->color.c);
-            pscPanelWriteVertexColors(modeZeroModel->u.m01.b1, model->color.c);
+            pscPanelWriteVertexColors(modeZeroModel->u.m01.b0, &model->color);
+            pscPanelWriteVertexColors(modeZeroModel->u.m01.b1, &model->color);
             tint = model->color;
-            alpha = model->color.c[3];
+            alpha = model->color.a;
             alphaf = (f32)alpha;
             f = (30.0f * alphaf) / 100.0f;
-            tint.c[3] = (u8)f;
-            pscPanelWriteVertexColors(modeZeroModel->u.m01.b2, tint.c);
-            pscPanelWriteVertexColors(modeZeroModel->u.m01.b3, tint.c);
+            tint.a = (u8)f;
+            pscPanelWriteVertexColors(modeZeroModel->u.m01.b2, &tint);
+            pscPanelWriteVertexColors(modeZeroModel->u.m01.b3, &tint);
             tint = model->color;
-            f = 255.0f * modeZeroModel->u.m01.b8[0].dir.y;
-            tint.c[3] = (u8)f;
-            pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
+            f = 255.0f * modeZeroModel->u.m01.pulse;
+            tint.a = (u8)f;
+            pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, &tint);
             if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
-                tint.c[0] = 0;
-                tint.c[1] = 0;
-                tint.c[2] = 0;
-                pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, tint.c);
+                tint.r = 0;
+                tint.g = 0;
+                tint.b = 0;
+                pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, &tint);
             }
             else
             {
-                pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, model->color.c);
+                pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, &model->color);
             }
             if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
-                tint.c[3] = 0;
-                pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, tint.c);
+                tint.a = 0;
+                pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, &tint);
             }
             else
             {
                 tint = model->color;
-                f = 255.0f * modeZeroModel->u.m01.b8[0].dir.x;
-                tint.c[3] = (u8)f;
-                pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, tint.c);
+                f = 255.0f * modeZeroModel->u.m01.bob;
+                tint.a = (u8)f;
+                pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, &tint);
             }
             break;
         case 1:
-            pscPanelWriteVertexColors(modeOneModel->u.m01.b1, model->color.c);
-            pscPanelWriteVertexColors(modeOneModel->u.m01.b0, model->color.c);
+            pscPanelWriteVertexColors(modeOneModel->u.m01.b1, &model->color);
+            pscPanelWriteVertexColors(modeOneModel->u.m01.b0, &model->color);
             tint = model->color;
-            tint.c[0] = 0;
-            tint.c[1] = 0;
-            tint.c[2] = 0;
-            alpha = tint.c[3];
+            tint.r = 0;
+            tint.g = 0;
+            tint.b = 0;
+            alpha = tint.a;
             alphaf = (f32)alpha;
             f = modeOneModel->u.m01.b3[0].dir.y * (alphaf * modeOneModel->u.m01.b3[0].dir.x);
-            tint.c[3] = (u8)f;
-            pscPanelWriteVertexColors(modeOneModel->u.m01.b2, tint.c);
+            tint.a = (u8)f;
+            pscPanelWriteVertexColors(modeOneModel->u.m01.b2, &tint);
             break;
         case PSC_MODEL_MODE_QUAD:
-            pscPanelWriteVertexColors(modeTwoModel->u.w170, model->color.c);
+            pscPanelWriteVertexColors(modeTwoModel->u.w170, &model->color);
             break;
         }
         model->flags &= ~4;
@@ -192,20 +160,20 @@ void pscModelDraw(PscModel* model)
     {
     case 0:
         tint = model->color;
-        f = ((255.0f * modeZeroModel->u.m01.b8[0].dir.y * (f32)(u32)model->color.c[3]) / 255.0f);
-        tint.c[3] = (u8)f;
-        pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
+        f = ((255.0f * modeZeroModel->u.m01.pulse * (f32)(u32)model->color.a) / 255.0f);
+        tint.a = (u8)f;
+        pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, &tint);
         tint = model->color;
         if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
         {
-            tint.c[3] = 0;
+            tint.a = 0;
         }
         else
         {
-            f = ((255.0f * modeZeroModel->u.m01.b8[0].dir.x * (f32)(u32)model->color.c[3]) / 255.0f);
-            tint.c[3] = (u8)f;
+            f = ((255.0f * modeZeroModel->u.m01.bob * (f32)(u32)model->color.a) / 255.0f);
+            tint.a = (u8)f;
         }
-        pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, tint.c);
+        pscPanelWriteVertexColors(modeZeroModel->u.m01.b6, &tint);
         break;
     }
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, 2);
@@ -367,37 +335,35 @@ void pscModelDraw(PscModel* model)
 }
 
 // FUN_0020c320
-void pscModelScreenPos(s32 unused, const f32* source, f32 scale, void* viewport)
+void pscModelScreenPos(const PscModel* unused, const f32* source, f32 scale, RwV3d* out)
 {
     RwVideoMode size;
     f32* viewWindow;
     f32 panelScale = scale;
-    f32* out = viewport;
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
     func_004ca560(&size, func_004ca5b0());
-    out[0] = panelScale * (viewWindow[0] * (1.0f + (-source[0] / (f32)(size.width >> 1))));
-    out[1] = panelScale * (viewWindow[1] * (1.0f + (-source[1] / (f32)(size.height >> 1))));
-    out[2] = panelScale;
+    out->x = panelScale * (viewWindow[0] * (1.0f + (-source[0] / (f32)(size.width >> 1))));
+    out->y = panelScale * (viewWindow[1] * (1.0f + (-source[1] / (f32)(size.height >> 1))));
+    out->z = panelScale;
 }
 
 // FUN_0020c400
-void pscModelScreenPosHalfPixel(void* unused, const f32* source, f32 scale, void* viewport)
+void pscModelScreenPosHalfPixel(const PscModel* unused, const f32* source, f32 scale, RwV3d* out)
 {
     RwVideoMode size;
     f32* viewWindow;
     f32 panelScale = scale;
-    f32* out = viewport;
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
     func_004ca560(&size, func_004ca5b0());
-    out[0] = panelScale * (viewWindow[0] * (1.0f + (-(source[0] - 0.5f) / (f32)(size.width >> 1))));
-    out[1] = panelScale * (viewWindow[1] * (1.0f + (-(source[1] - 0.5f) / (f32)(size.height >> 1))));
-    out[2] = panelScale;
+    out->x = panelScale * (viewWindow[0] * (1.0f + (-(source[0] - 0.5f) / (f32)(size.width >> 1))));
+    out->y = panelScale * (viewWindow[1] * (1.0f + (-(source[1] - 0.5f) / (f32)(size.height >> 1))));
+    out->z = panelScale;
 }
 
 // FUN_0020c500
-f32 pscModelPanelScale(const f32* value, f32 scale)
+f32 pscModelPanelScale(const PscModel* model, f32 scale)
 {
     RwVideoMode size;
     f32* viewWindow;
@@ -405,28 +371,22 @@ f32 pscModelPanelScale(const f32* value, f32 scale)
 
     viewWindow = &((GcCameraView*)kwlnGetMainCamera())->windowX;
     func_004ca560(&size, func_004ca5b0());
-    return (6.0f * value[11] * (f32)(size.width >> 1)) / (panelScale * viewWindow[0]);
+    return (6.0f * model->axisScale.x * (f32)(size.width >> 1)) / (panelScale * viewWindow[0]);
 }
 
 // FUN_0020c590
-void pscModelSetPersonaSpriteId(void* work, s32 value)
+void pscModelSetPersonaSpriteId(PscModel* work, s32 value)
 {
-    SflSprite* sprite;
-
-    sprite = work;
-    K_ASSERT(sprite->kind == 0, 0x489);
-    sprite->shortValue = (s16)value;
+    K_ASSERT(work->mode == 0, 0x489);
+    work->u.m01.card.personaId = value;
 }
 
 // FUN_0020c5f0
-void pscModelSetSuitSpriteId(void* work, u32 a, u32 b)
+void pscModelSetSuitSpriteId(PscModel* work, u32 a, u32 b)
 {
-    SflSprite* sprite;
-
-    sprite = work;
-    K_ASSERT(sprite->kind == 1, 0x492);
-    sprite->value = a;
-    sprite->valueB = b;
+    K_ASSERT(work->mode == 1, 0x492);
+    work->u.m01.arcanaGroup = a;
+    work->u.m01.card.arcanaIndex = b;
 }
 
 // FUN_0020c660
@@ -448,9 +408,9 @@ f32 pscCardSlotX(s32 value, s32 mode)
 }
 
 // FUN_0020c7a0
-void pscModelSetCameraFrame(void *work, RwFrame *frame)
+void pscModelSetCameraFrame(PscModel* work, RwFrame *frame)
 {
-    ((SflResource*)work)->cameraFrame = frame;
+    work->frame = frame;
 }
 
 
@@ -522,7 +482,7 @@ void pscModelSetCameraFrame(void *work, RwFrame *frame)
  * right, bottom left, top left), white vertex colours, u 0.992 .. 0 and v 0.0078 .. 0.6367 (the card face part of its
  * texture). */
 // FUN_0020c7b0
-void pscModelInitQuadVertices(SflQuadVertex* quad)
+void pscModelInitQuadVertices(PscLight* quad)
 {
     RwV3d topRight;
     RwV3d bottomRight;
@@ -532,43 +492,43 @@ void pscModelInitQuadVertices(SflQuadVertex* quad)
     topRight.x = 3.0f;
     topRight.y = 3.84f;
     topRight.z = 0.0f;
-    quad[0].position = topRight;
+    quad[0].dir = topRight;
     bottomRight.x = 3.0f;
     bottomRight.y = (-3.84f);
     bottomRight.z = 0.0f;
-    quad[1].position = bottomRight;
+    quad[1].dir = bottomRight;
     bottomLeft.x = -3.0f;
     bottomLeft.y = (-3.84f);
     bottomLeft.z = 0.0f;
-    quad[2].position = bottomLeft;
+    quad[2].dir = bottomLeft;
     topLeft.x = -3.0f;
     topLeft.y = 3.84f;
     topLeft.z = 0.0f;
-    quad[3].position = topLeft;
-    quad[0].color[0] = 0xff;
-    quad[0].color[1] = 0xff;
-    quad[0].color[2] = 0xff;
-    quad[0].color[3] = 0xff;
-    quad[1].color[0] = 0xff;
-    quad[1].color[1] = 0xff;
-    quad[1].color[2] = 0xff;
-    quad[1].color[3] = 0xff;
-    quad[2].color[0] = 0xff;
-    quad[2].color[1] = 0xff;
-    quad[2].color[2] = 0xff;
-    quad[2].color[3] = 0xff;
-    quad[3].color[0] = 0xff;
-    quad[3].color[1] = 0xff;
-    quad[3].color[2] = 0xff;
-    quad[3].color[3] = 0xff;
-    quad[0].u = 0.9921875f;
-    quad[1].u = 0.9921875f;
-    quad[2].u = 0.0f;
-    quad[3].u = 0.0f;
-    quad[0].v = 0.0078125f;
-    quad[1].v = 0.63671875f;
-    quad[2].v = 0.63671875f;
-    quad[3].v = 0.0078125f;
+    quad[3].dir = topLeft;
+    quad[0].c[0] = 0xff;
+    quad[0].c[1] = 0xff;
+    quad[0].c[2] = 0xff;
+    quad[0].c[3] = 0xff;
+    quad[1].c[0] = 0xff;
+    quad[1].c[1] = 0xff;
+    quad[1].c[2] = 0xff;
+    quad[1].c[3] = 0xff;
+    quad[2].c[0] = 0xff;
+    quad[2].c[1] = 0xff;
+    quad[2].c[2] = 0xff;
+    quad[2].c[3] = 0xff;
+    quad[3].c[0] = 0xff;
+    quad[3].c[1] = 0xff;
+    quad[3].c[2] = 0xff;
+    quad[3].c[3] = 0xff;
+    quad[0].f1c = 0.9921875f;
+    quad[1].f1c = 0.9921875f;
+    quad[2].f1c = 0.0f;
+    quad[3].f1c = 0.0f;
+    quad[0].f20 = 0.0078125f;
+    quad[1].f20 = 0.63671875f;
+    quad[2].f20 = 0.63671875f;
+    quad[3].f20 = 0.0078125f;
 }
 
 /* Builds the shared triangle index list of the card tile mesh once at start-up (alternating 9 / 8-point rows, 68 vertices). */
@@ -680,22 +640,22 @@ void pscBuildModelMatrix(RwMatrix* output, const PscModel* transform)
 
     rotation = RwMatrixCreate();
     factor = 2.0f /
-             (transform->rotation.x * transform->rotation.x +
-              transform->rotation.y * transform->rotation.y +
-              transform->rotation.z * transform->rotation.z +
-              transform->rotationW * transform->rotationW);
-    scaledX = transform->rotation.x * factor;
-    scaledY = transform->rotation.y * factor;
-    scaledZ = transform->rotation.z * factor;
-    xw = scaledX * transform->rotationW;
-    yw = scaledY * transform->rotationW;
-    zw = scaledZ * transform->rotationW;
-    xx = transform->rotation.x * scaledX;
-    yy = transform->rotation.y * scaledY;
-    zz = transform->rotation.z * scaledZ;
-    yz = transform->rotation.y * scaledZ;
-    xz = transform->rotation.z * scaledX;
-    xy = transform->rotation.x * scaledY;
+             (transform->rotation.imag.x * transform->rotation.imag.x +
+              transform->rotation.imag.y * transform->rotation.imag.y +
+              transform->rotation.imag.z * transform->rotation.imag.z +
+              transform->rotation.real * transform->rotation.real);
+    scaledX = transform->rotation.imag.x * factor;
+    scaledY = transform->rotation.imag.y * factor;
+    scaledZ = transform->rotation.imag.z * factor;
+    xw = scaledX * transform->rotation.real;
+    yw = scaledY * transform->rotation.real;
+    zw = scaledZ * transform->rotation.real;
+    xx = transform->rotation.imag.x * scaledX;
+    yy = transform->rotation.imag.y * scaledY;
+    zz = transform->rotation.imag.z * scaledZ;
+    yz = transform->rotation.imag.y * scaledZ;
+    xz = transform->rotation.imag.z * scaledX;
+    xy = transform->rotation.imag.x * scaledY;
 
     rotation->right.x = 1.0f - (yy + zz);
     rotation->right.y = xy + zw;
@@ -721,51 +681,39 @@ void pscBuildModelMatrix(RwMatrix* output, const PscModel* transform)
 }
 
 // FUN_0020cc80
-void pscPanelSetColor(void* work, const RwRGBA* color)
+void pscPanelSetColor(PscModel* work, const RwRGBA* color)
 {
-    struct Panel {
-        u32 flags;
-        u8 pad[0x3c];
-        RwRGBA color;
-    };
-    struct Panel* panel = (struct Panel*)work;
-
-    panel->color = *color;
-    panel->flags |= 4;
+    work->color = *color;
+    work->flags |= PSC_MODEL_REFRESH_COLORS;
 }
 
 // FUN_0020ccc0
-void pscPanelWriteVertexColors(void* work, const u8* color)
+void pscPanelWriteVertexColors(PscLight* quad, const RwRGBA* color)
 {
-    u8* panel = (u8*)work;
-
-    panel[0x0c] = color[0];
-    panel[0x0d] = color[1];
-    panel[0x0e] = color[2];
-    panel[0x0f] = color[3];
-    panel[0x30] = color[0];
-    panel[0x31] = color[1];
-    panel[0x32] = color[2];
-    panel[0x33] = color[3];
-    panel[0x54] = color[0];
-    panel[0x55] = color[1];
-    panel[0x56] = color[2];
-    panel[0x57] = color[3];
-    panel[0x78] = color[0];
-    panel[0x79] = color[1];
-    panel[0x7a] = color[2];
-    panel[0x7b] = color[3];
+    quad[0].c[0] = color->r;
+    quad[0].c[1] = color->g;
+    quad[0].c[2] = color->b;
+    quad[0].c[3] = color->a;
+    quad[1].c[0] = color->r;
+    quad[1].c[1] = color->g;
+    quad[1].c[2] = color->b;
+    quad[1].c[3] = color->a;
+    quad[2].c[0] = color->r;
+    quad[2].c[1] = color->g;
+    quad[2].c[2] = color->b;
+    quad[2].c[3] = color->a;
+    quad[3].c[0] = color->r;
+    quad[3].c[1] = color->g;
+    quad[3].c[2] = color->b;
+    quad[3].c[3] = color->a;
 }
 
 // FUN_0020cd50
-void pscModelSetSpriteMesh(void* work, PanelTileMesh* resource)
+void pscModelSetSpriteMesh(PscModel* work, PanelTileMesh* resource)
 {
-    SflSprite* sprite;
-
-    sprite = work;
     pscModelInitTileMesh(resource);
-    sprite->resource = resource;
-    sprite->flags |= 8;
+    work->tileMesh = resource;
+    work->flags |= PSC_MODEL_TILE_MESH;
 }
 
 #pragma push
@@ -856,7 +804,7 @@ void pscModelBuildTileVertices(PanelTileMesh* mesh, PscModel* transform)
     s32 even;
     PanelTileVertex* dst;
     PanelCameraFrame* view;
-    u8* rgba;
+    RwRGBA* rgba;
     RwMatrix* cam;
     f32 dot;
     f32 fx;
@@ -899,7 +847,7 @@ void pscModelBuildTileVertices(PanelTileMesh* mesh, PscModel* transform)
         RwMatrixRotate(cam, &flipAxis, 180.0f, 1);
         mesh->flags |= 1;
     }
-    rgba = transform->color.c;
+    rgba = &transform->color;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 100.0f;
@@ -995,7 +943,7 @@ void pscModelBuildTileVertices(PanelTileMesh* mesh, PscModel* transform)
                 {
                     combined = 1.0f;
                 }
-                abyte = rgba[3];
+                abyte = rgba->a;
                 af = (f32)(u32)abyte;
                 scaled = af * combined;
                 shade = scaled;
@@ -1036,57 +984,48 @@ void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
 }
 
 // FUN_0020D630
-void pscModelSetAxisScale(void* work, const f32* value)
+void pscModelSetAxisScale(PscModel* work, const RwV3d* value)
 {
-    ((SflResource*)work)->axisScale = *(const Vec3*)value;
+    work->axisScale = *value;
 }
 
 // FUN_0020D650
-void pscModelSetSpritePosition(void* work, const f32* value)
+void pscModelSetSpritePosition(PscModel* work, const RwV3d* value)
 {
-    ((SflResource*)work)->position = *(const Vec3*)value;
+    work->position = *value;
 }
 
 // FUN_0020D670
-void pscModelGetSpritePosition(const void* work, f32* value)
+void pscModelGetSpritePosition(const PscModel* work, RwV3d* value)
 {
-    *(RwV3d*)value = ((const SflSprite*)work)->position;
+    *value = work->position;
 }
 
 // FUN_0020D690
-void pscModelSetSpriteRotation(void* work, const f32* value)
+void pscModelSetSpriteRotation(PscModel* work, const RtQuat* value)
 {
-    ((SflResource*)work)->rotation = *(const Vec4*)value;
+    work->rotation = *value;
 }
 
 // FUN_0020d6c0
-void pscModelSetPersonaSpriteLocked(void* work)
+void pscModelSetPersonaSpriteLocked(PscModel* work)
 {
-    SflSprite* sprite;
-
-    sprite = work;
-    K_ASSERT(sprite->kind == 0, 0x677);
-    sprite->value |= 1;
+    K_ASSERT(work->mode == 0, 0x677);
+    work->u.m01.arcanaGroup |= PSC_PERSONA_LEVEL_LOCKED;
 }
 
 // Provisional name: What the two bits (value |= 2, flags |= 2) change visually on the marked card
 // FUN_0020d710
-void pscModelSetPersonaSpriteRange(void* work)
+void pscModelSetPersonaSpriteRange(PscModel* work)
 {
-    SflSprite* sprite;
-
-    sprite = work;
-    K_ASSERT(sprite->kind == 0, 0x67e);
-    sprite->value |= 2;
-    sprite->flags |= 2;
+    K_ASSERT(work->mode == 0, 0x67e);
+    work->u.m01.arcanaGroup |= 2;
+    work->flags |= PSC_MODEL_ROTATING_OVERLAY;
 }
 /* W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */
 // FUN_0020d770
-void pscModelSetSuitSpriteScale(void* work, f32 value)
+void pscModelSetSuitSpriteScale(PscModel* work, f32 value)
 {
-    SflSprite* sprite;
-
-    sprite = work;
-    K_ASSERT(sprite->kind == 1, 0x686);
-    sprite->scale = value;
+    K_ASSERT(work->mode == 1, 0x686);
+    work->u.m01.b3[0].dir.x = value;
 }

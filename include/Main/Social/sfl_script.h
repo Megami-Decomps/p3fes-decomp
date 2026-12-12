@@ -22,7 +22,6 @@ typedef struct SflScriptWork
 typedef char SflScriptWork_size_must_be_0x18[
     sizeof(SflScriptWork) == 0x18 ? 1 : -1];
 
-void sflCursorInit(void* cursor);
 
 void sflScriptInit(SflScriptWork* work);
 void sflScriptClearWork(void);

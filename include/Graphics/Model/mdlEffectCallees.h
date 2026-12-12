@@ -8,23 +8,22 @@
 
 
 
-u32 func_00491880(void);
+struct RpAtomic* func_00491880(void);
 
 u32 FUN_004920a0(u32 handle);
 
-u32 func_00493710(u32 a, u32 triangleCount, u32 format);
+struct RpGeometry* func_00493710(u32 a, u32 triangleCount, u32 format);
 
-u32 func_00494be0(void);
+struct RpMaterial* func_00494be0(void);
 
 RwFrame* func_004caf10(void);
 
-void FUN_004cb7f0(u32 frame, void *matrix, u32 combineOp);
 
 
 
 
 
 
-void RpClumpForAllAtomics(u32 clump, void *callback, void *data);
+void RpClumpForAllAtomics(struct RpClump* clump, void *callback, void *data);
 
 #endif

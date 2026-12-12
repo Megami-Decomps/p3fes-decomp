@@ -45,36 +45,12 @@ typedef struct CampEquipDrawWork
     s32 entryCount;                       /* 0x2ac */
     struct MaestroBlobNode* equipmentAtlas; /* 0x2b0 */
     struct MaestroBlobNode* effectAtlas;   /* 0x2b4 */
-    struct CampMenuDrawItem* mainRecords;  /* 0x2b8 */
-    struct CampMenuDrawItem* subRecords;   /* 0x2bc */
-    struct CampMenuDrawItem* banner;       /* 0x2c0 */
+    struct GsTransition* mainRecords;  /* 0x2b8 */
+    struct GsTransition* subRecords;   /* 0x2bc */
+    struct GsTransition* banner;       /* 0x2c0 */
 } CampEquipDrawWork;
 typedef char CampEquipDrawWorkSizeCheck[(sizeof(CampEquipDrawWork) == 0x2c4) ? 1 : -1];
 
-typedef struct CampMainDrawItem CampMainDrawItem;
-
-/* The 0x44-byte Camp list-renderer record. Transition setup writes the
- * interpolation fields; the draw callbacks consume the settled fields. */
-struct CampMainDrawItem
-{
-    u32 owner;             /* 0x00 */
-    u32 active;            /* 0x04 */
-    void* resource0;       /* 0x08 */
-    void* resource1;       /* 0x0c */
-    void* resource2;       /* 0x10 */
-    void* resource3;       /* 0x14 */
-    u32 progress;          /* 0x18 */
-    u32 startFrame;        /* 0x1c */
-    u32 endFrame;          /* 0x20 */
-    f32 spriteScale;       /* 0x24 */
-    f32 startX;            /* 0x28 */
-    f32 startY;            /* 0x2c */
-    f32 scrollX;           /* 0x30 */
-    f32 scrollY;           /* 0x34 */
-    CampVec2 position;     /* 0x38: settled draw position */
-    u32 alpha;             /* 0x40 */
-};
-typedef char CampMainDrawItemSizeCheck[(sizeof(CampMainDrawItem) == 0x44) ? 1 : -1];
 
 // Work of the "H_CampStatusPersonaDraw" task (h_campStatusUpdatePersonaDrawTask).
 typedef struct CampStatusPersonaDrawWork
@@ -92,8 +68,8 @@ typedef struct CampStatusPersonaDrawWork
     struct HCdvd* cdvd;                // 0x50
     KwlnTask* child;                    // 0x54
     struct MaestroBlobNode* resources[3]; // 0x58
-    CampMainDrawItem* listSprites;      // 0x64
-    CampMainDrawItem* detailSprites;    // 0x68
+    struct GsTransition* listSprites;      // 0x64
+    struct GsTransition* detailSprites;    // 0x68
 } CampStatusPersonaDrawWork;
 typedef char CampStatusPersonaDrawWorkSizeCheck[(sizeof(CampStatusPersonaDrawWork) == 0x6c) ? 1 : -1];
 
@@ -129,8 +105,8 @@ void h_campStatusDrawStatusTransition(CampVec2 position, f32 alpha,
 void h_campStatusDrawStatus(CampVec2 position, CampVec2 unused,
                             f32 alpha, s16 pcId, s32 fade);
 void h_campStatusDrawTransition(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 frame);
-void h_campStatusDrawEntering(CampVec2 position, f32 scale, void* personaData, s32 frame);
-void h_campStatusDrawSteady(CampVec2 position, f32 scale, void* personaData, s32 alpha);
+void h_campStatusDrawEntering(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 frame);
+void h_campStatusDrawSteady(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alpha);
 void h_campStatusDrawStatBarsPanel(CampVec2 position, f32 scale, DatPersonaWork* persona,
                   s32 alpha);
 void h_campStatusDrawPersonaStatPanel(CampVec2 position, f32 depth, const CampStatPreview* preview,

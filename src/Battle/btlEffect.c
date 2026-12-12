@@ -815,9 +815,9 @@ u32 btlEffectUpdateLoadPacket(void* workData)
             bank = H_Cdvd_Request(gBtlEffectBedPaths[secondIndex], 0);
             H_Cdvd_ReadSync(bank);
             gBtl->effectFormations[secondIndex] = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
-            data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
-            size = bank->fileSize;
-            memcpy(data, bank->fileMemory, size);
+            data = RwMalloc(bank->request.fileSize, rwMEMHINTDUR_GLOBAL);
+            size = bank->request.fileSize;
+            memcpy(data, bank->request.fileMemory, size);
             btlFormationSetSlot(gBtl->effectFormations[secondIndex], data);
             H_Cdvd_Destroy(bank);
         }
@@ -856,9 +856,9 @@ void btlEffectLoadShadowFormations(void)
         bank = H_Cdvd_Request(gBtlEffectShadowBedPaths[index], 0);
         H_Cdvd_ReadSync(bank);
         gBtlShadowFormations[index] = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
-        data = RwMalloc(bank->fileSize, rwMEMHINTDUR_GLOBAL);
-        size = bank->fileSize;
-        memcpy(data, bank->fileMemory, size);
+        data = RwMalloc(bank->request.fileSize, rwMEMHINTDUR_GLOBAL);
+        size = bank->request.fileSize;
+        memcpy(data, bank->request.fileMemory, size);
         btlFormationSetSlot(gBtlShadowFormations[index], data);
         H_Cdvd_Destroy(bank);
     }

@@ -4,7 +4,7 @@
 #include "datCalendar.h"
 
 /* Camp system menu task work, allocated at 001548a0. */
-struct CampMenuDrawItem;
+struct GsTransition;
 struct MaestroBlobNode;
 struct HSfdAsyncEntry;
 struct RwTexture;
@@ -24,7 +24,7 @@ typedef struct CampSystemMenuWork
     s32 selectedRow;                          // 0x04
     struct KwlnTask* taskHandle;              // 0x08 task made by the Camp sprite-setup file task creator
     GsTransition* transitions;                // 0x0c
-    struct CampMenuDrawItem* entries;          // 0x10
+    struct GsTransition* entries;          // 0x10
     struct MaestroBlobNode* drawResources[2];  // 0x14
     struct HSfdAsyncEntry* textureRequest;     // 0x1c
     struct RwTexture* texture;                 // 0x20

@@ -296,6 +296,34 @@ enum EvtTextStyle {
 #define EVT_SPRITE_FIELD_SCALE_W 7
 #define EVT_SPRITE_FIELD_SCALE_H 8
 
+/* Top-left coordinates of the list boxes built by the event editor. */
+#define EVT_EDIT_BUSTUP_BOX_X 16
+#define EVT_EDIT_BUSTUP_BOX_Y 64
+#define EVT_EDIT_LIGHT_BOX_X 200
+#define EVT_EDIT_LIGHT_BOX_Y 320
+#define EVT_EDIT_FIELD_BOX_X 240
+#define EVT_EDIT_FIELD_BOX_Y 128
+#define EVT_EDIT_MOVE_BOX_X 170
+#define EVT_EDIT_MOVE_BOX_Y 300
+#define EVT_EDIT_CAMERA_BOX_X 16
+#define EVT_EDIT_CAMERA_BOX_Y 96
+#define EVT_EDIT_CHILD_BOX_X 190
+#define EVT_EDIT_CHILD_BOX_Y 256
+
+/* Integer row IDs from the descriptor order in the matching evtMenuOpen*Window. */
+#define EVT_EDIT_BUSTUP_ROW_NUMBER 2
+#define EVT_EDIT_BUSTUP_ROW_OUTFIT 3
+#define EVT_EDIT_BUSTUP_ROW_EXPRESSION 4
+#define EVT_EDIT_LIGHT_ROW_DIR_Y 6
+#define EVT_EDIT_LIGHT_ROW_DIR_X 7
+#define EVT_EDIT_FIELD_NO_ROW_FBN 2
+#define EVT_EDIT_FIELD_NO_ROW_ENV 3
+#define EVT_EDIT_EFFECT_CREATE_ROW_DRAW_2D 2
+#define EVT_EDIT_PADACT_ROW_ON_TIME 2
+#define EVT_EDIT_PADACT_ROW_OFF_TIME 3
+#define EVT_EDIT_UNIT_ALPHA_ROW_SPECIAL 2
+#define EVT_EDIT_EFFECT_ALPHA_ROW_ALPHA 2
+
 #define EVT_CHILD_RESULT_NODE_OFFSET (-4)
 #define EVT_CHILD_RESULT_DELETE      (-2)
 

@@ -3,6 +3,7 @@
 
 #include "Battle/btlTarget.h"
 #include "Battle/btlActionHitFlags.h"
+#include "rw/std/stddef.h"
 typedef struct BtlUnit BtlUnit;
 
 // 28 bytes
@@ -135,6 +136,23 @@ typedef struct BtlTargetSelection
 } BtlTargetSelection;
 
 // 1200 bytes
+/* Passed by address to btlTargetClearWork. The 32 result rows follow this header. */
+typedef struct BtlActionResolution
+{
+    u8 resultCount;          // 0x00. Stored result rows, not target count or weapon strikes
+    u8 hitClass;               // 0x01 // Provisional name: hit class versus number of strikes: one reader uses it as the strike loop bound, and resultCount already holds the number of results so the two must not be confused
+    u8 resultFlags;          // 0x02
+    u8 unkData3b[0x01];
+    u16 hitOutcome;          // 0x04. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
+    u16 hitKind;             // 0x06. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
+    u32 targetSurvived;              // 0x08. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
+    s32 repelled;            // 0x0c. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
+    u32 unusableReason;              // 0x10 // Provisional name: runev2 fa1-* and btlTargetCalcActionResults hooks: +0xd8 was 0 in every one of ~160 calls and watcher samples; no unusable skill was chosen in any route
+    s16 messageId;           // 0x14. Banner selector: command text, result or failure row, or skill name (base 0x1000)
+    s16 voiceEventId;        // 0x16. BtlSoundEvent for the action, or -1
+} BtlActionResolution;
+typedef char BtlActionResolutionSize[sizeof(BtlActionResolution) == 0x18 ? 1 : -1];
+
 struct BtlAction
 {
     u64 uid;                 // 0x00
@@ -158,17 +176,7 @@ struct BtlAction
     u16 rand;                // 0x36
     BtlTarget target;        // 0x38
     BtlTargetSelection selection; // 0x88
-    u8 resultCount;          // 0xc8. Stored result rows, not target count or weapon strikes
-    u8 hitClass;               // 0xc9 // Provisional name: hit class versus number of strikes: one reader uses it as the strike loop bound, and resultCount already holds the number of results so the two must not be confused
-    u8 resultFlags;          // 0xca
-    u8 unkData3b[0x01];
-    u16 hitOutcome;          // 0xcc. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
-    u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
-    u32 targetSurvived;              // 0xd0. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
-    s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
-    u32 unusableReason;              // 0xd8 // Provisional name: runev2 fa1-* and btlTargetCalcActionResults hooks: +0xd8 was 0 in every one of ~160 calls and watcher samples; no unusable skill was chosen in any route
-    s16 messageId;           // 0xdc. Banner selector: command text, result or failure row, or skill name (base 0x1000)
-    s16 voiceEventId;        // 0xde. BtlSoundEvent for the action, or -1
+    BtlActionResolution resolution; // 0xc8
     BtlTargetResult results[32]; // 0xe0
     u16 skillId;             // 0x460
     u8 badStatusTurns[0x18]; // 0x462. Turns each bad status has lasted, saturating at 0xff
@@ -190,13 +198,15 @@ struct BtlAction
     s16 roundUpTimer;        // 0x490
     u8 unkData4[0x02];
     BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
-    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: runev2 fa1-*: 0 in all 4 all-out attacks (skill ids 0x141 in 3, 0x140 in 1; never the 0x14b+n 'L' variant that a 1 selects), InitRoundUp never ran in the relent run; BtlAction.targetSurvived (itself provisional) feeds it
+    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: runev2 fa1-*: 0 in all 4 all-out attacks (skill ids 0x141 in 3, 0x140 in 1; never the 0x14b+n 'L' variant that a 1 selects), InitRoundUp never ran in the relent run; BtlAction.resolution.targetSurvived (itself provisional) feeds it
     u16 stateAfterEvt;       // 0x49c
     u32 (*evtFunc)(void);    // 0x4a0
     BtlAction* next;         // 0x4a4
     BtlAction* prev;         // 0x4a8
     s32 pad_04ac;             // 0x4ac
 };
+typedef char BtlActionResolutionLayout[offsetof(BtlAction, resolution) == 0xC8 &&
+    offsetof(BtlAction, resolution.messageId) == 0xDC && offsetof(BtlAction, results) == 0xE0 ? 1 : -1];
 
 #define BTLACTION_ACTIVE_REWARDED 0x20
 

@@ -325,7 +325,7 @@ void btlCameraInit(void);
 void btlCameraClearActionRefs(BtlAction* action);
 u16 btlCameraGetState(void);
 void btlCameraFreeCurveSpline(void);
-void btlCameraLookAtQuat(void* out, const void* first, const void* second, const RwV3d* config);
+void btlCameraLookAtQuat(RtQuat* out, const void* position, const RwV3d* focus, const RwV3d* up);
 void btlCameraKeyFrameCopy(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraKeyFrameCopy2(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);
 void btlCameraKeyFrameCopy3(BtlCameraKeyFrame *destination, const BtlCameraKeyFrame *source);

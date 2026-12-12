@@ -91,8 +91,6 @@ extern const char gFldAreaNames[][0x1A];
 #include "Kosaka/k_assert.h"
 #include "Script/scrScriptProcess.h"
 #include "libm.h"
-extern s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
-extern void K_FldFrame_SetEplSlotStatus(KwlnTask* task, s32 index, u16 value);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 

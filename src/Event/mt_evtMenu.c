@@ -22,8 +22,6 @@
  * prototyped call does not (measured: 20 edit instructions in evtMenuEditWindowPage with the prototype). */
 void mtMiscRequestDebugQuad();
 /* Value slots of an edit window (the debug box): integer and float entries. */
-extern s32* func_001a41b0(u32 window, s32 index);
-extern f32* sdkLboxGetFloatValuePtr(u32 window, s32 id);
 /* The position and target the camera pages store with SELECT and restore with START. */
 extern RwV3d gEvtSavedPosition;
 extern RwV3d gEvtSavedTarget;
@@ -182,7 +180,7 @@ extern u8 sNullText[5];
 extern s32 gEvtBezierPointCursor;
 /* The event menu's resource picker (evtMenuOpenUnitPickWindow): its list-box window, the value field of that window, the resource ids it lists
  * (up to 0x1e, from resource lists 3 and 1), how many there are and which one is selected. */
-static u32 sResPickWindow;
+static KwlnTask* sResPickWindow;
 static s32* sResPickValueField;
 static u32 sResPickSelected;
 static s32 sResPickCount;
@@ -2005,7 +2003,7 @@ u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     break;
   }
   if (!result) {
-    KwlnTask* window = (KwlnTask*)menu->editWindow;
+    KwlnTask* window = menu->editWindow;
     if (window != NULL) {
       dds3KillProcess(window, 1);
       menu->editWindow = 0;
@@ -2058,30 +2056,30 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     page = menu->value16c;
     switch (page) {
     case EVT_EDIT_WINDOW_BUSTUP:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
-        menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
-        menu->fields.i[4] = *func_001a41b0(menu->editWindow, 4);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_BUSTUP_ROW_NUMBER);
+        menu->fields.i[3] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_BUSTUP_ROW_OUTFIT);
+        menu->fields.i[4] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_BUSTUP_ROW_EXPRESSION);
         mtMiscRequestDebugQuad(menu, menu->fields.i[0], menu->fields.i[1]);
         break;
     case 1:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 2);
         mtMiscRequestDebugQuad(menu, menu->fields.i[0], menu->fields.i[1]);
         break;
     case EVT_EDIT_WINDOW_FIELD_NO:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
-        menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_FIELD_NO_ROW_FBN);
+        menu->fields.i[3] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_FIELD_NO_ROW_ENV);
         break;
     case EVT_EDIT_WINDOW_PC_CONTROL:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
         break;
     case EVT_EDIT_WINDOW_USE_COUNTER:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
         break;
     case EVT_EDIT_WINDOW_LIGHT:
         menu->fields.f[0] = *sdkLboxGetFloatValuePtr(menu->editWindow, 0);
@@ -2090,8 +2088,8 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         menu->fields.f[3] = *sdkLboxGetFloatValuePtr(menu->editWindow, 3);
         menu->fields.f[4] = *sdkLboxGetFloatValuePtr(menu->editWindow, 4);
         menu->fields.f[5] = *sdkLboxGetFloatValuePtr(menu->editWindow, 5);
-        menu->fields.f[6] = (f32)*func_001a41b0(menu->editWindow, 6);
-        menu->fields.f[7] = (f32)*func_001a41b0(menu->editWindow, 7);
+        menu->fields.f[6] = (f32)*(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_LIGHT_ROW_DIR_Y);
+        menu->fields.f[7] = (f32)*(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_LIGHT_ROW_DIR_X);
         ambient.r = menu->fields.f[0];
         ambient.g = menu->fields.f[1];
         ambient.b = menu->fields.f[2];
@@ -2123,21 +2121,21 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         evtMenuFlyCameraStep(menu);
         break;
     case 5:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 2);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 3);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 4);
-        menu->fields.i[3] = *func_001a41b0(menu->editWindow, 5);
-        menu->fields.i[4] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[5] = *func_001a41b0(menu->editWindow, 1);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 2);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 3);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 4);
+        menu->fields.i[3] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 5);
+        menu->fields.i[4] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[5] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
         break;
     case EVT_EDIT_WINDOW_EFFECT_CREATE:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_EFFECT_CREATE_ROW_DRAW_2D);
         break;
     case EVT_EDIT_WINDOW_EFFECT_MOVE:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
         break;
     case EVT_EDIT_WINDOW_MOVE_POSITION: {
         RwV3d hit;
@@ -2244,31 +2242,31 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         break;
     }
     case 18:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
         break;
     case EVT_EDIT_WINDOW_PADACT:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
-        menu->fields.i[3] = *func_001a41b0(menu->editWindow, 3);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_PADACT_ROW_ON_TIME);
+        menu->fields.i[3] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_PADACT_ROW_OFF_TIME);
         break;
     case EVT_EDIT_WINDOW_UNIT_ALPHA:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_UNIT_ALPHA_ROW_SPECIAL);
         break;
     case EVT_EDIT_WINDOW_EFFECT_ALPHA:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
-        menu->fields.i[1] = *func_001a41b0(menu->editWindow, 1);
-        menu->fields.i[2] = *func_001a41b0(menu->editWindow, 2);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
+        menu->fields.i[1] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 1);
+        menu->fields.i[2] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, EVT_EDIT_EFFECT_ALPHA_ROW_ALPHA);
         break;
     case EVT_EDIT_WINDOW_UNIT_SCALE:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
         menu->fields.f[1] = *sdkLboxGetFloatValuePtr(menu->editWindow, 1);
         break;
     case EVT_EDIT_WINDOW_SPU_FILE:
-        menu->fields.i[0] = *func_001a41b0(menu->editWindow, 0);
+        menu->fields.i[0] = *(s32*)sdkLboxGetValuePtr(menu->editWindow, 0);
         break;
     case EVT_EDIT_WINDOW_CAMERA_DIRECT:
         snapshot = (ResrcType07*)MT_Scene_GetRes(EVT_CAMERA_RES_SECONDARY);
@@ -2320,7 +2318,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
         if (menu->editWindow != 0) {
-            kwlnTaskDestroyWithHierarchy((KwlnTask*)menu->editWindow);
+            kwlnTaskDestroyWithHierarchy(menu->editWindow);
             menu->editWindow = 0;
             switch (page) {
             case EVT_EDIT_WINDOW_LIGHT:
@@ -2341,13 +2339,13 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
             evtSetCameraMode(menu, EVT_CAMERA_MODE_SECONDARY);
             break;
         }
-        kwlnTaskDestroyWithHierarchy((KwlnTask*)menu->editWindow);
+        kwlnTaskDestroyWithHierarchy(menu->editWindow);
         menu->editWindow = 0;
         return 1;
     }
     if (result == 0) {
         if (menu->editWindow != 0) {
-            dds3KillProcess((KwlnTask*)menu->editWindow, 1);
+            dds3KillProcess(menu->editWindow, 1);
             menu->editWindow = 0;
         }
         return 1;
@@ -9081,7 +9079,7 @@ void evtMenuWindowDebugCallback(void* value)
 /* Opens the value window of a B_UP (bust-up) child: position X / Y, bust-up number, clothes (FUKU) and expression
  * (HYOUJOU). */
 // FUN_00385BD0
-u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow)
+KwlnTask* evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow)
 {
     static const KWindowEntryDescriptor descriptors[5] = {
         {"X", 3, NULL, 0, -1024, 1024, 0, evtMenuWindowDebugCallback},
@@ -9092,24 +9090,24 @@ u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow)
     };
     u32 value;
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(parentWindow, 0x10, 0x40);
-    FUN_001a3dc0(window, descriptors, 5);
+    KwlnTask* window;
+    window = sdkLboxCreate(parentWindow, EVT_EDIT_BUSTUP_BOX_X, EVT_EDIT_BUSTUP_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 5);
     sdkLboxSetRequest(window, 1);
     value = menu->fields.i[0];
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     value = menu->fields.i[1];
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value;
     value = menu->fields.i[2];
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_BUSTUP_ROW_NUMBER);
     *field = value;
     value = menu->fields.i[3];
-    field = (u32*)FUN_001a41b0(window, 3);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_BUSTUP_ROW_OUTFIT);
     *field = value;
     value = menu->fields.i[4];
-    field = (u32*)FUN_001a41b0(window, 4);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_BUSTUP_ROW_EXPRESSION);
     *field = value;
     menu->value16c = 0;
     return window;
@@ -9118,7 +9116,7 @@ u32 evtMenuOpenBustupWindow(EvtEventWork* menu, KwlnTask* parentWindow)
 
 /* Opens the ambient + directional light value window of a SLIGHT child (window kind 4), previewed live on the scene. */
 // FUN_00385CD0
-u32 evtMenuOpenLightWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenLightWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[8] = {
         {"AMB R", 4, NULL, 0, 0, 1, 0, NULL},
@@ -9130,14 +9128,14 @@ u32 evtMenuOpenLightWindow(EvtEventWork* menu)
         {"DIR Y", 3, NULL, 0, 0, 359, 0, NULL},
         {"DIR X", 3, NULL, 0, 0, 359, 0, NULL},
     };
-    u32 window;
+    KwlnTask* window;
     int intValue;
     u32* floatField;
     int* intField;
     float unused;
     float value;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 200, 0x140);
-    FUN_001a3dc0(window, descriptors, 8);
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_LIGHT_BOX_X, EVT_EDIT_LIGHT_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 8);
     sdkLboxSetRequest(window, 1);
     value = menu->fields.f[0];
     floatField = (u32*)sdkLboxGetFloatValuePtr(window, 0);
@@ -9158,10 +9156,10 @@ u32 evtMenuOpenLightWindow(EvtEventWork* menu)
     floatField = (u32*)sdkLboxGetFloatValuePtr(window, 5);
     *(float *)floatField = value;
     intValue = (int)menu->fields.f[6];
-    intField = (int*)FUN_001a41b0(window, 6);
+    intField = sdkLboxGetValuePtr(window, EVT_EDIT_LIGHT_ROW_DIR_Y);
     *intField = intValue;
     intValue = (int)menu->fields.f[7];
-    intField = (int*)FUN_001a41b0(window, 7);
+    intField = sdkLboxGetValuePtr(window, EVT_EDIT_LIGHT_ROW_DIR_X);
     *intField = intValue;
     return window;
 }
@@ -9169,7 +9167,7 @@ u32 evtMenuOpenLightWindow(EvtEventWork* menu)
 
 /* Opens the value window for the scene's field destination (major, minor, FBN and ENV numbers). */
 // FUN_00385E20
-u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenFieldNoWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[4] = {
         {"FIELD MAJOR NO", 3, NULL, 1, 0, 255, 0, NULL},
@@ -9179,40 +9177,40 @@ u32 evtMenuOpenFieldNoWindow(EvtEventWork* menu)
     };
     u32 value;
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
-    FUN_001a3dc0(window, descriptors, 4);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 4);
     sdkLboxSetRequest(window, 1);
     value = menu->fields.i[0];
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     value = menu->fields.i[1];
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value;
     value = menu->fields.i[2];
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_FIELD_NO_ROW_FBN);
     *field = value;
     value = menu->fields.i[3];
-    field = (u32*)FUN_001a41b0(window, 3);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_FIELD_NO_ROW_ENV);
     *field = value;
     return window;
 }
 
 
 // FUN_00385F00
-u32 evtMenuOpenPcControlWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenPcControlWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"PC CONTROL?", 2, NULL, 0, 0, 1, 0, NULL},
     };
     int value;
     int* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
-    FUN_001a3dc0(window, descriptors, 1);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     value = menu->sceneInfo.pcControl;
-    field = (int*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = (int)value;
     return window;
 }
@@ -9220,7 +9218,7 @@ u32 evtMenuOpenPcControlWindow(EvtEventWork* menu)
 
 /* Opens the value window of a P3EFF CREATE child (effect bank, effect number, draw 2D flag), window kind 6. */
 // FUN_00385F90
-u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenEffectCreateWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"BANK   NO", 3, NULL, 1, 0, 16, 0, NULL},
@@ -9229,26 +9227,26 @@ u32 evtMenuOpenEffectCreateWindow(EvtEventWork* menu)
     };
     u32 value;
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, descriptors, 3);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 6;
     value = menu->fields.i[0];
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     value = menu->fields.i[1];
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value;
     value = menu->fields.i[2];
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_EFFECT_CREATE_ROW_DRAW_2D);
     *field = value;
     return window;
 }
 
 
 // FUN_00386060
-u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[2] = {
         {"BANK   NO", 3, NULL, 1, 0, 16, 0, NULL},
@@ -9256,16 +9254,16 @@ u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
     };
     u32 value;
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, descriptors, 2);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 2);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 7;
     value = menu->fields.i[0];
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     value = menu->fields.i[1];
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value;
     return window;
 }
@@ -9281,11 +9279,11 @@ void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 
 
 // FUN_00386130
-u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
+KwlnTask* evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, gEvtMovePosWindowDescriptors, 1);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    sdkLboxAddDescriptors(window, gEvtMovePosWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 8;
     gEvtWindowPosition = *position;
@@ -9304,12 +9302,12 @@ void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 
 
 // FUN_00386230
-u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
+KwlnTask* evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
-    u32 window;
+    KwlnTask* window;
 
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xaa, 300);
-    FUN_001a3dc0(window, gEvtKubiRotWindowDescriptors, 1);
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    sdkLboxAddDescriptors(window, gEvtKubiRotWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xc;
     gEvtWindowPosition = *position;
@@ -9319,11 +9317,11 @@ u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const Rw
 
 
 // FUN_00386310
-u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 {
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
-    FUN_001a3dc0(window, gEvtCameraMoveWindowDescriptors, 1);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
+    sdkLboxAddDescriptors(window, gEvtCameraMoveWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 9;
     return window;
@@ -9363,20 +9361,20 @@ s32 evtMenuGetUnitPickRow(void)
 /* Opens the active-camera window (kind 10): view length and the unit the camera follows, listed from the NPC and
  * character resources. */
 // FUN_00386430
-u32 evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
+KwlnTask* evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
 {
-    u32 window;
+    KwlnTask* window;
     u32* field;
     Resrc* res;
     s32 i;
 
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0x10, 0x60);
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
     sResPickWindow = window;
-    FUN_001a3dc0(window, gEvtUnitPickWindowDescriptors, 2);
+    sdkLboxAddDescriptors(window, gEvtUnitPickWindowDescriptors, 2);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 10;
-    sResPickValueField = func_001a41b0(window, 0);
-    field = (u32*)FUN_001a41b0(window, 0);
+    sResPickValueField = sdkLboxGetValuePtr(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     sResPickCount = 0;
     res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC);
@@ -9410,20 +9408,20 @@ u32 evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 value)
 
 
 // FUN_003865F0
-u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu)
+KwlnTask* evtMenuOpenUseCounterWindow(EvtEventWork* menu)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"USE COUNTER NO", 3, NULL, 0, 0, 8, 0, NULL},
     };
     s32 value;
     int* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xf0, 0x80);
-    FUN_001a3dc0(window, descriptors, 1);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xb;
     value = menu->sceneInfo.useCounterNo;
-    field = (int*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value;
     return window;
 }
@@ -9432,7 +9430,7 @@ u32 evtMenuOpenUseCounterWindow(EvtEventWork* menu)
 /* Opens the value window of a PADACT START child: length (ZIKAN), strength (TUYOSA) and the on / off times of the
  * controller vibration (window kind 13). */
 // FUN_00386680
-u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3)
+KwlnTask* evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2, u32 value3)
 {
     static const KWindowEntryDescriptor descriptors[4] = {
         {"ZIKAN    ", 3, NULL, 0, 0, 3000, 0, NULL},
@@ -9441,25 +9439,25 @@ u32 evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 valu
         {"OFF ZIKAN", 3, NULL, 0, 0, 1000, 0, NULL},
     };
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
-    FUN_001a3dc0(window, descriptors, 4);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 4);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xd;
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value0;
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value1;
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_PADACT_ROW_ON_TIME);
     *field = value2;
-    field = (u32*)FUN_001a41b0(window, 3);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_PADACT_ROW_OFF_TIME);
     *field = value3;
     return window;
 }
 
 
 // FUN_00386780
-u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
+KwlnTask* evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"LENGTH       ", 3, NULL, 0, 0, 3000, 0, NULL},
@@ -9467,23 +9465,23 @@ u32 evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 v
         {"TOKUSHU ALPHA", 2, NULL, 0, 0, 1, 0, NULL},
     };
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
-    FUN_001a3dc0(window, descriptors, 3);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xe;
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value0;
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value1;
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_UNIT_ALPHA_ROW_SPECIAL);
     *field = value2;
     return window;
 }
 
 
 // FUN_00386860
-u32 evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
+KwlnTask* evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32 value2)
 {
     static const KWindowEntryDescriptor descriptors[3] = {
         {"BANKNO   ", 3, NULL, 0, 0, 16, 0, NULL},
@@ -9491,35 +9489,35 @@ u32 evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1, u32
         {"ALPHA    ", 3, NULL, 0, 0, 255, 0, NULL},
     };
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
-    FUN_001a3dc0(window, descriptors, 3);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xf;
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value0;
-    field = (u32*)FUN_001a41b0(window, 1);
+    field = sdkLboxGetValuePtr(window, 1);
     *field = value1;
-    field = (u32*)FUN_001a41b0(window, 2);
+    field = sdkLboxGetValuePtr(window, EVT_EDIT_EFFECT_ALPHA_ROW_ALPHA);
     *field = value2;
     return window;
 }
 
 
 // FUN_00386940
-u32 evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1)
+KwlnTask* evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1)
 {
     static const KWindowEntryDescriptor descriptors[2] = {
         {"LENGTH   ", 3, NULL, 0, 0, 3000, 0, NULL},
         {"SCALE VAL", 4, NULL, 0, 0, 100, 0, NULL},
     };
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
-    FUN_001a3dc0(window, descriptors, 2);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 2);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0x10;
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value0;
     field = (u32*)sdkLboxGetFloatValuePtr(window, 1);
     *(f32*)field = value1;
@@ -9528,18 +9526,18 @@ u32 evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1)
 
 
 // FUN_00386A00
-u32 evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0)
+KwlnTask* evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0)
 {
     static const KWindowEntryDescriptor descriptors[1] = {
         {"EVENT SPUFILE LOAD", 2, NULL, 0, 0, 1, 0, NULL},
     };
     u32* field;
-    u32 window;
-    window = FUN_001a3ae0(menu->slots.parentWindow, 0xbe, 0x100);
-    FUN_001a3dc0(window, descriptors, 1);
+    KwlnTask* window;
+    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0x11;
-    field = (u32*)FUN_001a41b0(window, 0);
+    field = sdkLboxGetValuePtr(window, 0);
     *field = value0;
     return window;
 }

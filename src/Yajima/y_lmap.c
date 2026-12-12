@@ -188,9 +188,9 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             if (H_Cdvd_IsFileLoaded(work->dataRequest) != 0)
             {
                 /* (u16): retail reads the file size with lhu for the allocation and the copy length (0x00421834, 0x00421864), with lw for the stored size. */
-                work->scriptBuffer = RwCalloc(1, (u16)work->scriptRequest->fileSize, rwMEMHINTDUR_GLOBAL);
-                work->scriptSize = work->scriptRequest->fileSize;
-                memcpy(work->scriptBuffer, work->scriptRequest->fileMemory, (u16)work->scriptRequest->fileSize);
+                work->scriptBuffer = RwCalloc(1, (u16)work->scriptRequest->request.fileSize, rwMEMHINTDUR_GLOBAL);
+                work->scriptSize = work->scriptRequest->request.fileSize;
+                memcpy(work->scriptBuffer, work->scriptRequest->request.fileMemory, (u16)work->scriptRequest->request.fileSize);
                 work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptBuffer, work->scriptSize, 0);
                 if (work->scriptRequest != NULL)
                 {

@@ -41,7 +41,7 @@ struct BtlFormationDescriptor {
     u8 pad00[4];
     u16 flags;
     u16 options;
-    s32 targetSurvived; // Provisional name: alias of BtlAction.targetSurvived, whose own name is provisional (r2rev-btla), so the descriptor field cannot be HIGH
+    s32 targetSurvived; // Provisional name: alias of BtlAction.resolution.targetSurvived, whose own name is provisional (r2rev-btla), so the descriptor field cannot be HIGH
     s32 repelled;
 };
 typedef struct BtlFormationDescriptor BtlFormationDescriptor;

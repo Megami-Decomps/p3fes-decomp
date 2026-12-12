@@ -138,7 +138,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 30 | 1 | 00000000 | — |
 | COMM 31 | 2 | 00000000 | — |
 | COMM 32 | 1 | 00000000 | — |
-| COMM 33 | 4 | 001c2010 | [`K_Cmd_CHANGE_FIELD`](../src/Kosaka/Field/k_dungeon.c#L2958) |
+| COMM 33 | 4 | 001c2010 | [`K_Cmd_CHANGE_FIELD`](../src/Kosaka/Field/k_dungeon.c#L2957) |
 | COMM 34 | 0 | 00000000 | — |
 | COMM 35 | 1 | 00000000 | — |
 | COMM 36 | 1 | 00000000 | — |
@@ -228,9 +228,9 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 115 | 0 | 002c74a0 | [`btlAICommandScriptSetAction8002`](../src/Battle/btlAIScript.c#L848) |
 | COMM 116 | 1 | 002c7540 | [`btlAICommandScriptSetSummonAction`](../src/Battle/btlAIScript.c#L871) |
 | COMM 117 | 0 | 002d13c0 | [`btlTargetAIPickAction`](../src/Battle/btlTarget.c#L441) |
-| COMM 118 | 3 | 001c2160 | [`K_Cmd_CALL_EVENT`](../src/Kosaka/Field/k_dungeon.c#L2998) |
+| COMM 118 | 3 | 001c2160 | [`K_Cmd_CALL_EVENT`](../src/Kosaka/Field/k_dungeon.c#L2997) |
 | COMM 119 | 1 | 00424310 | [`Y_Misc_ScrCmd_CALL_LMAP`](../src/Yajima/y_misc.c#L267) |
-| COMM 120 | 1 | 001c2340 | [`K_Cmd_CHANGE_DUNGEON_FLOOR`](../src/Kosaka/Field/k_dungeon.c#L3056) |
+| COMM 120 | 1 | 001c2340 | [`K_Cmd_CHANGE_DUNGEON_FLOOR`](../src/Kosaka/Field/k_dungeon.c#L3055) |
 | COMM 121 | 2 | 001c2500 | [`K_Cmd_SET_RESRC_VISIBLE`](../src/Kosaka/k_command.c#L117) |
 | COMM 122 | 0 | 001c2550 | [`K_Cmd_REQ_CLND_SKIP`](../src/Kosaka/k_command.c#L128) |
 | COMM 123 | 1 | 0035f170 | [`scrComuStartSocialLink`](../src/Script/scrTraceCode.c#L1097) |
@@ -255,8 +255,8 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 142 | 0 | 002c92b0 | [`btlAICommandScriptQueryMyHrec`](../src/Battle/btlAIScript.c#L1827) |
 | COMM 143 | 0 | 002c9300 | [`btlAICommandScriptQueryMore`](../src/Battle/btlAIScript.c#L1833) |
 | COMM 144 | 0 | 002c7670 | [`btlAICommandScriptSetAction8007`](../src/Battle/btlAIScript.c#L906) |
-| COMM 145 | 2 | 00350190 | [`mdlEffectCmdShakeStart`](../src/Graphics/Model/mdlEffect.c#L24771) |
-| COMM 146 | 0 | 00350200 | [`mdlEffectCmdShakeStop`](../src/Graphics/Model/mdlEffect.c#L24791) |
+| COMM 145 | 2 | 00350190 | [`mdlEffectCmdShakeStart`](../src/Graphics/Model/mdlEffect.c#L24368) |
+| COMM 146 | 0 | 00350200 | [`mdlEffectCmdShakeStop`](../src/Graphics/Model/mdlEffect.c#L24388) |
 | COMM 147 | 0 | 003112e0 | [`datScriptRestorePartyCommand`](../src/Main/Battle/Data/datScript.c#L1050) |
 | COMM 148 | 1 | 0027d5e0 | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L506) |
 | COMM 149 | 1 | 002ccf60 | [`btlAICommandScriptPickMyHansyaExcludingDown`](../src/Battle/btlAIScript.c#L3887) |
@@ -295,7 +295,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 182 | 7 | 003971a0 | [`evtCutinPlayKomaCommand`](../src/Event/mt_evtCutin.c#L13) |
 | COMM 183 | 1 | 003973e0 | [`evtCutinEndKomaCommand`](../src/Event/mt_evtCutin.c#L102) |
 | COMM 184 | 1 | 0038d980 | [`evtGetCutFlagCommand`](../src/Event/mt_evtMisc.c#L2638) |
-| COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#L2323) |
+| COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#L2315) |
 | COMM 186 | 0 | 0035f210 | [`scrComuFindBestReverseLink`](../src/Script/scrComuCommand.c#L119) |
 | COMM 187 | 0 | 0035f360 | [`scrComuFindBestForwardLink`](../src/Script/scrComuCommand.c#L153) |
 | COMM 188 | 1 | 00424370 | [`Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE`](../src/Yajima/y_misc.c#L278) |
@@ -411,7 +411,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 293 | 1 | 003608e0 | [`scrComuGetLinkEventKind`](../src/Script/scrComuCommand.c#L768) |
 | COMM 294 | 2 | 00360990 | [`scrComuAdvanceRankUpSequence`](../src/Script/scrComuCommand.c#L783) |
 | COMM 295 | 1 | 00181c20 | [`clndScrCmd_SKIP_TIME_SLOTS`](../src/datCalendar.c#L2437) |
-| COMM 296 | 2 | 001c23b0 | [`K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY`](../src/Kosaka/Field/k_dungeon.c#L3077) |
+| COMM 296 | 2 | 001c23b0 | [`K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY`](../src/Kosaka/Field/k_dungeon.c#L3076) |
 | COMM 297 | 0 | 00360a40 | [`scrComuStartRevMailSeq`](../src/Script/scrComuCommand.c#L802) |
 | COMM 298 | 0 | 00360b00 | [`scrComuStartHanDenwaTask`](../src/Script/scrComuCommand.c#L831) |
 | COMM 299 | 0 | 002cba00 | [`btlAICommandScriptQueryAnalyze`](../src/Battle/btlAIScript.c#L3239) |
@@ -489,7 +489,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 366 | 2 | 00425190 | [`Y_Misc_ScrCmd_STRATUM_CFG_ADD_ENTRY`](../src/Yajima/y_misc.c#L663) |
 | COMM 367 | 2 | 00425220 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SELECTION`](../src/Yajima/y_misc.c#L674) |
 | COMM 368 | 1 | 00425270 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK`](../src/Yajima/y_misc.c#L683) |
-| COMM 369 | 1 | 001faea0 | [`brfEvolvePartyPersonaCommand`](../src/Main/Battle/Result/br_friend.c#L552) |
+| COMM 369 | 1 | 001faea0 | [`brfEvolvePartyPersonaCommand`](../src/Main/Battle/Result/br_friend.c#L546) |
 | COMM 370 | 0 | 00360ab0 | [`scrComuReadNameResult`](../src/Script/scrComuCommand.c#L816) |
 | COMM 371 | 1 | 001c5600 | [`K_Cmd_IS_FOLLOWER_IN_BATTLE`](../src/Kosaka/k_command.c#L1856) |
 | COMM 372 | 0 | 001c5670 | [`K_Cmd_GET_ENCOUNTER_RESULT`](../src/Kosaka/k_command.c#L1873) |
@@ -526,7 +526,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM | Stack args | Handler VA | C entry |
 |---|---|---|---|
 | COMM 400 | 0 | 001885f0 | [`clndScrCmdPollSaveWindow`](../src/datCalendar.c#L5618) |
-| COMM 401 | 4 | 001c2240 | [`K_Cmd_CALL_LINK_EVENT`](../src/Kosaka/Field/k_dungeon.c#L3026) |
+| COMM 401 | 4 | 001c2240 | [`K_Cmd_CALL_LINK_EVENT`](../src/Kosaka/Field/k_dungeon.c#L3025) |
 | COMM 402 | 1 | 002d14d0 | [`btlScrCmdGetScriptVar`](../src/Battle/btlTarget.c#L471) |
 | COMM 403 | 2 | 002d1510 | [`btlScrCmdSetScriptVar`](../src/Battle/btlTarget.c#L496) |
 | COMM 404 | 1 | 002cbaf0 | [`btlAICommandScriptQueryEnOverlv`](../src/Battle/btlAIScript.c#L3257) |
@@ -592,7 +592,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 464 | 0 | 001c4f70 | [`K_Cmd_COUNT_ARAGAKI_EQUIPMENT`](../src/Kosaka/k_command.c#L1595) |
 | COMM 465 | 1 | 001c5040 | [`K_Cmd_GET_ARAGAKI_EQUIPMENT_ID`](../src/Kosaka/k_command.c#L1628) |
 | COMM 466 | 1 | 002c74e0 | [`btlAICommandScriptSetWaitMessage`](../src/Battle/btlAIScript.c#L858) |
-| COMM 467 | 4 | 001c20b0 | [`K_Cmd_CHANGE_FIELD_CLEAR_VARIANT`](../src/Kosaka/Field/k_dungeon.c#L2977) |
+| COMM 467 | 4 | 001c20b0 | [`K_Cmd_CHANGE_FIELD_CLEAR_VARIANT`](../src/Kosaka/Field/k_dungeon.c#L2976) |
 | COMM 468 | 0 | 0027b460 | [`edSrRunCredits`](../src/Main/OpEd/ed_sr.c#L195) |
 | COMM 469 | 1 | 001c5900 | [`K_Cmd_BEGIN_STATUS_CHECK`](../src/Kosaka/k_command.c#L1982) |
 | COMM 470 | 1 | 001c5980 | [`K_Cmd_END_STATUS_CHECK`](../src/Kosaka/k_command.c#L2008) |

@@ -19,17 +19,6 @@
 
 typedef void* (*KClumpCallback)(void* object, void* data);
 
-typedef struct KClumpContainer
-{
-    u8 pad_0000[0x18];
-    void* resources;     // 0x18
-} KClumpContainer;
-typedef struct KClumpResourceList
-{
-    u8 pad_0000[0x20];
-    void** materials;     // 0x20
-    u32 count;            // 0x24
-} KClumpResourceList;
 typedef struct KClumpUserDataContext
 {
     char name[0x40];
@@ -41,6 +30,12 @@ typedef struct KClumpAtomicSearch
     u32 found;
     char name[72];
 } KClumpAtomicSearch;
+typedef struct KClumpFrameSearchContext
+{
+    char nameCopy[0x40];
+    RwFrame* result;
+    s32 inputValue;
+} KClumpFrameSearchContext;
 typedef struct KClumpIntSearchContext
 {
     char nameCopy[0x40];
@@ -52,9 +47,9 @@ typedef struct KClumpIntSearchContext
 
 
 /* The retail code uses these engine entry points through the split executable. */
-extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
 extern void* FUN_004932c0(void* object, KClumpCallback callback, void* data);
-extern void* func_004cb6e0(void* object, KClumpCallback callback, void* data);
+typedef RwFrame* (*KFrameCallback)(RwFrame* frame, void* data);
+extern RwFrame* func_004cb6e0(RwFrame* frame, KFrameCallback callback, void* data);
 extern void* func_0048ee30(void* object, s32 index);
 extern s32 func_0048ede0(void* object);
 extern s32 func_0048ef30(void* object);
@@ -74,15 +69,15 @@ extern u32 sKClumpList7DrawEnabled;
 extern u32 sKClumpList8DrawEnabled;
 extern u32 sKClumpDebugSphereEnabled;
 
-extern void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data);
-extern void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data);
-extern void* K_Clump_IntUsrDataAtCb(void* object, void* data);
-extern void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 fogDisabled, u32 transWall);
+extern RpAtomic* K_Clump_AtomicMatUsrDataCb(RpAtomic* atomic, void* data);
+extern RwFrame* K_Clump_FindIntUsrDataFrameCb(RwFrame* object, void* data);
+extern RwFrame* K_Clump_IntUsrDataAtCb(RwFrame* object, void* data);
+extern void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, RpAtomic* object, u32 fogDisabled, u32 transWall);
 extern void* K_Clump_CollectMaterialFlags(void* material, void* flags);
-extern void* K_Clump_CollectAtomic(void* atomic, void* clumpState);
+extern RpAtomic* K_Clump_CollectAtomic(RpAtomic* atomic, void* clumpState);
 /* Free-list set: nine independent singly linked lists of material nodes. */
 extern void K_Clump_FreeState(KClumpFreeState* state);
-extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
+extern void K_Clump_ApplyMaterialColorScale(RpAtomic* atomic, f32* tint);
 
 // FUN_001a6400
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name)
@@ -130,20 +125,20 @@ u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name)
 /* RpClump atomic callback: stops (returns NULL, found = 1) at the first atomic with a material that carries user data
  * of the searched name. */
 // FUN_001A65C0
-void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data)
+RpAtomic* K_Clump_AtomicMatUsrDataCb(RpAtomic* atomic, void* data)
 {
     const char** name = data;
     KClumpAtomicSearch* search = (KClumpAtomicSearch*)name;
-    KClumpResourceList* resourceList;
+    RpGeometry* geometry;
     s32 resourceIndex;
     RpMaterial* material;
     s32 materialIndex;
     u32 found;
     RpUserDataArray* userData;
-    resourceList = (KClumpResourceList*)((RpAtomic*)geometry)->geometry;
-    for (resourceIndex = 0; resourceIndex < (s32)resourceList->count; resourceIndex++)
+    geometry = atomic->geometry;
+    for (resourceIndex = 0; resourceIndex < geometry->matList.numMaterials; resourceIndex++)
     {
-        material = resourceList->materials[resourceIndex];
+        material = geometry->matList.materials[resourceIndex];
         found = 0;
         for (materialIndex = 0; materialIndex < RpMaterialGetUserDataArrayCount(material); materialIndex++)
         {
@@ -161,11 +156,11 @@ void* K_Clump_AtomicMatUsrDataCb(void* geometry, void* data)
             return NULL;
         }
     }
-    return geometry;
+    return atomic;
 }
 
 // FUN_001a66f0
-u32 K_Clump_ClumpHasMatUsrData(void* clump, const char* name)
+u32 K_Clump_ClumpHasMatUsrData(RpClump* clump, const char* name)
 {
     struct
     {
@@ -214,9 +209,9 @@ u32 K_Clump_GeometryHasMatUsrData(RpWorld* geometry, const char* name)
 /* Frame callback: looks for an integer user-data array of the searched name on the frame that holds the searched
  * value and records the frame; recurses into the children (RwFrameForAllChildren). */
 // FUN_001a6860
-void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
+RwFrame* K_Clump_FindIntUsrDataFrameCb(RwFrame* object, void* data)
 {
-    u32* context = data;
+    KClumpFrameSearchContext* context = data;
     s32 resourceIndex;
     s32 materialIndex;
     s32 elementIndex;
@@ -226,15 +221,15 @@ void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
     for (resourceIndex = 0; resourceIndex < func_0048ede0(object); resourceIndex++)
     {
         material = func_0048ee30(object, resourceIndex);
-        if (strcmp(RpUserDataArrayGetName(material), (const char*)context) == 0)
+        if (strcmp(RpUserDataArrayGetName(material), context->nameCopy) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
             {
                 userData = material;
                 if (RpUserDataArrayGetFormat(userData) == rpINTUSERDATA &&
-                    RpUserDataArrayGetInt(userData, elementIndex) == (s32)context[0x11])
+                    RpUserDataArrayGetInt(userData, elementIndex) == context->inputValue)
                 {
-                    context[0x10] = (u32)object;
+                    context->result = object;
                     return NULL;
                 }
             }
@@ -247,26 +242,21 @@ void* K_Clump_FindIntUsrDataFrameCb(void* object, void* data)
 /* Finds the frame of an object (or its descendants) that carries an integer user-data element `value` under the array
  * name `name`; NULL when none. */
 // FUN_001a69a0
-void* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value)
+RwFrame* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value)
 {
     s32 resourceIndex;
     s32 elementIndex;
-    void* geometry;
+    RwFrame* frame;
     RpUserDataArray* material;
-    struct
-    {
-        char nameCopy[0x40];
-        void* result;
-        s32 inputValue;
-    } context;
+    KClumpFrameSearchContext context;
 
-    geometry = ((RwObject*)object)->parent;
+    frame = object->object.parent;
     strcpy(context.nameCopy, name);
     context.result = NULL;
     context.inputValue = value;
-    for (resourceIndex = 0; resourceIndex < func_0048ede0(geometry); resourceIndex++)
+    for (resourceIndex = 0; resourceIndex < func_0048ede0(frame); resourceIndex++)
     {
-        material = func_0048ee30(geometry, resourceIndex);
+        material = func_0048ee30(frame, resourceIndex);
         if (strcmp(RpUserDataArrayGetName(material), context.nameCopy) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
@@ -274,22 +264,22 @@ void* K_Clump_FindIntUsrDataFrame(RpClump* object, const char* name, s32 value)
                 if (RpUserDataArrayGetFormat(material) == rpINTUSERDATA &&
                     RpUserDataArrayGetInt(material, elementIndex) == context.inputValue)
                 {
-                    context.result = geometry;
+                    context.result = frame;
                     return context.result;
                 }
             }
         }
     }
-    func_004cb6e0(geometry, K_Clump_FindIntUsrDataFrameCb, context.nameCopy);
+    func_004cb6e0(frame, K_Clump_FindIntUsrDataFrameCb, &context);
     return context.result;
 }
 
 /* Frame callback: adds the number of integer user-data elements of the searched array name on the frame to the
  * running count and recurses into the children. */
 // FUN_001a6af0
-void* K_Clump_CountIntUsrDataCb(void* object, void* data)
+RwFrame* K_Clump_CountIntUsrDataCb(RwFrame* object, void* data)
 {
-    u32* context = data;
+    KClumpUserDataContext* context = data;
     s32 resourceIndex;
     s32 elementIndex;
     RpUserDataArray* material;
@@ -297,13 +287,13 @@ void* K_Clump_CountIntUsrDataCb(void* object, void* data)
     for (resourceIndex = 0; resourceIndex < func_0048ede0(object); resourceIndex++)
     {
         material = func_0048ee30(object, resourceIndex);
-        if (strcmp(RpUserDataArrayGetName(material), (const char*)context) == 0)
+        if (strcmp(RpUserDataArrayGetName(material), context->name) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
             {
                 if (RpUserDataArrayGetFormat(material) == rpINTUSERDATA)
                 {
-                    context[0x10]++;
+                    context->count++;
                 }
             }
         }
@@ -315,20 +305,20 @@ void* K_Clump_CountIntUsrDataCb(void* object, void* data)
 /* Counts the integer user-data elements stored under the array name `name` on the frame of an object and all its
  * descendants. */
 // FUN_001a6c00
-s32 K_Clump_CountIntUsrData(void* object, const char* name)
+s32 K_Clump_CountIntUsrData(RpClump* object, const char* name)
 {
     KClumpUserDataContext context;
     s32 resourceIndex;
     s32 elementIndex;
-    void* clump;
+    RwFrame* frame;
     RpUserDataArray* material;
 
-    clump = ((RwObject*)object)->parent;
+    frame = object->object.parent;
     strcpy(context.name, name);
     context.count = 0;
-    for (resourceIndex = 0; resourceIndex < func_0048ede0(clump); resourceIndex++)
+    for (resourceIndex = 0; resourceIndex < func_0048ede0(frame); resourceIndex++)
     {
-        material = func_0048ee30(clump, resourceIndex);
+        material = func_0048ee30(frame, resourceIndex);
         if (strcmp(RpUserDataArrayGetName(material), context.name) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
@@ -340,41 +330,41 @@ s32 K_Clump_CountIntUsrData(void* object, const char* name)
             }
         }
     }
-    func_004cb6e0(clump, K_Clump_CountIntUsrDataCb, &context);
+    func_004cb6e0(frame, K_Clump_CountIntUsrDataCb, &context);
     return (s32)context.count;
 }
 
 /* Frame callback: walks the integer user-data elements of the searched name in order and, at the requested ordinal,
  * stores the value and its frame in the result. */
 // FUN_001a6d20
-void* K_Clump_IntUsrDataAtCb(void* object, void* data)
+RwFrame* K_Clump_IntUsrDataAtCb(RwFrame* object, void* data)
 {
-    u32* context = data;
+    KClumpIntSearchContext* context = data;
     s32 resourceIndex;
     s32 elementIndex;
     RpUserDataArray* material;
 
-    if (context[0x12] == 1)
+    if (context->found == 1)
     {
         return NULL;
     }
     for (resourceIndex = 0; resourceIndex < func_0048ede0(object); resourceIndex++)
     {
         material = func_0048ee30(object, resourceIndex);
-        if (strcmp(RpUserDataArrayGetName(material), (const char*)context) == 0)
+        if (strcmp(RpUserDataArrayGetName(material), context->nameCopy) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
             {
                 if (RpUserDataArrayGetFormat(material) == rpINTUSERDATA)
                 {
-                    if (context[0x10] == context[0x11])
+                    if (context->targetIndex == context->currentIndex)
                     {
-                        context[0x13] = RpUserDataArrayGetInt(material, elementIndex);
-                        context[0x14] = (u32)object;
-                        context[0x12] = 1;
+                        context->result.value = RpUserDataArrayGetInt(material, elementIndex);
+                        context->result.frame = object;
+                        context->found = 1;
                         return NULL;
                     }
-                    context[0x11]++;
+                    context->currentIndex++;
                 }
             }
         }
@@ -386,20 +376,20 @@ void* K_Clump_IntUsrDataAtCb(void* object, void* data)
 /* Returns, in a KClumpIntPropertyResult, the value and owning frame of the `index`-th integer user-data element named
  * `name` in the frame tree of an object. */
 // FUN_001A6E90
-void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, const char* name, s32 index)
+void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, RpClump* object, const char* name, s32 index)
 {
     KClumpIntSearchContext context;
     s32 resourceIndex;
     s32 elementIndex;
-    void* geometry;
+    RwFrame* frame;
     RpUserDataArray* material;
-    geometry = ((RwObject*)object)->parent;
+    frame = object->object.parent;
     memset(&context, 0, 0x54);
     strcpy(context.nameCopy, name);
     context.targetIndex = index;
-    for (resourceIndex = 0; resourceIndex < func_0048ede0(geometry); resourceIndex++)
+    for (resourceIndex = 0; resourceIndex < func_0048ede0(frame); resourceIndex++)
     {
-        material = func_0048ee30(geometry, resourceIndex);
+        material = func_0048ee30(frame, resourceIndex);
         if (strcmp(RpUserDataArrayGetName(material), context.nameCopy) == 0)
         {
             for (elementIndex = 0; elementIndex < func_0048ef30(material); elementIndex++)
@@ -409,7 +399,7 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, cons
                     if (context.targetIndex == context.currentIndex)
                     {
                         context.result.value = RpUserDataArrayGetInt(material, elementIndex);
-                        context.result.frame = geometry;
+                        context.result.frame = frame;
                         *result = context.result;
                         return;
                     }
@@ -418,7 +408,7 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, cons
             }
         }
     }
-    func_004cb6e0(geometry, K_Clump_IntUsrDataAtCb, &context);
+    func_004cb6e0(frame, K_Clump_IntUsrDataAtCb, &context);
     *result = context.result;
 }
 
@@ -448,10 +438,10 @@ void K_Clump_CreateKillMetricsTask(s32 unused)
  * atomic state that is not 0, 1 or 3 to 2 (func_0048a3f0) and passes `data` (the animation hierarchy) to
  * FUN_0048a2a0; any other atomic goes to func_00466640. */
 // FUN_001A70A0
-void* K_Clump_UpdateObjectCb(void* object, void* data)
+RpAtomic* K_Clump_UpdateObjectCb(RpAtomic* object, void* data)
 {
     s32 state;
-    if (func_0048a2c0(((RpAtomic*)object)->geometry) != 0)
+    if (func_0048a2c0(object->geometry) != 0)
     {
         state = func_0048a480(object);
         if (state != 0 && state != 3)
@@ -487,7 +477,7 @@ void K_Clump_UpdateObjects(RpClump* clump, RpHAnimHierarchy* hierarchy)
  * and pushes it on the list of its category (categories 0 and 1 -> list 0, 2 -> list 3, 3 -> list 7, 4 -> list 8, 5 -> list 1, 6 -> list 2, 7 ->
  * list 4, 8 -> list 5, 9 -> list 6); the state counts the node and, for fogDisabled, the fog-disabled nodes. */
 // FUN_001a71a0
-void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 fogDisabled, u32 transWall)
+void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, RpAtomic* object, u32 fogDisabled, u32 transWall)
 {
     KClumpMaterialNode* node;
 
@@ -620,14 +610,14 @@ static void* kclump_alpha_callback(void* material, void* data)
 }
 
 // FUN_001a74e0
-void* K_Clump_CollectAtomic(void* atomic, void* clumpState)
+RpAtomic* K_Clump_CollectAtomic(RpAtomic* atomic, void* clumpState)
 {
     u32* state = clumpState;
     u32 callbackState[3];
-    void* resources;
+    RpGeometry* resources;
 
     memset(callbackState, 0, sizeof(callbackState));
-    resources = ((KClumpContainer*)atomic)->resources;
+    resources = atomic->geometry;
     if (resources != NULL)
     {
         FUN_004932c0(resources, K_Clump_CollectMaterialFlags, callbackState);
@@ -762,24 +752,24 @@ void K_Clump_FreeState(KClumpFreeState* state)
 
 /* Tints every material of an atomic: its per3modelMatColor user colour times a per-channel scale. */
 // FUN_001a7910
-void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint)
+void K_Clump_ApplyMaterialColorScale(RpAtomic* atomic, f32* tint)
 {
-    KClumpResourceList* resources;
+    RpGeometry* geometry;
     u32 i;
     u32 packedColor;
     s32 red;
     s32 green;
     s32 blue;
     s32 alpha;
-    void* material;
+    RpMaterial* material;
     RwRGBA materialColor;
 
-    resources = (KClumpResourceList*)((KClumpContainer*)atomic)->resources;
-    for (i = 0; i < resources->count; i++)
+    geometry = atomic->geometry;
+    for (i = 0; i < geometry->matList.numMaterials; i++)
     {
-        material = resources->materials[i];
+        material = geometry->matList.materials[i];
         K_Fldrc_EnsureMaterialColorBackup(material);
-        packedColor = (u32)K_Clump_MatUsrDataGetInt((RpMaterial*)material, "per3modelMatColor");
+        packedColor = (u32)K_Clump_MatUsrDataGetInt(material, "per3modelMatColor");
         red = (s32)((f32)((packedColor >> 16) & 0xff) * tint[0]);
         green = (s32)((f32)((packedColor >> 8) & 0xff) * tint[1]);
         blue = (s32)((f32)(packedColor & 0xff) * tint[2]);
@@ -804,7 +794,7 @@ void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint)
             alpha = 0xff;
         }
         materialColor.a = (u8)alpha;
-        ((RpMaterial*)material)->color = materialColor;
+        material->color = materialColor;
     }
 }
 
@@ -814,7 +804,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
 {
     KClumpMaterialNode* item;
     RwSphere* sphere;
-    RpAtomic* resources;
+    RpGeometry* resources;
     RpAtomic* object;
     u32 found;
     if (state == NULL)
@@ -840,7 +830,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
             }
             if (sKClumpList0DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -854,7 +844,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
     while (item != NULL)
     {
         found = 0;
-        resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
+        resources = item->object->geometry;
         if (resources != NULL)
         {
             K_Clump_ApplyMaterialColorScale(item->object, item->colorScale);
@@ -870,7 +860,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
                     }
                     if (sKClumpList0DrawEnabled == 1)
                     {
-                        object = (RpAtomic*)item->object;
+                        object = item->object;
                         object->renderCallBack(object);
                     }
                     if (item->fogDisabled == 1)
@@ -901,7 +891,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
             }
             if (sKClumpList4DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -930,7 +920,7 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
             }
             if (sKClumpList5DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -949,7 +939,7 @@ void K_Clump_DrawSecondaryPass(KClumpFreeState* state, u32 mode)
 {
     KClumpMaterialNode* item;
     RwSphere* sphere;
-    RpAtomic* resources;
+    RpGeometry* resources;
     RpAtomic* object;
     u32 found;
     if (state == NULL)
@@ -967,7 +957,7 @@ void K_Clump_DrawSecondaryPass(KClumpFreeState* state, u32 mode)
     while (item != NULL)
     {
         found = 0;
-        resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
+        resources = item->object->geometry;
         if (resources != NULL)
         {
             FUN_004932c0(resources, kclump_alpha_callback, &found);
@@ -982,7 +972,7 @@ void K_Clump_DrawSecondaryPass(KClumpFreeState* state, u32 mode)
                     }
                     if (sKClumpList6DrawEnabled == 1)
                     {
-                        object = (RpAtomic*)item->object;
+                        object = item->object;
                         object->renderCallBack(object);
                     }
                     if (item->fogDisabled == 1)
@@ -1006,7 +996,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
 {
     KClumpMaterialNode* item;
     RwSphere* sphere;
-    RpAtomic* resources;
+    RpGeometry* resources;
     RpAtomic* object;
     f32 alpha;
     u32 found;
@@ -1033,7 +1023,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
             }
             if (sKClumpList1DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -1065,7 +1055,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
             }
             if (gFldShadowCharRenderGuard == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -1086,7 +1076,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
     while (item != NULL)
     {
         found = 0;
-        resources = (RpAtomic*)((RpAtomic*)item->object)->geometry;
+        resources = item->object->geometry;
         if (resources != NULL)
         {
             FUN_004932c0(resources, kclump_alpha_callback, &found);
@@ -1101,7 +1091,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
                     }
                     if ((item->transWall == 0 || item->colorScale[3] == 1.0f) && sKClumpList3DrawEnabled == 1)
                     {
-                        object = (RpAtomic*)item->object;
+                        object = item->object;
                         object->renderCallBack(object);
                     }
                     if (item->fogDisabled == 1)
@@ -1139,7 +1129,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
             }
             else if (sKClumpList8DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -1170,7 +1160,7 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
             }
             else if (sKClumpList7DrawEnabled == 1)
             {
-                object = (RpAtomic*)item->object;
+                object = item->object;
                 object->renderCallBack(object);
             }
             if (item->fogDisabled == 1)
@@ -1200,19 +1190,19 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
  * geometry and its bounding sphere is inside the camera frustum; draws a red debug sphere when
  * sKClumpDebugSphereEnabled is 1. */
 // FUN_001A8820
-void* K_Clump_RenderAtomicIfVisibleCb(void* item, void* data)
+RpAtomic* K_Clump_RenderAtomicIfVisibleCb(RpAtomic* item, void* data)
 {
     RwSphere* sphere;
-    if ((((RpAtomic*)item)->object.object.flags & 4) == 0)
+    if ((item->object.object.flags & 4) == 0)
     {
         return item;
     }
-    if (((RpAtomic*)item)->geometry != NULL)
+    if (item->geometry != NULL)
     {
         sphere = func_004912b0(item);
         if (RwCameraFrustumTestSphere(RwCameraGetCurrentCamera(), sphere) != rwSPHEREOUTSIDE)
         {
-            ((RpAtomic*)item)->renderCallBack((RpAtomic*)item);
+            item->renderCallBack(item);
             if (sKClumpDebugSphereEnabled == 1)
             {
                 RwRGBA debugColor = { 255, 0, 0, 255 };

@@ -6,12 +6,8 @@
 
 typedef struct KwlnTask KwlnTask;
 
-/* 0x1c-byte colour record handed to the 2D helpers: one spare word, then RGBA. */
-typedef struct KWindowColorData
-{
-    u32 pad_0000;
-    RwRGBA color;   // 0x04
-} KWindowColorData;
+typedef struct RpAtomic RpAtomic;
+typedef struct RpMaterial RpMaterial;
 
 /* 0x54-byte ksk window task work area. */
 typedef struct KWindowTaskWork
@@ -22,9 +18,9 @@ typedef struct KWindowTaskWork
     RwRect rect;            // 0x0c
     RwRGBA colorA;         // 0x1c
     RwRGBA colorB;         // 0x20
-    void* renderData;      // 0x24
-    KWindowColorData* colorDataA; // 0x28
-    KWindowColorData* colorDataB; // 0x2c
+    RpAtomic* renderData;      // 0x24
+    RpMaterial* colorDataA; // 0x28
+    RpMaterial* colorDataB; // 0x2c
     f32 horizontalOffset;  // 0x30
     f32 verticalOffset;    // 0x34
     f32 horizontalInset;   // 0x38

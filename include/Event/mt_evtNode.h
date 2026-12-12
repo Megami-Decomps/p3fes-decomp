@@ -1990,7 +1990,7 @@ typedef struct EvtEventWork
     s32 editMode;                   // 0xdc
     u32 layer;                      // 0xe0: draw layer of the menu page, the index in the menu stack that evtMenuRunPage is called with; evtMenuLayerDepth(layer) = 100 - layer * 10 is the text depth
     s32 wordE4;                     // 0xe4
-    u32 editWindow;                 // 0xe8: window opened by the last edit page
+    KwlnTask* editWindow;           // 0xe8: window opened by the last edit page
     u32 blur2Active;                     // 0xec: cleared by the per-frame node update // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
     u32 mblurActive;                     // 0xf0 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
     u32 dblurActive;                     // 0xf4 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)

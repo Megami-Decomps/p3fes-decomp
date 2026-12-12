@@ -243,7 +243,7 @@ void* h_campPersonaUpdateDispCtlFreeTask(KwlnTask* task)
     resource = hsfdAsyncTakeResult(work->stream, &wasReady, NULL);
     if (wasReady != 0) {
         if (work->cdvd != NULL) {
-            printf("*** RELEASE KEY = %s \n", work->cdvd->path);
+            printf("*** RELEASE KEY = %s \n", work->cdvd->request.path);
         } else {
             printf("*** RELEASE KEY  \n");
         }
@@ -280,7 +280,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdv
         return NULL;
     }
     if (cdvd != NULL) {
-        printf("*** REQ KEY RELEASE = %s \n", cdvd->path);
+        printf("*** REQ KEY RELEASE = %s \n", cdvd->request.path);
     }
     work->stream = stream;
     work->cdvd = cdvd;
@@ -300,7 +300,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdv
 #include "Kernel/Kwln/kwlnTask.h"
 
 /* The draw and settle passes both form the element address base first (E.5). */
-static inline CampMainDrawItem* campMainDrawItemAt(CampMainDrawItem* items, s32 index)
+static inline GsTransition* campMainDrawItemAt(GsTransition* items, s32 index)
 {
     return &items[index];
 }
@@ -322,10 +322,10 @@ typedef struct CampMainListEntry
     s32 cursor;
 } CampMainListEntry;
 
-void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* const* atlas,
+void h_campStatusDrawPersonaListRecord(GsTransition* item, MaestroBlobNode* const* atlas,
                     s32 recordIndex, const s16* personaIds, s16 selected);
 // FUN_00133E10
-void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* const* atlas, s32 recordIndex,
+void h_campStatusDrawPersonaListRecord(GsTransition* item, MaestroBlobNode* const* atlas, s32 recordIndex,
                     const s16* personaIds, s16 selected)
 {
     MaestroRenderNode* sprite;
@@ -336,33 +336,33 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
     switch (recordIndex) {
     case 0:
         sprite = campD8MakeSprite(NULL, atlas[0], 0);
-        sprite->depth = item->spriteScale;
+        sprite->depth = item->depth;
         sprite->x = 250.0f + item->position.x;
         sprite->y = item->position.y;
-        sprite->alphaCutoff = item->alpha;
+        sprite->alphaCutoff = item->fade;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
         sprite = campD8MakeSprite(NULL, atlas[0], 0);
-        sprite->depth = item->spriteScale;
+        sprite->depth = item->depth;
         sprite->x = 250.0f + ((f32)750 + item->position.x);
         sprite->y = item->position.y;
-        sprite->alphaCutoff = item->alpha;
+        sprite->alphaCutoff = item->fade;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
-        item->scrollX -= 1.0f;
-        if (item->scrollX < (f32)-750) {
-            item->scrollX += (f32)750;
+        item->endPos.x -= 1.0f;
+        if (item->endPos.x < (f32)-750) {
+            item->endPos.x += (f32)750;
         }
         break;
     case 27:
-        campD8DrawSprite(parent, atlas[0], 4, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, atlas[0], 4, item->position.x, item->position.y, item->fade, item->depth);
         break;
     case 28:
-        campD8DrawSprite(parent, atlas[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, atlas[2], 1, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 1, (f32)431 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 3, (f32)527 + item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 4, 336.0f + item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(parent, atlas[2], 0, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, atlas[2], 1, (50.0f + item->position.x) - 34.0f, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 1, (f32)431 + item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 3, (f32)527 + item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP07], 4, 336.0f + item->position.x, item->position.y, item->fade, item->depth);
         break;
     case 29:
         break;
@@ -374,33 +374,33 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
             const s16* heroIndex = &personaIds[row];
             persona = datPersonaGetHeroPersona(*heroIndex);
             sprintf(text, "%s", datPersonaGetRow(persona->id));
-            color = 0xff - item->alpha;
+            color = 0xff - item->fade;
             color |= 0xffffff00u;
             frFontDrawText((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
         } else {
             s32 row = recordIndex - 14;
             DatPersonaWork* persona = datPersonaGetHeroPersona(personaIds[row]);
             if (row == selected) {
-                campD8DrawSprite(parent, atlas[1], 8, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                campD8DrawSprite(parent, atlas[1], 8, 60.0f + item->position.x, 3.0f + item->position.y, item->fade, item->depth);
                 if (persona->level >= 10) {
                     campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), persona->level / 10 + 0xb,
-                                  88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
+                                  88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->fade, item->depth);
                 }
                 campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), persona->level % 10 + 0xb,
-                              104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
+                              104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->fade, item->depth);
             } else {
                 u16 id = persona->id;
                 if (id == datGetPersonaId(PC_HERO)) {
-                    campD8DrawSprite(parent, atlas[0], 5, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                    campD8DrawSprite(parent, atlas[0], 5, 60.0f + item->position.x, 3.0f + item->position.y, item->fade, item->depth);
                 } else {
-                    campD8DrawSprite(parent, atlas[1], 7, 60.0f + item->position.x, 3.0f + item->position.y, item->alpha, item->spriteScale);
+                    campD8DrawSprite(parent, atlas[1], 7, 60.0f + item->position.x, 3.0f + item->position.y, item->fade, item->depth);
                 }
                 if (persona->level >= 10) {
                     campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(2), persona->level / 10 + 0xb,
-                                  88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
+                                  88.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->fade, item->depth);
                 }
                 campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(2), persona->level % 10 + 0xb,
-                              104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->alpha, item->spriteScale);
+                              104.0f + item->position.x, 1.0f + (11.0f + item->position.y), item->fade, item->depth);
             }
         }
         break;
@@ -409,21 +409,21 @@ void h_campStatusDrawPersonaListRecord(CampMainDrawItem* item, MaestroBlobNode* 
 
 
 // FUN_001344b0
-u32 h_campStatusUpdatePersonaListRecords(CampMainDrawItem* items, MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaListRecords(GsTransition* items, MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected)
 {
     s32 i;
     u32 complete;
-    CampMainDrawItem* item;
+    GsTransition* item;
 
     complete = 1;
     for (i = 0; i < 100; i++) {
         item = campMainDrawItemAt(items, i);
-        if (item->active != 0) {
+        if (item->enabled != 0) {
             if (h_permixefcStepTransition(item) != 0) {
                 h_campStatusDrawPersonaListRecord(item, resources, i, personaIds, selected);
             }
-            if (campMainDrawItemAt(items, i)->progress != campMainDrawItemAt(items, i)->endFrame) {
+            if (campMainDrawItemAt(items, i)->elapsed != campMainDrawItemAt(items, i)->end) {
                 complete = 0;
             }
         }
@@ -445,7 +445,7 @@ static inline void campDrawPersonaCard(CampVec2 position, f32 scale, DatPersonaW
 
 /* Persona list page draw callback: the selected and the compared persona cards, the list frames and the footer. */
 // FUN_001345b0
-void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, MaestroBlobNode* const* resources, s32 recordIndex, const s16* personaIds, s16 selected,
+void h_campStatusDrawPersonaDetailRecord(GsTransition* item, MaestroBlobNode* const* resources, s32 recordIndex, const s16* personaIds, s16 selected,
                   s16 personaIndex)
 {
     /* Retail passes the unset s0 as the sprite parent, which the draw API ignores. */
@@ -456,53 +456,53 @@ void h_campStatusDrawPersonaDetailRecord(CampMainDrawItem* item, MaestroBlobNode
     switch (recordIndex) {
     case 0:
         persona = datPersonaGetHeroPersona(personaIds[selected]);
-        fade = 0xff - item->alpha;
-        campDrawPersonaCard(item->position, item->spriteScale, persona, fade);
+        fade = 0xff - item->fade;
+        campDrawPersonaCard(item->position, item->depth, persona, fade);
         break;
     case 1:
         persona = datPersonaGetHeroPersona(personaIds[personaIndex]);
-        fade = 0xff - item->alpha;
-        campDrawPersonaCard(item->position, item->spriteScale, persona, fade);
+        fade = 0xff - item->fade;
+        campDrawPersonaCard(item->position, item->depth, persona, fade);
         break;
     case 2:
-        campD8DrawSprite(inheritedParent, resources[0], 2, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 2, item->position.x, item->position.y, item->fade, item->depth);
         break;
     case 3:
-        campD8DrawSprite(inheritedParent, resources[0], 3, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 3, item->position.x, item->position.y, item->fade, item->depth);
         break;
     case 4:
-        campD8DrawSprite(inheritedParent, resources[0], 1, item->position.x, item->position.y, item->alpha, item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[0], 1, item->position.x, item->position.y, item->fade, item->depth);
         break;
     case 5:
-        campD8DrawSprite(inheritedParent, resources[2], 0, item->position.x, item->position.y, item->alpha, item->spriteScale);
-        campD8DrawSprite(inheritedParent, resources[2], 2, (50.0f + item->position.x) - 34.0f, item->position.y, item->alpha,
-                      item->spriteScale);
-        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 2, (f32)433 + item->position.x, item->position.y, item->alpha,
-                      item->spriteScale);
-        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->alpha,
-                      item->spriteScale);
+        campD8DrawSprite(inheritedParent, resources[2], 0, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[2], 2, (50.0f + item->position.x) - 34.0f, item->position.y, item->fade,
+                      item->depth);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 2, (f32)433 + item->position.x, item->position.y, item->fade,
+                      item->depth);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP07], 3, ((f32)561 + item->position.x) - 34.0f, item->position.y, item->fade,
+                      item->depth);
         break;
     }
 }
 
 /* Draw the Persona page detail records and report whether all have settled. */
 // FUN_00134900
-u32 h_campStatusUpdatePersonaDetailRecords(CampMainDrawItem* items, MaestroBlobNode* const* resources,
+u32 h_campStatusUpdatePersonaDetailRecords(GsTransition* items, MaestroBlobNode* const* resources,
                  const s16* personaIds, s16 selected, s16 personaIndex)
 {
     s32 i;
     u32 complete;
-    CampMainDrawItem* item;
+    GsTransition* item;
 
     complete = 1;
     for (i = 0; i < 10; i++) {
         item = campMainDrawItemAt(items, i);
-        if (item->active != 0) {
+        if (item->enabled != 0) {
             if (h_permixefcStepTransition(item) != 0) {
                 h_campStatusDrawPersonaDetailRecord(item, resources, i, personaIds,
                                  selected, personaIndex);
             }
-            if (campMainDrawItemAt(items, i)->progress != campMainDrawItemAt(items, i)->endFrame) {
+            if (campMainDrawItemAt(items, i)->elapsed != campMainDrawItemAt(items, i)->end) {
                 complete = 0;
             }
         }

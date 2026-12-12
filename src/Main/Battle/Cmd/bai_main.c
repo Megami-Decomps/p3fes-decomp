@@ -122,12 +122,12 @@ void baiMainUpdate(void)
         rect[3] = 256.0f;
         break;
     }
-    bpTexSetQuadRect(&work->slot1, rect);
+    bpTexSetQuadRect(work->slot1.vertices, rect);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * alpha);
-    bpTexSetQuadColor(&work->slot1, color);
+    bpTexSetQuadColor(work->slot1.vertices, color);
 
     if (work->timer < 10) {
         bandAlpha = 0.0f;
@@ -183,12 +183,12 @@ void baiMainUpdate(void)
         corners[i].x += rect[0] + rect[2] / 2.0f;
         corners[i].y += rect[1] + rect[3] / 2.0f;
     }
-    bpTexSetQuadCorners(&work->slot2, (const f32*)corners);
+    bpTexSetQuadCorners(work->slot2.vertices, (const f32*)corners);
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = (u8)(255.0f * bandAlpha);
-    bpTexSetQuadColor(&work->slot2, color);
+    bpTexSetQuadColor(work->slot2.vertices, color);
 
     if (work->timer < 0xC) {
         fade = (f32)work->timer / 12.0f;
@@ -201,7 +201,7 @@ void baiMainUpdate(void)
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 448.0f;
-    bpTexSetQuadRect(&work->slot0, rect);
+    bpTexSetQuadRect(work->slot0.vertices, rect);
     switch (work->mode) {
     case 0:
         color[0] = 0;
@@ -215,7 +215,7 @@ void baiMainUpdate(void)
         break;
     }
     color[3] = (u8)(153.0f * fade);
-    bpTexSetQuadColor(&work->slot0, color);
+    bpTexSetQuadColor(work->slot0.vertices, color);
 
     work->slot3[0].u.els.scrVertex.x = -360.0f;
     work->slot3[0].u.els.scrVertex.y = 448.0f;
@@ -330,11 +330,11 @@ void baiMainBegin(s32 mode)
         layout[3] = 256.0f / height;
         break;
     }
-    bpTexSetQuadUvRect(&work->slot1, layout);
-    bpTexSetQuadDepth(&work->slot1, 0.0f);
-    bpTexSetQuadUvRect(&work->slot2, layout);
-    bpTexSetQuadDepth(&work->slot2, 0.0f);
-    bpTexSetQuadDepth(&work->slot0, 0.0f);
+    bpTexSetQuadUvRect(work->slot1.vertices, layout);
+    bpTexSetQuadDepth(work->slot1.vertices, 0.0f);
+    bpTexSetQuadUvRect(work->slot2.vertices, layout);
+    bpTexSetQuadDepth(work->slot2.vertices, 0.0f);
+    bpTexSetQuadDepth(work->slot0.vertices, 0.0f);
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->slot3[0].u.els.scrVertex.z = 0.0f;
     work->slot3[0].u.els.scrVertex.z = 0.0f;

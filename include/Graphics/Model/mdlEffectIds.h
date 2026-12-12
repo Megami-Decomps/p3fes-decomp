@@ -192,7 +192,7 @@ typedef enum RingKind
 #define EFF_PTANK_UPDATE_CONSTANT_COLOR 0x40000 // Provisional name: The color association is inferred from adjacent writes.
 #define EFF_PTANK_UPDATE_CONSTANT_SIZE 0x4000 // Provisional name: The size association is inferred from adjacent writes.
 
-/* EffTrackPath.flags, independent of the emitter space flag. */
+/* Track interpretation of MdlEffectEmitter.flags (apply the path transform on draw). */
 #define EFF_TRACK_APPLY_PATH_TRANSFORM 0x1
 
 typedef enum MdlCameraTexturePhase

@@ -59,9 +59,8 @@ enum SflCursorTransition {
 
 
 // FUN_0025a110
-void sflCursorInit(void* cursor)
+void sflCursorInit(SflCursorWork* work)
 {
-    SflCursorWork* work = cursor;
 
     work->flags = 0;
     gSflCursorWork = work;

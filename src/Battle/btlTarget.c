@@ -2674,26 +2674,6 @@ u32 btlTargetIsHighCutArmorWearer(BtlUnit* unit)
     return 0;
 }
 
-/* 0x1c bytes. The view of the BtlAction fields from resultCount (0xC8) that btlTargetClearWork gets (&action->resultCount): messageCode at 0x14
- * is BtlAction.messageId. btlTargetResultReset clears BtlTargetResult-shaped blocks (the same 0x1c bytes) and uses that type. */
-typedef struct BtlActionResolution
-{
-    u8 resultCount;     // 0x00
-    u8 unk_01;
-    u8 unk_02;
-    u8 pad_03;
-    u16 unk_04;
-    u16 unk_06;
-    u32 unk_08;
-    s32 unk_0c;
-    u32 unk_10;
-    u16 messageCode;    // 0x14
-    u8 unk_16[3];       // 0x16
-    s8 unk_19;          // 0x19. -1 after the clear
-    u8 unk_1a[2];       // 0x1a
-} BtlActionResolution;
-typedef char BtlActionResolution_size_must_be_0x1c[sizeof(BtlActionResolution) == 0x1c ? 1 : -1];
-
 // FUN_002d5dc0
 void btlTargetResultReset(BtlTargetResult* record)
 {
@@ -2702,11 +2682,9 @@ void btlTargetResultReset(BtlTargetResult* record)
 }
 
 // FUN_002D5E00
-void btlTargetClearWork(void* work)
+void btlTargetClearWork(BtlActionResolution* resolution)
 {
-    BtlActionResolution* record = work;
-
-    record->messageCode = 0;
+    resolution->messageId = 0;
 }
 
 #pragma opt_loop_invariants on
@@ -2727,7 +2705,7 @@ u32 btlActionAnyTargetResultHasStumble(BtlAction* action)
     {
         target = action->target.targetedActions[(u16)targetIndex];
         resultIndex = 0;
-        resultCount = target->resultCount;
+        resultCount = target->resolution.resultCount;
         for (; (u16)resultIndex < resultCount;
              resultIndex = (u16)(resultIndex + 1))
         {
@@ -2763,7 +2741,7 @@ u32 btlActionAnyTargetResultHasDownStatus(BtlAction* action)
     {
         target = action->target.targetedActions[(u16)targetIndex];
         resultIndex = 0;
-        resultCount = target->resultCount;
+        resultCount = target->resolution.resultCount;
         for (; (u16)resultIndex < resultCount;
              resultIndex = (u16)(resultIndex + 1))
         {
@@ -2789,7 +2767,7 @@ u32 btlActionAnyTargetRepelled(BtlAction* action)
     while ((u16)targetIndex < targetCount)
     {
         BtlAction* target = action->target.targetedActions[(u16)targetIndex];
-        if (target->repelled != 0)
+        if (target->resolution.repelled != 0)
         {
             return 1;
         }
@@ -2826,7 +2804,7 @@ s32 btlActionHealsOtherSameSide(BtlAction* action)
             if (result == 0)
             {
                 resultIndex = 0;
-                resultCount = target->resultCount;
+                resultCount = target->resolution.resultCount;
                 for (; (u16)resultIndex < resultCount;
                      resultIndex = (u16)(resultIndex + 1))
                 {
@@ -2868,7 +2846,7 @@ u32 btlActionAnyTargetRevived(BtlAction* action)
     {
         target = action->target.targetedActions[(u16)targetIndex];
         resultIndex = 0;
-        resultCount = target->resultCount;
+        resultCount = target->resolution.resultCount;
         for (; (u16)resultIndex < resultCount;
              resultIndex = (u16)(resultIndex + 1))
         {
@@ -2901,17 +2879,17 @@ s32 btlActionDamagesUnblocked(BtlAction* action)
          targetIndex = (u16)(targetIndex + 1))
     {
         target = action->target.targetedActions[(u16)targetIndex];
-        if (target->repelled != 0)
+        if (target->resolution.repelled != 0)
         {
             return 0;
         }
-        if ((target->hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
+        if ((target->resolution.hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             return 0;
         }
         if (result == 0)
         {
-            resultCount = target->resultCount;
+            resultCount = target->resolution.resultCount;
             resultIndex = 0;
             for (; (u16)resultIndex < resultCount;
                  resultIndex = (u16)(resultIndex + 1))
@@ -2944,11 +2922,11 @@ u32 btlActionAnyTargetNullifiedAbsorbedOrRepelled(BtlAction* action)
     {
         BtlAction** slot = &action->target.targetedActions[(u16)targetIndex]; /* element address as a value: base-first addu, matching-levers E.5 */
         target = *slot;
-        if (target->repelled != 0)
+        if (target->resolution.repelled != 0)
         {
             return 1;
         }
-        if ((target->hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
+        if ((target->resolution.hitOutcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             return 1;
         }
@@ -3149,15 +3127,15 @@ void btlTargetCalcActionResults(BtlAction* action)
         flags |= BTL_HIT_CALC_ITEM;
     }
     element = datCalcGetSkillAttribute(user, skillId);
-    action->resultCount = 0;
-    action->hitOutcome = 0;
-    action->targetSurvived = 0;
-    action->repelled = 0;
-    action->resultFlags = 0;
-    action->hitClass = 0;
-    action->unusableReason = 0;
-    action->messageId = 0;
-    action->voiceEventId = -1;
+    action->resolution.resultCount = 0;
+    action->resolution.hitOutcome = 0;
+    action->resolution.targetSurvived = 0;
+    action->resolution.repelled = 0;
+    action->resolution.resultFlags = 0;
+    action->resolution.hitClass = 0;
+    action->resolution.unusableReason = 0;
+    action->resolution.messageId = 0;
+    action->resolution.voiceEventId = -1;
     if (!(flags & BTL_HIT_CALC_ITEM) && datCalcIsWeaponSkill(skillId) == 0)
     {
         /* Cost failures 1/2 map to banners by genus. The DIZZY override is EC-only here;
@@ -3165,23 +3143,23 @@ void btlTargetCalcActionResults(BtlAction* action)
         switch (datCalcGetSkillUsability(user, skillId))
         {
         case 1:
-            action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_HP_PC : BTLMSG_LOW_HP_EC;
+            action->resolution.unusableReason = 1;
+            action->resolution.messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_HP_PC : BTLMSG_LOW_HP_EC;
             break;
         case 2:
-            action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_SP_PC : BTLMSG_LOW_SP_EC;
+            action->resolution.unusableReason = 1;
+            action->resolution.messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_LOW_SP_PC : BTLMSG_LOW_SP_EC;
             break;
         }
         if (action->unit->genus == UNIT_GENUS_EC && datCalcChkBadStatus(user, UNIT_BADSTATUS_DIZZY) != 0)
         {
-            action->unusableReason = 1;
-            action->messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_PANIC_ERROR_PC : BTLMSG_PANIC_ERROR_EC;
+            action->resolution.unusableReason = 1;
+            action->resolution.messageId = action->unit->genus == UNIT_GENUS_PC ? BTLMSG_PANIC_ERROR_PC : BTLMSG_PANIC_ERROR_EC;
         }
     }
-    if (action->unusableReason == 1)
+    if (action->resolution.unusableReason == 1)
     {
-        action->resultFlags = 0;
+        action->resolution.resultFlags = 0;
         return;
     }
     if (action->target.targetedCount > 1)
@@ -3215,15 +3193,15 @@ void btlTargetCalcActionResults(BtlAction* action)
         rate = 1.0f;
         spRate = 1.0f;
         targetUnit->passiveTrigger = 0;
-        target->resultCount = 0;
-        target->hitOutcome = 0;
-        target->targetSurvived = 0;
-        target->repelled = 0;
-        target->resultFlags = 0;
-        target->hitClass = 0;
-        target->unusableReason = 0;
-        target->messageId = 0;
-        target->voiceEventId = -1;
+        target->resolution.resultCount = 0;
+        target->resolution.hitOutcome = 0;
+        target->resolution.targetSurvived = 0;
+        target->resolution.repelled = 0;
+        target->resolution.resultFlags = 0;
+        target->resolution.hitClass = 0;
+        target->resolution.unusableReason = 0;
+        target->resolution.messageId = 0;
+        target->resolution.voiceEventId = -1;
         outcome = datCalcRollHitOutcome(user, targetUnit, skillId, flags);
         if (outcome == BTL_HIT_OUTCOME_REPEL)
         {
@@ -3240,13 +3218,13 @@ void btlTargetCalcActionResults(BtlAction* action)
                 outcome = BTL_HIT_OUTCOME_HIT;
                 break;
             }
-            target->repelled = 1;
+            target->resolution.repelled = 1;
         }
         else
         {
             recipient = targetUnit;
         }
-        if (target->repelled == 0)
+        if (target->resolution.repelled == 0)
         {
             hitKind = datCalcRollHitKind(user, recipient, skillId, outcome, flags);
         }
@@ -3270,7 +3248,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             hitCount = datCalcRollHitCount(user, skillId, hitKind);
             hitClass = 1;
         }
-        if (target->repelled != 0)
+        if (target->resolution.repelled != 0)
         {
             hitCount = 1;
             hitClass = hitCount;
@@ -3289,7 +3267,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 break;
             }
         }
-        if (target->repelled == 0)
+        if (target->resolution.repelled == 0)
         {
             knockedDown = datCalcCheckKnockDown(user, recipient, skillId, outcome, hitKind, flags);
             stumbles = datCalcRollStumbleOnMiss(user, targetUnit, skillId, outcome, hitKind, flags);
@@ -3312,15 +3290,15 @@ void btlTargetCalcActionResults(BtlAction* action)
         }
         /* Strip Freeze and Shock on reflection or matching enemy bits. The subsequent DEAD test is exact
          * equality. */
-        if (target->repelled != 0 || (user->flags & UNIT_FLAG_ENEMY) == (recipient->flags & UNIT_FLAG_ENEMY))
+        if (target->resolution.repelled != 0 || (user->flags & UNIT_FLAG_ENEMY) == (recipient->flags & UNIT_FLAG_ENEMY))
         {
             statusFlags &= ~(UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK);
         }
         if (statusFlags == UNIT_BADSTATUS_DEAD)
         {
-            target->targetSurvived = 1;
+            target->resolution.targetSurvived = 1;
         }
-        if (outcome == BTL_HIT_OUTCOME_HIT && target->repelled == 0 && (u16)btlSkillGetUnusableReasonSelfBuffed(target, skillId, flags) == 0)
+        if (outcome == BTL_HIT_OUTCOME_HIT && target->resolution.repelled == 0 && (u16)btlSkillGetUnusableReasonSelfBuffed(target, skillId, flags) == 0)
         {
             baseValue = gBtlSkillTable[skillId].buffMask;
         }
@@ -3328,9 +3306,9 @@ void btlTargetCalcActionResults(BtlAction* action)
         {
             baseValue = 0;
         }
-        target->hitOutcome = outcome;
-        target->hitKind = hitKind;
-        if (target->repelled == 1 || (outcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
+        target->resolution.hitOutcome = outcome;
+        target->resolution.hitKind = hitKind;
+        if (target->resolution.repelled == 1 || (outcome & (BTL_HIT_OUTCOME_NULL | BTL_HIT_OUTCOME_ABSORB)) != 0)
         {
             btlAnalyzeMarkElementKnown(action, target, skillId);
         }
@@ -3402,10 +3380,10 @@ void btlTargetCalcActionResults(BtlAction* action)
                 }
                 else if (((totalDamage < 0 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB) &&
                           datCalcChkBadStatus(recipient, UNIT_BADSTATUS_DOWN) != 0) ||
-                         (target->repelled == 1 && datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DOWN) != 0))
+                         (target->resolution.repelled == 1 && datCalcChkBadStatus(targetUnit, UNIT_BADSTATUS_DOWN) != 0))
                 {
                     target->results[hitIndex].flags |= BTL_RESULT_FLAG_CLEAR_DOWN;
-                    if (target->repelled == 1 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB)
+                    if (target->resolution.repelled == 1 || outcome == BTL_HIT_OUTCOME_NULL || outcome == BTL_HIT_OUTCOME_ABSORB)
                     {
                         target->results[hitIndex].flags |= BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN;
                     }
@@ -3416,7 +3394,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 }
                 /* Action summary mask 0x02 marks a non-HIT, repel or stumble == 1. Otherwise count a
                  * knockdown toward successCount. */
-                if (outcome != BTL_HIT_OUTCOME_HIT || target->repelled == 1 || stumbles == 1)
+                if (outcome != BTL_HIT_OUTCOME_HIT || target->resolution.repelled == 1 || stumbles == 1)
                 {
                     resultFlags |= 2;
                 }
@@ -3440,7 +3418,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 else
                 {
                     target->results[hitIndex].reactionAnimId = btlTargetGetHitReactionAnimId(recipientAction, &target->results[hitIndex], outcome, hitKind, 1);
-                    target->targetSurvived = 1;
+                    target->resolution.targetSurvived = 1;
                     if (action == recipientAction)
                     {
                         target->results[hitIndex].drainHp = 0;
@@ -3462,30 +3440,30 @@ void btlTargetCalcActionResults(BtlAction* action)
         text = btlSkillGetResultMessageId(skillId);
         if (text != 0)
         {
-            target->messageId = text;
+            target->resolution.messageId = text;
         }
         else if (passiveTrigger != 0)
         {
-            target->messageId = passiveTrigger;
+            target->resolution.messageId = passiveTrigger;
         }
-        target->resultCount = hitCount;
-        target->hitClass = hitClass;
+        target->resolution.resultCount = hitCount;
+        target->resolution.hitClass = hitClass;
     }
     /* Set action summary mask 0x01 when counted knockdowns equal the target count. */
     if (action->target.targetedCount == successCount)
     {
         resultFlags |= 1;
     }
-    if (action->voiceEventId == -1)
+    if (action->resolution.voiceEventId == -1)
     {
-        action->voiceEventId = btlSkillGetOracleSoundRecordEventId(skillId);
+        action->resolution.voiceEventId = btlSkillGetOracleSoundRecordEventId(skillId);
     }
     message = btlSkillGetUnusableReasonTargetsBuffed(action, skillId, flags);
-    if (message != 0 && action->unusableReason != 1)
+    if (message != 0 && action->resolution.unusableReason != 1)
     {
-        action->messageId = btlSkillGetUnusableMessageId(message, action->unusableReason);
+        action->resolution.messageId = btlSkillGetUnusableMessageId(message, action->resolution.unusableReason);
     }
-    action->resultFlags = resultFlags;
+    action->resolution.resultFlags = resultFlags;
 }
 #pragma pop
 /* W415: swapped mutually exclusive low-HP branch layout; final call census matches retail (nd 374 -> 373, object 1100/1104). */

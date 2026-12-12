@@ -172,7 +172,7 @@ void sflResUpdate(void)
     if ((work->requestFlags & SFL_REQUEST_GROUND) != 0) {
         if (H_Cdvd_IsFileLoaded(work->groundRequest) != 0) {
             K_ASSERT(((~work->loadedFlags) & 1) != 0, 0xd2);
-            sflResLoadGroundRasters(work->groundRequest->fileMemory);
+            sflResLoadGroundRasters(work->groundRequest->request.fileMemory);
             H_Cdvd_Destroy(work->groundRequest);
             work->loadedFlags |= SFL_LOADED_GROUND;
             work->requestFlags &= ~2u;
@@ -256,7 +256,7 @@ void sflResUpdate(void)
     if ((work->requestFlags & SFL_REQUEST_PERSONA_CHANGE) != 0 &&
         H_Cdvd_IsFileLoaded(work->personaChangeRequest) != 0) {
         work->personaChangeSprite = bpTexCreateFromSpr(
-            work->personaChangeRequest->fileMemory);
+            work->personaChangeRequest->request.fileMemory);
         H_Cdvd_Destroy(work->personaChangeRequest);
         work->loadedFlags |= SFL_LOADED_PERSONA_CHANGE;
         work->requestFlags &= ~0x10u;

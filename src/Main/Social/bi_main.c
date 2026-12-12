@@ -24,13 +24,6 @@ typedef struct BiGlyph
     RwIm2DVertex vertices[4];
 } BiGlyph;
 
-typedef struct BiFrame
-{
-    u8 pad_00[0x0c];
-    s32 width;                  /* 0x0c */
-    s32 height;                 /* 0x10 */
-} BiFrame;
-
 typedef struct BiSlot
 {
     u32 flags;                  /* 0x000 */
@@ -214,12 +207,12 @@ void biMainUpdate(void)
             geometry[1] = screen.y - 100.0f;
             geometry[2] = 2.0f;
             geometry[3] = 200.0f;
-            bpTexSetQuadRect(slot->effects, geometry);
+            bpTexSetQuadRect(slot->effects[0].vertices, geometry);
             geometry[0] = screen.x - 100.0f;
             geometry[1] = screen.y - 1.0f;
             geometry[2] = 200.0f;
             geometry[3] = 2.0f;
-            bpTexSetQuadRect(&slot->effects[1], geometry);
+            bpTexSetQuadRect(slot->effects[1].vertices, geometry);
             if (slot->flags & BI_SLOT_READY) {
                 switch (slot->mode) {
                 case 0:
@@ -231,7 +224,7 @@ void biMainUpdate(void)
                     geometry[1] = 51.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    bpTexSetQuadRect(glyphs, geometry);
+                    bpTexSetQuadRect(glyphs->vertices, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -247,7 +240,7 @@ void biMainUpdate(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    bpTexSetQuadColor(glyphs, color);
+                    bpTexSetQuadColor(glyphs->vertices, color);
                     if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
@@ -303,7 +296,7 @@ void biMainUpdate(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        bpTexSetQuadCorners(&glyphs[1], geometry);
+                        bpTexSetQuadCorners(glyphs[1].vertices, geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -319,7 +312,7 @@ void biMainUpdate(void)
                         color[1] = 0xFF;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        bpTexSetQuadColor(&glyphs[1], color);
+                        bpTexSetQuadColor(glyphs[1].vertices, color);
                     }
                     if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
@@ -376,7 +369,7 @@ void biMainUpdate(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        bpTexSetQuadCorners(&glyphs[2], geometry);
+                        bpTexSetQuadCorners(glyphs[2].vertices, geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -392,7 +385,7 @@ void biMainUpdate(void)
                         color[1] = 0x64;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        bpTexSetQuadColor(&glyphs[2], color);
+                        bpTexSetQuadColor(glyphs[2].vertices, color);
                     }
                     break;
                 case 1:
@@ -404,7 +397,7 @@ void biMainUpdate(void)
                     geometry[1] = 51.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    bpTexSetQuadRect(glyphs, geometry);
+                    bpTexSetQuadRect(glyphs->vertices, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -420,7 +413,7 @@ void biMainUpdate(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    bpTexSetQuadColor(glyphs, color);
+                    bpTexSetQuadColor(glyphs->vertices, color);
                     if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
@@ -476,7 +469,7 @@ void biMainUpdate(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        bpTexSetQuadCorners(&glyphs[1], geometry);
+                        bpTexSetQuadCorners(glyphs[1].vertices, geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -492,7 +485,7 @@ void biMainUpdate(void)
                         color[1] = 0xFF;
                         color[2] = 0xFF;
                         color[3] = (u8)(255.0f * alpha);
-                        bpTexSetQuadColor(&glyphs[1], color);
+                        bpTexSetQuadColor(glyphs[1].vertices, color);
                     }
                     if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
                         frame = bpTexGetFrame(atlas, 0xA);
@@ -549,7 +542,7 @@ void biMainUpdate(void)
                                 geometry[corner * 2 + 1] += (29.0f + y);
                             }
                         }
-                        bpTexSetQuadCorners(&glyphs[2], geometry);
+                        bpTexSetQuadCorners(glyphs[2].vertices, geometry);
                         if (slot->age < 0) {
                             alpha = 0.0f;
                         } else if (slot->age < 8) {
@@ -565,7 +558,7 @@ void biMainUpdate(void)
                         color[1] = 0x32;
                         color[2] = 0xA;
                         color[3] = (u8)(255.0f * alpha);
-                        bpTexSetQuadColor(&glyphs[2], color);
+                        bpTexSetQuadColor(glyphs[2].vertices, color);
                     }
                     break;
                 case BI_SLOT_MISS:
@@ -574,7 +567,7 @@ void biMainUpdate(void)
                     geometry[1] = screen.y - (f32) (frame->height / 2);
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    bpTexSetQuadRect(slot->glyphs, geometry);
+                    bpTexSetQuadRect(slot->glyphs[0].vertices, geometry);
                     break;
                 case BI_SLOT_BLOCK:
                     spriteGlyphs = slot->glyphs;
@@ -585,7 +578,7 @@ void biMainUpdate(void)
                     geometry[1] = 78.0f + y;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    bpTexSetQuadRect(spriteGlyphs, geometry);
+                    bpTexSetQuadRect(spriteGlyphs->vertices, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 3) {
@@ -601,7 +594,7 @@ void biMainUpdate(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    bpTexSetQuadColor(spriteGlyphs, color);
+                    bpTexSetQuadColor(spriteGlyphs->vertices, color);
                     frame = bpTexGetFrame(atlas, 0x1D);
                     if (slot->age < 0) {
                         flashAlpha = 0.0f;
@@ -656,7 +649,7 @@ void biMainUpdate(void)
                             geometry[corner * 2 + 1] += (63.0f + y);
                         }
                     }
-                    bpTexSetQuadCorners(&spriteGlyphs[1], geometry);
+                    bpTexSetQuadCorners(spriteGlyphs[1].vertices, geometry);
                     if (slot->age < 0) {
                         alpha = 0.0f;
                     } else if (slot->age < 8) {
@@ -672,7 +665,7 @@ void biMainUpdate(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    bpTexSetQuadColor(&spriteGlyphs[1], color);
+                    bpTexSetQuadColor(spriteGlyphs[1].vertices, color);
                     frame = bpTexGetFrame(atlas, 0x1C);
                     if (slot->age < 8) {
                         slideX = 0.0f;
@@ -700,7 +693,7 @@ void biMainUpdate(void)
                     geometry[1] = 61.0f + y + slideY;
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
-                    bpTexSetQuadRect(&spriteGlyphs[2], geometry);
+                    bpTexSetQuadRect(spriteGlyphs[2].vertices, geometry);
                     if (slot->age < 8) {
                         alpha = 0.0f;
                     } else {
@@ -719,7 +712,7 @@ void biMainUpdate(void)
                     color[1] = 0xFF;
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
-                    bpTexSetQuadColor(&spriteGlyphs[2], color);
+                    bpTexSetQuadColor(spriteGlyphs[2].vertices, color);
                     break;
                 }
             }
@@ -783,7 +776,7 @@ void biMainUpdate(void)
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
                     firstGlyph = &slot->firstDigits[digit];
-                    bpTexSetQuadRect(firstGlyph, geometry);
+                    bpTexSetQuadRect(firstGlyph->vertices, geometry);
                     if (slot->flags & BI_SLOT_TEXT_0) {
                         color[0] = 0xFF;
                         color[1] = 0xFF;
@@ -794,14 +787,14 @@ void biMainUpdate(void)
                         color[2] = 0xD2;
                     }
                     color[3] = (u8)(255.0f * digitAlpha);
-                    bpTexSetQuadColor(firstGlyph, color);
+                    bpTexSetQuadColor(firstGlyph->vertices, color);
                 }
                 for (; digit < 5; digit++) {
                     geometry[0] = x;
                     geometry[1] = y;
                     geometry[2] = 0.0f;
                     geometry[3] = 0.0f;
-                    bpTexSetQuadRect(&slot->firstDigits[digit], geometry);
+                    bpTexSetQuadRect(slot->firstDigits[digit].vertices, geometry);
                 }
             }
             if (slot->flags & BI_SLOT_NUMERIC_1) {
@@ -835,7 +828,7 @@ void biMainUpdate(void)
                     geometry[2] = (f32) frame->width;
                     geometry[3] = (f32) frame->height;
                     secondGlyph = &slot->secondDigits[digit];
-                    bpTexSetQuadRect(secondGlyph, geometry);
+                    bpTexSetQuadRect(secondGlyph->vertices, geometry);
                     if (slot->flags & BI_SLOT_TEXT_1) {
                         color[0] = 0xF0;
                         color[1] = 0xAA;
@@ -846,14 +839,14 @@ void biMainUpdate(void)
                         color[2] = 0xFF;
                     }
                     color[3] = (u8)(255.0f * digitAlpha);
-                    bpTexSetQuadColor(secondGlyph, color);
+                    bpTexSetQuadColor(secondGlyph->vertices, color);
                 }
                 for (; digit < 5; digit++) {
                     geometry[0] = x;
                     geometry[1] = y;
                     geometry[2] = 0.0f;
                     geometry[3] = 0.0f;
-                    bpTexSetQuadRect(&slot->secondDigits[digit], geometry);
+                    bpTexSetQuadRect(slot->secondDigits[digit].vertices, geometry);
                 }
             }
         }
@@ -1068,10 +1061,10 @@ void biSlotSetMode(BiSlot* slot, s32 mode)
         void* resource;
 
         glyphs = slot->glyphs;
-        bpTexSetQuadFrame(glyphs, bpTexGetFrame(renderContext, 0xb));
+        bpTexSetQuadFrame(glyphs->vertices, bpTexGetFrame(renderContext, 0xb));
         resource = bpTexGetFrame(renderContext, 0xa);
         for (i = 0; i < 2; i++) {
-            bpTexSetQuadFrame(&glyphs[i] + 1, resource);
+            bpTexSetQuadFrame((&glyphs[i] + 1)->vertices, resource);
         }
         break;
     }
@@ -1081,23 +1074,23 @@ void biSlotSetMode(BiSlot* slot, s32 mode)
         s32 i;
 
         glyphs = slot->glyphs;
-        bpTexSetQuadFrame(glyphs, bpTexGetFrame(renderContext, 0x13));
+        bpTexSetQuadFrame(glyphs->vertices, bpTexGetFrame(renderContext, 0x13));
         resource = bpTexGetFrame(renderContext, 0x12);
         for (i = 0; i < 2; i++) {
-            bpTexSetQuadFrame(&glyphs[i] + 1, resource);
+            bpTexSetQuadFrame((&glyphs[i] + 1)->vertices, resource);
         }
         break;
     }
     case 3:
-        bpTexSetQuadFrame(&slot->glyphs[0], bpTexGetFrame(renderContext, 0x22));
+        bpTexSetQuadFrame(slot->glyphs[0].vertices, bpTexGetFrame(renderContext, 0x22));
         break;
     case 2: {
         BiGlyph* glyphs;
 
         glyphs = slot->glyphs;
-        bpTexSetQuadFrame(&glyphs[0], bpTexGetFrame(renderContext, 0x1e));
-        bpTexSetQuadFrame(&glyphs[1], bpTexGetFrame(renderContext, 0x1d));
-        bpTexSetQuadFrame(&glyphs[2], bpTexGetFrame(renderContext, 0x1c));
+        bpTexSetQuadFrame(glyphs[0].vertices, bpTexGetFrame(renderContext, 0x1e));
+        bpTexSetQuadFrame(glyphs[1].vertices, bpTexGetFrame(renderContext, 0x1d));
+        bpTexSetQuadFrame(glyphs[2].vertices, bpTexGetFrame(renderContext, 0x1c));
         break;
     }
     }
@@ -1125,12 +1118,12 @@ void biSlotFinishInit(BiSlot* slot)
     origin[1] = 0.0f;
     origin[2] = 0.0f;
     origin[3] = 0.0f;
-    bpTexSetQuadUvCorners(&slot->effects[0], origin);
-    bpTexSetQuadColor(&slot->effects[0], (const u8*)&color);
-    bpTexSetQuadDepth(&slot->effects[0], 0.0f);
-    bpTexSetQuadUvCorners(&slot->effects[1], origin);
-    bpTexSetQuadColor(&slot->effects[1], (const u8*)&color);
-    bpTexSetQuadDepth(&slot->effects[1], 0.0f);
+    bpTexSetQuadUvCorners(slot->effects[0].vertices, origin);
+    bpTexSetQuadColor(slot->effects[0].vertices, (const u8*)&color);
+    bpTexSetQuadDepth(slot->effects[0].vertices, 0.0f);
+    bpTexSetQuadUvCorners(slot->effects[1].vertices, origin);
+    bpTexSetQuadColor(slot->effects[1].vertices, (const u8*)&color);
+    bpTexSetQuadDepth(slot->effects[1].vertices, 0.0f);
     slot->age = 0;
     slot->flags |= BI_SLOT_INITIALIZED;
 }
@@ -1230,7 +1223,7 @@ void biSetDigitFrames(BiGlyph* glyphs, s32 capacity, s32 value)
 // FUN_002428F0
 void biSetDigitFrame(BiGlyph* glyph, s32 digit)
 {
-    bpTexSetQuadFrame(glyph, bpTexGetFrame(bpResGetTexture(1), digit + 0x2e));
+    bpTexSetQuadFrame(glyph->vertices, bpTexGetFrame(bpResGetTexture(1), digit + 0x2e));
 }
 
 // FUN_00242950
@@ -1239,7 +1232,7 @@ f32 biGetNumberWidth(s32 value)
     char digits[256];
     s32 length;
     void* renderContext;
-    BiFrame* glyphResource;
+    BpTexFrameData* glyphResource;
 
     renderContext = (void*)bpResGetTexture(1);
     sprintf(digits, "%d", value);

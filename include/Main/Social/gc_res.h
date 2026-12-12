@@ -2,9 +2,55 @@
 #define MAIN_SOCIAL_GC_RES_H
 
 #include "Utils.h"
+typedef struct GcResPair
+{
+    u32 flags;
+    s32 majorId;
+    s32 minorId;
+    void* raster;
+    u32 refs;
+} GcResPair;
+typedef struct GcResPersona
+{
+    u32 flags;
+    s16 id;
+    u16 pad06;
+    void* raster;
+    u32 refs;
+} GcResPersona;
+typedef struct GcResRequest
+{
+    u32 flags;
+    u32 state;
+    struct HCdvd* cdvd;
+    u8 pad_0c[0x104];
+    u32 type;
+    u32 slot;
+    u8 pad_118[0xc];
+} GcResRequest;
+typedef struct GcResWork
+{
+    u32 flags;
+    void* cardRaster;
+    void* miscRaster;
+    u32 loadedFlags;
+    u32 unused10; // 0x10. Only gcResInit stores 0, nothing reads it
+    u32 unused14; // 0x14. Only gcResInit stores 0, nothing reads it
+    u32 unused18; // 0x18. Only gcResInit stores 0, nothing reads it
+    u8 pad_1c[4];
+    void* cardResources[7];        // 0x20
+    void* miscResources[2];        // 0x3c
+    u32 unused44; // 0x44. Only gcResInit stores 0, nothing reads it
+    u32 pendingCount;              // 0x48
+    GcResPair pairs[0x10];         // 0x4c
+    GcResPersona personas[0x10];   // 0x18c
+    GcResRequest requests[0x20];   // 0x28c
+} GcResWork;
+typedef char GcResWorkSize[sizeof(GcResWork) == 0x270c ? 1 : -1];
+
 void bseShutdown(void);
 void gcResRequestSuitCardTexture(s32 majorId, s32 minorId);
-void gcResInit(void* work);
+void gcResInit(GcResWork* work);
 void gcResLoadResourcePack(void* resourceData);
 void gcResUpdate(void);
 void gcResShutdown(void);

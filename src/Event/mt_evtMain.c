@@ -4017,7 +4017,7 @@ s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     EvtNode* node;
     EvtChildNode* child;
     Resrc* res;
-    u32 window;
+    KwlnTask* window;
     s8 operation;
     RwV3d source1;
     RwV3d target1;
@@ -4134,7 +4134,7 @@ s32 evtMenuKubiCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     Resrc* res;
     RwV3d source;
     RwV3d target;
-    u32 window;
+    KwlnTask* window;
 
     node = menu->node;
     child = evtMenuSelectedChild(menu);
@@ -4928,7 +4928,7 @@ s32 evtMenuFrameValueCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
  * 0x36afd8 (inside evtMenuChildListCommit, camera kind) loads the u16 field and the s16 field as plain promoted ints in argument order and
  * moves the menu pointer last ($a1, $a2, $a0). A prototyped call hoists the s16-to-u32 conversion ahead of the u16 load
  * (measured: 2 edits). */
-extern u32 evtMenuOpenUnitPickWindow();
+extern KwlnTask* evtMenuOpenUnitPickWindow();
 /* Edit-page opener: pushes the edit page that matches the selected child field (menu->fieldKind). The nested switches carry the retail label order (a small switch compiles its compare chain in reverse source
  * order; empty cases such as 33 in the first inner switch and the 11/13/14/15/23/27/16/17 group are explicit), single-test `if`s are
  * a mix of `if` and one-case `switch` exactly as measured. */
@@ -6393,7 +6393,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
 // FUN_0036CC30
 s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
-  u32 window;
+  KwlnTask* window;
   u32 valid;
   u32 flag;
   u32 menuFlag;
@@ -6459,8 +6459,7 @@ s32 evtMenuProjectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     valid = evtCutinGetSequenceCount(menu,&count);
     if (valid == 1) {
       menu->lowerBound = 0;
-      window = evtCutinGetSequenceIndex(menu);
-      menu->value16c = window;
+      menu->value16c = evtCutinGetSequenceIndex(menu);
       menu->upperBound = count + -1;
       evtMenuPushPage(EVT_MENU_PAGE_INT_VALUE,0xf,10,menu);
     }
@@ -6794,7 +6793,7 @@ void* evtMenuUpdateState(KwlnTask* task)
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) {
         switch (menu->editMode) {
         case 0:
-            window = (KwlnTask*)menu->editWindow;
+            window = menu->editWindow;
             if (window != NULL) {
                 dds3KillProcess(window, 1);
                 menu->editWindow = 0;
@@ -6807,7 +6806,7 @@ void* evtMenuUpdateState(KwlnTask* task)
             break;
         case 1:
             if (menu->stackDepth == 1) {
-                window = (KwlnTask*)menu->editWindow;
+                window = menu->editWindow;
                 if (window != NULL) {
                     dds3KillProcess(window, 1);
                     menu->editWindow = 0;

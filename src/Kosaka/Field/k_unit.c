@@ -73,10 +73,6 @@ extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern f32 sinf(f32 value);
 extern KwlnTask* K_Misc_CreateRmdFadeTask(KwlnTask* parentTask, Model* mdl,
                                u32 targetAlpha, s32 frames);
-extern void* K_FldFrame_StartEplSlot(void* eplTask, const RwV3d* pos);
-extern void K_FldFrame_SetEplSlotPosition(void* task, void* handle, const RwV3d* pos);
-extern void K_FldFrame_SetEplSlotStatus(void* task, void* index, u32 value);
-extern void K_FldFrame_StopEplSlot(void* task, void* handle);
 extern KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
 extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 extern KwlnTask* func_001d40e0(KwlnTask* parent, FldUnit* unit);
@@ -496,9 +492,9 @@ s32 K_FldUnit_SetupPcUnits(void)
                     return 0;
                 }
                 /* retail converts the size as a signed value here and in the K_Copy below (the size is evaluated first); HCdvd.fileSize stays u32, three unsigned users (k_data 001b7dc0, 001b7e60, k_unit 001d4290) flip with s32 */
-                gFldUnitsPc[i].scrMemory = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->fileSize, 0x40000);
-                gFldUnitsPc[i].scrSize = gFldUnitsPc[i].scrCdvd->fileSize;
-                memcpy(gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrCdvd->fileMemory, gFldUnitsPc[i].scrCdvd->fileSize);
+                gFldUnitsPc[i].scrMemory = RwCalloc(1, (s32)gFldUnitsPc[i].scrCdvd->request.fileSize, 0x40000);
+                gFldUnitsPc[i].scrSize = gFldUnitsPc[i].scrCdvd->request.fileSize;
+                memcpy(gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrCdvd->request.fileMemory, gFldUnitsPc[i].scrCdvd->request.fileSize);
                 H_Cdvd_Destroy(gFldUnitsPc[i].scrCdvd);
                 gFldUnitsPc[i].scrCdvd = NULL;
                 for (j = 0; j < 5; j++)
@@ -2885,7 +2881,7 @@ void K_FldUnit_LoadEnemyTable(void)
         object = (HCdvd*)H_Cdvd_Request(path, 0);
         H_Cdvd_ReadSync(object);
         gUnitRadiusTable = gFldEnemyTableBuffer.radius;
-        memcpy(&gFldEnemyTableBuffer, object->fileMemory, object->fileSize);
+        memcpy(&gFldEnemyTableBuffer, object->request.fileMemory, object->request.fileSize);
         gFldWeaponTimings = (FldEventWeaponTiming*)&gUnitRadiusTable[6];
         H_Cdvd_Destroy(object);
     }

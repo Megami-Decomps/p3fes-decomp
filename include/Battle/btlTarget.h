@@ -6,6 +6,7 @@
 #include "GameIds/btlCommandIds.h"
 
 typedef struct BtlAction BtlAction;
+struct BtlActionResolution;
 struct BtlUnit;
 
 // 80 bytes
@@ -145,7 +146,7 @@ s32 btlActionHealsOtherSameSide(BtlAction* action);
 u32 btlActionAnyTargetRevived(BtlAction* action);
 s32 btlActionDamagesUnblocked(BtlAction* action);
 u32 btlActionAnyTargetNullifiedAbsorbedOrRepelled(BtlAction* action);
-void btlTargetClearWork(void* work);
+void btlTargetClearWork(struct BtlActionResolution* resolution);
 void btlTargetStopRush(void);
 s32 btlTargetCanToggleRush(void);
 u32 btlScrCmdQueueMoonlessGownApplyScene(void);

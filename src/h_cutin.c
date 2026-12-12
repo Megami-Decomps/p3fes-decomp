@@ -1365,7 +1365,7 @@ void campD8UpdateSpritePack(MaestroBlobNode* node)
                 {
                     break;
                 }
-                node->source = (u8*)node->cdvd->fileMemory;
+                node->source = (u8*)node->cdvd->request.fileMemory;
             }
             memcpy(&node->header, node->source, sizeof(node->header));
             node->sourceOffset += sizeof(node->header);
@@ -2949,8 +2949,8 @@ void* H_Maestro_UpdatePerEfect0DrawTask(KwlnTask* task)
     case MAESTRO_SCENE_WAIT_FILE:
         if (H_Cdvd_IsFileLoaded(work->file) != 0) {
             for (i = 0; i < 3; i++) {
-                file = &work->archive[i].fileMemory;
-                data = H_Cdvd_ArchiveGetFile(work->file, i, &work->archive[i].fileSize);
+                file = &work->archive[i].request.fileMemory;
+                data = H_Cdvd_ArchiveGetFile(work->file, i, &work->archive[i].request.fileSize);
                 *file = data;
                 H_Cdvd_CacheAddArchiveEntries(sMaestroScenePathPrefix, data);
             }
@@ -3101,17 +3101,17 @@ void H_Maestro_DestroyPerEfect0DrawTask(KwlnTask* task)
     void** slot;
 
     work = (MaestroSceneWork*)task->workData;
-    if (work->archive[0].fileMemory != NULL)
+    if (work->archive[0].request.fileMemory != NULL)
     {
-        H_Cdvd_CacheRemove(work->archive[0].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[0].request.fileMemory);
     }
-    if (work->archive[1].fileMemory != NULL)
+    if (work->archive[1].request.fileMemory != NULL)
     {
-        H_Cdvd_CacheRemove(work->archive[1].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[1].request.fileMemory);
     }
-    if (work->archive[2].fileMemory != NULL)
+    if (work->archive[2].request.fileMemory != NULL)
     {
-        H_Cdvd_CacheRemove(work->archive[2].fileMemory);
+        H_Cdvd_CacheRemove(work->archive[2].request.fileMemory);
     }
     if (work->file != NULL)
     {
@@ -3239,8 +3239,8 @@ void* H_Maestro_UpdatePerEfect1DrawTask(KwlnTask* task)
     case MAESTRO_SCENE_WAIT_FILE:
         if (H_Cdvd_IsFileLoaded(work->files[0]) != 0) {
             for (i = 0; i < 2; i++) {
-                file = &work->archive[i].fileMemory;
-                data = H_Cdvd_ArchiveGetFile(work->files[0], i, &work->archive[i].fileSize);
+                file = &work->archive[i].request.fileMemory;
+                data = H_Cdvd_ArchiveGetFile(work->files[0], i, &work->archive[i].request.fileSize);
                 *file = data;
                 H_Cdvd_CacheAddArchiveEntries("battle/cutin/", data);
             }
@@ -3316,7 +3316,7 @@ void H_Maestro_DestroyPerEfect1DrawTask(KwlnTask* task)
 
         for (i = 0; i < 2; i++)
         {
-            slot = &work->archive[i].fileMemory;
+            slot = &work->archive[i].request.fileMemory;
             if (*slot != NULL)
             {
                 H_Cdvd_CacheRemove(*slot);
@@ -3499,15 +3499,15 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
         if (h_permixefcStepTransition(&work->transition) != 0) {
             MaestroRenderNode* node;
             GsTransition* transition = &work->transition;
-            printf(" endPos.x = %f : nowPos.x = %f \n", transition->endPos.x, transition->position.valueF[0]);
+            printf(" endPos.x = %f : nowPos.x = %f \n", transition->endPos.x, transition->position.x);
             if (transition->end == transition->elapsed) {
                 work->frame = 0;
                 work->state = 2;
             }
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = 100.0f;
-            node->x = transition->position.valueF[0];
-            node->y = transition->position.valueF[1];
+            node->x = transition->position.x;
+            node->y = transition->position.y;
             node->pivotX = 16;
             node->pivotY = 96;
             node->angle = (f32)(((4 - (transition->end - transition->elapsed)) * 25) / 4 - 5);
@@ -3534,8 +3534,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             }
             node->angle = (f32)angle;
             node->depth = 100.0f;
-            node->x = transition->position.valueF[0];
-            node->y = transition->position.valueF[1];
+            node->x = transition->position.x;
+            node->y = transition->position.y;
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = 0;
@@ -3549,8 +3549,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             GsTransition* transition = &work->transition;
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = 100.0f;
-            node->x = transition->position.valueF[0];
-            node->y = transition->position.valueF[1];
+            node->x = transition->position.x;
+            node->y = transition->position.y;
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = 0;
@@ -3574,8 +3574,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             }
             node = campD8MakeSprite(NULL, work->blob, 0);
             node->depth = 100.0f;
-            node->x = transition->position.valueF[0];
-            node->y = transition->position.valueF[1];
+            node->x = transition->position.x;
+            node->y = transition->position.y;
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = transition->fade;

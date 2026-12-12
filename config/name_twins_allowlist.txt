@@ -4,7 +4,6 @@
 # list may only shrink: fold the group (--fold-twins), then --prune-stale deletes the line.
 #
 #   address | spellings (uses)
-001a41b0 | FUN_001a41b0 (32), func_001a41b0* (42)
 00494d50 | FUN_00494d50* (15), func_00494d50 (2)
 0049a250 | FUN_0049a250 (16), func_0049a250* (4)
 004be310 | FUN_004be310 (18), func_004be310* (4)

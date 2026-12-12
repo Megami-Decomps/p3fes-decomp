@@ -47,7 +47,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: "strip" describes the 2n + 1 vertex count (a two-edge strip), not a retail name. sections * 2 + 1 vertices (a two-edge strip)
 - Would settle it: Recover the original layout label or confirm the edge topology from a rendered ribbon.
 - Uses (9):
-  - [`src/Graphics/Effect/eff_afpack.c:545:25`](../src/Graphics/Effect/eff_afpack.c#L545)
+  - [`src/Graphics/Effect/eff_afpack.c:540:25`](../src/Graphics/Effect/eff_afpack.c#L540)
   - [`src/Graphics/Effect/eff_after.c:631:10`](../src/Graphics/Effect/eff_after.c#L631)
   - [`src/Graphics/Effect/eff_after.c:651:10`](../src/Graphics/Effect/eff_after.c#L651)
   - [`src/Graphics/Effect/eff_after.c:758:14`](../src/Graphics/Effect/eff_after.c#L758)
@@ -80,9 +80,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Visible projection failure only inferred from return and skip.
 - Would settle it: Route: Analyze a group, pan until a target goes offscreen then back. Log: unit ID, projected XY, projection return, row bit and actual sprite submission. Specific check: Observe one offscreen unit row through camera pan.
 - Uses (3):
-  - [`src/Main/Battle/Panel/baus_main.c:776:27`](../src/Main/Battle/Panel/baus_main.c#L776)
-  - [`src/Main/Battle/Panel/baus_main.c:778:27`](../src/Main/Battle/Panel/baus_main.c#L778)
-  - [`src/Main/Battle/Panel/baus_main.c:906:31`](../src/Main/Battle/Panel/baus_main.c#L906)
+  - [`src/Main/Battle/Panel/baus_main.c:753:27`](../src/Main/Battle/Panel/baus_main.c#L753)
+  - [`src/Main/Battle/Panel/baus_main.c:755:27`](../src/Main/Battle/Panel/baus_main.c#L755)
+  - [`src/Main/Battle/Panel/baus_main.c:883:31`](../src/Main/Battle/Panel/baus_main.c#L883)
 
 ## `BCM_ACTION_ROW_ORGIA_LOCKED` = `0x2` (2)
 
@@ -92,12 +92,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Route: Tactics: assign a target, cancel, then inspect Aigis before/during/after Orgia. Log: PC, tactic id, Orgia turns, flags at row build/confirm, locked graphic and input acceptance. Specific check: Follow the locked row across Orgia activation, expiration and rebuilding the operation list.
 - Uses (7):
   - [`src/Main/Battle/Cmd/bcm_main.c:702:39`](../src/Main/Battle/Cmd/bcm_main.c#L702)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2489:27`](../src/Main/Battle/Cmd/bcm_main.c#L2489)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2648:30`](../src/Main/Battle/Cmd/bcm_main.c#L2648)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2909:30`](../src/Main/Battle/Cmd/bcm_main.c#L2909)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3398:30`](../src/Main/Battle/Cmd/bcm_main.c#L3398)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3541:35`](../src/Main/Battle/Cmd/bcm_main.c#L3541)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3599:31`](../src/Main/Battle/Cmd/bcm_main.c#L3599)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2486:27`](../src/Main/Battle/Cmd/bcm_main.c#L2486)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2645:30`](../src/Main/Battle/Cmd/bcm_main.c#L2645)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2906:30`](../src/Main/Battle/Cmd/bcm_main.c#L2906)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3395:30`](../src/Main/Battle/Cmd/bcm_main.c#L3395)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3538:35`](../src/Main/Battle/Cmd/bcm_main.c#L3538)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3596:31`](../src/Main/Battle/Cmd/bcm_main.c#L3596)
 
 ## `BCM_FLAG_ANALYZE_MESSAGE` = `0x4000` (16384)
 
@@ -111,10 +111,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Main/Battle/Cmd/bcm_main.c:816:41`](../src/Main/Battle/Cmd/bcm_main.c#L816)
   - [`src/Main/Battle/Cmd/bcm_main.c:821:40`](../src/Main/Battle/Cmd/bcm_main.c#L821)
   - [`src/Main/Battle/Cmd/bcm_main.c:860:37`](../src/Main/Battle/Cmd/bcm_main.c#L860)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2492:21`](../src/Main/Battle/Cmd/bcm_main.c#L2492)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2504:28`](../src/Main/Battle/Cmd/bcm_main.c#L2504)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3789:31`](../src/Main/Battle/Cmd/bcm_main.c#L3789)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3982:27`](../src/Main/Battle/Cmd/bcm_main.c#L3982)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2489:21`](../src/Main/Battle/Cmd/bcm_main.c#L2489)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2501:28`](../src/Main/Battle/Cmd/bcm_main.c#L2501)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3786:31`](../src/Main/Battle/Cmd/bcm_main.c#L3786)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3979:27`](../src/Main/Battle/Cmd/bcm_main.c#L3979)
 
 ## `BCM_FLAG_NO_ITEM_USABLE` = `0x100` (256)
 
@@ -125,7 +125,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:207:21`](../src/Main/Battle/Cmd/bcm_main.c#L207)
   - [`src/Main/Battle/Cmd/bcm_main.c:470:51`](../src/Main/Battle/Cmd/bcm_main.c#L470)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1828:21`](../src/Main/Battle/Cmd/bcm_main.c#L1828)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1825:21`](../src/Main/Battle/Cmd/bcm_main.c#L1825)
 
 ## `BCM_FLAG_NO_OPERATION_ROWS` = `0x200` (512)
 
@@ -136,7 +136,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:208:21`](../src/Main/Battle/Cmd/bcm_main.c#L208)
   - [`src/Main/Battle/Cmd/bcm_main.c:483:51`](../src/Main/Battle/Cmd/bcm_main.c#L483)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2540:28`](../src/Main/Battle/Cmd/bcm_main.c#L2540)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2537:28`](../src/Main/Battle/Cmd/bcm_main.c#L2537)
 
 ## `BCM_FLAG_NO_PERSONA_SWITCH` = `0x400` (1024)
 
@@ -147,7 +147,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:209:21`](../src/Main/Battle/Cmd/bcm_main.c#L209)
   - [`src/Main/Battle/Cmd/bcm_main.c:499:51`](../src/Main/Battle/Cmd/bcm_main.c#L499)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2170:24`](../src/Main/Battle/Cmd/bcm_main.c#L2170)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2167:24`](../src/Main/Battle/Cmd/bcm_main.c#L2167)
 
 ## `BCM_FLAG_NO_SKILL_USABLE` = `0x80` (128)
 
@@ -158,7 +158,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:206:21`](../src/Main/Battle/Cmd/bcm_main.c#L206)
   - [`src/Main/Battle/Cmd/bcm_main.c:457:51`](../src/Main/Battle/Cmd/bcm_main.c#L457)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1409:24`](../src/Main/Battle/Cmd/bcm_main.c#L1409)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1406:24`](../src/Main/Battle/Cmd/bcm_main.c#L1406)
 
 ## `BCM_FLAG_PANEL_FADE_OUT_HOLD` = `0x10000000` (268435456)
 
@@ -168,8 +168,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace BcmWork.flags from this command branch through its consumer and clear, including unavailable commands.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:367:63`](../src/Main/Battle/Cmd/bcm_main.c#L367)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4562:20`](../src/Main/Battle/Cmd/bcm_main.c#L4562)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4573:21`](../src/Main/Battle/Cmd/bcm_main.c#L4573)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4559:20`](../src/Main/Battle/Cmd/bcm_main.c#L4559)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4570:21`](../src/Main/Battle/Cmd/bcm_main.c#L4570)
 
 ## `BCM_FLAG_PANEL_FADE_OUT_REQUEST` = `0x8000000` (134217728)
 
@@ -179,8 +179,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace BcmWork.flags from this command branch through its consumer and clear, including unavailable commands.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:367:18`](../src/Main/Battle/Cmd/bcm_main.c#L367)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4540:20`](../src/Main/Battle/Cmd/bcm_main.c#L4540)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4551:21`](../src/Main/Battle/Cmd/bcm_main.c#L4551)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4537:20`](../src/Main/Battle/Cmd/bcm_main.c#L4537)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4548:21`](../src/Main/Battle/Cmd/bcm_main.c#L4548)
 
 ## `BCM_FLAG_REFRESHED` = `0x40` (64)
 
@@ -196,9 +196,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Main/Battle/Cmd/bcm_main.c:698:58`](../src/Main/Battle/Cmd/bcm_main.c#L698)
   - [`src/Main/Battle/Cmd/bcm_main.c:990:17`](../src/Main/Battle/Cmd/bcm_main.c#L990)
   - [`src/Main/Battle/Cmd/bcm_main.c:991:39`](../src/Main/Battle/Cmd/bcm_main.c#L991)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1154:20`](../src/Main/Battle/Cmd/bcm_main.c#L1154)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1352:20`](../src/Main/Battle/Cmd/bcm_main.c#L1352)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1371:20`](../src/Main/Battle/Cmd/bcm_main.c#L1371)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1151:20`](../src/Main/Battle/Cmd/bcm_main.c#L1151)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1349:20`](../src/Main/Battle/Cmd/bcm_main.c#L1349)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1368:20`](../src/Main/Battle/Cmd/bcm_main.c#L1368)
 
 ## `BCM_PANEL_MODE_CURSOR_RESET` = `0x8` (8)
 
@@ -219,15 +219,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Route: Open Skill with ordinary cast, insufficient SP and a usable fusion pair; confirm/cancel each. Log: row source and copied flags, cost, fusion pair, badge frame, rejection/confirmation and rebuild. Specific check: Compare confirmed, SP-limited and otherwise disabled skill rows through RecordA and badge drawing.
 - Uses (10):
   - [`src/Main/Battle/Cmd/bcm_main.c:584:66`](../src/Main/Battle/Cmd/bcm_main.c#L584)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1456:33`](../src/Main/Battle/Cmd/bcm_main.c#L1456)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1471:35`](../src/Main/Battle/Cmd/bcm_main.c#L1471)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1551:32`](../src/Main/Battle/Cmd/bcm_main.c#L1551)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1553:27`](../src/Main/Battle/Cmd/bcm_main.c#L1553)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1654:65`](../src/Main/Battle/Cmd/bcm_main.c#L1654)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1656:27`](../src/Main/Battle/Cmd/bcm_main.c#L1656)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1712:52`](../src/Main/Battle/Cmd/bcm_main.c#L1712)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1713:26`](../src/Main/Battle/Cmd/bcm_main.c#L1713)
-  - [`src/Main/Battle/Panel/bcm_panel.c:3609:29`](../src/Main/Battle/Panel/bcm_panel.c#L3609)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1453:33`](../src/Main/Battle/Cmd/bcm_main.c#L1453)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1468:35`](../src/Main/Battle/Cmd/bcm_main.c#L1468)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1548:32`](../src/Main/Battle/Cmd/bcm_main.c#L1548)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1550:27`](../src/Main/Battle/Cmd/bcm_main.c#L1550)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1651:65`](../src/Main/Battle/Cmd/bcm_main.c#L1651)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1653:27`](../src/Main/Battle/Cmd/bcm_main.c#L1653)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1709:52`](../src/Main/Battle/Cmd/bcm_main.c#L1709)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1710:26`](../src/Main/Battle/Cmd/bcm_main.c#L1710)
+  - [`src/Main/Battle/Panel/bcm_panel.c:3608:29`](../src/Main/Battle/Panel/bcm_panel.c#L3608)
 
 ## `BCM_STATE_BASIC_TUTORIAL` = `0xb` (11)
 
@@ -238,7 +238,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:406:10`](../src/Main/Battle/Cmd/bcm_main.c#L406)
   - [`src/Main/Battle/Cmd/bcm_main.c:1004:18`](../src/Main/Battle/Cmd/bcm_main.c#L1004)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4327:19`](../src/Main/Battle/Cmd/bcm_main.c#L4327)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4324:19`](../src/Main/Battle/Cmd/bcm_main.c#L4324)
 
 ## `BCM_STATE_FUSION_SPELL_MESSAGE` = `0x9` (9)
 
@@ -249,7 +249,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:416:10`](../src/Main/Battle/Cmd/bcm_main.c#L416)
   - [`src/Main/Battle/Cmd/bcm_main.c:1012:18`](../src/Main/Battle/Cmd/bcm_main.c#L1012)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4115:19`](../src/Main/Battle/Cmd/bcm_main.c#L4115)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4112:19`](../src/Main/Battle/Cmd/bcm_main.c#L4112)
 
 ## `BCM_STATE_TACTICS_TUTORIAL` = `0xa` (10)
 
@@ -260,7 +260,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (3):
   - [`src/Main/Battle/Cmd/bcm_main.c:393:10`](../src/Main/Battle/Cmd/bcm_main.c#L393)
   - [`src/Main/Battle/Cmd/bcm_main.c:1008:18`](../src/Main/Battle/Cmd/bcm_main.c#L1008)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4315:19`](../src/Main/Battle/Cmd/bcm_main.c#L4315)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4312:19`](../src/Main/Battle/Cmd/bcm_main.c#L4312)
 
 ## `BCM_SUPPORT_REQUEST_HELP` = `0x1` (1)
 
@@ -269,13 +269,13 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the Request Help confirm path was not exercised in the support trace.
 - Would settle it: Trace Request Help confirmation from this support row to its message.
 - Uses (7):
-  - [`src/Main/Battle/Cmd/bcm_main.c:3668:14`](../src/Main/Battle/Cmd/bcm_main.c#L3668)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3669:26`](../src/Main/Battle/Cmd/bcm_main.c#L3669)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3756:14`](../src/Main/Battle/Cmd/bcm_main.c#L3756)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3794:14`](../src/Main/Battle/Cmd/bcm_main.c#L3794)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3917:10`](../src/Main/Battle/Cmd/bcm_main.c#L3917)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3950:14`](../src/Main/Battle/Cmd/bcm_main.c#L3950)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4017:10`](../src/Main/Battle/Cmd/bcm_main.c#L4017)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3665:14`](../src/Main/Battle/Cmd/bcm_main.c#L3665)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3666:26`](../src/Main/Battle/Cmd/bcm_main.c#L3666)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3753:14`](../src/Main/Battle/Cmd/bcm_main.c#L3753)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3791:14`](../src/Main/Battle/Cmd/bcm_main.c#L3791)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3914:10`](../src/Main/Battle/Cmd/bcm_main.c#L3914)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3947:14`](../src/Main/Battle/Cmd/bcm_main.c#L3947)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4014:10`](../src/Main/Battle/Cmd/bcm_main.c#L4014)
 
 ## `BCM_WHEEL_OPERATION` = `0x3` (3)
 
@@ -285,22 +285,22 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Correlate OPERATION debug output with the wheel index and Tactics dispatch.
 - Uses (2):
   - [`src/Main/Battle/Cmd/bcm_main.c:481:30`](../src/Main/Battle/Cmd/bcm_main.c#L481)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1115:14`](../src/Main/Battle/Cmd/bcm_main.c#L1115)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1112:14`](../src/Main/Battle/Cmd/bcm_main.c#L1112)
 
 ## `BI_SLOT_GLYPH_OVERLAY` = `0x4` (4)
 
-- `BI_SLOT_`: [`src/Main/Social/bi_main.c:69:5`](../src/Main/Social/bi_main.c#L69)
+- `BI_SLOT_`: [`src/Main/Social/bi_main.c:62:5`](../src/Main/Social/bi_main.c#L62)
 - Why: the overlay role is read from the two extra glyph quads drawn for modes 0 and 1
 - Unsure: the overlay role is read from the two extra glyph quads drawn for modes 0 and 1; atlas frames 0x0a/0x12 are not identified
 - Would settle it: Identify atlas frames 0x0a and 0x12 and compare the composited glyph output in both modes.
 - Uses (7):
-  - [`src/Main/Social/bi_main.c:251:39`](../src/Main/Social/bi_main.c#L251)
-  - [`src/Main/Social/bi_main.c:324:39`](../src/Main/Social/bi_main.c#L324)
-  - [`src/Main/Social/bi_main.c:424:39`](../src/Main/Social/bi_main.c#L424)
-  - [`src/Main/Social/bi_main.c:497:39`](../src/Main/Social/bi_main.c#L497)
-  - [`src/Main/Social/bi_main.c:899:32`](../src/Main/Social/bi_main.c#L899)
-  - [`src/Main/Social/bi_main.c:923:32`](../src/Main/Social/bi_main.c#L923)
-  - [`src/Main/Social/bi_main.c:1257:20`](../src/Main/Social/bi_main.c#L1257)
+  - [`src/Main/Social/bi_main.c:244:39`](../src/Main/Social/bi_main.c#L244)
+  - [`src/Main/Social/bi_main.c:317:39`](../src/Main/Social/bi_main.c#L317)
+  - [`src/Main/Social/bi_main.c:417:39`](../src/Main/Social/bi_main.c#L417)
+  - [`src/Main/Social/bi_main.c:490:39`](../src/Main/Social/bi_main.c#L490)
+  - [`src/Main/Social/bi_main.c:892:32`](../src/Main/Social/bi_main.c#L892)
+  - [`src/Main/Social/bi_main.c:916:32`](../src/Main/Social/bi_main.c#L916)
+  - [`src/Main/Social/bi_main.c:1250:20`](../src/Main/Social/bi_main.c#L1250)
 
 ## `BPC_ENTRY_SELECT_ANIM` = `0x200` (512)
 
@@ -363,8 +363,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
 - Would settle it: Route: Record battle panel and overflow-item frame with asymmetric colors and asymmetric texture. Log: for every mode capture function address, axis, RGBA and UV per corner, vertex order and output quad; compare mode 6 mismatch across both helpers, not a proposed UV fix. Specific check: Verify with asymmetric corner colors and texture sampling; inspect 4/6 alias in retail.
 - Uses (5):
-  - [`src/Main/Battle/Panel/bp_tex.c:301:18`](../src/Main/Battle/Panel/bp_tex.c#L301)
-  - [`src/Main/Battle/Panel/bp_tex.c:658:14`](../src/Main/Battle/Panel/bp_tex.c#L658)
+  - [`src/Main/Battle/Panel/bp_tex.c:295:18`](../src/Main/Battle/Panel/bp_tex.c#L295)
+  - [`src/Main/Battle/Panel/bp_tex.c:644:14`](../src/Main/Battle/Panel/bp_tex.c#L644)
   - [`src/Main/Battle/Result/br_item.c:875:10`](../src/Main/Battle/Result/br_item.c#L875)
   - [`src/Main/Battle/Result/br_item.c:876:59`](../src/Main/Battle/Result/br_item.c#L876)
   - [`src/Main/Battle/Result/br_item.c:964:18`](../src/Main/Battle/Result/br_item.c#L964)
@@ -376,8 +376,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
 - Would settle it: Route: Record battle panel and overflow-item frame with asymmetric colors and asymmetric texture. Log: for every mode capture function address, axis, RGBA and UV per corner, vertex order and output quad; compare mode 6 mismatch across both helpers, not a proposed UV fix. Specific check: Verify with asymmetric corner colors and texture sampling; inspect 4/6 alias in retail.
 - Uses (5):
-  - [`src/Main/Battle/Panel/bp_tex.c:297:18`](../src/Main/Battle/Panel/bp_tex.c#L297)
-  - [`src/Main/Battle/Panel/bp_tex.c:651:14`](../src/Main/Battle/Panel/bp_tex.c#L651)
+  - [`src/Main/Battle/Panel/bp_tex.c:291:18`](../src/Main/Battle/Panel/bp_tex.c#L291)
+  - [`src/Main/Battle/Panel/bp_tex.c:637:14`](../src/Main/Battle/Panel/bp_tex.c#L637)
   - [`src/Main/Battle/Result/br_item.c:868:10`](../src/Main/Battle/Result/br_item.c#L868)
   - [`src/Main/Battle/Result/br_item.c:869:59`](../src/Main/Battle/Result/br_item.c#L869)
   - [`src/Main/Battle/Result/br_item.c:963:18`](../src/Main/Battle/Result/br_item.c#L963)
@@ -389,8 +389,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
 - Would settle it: Route: Record battle panel and overflow-item frame with asymmetric colors and asymmetric texture. Log: for every mode capture function address, axis, RGBA and UV per corner, vertex order and output quad; compare mode 6 mismatch across both helpers, not a proposed UV fix. Specific check: Verify with asymmetric corner colors and texture sampling; inspect 4/6 alias in retail.
 - Uses (5):
-  - [`src/Main/Battle/Panel/bp_tex.c:289:18`](../src/Main/Battle/Panel/bp_tex.c#L289)
-  - [`src/Main/Battle/Panel/bp_tex.c:637:14`](../src/Main/Battle/Panel/bp_tex.c#L637)
+  - [`src/Main/Battle/Panel/bp_tex.c:283:18`](../src/Main/Battle/Panel/bp_tex.c#L283)
+  - [`src/Main/Battle/Panel/bp_tex.c:623:14`](../src/Main/Battle/Panel/bp_tex.c#L623)
   - [`src/Main/Battle/Result/br_item.c:854:10`](../src/Main/Battle/Result/br_item.c#L854)
   - [`src/Main/Battle/Result/br_item.c:855:59`](../src/Main/Battle/Result/br_item.c#L855)
   - [`src/Main/Battle/Result/br_item.c:961:18`](../src/Main/Battle/Result/br_item.c#L961)
@@ -402,8 +402,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
 - Would settle it: Route: Record battle panel and overflow-item frame with asymmetric colors and asymmetric texture. Log: for every mode capture function address, axis, RGBA and UV per corner, vertex order and output quad; compare mode 6 mismatch across both helpers, not a proposed UV fix. Specific check: Verify with asymmetric corner colors and texture sampling; inspect 4/6 alias in retail.
 - Uses (5):
-  - [`src/Main/Battle/Panel/bp_tex.c:305:18`](../src/Main/Battle/Panel/bp_tex.c#L305)
-  - [`src/Main/Battle/Panel/bp_tex.c:665:14`](../src/Main/Battle/Panel/bp_tex.c#L665)
+  - [`src/Main/Battle/Panel/bp_tex.c:299:18`](../src/Main/Battle/Panel/bp_tex.c#L299)
+  - [`src/Main/Battle/Panel/bp_tex.c:651:14`](../src/Main/Battle/Panel/bp_tex.c#L651)
   - [`src/Main/Battle/Result/br_item.c:882:10`](../src/Main/Battle/Result/br_item.c#L882)
   - [`src/Main/Battle/Result/br_item.c:883:59`](../src/Main/Battle/Result/br_item.c#L883)
   - [`src/Main/Battle/Result/br_item.c:965:18`](../src/Main/Battle/Result/br_item.c#L965)
@@ -469,10 +469,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Object indices certain but effect visuals and ready-bit lifetime unobserved.
 - Would settle it: Route: Play card birth for both suit and persona; continue past arrival message and close. Log: per update state, timer, mode, object[1] allocation, opacity, transition result, message load/dismiss and exit. f1b-birth stalls at message polling. Specific check: Trace brpBirthUpdate for persona and suit paths with pending loads and shutdown.
 - Uses (4):
-  - [`src/Main/Battle/Result/brp_birth.c:202:24`](../src/Main/Battle/Result/brp_birth.c#L202)
-  - [`src/Main/Battle/Result/brp_birth.c:317:36`](../src/Main/Battle/Result/brp_birth.c#L317)
-  - [`src/Main/Battle/Result/brp_birth.c:396:35`](../src/Main/Battle/Result/brp_birth.c#L396)
-  - [`src/Main/Battle/Result/brp_birth.c:514:28`](../src/Main/Battle/Result/brp_birth.c#L514)
+  - [`src/Main/Battle/Result/brp_birth.c:198:24`](../src/Main/Battle/Result/brp_birth.c#L198)
+  - [`src/Main/Battle/Result/brp_birth.c:313:36`](../src/Main/Battle/Result/brp_birth.c#L313)
+  - [`src/Main/Battle/Result/brp_birth.c:392:35`](../src/Main/Battle/Result/brp_birth.c#L392)
+  - [`src/Main/Battle/Result/brp_birth.c:510:28`](../src/Main/Battle/Result/brp_birth.c#L510)
 
 ## `BRP_BIRTH_STATE_ARRIVAL_MESSAGE` = `0xb` (11)
 
@@ -481,7 +481,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Visual names from opacity and angle; not traced with actual effects.
 - Would settle it: Route: Play card birth for both suit and persona; continue past arrival message and close. Log: per update state, timer, mode, object[1] allocation, opacity, transition result, message load/dismiss and exit. f1b-birth stalls at message polling. Specific check: Observe card face and object timing through birth scene.
 - Uses (1):
-  - [`src/Main/Battle/Result/brp_birth.c:377:14`](../src/Main/Battle/Result/brp_birth.c#L377)
+  - [`src/Main/Battle/Result/brp_birth.c:373:14`](../src/Main/Battle/Result/brp_birth.c#L373)
 
 ## `BRP_BIRTH_STATE_EXIT` = `0x8` (8)
 
@@ -490,9 +490,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Visual names from opacity and angle; not traced with actual effects.
 - Would settle it: Route: Play card birth for both suit and persona; continue past arrival message and close. Log: per update state, timer, mode, object[1] allocation, opacity, transition result, message load/dismiss and exit. f1b-birth stalls at message polling. Specific check: Observe card face and object timing through birth scene.
 - Uses (3):
-  - [`src/Main/Battle/Result/brp_birth.c:386:14`](../src/Main/Battle/Result/brp_birth.c#L386)
-  - [`src/Main/Battle/Result/brp_birth.c:436:14`](../src/Main/Battle/Result/brp_birth.c#L436)
-  - [`src/Main/Battle/Result/brp_birth.c:473:14`](../src/Main/Battle/Result/brp_birth.c#L473)
+  - [`src/Main/Battle/Result/brp_birth.c:382:14`](../src/Main/Battle/Result/brp_birth.c#L382)
+  - [`src/Main/Battle/Result/brp_birth.c:432:14`](../src/Main/Battle/Result/brp_birth.c#L432)
+  - [`src/Main/Battle/Result/brp_birth.c:469:14`](../src/Main/Battle/Result/brp_birth.c#L469)
 
 ## `BRP_BIRTH_STATE_HOLD_RESULT` = `0x7` (7)
 
@@ -501,8 +501,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Visual names from opacity and angle; not traced with actual effects.
 - Would settle it: Route: Play card birth for both suit and persona; continue past arrival message and close. Log: per update state, timer, mode, object[1] allocation, opacity, transition result, message load/dismiss and exit. f1b-birth stalls at message polling. Specific check: Observe card face and object timing through birth scene.
 - Uses (2):
-  - [`src/Main/Battle/Result/brp_birth.c:426:14`](../src/Main/Battle/Result/brp_birth.c#L426)
-  - [`src/Main/Battle/Result/brp_birth.c:472:14`](../src/Main/Battle/Result/brp_birth.c#L472)
+  - [`src/Main/Battle/Result/brp_birth.c:422:14`](../src/Main/Battle/Result/brp_birth.c#L422)
+  - [`src/Main/Battle/Result/brp_birth.c:468:14`](../src/Main/Battle/Result/brp_birth.c#L468)
 
 ## `BR_CARD_FLAG_FIRST_UPDATE` = `0x2` (2)
 
@@ -511,8 +511,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Potential one-update hold only; not sampled set.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Sample in callback before first end-of-update clear.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:1710:20`](../src/Main/Battle/Result/br_root.c#L1710)
-  - [`src/Main/Battle/Result/br_root.c:1809:32`](../src/Main/Battle/Result/br_root.c#L1809)
+  - [`src/Main/Battle/Result/br_root.c:1706:20`](../src/Main/Battle/Result/br_root.c#L1706)
+  - [`src/Main/Battle/Result/br_root.c:1805:32`](../src/Main/Battle/Result/br_root.c#L1805)
 
 ## `BR_CARD_FLAG_SHORTEN_REAPER` = `0x1000` (4096)
 
@@ -521,9 +521,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: sflRootEndShuffle sets FLG_FIELD_SHORTEN_REAPER_LIMIT, but the card that triggered it was not identified.
 - Would settle it: Trace BrCardWork during tutorial and normal shuffle, from the start input to reward and reset.
 - Uses (3):
-  - [`src/Main/Battle/Result/br_root.c:2017:32`](../src/Main/Battle/Result/br_root.c#L2017)
-  - [`src/Main/Battle/Result/sfl_root.c:995:32`](../src/Main/Battle/Result/sfl_root.c#L995)
-  - [`src/Main/Battle/Result/sfl_root.c:1036:24`](../src/Main/Battle/Result/sfl_root.c#L1036)
+  - [`src/Main/Battle/Result/br_root.c:2013:32`](../src/Main/Battle/Result/br_root.c#L2013)
+  - [`src/Main/Battle/Result/sfl_root.c:993:32`](../src/Main/Battle/Result/sfl_root.c#L993)
+  - [`src/Main/Battle/Result/sfl_root.c:1034:24`](../src/Main/Battle/Result/sfl_root.c#L1034)
 
 ## `BR_CARD_FLAG_SHUFFLING` = `0x20` (32)
 
@@ -532,8 +532,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the meaning is inferred from the start and pick timings.
 - Would settle it: Trace BrCardWork during tutorial and normal shuffle, from the start input to reward and reset.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:1884:29`](../src/Main/Battle/Result/br_root.c#L1884)
-  - [`src/Main/Battle/Result/sfl_root.c:823:20`](../src/Main/Battle/Result/sfl_root.c#L823)
+  - [`src/Main/Battle/Result/br_root.c:1880:29`](../src/Main/Battle/Result/br_root.c#L1880)
+  - [`src/Main/Battle/Result/sfl_root.c:821:20`](../src/Main/Battle/Result/sfl_root.c#L821)
 
 ## `BR_CARD_STATE_DELAY_SELECTION` = `0xa` (10)
 
@@ -542,7 +542,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Observed skip path bypasses delay; reshuffle acceptance not captured.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Trace unskipped shuffle and accept double prompt.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:1852:14`](../src/Main/Battle/Result/br_root.c#L1852)
+  - [`src/Main/Battle/Result/br_root.c:1848:14`](../src/Main/Battle/Result/br_root.c#L1848)
 
 ## `BR_CARD_STATE_REWARD_DONE` = `0x17` (23)
 
@@ -551,8 +551,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the trace reaches this between the reward and the reset; the exact boundary is not established.
 - Would settle it: Trace BrCardWork during tutorial and normal shuffle, from the start input to reward and reset.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:2139:27`](../src/Main/Battle/Result/br_root.c#L2139)
-  - [`src/Main/Battle/Result/br_root.c:2142:14`](../src/Main/Battle/Result/br_root.c#L2142)
+  - [`src/Main/Battle/Result/br_root.c:2135:27`](../src/Main/Battle/Result/br_root.c#L2135)
+  - [`src/Main/Battle/Result/br_root.c:2138:14`](../src/Main/Battle/Result/br_root.c#L2138)
 
 ## `BR_CARD_STATE_TUTORIAL` = `0x4` (4)
 
@@ -561,8 +561,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the tutorial archive is requested here, but the tutorial branch was not traced.
 - Would settle it: Trace BrCardWork during tutorial and normal shuffle, from the start input to reward and reset.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:1800:31`](../src/Main/Battle/Result/br_root.c#L1800)
-  - [`src/Main/Battle/Result/br_root.c:2150:14`](../src/Main/Battle/Result/br_root.c#L2150)
+  - [`src/Main/Battle/Result/br_root.c:1796:31`](../src/Main/Battle/Result/br_root.c#L1796)
+  - [`src/Main/Battle/Result/br_root.c:2146:14`](../src/Main/Battle/Result/br_root.c#L2146)
 
 ## `BR_CARD_STATE_WAIT_RESHUFFLE_EXIT` = `0x19` (25)
 
@@ -571,7 +571,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Observed skip path bypasses delay; reshuffle acceptance not captured.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Trace unskipped shuffle and accept double prompt.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:2086:14`](../src/Main/Battle/Result/br_root.c#L2086)
+  - [`src/Main/Battle/Result/br_root.c:2082:14`](../src/Main/Battle/Result/br_root.c#L2082)
 
 ## `BR_ITEM_FLAG_ACTIVE` = `0x1` (1)
 
@@ -600,8 +600,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Priority implies last rather than next; fade sequence unobserved.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Record nextMode with Fuuka, hero and persona gains together.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:738:48`](../src/Main/Battle/Result/br_root.c#L738)
-  - [`src/Main/Battle/Result/br_root.c:774:43`](../src/Main/Battle/Result/br_root.c#L774)
+  - [`src/Main/Battle/Result/br_root.c:734:48`](../src/Main/Battle/Result/br_root.c#L734)
+  - [`src/Main/Battle/Result/br_root.c:770:43`](../src/Main/Battle/Result/br_root.c#L770)
 
 ## `BR_LAST_LEVEL_PERSONA` = `0x3` (3)
 
@@ -610,7 +610,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Priority implies last rather than next; fade sequence unobserved.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Record nextMode with Fuuka, hero and persona gains together.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:942:47`](../src/Main/Battle/Result/br_root.c#L942)
+  - [`src/Main/Battle/Result/br_root.c:938:47`](../src/Main/Battle/Result/br_root.c#L938)
 
 ## `BR_MSG_PERSONA_LVUP0` = `0x1` (1)
 
@@ -619,8 +619,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The active BR_LEVEL bank has not been seen at runtime
 - Would settle it: Log the buffer-0 bank and message after learning a skill
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:831:54`](../src/Main/Battle/Result/br_root.c#L831)
-  - [`src/Main/Battle/Result/br_root.c:1300:42`](../src/Main/Battle/Result/br_root.c#L1300)
+  - [`src/Main/Battle/Result/br_root.c:827:54`](../src/Main/Battle/Result/br_root.c#L827)
+  - [`src/Main/Battle/Result/br_root.c:1296:42`](../src/Main/Battle/Result/br_root.c#L1296)
 
 ## `BR_PERSONA_PHASE_WAIT_CLOSE_FADE` = `0x7` (7)
 
@@ -629,7 +629,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Handlers identify phases; exact fade semantics and repeated start not observed.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Record selection while multiple personas gain levels in a battle.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:957:22`](../src/Main/Battle/Result/br_root.c#L957)
+  - [`src/Main/Battle/Result/br_root.c:953:22`](../src/Main/Battle/Result/br_root.c#L953)
 
 ## `BR_PERSONA_PHASE_WAIT_FADE_OUT` = `0x2` (2)
 
@@ -638,7 +638,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Handlers identify phases; exact fade semantics and repeated start not observed.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Record selection while multiple personas gain levels in a battle.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:858:22`](../src/Main/Battle/Result/br_root.c#L858)
+  - [`src/Main/Battle/Result/br_root.c:854:22`](../src/Main/Battle/Result/br_root.c#L854)
 
 ## `BR_ROOT_FLAG_DEFER_STATE_ONCE` = `0x40` (64)
 
@@ -647,8 +647,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The early return is after subsystem updates; its timing relative to the two tasks is not traced.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Sample both task entries and state/request fields on the first two result frames.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:383:24`](../src/Main/Battle/Result/br_root.c#L383)
-  - [`src/Main/Battle/Result/br_root.c:1544:20`](../src/Main/Battle/Result/br_root.c#L1544)
+  - [`src/Main/Battle/Result/br_root.c:379:24`](../src/Main/Battle/Result/br_root.c#L379)
+  - [`src/Main/Battle/Result/br_root.c:1540:20`](../src/Main/Battle/Result/br_root.c#L1540)
 
 ## `BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED` = `0x80000` (524288)
 
@@ -657,7 +657,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The entrance latch is near an animation start; whether it marks the entire transition is unknown.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Observe the flag at start, completion and next level panel activation.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_root.c:726:40`](../src/Main/Battle/Result/br_root.c#L726)
+  - [`src/Main/Battle/Result/br_root.c:722:40`](../src/Main/Battle/Result/br_root.c#L722)
 
 ## `BR_ROOT_FLAG_PANEL_DRAW_TASK_1` = `0x400000` (4194304)
 
@@ -666,8 +666,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The observed branch chooses draw task, but its ordering relative to the level-up display is unverified.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Observe both draw callbacks with and without Fuuka skill or persona stages.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:1012:24`](../src/Main/Battle/Result/br_root.c#L1012)
-  - [`src/Main/Battle/Result/br_root.c:1639:20`](../src/Main/Battle/Result/br_root.c#L1639)
+  - [`src/Main/Battle/Result/br_root.c:1008:24`](../src/Main/Battle/Result/br_root.c#L1008)
+  - [`src/Main/Battle/Result/br_root.c:1635:20`](../src/Main/Battle/Result/br_root.c#L1635)
 
 ## `BR_ROOT_FLAG_PERSONA_BACKDROP` = `0x10000` (65536)
 
@@ -676,8 +676,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The backdrop appears on the persona path but its exact draw scope is unclear.
 - Would settle it: Route: Win with hero, Fuuka and multiple persona level gains; repeat with just one gain. Log: both result task entries from first frame, state/request/nextMode, selection, flags, loaded bits and writers, archive/portrait poll, message, fade, backdrop and draw-task IDs. Require real writes to empty cases. Specific check: Compare panel and backdrop draws before and after the last persona level-up.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:884:36`](../src/Main/Battle/Result/br_root.c#L884)
-  - [`src/Main/Battle/Result/br_root.c:988:24`](../src/Main/Battle/Result/br_root.c#L988)
+  - [`src/Main/Battle/Result/br_root.c:880:36`](../src/Main/Battle/Result/br_root.c#L880)
+  - [`src/Main/Battle/Result/br_root.c:984:24`](../src/Main/Battle/Result/br_root.c#L984)
 
 ## `BR_ROOT_STATE_ARCHIVES` = `0x3` (3)
 
@@ -686,8 +686,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the case waits for brResIsBaseArchiveLoading; the full scope of this state was not traced.
 - Would settle it: Align BrRootWork transitions with archive completion and the first and last reward frames.
 - Uses (2):
-  - [`src/Main/Battle/Result/br_root.c:467:14`](../src/Main/Battle/Result/br_root.c#L467)
-  - [`src/Main/Battle/Result/br_root.c:1538:23`](../src/Main/Battle/Result/br_root.c#L1538)
+  - [`src/Main/Battle/Result/br_root.c:463:14`](../src/Main/Battle/Result/br_root.c#L463)
+  - [`src/Main/Battle/Result/br_root.c:1534:23`](../src/Main/Battle/Result/br_root.c#L1534)
 
 ## `BR_ROOT_STATE_REWARD_PHASE` = `0x7` (7)
 
@@ -696,10 +696,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the dispatcher advances several reward states; the scope of this one is uncertain.
 - Would settle it: Align BrRootWork transitions with archive completion and the first and last reward frames.
 - Uses (4):
-  - [`src/Main/Battle/Result/br_root.c:512:14`](../src/Main/Battle/Result/br_root.c#L512)
-  - [`src/Main/Battle/Result/br_root.c:1081:19`](../src/Main/Battle/Result/br_root.c#L1081)
-  - [`src/Main/Battle/Result/br_root.c:1184:14`](../src/Main/Battle/Result/br_root.c#L1184)
-  - [`src/Main/Battle/Result/br_root.c:1542:23`](../src/Main/Battle/Result/br_root.c#L1542)
+  - [`src/Main/Battle/Result/br_root.c:508:14`](../src/Main/Battle/Result/br_root.c#L508)
+  - [`src/Main/Battle/Result/br_root.c:1077:19`](../src/Main/Battle/Result/br_root.c#L1077)
+  - [`src/Main/Battle/Result/br_root.c:1180:14`](../src/Main/Battle/Result/br_root.c#L1180)
+  - [`src/Main/Battle/Result/br_root.c:1538:23`](../src/Main/Battle/Result/br_root.c#L1538)
 
 ## `BR_ROOT_STATE_REWARD_SHOWN` = `0x6` (6)
 
@@ -708,13 +708,13 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the trace enters this with brPanelSetRewards and brPanelStartSlideIn; the display boundary is uncertain.
 - Would settle it: Align BrRootWork transitions with archive completion and the first and last reward frames.
 - Uses (3):
-  - [`src/Main/Battle/Result/br_root.c:484:31`](../src/Main/Battle/Result/br_root.c#L484)
-  - [`src/Main/Battle/Result/br_root.c:501:27`](../src/Main/Battle/Result/br_root.c#L501)
-  - [`src/Main/Battle/Result/br_root.c:504:14`](../src/Main/Battle/Result/br_root.c#L504)
+  - [`src/Main/Battle/Result/br_root.c:480:31`](../src/Main/Battle/Result/br_root.c#L480)
+  - [`src/Main/Battle/Result/br_root.c:497:27`](../src/Main/Battle/Result/br_root.c#L497)
+  - [`src/Main/Battle/Result/br_root.c:500:14`](../src/Main/Battle/Result/br_root.c#L500)
 
 ## `BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED` = `0x40` (64)
 
-- `BtlActionActiveFlag`: [`include/Battle/btlAction.h:70:5`](../include/Battle/btlAction.h#L70)
+- `BtlActionActiveFlag`: [`include/Battle/btlAction.h:71:5`](../include/Battle/btlAction.h#L71)
 - Why: btlAction.c:1003 resets; btlEfficacy.c:1297-1306 counts enemies, remembers previous query then sets even before possible return -1. Not proof a voice played.
 - Unsure: May be shared more generally with One More voice requests.
 - Would settle it: Route: Fight a group down to one; cancel/confirm manual and AI tactics, repeat summon, order retreat. Log: action/UID, tagged ID and reader, command owner, activeFlags, flags, selector count and voice queue, next-turn dispatch vs END. Specific check: Trace selector id, count and first suppressed vs subsequent played records in one turn.
@@ -724,7 +724,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTLACTION_FLAG_COMMAND_DECIDED` = `0x2` (2)
 
-- `BtlActionFlag`: [`include/Battle/btlAction.h:203:9`](../include/Battle/btlAction.h#L203)
+- `BtlActionFlag`: [`include/Battle/btlAction.h:213:9`](../include/Battle/btlAction.h#L213)
 - Why: btlAction.c:1604,1794,1966,2000,2291,5454 after selection and before READY; 2369 clears.
 - Unsure: No isolated test proving a decision rather than pending readiness.
 - Would settle it: Route: Fight a group down to one; cancel/confirm manual and AI tactics, repeat summon, order retreat. Log: action/UID, tagged ID and reader, command owner, activeFlags, flags, selector count and voice queue, next-turn dispatch vs END. Specific check: Record this bit and selected command through manual, AI, Assist and cancellation paths.
@@ -738,7 +738,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTLACTION_FLAG_INTERRUPT` = `0x4` (4)
 
-- `BtlActionFlag`: [`include/Battle/btlAction.h:56:5`](../include/Battle/btlAction.h#L56)
+- `BtlActionFlag`: [`include/Battle/btlAction.h:57:5`](../include/Battle/btlAction.h#L57)
 - Why: CODE[btlOrderUpdate sets it when it starts an action from order.actions2 (queued interrupt list); btlOrderFinishAction removes the action from actions2 and clears it; btlOrderIsRegularTurn tests it]
 - Unsure: This bit marks the queued action list; not all of its users are confirmed interrupts.
 - Would settle it: Classify each producer of actions2 and trace the bit through a non-interrupt queued action.
@@ -760,7 +760,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTLACTION_FLAG_SKIP_TURN` = `0x8000` (32768)
 
-- `BtlActionFlag`: [`include/Battle/btlAction.h:205:9`](../include/Battle/btlAction.h#L205)
+- `BtlActionFlag`: [`include/Battle/btlAction.h:215:9`](../include/Battle/btlAction.h#L215)
 - Why: btlAction.c:5943-45 retreat marks surviving nonactor PCs, :960 immediately transitions to END instead of starting action.
 - Unsure: No other writers observed outside retreat.
 - Would settle it: Route: Fight a group down to one; cancel/confirm manual and AI tactics, repeat summon, order retreat. Log: action/UID, tagged ID and reader, command owner, activeFlags, flags, selector count and voice queue, next-turn dispatch vs END. Specific check: Observe retreat follower starting next turn and jumping to END without input.
@@ -770,7 +770,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE` = `0x40` (64)
 
-- `BtlActionFlag`: [`include/Battle/btlAction.h:204:9`](../include/Battle/btlAction.h#L204)
+- `BtlActionFlag`: [`include/Battle/btlAction.h:214:9`](../include/Battle/btlAction.h#L214)
 - Why: btlAction.c:3795-3809 gates selection. btlVoice.c:8310 can preset it without a voice actually playing, so USED overclaims.
 - Unsure: Not just first summon, preset can suppress without playback.
 - Would settle it: Route: Fight a group down to one; cancel/confirm manual and AI tactics, repeat summon, order retreat. Log: action/UID, tagged ID and reader, command owner, activeFlags, flags, selector count and voice queue, next-turn dispatch vs END. Specific check: Track across first summon, repeat cut-in and scene preset with actual voice request.
@@ -779,7 +779,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlAction.c:3822:46`](../src/Battle/btlAction.c#L3822)
   - [`src/Battle/btlAction.c:3826:60`](../src/Battle/btlAction.c#L3826)
   - [`src/Battle/btlAction.c:3830:38`](../src/Battle/btlAction.c#L3830)
-  - [`src/Battle/btlVoice.c:8324:30`](../src/Battle/btlVoice.c#L8324)
+  - [`src/Battle/btlVoice.c:8298:30`](../src/Battle/btlVoice.c#L8298)
 
 ## `BTLAI_RETURN_ACTION_ID_TAG` = `0x80000000` (2147483648)
 
@@ -828,8 +828,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 - Would settle it: Route: ATTACK_DOWN_P against a tall EC; repeat the 693d10 shot and a script with init bit 4, targetMode 2. Log: init mask, work flags, radius, unbounded target.y and post-clamp y at btlCamera.c:8303-19. Need pre-Y above 250 and separate bit-4/8 trials; floor 100 settles neither. Specific check: Trace mapped work mask and target[0].y in a shot exceeding each cap. Check precedence of 250 over 150.
 - Uses (2):
-  - [`src/Battle/btlCamera.c:8317:40`](../src/Battle/btlCamera.c#L8317)
-  - [`src/Battle/btlCamera.c:8379:31`](../src/Battle/btlCamera.c#L8379)
+  - [`src/Battle/btlCamera.c:8306:40`](../src/Battle/btlCamera.c#L8306)
+  - [`src/Battle/btlCamera.c:8368:31`](../src/Battle/btlCamera.c#L8368)
 
 ## `BTLCAMERA_B64_FLAG_CAP_Y_250` = `0x8` (8)
 
@@ -838,8 +838,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 - Would settle it: Route: ATTACK_DOWN_P against a tall EC; repeat the 693d10 shot and a script with init bit 4, targetMode 2. Log: init mask, work flags, radius, unbounded target.y and post-clamp y at btlCamera.c:8303-19. Need pre-Y above 250 and separate bit-4/8 trials; floor 100 settles neither. Specific check: Trace mapped work mask and target[0].y in a shot exceeding each cap. Check precedence of 250 over 150.
 - Uses (2):
-  - [`src/Battle/btlCamera.c:8310:40`](../src/Battle/btlCamera.c#L8310)
-  - [`src/Battle/btlCamera.c:8382:31`](../src/Battle/btlCamera.c#L8382)
+  - [`src/Battle/btlCamera.c:8299:40`](../src/Battle/btlCamera.c#L8299)
+  - [`src/Battle/btlCamera.c:8371:31`](../src/Battle/btlCamera.c#L8371)
 
 ## `BTLCAMERA_B64_INIT_CAP_Y_150` = `0x2` (2)
 
@@ -848,7 +848,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 - Would settle it: Route: ATTACK_DOWN_P against a tall EC; repeat the 693d10 shot and a script with init bit 4, targetMode 2. Log: init mask, work flags, radius, unbounded target.y and post-clamp y at btlCamera.c:8303-19. Need pre-Y above 250 and separate bit-4/8 trials; floor 100 settles neither. Specific check: Trace mapped work mask and target[0].y in a shot exceeding each cap. Check precedence of 250 over 150.
 - Uses (1):
-  - [`src/Battle/btlCamera.c:8378:15`](../src/Battle/btlCamera.c#L8378)
+  - [`src/Battle/btlCamera.c:8367:15`](../src/Battle/btlCamera.c#L8367)
 
 ## `BTLCAMERA_B64_INIT_CAP_Y_250` = `0x4` (4)
 
@@ -857,7 +857,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 - Would settle it: Route: ATTACK_DOWN_P against a tall EC; repeat the 693d10 shot and a script with init bit 4, targetMode 2. Log: init mask, work flags, radius, unbounded target.y and post-clamp y at btlCamera.c:8303-19. Need pre-Y above 250 and separate bit-4/8 trials; floor 100 settles neither. Specific check: Trace mapped work mask and target[0].y in a shot exceeding each cap. Check precedence of 250 over 150.
 - Uses (1):
-  - [`src/Battle/btlCamera.c:8381:15`](../src/Battle/btlCamera.c#L8381)
+  - [`src/Battle/btlCamera.c:8370:15`](../src/Battle/btlCamera.c#L8370)
 
 ## `BTLCAMERA_SKILL_FOCUS` = `0x2` (2)
 
@@ -866,12 +866,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Trace selector return, targetedCount, target mask and actual shot for stationary, hostile single, ally single and hostile group PCs and EC.
 - Uses (6):
-  - [`src/Battle/btlCamera.c:4038:8`](../src/Battle/btlCamera.c#L4038)
-  - [`src/Battle/btlCamera.c:4077:10`](../src/Battle/btlCamera.c#L4077)
-  - [`src/Battle/btlCamera.c:4531:8`](../src/Battle/btlCamera.c#L4531)
-  - [`src/Battle/btlCamera.c:4558:8`](../src/Battle/btlCamera.c#L4558)
-  - [`src/Battle/btlVoice.c:2692:10`](../src/Battle/btlVoice.c#L2692)
-  - [`src/Battle/btlVoice.c:2935:8`](../src/Battle/btlVoice.c#L2935)
+  - [`src/Battle/btlCamera.c:4037:8`](../src/Battle/btlCamera.c#L4037)
+  - [`src/Battle/btlCamera.c:4076:10`](../src/Battle/btlCamera.c#L4076)
+  - [`src/Battle/btlCamera.c:4530:8`](../src/Battle/btlCamera.c#L4530)
+  - [`src/Battle/btlCamera.c:4557:8`](../src/Battle/btlCamera.c#L4557)
+  - [`src/Battle/btlVoice.c:2683:10`](../src/Battle/btlVoice.c#L2683)
+  - [`src/Battle/btlVoice.c:2924:8`](../src/Battle/btlVoice.c#L2924)
 
 ## `BTLCAMERA_SKILL_FOCUS_PHYSICAL` = `0x4` (4)
 
@@ -880,12 +880,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Trace selector return, targetedCount, target mask and actual shot for stationary, hostile single, ally single and hostile group PCs and EC.
 - Uses (6):
-  - [`src/Battle/btlCamera.c:4044:8`](../src/Battle/btlCamera.c#L4044)
-  - [`src/Battle/btlCamera.c:4102:10`](../src/Battle/btlCamera.c#L4102)
-  - [`src/Battle/btlCamera.c:4537:8`](../src/Battle/btlCamera.c#L4537)
-  - [`src/Battle/btlCamera.c:4560:8`](../src/Battle/btlCamera.c#L4560)
-  - [`src/Battle/btlVoice.c:2693:10`](../src/Battle/btlVoice.c#L2693)
-  - [`src/Battle/btlVoice.c:2940:8`](../src/Battle/btlVoice.c#L2940)
+  - [`src/Battle/btlCamera.c:4043:8`](../src/Battle/btlCamera.c#L4043)
+  - [`src/Battle/btlCamera.c:4101:10`](../src/Battle/btlCamera.c#L4101)
+  - [`src/Battle/btlCamera.c:4536:8`](../src/Battle/btlCamera.c#L4536)
+  - [`src/Battle/btlCamera.c:4559:8`](../src/Battle/btlCamera.c#L4559)
+  - [`src/Battle/btlVoice.c:2684:10`](../src/Battle/btlVoice.c#L2684)
+  - [`src/Battle/btlVoice.c:2929:8`](../src/Battle/btlVoice.c#L2929)
 
 ## `BTLCAMERA_SKILL_GROUP` = `0x3` (3)
 
@@ -894,12 +894,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Trace selector return, targetedCount, target mask and actual shot for stationary, hostile single, ally single and hostile group PCs and EC.
 - Uses (6):
-  - [`src/Battle/btlCamera.c:4041:8`](../src/Battle/btlCamera.c#L4041)
-  - [`src/Battle/btlCamera.c:4087:10`](../src/Battle/btlCamera.c#L4087)
-  - [`src/Battle/btlCamera.c:4534:8`](../src/Battle/btlCamera.c#L4534)
-  - [`src/Battle/btlCamera.c:4559:8`](../src/Battle/btlCamera.c#L4559)
-  - [`src/Battle/btlVoice.c:2710:10`](../src/Battle/btlVoice.c#L2710)
-  - [`src/Battle/btlVoice.c:2951:8`](../src/Battle/btlVoice.c#L2951)
+  - [`src/Battle/btlCamera.c:4040:8`](../src/Battle/btlCamera.c#L4040)
+  - [`src/Battle/btlCamera.c:4086:10`](../src/Battle/btlCamera.c#L4086)
+  - [`src/Battle/btlCamera.c:4533:8`](../src/Battle/btlCamera.c#L4533)
+  - [`src/Battle/btlCamera.c:4558:8`](../src/Battle/btlCamera.c#L4558)
+  - [`src/Battle/btlVoice.c:2701:10`](../src/Battle/btlVoice.c#L2701)
+  - [`src/Battle/btlVoice.c:2940:8`](../src/Battle/btlVoice.c#L2940)
 
 ## `BTLCAMERA_SKILL_GROUP_PHYSICAL` = `0x5` (5)
 
@@ -908,12 +908,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Trace selector return, targetedCount, target mask and actual shot for stationary, hostile single, ally single and hostile group PCs and EC.
 - Uses (6):
-  - [`src/Battle/btlCamera.c:4052:8`](../src/Battle/btlCamera.c#L4052)
-  - [`src/Battle/btlCamera.c:4133:10`](../src/Battle/btlCamera.c#L4133)
-  - [`src/Battle/btlCamera.c:4540:8`](../src/Battle/btlCamera.c#L4540)
-  - [`src/Battle/btlCamera.c:4561:8`](../src/Battle/btlCamera.c#L4561)
-  - [`src/Battle/btlVoice.c:2711:10`](../src/Battle/btlVoice.c#L2711)
-  - [`src/Battle/btlVoice.c:2952:8`](../src/Battle/btlVoice.c#L2952)
+  - [`src/Battle/btlCamera.c:4051:8`](../src/Battle/btlCamera.c#L4051)
+  - [`src/Battle/btlCamera.c:4132:10`](../src/Battle/btlCamera.c#L4132)
+  - [`src/Battle/btlCamera.c:4539:8`](../src/Battle/btlCamera.c#L4539)
+  - [`src/Battle/btlCamera.c:4560:8`](../src/Battle/btlCamera.c#L4560)
+  - [`src/Battle/btlVoice.c:2702:10`](../src/Battle/btlVoice.c#L2702)
+  - [`src/Battle/btlVoice.c:2941:8`](../src/Battle/btlVoice.c#L2941)
 
 ## `BTLESC_PICK_FILE` = `0x0` (0)
 
@@ -922,7 +922,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: state 0 builds the c41_4b0N.cpk path whose sprintf result is never read: "pick file" may be wrong. builds the c41_4b0N.cpk path from the character id (the sprintf result is never read)
 - Would settle it: Trace asset requests, task starts and load completion against this cut-in state and the path actually opened.
 - Uses (1):
-  - [`src/h_permixefc.c:2132:10`](../src/h_permixefc.c#L2132)
+  - [`src/h_permixefc.c:2130:10`](../src/h_permixefc.c#L2130)
 
 ## `BTLFORMATION_ALLOC_SHARED` = `0x2` (2)
 
@@ -1012,38 +1012,38 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlTarget.c:241:81`](../src/Battle/btlTarget.c#L241)
   - [`src/Battle/btlTarget.c:260:82`](../src/Battle/btlTarget.c#L260)
   - [`src/Battle/btlTarget.c:314:82`](../src/Battle/btlTarget.c#L314)
-  - [`src/Battle/btlVoice.c:3438:85`](../src/Battle/btlVoice.c#L3438)
-  - [`src/Battle/btlVoice.c:3629:85`](../src/Battle/btlVoice.c#L3629)
-  - [`src/Battle/btlVoice.c:3776:85`](../src/Battle/btlVoice.c#L3776)
-  - [`src/Battle/btlVoice.c:3866:85`](../src/Battle/btlVoice.c#L3866)
-  - [`src/Battle/btlVoice.c:4167:85`](../src/Battle/btlVoice.c#L4167)
-  - [`src/Battle/btlVoice.c:4292:90`](../src/Battle/btlVoice.c#L4292)
-  - [`src/Battle/btlVoice.c:4338:69`](../src/Battle/btlVoice.c#L4338)
-  - [`src/Battle/btlVoice.c:4476:85`](../src/Battle/btlVoice.c#L4476)
-  - [`src/Battle/btlVoice.c:4657:85`](../src/Battle/btlVoice.c#L4657)
-  - [`src/Battle/btlVoice.c:5285:89`](../src/Battle/btlVoice.c#L5285)
-  - [`src/Battle/btlVoice.c:5645:83`](../src/Battle/btlVoice.c#L5645)
-  - [`src/Battle/btlVoice.c:5909:62`](../src/Battle/btlVoice.c#L5909)
-  - [`src/Battle/btlVoice.c:6126:85`](../src/Battle/btlVoice.c#L6126)
-  - [`src/Battle/btlVoice.c:6350:85`](../src/Battle/btlVoice.c#L6350)
-  - [`src/Battle/btlVoice.c:6536:85`](../src/Battle/btlVoice.c#L6536)
-  - [`src/Battle/btlVoice.c:6646:85`](../src/Battle/btlVoice.c#L6646)
-  - [`src/Battle/btlVoice.c:6779:85`](../src/Battle/btlVoice.c#L6779)
-  - [`src/Battle/btlVoice.c:6983:83`](../src/Battle/btlVoice.c#L6983)
-  - [`src/Battle/btlVoice.c:7134:83`](../src/Battle/btlVoice.c#L7134)
-  - [`src/Battle/btlVoice.c:7224:83`](../src/Battle/btlVoice.c#L7224)
-  - [`src/Battle/btlVoice.c:7381:85`](../src/Battle/btlVoice.c#L7381)
-  - [`src/Battle/btlVoice.c:7459:90`](../src/Battle/btlVoice.c#L7459)
-  - [`src/Battle/btlVoice.c:7575:85`](../src/Battle/btlVoice.c#L7575)
-  - [`src/Battle/btlVoice.c:7723:62`](../src/Battle/btlVoice.c#L7723)
-  - [`src/Battle/btlVoice.c:7870:85`](../src/Battle/btlVoice.c#L7870)
-  - [`src/Battle/btlVoice.c:7994:85`](../src/Battle/btlVoice.c#L7994)
-  - [`src/Battle/btlVoice.c:8294:83`](../src/Battle/btlVoice.c#L8294)
-  - [`src/Battle/btlVoice.c:8405:83`](../src/Battle/btlVoice.c#L8405)
-  - [`src/Battle/btlVoice.c:8530:83`](../src/Battle/btlVoice.c#L8530)
-  - [`src/Battle/btlVoice.c:8784:62`](../src/Battle/btlVoice.c#L8784)
-  - [`src/Battle/btlVoice.c:9052:83`](../src/Battle/btlVoice.c#L9052)
-  - [`src/Battle/btlVoice.c:9217:62`](../src/Battle/btlVoice.c#L9217)
+  - [`src/Battle/btlVoice.c:3412:85`](../src/Battle/btlVoice.c#L3412)
+  - [`src/Battle/btlVoice.c:3603:85`](../src/Battle/btlVoice.c#L3603)
+  - [`src/Battle/btlVoice.c:3750:85`](../src/Battle/btlVoice.c#L3750)
+  - [`src/Battle/btlVoice.c:3840:85`](../src/Battle/btlVoice.c#L3840)
+  - [`src/Battle/btlVoice.c:4141:85`](../src/Battle/btlVoice.c#L4141)
+  - [`src/Battle/btlVoice.c:4266:90`](../src/Battle/btlVoice.c#L4266)
+  - [`src/Battle/btlVoice.c:4312:69`](../src/Battle/btlVoice.c#L4312)
+  - [`src/Battle/btlVoice.c:4450:85`](../src/Battle/btlVoice.c#L4450)
+  - [`src/Battle/btlVoice.c:4631:85`](../src/Battle/btlVoice.c#L4631)
+  - [`src/Battle/btlVoice.c:5259:89`](../src/Battle/btlVoice.c#L5259)
+  - [`src/Battle/btlVoice.c:5619:83`](../src/Battle/btlVoice.c#L5619)
+  - [`src/Battle/btlVoice.c:5883:62`](../src/Battle/btlVoice.c#L5883)
+  - [`src/Battle/btlVoice.c:6100:85`](../src/Battle/btlVoice.c#L6100)
+  - [`src/Battle/btlVoice.c:6324:85`](../src/Battle/btlVoice.c#L6324)
+  - [`src/Battle/btlVoice.c:6510:85`](../src/Battle/btlVoice.c#L6510)
+  - [`src/Battle/btlVoice.c:6620:85`](../src/Battle/btlVoice.c#L6620)
+  - [`src/Battle/btlVoice.c:6753:85`](../src/Battle/btlVoice.c#L6753)
+  - [`src/Battle/btlVoice.c:6957:83`](../src/Battle/btlVoice.c#L6957)
+  - [`src/Battle/btlVoice.c:7108:83`](../src/Battle/btlVoice.c#L7108)
+  - [`src/Battle/btlVoice.c:7198:83`](../src/Battle/btlVoice.c#L7198)
+  - [`src/Battle/btlVoice.c:7355:85`](../src/Battle/btlVoice.c#L7355)
+  - [`src/Battle/btlVoice.c:7433:90`](../src/Battle/btlVoice.c#L7433)
+  - [`src/Battle/btlVoice.c:7549:85`](../src/Battle/btlVoice.c#L7549)
+  - [`src/Battle/btlVoice.c:7697:62`](../src/Battle/btlVoice.c#L7697)
+  - [`src/Battle/btlVoice.c:7844:85`](../src/Battle/btlVoice.c#L7844)
+  - [`src/Battle/btlVoice.c:7968:85`](../src/Battle/btlVoice.c#L7968)
+  - [`src/Battle/btlVoice.c:8268:83`](../src/Battle/btlVoice.c#L8268)
+  - [`src/Battle/btlVoice.c:8379:83`](../src/Battle/btlVoice.c#L8379)
+  - [`src/Battle/btlVoice.c:8504:83`](../src/Battle/btlVoice.c#L8504)
+  - [`src/Battle/btlVoice.c:8758:62`](../src/Battle/btlVoice.c#L8758)
+  - [`src/Battle/btlVoice.c:9026:83`](../src/Battle/btlVoice.c#L9026)
+  - [`src/Battle/btlVoice.c:9191:62`](../src/Battle/btlVoice.c#L9191)
 
 ## `BTLFORMATION_STATE_FLAG_SHARED` = `0x8` (8)
 
@@ -1245,7 +1245,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Route: Record knockdown/get-up, miss, lethal and nonlethal hits, revive, skill windup/release, victory and Erebus persona shot. Log: genus, model filename, action/result and flags3, requested logical ID/mode, remap and resolved track, isAnimEnd, pose, blend, speed, fade requests and camera margin. Specific check: Watch animId, movementFlags and bit 8 before and after one mdlEffect override on a walking unit.
 - Uses (2):
   - [`src/Battle/btlUnit.c:1763:29`](../src/Battle/btlUnit.c#L1763)
-  - [`src/Graphics/Model/mdlEffect.c:27312:36`](../src/Graphics/Model/mdlEffect.c#L27312)
+  - [`src/Graphics/Model/mdlEffect.c:26902:36`](../src/Graphics/Model/mdlEffect.c#L26902)
 
 ## `BTLUNIT_ANIM_GET_UP` = `0xa` (10)
 
@@ -1259,7 +1259,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlAction.c:4779:74`](../src/Battle/btlAction.c#L4779)
   - [`src/Battle/btlAction.c:6962:74`](../src/Battle/btlAction.c#L6962)
   - [`src/Battle/btlUnit.c:2003:18`](../src/Battle/btlUnit.c#L2003)
-  - [`src/Battle/btlVoice.c:8109:64`](../src/Battle/btlVoice.c#L8109)
+  - [`src/Battle/btlVoice.c:8083:64`](../src/Battle/btlVoice.c#L8083)
 
 ## `BTLUNIT_COLORFADE_PARALLEL_3` = `0x3` (3)
 
@@ -1294,7 +1294,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlAction.c:6212:87`](../src/Battle/btlAction.c#L6212)
   - [`src/Battle/btlAction.c:7279:77`](../src/Battle/btlAction.c#L7279)
   - [`src/Battle/btlUnit.c:3423:10`](../src/Battle/btlUnit.c#L3423)
-  - [`src/Battle/btlVoice.c:6809:81`](../src/Battle/btlVoice.c#L6809)
+  - [`src/Battle/btlVoice.c:6783:81`](../src/Battle/btlVoice.c#L6783)
 
 ## `BTLUNIT_CUE_LOAD_DEFER_REQUEST` = `0x10` (16)
 
@@ -1338,15 +1338,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlBossElizabeth.c:774:45`](../src/Battle/btlBossElizabeth.c#L774)
   - [`src/Battle/btlBossElizabeth.c:798:45`](../src/Battle/btlBossElizabeth.c#L798)
   - [`src/Battle/btlBossElizabeth.c:821:45`](../src/Battle/btlBossElizabeth.c#L821)
-  - [`src/Battle/btlVoice.c:3906:33`](../src/Battle/btlVoice.c#L3906)
-  - [`src/Battle/btlVoice.c:5746:37`](../src/Battle/btlVoice.c#L5746)
-  - [`src/Battle/btlVoice.c:7803:33`](../src/Battle/btlVoice.c#L7803)
-  - [`src/Battle/btlVoice.c:8207:33`](../src/Battle/btlVoice.c#L8207)
-  - [`src/Battle/btlVoice.c:8332:33`](../src/Battle/btlVoice.c#L8332)
-  - [`src/Battle/btlVoice.c:8437:29`](../src/Battle/btlVoice.c#L8437)
-  - [`src/Battle/btlVoice.c:8660:23`](../src/Battle/btlVoice.c#L8660)
-  - [`src/Battle/btlVoice.c:8841:33`](../src/Battle/btlVoice.c#L8841)
-  - [`src/Battle/btlVoice.c:8848:33`](../src/Battle/btlVoice.c#L8848)
+  - [`src/Battle/btlVoice.c:3880:33`](../src/Battle/btlVoice.c#L3880)
+  - [`src/Battle/btlVoice.c:5720:37`](../src/Battle/btlVoice.c#L5720)
+  - [`src/Battle/btlVoice.c:7777:33`](../src/Battle/btlVoice.c#L7777)
+  - [`src/Battle/btlVoice.c:8181:33`](../src/Battle/btlVoice.c#L8181)
+  - [`src/Battle/btlVoice.c:8306:33`](../src/Battle/btlVoice.c#L8306)
+  - [`src/Battle/btlVoice.c:8411:29`](../src/Battle/btlVoice.c#L8411)
+  - [`src/Battle/btlVoice.c:8634:23`](../src/Battle/btlVoice.c#L8634)
+  - [`src/Battle/btlVoice.c:8815:33`](../src/Battle/btlVoice.c#L8815)
+  - [`src/Battle/btlVoice.c:8822:33`](../src/Battle/btlVoice.c#L8822)
 
 ## `BTLUNIT_FLAG3_USE_REACTION_22` = `0x80` (128)
 
@@ -1359,13 +1359,13 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlBossElizabeth.c:752:45`](../src/Battle/btlBossElizabeth.c#L752)
   - [`src/Battle/btlBossElizabeth.c:776:45`](../src/Battle/btlBossElizabeth.c#L776)
   - [`src/Battle/btlBossElizabeth.c:800:45`](../src/Battle/btlBossElizabeth.c#L800)
-  - [`src/Battle/btlTarget.c:3057:52`](../src/Battle/btlTarget.c#L3057)
-  - [`src/Battle/btlTarget.c:3064:52`](../src/Battle/btlTarget.c#L3064)
-  - [`src/Battle/btlVoice.c:5748:37`](../src/Battle/btlVoice.c#L5748)
-  - [`src/Battle/btlVoice.c:8209:33`](../src/Battle/btlVoice.c#L8209)
-  - [`src/Battle/btlVoice.c:8334:33`](../src/Battle/btlVoice.c#L8334)
-  - [`src/Battle/btlVoice.c:8439:29`](../src/Battle/btlVoice.c#L8439)
-  - [`src/Battle/btlVoice.c:8662:23`](../src/Battle/btlVoice.c#L8662)
+  - [`src/Battle/btlTarget.c:3035:52`](../src/Battle/btlTarget.c#L3035)
+  - [`src/Battle/btlTarget.c:3042:52`](../src/Battle/btlTarget.c#L3042)
+  - [`src/Battle/btlVoice.c:5722:37`](../src/Battle/btlVoice.c#L5722)
+  - [`src/Battle/btlVoice.c:8183:33`](../src/Battle/btlVoice.c#L8183)
+  - [`src/Battle/btlVoice.c:8308:33`](../src/Battle/btlVoice.c#L8308)
+  - [`src/Battle/btlVoice.c:8413:29`](../src/Battle/btlVoice.c#L8413)
+  - [`src/Battle/btlVoice.c:8636:23`](../src/Battle/btlVoice.c#L8636)
 
 ## `BTLUNIT_FLAG3_USE_REVIVE_ANIM_19` = `0x200` (512)
 
@@ -1376,8 +1376,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (4):
   - [`src/Battle/btlAction.c:324:21`](../src/Battle/btlAction.c#L324)
   - [`src/Battle/btlMain.c:990:80`](../src/Battle/btlMain.c#L990)
-  - [`src/Battle/btlTarget.c:3072:38`](../src/Battle/btlTarget.c#L3072)
-  - [`src/Battle/btlVoice.c:3907:33`](../src/Battle/btlVoice.c#L3907)
+  - [`src/Battle/btlTarget.c:3050:38`](../src/Battle/btlTarget.c#L3050)
+  - [`src/Battle/btlVoice.c:3881:33`](../src/Battle/btlVoice.c#L3881)
 
 ## `BTLUNIT_MODEL_LOAD_DEFER_REQUEST` = `0x10` (16)
 
@@ -1391,11 +1391,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlAction.c:5392:50`](../src/Battle/btlAction.c#L5392)
   - [`src/Battle/btlMain.c:360:17`](../src/Battle/btlMain.c#L360)
   - [`src/Battle/btlMain.c:629:50`](../src/Battle/btlMain.c#L629)
-  - [`src/Battle/btlVoice.c:5327:50`](../src/Battle/btlVoice.c#L5327)
-  - [`src/Battle/btlVoice.c:5337:50`](../src/Battle/btlVoice.c#L5337)
-  - [`src/Battle/btlVoice.c:5344:50`](../src/Battle/btlVoice.c#L5344)
-  - [`src/Battle/btlVoice.c:6421:46`](../src/Battle/btlVoice.c#L6421)
-  - [`src/Battle/btlVoice.c:6604:50`](../src/Battle/btlVoice.c#L6604)
+  - [`src/Battle/btlVoice.c:5301:50`](../src/Battle/btlVoice.c#L5301)
+  - [`src/Battle/btlVoice.c:5311:50`](../src/Battle/btlVoice.c#L5311)
+  - [`src/Battle/btlVoice.c:5318:50`](../src/Battle/btlVoice.c#L5318)
+  - [`src/Battle/btlVoice.c:6395:46`](../src/Battle/btlVoice.c#L6395)
+  - [`src/Battle/btlVoice.c:6578:50`](../src/Battle/btlVoice.c#L6578)
 
 ## `BTLVOICE_SELECT_ATTACK_MISS` = `0x18` (24)
 
@@ -1529,7 +1529,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_ALLY_CAST_CAMERA` = `0x1000` (4096)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:34:5`](../include/Battle/btlAction.h#L34)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:35:5`](../include/Battle/btlAction.h#L35)
 - Why: btlAction.c:4080-88 checks multiple own-side targets and resets look-at; :4171-84 other case queues SKILLEXEC_PC with target facing actor.
 - Unsure: Purpose may be fusion-specific.
 - Would settle it: Route: Compare enemy Death and Agi, then Infinity, Valhalla, Frolic, Oracle and Megidola. Log: skill flags, target index/side, castDelay, recite animation, camera state, formation UID, parentUID, preUpdateWait.type/value and contact/completion flips. Specific check: Compare single vs multiple ally cast formation and shot chain.
@@ -1539,7 +1539,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION` = `0x2000` (8192)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:35:5`](../include/Battle/btlAction.h#L35)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:36:5`](../include/Battle/btlAction.h#L36)
 - Why: btlAction.c:4455-64 without camera packet links formation to prior waitUID instead of effect and sound when set.
 - Unsure: Not known which prior packet is intended at every hit.
 - Would settle it: Route: Compare enemy Death and Agi, then Infinity, Valhalla, Frolic, Oracle and Megidola. Log: skill flags, target index/side, castDelay, recite animation, camera state, formation UID, parentUID, preUpdateWait.type/value and contact/completion flips. Specific check: Capture parentUID and preUpdateWait for two consecutive Oracle targets.
@@ -1548,7 +1548,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION` = `0x4` (4)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:29:5`](../include/Battle/btlAction.h#L29)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:30:5`](../include/Battle/btlAction.h#L30)
 - Why: btlAction.c:4580-86,4595 changes contact wait from type 5 on waitUID to 11 on formPacket.
 - Unsure: Contact wait timing versus formation attachment not confirmed.
 - Would settle it: Route: Compare enemy Death and Agi, then Infinity, Valhalla, Frolic, Oracle and Megidola. Log: skill flags, target index/side, castDelay, recite animation, camera state, formation UID, parentUID, preUpdateWait.type/value and contact/completion flips. Specific check: Trace packet wait type 11 versus 5 and parent completion.
@@ -1558,7 +1558,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW` = `0x10` (16)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:30:5`](../include/Battle/btlAction.h#L30)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:31:5`](../include/Battle/btlAction.h#L31)
 - Why: corrects r5erev-e1.tsv:325. btlCamera.c:242-60 AllowsSkillSideView returns 0 when set; :283-91 also excludes set bit before testing preference.
 - Unsure: Side-view helper names are provisional (name_sources.txt:9996-97); polarity certain, precise shot uncertain.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Capture optional camera branches :3001/:3675 for Dia vs unflagged skill.
@@ -1568,7 +1568,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW` = `0x20` (32)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:31:5`](../include/Battle/btlAction.h#L31)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:32:5`](../include/Battle/btlAction.h#L32)
 - Why: btlCamera.c:274-94 preference on eligible nonboss commands, after exclusion bit test.
 - Unsure: Shot label rests on provisional camera helpers.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Observe :2975/:3667 shot choice for each flagged command.
@@ -1577,7 +1577,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION` = `0x100` (256)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:33:5`](../include/Battle/btlAction.h#L33)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:34:5`](../include/Battle/btlAction.h#L34)
 - Why: btlAction.c:3775-80 chooses three frames not one, :4252-59 bypasses initial actor animation and SKILLRECITE_E request.
 - Unsure: May be specific to enemy Death.
 - Would settle it: Route: Compare enemy Death and Agi, then Infinity, Valhalla, Frolic, Oracle and Megidola. Log: skill flags, target index/side, castDelay, recite animation, camera state, formation UID, parentUID, preUpdateWait.type/value and contact/completion flips. Specific check: Log castDelay and camera for flagged and default enemy actions.
@@ -1587,7 +1587,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA` = `0x40` (64)
 
-- `BtlCommandFlag`: [`include/Battle/btlAction.h:32:5`](../include/Battle/btlAction.h#L32)
+- `BtlCommandFlag`: [`include/Battle/btlAction.h:33:5`](../include/Battle/btlAction.h#L33)
 - Why: btlAction.c:4016,4203,5008 negative checks gate portions of forced skill shot and restoration.
 - Unsure: May skip a subset only; endpoints unclear.
 - Would settle it: Route: Use Bash/Heat Wave, Agi/Maragi, Dia, Black Viper, Rebellion and Summer Dream 107; compare boss and normal casts. Log: actor/model ID and bounds, MODEL/EFFECT flags, actual targets and side mask, kind, movement, selector return, forced/alternate side conditions, RNG, subState, voice mode and shot pose. Specific check: Observe camera state sequence for bit-set Death and ordinary skill.
@@ -1686,7 +1686,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Route: Replay scripted Cowardly Maya then normal entry, same skill without forcing its command. Log: scriptFlags at setup, party home/current Z, camera selection, geometry call/return and resulting shot. Specific check: Observe execution camera state for Maya skill without the command fixed-camera flag.
 - Uses (2):
   - [`src/Battle/btlAction.c:3846:93`](../src/Battle/btlAction.c#L3846)
-  - [`src/Battle/btlVoice.c:9411:45`](../src/Battle/btlVoice.c#L9411)
+  - [`src/Battle/btlVoice.c:9385:45`](../src/Battle/btlVoice.c#L9385)
 
 ## `BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z` = `0x80` (128)
 
@@ -1696,14 +1696,14 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Route: Replay scripted Cowardly Maya then normal entry, same skill without forcing its command. Log: scriptFlags at setup, party home/current Z, camera selection, geometry call/return and resulting shot. Specific check: Trace party home and current position in equivalent scripted and ordinary formations.
 - Uses (9):
   - [`src/Battle/btlFormation.c:1054:43`](../src/Battle/btlFormation.c#L1054)
-  - [`src/Battle/btlVoice.c:9424:45`](../src/Battle/btlVoice.c#L9424)
-  - [`src/Battle/btlVoice.c:9505:45`](../src/Battle/btlVoice.c#L9505)
-  - [`src/Battle/btlVoice.c:9516:45`](../src/Battle/btlVoice.c#L9516)
-  - [`src/Battle/btlVoice.c:9527:45`](../src/Battle/btlVoice.c#L9527)
-  - [`src/Battle/btlVoice.c:9538:45`](../src/Battle/btlVoice.c#L9538)
-  - [`src/Battle/btlVoice.c:9572:45`](../src/Battle/btlVoice.c#L9572)
-  - [`src/Battle/btlVoice.c:9583:45`](../src/Battle/btlVoice.c#L9583)
-  - [`src/Battle/btlVoice.c:9594:45`](../src/Battle/btlVoice.c#L9594)
+  - [`src/Battle/btlVoice.c:9398:45`](../src/Battle/btlVoice.c#L9398)
+  - [`src/Battle/btlVoice.c:9479:45`](../src/Battle/btlVoice.c#L9479)
+  - [`src/Battle/btlVoice.c:9490:45`](../src/Battle/btlVoice.c#L9490)
+  - [`src/Battle/btlVoice.c:9501:45`](../src/Battle/btlVoice.c#L9501)
+  - [`src/Battle/btlVoice.c:9512:45`](../src/Battle/btlVoice.c#L9512)
+  - [`src/Battle/btlVoice.c:9546:45`](../src/Battle/btlVoice.c#L9546)
+  - [`src/Battle/btlVoice.c:9557:45`](../src/Battle/btlVoice.c#L9557)
+  - [`src/Battle/btlVoice.c:9568:45`](../src/Battle/btlVoice.c#L9568)
 
 ## `BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY` = `0x4` (4)
 
@@ -1721,10 +1721,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Usability versus voice or menu-specific availability check not isolated.
 - Would settle it: Route: Open Dia at full HP then injured, compare Agi and an invalid escape. Log: skill flags, target filter/count, check return, caller decision, resulting command or voice line. Specific check: Trace target count and callers when Dia has no useful target, contrast Agi and a blocked revival.
 - Uses (4):
-  - [`src/Battle/btlVoice.c:1290:25`](../src/Battle/btlVoice.c#L1290)
-  - [`src/Battle/btlVoice.c:1321:25`](../src/Battle/btlVoice.c#L1321)
-  - [`src/Battle/btlVoice.c:1394:25`](../src/Battle/btlVoice.c#L1394)
-  - [`src/Battle/btlVoice.c:1436:25`](../src/Battle/btlVoice.c#L1436)
+  - [`src/Battle/btlVoice.c:1281:25`](../src/Battle/btlVoice.c#L1281)
+  - [`src/Battle/btlVoice.c:1312:25`](../src/Battle/btlVoice.c#L1312)
+  - [`src/Battle/btlVoice.c:1385:25`](../src/Battle/btlVoice.c#L1385)
+  - [`src/Battle/btlVoice.c:1427:25`](../src/Battle/btlVoice.c#L1427)
 
 ## `BTL_SKILL_FLAG_SUPPRESS_RESULT_MARKER` = `0x20` (32)
 
@@ -1764,11 +1764,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second 1H sword bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2694:18`](../src/Camp/_h_camp_comu.c#L2694)
-  - [`src/Camp/_h_camp_comu.c:2866:18`](../src/Camp/_h_camp_comu.c#L2866)
-  - [`src/Camp/_h_camp_comu.c:3106:18`](../src/Camp/_h_camp_comu.c#L3106)
-  - [`src/Camp/_h_camp_comu.c:3278:18`](../src/Camp/_h_camp_comu.c#L3278)
-  - [`src/Camp/_h_camp_comu.c:3461:10`](../src/Camp/_h_camp_comu.c#L3461)
+  - [`src/Camp/_h_camp_comu.c:2693:18`](../src/Camp/_h_camp_comu.c#L2693)
+  - [`src/Camp/_h_camp_comu.c:2865:18`](../src/Camp/_h_camp_comu.c#L2865)
+  - [`src/Camp/_h_camp_comu.c:3105:18`](../src/Camp/_h_camp_comu.c#L3105)
+  - [`src/Camp/_h_camp_comu.c:3277:18`](../src/Camp/_h_camp_comu.c#L3277)
+  - [`src/Camp/_h_camp_comu.c:3460:10`](../src/Camp/_h_camp_comu.c#L3460)
   - [`src/Camp/_h_camp_fr_status.c:2327:18`](../src/Camp/_h_camp_fr_status.c#L2327)
   - [`src/Camp/_h_camp_fr_status.c:2401:18`](../src/Camp/_h_camp_fr_status.c#L2401)
   - [`src/Camp/_h_camp_fr_status.c:2508:14`](../src/Camp/_h_camp_fr_status.c#L2508)
@@ -1780,11 +1780,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: this is the second bit mapped to 2H sword; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2691:18`](../src/Camp/_h_camp_comu.c#L2691)
-  - [`src/Camp/_h_camp_comu.c:2863:18`](../src/Camp/_h_camp_comu.c#L2863)
-  - [`src/Camp/_h_camp_comu.c:3103:18`](../src/Camp/_h_camp_comu.c#L3103)
-  - [`src/Camp/_h_camp_comu.c:3275:18`](../src/Camp/_h_camp_comu.c#L3275)
-  - [`src/Camp/_h_camp_comu.c:3458:10`](../src/Camp/_h_camp_comu.c#L3458)
+  - [`src/Camp/_h_camp_comu.c:2690:18`](../src/Camp/_h_camp_comu.c#L2690)
+  - [`src/Camp/_h_camp_comu.c:2862:18`](../src/Camp/_h_camp_comu.c#L2862)
+  - [`src/Camp/_h_camp_comu.c:3102:18`](../src/Camp/_h_camp_comu.c#L3102)
+  - [`src/Camp/_h_camp_comu.c:3274:18`](../src/Camp/_h_camp_comu.c#L3274)
+  - [`src/Camp/_h_camp_comu.c:3457:10`](../src/Camp/_h_camp_comu.c#L3457)
   - [`src/Camp/_h_camp_fr_status.c:2324:18`](../src/Camp/_h_camp_fr_status.c#L2324)
   - [`src/Camp/_h_camp_fr_status.c:2398:18`](../src/Camp/_h_camp_fr_status.c#L2398)
   - [`src/Camp/_h_camp_fr_status.c:2505:14`](../src/Camp/_h_camp_fr_status.c#L2505)
@@ -1796,11 +1796,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second axe bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2703:18`](../src/Camp/_h_camp_comu.c#L2703)
-  - [`src/Camp/_h_camp_comu.c:2875:18`](../src/Camp/_h_camp_comu.c#L2875)
-  - [`src/Camp/_h_camp_comu.c:3115:18`](../src/Camp/_h_camp_comu.c#L3115)
-  - [`src/Camp/_h_camp_comu.c:3287:18`](../src/Camp/_h_camp_comu.c#L3287)
-  - [`src/Camp/_h_camp_comu.c:3470:10`](../src/Camp/_h_camp_comu.c#L3470)
+  - [`src/Camp/_h_camp_comu.c:2702:18`](../src/Camp/_h_camp_comu.c#L2702)
+  - [`src/Camp/_h_camp_comu.c:2874:18`](../src/Camp/_h_camp_comu.c#L2874)
+  - [`src/Camp/_h_camp_comu.c:3114:18`](../src/Camp/_h_camp_comu.c#L3114)
+  - [`src/Camp/_h_camp_comu.c:3286:18`](../src/Camp/_h_camp_comu.c#L3286)
+  - [`src/Camp/_h_camp_comu.c:3469:10`](../src/Camp/_h_camp_comu.c#L3469)
   - [`src/Camp/_h_camp_fr_status.c:2336:18`](../src/Camp/_h_camp_fr_status.c#L2336)
   - [`src/Camp/_h_camp_fr_status.c:2410:18`](../src/Camp/_h_camp_fr_status.c#L2410)
   - [`src/Camp/_h_camp_fr_status.c:2517:14`](../src/Camp/_h_camp_fr_status.c#L2517)
@@ -1812,11 +1812,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second bow bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2697:18`](../src/Camp/_h_camp_comu.c#L2697)
-  - [`src/Camp/_h_camp_comu.c:2869:18`](../src/Camp/_h_camp_comu.c#L2869)
-  - [`src/Camp/_h_camp_comu.c:3109:18`](../src/Camp/_h_camp_comu.c#L3109)
-  - [`src/Camp/_h_camp_comu.c:3281:18`](../src/Camp/_h_camp_comu.c#L3281)
-  - [`src/Camp/_h_camp_comu.c:3464:10`](../src/Camp/_h_camp_comu.c#L3464)
+  - [`src/Camp/_h_camp_comu.c:2696:18`](../src/Camp/_h_camp_comu.c#L2696)
+  - [`src/Camp/_h_camp_comu.c:2868:18`](../src/Camp/_h_camp_comu.c#L2868)
+  - [`src/Camp/_h_camp_comu.c:3108:18`](../src/Camp/_h_camp_comu.c#L3108)
+  - [`src/Camp/_h_camp_comu.c:3280:18`](../src/Camp/_h_camp_comu.c#L3280)
+  - [`src/Camp/_h_camp_comu.c:3463:10`](../src/Camp/_h_camp_comu.c#L3463)
   - [`src/Camp/_h_camp_fr_status.c:2330:18`](../src/Camp/_h_camp_fr_status.c#L2330)
   - [`src/Camp/_h_camp_fr_status.c:2404:18`](../src/Camp/_h_camp_fr_status.c#L2404)
   - [`src/Camp/_h_camp_fr_status.c:2511:14`](../src/Camp/_h_camp_fr_status.c#L2511)
@@ -1828,11 +1828,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second fist bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2706:18`](../src/Camp/_h_camp_comu.c#L2706)
-  - [`src/Camp/_h_camp_comu.c:2878:18`](../src/Camp/_h_camp_comu.c#L2878)
-  - [`src/Camp/_h_camp_comu.c:3118:18`](../src/Camp/_h_camp_comu.c#L3118)
-  - [`src/Camp/_h_camp_comu.c:3290:18`](../src/Camp/_h_camp_comu.c#L3290)
-  - [`src/Camp/_h_camp_comu.c:3473:10`](../src/Camp/_h_camp_comu.c#L3473)
+  - [`src/Camp/_h_camp_comu.c:2705:18`](../src/Camp/_h_camp_comu.c#L2705)
+  - [`src/Camp/_h_camp_comu.c:2877:18`](../src/Camp/_h_camp_comu.c#L2877)
+  - [`src/Camp/_h_camp_comu.c:3117:18`](../src/Camp/_h_camp_comu.c#L3117)
+  - [`src/Camp/_h_camp_comu.c:3289:18`](../src/Camp/_h_camp_comu.c#L3289)
+  - [`src/Camp/_h_camp_comu.c:3472:10`](../src/Camp/_h_camp_comu.c#L3472)
   - [`src/Camp/_h_camp_fr_status.c:2339:18`](../src/Camp/_h_camp_fr_status.c#L2339)
   - [`src/Camp/_h_camp_fr_status.c:2413:18`](../src/Camp/_h_camp_fr_status.c#L2413)
   - [`src/Camp/_h_camp_fr_status.c:2520:14`](../src/Camp/_h_camp_fr_status.c#L2520)
@@ -1844,11 +1844,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second gun bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2709:18`](../src/Camp/_h_camp_comu.c#L2709)
-  - [`src/Camp/_h_camp_comu.c:2881:18`](../src/Camp/_h_camp_comu.c#L2881)
-  - [`src/Camp/_h_camp_comu.c:3121:18`](../src/Camp/_h_camp_comu.c#L3121)
-  - [`src/Camp/_h_camp_comu.c:3293:18`](../src/Camp/_h_camp_comu.c#L3293)
-  - [`src/Camp/_h_camp_comu.c:3476:10`](../src/Camp/_h_camp_comu.c#L3476)
+  - [`src/Camp/_h_camp_comu.c:2708:18`](../src/Camp/_h_camp_comu.c#L2708)
+  - [`src/Camp/_h_camp_comu.c:2880:18`](../src/Camp/_h_camp_comu.c#L2880)
+  - [`src/Camp/_h_camp_comu.c:3120:18`](../src/Camp/_h_camp_comu.c#L3120)
+  - [`src/Camp/_h_camp_comu.c:3292:18`](../src/Camp/_h_camp_comu.c#L3292)
+  - [`src/Camp/_h_camp_comu.c:3475:10`](../src/Camp/_h_camp_comu.c#L3475)
   - [`src/Camp/_h_camp_fr_status.c:2342:18`](../src/Camp/_h_camp_fr_status.c#L2342)
   - [`src/Camp/_h_camp_fr_status.c:2416:18`](../src/Camp/_h_camp_fr_status.c#L2416)
   - [`src/Camp/_h_camp_fr_status.c:2523:14`](../src/Camp/_h_camp_fr_status.c#L2523)
@@ -1860,11 +1860,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second knife bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2712:18`](../src/Camp/_h_camp_comu.c#L2712)
-  - [`src/Camp/_h_camp_comu.c:2884:18`](../src/Camp/_h_camp_comu.c#L2884)
-  - [`src/Camp/_h_camp_comu.c:3124:18`](../src/Camp/_h_camp_comu.c#L3124)
-  - [`src/Camp/_h_camp_comu.c:3296:18`](../src/Camp/_h_camp_comu.c#L3296)
-  - [`src/Camp/_h_camp_comu.c:3479:10`](../src/Camp/_h_camp_comu.c#L3479)
+  - [`src/Camp/_h_camp_comu.c:2711:18`](../src/Camp/_h_camp_comu.c#L2711)
+  - [`src/Camp/_h_camp_comu.c:2883:18`](../src/Camp/_h_camp_comu.c#L2883)
+  - [`src/Camp/_h_camp_comu.c:3123:18`](../src/Camp/_h_camp_comu.c#L3123)
+  - [`src/Camp/_h_camp_comu.c:3295:18`](../src/Camp/_h_camp_comu.c#L3295)
+  - [`src/Camp/_h_camp_comu.c:3478:10`](../src/Camp/_h_camp_comu.c#L3478)
   - [`src/Camp/_h_camp_fr_status.c:2345:18`](../src/Camp/_h_camp_fr_status.c#L2345)
   - [`src/Camp/_h_camp_fr_status.c:2419:18`](../src/Camp/_h_camp_fr_status.c#L2419)
   - [`src/Camp/_h_camp_fr_status.c:2526:14`](../src/Camp/_h_camp_fr_status.c#L2526)
@@ -1876,11 +1876,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the second spear bit; the item subtype is unknown.
 - Would settle it: Match item database subtypes to each of the two category bits in the equip menu.
 - Uses (8):
-  - [`src/Camp/_h_camp_comu.c:2700:18`](../src/Camp/_h_camp_comu.c#L2700)
-  - [`src/Camp/_h_camp_comu.c:2872:18`](../src/Camp/_h_camp_comu.c#L2872)
-  - [`src/Camp/_h_camp_comu.c:3112:18`](../src/Camp/_h_camp_comu.c#L3112)
-  - [`src/Camp/_h_camp_comu.c:3284:18`](../src/Camp/_h_camp_comu.c#L3284)
-  - [`src/Camp/_h_camp_comu.c:3467:10`](../src/Camp/_h_camp_comu.c#L3467)
+  - [`src/Camp/_h_camp_comu.c:2699:18`](../src/Camp/_h_camp_comu.c#L2699)
+  - [`src/Camp/_h_camp_comu.c:2871:18`](../src/Camp/_h_camp_comu.c#L2871)
+  - [`src/Camp/_h_camp_comu.c:3111:18`](../src/Camp/_h_camp_comu.c#L3111)
+  - [`src/Camp/_h_camp_comu.c:3283:18`](../src/Camp/_h_camp_comu.c#L3283)
+  - [`src/Camp/_h_camp_comu.c:3466:10`](../src/Camp/_h_camp_comu.c#L3466)
   - [`src/Camp/_h_camp_fr_status.c:2333:18`](../src/Camp/_h_camp_fr_status.c#L2333)
   - [`src/Camp/_h_camp_fr_status.c:2407:18`](../src/Camp/_h_camp_fr_status.c#L2407)
   - [`src/Camp/_h_camp_fr_status.c:2514:14`](../src/Camp/_h_camp_fr_status.c#L2514)
@@ -2542,55 +2542,55 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: controls geometry re-instancing; the precise scope of the dynamic update flag is unconfirmed.
 - Would settle it: Trace geometry creation and re-instancing to the draw callback with this bit set and clear.
 - Uses (49):
-  - [`src/Graphics/Model/mdlEffect.c:2772:47`](../src/Graphics/Model/mdlEffect.c#L2772)
-  - [`src/Graphics/Model/mdlEffect.c:10955:39`](../src/Graphics/Model/mdlEffect.c#L10955)
-  - [`src/Graphics/Model/mdlEffect.c:10958:39`](../src/Graphics/Model/mdlEffect.c#L10958)
-  - [`src/Graphics/Model/mdlEffect.c:11108:22`](../src/Graphics/Model/mdlEffect.c#L11108)
-  - [`src/Graphics/Model/mdlEffect.c:11131:21`](../src/Graphics/Model/mdlEffect.c#L11131)
-  - [`src/Graphics/Model/mdlEffect.c:11521:29`](../src/Graphics/Model/mdlEffect.c#L11521)
-  - [`src/Graphics/Model/mdlEffect.c:11527:28`](../src/Graphics/Model/mdlEffect.c#L11527)
-  - [`src/Graphics/Model/mdlEffect.c:11939:44`](../src/Graphics/Model/mdlEffect.c#L11939)
-  - [`src/Graphics/Model/mdlEffect.c:12513:44`](../src/Graphics/Model/mdlEffect.c#L12513)
-  - [`src/Graphics/Model/mdlEffect.c:13081:44`](../src/Graphics/Model/mdlEffect.c#L13081)
-  - [`src/Graphics/Model/mdlEffect.c:13456:27`](../src/Graphics/Model/mdlEffect.c#L13456)
-  - [`src/Graphics/Model/mdlEffect.c:13730:37`](../src/Graphics/Model/mdlEffect.c#L13730)
-  - [`src/Graphics/Model/mdlEffect.c:13737:34`](../src/Graphics/Model/mdlEffect.c#L13737)
-  - [`src/Graphics/Model/mdlEffect.c:13968:27`](../src/Graphics/Model/mdlEffect.c#L13968)
-  - [`src/Graphics/Model/mdlEffect.c:14162:24`](../src/Graphics/Model/mdlEffect.c#L14162)
-  - [`src/Graphics/Model/mdlEffect.c:14462:27`](../src/Graphics/Model/mdlEffect.c#L14462)
-  - [`src/Graphics/Model/mdlEffect.c:14529:32`](../src/Graphics/Model/mdlEffect.c#L14529)
-  - [`src/Graphics/Model/mdlEffect.c:14859:35`](../src/Graphics/Model/mdlEffect.c#L14859)
-  - [`src/Graphics/Model/mdlEffect.c:14926:32`](../src/Graphics/Model/mdlEffect.c#L14926)
-  - [`src/Graphics/Model/mdlEffect.c:15252:35`](../src/Graphics/Model/mdlEffect.c#L15252)
-  - [`src/Graphics/Model/mdlEffect.c:15319:32`](../src/Graphics/Model/mdlEffect.c#L15319)
-  - [`src/Graphics/Model/mdlEffect.c:15372:28`](../src/Graphics/Model/mdlEffect.c#L15372)
-  - [`src/Graphics/Model/mdlEffect.c:15683:35`](../src/Graphics/Model/mdlEffect.c#L15683)
-  - [`src/Graphics/Model/mdlEffect.c:15748:32`](../src/Graphics/Model/mdlEffect.c#L15748)
-  - [`src/Graphics/Model/mdlEffect.c:15801:28`](../src/Graphics/Model/mdlEffect.c#L15801)
-  - [`src/Graphics/Model/mdlEffect.c:16101:35`](../src/Graphics/Model/mdlEffect.c#L16101)
-  - [`src/Graphics/Model/mdlEffect.c:16165:32`](../src/Graphics/Model/mdlEffect.c#L16165)
-  - [`src/Graphics/Model/mdlEffect.c:16218:28`](../src/Graphics/Model/mdlEffect.c#L16218)
-  - [`src/Graphics/Model/mdlEffect.c:16536:35`](../src/Graphics/Model/mdlEffect.c#L16536)
-  - [`src/Graphics/Model/mdlEffect.c:16600:32`](../src/Graphics/Model/mdlEffect.c#L16600)
-  - [`src/Graphics/Model/mdlEffect.c:16913:35`](../src/Graphics/Model/mdlEffect.c#L16913)
-  - [`src/Graphics/Model/mdlEffect.c:16978:32`](../src/Graphics/Model/mdlEffect.c#L16978)
-  - [`src/Graphics/Model/mdlEffect.c:17031:28`](../src/Graphics/Model/mdlEffect.c#L17031)
-  - [`src/Graphics/Model/mdlEffect.c:17370:35`](../src/Graphics/Model/mdlEffect.c#L17370)
-  - [`src/Graphics/Model/mdlEffect.c:17434:32`](../src/Graphics/Model/mdlEffect.c#L17434)
-  - [`src/Graphics/Model/mdlEffect.c:17541:28`](../src/Graphics/Model/mdlEffect.c#L17541)
-  - [`src/Graphics/Model/mdlEffect.c:18088:35`](../src/Graphics/Model/mdlEffect.c#L18088)
-  - [`src/Graphics/Model/mdlEffect.c:18547:24`](../src/Graphics/Model/mdlEffect.c#L18547)
-  - [`src/Graphics/Model/mdlEffect.c:18847:32`](../src/Graphics/Model/mdlEffect.c#L18847)
-  - [`src/Graphics/Model/mdlEffect.c:19376:32`](../src/Graphics/Model/mdlEffect.c#L19376)
-  - [`src/Graphics/Model/mdlEffect.c:19561:24`](../src/Graphics/Model/mdlEffect.c#L19561)
-  - [`src/Graphics/Model/mdlEffect.c:19856:32`](../src/Graphics/Model/mdlEffect.c#L19856)
-  - [`src/Graphics/Model/mdlEffect.c:20401:27`](../src/Graphics/Model/mdlEffect.c#L20401)
-  - [`src/Graphics/Model/mdlEffect.c:20465:51`](../src/Graphics/Model/mdlEffect.c#L20465)
-  - [`src/Graphics/Model/mdlEffect.c:20478:24`](../src/Graphics/Model/mdlEffect.c#L20478)
-  - [`src/Graphics/Model/mdlEffect.c:20755:30`](../src/Graphics/Model/mdlEffect.c#L20755)
-  - [`src/Graphics/Model/mdlEffect.c:24829:26`](../src/Graphics/Model/mdlEffect.c#L24829)
-  - [`src/Graphics/Model/mdlEffect.c:25159:31`](../src/Graphics/Model/mdlEffect.c#L25159)
-  - [`src/Graphics/Model/mdlEffect.c:25869:44`](../src/Graphics/Model/mdlEffect.c#L25869)
+  - [`src/Graphics/Model/mdlEffect.c:2525:47`](../src/Graphics/Model/mdlEffect.c#L2525)
+  - [`src/Graphics/Model/mdlEffect.c:10650:39`](../src/Graphics/Model/mdlEffect.c#L10650)
+  - [`src/Graphics/Model/mdlEffect.c:10653:39`](../src/Graphics/Model/mdlEffect.c#L10653)
+  - [`src/Graphics/Model/mdlEffect.c:10803:22`](../src/Graphics/Model/mdlEffect.c#L10803)
+  - [`src/Graphics/Model/mdlEffect.c:10826:21`](../src/Graphics/Model/mdlEffect.c#L10826)
+  - [`src/Graphics/Model/mdlEffect.c:11216:29`](../src/Graphics/Model/mdlEffect.c#L11216)
+  - [`src/Graphics/Model/mdlEffect.c:11222:28`](../src/Graphics/Model/mdlEffect.c#L11222)
+  - [`src/Graphics/Model/mdlEffect.c:11634:44`](../src/Graphics/Model/mdlEffect.c#L11634)
+  - [`src/Graphics/Model/mdlEffect.c:12208:44`](../src/Graphics/Model/mdlEffect.c#L12208)
+  - [`src/Graphics/Model/mdlEffect.c:12776:44`](../src/Graphics/Model/mdlEffect.c#L12776)
+  - [`src/Graphics/Model/mdlEffect.c:13150:27`](../src/Graphics/Model/mdlEffect.c#L13150)
+  - [`src/Graphics/Model/mdlEffect.c:13424:37`](../src/Graphics/Model/mdlEffect.c#L13424)
+  - [`src/Graphics/Model/mdlEffect.c:13431:34`](../src/Graphics/Model/mdlEffect.c#L13431)
+  - [`src/Graphics/Model/mdlEffect.c:13662:27`](../src/Graphics/Model/mdlEffect.c#L13662)
+  - [`src/Graphics/Model/mdlEffect.c:13852:24`](../src/Graphics/Model/mdlEffect.c#L13852)
+  - [`src/Graphics/Model/mdlEffect.c:14152:27`](../src/Graphics/Model/mdlEffect.c#L14152)
+  - [`src/Graphics/Model/mdlEffect.c:14219:32`](../src/Graphics/Model/mdlEffect.c#L14219)
+  - [`src/Graphics/Model/mdlEffect.c:14549:35`](../src/Graphics/Model/mdlEffect.c#L14549)
+  - [`src/Graphics/Model/mdlEffect.c:14616:32`](../src/Graphics/Model/mdlEffect.c#L14616)
+  - [`src/Graphics/Model/mdlEffect.c:14942:35`](../src/Graphics/Model/mdlEffect.c#L14942)
+  - [`src/Graphics/Model/mdlEffect.c:15009:32`](../src/Graphics/Model/mdlEffect.c#L15009)
+  - [`src/Graphics/Model/mdlEffect.c:15062:28`](../src/Graphics/Model/mdlEffect.c#L15062)
+  - [`src/Graphics/Model/mdlEffect.c:15373:35`](../src/Graphics/Model/mdlEffect.c#L15373)
+  - [`src/Graphics/Model/mdlEffect.c:15438:32`](../src/Graphics/Model/mdlEffect.c#L15438)
+  - [`src/Graphics/Model/mdlEffect.c:15491:28`](../src/Graphics/Model/mdlEffect.c#L15491)
+  - [`src/Graphics/Model/mdlEffect.c:15791:35`](../src/Graphics/Model/mdlEffect.c#L15791)
+  - [`src/Graphics/Model/mdlEffect.c:15855:32`](../src/Graphics/Model/mdlEffect.c#L15855)
+  - [`src/Graphics/Model/mdlEffect.c:15908:28`](../src/Graphics/Model/mdlEffect.c#L15908)
+  - [`src/Graphics/Model/mdlEffect.c:16226:35`](../src/Graphics/Model/mdlEffect.c#L16226)
+  - [`src/Graphics/Model/mdlEffect.c:16290:32`](../src/Graphics/Model/mdlEffect.c#L16290)
+  - [`src/Graphics/Model/mdlEffect.c:16603:35`](../src/Graphics/Model/mdlEffect.c#L16603)
+  - [`src/Graphics/Model/mdlEffect.c:16668:32`](../src/Graphics/Model/mdlEffect.c#L16668)
+  - [`src/Graphics/Model/mdlEffect.c:16721:28`](../src/Graphics/Model/mdlEffect.c#L16721)
+  - [`src/Graphics/Model/mdlEffect.c:17060:35`](../src/Graphics/Model/mdlEffect.c#L17060)
+  - [`src/Graphics/Model/mdlEffect.c:17124:32`](../src/Graphics/Model/mdlEffect.c#L17124)
+  - [`src/Graphics/Model/mdlEffect.c:17229:28`](../src/Graphics/Model/mdlEffect.c#L17229)
+  - [`src/Graphics/Model/mdlEffect.c:17767:35`](../src/Graphics/Model/mdlEffect.c#L17767)
+  - [`src/Graphics/Model/mdlEffect.c:18225:24`](../src/Graphics/Model/mdlEffect.c#L18225)
+  - [`src/Graphics/Model/mdlEffect.c:18521:32`](../src/Graphics/Model/mdlEffect.c#L18521)
+  - [`src/Graphics/Model/mdlEffect.c:19046:32`](../src/Graphics/Model/mdlEffect.c#L19046)
+  - [`src/Graphics/Model/mdlEffect.c:19231:24`](../src/Graphics/Model/mdlEffect.c#L19231)
+  - [`src/Graphics/Model/mdlEffect.c:19522:32`](../src/Graphics/Model/mdlEffect.c#L19522)
+  - [`src/Graphics/Model/mdlEffect.c:20064:27`](../src/Graphics/Model/mdlEffect.c#L20064)
+  - [`src/Graphics/Model/mdlEffect.c:20126:51`](../src/Graphics/Model/mdlEffect.c#L20126)
+  - [`src/Graphics/Model/mdlEffect.c:20139:24`](../src/Graphics/Model/mdlEffect.c#L20139)
+  - [`src/Graphics/Model/mdlEffect.c:20416:30`](../src/Graphics/Model/mdlEffect.c#L20416)
+  - [`src/Graphics/Model/mdlEffect.c:24426:26`](../src/Graphics/Model/mdlEffect.c#L24426)
+  - [`src/Graphics/Model/mdlEffect.c:24754:31`](../src/Graphics/Model/mdlEffect.c#L24754)
+  - [`src/Graphics/Model/mdlEffect.c:25464:44`](../src/Graphics/Model/mdlEffect.c#L25464)
 
 ## `EFF_GEOMETRY_KIND_FROM_SOURCE` = `0x2` (2)
 
@@ -2599,9 +2599,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: distinguishes the +0x0A capacity overlay and the PTank clone path; the original flag name is unknown.
 - Would settle it: Trace geometry creation and re-instancing to the draw callback with this bit set and clear.
 - Uses (3):
-  - [`src/Graphics/Model/mdlEffect.c:2504:47`](../src/Graphics/Model/mdlEffect.c#L2504)
-  - [`src/Graphics/Model/mdlEffect.c:2543:22`](../src/Graphics/Model/mdlEffect.c#L2543)
-  - [`src/Graphics/Model/mdlEffect.c:2583:27`](../src/Graphics/Model/mdlEffect.c#L2583)
+  - [`src/Graphics/Model/mdlEffect.c:2259:47`](../src/Graphics/Model/mdlEffect.c#L2259)
+  - [`src/Graphics/Model/mdlEffect.c:2298:22`](../src/Graphics/Model/mdlEffect.c#L2298)
+  - [`src/Graphics/Model/mdlEffect.c:2338:27`](../src/Graphics/Model/mdlEffect.c#L2338)
 
 ## `EFF_GEOMETRY_KIND_VISIBLE` = `0x1` (1)
 
@@ -2610,49 +2610,49 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: writers set it from visibility, but its precise draw-side effect is not established.
 - Would settle it: Trace geometry creation and re-instancing to the draw callback with this bit set and clear.
 - Uses (43):
-  - [`src/Graphics/Model/mdlEffect.c:2504:19`](../src/Graphics/Model/mdlEffect.c#L2504)
-  - [`src/Graphics/Model/mdlEffect.c:2772:19`](../src/Graphics/Model/mdlEffect.c#L2772)
-  - [`src/Graphics/Model/mdlEffect.c:12005:39`](../src/Graphics/Model/mdlEffect.c#L12005)
-  - [`src/Graphics/Model/mdlEffect.c:12007:40`](../src/Graphics/Model/mdlEffect.c#L12007)
-  - [`src/Graphics/Model/mdlEffect.c:12579:39`](../src/Graphics/Model/mdlEffect.c#L12579)
-  - [`src/Graphics/Model/mdlEffect.c:12581:40`](../src/Graphics/Model/mdlEffect.c#L12581)
-  - [`src/Graphics/Model/mdlEffect.c:13144:39`](../src/Graphics/Model/mdlEffect.c#L13144)
-  - [`src/Graphics/Model/mdlEffect.c:13146:40`](../src/Graphics/Model/mdlEffect.c#L13146)
-  - [`src/Graphics/Model/mdlEffect.c:13498:35`](../src/Graphics/Model/mdlEffect.c#L13498)
-  - [`src/Graphics/Model/mdlEffect.c:13500:36`](../src/Graphics/Model/mdlEffect.c#L13500)
-  - [`src/Graphics/Model/mdlEffect.c:13784:35`](../src/Graphics/Model/mdlEffect.c#L13784)
-  - [`src/Graphics/Model/mdlEffect.c:13786:36`](../src/Graphics/Model/mdlEffect.c#L13786)
-  - [`src/Graphics/Model/mdlEffect.c:14010:35`](../src/Graphics/Model/mdlEffect.c#L14010)
-  - [`src/Graphics/Model/mdlEffect.c:14012:36`](../src/Graphics/Model/mdlEffect.c#L14012)
-  - [`src/Graphics/Model/mdlEffect.c:14504:31`](../src/Graphics/Model/mdlEffect.c#L14504)
-  - [`src/Graphics/Model/mdlEffect.c:14506:32`](../src/Graphics/Model/mdlEffect.c#L14506)
-  - [`src/Graphics/Model/mdlEffect.c:14901:31`](../src/Graphics/Model/mdlEffect.c#L14901)
-  - [`src/Graphics/Model/mdlEffect.c:14903:32`](../src/Graphics/Model/mdlEffect.c#L14903)
-  - [`src/Graphics/Model/mdlEffect.c:15294:31`](../src/Graphics/Model/mdlEffect.c#L15294)
-  - [`src/Graphics/Model/mdlEffect.c:15296:32`](../src/Graphics/Model/mdlEffect.c#L15296)
-  - [`src/Graphics/Model/mdlEffect.c:15722:31`](../src/Graphics/Model/mdlEffect.c#L15722)
-  - [`src/Graphics/Model/mdlEffect.c:15724:32`](../src/Graphics/Model/mdlEffect.c#L15724)
-  - [`src/Graphics/Model/mdlEffect.c:16140:31`](../src/Graphics/Model/mdlEffect.c#L16140)
-  - [`src/Graphics/Model/mdlEffect.c:16142:32`](../src/Graphics/Model/mdlEffect.c#L16142)
-  - [`src/Graphics/Model/mdlEffect.c:16575:31`](../src/Graphics/Model/mdlEffect.c#L16575)
-  - [`src/Graphics/Model/mdlEffect.c:16577:32`](../src/Graphics/Model/mdlEffect.c#L16577)
-  - [`src/Graphics/Model/mdlEffect.c:16953:31`](../src/Graphics/Model/mdlEffect.c#L16953)
-  - [`src/Graphics/Model/mdlEffect.c:16955:32`](../src/Graphics/Model/mdlEffect.c#L16955)
-  - [`src/Graphics/Model/mdlEffect.c:17409:31`](../src/Graphics/Model/mdlEffect.c#L17409)
-  - [`src/Graphics/Model/mdlEffect.c:17411:32`](../src/Graphics/Model/mdlEffect.c#L17411)
-  - [`src/Graphics/Model/mdlEffect.c:18250:31`](../src/Graphics/Model/mdlEffect.c#L18250)
-  - [`src/Graphics/Model/mdlEffect.c:18252:32`](../src/Graphics/Model/mdlEffect.c#L18252)
-  - [`src/Graphics/Model/mdlEffect.c:18926:31`](../src/Graphics/Model/mdlEffect.c#L18926)
-  - [`src/Graphics/Model/mdlEffect.c:18928:32`](../src/Graphics/Model/mdlEffect.c#L18928)
-  - [`src/Graphics/Model/mdlEffect.c:19440:31`](../src/Graphics/Model/mdlEffect.c#L19440)
-  - [`src/Graphics/Model/mdlEffect.c:19442:32`](../src/Graphics/Model/mdlEffect.c#L19442)
-  - [`src/Graphics/Model/mdlEffect.c:19920:31`](../src/Graphics/Model/mdlEffect.c#L19920)
-  - [`src/Graphics/Model/mdlEffect.c:19922:32`](../src/Graphics/Model/mdlEffect.c#L19922)
-  - [`src/Graphics/Model/mdlEffect.c:20406:24`](../src/Graphics/Model/mdlEffect.c#L20406)
-  - [`src/Graphics/Model/mdlEffect.c:20408:25`](../src/Graphics/Model/mdlEffect.c#L20408)
-  - [`src/Graphics/Model/mdlEffect.c:20464:39`](../src/Graphics/Model/mdlEffect.c#L20464)
-  - [`src/Graphics/Model/mdlEffect.c:25165:25`](../src/Graphics/Model/mdlEffect.c#L25165)
-  - [`src/Graphics/Model/mdlEffect.c:25575:24`](../src/Graphics/Model/mdlEffect.c#L25575)
+  - [`src/Graphics/Model/mdlEffect.c:2259:19`](../src/Graphics/Model/mdlEffect.c#L2259)
+  - [`src/Graphics/Model/mdlEffect.c:2525:19`](../src/Graphics/Model/mdlEffect.c#L2525)
+  - [`src/Graphics/Model/mdlEffect.c:11700:39`](../src/Graphics/Model/mdlEffect.c#L11700)
+  - [`src/Graphics/Model/mdlEffect.c:11702:40`](../src/Graphics/Model/mdlEffect.c#L11702)
+  - [`src/Graphics/Model/mdlEffect.c:12274:39`](../src/Graphics/Model/mdlEffect.c#L12274)
+  - [`src/Graphics/Model/mdlEffect.c:12276:40`](../src/Graphics/Model/mdlEffect.c#L12276)
+  - [`src/Graphics/Model/mdlEffect.c:12839:39`](../src/Graphics/Model/mdlEffect.c#L12839)
+  - [`src/Graphics/Model/mdlEffect.c:12841:40`](../src/Graphics/Model/mdlEffect.c#L12841)
+  - [`src/Graphics/Model/mdlEffect.c:13192:35`](../src/Graphics/Model/mdlEffect.c#L13192)
+  - [`src/Graphics/Model/mdlEffect.c:13194:36`](../src/Graphics/Model/mdlEffect.c#L13194)
+  - [`src/Graphics/Model/mdlEffect.c:13478:35`](../src/Graphics/Model/mdlEffect.c#L13478)
+  - [`src/Graphics/Model/mdlEffect.c:13480:36`](../src/Graphics/Model/mdlEffect.c#L13480)
+  - [`src/Graphics/Model/mdlEffect.c:13704:35`](../src/Graphics/Model/mdlEffect.c#L13704)
+  - [`src/Graphics/Model/mdlEffect.c:13706:36`](../src/Graphics/Model/mdlEffect.c#L13706)
+  - [`src/Graphics/Model/mdlEffect.c:14194:31`](../src/Graphics/Model/mdlEffect.c#L14194)
+  - [`src/Graphics/Model/mdlEffect.c:14196:32`](../src/Graphics/Model/mdlEffect.c#L14196)
+  - [`src/Graphics/Model/mdlEffect.c:14591:31`](../src/Graphics/Model/mdlEffect.c#L14591)
+  - [`src/Graphics/Model/mdlEffect.c:14593:32`](../src/Graphics/Model/mdlEffect.c#L14593)
+  - [`src/Graphics/Model/mdlEffect.c:14984:31`](../src/Graphics/Model/mdlEffect.c#L14984)
+  - [`src/Graphics/Model/mdlEffect.c:14986:32`](../src/Graphics/Model/mdlEffect.c#L14986)
+  - [`src/Graphics/Model/mdlEffect.c:15412:31`](../src/Graphics/Model/mdlEffect.c#L15412)
+  - [`src/Graphics/Model/mdlEffect.c:15414:32`](../src/Graphics/Model/mdlEffect.c#L15414)
+  - [`src/Graphics/Model/mdlEffect.c:15830:31`](../src/Graphics/Model/mdlEffect.c#L15830)
+  - [`src/Graphics/Model/mdlEffect.c:15832:32`](../src/Graphics/Model/mdlEffect.c#L15832)
+  - [`src/Graphics/Model/mdlEffect.c:16265:31`](../src/Graphics/Model/mdlEffect.c#L16265)
+  - [`src/Graphics/Model/mdlEffect.c:16267:32`](../src/Graphics/Model/mdlEffect.c#L16267)
+  - [`src/Graphics/Model/mdlEffect.c:16643:31`](../src/Graphics/Model/mdlEffect.c#L16643)
+  - [`src/Graphics/Model/mdlEffect.c:16645:32`](../src/Graphics/Model/mdlEffect.c#L16645)
+  - [`src/Graphics/Model/mdlEffect.c:17099:31`](../src/Graphics/Model/mdlEffect.c#L17099)
+  - [`src/Graphics/Model/mdlEffect.c:17101:32`](../src/Graphics/Model/mdlEffect.c#L17101)
+  - [`src/Graphics/Model/mdlEffect.c:17929:31`](../src/Graphics/Model/mdlEffect.c#L17929)
+  - [`src/Graphics/Model/mdlEffect.c:17931:32`](../src/Graphics/Model/mdlEffect.c#L17931)
+  - [`src/Graphics/Model/mdlEffect.c:18600:31`](../src/Graphics/Model/mdlEffect.c#L18600)
+  - [`src/Graphics/Model/mdlEffect.c:18602:32`](../src/Graphics/Model/mdlEffect.c#L18602)
+  - [`src/Graphics/Model/mdlEffect.c:19110:31`](../src/Graphics/Model/mdlEffect.c#L19110)
+  - [`src/Graphics/Model/mdlEffect.c:19112:32`](../src/Graphics/Model/mdlEffect.c#L19112)
+  - [`src/Graphics/Model/mdlEffect.c:19586:31`](../src/Graphics/Model/mdlEffect.c#L19586)
+  - [`src/Graphics/Model/mdlEffect.c:19588:32`](../src/Graphics/Model/mdlEffect.c#L19588)
+  - [`src/Graphics/Model/mdlEffect.c:20069:24`](../src/Graphics/Model/mdlEffect.c#L20069)
+  - [`src/Graphics/Model/mdlEffect.c:20071:25`](../src/Graphics/Model/mdlEffect.c#L20071)
+  - [`src/Graphics/Model/mdlEffect.c:20125:39`](../src/Graphics/Model/mdlEffect.c#L20125)
+  - [`src/Graphics/Model/mdlEffect.c:24760:25`](../src/Graphics/Model/mdlEffect.c#L24760)
+  - [`src/Graphics/Model/mdlEffect.c:25170:24`](../src/Graphics/Model/mdlEffect.c#L25170)
 
 ## `EFF_PTANK_UPDATE_ACTIVE_COUNT` = `0x800000` (8388608)
 
@@ -2661,9 +2661,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The PTank callback may refresh more than the active count.
 - Would settle it: Trace callback reads with only activeCount changed, or check the SDK flag definitions.
 - Uses (4):
-  - [`src/Graphics/Model/mdlEffect.c:2519:51`](../src/Graphics/Model/mdlEffect.c#L2519)
-  - [`src/Graphics/Model/mdlEffect.c:5085:52`](../src/Graphics/Model/mdlEffect.c#L5085)
-  - [`src/Graphics/Model/mdlEffect.c:5235:52`](../src/Graphics/Model/mdlEffect.c#L5235)
+  - [`src/Graphics/Model/mdlEffect.c:2274:51`](../src/Graphics/Model/mdlEffect.c#L2274)
+  - [`src/Graphics/Model/mdlEffect.c:4810:52`](../src/Graphics/Model/mdlEffect.c#L4810)
+  - [`src/Graphics/Model/mdlEffect.c:4960:52`](../src/Graphics/Model/mdlEffect.c#L4960)
   - [`src/Main/Battle/Cmd/bpe_main.c:334:20`](../src/Main/Battle/Cmd/bpe_main.c#L334)
 
 ## `EFF_PTANK_UPDATE_BLEND` = `0x10000000` (268435456)
@@ -2700,7 +2700,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Cursor wraps on a row that neither renderer nor input switch handles.
 - Would settle it: Inspect menu display at final cursor position and confirm intent of the skipped line.
 - Uses (1):
-  - [`src/Event/mt_evtMenu.c:7985:36`](../src/Event/mt_evtMenu.c#L7985)
+  - [`src/Event/mt_evtMenu.c:7983:36`](../src/Event/mt_evtMenu.c#L7983)
 
 ## `EVT_CARD_PHASE_ADVANCE_AFTER_DELAY` = `0x9` (9)
 
@@ -3044,7 +3044,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The step is read from static control flow, not an independent per-state label or trace.
 - Would settle it: Check necessity of the single-frame transition through state 4 at NPC load completion.
 - Uses (1):
-  - [`src/Event/mt_evtMain.c:7179:10`](../src/Event/mt_evtMain.c#L7179)
+  - [`src/Event/mt_evtMain.c:7178:10`](../src/Event/mt_evtMain.c#L7178)
 
 ## `EVT_PARAM_UD_SHOW_STAT_MESSAGE` = `0x6` (6)
 
@@ -3089,7 +3089,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
 - Would settle it: Determine whether state 13 has an incoming edge from outside the visible loader and why 12 bypasses it.
 - Uses (1):
-  - [`src/Event/mt_evtMain.c:6988:10`](../src/Event/mt_evtMain.c#L6988)
+  - [`src/Event/mt_evtMain.c:6987:10`](../src/Event/mt_evtMain.c#L6987)
 
 ## `EVT_SCENE_READ_WAIT_TASK` = `0xd` (13)
 
@@ -3098,7 +3098,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
 - Would settle it: Determine whether state 13 has an incoming edge from outside the visible loader and why 12 bypasses it.
 - Uses (1):
-  - [`src/Event/mt_evtMain.c:6991:10`](../src/Event/mt_evtMain.c#L6991)
+  - [`src/Event/mt_evtMain.c:6990:10`](../src/Event/mt_evtMain.c#L6990)
 
 ## `EVT_TEXT_STYLE_LABEL` = `0xe` (14)
 
@@ -3246,10 +3246,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace the card resource through load, sharing and final release.
 - Uses (5):
   - [`src/Event/Fcl/fclCombineEffect.c:348:11`](../src/Event/Fcl/fclCombineEffect.c#L348)
-  - [`src/Event/Fcl/fclCombineEffect.c:435:14`](../src/Event/Fcl/fclCombineEffect.c#L435)
-  - [`src/Event/Fcl/fclCombineEffect.c:520:14`](../src/Event/Fcl/fclCombineEffect.c#L520)
-  - [`src/Event/Fcl/fclCombineEffect.c:622:10`](../src/Event/Fcl/fclCombineEffect.c#L622)
-  - [`src/Event/Fcl/fclCombineEffect.c:662:10`](../src/Event/Fcl/fclCombineEffect.c#L662)
+  - [`src/Event/Fcl/fclCombineEffect.c:433:14`](../src/Event/Fcl/fclCombineEffect.c#L433)
+  - [`src/Event/Fcl/fclCombineEffect.c:518:14`](../src/Event/Fcl/fclCombineEffect.c#L518)
+  - [`src/Event/Fcl/fclCombineEffect.c:620:10`](../src/Event/Fcl/fclCombineEffect.c#L620)
+  - [`src/Event/Fcl/fclCombineEffect.c:660:10`](../src/Event/Fcl/fclCombineEffect.c#L660)
 
 ## `FCL_BANK_CHANNEL1` = `0x100` (256)
 
@@ -3570,7 +3570,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Single arrangement gate; writer meaning unresolved.
 - Would settle it: Trace field creation flags and room adjacency when this bit changes.
 - Uses (1):
-  - [`src/Kosaka/Field/k_dungeon.c:909:48`](../src/Kosaka/Field/k_dungeon.c#L909)
+  - [`src/Kosaka/Field/k_dungeon.c:908:48`](../src/Kosaka/Field/k_dungeon.c#L908)
 
 ## `FLASH_KIND_AGED_BOX` = `0x8` (8)
 
@@ -3646,32 +3646,32 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLDFRAME_MOVEPOINT_PRESERVED_WAIT` = `0x4` (4)
 
-- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:128:5`](../src/Kosaka/Field/k_fldFrame.c#L128)
+- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:104:5`](../src/Kosaka/Field/k_fldFrame.c#L104)
 - Why: 3 enqueued by AddPushPoint; ClearMovePoints preserves 3 and 4. 4 shares timed idle branch; 5 skips move setup. Neither 4 nor 5 has a seen producer.
 - Unsure: This shares the wait path and survives a queue clear; no producer is known.
 - Would settle it: Capture points with kinds 3,4,5 and identify each live producer at queue insertion; never infer 4/5 from 3 alone.
 - Uses (3):
-  - [`src/Kosaka/Field/k_fldFrame.c:3142:92`](../src/Kosaka/Field/k_fldFrame.c#L3142)
-  - [`src/Kosaka/Field/k_fldFrame.c:3369:92`](../src/Kosaka/Field/k_fldFrame.c#L3369)
-  - [`src/Kosaka/Field/k_fldFrame.c:3682:33`](../src/Kosaka/Field/k_fldFrame.c#L3682)
+  - [`src/Kosaka/Field/k_fldFrame.c:3099:92`](../src/Kosaka/Field/k_fldFrame.c#L3099)
+  - [`src/Kosaka/Field/k_fldFrame.c:3326:92`](../src/Kosaka/Field/k_fldFrame.c#L3326)
+  - [`src/Kosaka/Field/k_fldFrame.c:3639:33`](../src/Kosaka/Field/k_fldFrame.c#L3639)
 
 ## `FLDFRAME_MOVEPOINT_PUSH` = `0x3` (3)
 
-- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:127:5`](../src/Kosaka/Field/k_fldFrame.c#L127)
+- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:103:5`](../src/Kosaka/Field/k_fldFrame.c#L103)
 - Why: 3 enqueued by AddPushPoint; ClearMovePoints preserves 3 and 4. 4 shares timed idle branch; 5 skips move setup. Neither 4 nor 5 has a seen producer.
 - Unsure: A push point survives a queue clear, but its gameplay purpose is uncertain.
 - Would settle it: Capture points with kinds 3,4,5 and identify each live producer at queue insertion; never infer 4/5 from 3 alone.
 - Uses (1):
-  - [`src/Kosaka/Field/k_fldFrame.c:3678:33`](../src/Kosaka/Field/k_fldFrame.c#L3678)
+  - [`src/Kosaka/Field/k_fldFrame.c:3635:33`](../src/Kosaka/Field/k_fldFrame.c#L3635)
 
 ## `FLDFRAME_MOVEPOINT_SKIP_MOVE_SETUP` = `0x5` (5)
 
-- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:129:5`](../src/Kosaka/Field/k_fldFrame.c#L129)
+- `FldFrameMovePointKind`: [`src/Kosaka/Field/k_fldFrame.c:105:5`](../src/Kosaka/Field/k_fldFrame.c#L105)
 - Why: 3 enqueued by AddPushPoint; ClearMovePoints preserves 3 and 4. 4 shares timed idle branch; 5 skips move setup. Neither 4 nor 5 has a seen producer.
 - Unsure: This bypasses movement setup, but no producer identifies the intended action.
 - Would settle it: Capture points with kinds 3,4,5 and identify each live producer at queue insertion; never infer 4/5 from 3 alone.
 - Uses (1):
-  - [`src/Kosaka/Field/k_fldFrame.c:3172:46`](../src/Kosaka/Field/k_fldFrame.c#L3172)
+  - [`src/Kosaka/Field/k_fldFrame.c:3129:46`](../src/Kosaka/Field/k_fldFrame.c#L3129)
 
 ## `FLDFRAME_MOVER_FLAG_DRAW_POINTS` = `0x80000000` (2147483648)
 
@@ -3680,15 +3680,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The debug visualization is identifiable; no positive flag writer has been located.
 - Would settle it: Identify a debug-enabled mover or its flag setter; prove this word is not aliased to another task.
 - Uses (5):
-  - [`src/Kosaka/Field/k_fldFrame.c:3077:28`](../src/Kosaka/Field/k_fldFrame.c#L3077)
-  - [`src/Kosaka/Field/k_fldFrame.c:3265:40`](../src/Kosaka/Field/k_fldFrame.c#L3265)
-  - [`src/Kosaka/Field/k_fldFrame.c:3546:32`](../src/Kosaka/Field/k_fldFrame.c#L3546)
-  - [`src/Kosaka/Field/k_fldFrame.c:3615:28`](../src/Kosaka/Field/k_fldFrame.c#L3615)
-  - [`src/Kosaka/Field/k_fldFrame.c:3686:24`](../src/Kosaka/Field/k_fldFrame.c#L3686)
+  - [`src/Kosaka/Field/k_fldFrame.c:3034:28`](../src/Kosaka/Field/k_fldFrame.c#L3034)
+  - [`src/Kosaka/Field/k_fldFrame.c:3222:40`](../src/Kosaka/Field/k_fldFrame.c#L3222)
+  - [`src/Kosaka/Field/k_fldFrame.c:3503:32`](../src/Kosaka/Field/k_fldFrame.c#L3503)
+  - [`src/Kosaka/Field/k_fldFrame.c:3572:28`](../src/Kosaka/Field/k_fldFrame.c#L3572)
+  - [`src/Kosaka/Field/k_fldFrame.c:3643:24`](../src/Kosaka/Field/k_fldFrame.c#L3643)
 
 ## `FLDRC_FLAG_COLLISION_FALLBACK` = `0x20000000` (536870912)
 
-- `FLDRC_FLAG_`: [`include/Kosaka/Field/k_fldrc.h:203:9`](../include/Kosaka/Field/k_fldrc.h#L203)
+- `FLDRC_FLAG_`: [`include/Kosaka/Field/k_fldrc.h:205:9`](../include/Kosaka/Field/k_fldrc.h#L205)
 - Why: Set when the collision world aliases the static world, or when the static bit is clear and the entries are empty.
 - Unsure: Both fallback paths set this bit; no reader confirms their common purpose.
 - Would settle it: Find downstream consumer of bit 29 on empty scene and alias cases.
@@ -3698,7 +3698,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLDRC_FLAG_ROOM_COPY` = `0x2` (2)
 
-- `FLDRC_FLAG_`: [`include/Kosaka/Field/k_fldrc.h:204:9`](../include/Kosaka/Field/k_fldrc.h#L204)
+- `FLDRC_FLAG_`: [`include/Kosaka/Field/k_fldrc.h:206:9`](../include/Kosaka/Field/k_fldrc.h#L206)
 - Why: CloneRoom copies existing flags and adds 2 to the copy.
 - Unsure: Only the room clone sets it; no reader confirms its role.
 - Would settle it: Find reader distinguishing source vs rotated room copies.
@@ -3707,7 +3707,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLDRC_MODEL_TYPE_EFFECT` = `0x1` (1)
 
-- `FldrcModelType`: [`include/Kosaka/Field/k_fldrc.h:196:5`](../include/Kosaka/Field/k_fldrc.h#L196)
+- `FldrcModelType`: [`include/Kosaka/Field/k_fldrc.h:198:5`](../include/Kosaka/Field/k_fldrc.h#L198)
 - Why: Field model records of type 1 are passed to effect creation, destruction, rotation and cloning paths.
 - Unsure: The interpretation comes from the handlers, not a documented field pack type.
 - Would settle it: Confirm the type in a field pack with an identified effect record.
@@ -3764,31 +3764,31 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `FLD_SCENE_DARK_HOUR_FIRST` = `0x1e` (30)
 
-- `FldDarkHourPredicate`: [`src/Kosaka/Field/k_sceneDraw.c:110:5`](../src/Kosaka/Field/k_sceneDraw.c#L110)
+- `FldDarkHourPredicate`: [`src/Kosaka/Field/k_sceneDraw.c:100:5`](../src/Kosaka/Field/k_sceneDraw.c#L100)
 - Why: K_Scene_IsDarkHourField tests this additional inclusive range, 30 through 38.
 - Unsure: This is local to the scene classification; the function name is provisional.
 - Would settle it: Compare major 38 vs 39 in scene, encounter and dungeon callers; do not extend other ranges.
 - Uses (1):
-  - [`src/Kosaka/Field/k_sceneDraw.c:1267:33`](../src/Kosaka/Field/k_sceneDraw.c#L1267)
+  - [`src/Kosaka/Field/k_sceneDraw.c:1257:33`](../src/Kosaka/Field/k_sceneDraw.c#L1257)
 
 ## `FLD_SCENE_DARK_HOUR_LAST` = `0x26` (38)
 
-- `FldDarkHourPredicate`: [`src/Kosaka/Field/k_sceneDraw.c:111:5`](../src/Kosaka/Field/k_sceneDraw.c#L111)
+- `FldDarkHourPredicate`: [`src/Kosaka/Field/k_sceneDraw.c:101:5`](../src/Kosaka/Field/k_sceneDraw.c#L101)
 - Why: K_Scene_IsDarkHourField tests this additional inclusive range, 30 through 38.
 - Unsure: This is local to the scene classification; the function name is provisional.
 - Would settle it: Compare major 38 vs 39 in scene, encounter and dungeon callers; do not extend other ranges.
 - Uses (1):
-  - [`src/Kosaka/Field/k_sceneDraw.c:1267:86`](../src/Kosaka/Field/k_sceneDraw.c#L1267)
+  - [`src/Kosaka/Field/k_sceneDraw.c:1257:86`](../src/Kosaka/Field/k_sceneDraw.c#L1257)
 
 ## `FLD_SHADOW_FULL_MODEL` = `0x2` (2)
 
-- `FldShadowMode`: [`include/Kosaka/Field/k_shadow.h:54:5`](../include/Kosaka/Field/k_shadow.h#L54)
+- `FldShadowMode`: [`include/Kosaka/Field/k_shadow.h:44:5`](../include/Kosaka/Field/k_shadow.h#L44)
 - Why: 2 enables full model shadow. 3/4 share 34-vertex ring construction; a second type-19 marker sets 4 with projection axis computed from their separation. mt_sceneFunc.c:1241-45 enables 3 vs off.
 - Unsure: Mode 2 uses the model render path; the visual difference from projected/ring modes is not confirmed.
 - Would settle it: Trace full-shadow enable at mode 2 and check its visual difference vs projected mode.
 - Uses (2):
-  - [`src/Kosaka/k_spipe.c:983:14`](../src/Kosaka/k_spipe.c#L983)
-  - [`src/Kosaka/k_spipe.c:1105:14`](../src/Kosaka/k_spipe.c#L1105)
+  - [`src/Kosaka/k_spipe.c:986:14`](../src/Kosaka/k_spipe.c#L986)
+  - [`src/Kosaka/k_spipe.c:1108:14`](../src/Kosaka/k_spipe.c#L1108)
 
 ## `FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_DIRECT` = `0x191` (401)
 
@@ -3797,7 +3797,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No distinguishable Arqa floor label.
 - Would settle it: Bind each Arqa id to a script producer and distinguish the three rooms.
 - Uses (1):
-  - [`src/Kosaka/k_support.c:1146:10`](../src/Kosaka/k_support.c#L1146)
+  - [`src/Kosaka/k_support.c:1144:10`](../src/Kosaka/k_support.c#L1144)
 
 ## `FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW72` = `0x192` (402)
 
@@ -3806,7 +3806,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Row 72 repeats Arqa ???F.
 - Would settle it: Bind each Arqa id to a script producer and distinguish the three rooms.
 - Uses (1):
-  - [`src/Kosaka/k_support.c:1148:10`](../src/Kosaka/k_support.c#L1148)
+  - [`src/Kosaka/k_support.c:1146:10`](../src/Kosaka/k_support.c#L1146)
 
 ## `FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW73` = `0x193` (403)
 
@@ -3815,7 +3815,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Row 73 repeats Arqa ???F.
 - Would settle it: Bind each Arqa id to a script producer and distinguish the three rooms.
 - Uses (1):
-  - [`src/Kosaka/k_support.c:1150:10`](../src/Kosaka/k_support.c#L1150)
+  - [`src/Kosaka/k_support.c:1148:10`](../src/Kosaka/k_support.c#L1148)
 
 ## `FLG_BLOCK_AF_PACK_CREATE` = `0x1400` (5120)
 
@@ -3833,7 +3833,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:89:31`](../src/Main/Battle/Result/br_friend.c#L89)
+  - [`src/Main/Battle/Result/br_friend.c:83:31`](../src/Main/Battle/Result/br_friend.c#L83)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_AKIHIKO` = `0x1216` (4630)
 
@@ -3842,7 +3842,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:92:33`](../src/Main/Battle/Result/br_friend.c#L92)
+  - [`src/Main/Battle/Result/br_friend.c:86:33`](../src/Main/Battle/Result/br_friend.c#L86)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_JUNPEI` = `0x1214` (4628)
 
@@ -3851,7 +3851,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:91:32`](../src/Main/Battle/Result/br_friend.c#L91)
+  - [`src/Main/Battle/Result/br_friend.c:85:32`](../src/Main/Battle/Result/br_friend.c#L85)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_KEN` = `0x1217` (4631)
 
@@ -3860,7 +3860,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:93:29`](../src/Main/Battle/Result/br_friend.c#L93)
+  - [`src/Main/Battle/Result/br_friend.c:87:29`](../src/Main/Battle/Result/br_friend.c#L87)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_KOROMARU` = `0x1219` (4633)
 
@@ -3869,7 +3869,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:95:34`](../src/Main/Battle/Result/br_friend.c#L95)
+  - [`src/Main/Battle/Result/br_friend.c:89:34`](../src/Main/Battle/Result/br_friend.c#L89)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_MITSURU` = `0x1213` (4627)
 
@@ -3878,7 +3878,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:90:33`](../src/Main/Battle/Result/br_friend.c#L90)
+  - [`src/Main/Battle/Result/br_friend.c:84:33`](../src/Main/Battle/Result/br_friend.c#L84)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_SHINJIRO_OR_METIS` = `0x1218` (4632)
 
@@ -3887,7 +3887,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:94:43`](../src/Main/Battle/Result/br_friend.c#L94)
+  - [`src/Main/Battle/Result/br_friend.c:88:43`](../src/Main/Battle/Result/br_friend.c#L88)
 
 ## `FLG_BRF_EQUIPMENT_CHANGED_YUKARI` = `0x1211` (4625)
 
@@ -3896,7 +3896,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No reader proving how long equipment-changed holds; preset changes only.
 - Would settle it: Find a BF or PM flag test for an equipment change after brfApplyEquipmentPresets.
 - Uses (1):
-  - [`src/Main/Battle/Result/br_friend.c:88:32`](../src/Main/Battle/Result/br_friend.c#L88)
+  - [`src/Main/Battle/Result/br_friend.c:82:32`](../src/Main/Battle/Result/br_friend.c#L82)
 
 ## `FLG_BTL_KILLED_0C2` = `0x1002` (4098)
 
@@ -3961,7 +3961,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the complement of the morning setter's school-activity test; not the general holiday predicate.
 - Would settle it: Compare the morning predicate with school and activity availability in all three holiday ranges.
 - Uses (3):
-  - [`src/Kosaka/Field/k_unit.c:295:29`](../src/Kosaka/Field/k_unit.c#L295)
+  - [`src/Kosaka/Field/k_unit.c:291:29`](../src/Kosaka/Field/k_unit.c#L291)
   - [`src/Kosaka/k_misc.c:83:20`](../src/Kosaka/k_misc.c#L83)
   - [`src/Kosaka/k_misc.c:88:20`](../src/Kosaka/k_misc.c#L88)
 
@@ -4157,7 +4157,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: cosine curve on the reflected start (starts at 2 * end - start), used by no traced route: "ease" is a guess. end - (start - end) * cos(90 degrees * elapsed / total), the start point when elapsed == total: odd retail math (it starts at 2 * end - start), used by no traced route
 - Would settle it: Find a retail transition using this mode and measure both endpoints of its curve.
 - Uses (1):
-  - [`src/h_permixefc.c:918:10`](../src/h_permixefc.c#L918)
+  - [`src/h_permixefc.c:917:10`](../src/h_permixefc.c#L917)
 
 ## `HSFD_ASYNC_ANIMATION` = `0x7` (7)
 
@@ -4166,8 +4166,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: "animation" is inferred from the callers (mdlManager.c blendRequest / trackRequests); the reader func_004b79d0 is unnamed. func_004b79d0(param, source); mdlManager.c blendRequest / trackRequests
 - Would settle it: Identify the stream reader from the returned object layout and a second asset loader.
 - Uses (4):
-  - [`src/Graphics/Model/mdlManager.c:4454:61`](../src/Graphics/Model/mdlManager.c#L4454)
-  - [`src/Graphics/Model/mdlManager.c:4463:77`](../src/Graphics/Model/mdlManager.c#L4463)
+  - [`src/Graphics/Model/mdlManager.c:4435:61`](../src/Graphics/Model/mdlManager.c#L4435)
+  - [`src/Graphics/Model/mdlManager.c:4444:77`](../src/Graphics/Model/mdlManager.c#L4444)
   - [`src/h_sfdply.c:1125:18`](../src/h_sfdply.c#L1125)
   - [`src/h_sfdply.c:1297:26`](../src/h_sfdply.c#L1297)
 
@@ -4191,52 +4191,52 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (77):
   - [`src/Battle/btlSupport.c:888:25`](../src/Battle/btlSupport.c#L888)
   - [`src/Battle/btlSupport.c:904:27`](../src/Battle/btlSupport.c#L904)
-  - [`src/Camp/_h_camp_comu.c:7076:43`](../src/Camp/_h_camp_comu.c#L7076)
-  - [`src/Camp/_h_camp_comu.c:7084:43`](../src/Camp/_h_camp_comu.c#L7084)
-  - [`src/Camp/_h_camp_comu.c:7241:39`](../src/Camp/_h_camp_comu.c#L7241)
-  - [`src/Camp/_h_camp_status.c:4728:35`](../src/Camp/_h_camp_status.c#L4728)
-  - [`src/Camp/_h_camp_system.c:4631:43`](../src/Camp/_h_camp_system.c#L4631)
-  - [`src/Camp/_h_camp_system.c:4650:43`](../src/Camp/_h_camp_system.c#L4650)
-  - [`src/Event/Fcl/fclCombineEffect.c:1155:23`](../src/Event/Fcl/fclCombineEffect.c#L1155)
-  - [`src/Event/Fcl/fclCombineEffect.c:1381:27`](../src/Event/Fcl/fclCombineEffect.c#L1381)
-  - [`src/Event/Fcl/fclCombineEffect.c:1382:27`](../src/Event/Fcl/fclCombineEffect.c#L1382)
-  - [`src/Event/Fcl/fclCombineEffect.c:1426:27`](../src/Event/Fcl/fclCombineEffect.c#L1426)
-  - [`src/Event/Fcl/fclCombineEffect.c:1436:31`](../src/Event/Fcl/fclCombineEffect.c#L1436)
+  - [`src/Camp/_h_camp_comu.c:7087:43`](../src/Camp/_h_camp_comu.c#L7087)
+  - [`src/Camp/_h_camp_comu.c:7095:43`](../src/Camp/_h_camp_comu.c#L7095)
+  - [`src/Camp/_h_camp_comu.c:7252:39`](../src/Camp/_h_camp_comu.c#L7252)
+  - [`src/Camp/_h_camp_status.c:4724:35`](../src/Camp/_h_camp_status.c#L4724)
+  - [`src/Camp/_h_camp_system.c:4606:43`](../src/Camp/_h_camp_system.c#L4606)
+  - [`src/Camp/_h_camp_system.c:4625:43`](../src/Camp/_h_camp_system.c#L4625)
+  - [`src/Event/Fcl/fclCombineEffect.c:1153:23`](../src/Event/Fcl/fclCombineEffect.c#L1153)
+  - [`src/Event/Fcl/fclCombineEffect.c:1379:27`](../src/Event/Fcl/fclCombineEffect.c#L1379)
+  - [`src/Event/Fcl/fclCombineEffect.c:1380:27`](../src/Event/Fcl/fclCombineEffect.c#L1380)
+  - [`src/Event/Fcl/fclCombineEffect.c:1424:27`](../src/Event/Fcl/fclCombineEffect.c#L1424)
+  - [`src/Event/Fcl/fclCombineEffect.c:1434:31`](../src/Event/Fcl/fclCombineEffect.c#L1434)
   - [`src/Event/mt_evtCardEffect.c:149:23`](../src/Event/mt_evtCardEffect.c#L149)
   - [`src/Event/mt_evtMain.c:1462:35`](../src/Event/mt_evtMain.c#L1462)
   - [`src/Kernel/Kwln/kwlnRoot.c:162:24`](../src/Kernel/Kwln/kwlnRoot.c#L162)
-  - [`src/Kosaka/Field/k_encount.c:399:51`](../src/Kosaka/Field/k_encount.c#L399)
-  - [`src/Kosaka/Field/k_encount.c:406:51`](../src/Kosaka/Field/k_encount.c#L406)
-  - [`src/Kosaka/Field/k_encount.c:432:43`](../src/Kosaka/Field/k_encount.c#L432)
-  - [`src/Kosaka/Field/k_encount.c:493:55`](../src/Kosaka/Field/k_encount.c#L493)
+  - [`src/Kosaka/Field/k_encount.c:396:51`](../src/Kosaka/Field/k_encount.c#L396)
+  - [`src/Kosaka/Field/k_encount.c:403:51`](../src/Kosaka/Field/k_encount.c#L403)
+  - [`src/Kosaka/Field/k_encount.c:429:43`](../src/Kosaka/Field/k_encount.c#L429)
+  - [`src/Kosaka/Field/k_encount.c:490:55`](../src/Kosaka/Field/k_encount.c#L490)
+  - [`src/Kosaka/Field/k_event.c:2004:43`](../src/Kosaka/Field/k_event.c#L2004)
   - [`src/Kosaka/Field/k_event.c:2007:43`](../src/Kosaka/Field/k_event.c#L2007)
   - [`src/Kosaka/Field/k_event.c:2010:43`](../src/Kosaka/Field/k_event.c#L2010)
   - [`src/Kosaka/Field/k_event.c:2013:43`](../src/Kosaka/Field/k_event.c#L2013)
   - [`src/Kosaka/Field/k_event.c:2016:43`](../src/Kosaka/Field/k_event.c#L2016)
-  - [`src/Kosaka/Field/k_event.c:2019:43`](../src/Kosaka/Field/k_event.c#L2019)
+  - [`src/Kosaka/Field/k_event.c:2020:43`](../src/Kosaka/Field/k_event.c#L2020)
   - [`src/Kosaka/Field/k_event.c:2023:43`](../src/Kosaka/Field/k_event.c#L2023)
-  - [`src/Kosaka/Field/k_event.c:2026:43`](../src/Kosaka/Field/k_event.c#L2026)
-  - [`src/Kosaka/Field/k_event.c:2170:35`](../src/Kosaka/Field/k_event.c#L2170)
-  - [`src/Kosaka/Field/k_event.c:2232:39`](../src/Kosaka/Field/k_event.c#L2232)
-  - [`src/Kosaka/Field/k_fldFrame.c:737:35`](../src/Kosaka/Field/k_fldFrame.c#L737)
+  - [`src/Kosaka/Field/k_event.c:2167:35`](../src/Kosaka/Field/k_event.c#L2167)
+  - [`src/Kosaka/Field/k_event.c:2229:39`](../src/Kosaka/Field/k_event.c#L2229)
+  - [`src/Kosaka/Field/k_fldFrame.c:694:35`](../src/Kosaka/Field/k_fldFrame.c#L694)
   - [`src/Kosaka/k_command.c:1794:23`](../src/Kosaka/k_command.c#L1794)
   - [`src/Main/Battle/Cmd/bai_main.c:75:27`](../src/Main/Battle/Cmd/bai_main.c#L75)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1156:23`](../src/Main/Battle/Cmd/bcm_main.c#L1156)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1153:23`](../src/Main/Battle/Cmd/bcm_main.c#L1153)
   - [`src/Main/Battle/Cmd/bp_list.c:176:27`](../src/Main/Battle/Cmd/bp_list.c#L176)
   - [`src/Main/Battle/Cmd/bpo_main.c:71:23`](../src/Main/Battle/Cmd/bpo_main.c#L71)
   - [`src/Main/Battle/Cmd/bsa_main.c:344:23`](../src/Main/Battle/Cmd/bsa_main.c#L344)
-  - [`src/Main/Battle/Result/br_root.c:430:35`](../src/Main/Battle/Result/br_root.c#L430)
-  - [`src/Main/Battle/Result/br_root.c:769:39`](../src/Main/Battle/Result/br_root.c#L769)
-  - [`src/Main/Battle/Result/br_root.c:1935:31`](../src/Main/Battle/Result/br_root.c#L1935)
-  - [`src/Main/Battle/Result/br_root.c:1953:31`](../src/Main/Battle/Result/br_root.c#L1953)
-  - [`src/Main/Battle/Result/br_root.c:2034:31`](../src/Main/Battle/Result/br_root.c#L2034)
-  - [`src/Main/Battle/Result/brp_birth.c:296:35`](../src/Main/Battle/Result/brp_birth.c#L296)
-  - [`src/Main/Battle/Result/brp_birth.c:322:39`](../src/Main/Battle/Result/brp_birth.c#L322)
-  - [`src/Main/Battle/Result/brp_birth.c:345:35`](../src/Main/Battle/Result/brp_birth.c#L345)
-  - [`src/Main/Battle/Result/sfl_root.c:714:31`](../src/Main/Battle/Result/sfl_root.c#L714)
-  - [`src/Main/Battle/Result/sfl_root.c:731:27`](../src/Main/Battle/Result/sfl_root.c#L731)
-  - [`src/Main/Battle/Result/sfl_root.c:975:23`](../src/Main/Battle/Result/sfl_root.c#L975)
-  - [`src/Main/Battle/Result/sfl_root.c:1022:23`](../src/Main/Battle/Result/sfl_root.c#L1022)
+  - [`src/Main/Battle/Result/br_root.c:426:35`](../src/Main/Battle/Result/br_root.c#L426)
+  - [`src/Main/Battle/Result/br_root.c:765:39`](../src/Main/Battle/Result/br_root.c#L765)
+  - [`src/Main/Battle/Result/br_root.c:1931:31`](../src/Main/Battle/Result/br_root.c#L1931)
+  - [`src/Main/Battle/Result/br_root.c:1949:31`](../src/Main/Battle/Result/br_root.c#L1949)
+  - [`src/Main/Battle/Result/br_root.c:2030:31`](../src/Main/Battle/Result/br_root.c#L2030)
+  - [`src/Main/Battle/Result/brp_birth.c:292:35`](../src/Main/Battle/Result/brp_birth.c#L292)
+  - [`src/Main/Battle/Result/brp_birth.c:318:39`](../src/Main/Battle/Result/brp_birth.c#L318)
+  - [`src/Main/Battle/Result/brp_birth.c:341:35`](../src/Main/Battle/Result/brp_birth.c#L341)
+  - [`src/Main/Battle/Result/sfl_root.c:712:31`](../src/Main/Battle/Result/sfl_root.c#L712)
+  - [`src/Main/Battle/Result/sfl_root.c:729:27`](../src/Main/Battle/Result/sfl_root.c#L729)
+  - [`src/Main/Battle/Result/sfl_root.c:973:23`](../src/Main/Battle/Result/sfl_root.c#L973)
+  - [`src/Main/Battle/Result/sfl_root.c:1020:23`](../src/Main/Battle/Result/sfl_root.c#L1020)
   - [`src/Main/OpEd/brp_seq.c:289:43`](../src/Main/OpEd/brp_seq.c#L289)
   - [`src/Main/OpEd/brp_seq.c:587:47`](../src/Main/OpEd/brp_seq.c#L587)
   - [`src/Main/OpEd/brp_seq.c:593:47`](../src/Main/OpEd/brp_seq.c#L593)
@@ -4244,28 +4244,28 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Main/OpEd/brp_seq.c:772:23`](../src/Main/OpEd/brp_seq.c#L772)
   - [`src/Main/OpEd/brp_seq.c:793:23`](../src/Main/OpEd/brp_seq.c#L793)
   - [`src/Main/OpEd/brp_seq.c:920:27`](../src/Main/OpEd/brp_seq.c#L920)
-  - [`src/Main/Social/sfl_card.c:357:47`](../src/Main/Social/sfl_card.c#L357)
-  - [`src/Main/Social/sfl_card.c:409:43`](../src/Main/Social/sfl_card.c#L409)
-  - [`src/Main/Social/sfl_card.c:605:47`](../src/Main/Social/sfl_card.c#L605)
-  - [`src/Main/Social/sfl_card.c:1118:23`](../src/Main/Social/sfl_card.c#L1118)
-  - [`src/Main/Social/sfl_card.c:1813:27`](../src/Main/Social/sfl_card.c#L1813)
-  - [`src/Main/Social/sfl_card.c:1817:27`](../src/Main/Social/sfl_card.c#L1817)
-  - [`src/Main/Social/sfl_card.c:1821:27`](../src/Main/Social/sfl_card.c#L1821)
-  - [`src/Main/Social/sfl_card.c:2714:27`](../src/Main/Social/sfl_card.c#L2714)
+  - [`src/Main/Social/sfl_card.c:348:47`](../src/Main/Social/sfl_card.c#L348)
+  - [`src/Main/Social/sfl_card.c:400:43`](../src/Main/Social/sfl_card.c#L400)
+  - [`src/Main/Social/sfl_card.c:596:47`](../src/Main/Social/sfl_card.c#L596)
+  - [`src/Main/Social/sfl_card.c:1108:23`](../src/Main/Social/sfl_card.c#L1108)
+  - [`src/Main/Social/sfl_card.c:1803:27`](../src/Main/Social/sfl_card.c#L1803)
+  - [`src/Main/Social/sfl_card.c:1807:27`](../src/Main/Social/sfl_card.c#L1807)
+  - [`src/Main/Social/sfl_card.c:1811:27`](../src/Main/Social/sfl_card.c#L1811)
+  - [`src/Main/Social/sfl_card.c:2704:27`](../src/Main/Social/sfl_card.c#L2704)
   - [`src/Main/Social/sfl_count.c:206:39`](../src/Main/Social/sfl_count.c#L206)
-  - [`src/Main/Social/sfl_panel.c:512:23`](../src/Main/Social/sfl_panel.c#L512)
-  - [`src/Main/Social/sfl_result.c:703:23`](../src/Main/Social/sfl_result.c#L703)
-  - [`src/Main/Social/sfl_result.c:901:27`](../src/Main/Social/sfl_result.c#L901)
-  - [`src/Main/Social/sfl_result.c:936:27`](../src/Main/Social/sfl_result.c#L936)
-  - [`src/Main/Social/sfl_result.c:978:27`](../src/Main/Social/sfl_result.c#L978)
-  - [`src/Main/Social/sfl_result.c:1047:27`](../src/Main/Social/sfl_result.c#L1047)
-  - [`src/Yajima/y_stparts.c:4124:31`](../src/Yajima/y_stparts.c#L4124)
-  - [`src/Yajima/y_stparts.c:4405:31`](../src/Yajima/y_stparts.c#L4405)
-  - [`src/Yajima/y_stparts.c:6480:31`](../src/Yajima/y_stparts.c#L6480)
-  - [`src/Yajima/y_stparts.c:6487:31`](../src/Yajima/y_stparts.c#L6487)
-  - [`src/Yajima/y_stparts.c:6872:31`](../src/Yajima/y_stparts.c#L6872)
-  - [`src/Yajima/y_stparts.c:6931:31`](../src/Yajima/y_stparts.c#L6931)
-  - [`src/Yajima/y_stparts.c:6990:31`](../src/Yajima/y_stparts.c#L6990)
+  - [`src/Main/Social/sfl_panel.c:511:23`](../src/Main/Social/sfl_panel.c#L511)
+  - [`src/Main/Social/sfl_result.c:699:23`](../src/Main/Social/sfl_result.c#L699)
+  - [`src/Main/Social/sfl_result.c:897:27`](../src/Main/Social/sfl_result.c#L897)
+  - [`src/Main/Social/sfl_result.c:932:27`](../src/Main/Social/sfl_result.c#L932)
+  - [`src/Main/Social/sfl_result.c:974:27`](../src/Main/Social/sfl_result.c#L974)
+  - [`src/Main/Social/sfl_result.c:1043:27`](../src/Main/Social/sfl_result.c#L1043)
+  - [`src/Yajima/y_stparts.c:4123:31`](../src/Yajima/y_stparts.c#L4123)
+  - [`src/Yajima/y_stparts.c:4404:31`](../src/Yajima/y_stparts.c#L4404)
+  - [`src/Yajima/y_stparts.c:6479:31`](../src/Yajima/y_stparts.c#L6479)
+  - [`src/Yajima/y_stparts.c:6486:31`](../src/Yajima/y_stparts.c#L6486)
+  - [`src/Yajima/y_stparts.c:6871:31`](../src/Yajima/y_stparts.c#L6871)
+  - [`src/Yajima/y_stparts.c:6930:31`](../src/Yajima/y_stparts.c#L6930)
+  - [`src/Yajima/y_stparts.c:6989:31`](../src/Yajima/y_stparts.c#L6989)
 
 ## `HSND_BANK_COMMON_SE` = `0x0` (0)
 
@@ -4293,20 +4293,20 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Camp/_h_camp_comu.c:768:35`](../src/Camp/_h_camp_comu.c#L768)
   - [`src/Camp/_h_camp_comu.c:774:35`](../src/Camp/_h_camp_comu.c#L774)
   - [`src/Camp/_h_camp_comu.c:779:31`](../src/Camp/_h_camp_comu.c#L779)
-  - [`src/Camp/_h_camp_comu.c:6964:43`](../src/Camp/_h_camp_comu.c#L6964)
-  - [`src/Camp/_h_camp_comu.c:6968:35`](../src/Camp/_h_camp_comu.c#L6968)
-  - [`src/Camp/_h_camp_comu.c:7069:43`](../src/Camp/_h_camp_comu.c#L7069)
-  - [`src/Camp/_h_camp_comu.c:7072:39`](../src/Camp/_h_camp_comu.c#L7072)
-  - [`src/Camp/_h_camp_comu.c:7079:43`](../src/Camp/_h_camp_comu.c#L7079)
-  - [`src/Camp/_h_camp_comu.c:7087:43`](../src/Camp/_h_camp_comu.c#L7087)
-  - [`src/Camp/_h_camp_comu.c:7091:35`](../src/Camp/_h_camp_comu.c#L7091)
-  - [`src/Camp/_h_camp_comu.c:7126:35`](../src/Camp/_h_camp_comu.c#L7126)
-  - [`src/Camp/_h_camp_comu.c:7244:39`](../src/Camp/_h_camp_comu.c#L7244)
-  - [`src/Camp/_h_camp_comu.c:7247:35`](../src/Camp/_h_camp_comu.c#L7247)
-  - [`src/Camp/_h_camp_comu.c:7282:35`](../src/Camp/_h_camp_comu.c#L7282)
-  - [`src/Camp/_h_camp_comu.c:7473:35`](../src/Camp/_h_camp_comu.c#L7473)
-  - [`src/Camp/_h_camp_comu.c:7481:35`](../src/Camp/_h_camp_comu.c#L7481)
-  - [`src/Camp/_h_camp_comu.c:7712:35`](../src/Camp/_h_camp_comu.c#L7712)
+  - [`src/Camp/_h_camp_comu.c:6975:43`](../src/Camp/_h_camp_comu.c#L6975)
+  - [`src/Camp/_h_camp_comu.c:6979:35`](../src/Camp/_h_camp_comu.c#L6979)
+  - [`src/Camp/_h_camp_comu.c:7080:43`](../src/Camp/_h_camp_comu.c#L7080)
+  - [`src/Camp/_h_camp_comu.c:7083:39`](../src/Camp/_h_camp_comu.c#L7083)
+  - [`src/Camp/_h_camp_comu.c:7090:43`](../src/Camp/_h_camp_comu.c#L7090)
+  - [`src/Camp/_h_camp_comu.c:7098:43`](../src/Camp/_h_camp_comu.c#L7098)
+  - [`src/Camp/_h_camp_comu.c:7102:35`](../src/Camp/_h_camp_comu.c#L7102)
+  - [`src/Camp/_h_camp_comu.c:7137:35`](../src/Camp/_h_camp_comu.c#L7137)
+  - [`src/Camp/_h_camp_comu.c:7255:39`](../src/Camp/_h_camp_comu.c#L7255)
+  - [`src/Camp/_h_camp_comu.c:7258:35`](../src/Camp/_h_camp_comu.c#L7258)
+  - [`src/Camp/_h_camp_comu.c:7293:35`](../src/Camp/_h_camp_comu.c#L7293)
+  - [`src/Camp/_h_camp_comu.c:7484:35`](../src/Camp/_h_camp_comu.c#L7484)
+  - [`src/Camp/_h_camp_comu.c:7492:35`](../src/Camp/_h_camp_comu.c#L7492)
+  - [`src/Camp/_h_camp_comu.c:7723:35`](../src/Camp/_h_camp_comu.c#L7723)
   - [`src/Camp/_h_camp_fr_status.c:193:39`](../src/Camp/_h_camp_fr_status.c#L193)
   - [`src/Camp/_h_camp_fr_status.c:197:35`](../src/Camp/_h_camp_fr_status.c#L197)
   - [`src/Camp/_h_camp_fr_status.c:207:39`](../src/Camp/_h_camp_fr_status.c#L207)
@@ -4336,25 +4336,25 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Camp/_h_camp_status.c:1309:39`](../src/Camp/_h_camp_status.c#L1309)
   - [`src/Camp/_h_camp_status.c:1596:35`](../src/Camp/_h_camp_status.c#L1596)
   - [`src/Camp/_h_camp_status.c:1602:39`](../src/Camp/_h_camp_status.c#L1602)
-  - [`src/Camp/_h_camp_status.c:3088:35`](../src/Camp/_h_camp_status.c#L3088)
-  - [`src/Camp/_h_camp_status.c:3091:35`](../src/Camp/_h_camp_status.c#L3091)
-  - [`src/Camp/_h_camp_status.c:3100:43`](../src/Camp/_h_camp_status.c#L3100)
-  - [`src/Camp/_h_camp_status.c:3110:47`](../src/Camp/_h_camp_status.c#L3110)
-  - [`src/Camp/_h_camp_status.c:3294:31`](../src/Camp/_h_camp_status.c#L3294)
-  - [`src/Camp/_h_camp_status.c:3308:31`](../src/Camp/_h_camp_status.c#L3308)
-  - [`src/Camp/_h_camp_status.c:4410:35`](../src/Camp/_h_camp_status.c#L4410)
-  - [`src/Camp/_h_camp_status.c:4413:35`](../src/Camp/_h_camp_status.c#L4413)
-  - [`src/Camp/_h_camp_status.c:4416:35`](../src/Camp/_h_camp_status.c#L4416)
-  - [`src/Camp/_h_camp_status.c:4426:43`](../src/Camp/_h_camp_status.c#L4426)
-  - [`src/Camp/_h_camp_status.c:4434:47`](../src/Camp/_h_camp_status.c#L4434)
-  - [`src/Camp/_h_camp_status.c:4446:47`](../src/Camp/_h_camp_status.c#L4446)
-  - [`src/Camp/_h_camp_status.c:4454:51`](../src/Camp/_h_camp_status.c#L4454)
-  - [`src/Camp/_h_camp_status.c:4603:35`](../src/Camp/_h_camp_status.c#L4603)
-  - [`src/Camp/_h_camp_status.c:4606:35`](../src/Camp/_h_camp_status.c#L4606)
-  - [`src/Camp/_h_camp_status.c:4613:43`](../src/Camp/_h_camp_status.c#L4613)
-  - [`src/Camp/_h_camp_status.c:4616:43`](../src/Camp/_h_camp_status.c#L4616)
-  - [`src/Camp/_h_camp_status.c:4624:47`](../src/Camp/_h_camp_status.c#L4624)
-  - [`src/Camp/_h_camp_status.c:4627:47`](../src/Camp/_h_camp_status.c#L4627)
+  - [`src/Camp/_h_camp_status.c:3084:35`](../src/Camp/_h_camp_status.c#L3084)
+  - [`src/Camp/_h_camp_status.c:3087:35`](../src/Camp/_h_camp_status.c#L3087)
+  - [`src/Camp/_h_camp_status.c:3096:43`](../src/Camp/_h_camp_status.c#L3096)
+  - [`src/Camp/_h_camp_status.c:3106:47`](../src/Camp/_h_camp_status.c#L3106)
+  - [`src/Camp/_h_camp_status.c:3290:31`](../src/Camp/_h_camp_status.c#L3290)
+  - [`src/Camp/_h_camp_status.c:3304:31`](../src/Camp/_h_camp_status.c#L3304)
+  - [`src/Camp/_h_camp_status.c:4406:35`](../src/Camp/_h_camp_status.c#L4406)
+  - [`src/Camp/_h_camp_status.c:4409:35`](../src/Camp/_h_camp_status.c#L4409)
+  - [`src/Camp/_h_camp_status.c:4412:35`](../src/Camp/_h_camp_status.c#L4412)
+  - [`src/Camp/_h_camp_status.c:4422:43`](../src/Camp/_h_camp_status.c#L4422)
+  - [`src/Camp/_h_camp_status.c:4430:47`](../src/Camp/_h_camp_status.c#L4430)
+  - [`src/Camp/_h_camp_status.c:4442:47`](../src/Camp/_h_camp_status.c#L4442)
+  - [`src/Camp/_h_camp_status.c:4450:51`](../src/Camp/_h_camp_status.c#L4450)
+  - [`src/Camp/_h_camp_status.c:4599:35`](../src/Camp/_h_camp_status.c#L4599)
+  - [`src/Camp/_h_camp_status.c:4602:35`](../src/Camp/_h_camp_status.c#L4602)
+  - [`src/Camp/_h_camp_status.c:4609:43`](../src/Camp/_h_camp_status.c#L4609)
+  - [`src/Camp/_h_camp_status.c:4612:43`](../src/Camp/_h_camp_status.c#L4612)
+  - [`src/Camp/_h_camp_status.c:4620:47`](../src/Camp/_h_camp_status.c#L4620)
+  - [`src/Camp/_h_camp_status.c:4623:47`](../src/Camp/_h_camp_status.c#L4623)
   - [`src/Camp/_h_camp_system.c:224:35`](../src/Camp/_h_camp_system.c#L224)
   - [`src/Camp/_h_camp_system.c:249:39`](../src/Camp/_h_camp_system.c#L249)
   - [`src/Camp/_h_camp_system.c:255:51`](../src/Camp/_h_camp_system.c#L255)
@@ -4402,67 +4402,67 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Camp/_h_camp_system.c:1211:55`](../src/Camp/_h_camp_system.c#L1211)
   - [`src/Camp/_h_camp_system.c:1221:59`](../src/Camp/_h_camp_system.c#L1221)
   - [`src/Camp/_h_camp_system.c:1234:63`](../src/Camp/_h_camp_system.c#L1234)
-  - [`src/Camp/_h_camp_system.c:3083:39`](../src/Camp/_h_camp_system.c#L3083)
-  - [`src/Camp/_h_camp_system.c:3103:39`](../src/Camp/_h_camp_system.c#L3103)
-  - [`src/Camp/_h_camp_system.c:3108:47`](../src/Camp/_h_camp_system.c#L3108)
-  - [`src/Camp/_h_camp_system.c:3112:51`](../src/Camp/_h_camp_system.c#L3112)
-  - [`src/Camp/_h_camp_system.c:3118:47`](../src/Camp/_h_camp_system.c#L3118)
-  - [`src/Camp/_h_camp_system.c:3121:47`](../src/Camp/_h_camp_system.c#L3121)
-  - [`src/Camp/_h_camp_system.c:3126:47`](../src/Camp/_h_camp_system.c#L3126)
-  - [`src/Camp/_h_camp_system.c:3132:51`](../src/Camp/_h_camp_system.c#L3132)
-  - [`src/Camp/_h_camp_system.c:4531:35`](../src/Camp/_h_camp_system.c#L4531)
-  - [`src/Camp/_h_camp_system.c:4544:43`](../src/Camp/_h_camp_system.c#L4544)
-  - [`src/Camp/_h_camp_system.c:4555:43`](../src/Camp/_h_camp_system.c#L4555)
-  - [`src/Camp/_h_camp_system.c:4622:35`](../src/Camp/_h_camp_system.c#L4622)
+  - [`src/Camp/_h_camp_system.c:3058:39`](../src/Camp/_h_camp_system.c#L3058)
+  - [`src/Camp/_h_camp_system.c:3078:39`](../src/Camp/_h_camp_system.c#L3078)
+  - [`src/Camp/_h_camp_system.c:3083:47`](../src/Camp/_h_camp_system.c#L3083)
+  - [`src/Camp/_h_camp_system.c:3087:51`](../src/Camp/_h_camp_system.c#L3087)
+  - [`src/Camp/_h_camp_system.c:3093:47`](../src/Camp/_h_camp_system.c#L3093)
+  - [`src/Camp/_h_camp_system.c:3096:47`](../src/Camp/_h_camp_system.c#L3096)
+  - [`src/Camp/_h_camp_system.c:3101:47`](../src/Camp/_h_camp_system.c#L3101)
+  - [`src/Camp/_h_camp_system.c:3107:51`](../src/Camp/_h_camp_system.c#L3107)
+  - [`src/Camp/_h_camp_system.c:4506:35`](../src/Camp/_h_camp_system.c#L4506)
+  - [`src/Camp/_h_camp_system.c:4519:43`](../src/Camp/_h_camp_system.c#L4519)
+  - [`src/Camp/_h_camp_system.c:4530:43`](../src/Camp/_h_camp_system.c#L4530)
+  - [`src/Camp/_h_camp_system.c:4597:35`](../src/Camp/_h_camp_system.c#L4597)
+  - [`src/Camp/_h_camp_system.c:4610:43`](../src/Camp/_h_camp_system.c#L4610)
+  - [`src/Camp/_h_camp_system.c:4629:43`](../src/Camp/_h_camp_system.c#L4629)
   - [`src/Camp/_h_camp_system.c:4635:43`](../src/Camp/_h_camp_system.c#L4635)
-  - [`src/Camp/_h_camp_system.c:4654:43`](../src/Camp/_h_camp_system.c#L4654)
-  - [`src/Camp/_h_camp_system.c:4660:43`](../src/Camp/_h_camp_system.c#L4660)
-  - [`src/Camp/_h_camp_system.c:4663:43`](../src/Camp/_h_camp_system.c#L4663)
-  - [`src/Camp/_h_camp_system.c:4669:39`](../src/Camp/_h_camp_system.c#L4669)
-  - [`src/Camp/_h_camp_system.c:4672:39`](../src/Camp/_h_camp_system.c#L4672)
-  - [`src/Camp/h_camp.c:589:31`](../src/Camp/h_camp.c#L589)
-  - [`src/Camp/h_camp.c:603:39`](../src/Camp/h_camp.c#L603)
-  - [`src/Camp/h_camp.c:608:39`](../src/Camp/h_camp.c#L608)
-  - [`src/Camp/h_camp.c:615:31`](../src/Camp/h_camp.c#L615)
-  - [`src/Camp/h_camp.c:627:39`](../src/Camp/h_camp.c#L627)
-  - [`src/Camp/h_camp.c:631:39`](../src/Camp/h_camp.c#L631)
-  - [`src/Camp/h_camp.c:640:43`](../src/Camp/h_camp.c#L640)
-  - [`src/Camp/h_camp.c:652:39`](../src/Camp/h_camp.c#L652)
-  - [`src/Camp/h_camp.c:658:35`](../src/Camp/h_camp.c#L658)
-  - [`src/Camp/h_camp.c:665:39`](../src/Camp/h_camp.c#L665)
-  - [`src/Camp/h_camp.c:669:39`](../src/Camp/h_camp.c#L669)
-  - [`src/Camp/h_camp.c:679:35`](../src/Camp/h_camp.c#L679)
-  - [`src/Camp/h_camp.c:685:39`](../src/Camp/h_camp.c#L685)
-  - [`src/Camp/h_camp.c:901:31`](../src/Camp/h_camp.c#L901)
-  - [`src/Camp/h_camp.c:905:31`](../src/Camp/h_camp.c#L905)
-  - [`src/Camp/h_camp.c:917:39`](../src/Camp/h_camp.c#L917)
-  - [`src/Camp/h_camp.c:929:43`](../src/Camp/h_camp.c#L929)
-  - [`src/Camp/h_camp.c:943:43`](../src/Camp/h_camp.c#L943)
-  - [`src/Camp/h_camp.c:955:47`](../src/Camp/h_camp.c#L955)
-  - [`src/Camp/h_camp.c:2548:27`](../src/Camp/h_camp.c#L2548)
-  - [`src/Camp/h_camp.c:2605:27`](../src/Camp/h_camp.c#L2605)
-  - [`src/Camp/h_camp.c:2663:27`](../src/Camp/h_camp.c#L2663)
-  - [`src/Camp/h_camp.c:2720:27`](../src/Camp/h_camp.c#L2720)
-  - [`src/Camp/h_camp.c:2772:27`](../src/Camp/h_camp.c#L2772)
-  - [`src/Camp/h_camp.c:2835:27`](../src/Camp/h_camp.c#L2835)
-  - [`src/Camp/h_camp.c:2903:27`](../src/Camp/h_camp.c#L2903)
-  - [`src/Camp/h_camp.c:2952:27`](../src/Camp/h_camp.c#L2952)
-  - [`src/Camp/h_camp.c:3043:27`](../src/Camp/h_camp.c#L3043)
-  - [`src/Camp/h_camp.c:3089:27`](../src/Camp/h_camp.c#L3089)
-  - [`src/Camp/h_camp.c:3134:27`](../src/Camp/h_camp.c#L3134)
-  - [`src/Camp/h_camp.c:3179:27`](../src/Camp/h_camp.c#L3179)
-  - [`src/Camp/h_camp.c:3224:27`](../src/Camp/h_camp.c#L3224)
-  - [`src/Camp/h_camp.c:3269:27`](../src/Camp/h_camp.c#L3269)
-  - [`src/Camp/h_camp.c:3315:27`](../src/Camp/h_camp.c#L3315)
-  - [`src/Camp/h_camp.c:3366:27`](../src/Camp/h_camp.c#L3366)
-  - [`src/Camp/h_camp.c:3412:27`](../src/Camp/h_camp.c#L3412)
-  - [`src/Camp/h_camp.c:3469:27`](../src/Camp/h_camp.c#L3469)
-  - [`src/Camp/h_camp.c:3527:27`](../src/Camp/h_camp.c#L3527)
-  - [`src/Camp/h_camp.c:3576:27`](../src/Camp/h_camp.c#L3576)
-  - [`src/Camp/h_camp.c:3626:27`](../src/Camp/h_camp.c#L3626)
-  - [`src/Camp/h_camp.c:3764:27`](../src/Camp/h_camp.c#L3764)
-  - [`src/Camp/h_camp.c:3814:27`](../src/Camp/h_camp.c#L3814)
-  - [`src/Camp/h_camp.c:3912:27`](../src/Camp/h_camp.c#L3912)
+  - [`src/Camp/_h_camp_system.c:4638:43`](../src/Camp/_h_camp_system.c#L4638)
+  - [`src/Camp/_h_camp_system.c:4644:39`](../src/Camp/_h_camp_system.c#L4644)
+  - [`src/Camp/_h_camp_system.c:4647:39`](../src/Camp/_h_camp_system.c#L4647)
+  - [`src/Camp/h_camp.c:560:31`](../src/Camp/h_camp.c#L560)
+  - [`src/Camp/h_camp.c:574:39`](../src/Camp/h_camp.c#L574)
+  - [`src/Camp/h_camp.c:579:39`](../src/Camp/h_camp.c#L579)
+  - [`src/Camp/h_camp.c:586:31`](../src/Camp/h_camp.c#L586)
+  - [`src/Camp/h_camp.c:598:39`](../src/Camp/h_camp.c#L598)
+  - [`src/Camp/h_camp.c:602:39`](../src/Camp/h_camp.c#L602)
+  - [`src/Camp/h_camp.c:611:43`](../src/Camp/h_camp.c#L611)
+  - [`src/Camp/h_camp.c:623:39`](../src/Camp/h_camp.c#L623)
+  - [`src/Camp/h_camp.c:629:35`](../src/Camp/h_camp.c#L629)
+  - [`src/Camp/h_camp.c:636:39`](../src/Camp/h_camp.c#L636)
+  - [`src/Camp/h_camp.c:640:39`](../src/Camp/h_camp.c#L640)
+  - [`src/Camp/h_camp.c:650:35`](../src/Camp/h_camp.c#L650)
+  - [`src/Camp/h_camp.c:656:39`](../src/Camp/h_camp.c#L656)
+  - [`src/Camp/h_camp.c:872:31`](../src/Camp/h_camp.c#L872)
+  - [`src/Camp/h_camp.c:876:31`](../src/Camp/h_camp.c#L876)
+  - [`src/Camp/h_camp.c:888:39`](../src/Camp/h_camp.c#L888)
+  - [`src/Camp/h_camp.c:900:43`](../src/Camp/h_camp.c#L900)
+  - [`src/Camp/h_camp.c:914:43`](../src/Camp/h_camp.c#L914)
+  - [`src/Camp/h_camp.c:926:47`](../src/Camp/h_camp.c#L926)
+  - [`src/Camp/h_camp.c:2519:27`](../src/Camp/h_camp.c#L2519)
+  - [`src/Camp/h_camp.c:2576:27`](../src/Camp/h_camp.c#L2576)
+  - [`src/Camp/h_camp.c:2634:27`](../src/Camp/h_camp.c#L2634)
+  - [`src/Camp/h_camp.c:2691:27`](../src/Camp/h_camp.c#L2691)
+  - [`src/Camp/h_camp.c:2743:27`](../src/Camp/h_camp.c#L2743)
+  - [`src/Camp/h_camp.c:2806:27`](../src/Camp/h_camp.c#L2806)
+  - [`src/Camp/h_camp.c:2874:27`](../src/Camp/h_camp.c#L2874)
+  - [`src/Camp/h_camp.c:2923:27`](../src/Camp/h_camp.c#L2923)
+  - [`src/Camp/h_camp.c:3014:27`](../src/Camp/h_camp.c#L3014)
+  - [`src/Camp/h_camp.c:3060:27`](../src/Camp/h_camp.c#L3060)
+  - [`src/Camp/h_camp.c:3105:27`](../src/Camp/h_camp.c#L3105)
+  - [`src/Camp/h_camp.c:3150:27`](../src/Camp/h_camp.c#L3150)
+  - [`src/Camp/h_camp.c:3195:27`](../src/Camp/h_camp.c#L3195)
+  - [`src/Camp/h_camp.c:3240:27`](../src/Camp/h_camp.c#L3240)
+  - [`src/Camp/h_camp.c:3286:27`](../src/Camp/h_camp.c#L3286)
+  - [`src/Camp/h_camp.c:3337:27`](../src/Camp/h_camp.c#L3337)
+  - [`src/Camp/h_camp.c:3383:27`](../src/Camp/h_camp.c#L3383)
+  - [`src/Camp/h_camp.c:3440:27`](../src/Camp/h_camp.c#L3440)
+  - [`src/Camp/h_camp.c:3498:27`](../src/Camp/h_camp.c#L3498)
+  - [`src/Camp/h_camp.c:3547:27`](../src/Camp/h_camp.c#L3547)
+  - [`src/Camp/h_camp.c:3597:27`](../src/Camp/h_camp.c#L3597)
+  - [`src/Camp/h_camp.c:3735:27`](../src/Camp/h_camp.c#L3735)
+  - [`src/Camp/h_camp.c:3785:27`](../src/Camp/h_camp.c#L3785)
+  - [`src/Camp/h_camp.c:3883:27`](../src/Camp/h_camp.c#L3883)
   - [`src/Event/Fcl/fclCombine.c:490:27`](../src/Event/Fcl/fclCombine.c#L490)
   - [`src/Event/Fcl/fclCombine.c:517:27`](../src/Event/Fcl/fclCombine.c#L517)
   - [`src/Event/Fcl/fclCombine.c:644:27`](../src/Event/Fcl/fclCombine.c#L644)
@@ -4581,15 +4581,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Event/mt_evtMain.c:1465:35`](../src/Event/mt_evtMain.c#L1465)
   - [`src/Kernel/Kwln/kwlnRoot.c:67:39`](../src/Kernel/Kwln/kwlnRoot.c#L67)
   - [`src/Kernel/Kwln/kwlnRoot.c:161:24`](../src/Kernel/Kwln/kwlnRoot.c#L161)
-  - [`src/Kosaka/Field/k_event.c:1527:35`](../src/Kosaka/Field/k_event.c#L1527)
-  - [`src/Kosaka/Field/k_event.c:1925:51`](../src/Kosaka/Field/k_event.c#L1925)
-  - [`src/Kosaka/Field/k_event.c:2089:31`](../src/Kosaka/Field/k_event.c#L2089)
-  - [`src/Kosaka/Field/k_event.c:2127:27`](../src/Kosaka/Field/k_event.c#L2127)
-  - [`src/Kosaka/Field/k_fldFrame.c:1210:31`](../src/Kosaka/Field/k_fldFrame.c#L1210)
-  - [`src/Kosaka/Field/k_fldFrame.c:1218:31`](../src/Kosaka/Field/k_fldFrame.c#L1218)
-  - [`src/Kosaka/Field/k_fldFrame.c:1224:27`](../src/Kosaka/Field/k_fldFrame.c#L1224)
+  - [`src/Kosaka/Field/k_event.c:1524:35`](../src/Kosaka/Field/k_event.c#L1524)
+  - [`src/Kosaka/Field/k_event.c:1922:51`](../src/Kosaka/Field/k_event.c#L1922)
+  - [`src/Kosaka/Field/k_event.c:2086:31`](../src/Kosaka/Field/k_event.c#L2086)
+  - [`src/Kosaka/Field/k_event.c:2124:27`](../src/Kosaka/Field/k_event.c#L2124)
+  - [`src/Kosaka/Field/k_fldFrame.c:1167:31`](../src/Kosaka/Field/k_fldFrame.c#L1167)
+  - [`src/Kosaka/Field/k_fldFrame.c:1175:31`](../src/Kosaka/Field/k_fldFrame.c#L1175)
+  - [`src/Kosaka/Field/k_fldFrame.c:1181:27`](../src/Kosaka/Field/k_fldFrame.c#L1181)
   - [`src/Kosaka/k_command.c:1782:23`](../src/Kosaka/k_command.c#L1782)
-  - [`src/Kosaka/k_support.c:125:23`](../src/Kosaka/k_support.c#L125)
+  - [`src/Kosaka/k_support.c:123:23`](../src/Kosaka/k_support.c#L123)
   - [`src/Main/Battle/Cmd/bcm_main.c:432:43`](../src/Main/Battle/Cmd/bcm_main.c#L432)
   - [`src/Main/Battle/Cmd/bcm_main.c:434:43`](../src/Main/Battle/Cmd/bcm_main.c#L434)
   - [`src/Main/Battle/Cmd/bcm_main.c:559:47`](../src/Main/Battle/Cmd/bcm_main.c#L559)
@@ -4600,15 +4600,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Main/Battle/Cmd/bcm_main.c:669:43`](../src/Main/Battle/Cmd/bcm_main.c#L669)
   - [`src/Main/Battle/Cmd/bcm_main.c:681:43`](../src/Main/Battle/Cmd/bcm_main.c#L681)
   - [`src/Main/Battle/Cmd/bcm_main.c:690:43`](../src/Main/Battle/Cmd/bcm_main.c#L690)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1581:23`](../src/Main/Battle/Cmd/bcm_main.c#L1581)
-  - [`src/Main/Battle/Cmd/bcm_main.c:1940:23`](../src/Main/Battle/Cmd/bcm_main.c#L1940)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2216:23`](../src/Main/Battle/Cmd/bcm_main.c#L2216)
-  - [`src/Main/Battle/Cmd/bcm_main.c:2661:23`](../src/Main/Battle/Cmd/bcm_main.c#L2661)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3309:23`](../src/Main/Battle/Cmd/bcm_main.c#L3309)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3407:23`](../src/Main/Battle/Cmd/bcm_main.c#L3407)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3818:23`](../src/Main/Battle/Cmd/bcm_main.c#L3818)
-  - [`src/Main/Battle/Cmd/bcm_main.c:3832:23`](../src/Main/Battle/Cmd/bcm_main.c#L3832)
-  - [`src/Main/Battle/Cmd/bcm_main.c:4504:23`](../src/Main/Battle/Cmd/bcm_main.c#L4504)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1578:23`](../src/Main/Battle/Cmd/bcm_main.c#L1578)
+  - [`src/Main/Battle/Cmd/bcm_main.c:1937:23`](../src/Main/Battle/Cmd/bcm_main.c#L1937)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2213:23`](../src/Main/Battle/Cmd/bcm_main.c#L2213)
+  - [`src/Main/Battle/Cmd/bcm_main.c:2658:23`](../src/Main/Battle/Cmd/bcm_main.c#L2658)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3306:23`](../src/Main/Battle/Cmd/bcm_main.c#L3306)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3404:23`](../src/Main/Battle/Cmd/bcm_main.c#L3404)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3815:23`](../src/Main/Battle/Cmd/bcm_main.c#L3815)
+  - [`src/Main/Battle/Cmd/bcm_main.c:3829:23`](../src/Main/Battle/Cmd/bcm_main.c#L3829)
+  - [`src/Main/Battle/Cmd/bcm_main.c:4501:23`](../src/Main/Battle/Cmd/bcm_main.c#L4501)
   - [`src/Main/Battle/Cmd/bp_dialog.c:177:39`](../src/Main/Battle/Cmd/bp_dialog.c#L177)
   - [`src/Main/Battle/Cmd/bp_dialog.c:183:39`](../src/Main/Battle/Cmd/bp_dialog.c#L183)
   - [`src/Main/Battle/Cmd/bp_list.c:173:27`](../src/Main/Battle/Cmd/bp_list.c#L173)
@@ -4627,24 +4627,24 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Main/OpEd/op_root.c:464:35`](../src/Main/OpEd/op_root.c#L464)
   - [`src/Main/OpEd/op_root.c:502:43`](../src/Main/OpEd/op_root.c#L502)
   - [`src/Main/OpEd/op_root.c:519:43`](../src/Main/OpEd/op_root.c#L519)
-  - [`src/Main/Social/sfl_card.c:316:35`](../src/Main/Social/sfl_card.c#L316)
-  - [`src/Main/Social/sfl_card.c:334:35`](../src/Main/Social/sfl_card.c#L334)
-  - [`src/Main/Social/sfl_card.c:2406:23`](../src/Main/Social/sfl_card.c#L2406)
-  - [`src/Main/Social/sfl_psel.c:259:43`](../src/Main/Social/sfl_psel.c#L259)
-  - [`src/Main/Social/sfl_psel.c:279:43`](../src/Main/Social/sfl_psel.c#L279)
-  - [`src/Main/Social/sfl_psel.c:295:43`](../src/Main/Social/sfl_psel.c#L295)
-  - [`src/Main/Social/sfl_psel.c:310:43`](../src/Main/Social/sfl_psel.c#L310)
-  - [`src/Main/Social/sfl_psel.c:1403:23`](../src/Main/Social/sfl_psel.c#L1403)
-  - [`src/Scene/mt_sceneFunc.c:648:23`](../src/Scene/mt_sceneFunc.c#L648)
+  - [`src/Main/Social/sfl_card.c:307:35`](../src/Main/Social/sfl_card.c#L307)
+  - [`src/Main/Social/sfl_card.c:325:35`](../src/Main/Social/sfl_card.c#L325)
+  - [`src/Main/Social/sfl_card.c:2396:23`](../src/Main/Social/sfl_card.c#L2396)
+  - [`src/Main/Social/sfl_psel.c:257:43`](../src/Main/Social/sfl_psel.c#L257)
+  - [`src/Main/Social/sfl_psel.c:277:43`](../src/Main/Social/sfl_psel.c#L277)
+  - [`src/Main/Social/sfl_psel.c:293:43`](../src/Main/Social/sfl_psel.c#L293)
+  - [`src/Main/Social/sfl_psel.c:308:43`](../src/Main/Social/sfl_psel.c#L308)
+  - [`src/Main/Social/sfl_psel.c:1399:23`](../src/Main/Social/sfl_psel.c#L1399)
+  - [`src/Scene/mt_sceneFunc.c:642:23`](../src/Scene/mt_sceneFunc.c#L642)
   - [`src/Yajima/y_lmap.c:789:39`](../src/Yajima/y_lmap.c#L789)
   - [`src/Yajima/y_lmap.c:801:39`](../src/Yajima/y_lmap.c#L801)
   - [`src/Yajima/y_lmap.c:810:39`](../src/Yajima/y_lmap.c#L810)
-  - [`src/Yajima/y_stparts.c:1811:31`](../src/Yajima/y_stparts.c#L1811)
-  - [`src/Yajima/y_stparts.c:1839:31`](../src/Yajima/y_stparts.c#L1839)
-  - [`src/Yajima/y_stparts.c:1851:31`](../src/Yajima/y_stparts.c#L1851)
-  - [`src/Yajima/y_stparts.c:1856:31`](../src/Yajima/y_stparts.c#L1856)
-  - [`src/Yajima/y_stparts.c:1879:31`](../src/Yajima/y_stparts.c#L1879)
-  - [`src/Yajima/y_stparts.c:1898:31`](../src/Yajima/y_stparts.c#L1898)
+  - [`src/Yajima/y_stparts.c:1810:31`](../src/Yajima/y_stparts.c#L1810)
+  - [`src/Yajima/y_stparts.c:1838:31`](../src/Yajima/y_stparts.c#L1838)
+  - [`src/Yajima/y_stparts.c:1850:31`](../src/Yajima/y_stparts.c#L1850)
+  - [`src/Yajima/y_stparts.c:1855:31`](../src/Yajima/y_stparts.c#L1855)
+  - [`src/Yajima/y_stparts.c:1878:31`](../src/Yajima/y_stparts.c#L1878)
+  - [`src/Yajima/y_stparts.c:1897:31`](../src/Yajima/y_stparts.c#L1897)
   - [`src/Yajima/y_timeLimit.c:1051:27`](../src/Yajima/y_timeLimit.c#L1051)
   - [`src/Yajima/y_timeLimit.c:1148:27`](../src/Yajima/y_timeLimit.c#L1148)
   - [`src/Yajima/y_timeLimit.c:1243:31`](../src/Yajima/y_timeLimit.c#L1243)
@@ -4698,16 +4698,16 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The group name describes observed callers, not a confirmed authoring category.
 - Would settle it: Map the BSE.SQ group and member selections for field and camp calls to the authored cues.
 - Uses (10):
-  - [`src/Kosaka/Field/k_encount.c:399:75`](../src/Kosaka/Field/k_encount.c#L399)
-  - [`src/Kosaka/Field/k_encount.c:406:75`](../src/Kosaka/Field/k_encount.c#L406)
-  - [`src/Kosaka/Field/k_encount.c:432:67`](../src/Kosaka/Field/k_encount.c#L432)
-  - [`src/Yajima/y_stparts.c:4124:55`](../src/Yajima/y_stparts.c#L4124)
-  - [`src/Yajima/y_stparts.c:4405:55`](../src/Yajima/y_stparts.c#L4405)
-  - [`src/Yajima/y_stparts.c:6480:55`](../src/Yajima/y_stparts.c#L6480)
-  - [`src/Yajima/y_stparts.c:6487:55`](../src/Yajima/y_stparts.c#L6487)
-  - [`src/Yajima/y_stparts.c:6872:55`](../src/Yajima/y_stparts.c#L6872)
-  - [`src/Yajima/y_stparts.c:6931:55`](../src/Yajima/y_stparts.c#L6931)
-  - [`src/Yajima/y_stparts.c:6990:55`](../src/Yajima/y_stparts.c#L6990)
+  - [`src/Kosaka/Field/k_encount.c:396:75`](../src/Kosaka/Field/k_encount.c#L396)
+  - [`src/Kosaka/Field/k_encount.c:403:75`](../src/Kosaka/Field/k_encount.c#L403)
+  - [`src/Kosaka/Field/k_encount.c:429:67`](../src/Kosaka/Field/k_encount.c#L429)
+  - [`src/Yajima/y_stparts.c:4123:55`](../src/Yajima/y_stparts.c#L4123)
+  - [`src/Yajima/y_stparts.c:4404:55`](../src/Yajima/y_stparts.c#L4404)
+  - [`src/Yajima/y_stparts.c:6479:55`](../src/Yajima/y_stparts.c#L6479)
+  - [`src/Yajima/y_stparts.c:6486:55`](../src/Yajima/y_stparts.c#L6486)
+  - [`src/Yajima/y_stparts.c:6871:55`](../src/Yajima/y_stparts.c#L6871)
+  - [`src/Yajima/y_stparts.c:6930:55`](../src/Yajima/y_stparts.c#L6930)
+  - [`src/Yajima/y_stparts.c:6989:55`](../src/Yajima/y_stparts.c#L6989)
 
 ## `HSND_CHANNEL_VOICE` = `0x2` (2)
 
@@ -4717,15 +4717,15 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Classify all playback callers on channel 2 and compare the wait conditions.
 - Uses (18):
   - [`src/Battle/btlSupport.c:868:30`](../src/Battle/btlSupport.c#L868)
-  - [`src/Battle/btlVoice.c:391:50`](../src/Battle/btlVoice.c#L391)
-  - [`src/Battle/btlVoice.c:399:25`](../src/Battle/btlVoice.c#L399)
+  - [`src/Battle/btlVoice.c:382:50`](../src/Battle/btlVoice.c#L382)
+  - [`src/Battle/btlVoice.c:390:25`](../src/Battle/btlVoice.c#L390)
   - [`src/Event/Fcl/fclMisc.c:533:24`](../src/Event/Fcl/fclMisc.c#L533)
-  - [`src/_frFont.c:953:47`](../src/_frFont.c#L953)
-  - [`src/_frFont.c:964:47`](../src/_frFont.c#L964)
-  - [`src/_frFont.c:1116:44`](../src/_frFont.c#L1116)
-  - [`src/_frFont.c:1134:44`](../src/_frFont.c#L1134)
-  - [`src/_frFont.c:1181:44`](../src/_frFont.c#L1181)
-  - [`src/_frFont.c:1202:44`](../src/_frFont.c#L1202)
+  - [`src/_frFont.c:951:47`](../src/_frFont.c#L951)
+  - [`src/_frFont.c:962:47`](../src/_frFont.c#L962)
+  - [`src/_frFont.c:1114:44`](../src/_frFont.c#L1114)
+  - [`src/_frFont.c:1132:44`](../src/_frFont.c#L1132)
+  - [`src/_frFont.c:1179:44`](../src/_frFont.c#L1179)
+  - [`src/_frFont.c:1200:44`](../src/_frFont.c#L1200)
   - [`src/h_snd.c:600:20`](../src/h_snd.c#L600)
   - [`src/h_snd.c:614:20`](../src/h_snd.c#L614)
   - [`src/itfMesManager.c:2323:34`](../src/itfMesManager.c#L2323)
@@ -5040,25 +5040,25 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace scheduler priorities and the draw skip condition through boot and the first displayed frame.
 - Uses (2):
   - [`src/Kernel/Kwln/kwlnTask.c:242:27`](../src/Kernel/Kwln/kwlnTask.c#L242)
-  - [`src/Kosaka/Field/k_sceneDraw.c:1019:54`](../src/Kosaka/Field/k_sceneDraw.c#L1019)
+  - [`src/Kosaka/Field/k_sceneDraw.c:1009:54`](../src/Kosaka/Field/k_sceneDraw.c#L1009)
 
 ## `K_CLUMP_MAT_BLEND_SHADOW_TEST` = `0x6` (6)
 
-- `KClumpMaterialKind`: [`include/Kosaka/k_clump.h:121:5`](../include/Kosaka/k_clump.h#L121)
+- `KClumpMaterialKind`: [`include/Kosaka/k_clump.h:125:5`](../include/Kosaka/k_clump.h#L125)
 - Why: The atomic category switch queues kind 6 on list 2 for the sorted blend pass.
 - Unsure: List membership does not settle the distinguishing depth-write or shadow-test behavior in all passes.
 - Would settle it: Inspect shadow and ordinary blend passes while logging GS Z-write and alpha-test changes for lists 1 and 2.
 - Uses (1):
-  - [`src/Kosaka/k_clump.c:534:10`](../src/Kosaka/k_clump.c#L534)
+  - [`src/Kosaka/k_clump.c:524:10`](../src/Kosaka/k_clump.c#L524)
 
 ## `K_CLUMP_MAT_BLEND_ZWRITE` = `0x5` (5)
 
-- `KClumpMaterialKind`: [`include/Kosaka/k_clump.h:120:5`](../include/Kosaka/k_clump.h#L120)
+- `KClumpMaterialKind`: [`include/Kosaka/k_clump.h:124:5`](../include/Kosaka/k_clump.h#L124)
 - Why: The atomic category switch queues kind 5 on list 1 for the sorted blend pass.
 - Unsure: List membership does not settle the distinguishing depth-write or shadow-test behavior in all passes.
 - Would settle it: Inspect shadow and ordinary blend passes while logging GS Z-write and alpha-test changes for lists 1 and 2.
 - Uses (1):
-  - [`src/Kosaka/k_clump.c:529:10`](../src/Kosaka/k_clump.c#L529)
+  - [`src/Kosaka/k_clump.c:519:10`](../src/Kosaka/k_clump.c#L519)
 
 ## `MAESTRO_CUTIN_INIT` = `0x0` (0)
 
@@ -5086,12 +5086,12 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: "layered" is read from slots 1..3 blending their pose with the previous slot's. 0x02. slots 1 .. 3 are created with it (a hierarchy cloned from slot 0): mdlAnimSlotUpdate blends their pose with the previous slot's, mdlAnimSlotRelease destroys the hierarchy when it is set
 - Would settle it: Identify the flag setters and compare pose blending and attachment selection with the bit clear.
 - Uses (6):
-  - [`src/Graphics/Model/mdlManager.c:1161:24`](../src/Graphics/Model/mdlManager.c#L1161)
-  - [`src/Graphics/Model/mdlManager.c:1189:49`](../src/Graphics/Model/mdlManager.c#L1189)
-  - [`src/Graphics/Model/mdlManager.c:1214:33`](../src/Graphics/Model/mdlManager.c#L1214)
-  - [`src/Graphics/Model/mdlManager.c:2633:49`](../src/Graphics/Model/mdlManager.c#L2633)
-  - [`src/Graphics/Model/mdlManager.c:2972:59`](../src/Graphics/Model/mdlManager.c#L2972)
-  - [`src/Graphics/Model/mdlManager.c:2980:54`](../src/Graphics/Model/mdlManager.c#L2980)
+  - [`src/Graphics/Model/mdlManager.c:1143:24`](../src/Graphics/Model/mdlManager.c#L1143)
+  - [`src/Graphics/Model/mdlManager.c:1171:49`](../src/Graphics/Model/mdlManager.c#L1171)
+  - [`src/Graphics/Model/mdlManager.c:1196:33`](../src/Graphics/Model/mdlManager.c#L1196)
+  - [`src/Graphics/Model/mdlManager.c:2615:49`](../src/Graphics/Model/mdlManager.c#L2615)
+  - [`src/Graphics/Model/mdlManager.c:2954:59`](../src/Graphics/Model/mdlManager.c#L2954)
+  - [`src/Graphics/Model/mdlManager.c:2962:54`](../src/Graphics/Model/mdlManager.c#L2962)
 
 ## `MDLANIM_FLAG_NO_ATTACHMENT` = `0x20` (32)
 
@@ -5108,10 +5108,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: derived by this lane: the four named bits XYZCS | XYZ | XY | NOTARGET tested and cleared as a group; "mode" is the proposal's word and NOTARGET is not obviously a mode. 0x1e0. The four mode bits together: the controller tests them as a group and clears them when the look-at ends
 - Would settle it: Trace the look-at controller through a target change, pose construction and shadow pass.
 - Uses (4):
-  - [`src/Graphics/Model/mdlManager.c:580:43`](../src/Graphics/Model/mdlManager.c#L580)
-  - [`src/Graphics/Model/mdlManager.c:602:47`](../src/Graphics/Model/mdlManager.c#L602)
-  - [`src/Graphics/Model/mdlManager.c:939:35`](../src/Graphics/Model/mdlManager.c#L939)
-  - [`src/Graphics/Model/mdlManager.c:1220:41`](../src/Graphics/Model/mdlManager.c#L1220)
+  - [`src/Graphics/Model/mdlManager.c:562:43`](../src/Graphics/Model/mdlManager.c#L562)
+  - [`src/Graphics/Model/mdlManager.c:584:47`](../src/Graphics/Model/mdlManager.c#L584)
+  - [`src/Graphics/Model/mdlManager.c:921:35`](../src/Graphics/Model/mdlManager.c#L921)
+  - [`src/Graphics/Model/mdlManager.c:1202:41`](../src/Graphics/Model/mdlManager.c#L1202)
 
 ## `MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT` = `0x4000` (16384)
 
@@ -5120,11 +5120,11 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the name describes the data flow (set / cleared by mdlAnimSlotUpdate, read by mdlDrawPlanarShadow), not a retail word. 0x4000. mdlAnimSlotUpdate sets it when the pose was built by the look-at variant and clears it otherwise; mdlDrawPlanarShadow reads it to build the shadow pose the same way
 - Would settle it: Trace the look-at controller through a target change, pose construction and shadow pass.
 - Uses (5):
-  - [`src/Graphics/Model/mdlManager.c:941:55`](../src/Graphics/Model/mdlManager.c#L941)
-  - [`src/Graphics/Model/mdlManager.c:944:66`](../src/Graphics/Model/mdlManager.c#L944)
-  - [`src/Graphics/Model/mdlManager.c:1222:35`](../src/Graphics/Model/mdlManager.c#L1222)
-  - [`src/Graphics/Model/mdlManager.c:1225:46`](../src/Graphics/Model/mdlManager.c#L1225)
-  - [`src/Graphics/Model/mdlManager.c:2159:46`](../src/Graphics/Model/mdlManager.c#L2159)
+  - [`src/Graphics/Model/mdlManager.c:923:55`](../src/Graphics/Model/mdlManager.c#L923)
+  - [`src/Graphics/Model/mdlManager.c:926:66`](../src/Graphics/Model/mdlManager.c#L926)
+  - [`src/Graphics/Model/mdlManager.c:1204:35`](../src/Graphics/Model/mdlManager.c#L1204)
+  - [`src/Graphics/Model/mdlManager.c:1207:46`](../src/Graphics/Model/mdlManager.c#L1207)
+  - [`src/Graphics/Model/mdlManager.c:2141:46`](../src/Graphics/Model/mdlManager.c#L2141)
 
 ## `MDLLOOKAT_FLAG_SNAP` = `0x200` (512)
 
@@ -5134,10 +5134,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace the look-at controller through a target change, pose construction and shadow pass.
 - Uses (5):
   - [`src/Battle/btlUnit.c:4494:42`](../src/Battle/btlUnit.c#L4494)
-  - [`src/Graphics/Model/mdlManager.c:452:35`](../src/Graphics/Model/mdlManager.c#L452)
-  - [`src/Graphics/Model/mdlManager.c:576:38`](../src/Graphics/Model/mdlManager.c#L576)
-  - [`src/Graphics/Model/mdlManager.c:578:39`](../src/Graphics/Model/mdlManager.c#L578)
-  - [`src/Graphics/Model/mdlManager.c:4006:39`](../src/Graphics/Model/mdlManager.c#L4006)
+  - [`src/Graphics/Model/mdlManager.c:434:35`](../src/Graphics/Model/mdlManager.c#L434)
+  - [`src/Graphics/Model/mdlManager.c:558:38`](../src/Graphics/Model/mdlManager.c#L558)
+  - [`src/Graphics/Model/mdlManager.c:560:39`](../src/Graphics/Model/mdlManager.c#L560)
+  - [`src/Graphics/Model/mdlManager.c:3987:39`](../src/Graphics/Model/mdlManager.c#L3987)
 
 ## `MDL_CUE_ROW_USE_BATTLE_BANK` = `0x40000000` (1073741824)
 
@@ -5183,8 +5183,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (4):
   - [`src/Battle/btlUnit.c:3199:46`](../src/Battle/btlUnit.c#L3199)
   - [`src/Event/Fcl/fclMisc.c:1846:49`](../src/Event/Fcl/fclMisc.c#L1846)
-  - [`src/Graphics/Model/mdlEffect.c:1824:22`](../src/Graphics/Model/mdlEffect.c#L1824)
-  - [`src/Graphics/Model/mdlManager.c:3377:61`](../src/Graphics/Model/mdlManager.c#L3377)
+  - [`src/Graphics/Model/mdlEffect.c:1583:22`](../src/Graphics/Model/mdlEffect.c#L1583)
+  - [`src/Graphics/Model/mdlManager.c:3359:61`](../src/Graphics/Model/mdlManager.c#L3359)
 
 ## `MDL_EFFECT_SLOT_ADVANCE_AND_UPDATE` = `0x1` (1)
 
@@ -5217,8 +5217,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: one reader (DistortParticleProjectRecords): "distort" is that function's family. the distortion quad texture of DistortParticleProjectRecords
 - Would settle it: Inspect the texture at this index and trace all effects selecting it.
 - Uses (2):
-  - [`src/Graphics/Model/mdlEffect.c:24296:39`](../src/Graphics/Model/mdlEffect.c#L24296)
-  - [`src/Graphics/Model/mdlEffect.c:24408:39`](../src/Graphics/Model/mdlEffect.c#L24408)
+  - [`src/Graphics/Model/mdlEffect.c:23899:39`](../src/Graphics/Model/mdlEffect.c#L23899)
+  - [`src/Graphics/Model/mdlEffect.c:24008:39`](../src/Graphics/Model/mdlEffect.c#L24008)
 
 ## `MDL_EFFECT_TEX_WIND_DEFAULT` = `0x14` (20)
 
@@ -5227,9 +5227,9 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: texture 0x14 is the fallback of three wind creators: "wind" and "default" rest on those callers. the strip texture the funnel / falling funnel / spiral wind creators use when the source supplies none
 - Would settle it: Inspect the texture at this index and trace all effects selecting it.
 - Uses (3):
-  - [`src/Graphics/Model/mdlEffect.c:18573:46`](../src/Graphics/Model/mdlEffect.c#L18573)
-  - [`src/Graphics/Model/mdlEffect.c:19082:46`](../src/Graphics/Model/mdlEffect.c#L19082)
-  - [`src/Graphics/Model/mdlEffect.c:19587:46`](../src/Graphics/Model/mdlEffect.c#L19587)
+  - [`src/Graphics/Model/mdlEffect.c:18249:46`](../src/Graphics/Model/mdlEffect.c#L18249)
+  - [`src/Graphics/Model/mdlEffect.c:18754:46`](../src/Graphics/Model/mdlEffect.c#L18754)
+  - [`src/Graphics/Model/mdlEffect.c:19255:46`](../src/Graphics/Model/mdlEffect.c#L19255)
 
 ## `MDL_FLAG_KEEP_EFFECT_COLOR` = `0x80` (128)
 
@@ -5238,10 +5238,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the bit is one branch in mdlDraw (colour not pushed into the effect lists): "keep" may be the inverse of the retail intent. 0x80. mdlDraw does not push the model colour into the effect lists / slot resources and does not multiply the cue tint in while it is set
 - Would settle it: Trace a caller toggling the bit and compare colour inheritance in the affected draw passes.
 - Uses (4):
-  - [`src/Battle/btlVoice.c:4842:45`](../src/Battle/btlVoice.c#L4842)
-  - [`src/Battle/btlVoice.c:4855:56`](../src/Battle/btlVoice.c#L4855)
-  - [`src/Graphics/Model/mdlManager.c:3286:40`](../src/Graphics/Model/mdlManager.c#L3286)
-  - [`src/Graphics/Model/mdlManager.c:3318:40`](../src/Graphics/Model/mdlManager.c#L3318)
+  - [`src/Battle/btlVoice.c:4816:45`](../src/Battle/btlVoice.c#L4816)
+  - [`src/Battle/btlVoice.c:4829:56`](../src/Battle/btlVoice.c#L4829)
+  - [`src/Graphics/Model/mdlManager.c:3268:40`](../src/Graphics/Model/mdlManager.c#L3268)
+  - [`src/Graphics/Model/mdlManager.c:3300:40`](../src/Graphics/Model/mdlManager.c#L3300)
 
 ## `MDL_RMD_CHUNK_MATANIM_CHANNEL0` = `0xf0f00080` (4042260608)
 
@@ -5251,7 +5251,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace each chunk variant into material animation playback to identify what the channel selects.
 - Uses (2):
   - [`src/Graphics/Model/mdlFile.c:2874:10`](../src/Graphics/Model/mdlFile.c#L2874)
-  - [`src/Graphics/Model/mdlManager.c:4556:14`](../src/Graphics/Model/mdlManager.c#L4556)
+  - [`src/Graphics/Model/mdlManager.c:4537:14`](../src/Graphics/Model/mdlManager.c#L4537)
 
 ## `MDL_RMD_CHUNK_MATANIM_CHANNEL1` = `0xf0f00081` (4042260609)
 
@@ -5261,7 +5261,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace each chunk variant into material animation playback to identify what the channel selects.
 - Uses (2):
   - [`src/Graphics/Model/mdlFile.c:2877:10`](../src/Graphics/Model/mdlFile.c#L2877)
-  - [`src/Graphics/Model/mdlManager.c:4557:14`](../src/Graphics/Model/mdlManager.c#L4557)
+  - [`src/Graphics/Model/mdlManager.c:4538:14`](../src/Graphics/Model/mdlManager.c#L4538)
 
 ## `MDL_RMD_CHUNK_MATANIM_CHANNEL2` = `0xf0f00082` (4042260610)
 
@@ -5271,7 +5271,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace each chunk variant into material animation playback to identify what the channel selects.
 - Uses (2):
   - [`src/Graphics/Model/mdlFile.c:2880:10`](../src/Graphics/Model/mdlFile.c#L2880)
-  - [`src/Graphics/Model/mdlManager.c:4559:14`](../src/Graphics/Model/mdlManager.c#L4559)
+  - [`src/Graphics/Model/mdlManager.c:4540:14`](../src/Graphics/Model/mdlManager.c#L4540)
 
 ## `MDL_RMD_CHUNK_MATANIM_CHANNEL3` = `0xf0f00083` (4042260611)
 
@@ -5281,7 +5281,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Trace each chunk variant into material animation playback to identify what the channel selects.
 - Uses (2):
   - [`src/Graphics/Model/mdlFile.c:2883:10`](../src/Graphics/Model/mdlFile.c#L2883)
-  - [`src/Graphics/Model/mdlManager.c:4558:14`](../src/Graphics/Model/mdlManager.c#L4558)
+  - [`src/Graphics/Model/mdlManager.c:4539:14`](../src/Graphics/Model/mdlManager.c#L4539)
 
 ## `MDL_RMD_CHUNK_MATRIX_TABLE` = `0xf0f00006` (4042260486)
 
@@ -5290,7 +5290,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: "matrix table" is read from one use (mdlGetHelperMatrix); runtimeData.refCountedData holds the matrix, helper id and frame id for each entry
 - Would settle it: Match this chunk to a retail model and independently decode its record layout.
 - Uses (1):
-  - [`src/Graphics/Model/mdlManager.c:4589:14`](../src/Graphics/Model/mdlManager.c#L4589)
+  - [`src/Graphics/Model/mdlManager.c:4570:14`](../src/Graphics/Model/mdlManager.c#L4570)
 
 ## `MDL_RMD_CHUNK_PI_TEXTURE_DICTIONARY` = `0x23` (35)
 
@@ -5299,7 +5299,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: "PI" (platform independent) is read from the vendor callee RtPITexDictionaryStreamRead. RtPITexDictionaryStreamRead (platform-independent texture dictionary)
 - Would settle it: Match this chunk to a retail model and independently decode its record layout.
 - Uses (2):
-  - [`src/Graphics/Model/mdlManager.c:4426:14`](../src/Graphics/Model/mdlManager.c#L4426)
+  - [`src/Graphics/Model/mdlManager.c:4407:14`](../src/Graphics/Model/mdlManager.c#L4407)
   - [`src/Kosaka/Field/k_fldrc.c:1089:22`](../src/Kosaka/Field/k_fldrc.c#L1089)
 
 ## `MDL_SHADOW_FLAG_COLOR_SCALE` = `0x8` (8)
@@ -5311,8 +5311,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (4):
   - [`src/Battle/btlBossElizabeth.c:1104:43`](../src/Battle/btlBossElizabeth.c#L1104)
   - [`src/Battle/btlBossElizabeth.c:1124:43`](../src/Battle/btlBossElizabeth.c#L1124)
-  - [`src/Graphics/Model/mdlManager.c:2169:76`](../src/Graphics/Model/mdlManager.c#L2169)
-  - [`src/Graphics/Model/mdlManager.c:2206:86`](../src/Graphics/Model/mdlManager.c#L2206)
+  - [`src/Graphics/Model/mdlManager.c:2151:76`](../src/Graphics/Model/mdlManager.c#L2151)
+  - [`src/Graphics/Model/mdlManager.c:2188:86`](../src/Graphics/Model/mdlManager.c#L2188)
 
 ## `MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT` = `0x1` (1)
 
@@ -5322,8 +5322,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Would settle it: Compare light direction, interpolation and colour in shadow draws as this bit changes.
 - Uses (3):
   - [`src/Battle/btlMain.c:2570:53`](../src/Battle/btlMain.c#L2570)
-  - [`src/Graphics/Model/mdlEffect.c:26297:44`](../src/Graphics/Model/mdlEffect.c#L26297)
-  - [`src/Graphics/Model/mdlManager.c:2038:18`](../src/Graphics/Model/mdlManager.c#L2038)
+  - [`src/Graphics/Model/mdlEffect.c:25887:44`](../src/Graphics/Model/mdlEffect.c#L25887)
+  - [`src/Graphics/Model/mdlManager.c:2020:18`](../src/Graphics/Model/mdlManager.c#L2020)
 
 ## `MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP` = `0x10` (16)
 
@@ -5345,8 +5345,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
   - [`src/Battle/btlMain.c:2237:52`](../src/Battle/btlMain.c#L2237)
   - [`src/Battle/btlMain.c:2417:47`](../src/Battle/btlMain.c#L2417)
   - [`src/Battle/btlMain.c:2571:51`](../src/Battle/btlMain.c#L2571)
-  - [`src/Graphics/Model/mdlEffect.c:26297:80`](../src/Graphics/Model/mdlEffect.c#L26297)
-  - [`src/Graphics/Model/mdlManager.c:2044:18`](../src/Graphics/Model/mdlManager.c#L2044)
+  - [`src/Graphics/Model/mdlEffect.c:25887:80`](../src/Graphics/Model/mdlEffect.c#L25887)
+  - [`src/Graphics/Model/mdlManager.c:2026:18`](../src/Graphics/Model/mdlManager.c#L2026)
 
 ## `MDL_SHADOW_FLAG_STRAIGHT_DOWN` = `0x4` (4)
 
@@ -5357,8 +5357,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Uses (4):
   - [`src/Battle/btlMain.c:2237:83`](../src/Battle/btlMain.c#L2237)
   - [`src/Battle/btlMain.c:2570:89`](../src/Battle/btlMain.c#L2570)
-  - [`src/Graphics/Model/mdlEffect.c:26298:48`](../src/Graphics/Model/mdlEffect.c#L26298)
-  - [`src/Graphics/Model/mdlManager.c:2045:23`](../src/Graphics/Model/mdlManager.c#L2045)
+  - [`src/Graphics/Model/mdlEffect.c:25888:48`](../src/Graphics/Model/mdlEffect.c#L25888)
+  - [`src/Graphics/Model/mdlManager.c:2027:23`](../src/Graphics/Model/mdlManager.c#L2027)
 
 ## `MDL_TRACK_SELECT_OUTPUT_MODE_3` = `0x4` (4)
 
@@ -5367,7 +5367,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No scanned track used this bit and the mode reader is unidentified.
 - Would settle it: Find an authored track using this mask and trace the downstream read of output.mode.
 - Uses (1):
-  - [`src/Graphics/Model/mdlEffect.c:2172:29`](../src/Graphics/Model/mdlEffect.c#L2172)
+  - [`src/Graphics/Model/mdlEffect.c:1929:29`](../src/Graphics/Model/mdlEffect.c#L1929)
 
 ## `MIXRAID_LOADING_FILE` = `0x1` (1)
 
@@ -5577,10 +5577,10 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: one caller condition (aiLevel < persona level) and the sparkle effect: "level up" is inferred. K_Encount_UpdateBattleTask when `unit->aiLevel < datPersonaGetLevelByPcId(charId)` (the follower's level rose), together with the level-up script task: sparkles for 30 frames, then back to the previous look
 - Would settle it: Trace panel state and sparkle duration across a follower level increase and an unrelated panel update.
 - Uses (4):
-  - [`src/Kosaka/Field/k_encount.c:421:111`](../src/Kosaka/Field/k_encount.c#L421)
-  - [`src/Kosaka/k_support.c:1096:70`](../src/Kosaka/k_support.c#L1096)
-  - [`src/Kosaka/k_support.c:1108:70`](../src/Kosaka/k_support.c#L1108)
-  - [`src/h_permixefc.c:1744:10`](../src/h_permixefc.c#L1744)
+  - [`src/Kosaka/Field/k_encount.c:418:111`](../src/Kosaka/Field/k_encount.c#L418)
+  - [`src/Kosaka/k_support.c:1094:70`](../src/Kosaka/k_support.c#L1094)
+  - [`src/Kosaka/k_support.c:1106:70`](../src/Kosaka/k_support.c#L1106)
+  - [`src/h_permixefc.c:1742:10`](../src/h_permixefc.c#L1742)
 
 ## `PARTY_PNL_DRAW_KNOCKED_OUT` = `0x1` (1)
 
@@ -5589,8 +5589,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: draw mode 1 is inline tiles; "knocked out" is inferred from SetPartyPnlSubMode mapping PartyPanelMode 2 to it. the inline knocked-out tiles
 - Would settle it: Trace the party panel submode and tile selection on the corresponding status transition.
 - Uses (2):
-  - [`src/h_permixefc.c:1632:14`](../src/h_permixefc.c#L1632)
-  - [`src/h_permixefc.c:1742:26`](../src/h_permixefc.c#L1742)
+  - [`src/h_permixefc.c:1630:14`](../src/h_permixefc.c#L1630)
+  - [`src/h_permixefc.c:1740:26`](../src/h_permixefc.c#L1740)
 
 ## `PARTY_PNL_DRAW_LEVEL_UP` = `0x2` (2)
 
@@ -5599,8 +5599,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: inferred from SetPartyPnlSubMode mapping PartyPanelMode 3 to it (see PARTY_PANEL_LEVEL_UP). h_permixefcDrawPartyPnlLevelUp
 - Would settle it: Trace the party panel submode and tile selection on the corresponding status transition.
 - Uses (2):
-  - [`src/h_permixefc.c:1712:14`](../src/h_permixefc.c#L1712)
-  - [`src/h_permixefc.c:1746:26`](../src/h_permixefc.c#L1746)
+  - [`src/h_permixefc.c:1710:14`](../src/h_permixefc.c#L1710)
+  - [`src/h_permixefc.c:1744:26`](../src/h_permixefc.c#L1744)
 
 ## `PARTY_PNL_TRANSITION_RESET` = `0x2` (2)
 
@@ -5609,7 +5609,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No natural transition into this case is known.
 - Would settle it: Trace the writer entering state 2 during panel visibility or party changes.
 - Uses (1):
-  - [`src/h_permixefc.c:1829:14`](../src/h_permixefc.c#L1829)
+  - [`src/h_permixefc.c:1827:14`](../src/h_permixefc.c#L1827)
 
 ## `PERSONA_FLAG_HEART_ITEM_ROLLED` = `0x8` (8)
 
@@ -5627,13 +5627,13 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `PSC_MODEL_TRANSITION` = `0x1` (1)
 
-- `PscModelFlags`: [`include/Main/Social/gc_model.h:50:5`](../include/Main/Social/gc_model.h#L50)
+- `PscModelFlags`: [`include/Main/Social/gc_model.h:58:5`](../include/Main/Social/gc_model.h#L58)
 - Why: The panel ticks transitionTime and the model renderer tests the same bit
 - Unsure: The extra render pass may have another purpose
 - Would settle it: Compare raster 6 and the timer during a shuffle transition and steady display
 - Uses (2):
-  - [`src/Main/Battle/Panel/sfl_data.c:1372:25`](../src/Main/Battle/Panel/sfl_data.c#L1372)
-  - [`src/Main/Social/gc_model.c:287:25`](../src/Main/Social/gc_model.c#L287)
+  - [`src/Main/Battle/Panel/sfl_data.c:1366:25`](../src/Main/Battle/Panel/sfl_data.c#L1366)
+  - [`src/Main/Social/gc_model.c:255:25`](../src/Main/Social/gc_model.c#L255)
 
 ## `PS_LABEL_MODE_BOOK_DETAIL` = `0x3` (3)
 
@@ -5876,8 +5876,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Transition marker meaning on special card not traced.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Observe the extra range card on a run with BrCardWork bit 0x2000.
 - Uses (2):
-  - [`src/Main/Battle/Result/sfl_root.c:418:29`](../src/Main/Battle/Result/sfl_root.c#L418)
-  - [`src/Main/Battle/Result/sfl_root.c:626:28`](../src/Main/Battle/Result/sfl_root.c#L626)
+  - [`src/Main/Battle/Result/sfl_root.c:416:29`](../src/Main/Battle/Result/sfl_root.c#L416)
+  - [`src/Main/Battle/Result/sfl_root.c:624:28`](../src/Main/Battle/Result/sfl_root.c#L624)
 
 ## `SFL_BUILD_PERSONA_TRANSITION_PENDING` = `0x2` (2)
 
@@ -5886,8 +5886,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Transition marker meaning on special card not traced.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Observe the extra range card on a run with BrCardWork bit 0x2000.
 - Uses (2):
-  - [`src/Main/Battle/Result/sfl_root.c:405:49`](../src/Main/Battle/Result/sfl_root.c#L405)
-  - [`src/Main/Battle/Result/sfl_root.c:628:35`](../src/Main/Battle/Result/sfl_root.c#L628)
+  - [`src/Main/Battle/Result/sfl_root.c:403:49`](../src/Main/Battle/Result/sfl_root.c#L403)
+  - [`src/Main/Battle/Result/sfl_root.c:626:35`](../src/Main/Battle/Result/sfl_root.c#L626)
 
 ## `SFL_PICK_OPEN_GROUP` = `0x2` (2)
 
@@ -5896,8 +5896,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Names follow queued command; not script opcodes.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Trace stack depth and queue action types during generated shuffle.
 - Uses (2):
-  - [`src/Main/Battle/Result/sfl_root.c:940:14`](../src/Main/Battle/Result/sfl_root.c#L940)
-  - [`src/Main/Battle/Result/sfl_root.c:953:14`](../src/Main/Battle/Result/sfl_root.c#L953)
+  - [`src/Main/Battle/Result/sfl_root.c:938:14`](../src/Main/Battle/Result/sfl_root.c#L938)
+  - [`src/Main/Battle/Result/sfl_root.c:951:14`](../src/Main/Battle/Result/sfl_root.c#L951)
 
 ## `SFL_PICK_SHUFFLE` = `0x3` (3)
 
@@ -5906,8 +5906,8 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: Names follow queued command; not script opcodes.
 - Would settle it: Route: Win unskipped Shuffle Time; include an over-level card, accept double and repeat declining. Log: first callback before clear, card flags, extra slot/count, stack depth, generated command, card index/level, state and prompt result; find actual 2000h writer. Specific check: Trace stack depth and queue action types during generated shuffle.
 - Uses (2):
-  - [`src/Main/Battle/Result/sfl_root.c:946:14`](../src/Main/Battle/Result/sfl_root.c#L946)
-  - [`src/Main/Battle/Result/sfl_root.c:960:14`](../src/Main/Battle/Result/sfl_root.c#L960)
+  - [`src/Main/Battle/Result/sfl_root.c:944:14`](../src/Main/Battle/Result/sfl_root.c#L944)
+  - [`src/Main/Battle/Result/sfl_root.c:958:14`](../src/Main/Battle/Result/sfl_root.c#L958)
 
 ## `SFL_PSEL_SUB_RETURN_DELAY` = `0x3` (3)
 
@@ -5916,7 +5916,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The cancel path was not observed in a trace
 - Would settle it: Cancel from a full persona list and trace substate and preview alpha
 - Uses (1):
-  - [`src/Main/Social/sfl_psel.c:246:18`](../src/Main/Social/sfl_psel.c#L246)
+  - [`src/Main/Social/sfl_psel.c:244:18`](../src/Main/Social/sfl_psel.c#L244)
 
 ## `SFL_PSEL_SUB_RETURN_RESET` = `0x4` (4)
 
@@ -5925,28 +5925,28 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: The cancel path was not observed in a trace
 - Would settle it: Cancel from a full persona list and trace the return to substate zero
 - Uses (1):
-  - [`src/Main/Social/sfl_psel.c:249:18`](../src/Main/Social/sfl_psel.c#L249)
+  - [`src/Main/Social/sfl_psel.c:247:18`](../src/Main/Social/sfl_psel.c#L247)
 
 ## `SKILL_SUPPORT_END` = `0x100` (256)
 
-- `CampSupportSkillRange`: [`src/Camp/_h_camp_system.c:2861:5`](../src/Camp/_h_camp_system.c#L2861)
+- `CampSupportSkillRange`: [`src/Camp/_h_camp_system.c:2837:5`](../src/Camp/_h_camp_system.c#L2837)
 - Why: The camp sort groups IDs from Dia through the entry before Summer Dream ahead of other skills
 - Unsure: Support may not describe every skill in the sorted range
 - Would settle it: Compare the displayed sort order with usable skills at both edges of the range
 - Uses (2):
-  - [`src/Camp/_h_camp_system.c:3400:81`](../src/Camp/_h_camp_system.c#L3400)
-  - [`src/Camp/_h_camp_system.c:3401:81`](../src/Camp/_h_camp_system.c#L3401)
+  - [`src/Camp/_h_camp_system.c:3375:81`](../src/Camp/_h_camp_system.c#L3375)
+  - [`src/Camp/_h_camp_system.c:3376:81`](../src/Camp/_h_camp_system.c#L3376)
 
 ## `SKILL_SUPPORT_FIRST` = `0xc0` (192)
 
-- `CampSupportSkillRange`: [`src/Camp/_h_camp_system.c:2860:5`](../src/Camp/_h_camp_system.c#L2860)
+- `CampSupportSkillRange`: [`src/Camp/_h_camp_system.c:2836:5`](../src/Camp/_h_camp_system.c#L2836)
 - Why: The camp sort groups IDs from Dia through the entry before Summer Dream ahead of other skills
 - Unsure: Support may not describe every skill in the sorted range
 - Would settle it: Compare the displayed sort order with usable skills at both edges of the range
 - Uses (3):
-  - [`src/Camp/_h_camp_system.c:3400:38`](../src/Camp/_h_camp_system.c#L3400)
-  - [`src/Camp/_h_camp_system.c:3401:40`](../src/Camp/_h_camp_system.c#L3401)
-  - [`src/Camp/_h_camp_system.c:3412:43`](../src/Camp/_h_camp_system.c#L3412)
+  - [`src/Camp/_h_camp_system.c:3375:38`](../src/Camp/_h_camp_system.c#L3375)
+  - [`src/Camp/_h_camp_system.c:3376:40`](../src/Camp/_h_camp_system.c#L3376)
+  - [`src/Camp/_h_camp_system.c:3387:43`](../src/Camp/_h_camp_system.c#L3387)
 
 ## `THUNDER_KIND_BOLT` = `0x1` (1)
 
@@ -5979,7 +5979,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: the P4 "Tlp" prefix cannot be checked in P3 (no TLP0 magic test); the effect (scale 2.0 instead of 1.0) is read. result->scale = 2.0f, else 1.0f
 - Would settle it: Identify the P3 texture format and confirm the flag in a labelled file header.
 - Uses (1):
-  - [`src/Graphics/Model/mdlEffect.c:2349:37`](../src/Graphics/Model/mdlEffect.c#L2349)
+  - [`src/Graphics/Model/mdlEffect.c:2106:37`](../src/Graphics/Model/mdlEffect.c#L2106)
 
 ## `UNIT_FLAG_ALWAYS_HIT` = `0x80` (128)
 
@@ -6012,113 +6012,113 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_ENE_CHASE_ALT_DIRECT_PLAN` = `0x7` (7)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1185:5`](../include/Yajima/y_misc_internal.h#L1185)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1182:5`](../include/Yajima/y_misc_internal.h#L1182)
 - Why: The alternate chase handler plans and tracks direct movement here; the corresponding open-field labels do nothing.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (4):
-  - [`src/Yajima/y_stparts.c:4108:75`](../src/Yajima/y_stparts.c#L4108)
-  - [`src/Yajima/y_stparts.c:4112:29`](../src/Yajima/y_stparts.c#L4112)
-  - [`src/Yajima/y_stparts.c:4519:10`](../src/Yajima/y_stparts.c#L4519)
-  - [`src/Yajima/y_stparts.c:5278:10`](../src/Yajima/y_stparts.c#L5278)
+  - [`src/Yajima/y_stparts.c:4107:75`](../src/Yajima/y_stparts.c#L4107)
+  - [`src/Yajima/y_stparts.c:4111:29`](../src/Yajima/y_stparts.c#L4111)
+  - [`src/Yajima/y_stparts.c:4518:10`](../src/Yajima/y_stparts.c#L4518)
+  - [`src/Yajima/y_stparts.c:5277:10`](../src/Yajima/y_stparts.c#L5277)
 
 ## `Y_ENE_CHASE_ALT_DIRECT_TRACK` = `0x8` (8)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1186:5`](../include/Yajima/y_misc_internal.h#L1186)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1183:5`](../include/Yajima/y_misc_internal.h#L1183)
 - Why: The alternate chase handler plans and tracks direct movement here; the corresponding open-field labels do nothing.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (2):
-  - [`src/Yajima/y_stparts.c:4520:10`](../src/Yajima/y_stparts.c#L4520)
-  - [`src/Yajima/y_stparts.c:5307:10`](../src/Yajima/y_stparts.c#L5307)
+  - [`src/Yajima/y_stparts.c:4519:10`](../src/Yajima/y_stparts.c#L4519)
+  - [`src/Yajima/y_stparts.c:5306:10`](../src/Yajima/y_stparts.c#L5306)
 
 ## `Y_ENE_CHASE_ALT_RADIUS_PLAN` = `0x9` (9)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1187:5`](../include/Yajima/y_misc_internal.h#L1187)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1184:5`](../include/Yajima/y_misc_internal.h#L1184)
 - Why: The alternate chase handler checks the spawn radius and tracks the route back.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:5327:10`](../src/Yajima/y_stparts.c#L5327)
+  - [`src/Yajima/y_stparts.c:5326:10`](../src/Yajima/y_stparts.c#L5326)
 
 ## `Y_ENE_CHASE_ALT_RADIUS_TRACK` = `0xa` (10)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1188:5`](../include/Yajima/y_misc_internal.h#L1188)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1185:5`](../include/Yajima/y_misc_internal.h#L1185)
 - Why: The alternate chase handler checks the spawn radius and tracks the route back.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:5356:10`](../src/Yajima/y_stparts.c#L5356)
+  - [`src/Yajima/y_stparts.c:5355:10`](../src/Yajima/y_stparts.c#L5355)
 
 ## `Y_ENE_CHASE_HOLD` = `0x10` (16)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1193:5`](../include/Yajima/y_misc_internal.h#L1193)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1190:5`](../include/Yajima/y_misc_internal.h#L1190)
 - Why: The chase switch does nothing in this state, before the return plan.
 - Unsure: State 16 is entered as the death effect starts; whether it is a deliberate hold or a dead-end is unknown.
 - Would settle it: Trace chaseState 15 to 16 and the lifetime of the enemy task after the death effect is created at y_stparts.c:4214.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:4223:10`](../src/Yajima/y_stparts.c#L4223)
+  - [`src/Yajima/y_stparts.c:4222:10`](../src/Yajima/y_stparts.c#L4222)
 
 ## `Y_ENE_CHASE_PLAN_RETURN` = `0x11` (17)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1194:5`](../include/Yajima/y_misc_internal.h#L1194)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1191:5`](../include/Yajima/y_misc_internal.h#L1191)
 - Why: The chase switch calls Y_StParts_PlanEneReturnRoute in this state.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:4225:10`](../src/Yajima/y_stparts.c#L4225)
+  - [`src/Yajima/y_stparts.c:4224:10`](../src/Yajima/y_stparts.c#L4224)
 
 ## `Y_ENE_CHASE_WAIT_TASK` = `0x17` (23)
 
-- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1200:5`](../include/Yajima/y_misc_internal.h#L1200)
+- `YEneChaseState`: [`include/Yajima/y_misc_internal.h:1197:5`](../include/Yajima/y_misc_internal.h#L1197)
 - Why: The chase step waits for work->waitTask to disappear before resuming.
 - Unsure: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
 - Would settle it: Log enemy +3 with mode 3, targetPc, mover points and LOS in grid and open field; specifically distinguish ALT vs direct and edge branches.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:4364:10`](../src/Yajima/y_stparts.c#L4364)
+  - [`src/Yajima/y_stparts.c:4363:10`](../src/Yajima/y_stparts.c#L4363)
 
 ## `Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE` = `0x5` (5)
-
-- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1210:5`](../include/Yajima/y_misc_internal.h#L1210)
-- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
-- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
-- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
-- Uses (2):
-  - [`src/Yajima/y_stparts.c:3913:10`](../src/Yajima/y_stparts.c#L3913)
-  - [`src/Yajima/y_stparts.c:4042:10`](../src/Yajima/y_stparts.c#L4042)
-
-## `Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT` = `0x6` (6)
-
-- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1211:5`](../include/Yajima/y_misc_internal.h#L1211)
-- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
-- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
-- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
-- Uses (2):
-  - [`src/Yajima/y_stparts.c:3923:10`](../src/Yajima/y_stparts.c#L3923)
-  - [`src/Yajima/y_stparts.c:4049:10`](../src/Yajima/y_stparts.c#L4049)
-
-## `Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY` = `0x9` (9)
-
-- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1214:5`](../include/Yajima/y_misc_internal.h#L1214)
-- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
-- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
-- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
-- Uses (1):
-  - [`src/Yajima/y_stparts.c:4065:10`](../src/Yajima/y_stparts.c#L4065)
-
-## `Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE` = `0x2` (2)
 
 - `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1207:5`](../include/Yajima/y_misc_internal.h#L1207)
 - Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
 - Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
 - Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
 - Uses (2):
-  - [`src/Yajima/y_stparts.c:3853:10`](../src/Yajima/y_stparts.c#L3853)
-  - [`src/Yajima/y_stparts.c:4029:10`](../src/Yajima/y_stparts.c#L4029)
+  - [`src/Yajima/y_stparts.c:3912:10`](../src/Yajima/y_stparts.c#L3912)
+  - [`src/Yajima/y_stparts.c:4041:10`](../src/Yajima/y_stparts.c#L4041)
+
+## `Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT` = `0x6` (6)
+
+- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1208:5`](../include/Yajima/y_misc_internal.h#L1208)
+- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
+- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
+- Uses (2):
+  - [`src/Yajima/y_stparts.c:3922:10`](../src/Yajima/y_stparts.c#L3922)
+  - [`src/Yajima/y_stparts.c:4048:10`](../src/Yajima/y_stparts.c#L4048)
+
+## `Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY` = `0x9` (9)
+
+- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1211:5`](../include/Yajima/y_misc_internal.h#L1211)
+- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
+- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
+- Uses (1):
+  - [`src/Yajima/y_stparts.c:4064:10`](../src/Yajima/y_stparts.c#L4064)
+
+## `Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE` = `0x2` (2)
+
+- `YEneWanderState`: [`include/Yajima/y_misc_internal.h:1204:5`](../include/Yajima/y_misc_internal.h#L1204)
+- Why: Grid 2 builds target, 3 queues and 4 adds wait. 5..8 form return route. Open-field 2 tracks a move, 5 queues and 6 waits; 9 counts alertTimer toward pursuit. 3/4/7/8 are empty there.
+- Unsure: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+- Would settle it: Track +4 with spawn point and mover queue on grid and open field; prefer per-function split at 2,5,6 if scope tool supports it.
+- Uses (2):
+  - [`src/Yajima/y_stparts.c:3852:10`](../src/Yajima/y_stparts.c#L3852)
+  - [`src/Yajima/y_stparts.c:4028:10`](../src/Yajima/y_stparts.c#L4028)
 
 ## `Y_EXPLORE_LEFT_HAND` = `0x0` (0)
 
-- `YExplorePreference`: [`include/Yajima/y_misc_internal.h:1249:5`](../include/Yajima/y_misc_internal.h#L1249)
+- `YExplorePreference`: [`include/Yajima/y_misc_internal.h:1246:5`](../include/Yajima/y_misc_internal.h#L1246)
 - Why: This phase dispatches to Y_Misc_PickFollowerDirectionLeftHand.
 - Unsure: The policy is inferred from the picker rather than observed on a route.
 - Would settle it: Trace a follower through maze intersections with phase zero.
@@ -6127,7 +6127,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_EXPLORE_RIGHT_HAND` = `0x1` (1)
 
-- `YExplorePreference`: [`include/Yajima/y_misc_internal.h:1250:5`](../include/Yajima/y_misc_internal.h#L1250)
+- `YExplorePreference`: [`include/Yajima/y_misc_internal.h:1247:5`](../include/Yajima/y_misc_internal.h#L1247)
 - Why: This phase dispatches to Y_Misc_PickFollowerDirectionRightHand.
 - Unsure: The policy is inferred from the picker rather than observed on a route.
 - Would settle it: Trace a follower through maze intersections with phase one.
@@ -6136,7 +6136,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_EXPLORE_STEP_PICK_LEAST_VISITED` = `0x4` (4)
 
-- `YExploreState`: [`include/Yajima/y_misc_internal.h:1240:5`](../include/Yajima/y_misc_internal.h#L1240)
+- `YExploreState`: [`include/Yajima/y_misc_internal.h:1237:5`](../include/Yajima/y_misc_internal.h#L1237)
 - Why: Direction switch builds next target, queue move and mark visit; least-visited choice loops to 2. 6 seeks an object, 7 reports opening and starts cleanup, 8 waits then resumes follow/explore.
 - Unsure: The least-visited picking routine is itself provisional; blocked-neighbor and tie handling are unconfirmed.
 - Would settle it: Exercise a blocked neighbor, tied minimum and uniquely least-visited open cell, comparing the direction returned in exploreState 4.
@@ -6145,39 +6145,39 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_KYOTO_NPC_PHASE_TURN_BACK` = `0x6` (6)
 
-- `YKyotoNpcPhase`: [`include/Yajima/y_misc_internal.h:1223:5`](../include/Yajima/y_misc_internal.h#L1223)
+- `YKyotoNpcPhase`: [`include/Yajima/y_misc_internal.h:1220:5`](../include/Yajima/y_misc_internal.h#L1220)
 - Why: After wait-task expiry: queue turn to anchor, wait turn then beat, set icon 2, wait beat then post-icon delay, turn to resource/step, restore mover queue and wait for peers.
 - Unsure: The slot-dependent turn target may be a resource rather than the old patrol heading.
 - Would settle it: Trace Kyoto hide mode with slots 1 and 3 and resources 0x4402/3 to confirm turn-back target.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:7311:35`](../src/Yajima/y_stparts.c#L7311)
+  - [`src/Yajima/y_stparts.c:7310:35`](../src/Yajima/y_stparts.c#L7310)
 
 ## `Y_KYOTO_NPC_SCRIPT_HOLD` = `0x5` (5)
 
-- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1232:5`](../include/Yajima/y_misc_internal.h#L1232)
+- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1229:5`](../include/Yajima/y_misc_internal.h#L1229)
 - Why: The Kyoto NPC script state has an empty case alongside the search-ended case.
+- Unsure: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
+- Would settle it: Watch scriptTask creation/clearing and state 4 vs 5/6 for the final and intermediate Kyoto rounds.
+- Uses (1):
+  - [`src/Yajima/y_stparts.c:7362:14`](../src/Yajima/y_stparts.c#L7362)
+
+## `Y_KYOTO_NPC_SEARCH_ENDED` = `0x6` (6)
+
+- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1230:5`](../include/Yajima/y_misc_internal.h#L1230)
+- Why: FinishKyotoNpcSearch writes this state; the switch leaves the NPC idle.
 - Unsure: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
 - Would settle it: Watch scriptTask creation/clearing and state 4 vs 5/6 for the final and intermediate Kyoto rounds.
 - Uses (1):
   - [`src/Yajima/y_stparts.c:7363:14`](../src/Yajima/y_stparts.c#L7363)
 
-## `Y_KYOTO_NPC_SEARCH_ENDED` = `0x6` (6)
-
-- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1233:5`](../include/Yajima/y_misc_internal.h#L1233)
-- Why: FinishKyotoNpcSearch writes this state; the switch leaves the NPC idle.
-- Unsure: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
-- Would settle it: Watch scriptTask creation/clearing and state 4 vs 5/6 for the final and intermediate Kyoto rounds.
-- Uses (1):
-  - [`src/Yajima/y_stparts.c:7364:14`](../src/Yajima/y_stparts.c#L7364)
-
 ## `Y_KYOTO_NPC_WAIT_SCRIPT` = `0x4` (4)
 
-- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1231:5`](../include/Yajima/y_misc_internal.h#L1231)
+- `YKyotoNpcState`: [`include/Yajima/y_misc_internal.h:1228:5`](../include/Yajima/y_misc_internal.h#L1228)
 - Why: 2 advances slot-dependent waypoint loops; 3 waits for idle and creates a script, 4 waits and unlocks. 5/6 empty labels; 6 written by FinishKyotoNpcSearch at 7682.
 - Unsure: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
 - Would settle it: Watch scriptTask creation/clearing and state 4 vs 5/6 for the final and intermediate Kyoto rounds.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:7471:14`](../src/Yajima/y_stparts.c#L7471)
+  - [`src/Yajima/y_stparts.c:7470:14`](../src/Yajima/y_stparts.c#L7470)
 
 ## `Y_LMAP_MENU_SELECTION_RELEASED` = `0xa` (10)
 
@@ -6190,7 +6190,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_LMAP_MODEL_DRAW_DESTINATION_ONLY` = `0x4` (4)
 
-- `YLmapModelState`: [`include/Yajima/y_misc_internal.h:1067:5`](../include/Yajima/y_misc_internal.h#L1067)
+- `YLmapModelState`: [`include/Yajima/y_misc_internal.h:1064:5`](../include/Yajima/y_misc_internal.h#L1064)
 - Why: Model task draws B[current] and A[highlight] in 2, A alone in 3, B[destination] in 4. Move task also has 2: draws final model and signals moveDone. Busy predicate is state != 2; confirm writes 3.
 - Unsure: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
 - Would settle it: Capture highlighted and destination layers separately during model state 3 vs 4.
@@ -6199,7 +6199,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_LMAP_MODEL_DRAW_HIGHLIGHT_ONLY` = `0x3` (3)
 
-- `YLmapModelState`: [`include/Yajima/y_misc_internal.h:1066:5`](../include/Yajima/y_misc_internal.h#L1066)
+- `YLmapModelState`: [`include/Yajima/y_misc_internal.h:1063:5`](../include/Yajima/y_misc_internal.h#L1063)
 - Why: Model task draws B[current] and A[highlight] in 2, A alone in 3, B[destination] in 4. Move task also has 2: draws final model and signals moveDone. Busy predicate is state != 2; confirm writes 3.
 - Unsure: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
 - Would settle it: Capture highlighted and destination layers separately during model state 3 vs 4.
@@ -6226,7 +6226,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_0` = `0x3` (3)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1151:5`](../include/Yajima/y_misc_internal.h#L1151)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1148:5`](../include/Yajima/y_misc_internal.h#L1148)
 - Why: The small-map loader polls texture slot 0 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6235,7 +6235,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_1` = `0x4` (4)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1152:5`](../include/Yajima/y_misc_internal.h#L1152)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1149:5`](../include/Yajima/y_misc_internal.h#L1149)
 - Why: The small-map loader polls texture slot 1 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6244,7 +6244,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_2` = `0x5` (5)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1153:5`](../include/Yajima/y_misc_internal.h#L1153)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1150:5`](../include/Yajima/y_misc_internal.h#L1150)
 - Why: The small-map loader polls texture slot 2 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6253,7 +6253,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_3` = `0x6` (6)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1154:5`](../include/Yajima/y_misc_internal.h#L1154)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1151:5`](../include/Yajima/y_misc_internal.h#L1151)
 - Why: The small-map loader polls texture slot 3 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6262,7 +6262,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_4` = `0x7` (7)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1155:5`](../include/Yajima/y_misc_internal.h#L1155)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1152:5`](../include/Yajima/y_misc_internal.h#L1152)
 - Why: The small-map loader polls texture slot 4 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6271,7 +6271,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_5` = `0x8` (8)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1156:5`](../include/Yajima/y_misc_internal.h#L1156)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1153:5`](../include/Yajima/y_misc_internal.h#L1153)
 - Why: The small-map loader polls texture slot 5 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6280,7 +6280,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_6` = `0x9` (9)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1157:5`](../include/Yajima/y_misc_internal.h#L1157)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1154:5`](../include/Yajima/y_misc_internal.h#L1154)
 - Why: The small-map loader polls texture slot 6 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6289,7 +6289,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_7` = `0xa` (10)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1158:5`](../include/Yajima/y_misc_internal.h#L1158)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1155:5`](../include/Yajima/y_misc_internal.h#L1155)
 - Why: The small-map loader polls texture slot 7 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6298,7 +6298,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SMAP_TAKE_TEXTURE_8` = `0xb` (11)
 
-- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1159:5`](../include/Yajima/y_misc_internal.h#L1159)
+- `YSmapDrawState`: [`include/Yajima/y_misc_internal.h:1156:5`](../include/Yajima/y_misc_internal.h#L1156)
 - Why: The small-map loader polls texture slot 8 in the consecutive slot 0 through 8 sequence.
 - Unsure: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
 - Would settle it: Find caller or runtime transition entering legacy 3..11, and verify the pack assets in each returned texture slot.
@@ -6307,7 +6307,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SPRITE_GEOM_RECT_FULL_UV` = `0x2` (2)
 
-- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1058:5`](../include/Yajima/y_misc_internal.h#L1058)
+- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1055:5`](../include/Yajima/y_misc_internal.h#L1055)
 - Why: The selector actually controls UV and geometry, not blend factors. 2 uses rect dimensions and 0..1 UV; 3 uses width/height and u1/v1; 4 iterates scanlines.
 - Unsure: No independent producer distinguishes these geometry variants yet.
 - Would settle it: Match a sprite creator writing each value to its generated TMX dimensions and drawn lines.
@@ -6316,7 +6316,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SPRITE_GEOM_SCANLINES` = `0x4` (4)
 
-- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1060:5`](../include/Yajima/y_misc_internal.h#L1060)
+- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1057:5`](../include/Yajima/y_misc_internal.h#L1057)
 - Why: The selector actually controls UV and geometry, not blend factors. 2 uses rect dimensions and 0..1 UV; 3 uses width/height and u1/v1; 4 iterates scanlines.
 - Unsure: No independent producer distinguishes these geometry variants yet.
 - Would settle it: Match a sprite creator writing each value to its generated TMX dimensions and drawn lines.
@@ -6325,7 +6325,7 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_SPRITE_GEOM_SIZE_PARTIAL_UV` = `0x3` (3)
 
-- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1059:5`](../include/Yajima/y_misc_internal.h#L1059)
+- `YSpriteGeometry`: [`include/Yajima/y_misc_internal.h:1056:5`](../include/Yajima/y_misc_internal.h#L1056)
 - Why: The selector actually controls UV and geometry, not blend factors. 2 uses rect dimensions and 0..1 UV; 3 uses width/height and u1/v1; 4 iterates scanlines.
 - Unsure: No independent producer distinguishes these geometry variants yet.
 - Would settle it: Match a sprite creator writing each value to its generated TMX dimensions and drawn lines.
@@ -6334,18 +6334,18 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 
 ## `Y_STRATUM_FADE_OUT` = `0x2e` (46)
 
-- `YStratumState`: [`include/Yajima/y_misc_internal.h:1114:5`](../include/Yajima/y_misc_internal.h#L1114)
+- `YStratumState`: [`include/Yajima/y_misc_internal.h:1111:5`](../include/Yajima/y_misc_internal.h#L1111)
 - Why: After stratum selection this phase starts H_Fade_FadeOut.
 - Unsure: The mapping between this screen transition and the panel, floor list or first/new block branch is not independently confirmed.
 - Would settle it: Trace +0 and screenMode/newBlockFlag through each stratum branch, including first-block versus later-block presentation and cancellation; capture sprites per transition.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:2834:10`](../src/Yajima/y_stparts.c#L2834)
+  - [`src/Yajima/y_stparts.c:2833:10`](../src/Yajima/y_stparts.c#L2833)
 
 ## `Y_TIME_LIMIT_STATE_SHRINK` = `0x5` (5)
 
-- `YTimeLimitState`: [`include/Yajima/y_misc_internal.h:1175:5`](../include/Yajima/y_misc_internal.h#L1175)
+- `YTimeLimitState`: [`include/Yajima/y_misc_internal.h:1172:5`](../include/Yajima/y_misc_internal.h#L1172)
 - Why: startRequested begins scale .1 to 1, 4 draws and updates countdown, then 1 to .1, 6 stops. 7 is empty.
 - Unsure: A scale reduction is visible; its live teardown request and relationship to completion are unproven.
 - Would settle it: Observe request for shrinking or state 7 via clock teardown; confirm any role beyond scale/empty.
 - Uses (1):
-  - [`src/Yajima/y_stparts.c:8138:10`](../src/Yajima/y_stparts.c#L8138)
+  - [`src/Yajima/y_stparts.c:8137:10`](../src/Yajima/y_stparts.c#L8137)

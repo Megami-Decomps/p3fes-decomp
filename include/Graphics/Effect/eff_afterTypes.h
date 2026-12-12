@@ -23,7 +23,7 @@ struct RuntimeWork
     u32 completedFlags;
     u32 state;
     void* phase;
-    void* selection;
+    struct RuntimeSelectedPair* selection; /* 0x14: cached endpoints */
     RuntimeSampleObject* currentObject;
     u32 count;
     void* owner;

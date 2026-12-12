@@ -269,8 +269,8 @@ typedef struct EffHlpWork
     u32 count;       // 0x28
     u8 pad[4];       // 0x2C
     EffHlpData data; // 0x30
-    u32 *list;       // 0x98
-    u32 *listAlloc;  // 0x9C
+    struct MdlEffectRoot **list;      // 0x98
+    struct MdlEffectRoot **listAlloc; // 0x9C
     Model *model; // 0xA0
 } EffHlpWork;        // 0xA4
 
@@ -453,8 +453,6 @@ typedef struct MdlEffectObject {
     u_long128 orientation;
     u8 pad60[4];
     u32 packedColor;
-    u8 pad68[0x1c];
-    u32 frameCount;
 } MdlEffectObject;
 
 /* Common fields read by the kind-specific scale appliers. Parameter meaning

@@ -105,6 +105,7 @@ typedef struct BcmWork
 
 /* Battle command work area shared by the command and panel callbacks. */
 extern BcmWork* gBcmWork;
+void bcmInit(BcmWork* work);
 
 u32 bcmIsItemUsable(u32 id);
 void bcmInitCommandPanelEntries(BpListWork* panel);

@@ -72,12 +72,12 @@ void K_Data_LoadFldMainScript()
     cdvd = H_Cdvd_Request(buffer, HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(cdvd);
 
-    scrSize = cdvd->fileSize;
+    scrSize = cdvd->request.fileSize;
     scrMemory = gFldScrMemory = RwCalloc(1, scrSize, rwMEMHINTDUR_GLOBAL);
-    gFldScrSize = cdvd->fileSize;
-    scrSize = cdvd->fileSize;
+    gFldScrSize = cdvd->request.fileSize;
+    scrSize = cdvd->request.fileSize;
 
-    memcpy(scrMemory, cdvd->fileMemory, (s32)scrSize);
+    memcpy(scrMemory, cdvd->request.fileMemory, (s32)scrSize);
 
     H_Cdvd_Destroy(cdvd);
 }
@@ -91,10 +91,10 @@ void K_Data_LoadFukaScript(void)
 
     request = H_Cdvd_Request("field/script/fuka.bf", HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(request);
-    fileSize = request->fileSize;
+    fileSize = request->request.fileSize;
     memory = gFldFukaScript = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-    fileSize = request->fileSize;
-    memcpy(memory, request->fileMemory, (s32)fileSize);
+    fileSize = request->request.fileSize;
+    memcpy(memory, request->request.fileMemory, (s32)fileSize);
     H_Cdvd_Destroy(request);
 }
 
@@ -119,12 +119,12 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode)
     cdvd = H_Cdvd_Request(buffer, HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(cdvd);
 
-    fileSize = cdvd->fileSize;
+    fileSize = cdvd->request.fileSize;
 
     K_ASSERT(fileSize < 0x2000, 170);
 
-    fileSize = cdvd->fileSize;
-    memcpy(gFldDngFloorsData, cdvd->fileMemory, fileSize);
+    fileSize = cdvd->request.fileSize;
+    memcpy(gFldDngFloorsData, cdvd->request.fileMemory, fileSize);
 
     H_Cdvd_Destroy(cdvd);
 }
@@ -162,8 +162,8 @@ void K_Data_CreateFldBaseMdl()
 
     gFldBaseMdl = mdlCreateFromRmdMemory(MODEL_TYPE_FLD,
                                          2000,
-                                         cdvd->fileMemory,
-                                         cdvd->fileSize,
+                                         cdvd->request.fileMemory,
+                                         cdvd->request.fileSize,
                                          MDL_READASYNC);
 
     // ??? never destroying the cdvd
@@ -212,12 +212,12 @@ void* K_Data_UpdateReadStartupDataTask(KwlnTask* task)
             else
             {
                 u32 size;
-                if (request->fileSize >= 0x2000)
+                if (request->request.fileSize >= 0x2000)
                 {
                     K_Assert("k_data.c", 0xcd);
                 }
-                size = request->fileSize;
-                memcpy(gFldDngFloorsData, request->fileMemory, size);
+                size = request->request.fileSize;
+                memcpy(gFldDngFloorsData, request->request.fileMemory, size);
                 H_Cdvd_Destroy(request);
                 complete = 1;
             }
@@ -331,10 +331,10 @@ u32 K_Data_InstallPackData(HCdvd* request)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            s32 fileSize = request->fileSize;
+            s32 fileSize = request->request.fileSize;
             K_Field_Get()->packData = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-            fileSize = request->fileSize;
-            memcpy(K_Field_Get()->packData, request->fileMemory, fileSize);
+            fileSize = request->request.fileSize;
+            memcpy(K_Field_Get()->packData, request->request.fileMemory, fileSize);
             data = K_Field_Get()->packData;
             K_Field_Get()->packCount = data->recordCount;
             K_Field_Get()->packRecords = (FldPackRecord*)(data + 1);
@@ -506,10 +506,10 @@ u32 K_Data_InstallNmScript(HCdvd* request)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            s32 fileSize = request->fileSize;
+            s32 fileSize = request->request.fileSize;
             K_Field_Get()->nmScript = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-            fileSize = request->fileSize;
-            memcpy(K_Field_Get()->nmScript, request->fileMemory, fileSize);
+            fileSize = request->request.fileSize;
+            memcpy(K_Field_Get()->nmScript, request->request.fileMemory, fileSize);
             H_Cdvd_Destroy(request);
             return true;
         }
@@ -586,11 +586,11 @@ u32 K_Data_InstallNsScript(HCdvd* request)
     {
         if (H_Cdvd_IsFileLoaded(request) != 0)
         {
-            s32 fileSize = request->fileSize;
+            s32 fileSize = request->request.fileSize;
             K_Field_Get()->nsScript = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-            K_Field_Get()->nsScriptSize = request->fileSize;
-            fileSize = request->fileSize;
-            memcpy(K_Field_Get()->nsScript, request->fileMemory, fileSize);
+            K_Field_Get()->nsScriptSize = request->request.fileSize;
+            fileSize = request->request.fileSize;
+            memcpy(K_Field_Get()->nsScript, request->request.fileMemory, fileSize);
             H_Cdvd_Destroy(request);
             return true;
         }
@@ -647,11 +647,11 @@ void K_Data_LoadComuTable(void)
     }
     request = H_Cdvd_Request(path, HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(request);
-    fileSize = request->fileSize;
+    fileSize = request->request.fileSize;
     sComuTable = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-    fileSize = request->fileSize;
-    memcpy(sComuTable, request->fileMemory, (s32)fileSize);
-    recordCount = request->fileSize / sizeof(ResrcNpcTalkB);
+    fileSize = request->request.fileSize;
+    memcpy(sComuTable, request->request.fileMemory, (s32)fileSize);
+    recordCount = request->request.fileSize / sizeof(ResrcNpcTalkB);
     sComuTableRecords = recordCount;
     record = sComuTable;
     i = 0;
@@ -685,11 +685,11 @@ void K_Data_LoadNpcComuScript(void)
     }
     request = H_Cdvd_Request(path, HCDVD_FILENORMAL);
     H_Cdvd_ReadSync(request);
-    fileSize = request->fileSize;
+    fileSize = request->request.fileSize;
     memory = sNpcComuScript = RwCalloc(1, fileSize, rwMEMHINTDUR_GLOBAL);
-    sNpcComuScriptSize = request->fileSize;
-    fileSize = request->fileSize;
-    memcpy(memory, request->fileMemory, (s32)fileSize);
+    sNpcComuScriptSize = request->request.fileSize;
+    fileSize = request->request.fileSize;
+    memcpy(memory, request->request.fileMemory, (s32)fileSize);
     H_Cdvd_Destroy(request);
 }
 

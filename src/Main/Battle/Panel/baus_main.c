@@ -600,31 +600,8 @@ extern void bausSetDigitSprite(void* destination, s32 digit);
 
 
 
-typedef struct BattlePanelWork BattlePanelWork;
 BattlePanelWork* gBattlePanelWork;
 
-/* 0x420 bytes. One battle-panel row: a header, two cells and two quads. */
-typedef struct BausPanelRow
-{
-    u32 flags;             // 0x000
-    u32 unitId;           // 0x004
-    s32 hp;               // 0x008
-    s32 maxHp;            // 0x00c
-    BcmPanelSlot cells[2]; // 0x010
-    s32 values[2];         // 0x210
-    s32 count;             // 0x218
-    u8  pad_021c[4];        // 0x21c
-    BcmPanelSlot quadA;    // 0x220
-    BcmPanelSlot quadB;    // 0x320
-} BausPanelRow;            // 0x420
-
-struct BattlePanelWork
-{
-    u32 flags;             // 0x0000
-    u8  pad_0004[0x0c];    // 0x0004
-    BausPanelRow rows[10]; // 0x0010
-    s32 rowCount;          // 0x2950
-};
 extern void bausLayoutRows(void);
 extern void bausLayoutNumber(BcmPanelSlot* destination, s32 capacity, s32 value, const f32* origin, f32 scale);
 
@@ -632,10 +609,10 @@ extern void bausSetNumber(BcmPanelSlot* destination, s32 capacity, s32 value);
 extern RwRaster* bausGetDigitRaster(void);
 
 // FUN_00208ad0
-void bausInit(void* work)
+void bausInit(BattlePanelWork* work)
 {
     K_ASSERT(gBattlePanelWork == NULL, 0x4e);
-    *(u32*)work = 0;
+    work->flags = 0;
     gBattlePanelWork = work;
 }
 
@@ -726,13 +703,13 @@ void bausBuildRows(void)
             if (turn == -1) {
                 bausSetNumber(&row->cells[j], 1, 1 - j);
             } else if (turn == 0) {
-                bpTexSetQuadFrame(&row->cells[j], bpTexGetFrame(turnAtlas, 0x46));
+                bpTexSetQuadFrame(row->cells[j].vertices, bpTexGetFrame(turnAtlas, 0x46));
             } else {
                 bausSetNumber(&row->cells[j], 1, turn + 1);
             }
         }
-        bpTexSetQuadFrame(&row->quadB, bpTexGetFrame(turnAtlas, 1));
-        bpTexSetQuadFrame(&row->quadA, bpTexGetFrame(hpAtlas, 4));
+        bpTexSetQuadFrame(row->quadB.vertices, bpTexGetFrame(turnAtlas, 1));
+        bpTexSetQuadFrame(row->quadA.vertices, bpTexGetFrame(hpAtlas, 4));
     }
     bausLayoutRows();
     work->flags |= 1;
@@ -786,12 +763,12 @@ void bausLayoutRows(void)
                     rect[1] = (47.0f + y) - 3.0f;
                     rect[2] = (f32)frame->width;
                     rect[3] = (f32)frame->height;
-                    bpTexSetQuadRect(&row->cells[j], rect);
+                    bpTexSetQuadRect(row->cells[j].vertices, rect);
                     color[0] = 0xff;
                     color[1] = 0xff;
                     color[2] = 0xff;
                     color[3] = 0xff;
-                    bpTexSetQuadColor(&row->cells[j], color);
+                    bpTexSetQuadColor(row->cells[j].vertices, color);
                 } else {
                     /* A row holds at most two cells, so scale and origin are always set by one of the cases. */
                     switch (j) {
@@ -819,7 +796,7 @@ void bausLayoutRows(void)
                     } else {
                         bausLayoutNumber(&row->cells[j], 1, row->values[j] + 1, origin, scale);
                     }
-                    bpTexSetQuadColor(&row->cells[j], color);
+                    bpTexSetQuadColor(row->cells[j].vertices, color);
                 }
             }
             frame = bpTexGetFrame(turnAtlas, 1);
@@ -827,12 +804,12 @@ void bausLayoutRows(void)
             rect[1] = 55.0f + y;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->quadB, rect);
+            bpTexSetQuadRect(row->quadB.vertices, rect);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)opaque;
-            bpTexSetQuadColor(&row->quadB, color);
+            bpTexSetQuadColor(row->quadB.vertices, color);
             frame = bpTexGetFrame(hpAtlas, 4);
             bpTexGetFrameUv(frame, uv);
             ratio = (f32)row->hp / (f32)row->maxHp;
@@ -842,17 +819,17 @@ void bausLayoutRows(void)
             rect[1] = uv[1];
             rect[2] = span;
             rect[3] = uv[3] - uv[1];
-            bpTexSetQuadUvRect(&row->quadA, rect);
+            bpTexSetQuadUvRect(row->quadA.vertices, rect);
             rect[0] = 55.0f + (8.0f + x);
             rect[1] = 55.0f + (4.0f + y);
             rect[2] = (f32)frame->width * ratio;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(&row->quadA, rect);
+            bpTexSetQuadRect(row->quadA.vertices, rect);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
             color[3] = (u8)opaque;
-            bpTexSetQuadColor(&row->quadA, color);
+            bpTexSetQuadColor(row->quadA.vertices, color);
         }
     }
 }
@@ -1017,19 +994,19 @@ void bausLayoutNumber(BcmPanelSlot* destination, s32 capacity, s32 value, const 
     length = strlen(digits);
     K_ASSERT(capacity >= length, 0x1de);
     for (i = 0; i < length; i++) {
-        frame = (BpTexFrameData*)bpTexGetFrame(texture, value + 0x2e);
+        frame = bpTexGetFrame(texture, value + 0x2e);
         layout[0] = origin[0] + (f32)((length - 1 - i) * 15);
         layout[1] = origin[1];
         layout[2] = (f32)frame->width * scale;
         layout[3] = (f32)frame->height * scale;
-        bpTexSetQuadRect(&destination[i], layout);
+        bpTexSetQuadRect(destination[i].vertices, layout);
     }
     for (; length < capacity; length++) {
         layout[0] = origin[0];
         layout[1] = origin[1];
         layout[2] = 0.0f;
         layout[3] = 0.0f;
-        bpTexSetQuadRect(&destination[length], layout);
+        bpTexSetQuadRect(destination[length].vertices, layout);
     }
 }
 

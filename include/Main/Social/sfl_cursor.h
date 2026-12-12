@@ -33,6 +33,8 @@ typedef struct SflCursorWork {
   RwIm2DVertex tertiary[4];
 } SflCursorWork;
 
+void sflCursorInit(SflCursorWork* work);
+
 void sflCursorDraw(void);
 void sflCursorStart(void);
 void sflCursorUpdate(void);

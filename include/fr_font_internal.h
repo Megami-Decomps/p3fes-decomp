@@ -126,7 +126,7 @@ typedef struct FrFontFileHeader {
 
 /* Loaded font slot entry (0x20 bytes). */
 typedef struct FrFontSlot {
-  void *resource;   /* 0x00 */
+  FrFontFileHeader *resource; /* 0x00: released at slot teardown */
   FrFontFileHeader *font_data;  /* 0x04 */
   s32 block0_size;  /* 0x08 */
   u32 block1_size;  /* 0x0c */
@@ -180,7 +180,7 @@ extern const void* gFrFontTextSlots[32]; /* Text-command slots hold encoded text
 void frFontSetTextSlot(s32 index, const void* entry);
 
 FrFontLineLayout* frFontListRelease(FrFontLineLayout* line);
-void frFontLoadSystemSlot(u32 fontDataAddress);
+void frFontLoadSystemSlot(FrFontFileHeader *fontData);
 FrFontLineLayout* frFontBuildTextSimple(u32 x, u32 y, u8 style, u8 palette, u8 effect, u8 intensity,
                           u8* text, FrFontLineLayout* list);
 FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex);

@@ -14,7 +14,7 @@
 
 void bppPanelAnimateParameterLayout(BppPanelWork* work);
 void bppPanelSetDigits(BppDigit* digits, u32 value);
-void bppPanelSetGaugeFill(BppGaugeQuad* quad, BppFrame* frame, f32 scale);
+void bppPanelSetGaugeFill(BppGaugeQuad* quad, BpTexFrameData* frame, f32 scale);
 u32 bppPanelGetConditionFrame(u32 command);
 void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin);
 
@@ -40,16 +40,16 @@ void bppPanelInit(BppPanelWork* object, u32 pcId)
     object->originY = 100.0f;
     object->partyId = (u16)pcId;
     resource = bpResGetPartyTexture(pcId);
-    bpTexSetQuadFrame(&object->frameQuad[0],
+    bpTexSetQuadFrame(object->frameQuad[0].vertex,
                  bpTexGetFrame(resource, 0));
     resource = bpTexGetFrame(resource, 1);
-    bpTexSetQuadFrame(&object->frameQuad[1], resource);
-    bpTexSetQuadFrame(&object->frameQuad[2], resource);
-    bpTexSetQuadFrame(&object->frameQuad[3], resource);
-    bpTexSetQuadFrame(&object->frameQuad[4], resource);
+    bpTexSetQuadFrame(object->frameQuad[1].vertex, resource);
+    bpTexSetQuadFrame(object->frameQuad[2].vertex, resource);
+    bpTexSetQuadFrame(object->frameQuad[3].vertex, resource);
+    bpTexSetQuadFrame(object->frameQuad[4].vertex, resource);
     resource = bpTexGetFrame(table, 0xa);
-    bpTexSetQuadFrame(&object->meterQuad, resource);
-    bpTexSetQuadFrame(&object->meterShadeQuad, resource);
+    bpTexSetQuadFrame(object->meterQuad.vertex, resource);
+    bpTexSetQuadFrame(object->meterShadeQuad.vertex, resource);
     object->primaryAnimation = 0;
     object->secondaryAnimation = 0;
     object->flags |= BPP_PANEL_FLAG_INITIALIZED;
@@ -101,7 +101,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     BppColor colorA;
     BppColor colorB;
     BppColor colorC;
-    BppFrame* frame;
+    BpTexFrameData* frame;
     BppDigit* digits;
     void* table3;
     void* table5;
@@ -356,7 +356,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     rect[1] = 15.0f + frameAY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->frameQuad[0], rect);
+    bpTexSetQuadRect(work->frameQuad[0].vertex, rect);
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0)
     {
         color.rgba[0] = gBppPanelLayoutColors[work->badStatusLayout][0];
@@ -375,33 +375,33 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     {
         color.rgba[3] = (u8)(color.rgba[3] * 80 / 100);
     }
-    bpTexSetQuadColor(&work->frameQuad[0], color.rgba);
+    bpTexSetQuadColor(work->frameQuad[0].vertex, color.rgba);
     frame = bpTexGetFrame(party, 1);
     rect[0] = 30.0f + frameAX;
     rect[1] = 15.0f + frameAY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->frameQuad[1], rect);
-    bpTexSetQuadRect(&work->frameQuad[2], rect);
+    bpTexSetQuadRect(work->frameQuad[1].vertex, rect);
+    bpTexSetQuadRect(work->frameQuad[2].vertex, rect);
     rect[0] = 30.0f + frameBX;
     rect[1] = 15.0f + frameBY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->frameQuad[3], rect);
-    bpTexSetQuadRect(&work->frameQuad[4], rect);
-    bpTexSetQuadColor(&work->frameQuad[1], colorA.rgba);
-    bpTexSetQuadColor(&work->frameQuad[3], colorB.rgba);
-    bpTexSetQuadColor(&work->frameQuad[2], colorC.rgba);
-    bpTexSetQuadColor(&work->frameQuad[4], colorC.rgba);
+    bpTexSetQuadRect(work->frameQuad[3].vertex, rect);
+    bpTexSetQuadRect(work->frameQuad[4].vertex, rect);
+    bpTexSetQuadColor(work->frameQuad[1].vertex, colorA.rgba);
+    bpTexSetQuadColor(work->frameQuad[3].vertex, colorB.rgba);
+    bpTexSetQuadColor(work->frameQuad[2].vertex, colorC.rgba);
+    bpTexSetQuadColor(work->frameQuad[4].vertex, colorC.rgba);
     frame = bpTexGetFrame(table3, 10);
     rect[0] = 60.0f + posX;
     rect[1] = 79.0f + posY;
     rect[2] = (f32)frame->width;
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->meterQuad, rect);
-    bpTexSetQuadRect(&work->meterShadeQuad, rect);
-    bpTexSetQuadColor(&work->meterQuad, colorA.rgba);
-    bpTexSetQuadColor(&work->meterShadeQuad, colorC.rgba);
+    bpTexSetQuadRect(work->meterQuad.vertex, rect);
+    bpTexSetQuadRect(work->meterShadeQuad.vertex, rect);
+    bpTexSetQuadColor(work->meterQuad.vertex, colorA.rgba);
+    bpTexSetQuadColor(work->meterShadeQuad.vertex, colorC.rgba);
     t = 102.0f + posX;
     digitX = 2.0f + t;
     rect[0] = digitX;
@@ -425,7 +425,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     }
     for (i = 0; i < 3; i++)
     {
-        bpTexSetQuadColor(&work->hpDigits[i], color.rgba);
+        bpTexSetQuadColor(work->hpDigits[i].vertex, color.rgba);
     }
     rect[0] = digitX;
     rect[1] = 14.0f + digitY;
@@ -447,7 +447,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     }
     for (i = 0; i < 3; i++)
     {
-        bpTexSetQuadColor(&work->spDigits[i], color.rgba);
+        bpTexSetQuadColor(work->spDigits[i].vertex, color.rgba);
     }
     frame = bpTexGetFrame(table5, 2);
     mag = 65.0f + posX;
@@ -455,13 +455,13 @@ void bppPanelUpdateLayout(BppPanelWork* work)
     rect[1] = 83.0f + posY;
     rect[2] = (f32)(frame->width * work->hp / work->maxHp);
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->hpGauge, rect);
+    bpTexSetQuadRect(work->hpGauge.vertex, rect);
     frame = bpTexGetFrame(table5, 3);
     rect[0] = mag;
     rect[1] = 89.0f + posY;
     rect[2] = (f32)(frame->width * work->sp / work->maxSp);
     rect[3] = (f32)frame->height;
-    bpTexSetQuadRect(&work->spGauge, rect);
+    bpTexSetQuadRect(work->spGauge.vertex, rect);
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
     {
         color.rgba[0] = 0xd7;
@@ -476,7 +476,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         color.rgba[2] = 0xff;
         color.rgba[3] = 0xff;
     }
-    bpTexSetQuadColor(&work->spGauge, color.rgba);
+    bpTexSetQuadColor(work->spGauge.vertex, color.rgba);
     if ((work->flags & BPP_PANEL_FLAG_SHOW_CONDITION) != 0)
     {
         frame = bpTexGetFrame(table3, bppPanelGetConditionFrame(work->condition));
@@ -484,7 +484,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
         rect[1] = 43.0f + posY;
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&work->conditionQuad, rect);
+        bpTexSetQuadRect(work->conditionQuad.vertex, rect);
         colorIndex = 0;
         if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0 && work->badStatusLayout == BPP_BADSTATUS_LAYOUT_DEAD)
         {
@@ -525,7 +525,7 @@ void bppPanelUpdateLayout(BppPanelWork* work)
             color.rgba[2] = 0xff;
             color.rgba[3] = 0xff;
         }
-        bpTexSetQuadColor(&work->conditionQuad, color.rgba);
+        bpTexSetQuadColor(work->conditionQuad.vertex, color.rgba);
     }
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0)
     {
@@ -657,7 +657,7 @@ void bppPanelSetCondition(BppPanelWork* panel, u32 command)
     case PHYSICAL_CONDITION_SLIGHTLY_SICK:
     case PHYSICAL_CONDITION_SICK:
         mapped = bppPanelGetConditionFrame(panel->condition);
-        bpTexSetQuadFrame(&panel->conditionQuad,
+        bpTexSetQuadFrame(panel->conditionQuad.vertex,
                      bpTexGetFrame(table, mapped));
         panel->flags |= BPP_PANEL_FLAG_SHOW_CONDITION;
         break;
@@ -687,11 +687,11 @@ u32 bppPanelGetConditionFrame(u32 command)
 // FUN_0022E900
 void bppPanelSetHp(BppPanelWork* work, s32 value)
 {
-    BppFrame* resource;
+    BpTexFrameData* resource;
     f32 denominator;
     f32 scale;
 
-    resource = (BppFrame*)bpTexGetFrame(bpResGetTexture(5), 2);
+    resource = bpTexGetFrame(bpResGetTexture(5), 2);
     work->hp = value;
     bppPanelSetDigits(work->hpDigits, value);
     denominator = (f32)work->maxHp;
@@ -702,11 +702,11 @@ void bppPanelSetHp(BppPanelWork* work, s32 value)
 // FUN_0022E9A0
 void bppPanelSetSp(BppPanelWork* work, s32 value)
 {
-    BppFrame* resource;
+    BpTexFrameData* resource;
     f32 denominator;
     f32 scale;
 
-    resource = (BppFrame*)bpTexGetFrame(bpResGetTexture(5), 3);
+    resource = bpTexGetFrame(bpResGetTexture(5), 3);
     work->sp = value;
     bppPanelSetDigits(work->spDigits, value);
     denominator = (f32)work->maxSp;
@@ -732,7 +732,7 @@ void bppPanelSetDigits(BppDigit* digits, u32 value)
         void*resource;
 
         resource = bpTexGetFrame(table, text[length - 1 - i] - '0');
-        bpTexSetQuadFrame(&digits[i], resource);
+        bpTexSetQuadFrame(digits[i].vertex, resource);
     }
 }
 
@@ -754,28 +754,28 @@ void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin)
         K_Assert("bpp_panel.c", 0x471);
     }
     for (i = 0; i < length; ++i) {
-        BppFrame* frame;
+        BpTexFrameData* frame;
 
-        frame = (BppFrame*)bpTexGetFrame(table, text[length - 1 - i] - '0');
+        frame = bpTexGetFrame(table, text[length - 1 - i] - '0');
         rect[0] = origin[0] + (f32)((2 - i) * 16);
         rect[1] = origin[1];
         rect[2] = (f32)frame->width;
         rect[3] = (f32)frame->height;
-        bpTexSetQuadRect(&digits[i], rect);
+        bpTexSetQuadRect(digits[i].vertex, rect);
     }
     for (; length < 3; ++length) {
         rect[0] = origin[0];
         rect[1] = origin[1];
         rect[2] = 0.0f;
         rect[3] = 0.0f;
-        bpTexSetQuadRect(&digits[length], rect);
+        bpTexSetQuadRect(digits[length].vertex, rect);
     }
 }
 
 /* Set the filled fraction of an HP/SP gauge quad.
  * UV rectangle of the gauge frame with u1 = u0 + scale * (u1 - u0), written to the 4 vertices. */
 // FUN_0022ECB0
-void bppPanelSetGaugeFill(BppGaugeQuad* quad, BppFrame* frame, f32 scale)
+void bppPanelSetGaugeFill(BppGaugeQuad* quad, BpTexFrameData* frame, f32 scale)
 {
     f32 values[4];
     f32 factor;
@@ -788,34 +788,34 @@ void bppPanelSetGaugeFill(BppGaugeQuad* quad, BppFrame* frame, f32 scale)
     quad->vertex[0].u.els.v = values[1];
     quad->vertex[0].u.els.recipZ = factor;
     quad->vertex[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-    quad->vertex[0].u.els.color.r = (f32)(u32)frame->color[0][0];
-    quad->vertex[0].u.els.color.g = (f32)(u32)frame->color[0][1];
-    quad->vertex[0].u.els.color.b = (f32)(u32)frame->color[0][2];
-    quad->vertex[0].u.els.color.a = (f32)(u32)frame->color[0][3];
+    quad->vertex[0].u.els.color.r = (f32)(u32)frame->corners[0].red;
+    quad->vertex[0].u.els.color.g = (f32)(u32)frame->corners[0].green;
+    quad->vertex[0].u.els.color.b = (f32)(u32)frame->corners[0].blue;
+    quad->vertex[0].u.els.color.a = (f32)(u32)frame->corners[0].alpha;
     quad->vertex[1].u.els.u = values[2];
     quad->vertex[1].u.els.v = values[1];
     quad->vertex[1].u.els.recipZ = factor;
     quad->vertex[1].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-    quad->vertex[1].u.els.color.r = (f32)(u32)frame->color[1][0];
-    quad->vertex[1].u.els.color.g = (f32)(u32)frame->color[1][1];
-    quad->vertex[1].u.els.color.b = (f32)(u32)frame->color[1][2];
-    quad->vertex[1].u.els.color.a = (f32)(u32)frame->color[1][3];
+    quad->vertex[1].u.els.color.r = (f32)(u32)frame->corners[1].red;
+    quad->vertex[1].u.els.color.g = (f32)(u32)frame->corners[1].green;
+    quad->vertex[1].u.els.color.b = (f32)(u32)frame->corners[1].blue;
+    quad->vertex[1].u.els.color.a = (f32)(u32)frame->corners[1].alpha;
     quad->vertex[2].u.els.u = values[2];
     quad->vertex[2].u.els.v = values[3];
     quad->vertex[2].u.els.recipZ = factor;
     quad->vertex[2].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-    quad->vertex[2].u.els.color.r = (f32)(u32)frame->color[2][0];
-    quad->vertex[2].u.els.color.g = (f32)(u32)frame->color[2][1];
-    quad->vertex[2].u.els.color.b = (f32)(u32)frame->color[2][2];
-    quad->vertex[2].u.els.color.a = (f32)(u32)frame->color[2][3];
+    quad->vertex[2].u.els.color.r = (f32)(u32)frame->corners[2].red;
+    quad->vertex[2].u.els.color.g = (f32)(u32)frame->corners[2].green;
+    quad->vertex[2].u.els.color.b = (f32)(u32)frame->corners[2].blue;
+    quad->vertex[2].u.els.color.a = (f32)(u32)frame->corners[2].alpha;
     quad->vertex[3].u.els.u = values[0];
     quad->vertex[3].u.els.v = values[3];
     quad->vertex[3].u.els.recipZ = factor;
     quad->vertex[3].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-    quad->vertex[3].u.els.color.r = (f32)(u32)frame->color[3][0];
-    quad->vertex[3].u.els.color.g = (f32)(u32)frame->color[3][1];
-    quad->vertex[3].u.els.color.b = (f32)(u32)frame->color[3][2];
-    quad->vertex[3].u.els.color.a = (f32)(u32)frame->color[3][3];
+    quad->vertex[3].u.els.color.r = (f32)(u32)frame->corners[3].red;
+    quad->vertex[3].u.els.color.g = (f32)(u32)frame->corners[3].green;
+    quad->vertex[3].u.els.color.b = (f32)(u32)frame->corners[3].blue;
+    quad->vertex[3].u.els.color.a = (f32)(u32)frame->corners[3].alpha;
 }
 
 /* Show the bad-status layout (ailment icons) of a party panel.
@@ -903,7 +903,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         frame = bpTexGetFrame(table, 0);
         for (i = 0; i < 3; i++)
         {
-            bpTexSetQuadFrame(&layout->quads[i], frame);
+            bpTexSetQuadFrame(layout->quads[i].vertex, frame);
         }
         layout->timer = 0;
         break;
@@ -916,8 +916,8 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         for (i = 0; i < 3; i++)
         {
             /* pair captured at the call and reused for the second half, as retail does */
-            bpTexSetQuadFrame(pair = &layout->quads[i * 2], bpTexGetFrame(table, 1));
-            bpTexSetQuadFrame(pair + 1, bpTexGetFrame(table, 2));
+            bpTexSetQuadFrame((pair = &layout->quads[i * 2])->vertex, bpTexGetFrame(table, 1));
+            bpTexSetQuadFrame(pair[1].vertex, bpTexGetFrame(table, 2));
         }
         layout->timer = 0;
         break;
@@ -948,7 +948,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
                 frame = bpTexGetFrame(table, 7);
                 break;
             }
-            bpTexSetQuadFrame(&layout->quads[i], frame);
+            bpTexSetQuadFrame(layout->quads[i].vertex, frame);
             layout->offset[i] = (i * 12) / 3;
         }
         layout->timer = 0;
@@ -959,8 +959,8 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         BppParamLayout3* layout = &work->parameter.layout3;
 
         frame = bpTexGetFrame(table, 8);
-        bpTexSetQuadFrame(&layout->quads[0], frame);
-        bpTexSetQuadFrame(&layout->quads[1], frame);
+        bpTexSetQuadFrame(layout->quads[0].vertex, frame);
+        bpTexSetQuadFrame(layout->quads[1].vertex, frame);
         bpTexGetFrameUv(frame, uv);
         {
             f32 swap = uv[0];
@@ -968,7 +968,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
             uv[0] = uv[2];
             uv[2] = swap;
         }
-        bpTexSetQuadUvCorners(&layout->quads[1], uv);
+        bpTexSetQuadUvCorners(layout->quads[1].vertex, uv);
         layout->timer = RpRandom() % 30;
         for (i = 0; i < 2; i++)
         {
@@ -995,7 +995,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
                 frame = bpTexGetFrame(table, 9);
                 break;
             }
-            bpTexSetQuadFrame(&layout->quads[i], frame);
+            bpTexSetQuadFrame(layout->quads[i].vertex, frame);
             layout->offset[i] = (i * 12) / 2;
         }
         layout->timer = 0;
@@ -1006,13 +1006,13 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         BppParamLayout5* layout = &work->parameter.layout5;
 
         frame = bpTexGetFrame(table, 0xb);
-        bpTexSetQuadFrame(&layout->quads[0], frame);
-        bpTexSetQuadFrame(&layout->quads[1], frame);
+        bpTexSetQuadFrame(layout->quads[0].vertex, frame);
+        bpTexSetQuadFrame(layout->quads[1].vertex, frame);
         frame = bpTexGetFrame(table, 0xc);
         for (i = 0; i < 3; i++)
         {
             layout->slot[i] = i;
-            bpTexSetQuadFrame(&layout->quads[i] + 2, frame);
+            bpTexSetQuadFrame((&layout->quads[i] + 2)->vertex, frame);
             layout->offset[i] = (i * 40) / 3;
         }
         layout->timer = 0;
@@ -1022,9 +1022,9 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
     {
         BppParamLayout6* layout = &work->parameter.layout6;
 
-        bpTexSetQuadFrame(&layout->quads[0], bpTexGetFrame(table, 0xd));
-        bpTexSetQuadFrame(&layout->quads[1], bpTexGetFrame(table, 0xe));
-        bpTexSetQuadFrame(&layout->quads[2], bpTexGetFrame(table, 0xe));
+        bpTexSetQuadFrame(layout->quads[0].vertex, bpTexGetFrame(table, 0xd));
+        bpTexSetQuadFrame(layout->quads[1].vertex, bpTexGetFrame(table, 0xe));
+        bpTexSetQuadFrame(layout->quads[2].vertex, bpTexGetFrame(table, 0xe));
         layout->shockFrame = RpRandom() % 20;
         break;
     }
@@ -1046,17 +1046,17 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
                 frame = bpTexGetFrame(table, 0x10);
                 break;
             }
-            bpTexSetQuadFrame(&layout->quads[i], frame);
+            bpTexSetQuadFrame(layout->quads[i].vertex, frame);
             layout->offset[i] = (i * 40) / 4;
         }
         layout->timer = 0;
         break;
     }
     case BPP_BADSTATUS_LAYOUT_DEAD:
-        bpTexSetQuadFrame(&work->parameter.layout8.quads[0], bpTexGetFrame(table, 0x11));
+        bpTexSetQuadFrame(work->parameter.layout8.quads[0].vertex, bpTexGetFrame(table, 0x11));
         break;
     case 9:
-        bpTexSetQuadFrame(&work->parameter.layout9.quads[0], bpTexGetFrame(table, 0));
+        bpTexSetQuadFrame(work->parameter.layout9.quads[0].vertex, bpTexGetFrame(table, 0));
         break;
     default:
         break;
@@ -1184,7 +1184,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
     s32 i;
     s32 j;
     s32 k;
-    BppFrame* frame;
+    BpTexFrameData* frame;
     void* table;
     BppGaugeQuad* pair;
     s32 candidate;
@@ -1244,7 +1244,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             {
                 color.rgba[3] = (u8)(255.0f - 255.0f * (t - gBppPanelSparkFadeOutStart) / (1.0f - gBppPanelSparkFadeOutStart));
             }
-            bpTexSetQuadColor(&layout->quads[i], color.rgba);
+            bpTexSetQuadColor(layout->quads[i].vertex, color.rgba);
         }
         frame = bpTexGetFrame(table, 0);
         for (i = 0; i < 3; i++)
@@ -1318,7 +1318,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                     factor = 15.0f * factor / 100.0f;
                 }
                 color.rgba[3] = (u8)(255.0f * factor);
-                bpTexSetQuadColor(&layout->quads[i * 2] + j, color.rgba);
+                bpTexSetQuadColor((&layout->quads[i * 2] + j)->vertex, color.rgba);
             }
         }
         for (i = 0; i < 3; i++)
@@ -1414,7 +1414,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                     frame = bpTexGetFrame(table, 7);
                     break;
                 }
-                bpTexSetQuadFrame(&layout->quads[i], frame);
+                bpTexSetQuadFrame(layout->quads[i].vertex, frame);
                 layout->offset[i] = layout->offset[i] % 12;
             }
         }
@@ -1433,7 +1433,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                 factor = 15.0f * factor / 100.0f;
             }
             color.rgba[3] = (u8)(255.0f * factor);
-            bpTexSetQuadColor(&layout->quads[i], color.rgba);
+            bpTexSetQuadColor(layout->quads[i].vertex, color.rgba);
         }
         for (i = 0; i < 3; i++)
         {
@@ -1558,7 +1558,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                 corner[k].x += pivotX;
                 corner[k].y += pivotY;
             }
-            bpTexSetQuadCorners(&layout->quads[i], &corner[0].x);
+            bpTexSetQuadCorners(layout->quads[i].vertex, &corner[0].x);
             if (off < 7)
             {
                 factor = (f32)off / 7.0f;
@@ -1575,7 +1575,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             color.rgba[1] = 0xff;
             color.rgba[2] = 0xff;
             color.rgba[3] = (u8)(255.0f * factor);
-            bpTexSetQuadColor(&layout->quads[i], color.rgba);
+            bpTexSetQuadColor(layout->quads[i].vertex, color.rgba);
         }
         break;
     }
@@ -1613,7 +1613,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                     frame = bpTexGetFrame(table, 10);
                     break;
                 }
-                bpTexSetQuadFrame(&layout->quads[i], frame);
+                bpTexSetQuadFrame(layout->quads[i].vertex, frame);
                 layout->offset[i] = layout->offset[i] % 12;
             }
         }
@@ -1636,7 +1636,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             t = (f32)layout->offset[i] / 12.0f;
             factor = bppPanelRamp(t, &gBppPanelKeysLayout4);
             color.rgba[3] = (u8)(255.0f * factor);
-            bpTexSetQuadColor(&layout->quads[i], color.rgba);
+            bpTexSetQuadColor(layout->quads[i].vertex, color.rgba);
         }
         for (i = 0; i < 2; i++)
         {
@@ -1699,8 +1699,8 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         corner[0].y = 19.0f + posY;
         corner[1].x = frame->width;
         corner[1].y = frame->height;
-        bpTexSetQuadRect(&layout->quads[0], &corner[0].x);
-        bpTexSetQuadRect(&layout->quads[1], &corner[0].x);
+        bpTexSetQuadRect(layout->quads[0].vertex, &corner[0].x);
+        bpTexSetQuadRect(layout->quads[1].vertex, &corner[0].x);
         phase = layout->timer % 40 / 2;
         if (phase == 0x10 || phase == 0x12)
         {
@@ -1714,7 +1714,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         color.rgba[1] = 0xff;
         color.rgba[2] = 0xff;
         color.rgba[3] = (u8)(30.0f * (255.0f * factor) / 100.0f);
-        bpTexSetQuadColor(&layout->quads[1], color.rgba);
+        bpTexSetQuadColor(layout->quads[1].vertex, color.rgba);
         frame = bpTexGetFrame(table, 0xc);
         for (i = 0; i < 3; i++)
         {
@@ -1734,7 +1734,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                 }
                 K_ASSERT(candidate < 8, 0x86e);
                 layout->slot[i] = candidate;
-                bpTexSetQuadFrame(&layout->quads[i] + 2, frame);
+                bpTexSetQuadFrame((&layout->quads[i] + 2)->vertex, frame);
                 layout->offset[i] = layout->offset[i] % 40;
             }
         }
@@ -1747,7 +1747,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             t = (f32)layout->offset[i] / 40.0f;
             factor = bppPanelRamp(t, &gBppPanelKeysLayout5);
             color.rgba[3] = (u8)(255.0f * factor);
-            bpTexSetQuadColor(&layout->quads[i] + 2, color.rgba);
+            bpTexSetQuadColor((&layout->quads[i] + 2)->vertex, color.rgba);
         }
         for (i = 0; i < 3; i++)
         {
@@ -1834,7 +1834,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x += cx;
             corner[k].y += cy;
         }
-        bpTexSetQuadCorners(&layout->quads[0], &corner[0].x);
+        bpTexSetQuadCorners(layout->quads[0].vertex, &corner[0].x);
         if (layout->shockFrame < 2)
         {
             factor = 0.0f;
@@ -1859,7 +1859,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         color.rgba[1] = 0xff;
         color.rgba[2] = 0xff;
         color.rgba[3] = (u8)(255.0f * factor);
-        bpTexSetQuadColor(&layout->quads[0], color.rgba);
+        bpTexSetQuadColor(layout->quads[0].vertex, color.rgba);
         /* Quad 1 (frame 0xe), the same motion with later keys. */
         frame = bpTexGetFrame(table, 0xe);
         ox = 100.0f + posX;
@@ -1916,7 +1916,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x += cx;
             corner[k].y += cy;
         }
-        bpTexSetQuadCorners(&layout->quads[1], &corner[0].x);
+        bpTexSetQuadCorners(layout->quads[1].vertex, &corner[0].x);
         if (layout->shockFrame < 6)
         {
             factor = 0.0f;
@@ -1937,7 +1937,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         color.rgba[1] = 0xff;
         color.rgba[2] = 0xff;
         color.rgba[3] = (u8)(255.0f * factor);
-        bpTexSetQuadColor(&layout->quads[1], color.rgba);
+        bpTexSetQuadColor(layout->quads[1].vertex, color.rgba);
         /* Quad 2 (frame 0xe, two thirds as wide and turned by -72 degrees). */
         frame = bpTexGetFrame(table, 0xe);
         ox = 80.0f + posX;
@@ -1995,7 +1995,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x += cx;
             corner[k].y += cy;
         }
-        bpTexSetQuadCorners(&layout->quads[2], &corner[0].x);
+        bpTexSetQuadCorners(layout->quads[2].vertex, &corner[0].x);
         if (layout->shockFrame < 7)
         {
             factor = 0.0f;
@@ -2016,7 +2016,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         color.rgba[1] = 0xff;
         color.rgba[2] = 0xff;
         color.rgba[3] = (u8)(255.0f * factor);
-        bpTexSetQuadColor(&layout->quads[2], color.rgba);
+        bpTexSetQuadColor(layout->quads[2].vertex, color.rgba);
         break;
     }
     case BPP_BADSTATUS_LAYOUT_POISON:
@@ -2041,7 +2041,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
                     frame = bpTexGetFrame(table, 0x10);
                     break;
                 }
-                bpTexSetQuadFrame(&layout->quads[i], frame);
+                bpTexSetQuadFrame(layout->quads[i].vertex, frame);
                 layout->offset[i] = layout->offset[i] % 40;
             }
         }
@@ -2054,7 +2054,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             t = (f32)layout->offset[i] / 40.0f;
             factor = bppPanelRamp(t, &gBppPanelKeysLayout7);
             color.rgba[3] = (u8)(255.0f * factor);
-            bpTexSetQuadColor(&layout->quads[i], color.rgba);
+            bpTexSetQuadColor(layout->quads[i].vertex, color.rgba);
         }
         for (i = 0; i < 4; i++)
         {
@@ -2105,7 +2105,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         corner[0].y = 13.0f + posY;
         corner[1].x = frame->width;
         corner[1].y = frame->height;
-        bpTexSetQuadRect(&layout->quads[0], &corner[0].x);
+        bpTexSetQuadRect(layout->quads[0].vertex, &corner[0].x);
         break;
     }
     case 9:
@@ -2117,7 +2117,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         corner[0].y = 11.0f + (30.0f + posY);
         corner[1].x = frame->width;
         corner[1].y = frame->height;
-        bpTexSetQuadRect(&layout->quads[0], &corner[0].x);
+        bpTexSetQuadRect(layout->quads[0].vertex, &corner[0].x);
         break;
     }
     default:

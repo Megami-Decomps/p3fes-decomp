@@ -7,7 +7,10 @@
 #include "Main/Social/sfl_psel.h"
 #include "Main/Social/sfl_res.h"
 #include "Main/Social/sfl_ground.h"
+#include "Main/Social/gc_res.h"
 #include "Main/Social/sfl_count.h"
+#include "Main/Social/sfl_cursor.h"
+#include "Main/Social/sfl_panel.h"
 #include "Main/Social/sfl_persona.h"
 #include "Main/Battle/Result/br_root.h"
 #include "Utils.h"
@@ -36,17 +39,20 @@ typedef struct BrCardWork
     s32 reservedEntryCount;                      // 0x00e4. Number of reserved (non-random) entries // Provisional name: 'reserved' comes from the header comment and one clamp, the code never says what a reserved entry is
     u8 pad_00e8[0xf0 - 0xe8];           // 0x00e8
     SflGroundWork groundMemory;    // 0x00f0..0x8e8f; +0x2a50 and +0x2a5c in BrCardWork lie in particle[23].quad
-    u32 groundWork[(0x95c0 - 0x8e90) / 4]; // 0x8e90 (sflPanelInit)
-    u8 gcResWork[0xbcf0 - 0x95c0];     // 0x95c0 (gcResInit) // Provisional name: the region size 0x2730 is inferred from the next member's offset and not from gcResInit itself
+    SflPanelWork groundWork;        // 0x8e90 (sflPanelInit)
+    u8 pad_95a0[0x730 - sizeof(SflPanelWork)];
+    GcResWork gcResWork;             // 0x95c0 (gcResInit) // Provisional name: the region size 0x2730 is inferred from the next member's offset and not from gcResInit itself
+    u8 pad_bccc[0x2730 - sizeof(GcResWork)];
     u8 cameraWork[0x14];              // 0xbcf0 (sflCameraInit: SflCameraWork)
-    u8 poseManager[0x20c];            // 0xbd04 (gcPoseInit: GcPoseManager)
+    GcPoseManager poseManager;            // 0xbd04 (gcPoseInit: GcPoseManager)
     SflScriptWork scriptWork;         // 0xbf10
     u8 cameraState[0x10c];             // 0xbf28
-    u8 cameraFrom[0x64];               // 0xc034
-    u8 cameraTo[0x64];                 // 0xc098
+    GcPosePositionController cameraFrom; // 0xc034
+    GcPosePositionController cameraTo;   // 0xc098
     u32 requestCode;                 // 0xc0fc
     SflCardWork card;                // 0xc100
-    u32 cursorWork[(0x1fd50 - 0x1ed90) / 4]; // 0x1ed90 (sflCursorInit)
+    SflCursorWork cursorWork;       // 0x1ed90 (sflCursorInit)
+    u8 pad_1fd40[0xfc0 - sizeof(SflCursorWork)];
     u32 rewardAction;                // 0x1fd50
     u32 rewardValue;                 // 0x1fd54
     u32 rewardPoints;                // 0x1fd58

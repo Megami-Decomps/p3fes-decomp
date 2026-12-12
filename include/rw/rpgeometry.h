@@ -9,6 +9,9 @@
  * one prototype. */
 typedef struct RpGeometry RpGeometry;
 
+/* RpGeometryFlag (rw/world/bageomet.h). Used by material animation, tint and wall fades. */
+#define rpGEOMETRYMODULATEMATERIALCOLOR 0x40
+
 /* Retail ORs the (RwUInt16) lock mode into the lock flags; returns the geometry. */
 RpGeometry* RpGeometryLock(RpGeometry* geometry, RwInt32 lockMode);
 /* Rebuilds the instance data from the locked geometry; returns the geometry, null on failure. */
