@@ -12,7 +12,10 @@ typedef struct FclShopSpritePackEntry
     s16 offsetY;    // 0x06
 } FclShopSpritePackEntry;
 
-/* Header of a sprite pack file: names of the sprite sets, then the entry table. */
+/* Descriptor in SLUS data (sprite-set paths and an entry table), not a disk header. Draw code does not
+ * check entryIndex against entryCount, setIndex (s8) against count, or frame + frameOffset against that
+ * SPR's output count. Drugstore entry 0 is set 2 (i_shop_icon01.spr), frame 0. fclSpritePackDrawSprite
+ * adds entry offsets to x/y; the Ex and ExKeepStates variants scale them by scaleX/scaleY. */
 typedef struct FclShopSpritePackFile
 {
     const char *const *name;            // 0x00

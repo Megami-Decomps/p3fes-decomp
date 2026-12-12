@@ -1291,8 +1291,8 @@ extern void mtMiscEndKoma(s32 arg);
 extern void fclMiscCancelActiveMessage(void);
 extern void func_003c8f20(void);
 extern void K_Field_RequestTransition(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entryId);
-extern s32 K_VPad_RequestFieldScript(u16 majorId);
-extern s32 K_VPad_InstallFieldScript(s32 value, u16 majorId);
+extern HCdvd* K_VPad_RequestFieldScript(u16 majorId);
+extern s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId);
 extern u32 K_FldDungeon_CreateBattleEffectTasks(void);
 extern u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 extern void K_FldDungeon_StopEffectEpl(void);
@@ -1300,13 +1300,11 @@ extern void K_FldDungeon_StartEffectEpl(void);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* collisCtlTask);
 extern void K_FldDungeon_SetTransWallCollisionTask(KwlnTask* task, KwlnTask* collisCtlTask);
-extern void func_00195710(KwlnTask* task, s32 flags, s32 value);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* rootTask);
 extern void K_Encount_DestroyTasks(void);
 extern void K_FldUnit_ApplyPcWeaponAnims(void);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
-extern void func_0030c440(void);
 extern void K_FldFrame_SetEplSlotMatrix(KwlnTask* task, void* handle, const RwMatrix* matrix);
 extern u32 K_Fldrc_IsFpcLoaded(void);
 extern s32 K_Data_SelectNpcTalkMessage(void* record, void* conditions, s32 byteSize);
@@ -1324,7 +1322,6 @@ extern u32 K_FldCamera_GetType(KwlnTask* cameraTask);
 extern void K_FldCamera_SetPlayerResrcByTypeid(KwlnTask* cameraTask, u16 resTypeId);
 extern void K_Encount_SetPaused(u32 paused);
 extern void K_FldCamera_SetType(KwlnTask* cameraTask, u32 type);
-extern void func_003b5ab0(void);
 extern void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo);
 extern void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 /* Whether the hero stands within 200 units of the field model of scene resource 0x2bff. Retail allocates its delta vector
@@ -1849,6 +1846,9 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     if (flagIndex < flagCount) {
                         goto noFldHit; /* shared exit: the nearby-unit check; direct jump: retail 0x001C9DF0 -> 0x001CA404, a second bnez on the loop test that is never taken; measured: without this re-test 28 edits (two instructions short), with != 1 (bne) */
                     }
+                    /* Here bgmId indexes gFldAreaNames for K_Support_ShowAreaName, not music. work->bgmId
+                     * remembers the last index so the name is not shown again. K_FldFrame_StartFieldBgm
+                     * and K_FldFrame_StartFieldAmbience choose the music and ambience. */
                     if (K_Field_Get()->tableData[hitIndex].bgmId != 0) {
                         if (work->bgmId != K_Field_Get()->tableData[hitIndex].bgmId) {
                             work->bgmId = K_Field_Get()->tableData[hitIndex].bgmId;
@@ -2083,7 +2083,7 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &hitEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, MDL_EFFECT_LAYER_FRONT);
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
             mdlAnimSet(gFldUnitsPc[Y_StParts_GetEngagingTargetPc()].mdl, 0, 2, 0, 0);
             Y_TimeLimit_SetFrozen(1);
             fclMiscCancelActiveMessage();
@@ -2121,7 +2121,7 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &battleEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, MDL_EFFECT_LAYER_FRONT);
         }
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 7, 3, 0);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
         mdlAnimSet(work->target->mdl, 0, 2, 0, 0);
         Y_TimeLimit_SetFrozen(1);
         fclMiscCancelActiveMessage();
@@ -2338,7 +2338,7 @@ swing:
                     }
                 }
             }
-            func_003b5ab0();
+            MT_Scene_Destroy();
             mdlEffectClearLayer(2);
             work->eventType = work->eventType + 1;
         }
@@ -2505,17 +2505,20 @@ swing:
 
                 K_Field_Get()->mapTask = Y_Misc_CreateSmapDrawProcTask(fldEventTask, mapPos);
             }
-            K_Field_Get()->bgmStreamTask = H_Snd_CreateStreamTask(fldEventTask, (void*)2, NULL, (void*)2, 0x1ea, 1);
+            /* On return from battle, wait for the map and the sound/v490001.afs load (AFS partition 2,
+             * default buffer). The finished check destroys the task. K_FldFrame_StartFieldBgm chooses the
+             * music separately. Boot loads the same file into partition 6 with its own work buffer. */
+            K_Field_Get()->voiceAfsLoadTask = H_Snd_CreateStreamTask(fldEventTask, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, HSND_AFS_MAJOR_FIELD, 1);
             work->eventType = FLDEVENT_TYPE_BATTLE_RESTORE_2;
         }
         break;
     case FLDEVENT_TYPE_BATTLE_RESTORE_2:
         if (K_Field_Get()->mapTask == NULL || Y_Misc_IsSmapDrawReady() != 0) {
-            if (K_Field_Get()->bgmStreamTask != NULL) {
-                if (H_Snd_StreamTaskIsFinished(K_Field_Get()->bgmStreamTask) == 0) {
+            if (K_Field_Get()->voiceAfsLoadTask != NULL) {
+                if (H_Snd_StreamTaskIsFinished(K_Field_Get()->voiceAfsLoadTask) == 0) {
                     break;
                 }
-                K_Field_Get()->bgmStreamTask = NULL;
+                K_Field_Get()->voiceAfsLoadTask = NULL;
             }
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
             if (K_Scene_IsDarkHourField() == 1 && K_Field_Get()->mapObjectsEnabled == 0) {
@@ -2686,7 +2689,7 @@ swing:
                 if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03)) {
-                    func_0030c440();
+                    datCalcInitializeCharacters();
                 }
                 work->eventType = FLDEVENT_TYPE_CAMP_RESTORE_UNITS;
             }
@@ -2715,9 +2718,9 @@ swing:
             (K_Field_Get()->mapTask == NULL || Y_Misc_IsSmapDrawReady() != 0)) {
             work->heroRes = (ResrcModelChar*)MT_Scene_GetRes(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELCHAR));
             K_FldDungeon_SetTransWallCollisionTask(K_Field_Get()->transWallTask, gFldUnitsPc[0].resrc->collisCtlTask);
-            func_00195710(K_Field_Get()->transWallTask, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_HIERARCHY);
+            kwlnTaskDisableFlags(K_Field_Get()->transWallTask, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_HIERARCHY);
             K_FldCamera_SetPlayerResrcByTypeid(K_Field_Get()->cameraCtlTask, gFldUnitsPc[0].resrc->base.resTypeId);
-            func_00195710(K_Field_Get()->cameraCtlTask, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_HIERARCHY);
+            kwlnTaskDisableFlags(K_Field_Get()->cameraCtlTask, KWLNTASK_FLAG_SUSPENDED, KWLNTASK_SCOPE_HIERARCHY);
             K_FldUnit_SetPcShadowsPaused(0);
             if (K_Field_Get()->mapTask != NULL && K_Field_Get()->mapObjectsEnabled == 0) {
                 Y_Misc_SetSmapDrawVisible(K_Field_Get()->mapTask, 1);

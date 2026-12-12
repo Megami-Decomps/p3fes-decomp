@@ -101,14 +101,14 @@ void gmRootUpdate()
                 }
                 break;
             case 2:
-                if (datGetFlag(0x1418) == 0)
+                if (datGetFlag(FLG_INHIBIT_PLAY_TIME_INCREMENT) == 0)
                 {
-                    value = datGetAuxData(0x2f);
+                    value = datGetAuxData(DATAUX_PLAY_TIME_FRAMES);
                     if (value != 0x7fffffff)
                     {
                         value++;
                     }
-                    datSetAuxData(0x2f, value);
+                    datSetAuxData(DATAUX_PLAY_TIME_FRAMES, value);
                 }
                 if (!(work->flags & GMROOT_FLAG_UNK4))
                 {

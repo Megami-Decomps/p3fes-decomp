@@ -1,3 +1,4 @@
+#include "rw/rpworldTypes.h"
 #include "Kosaka/Field/k_fldFrame.h"
 #include "include_asm.h"
 #include "Kosaka/Field/k_field.h"
@@ -70,7 +71,7 @@ typedef struct FldFrameGeometry
     u8 pad_0000[0x08];
     u32 flags;                 // 0x08
     u8 pad_000c[0x14];
-    void** materials;          // 0x20
+    RpMaterial** materials;    // 0x20
     u8 pad_0024[0x08];
     FldFrameTriangle* triangles; // 0x2c
 } FldFrameGeometry;
@@ -166,7 +167,6 @@ typedef char FldFrameMoveWorkSizeCheck[(sizeof(FldFrameMoveWork) == 0x5a0) ? 1 :
 extern void* FUN_0048dab0(s32 count, s32 type, RwV3d* points);
 extern void FUN_0048d480(void* curve, s32 mode, f32 time, RwV3d* dst, void* aux);
 extern void FUN_0048da30(void* curve);
-extern f32 func_001a5aa0(RwMatrix* matrix);
 extern void K_Draw_SetPositionColor(KwlnTask* positionTask, const RwRGBA* color);
 extern void K_Draw_SetPositionPos(KwlnTask* task, const RwV3d* position);
 typedef struct FldFrameCollisionTriangle
@@ -229,10 +229,10 @@ typedef struct FldFrameMaterialWork
     u8 pad_0000[8];
     u32 flags;
     u8 pad_000c[0x14];
-    void* items;
+    RpMaterial** items;
     u32 itemCount;
     u8 pad_0028[4];
-    void* indices;
+    RpTriangle* indices;
 } FldFrameMaterialWork;
 typedef struct FldFrameMaterialLink
 {
@@ -245,11 +245,6 @@ typedef struct FldFrameMaterialSet
     u8 intersection[0x2c];
     FldFrameMaterialLink* link;
 } FldFrameMaterialSet;
-typedef struct FldFrameMaterialIndex
-{
-    u8 pad_0000[6];
-    u16 value;
-} FldFrameMaterialIndex;
 static const char sFldFrameMaterialName[] = "per3TrnsWall";
 extern u32 FldFrame_RaycastWorld(void* collisionWorld, const RwLine* line, RwV3d* hitPointDst);
 extern u32 K_FldFrame_AddPushPoint(KwlnTask* task, const RwV3d* position, f32 duration);
@@ -298,7 +293,6 @@ typedef struct KClumpUserDataContext
 } KClumpUserDataContext;
 extern void* func_004916d0(void* object, KClumpCallback callback, void* data);
 extern void* mdlEffectFlushInLayer(void* effect, u16 layer);
-extern u32 FUN_0017e480(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 extern void K_Clump_ApplyMaterialColorScale(void* atomic, f32* tint);
 extern void* K_FldFrame_UpdateEplTask(KwlnTask* task);
 extern s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
@@ -1106,7 +1100,7 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_ROOFTOP) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SCHOOL && gMtScene->fldMinorId == FLD_MINOR_SCHOOL_CORRIDOR_1F)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_LUNCH) &&
-        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
+        clndIsDateInRange(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
@@ -1114,7 +1108,7 @@ void K_FldFrame_StartFieldAmbience(void)
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
         (datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
-        FUN_0017e480(CALENDAR_MONTH_SEPTEMBER, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x12) == 1)
+        clndIsDateInRange(CALENDAR_MONTH_SEPTEMBER, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x12) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_007.ADX");
         return;
@@ -1122,7 +1116,7 @@ void K_FldFrame_StartFieldAmbience(void)
 
     if (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_YOUR_ROOM &&
         datGetTime() == CALENDAR_TIME_AFTERNOON &&
-        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
+        clndIsDateInRange(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
@@ -1146,7 +1140,7 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_STRIP_MALL && gMtScene->fldMinorId == FLD_MINOR_STRIP_MALL_MALL_07) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON) &&
-        FUN_0017e480(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
+        clndIsDateInRange(CALENDAR_MONTH_JULY, 0x12, CALENDAR_MONTH_SEPTEMBER, 0x14) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_003.ADX");
         return;
@@ -1157,7 +1151,7 @@ void K_FldFrame_StartFieldAmbience(void)
          (gMtScene->fldMajorId == FLD_MAJOR_DORM && gMtScene->fldMinorId == FLD_MINOR_DORM_ENTRANCE) ||
          (gMtScene->fldMajorId == FLD_MAJOR_SHRINE && gMtScene->fldMinorId == 1)) &&
         (datGetTime() == CALENDAR_TIME_AFTER_SCHOOL || datGetTime() == CALENDAR_TIME_AFTERNOON || datGetTime() == CALENDAR_TIME_EVENING || datGetTime() == CALENDAR_TIME_LATE_NIGHT) &&
-        FUN_0017e480(CALENDAR_MONTH_OCTOBER, 0x10, CALENDAR_MONTH_NOVEMBER, 0x19) == 1)
+        clndIsDateInRange(CALENDAR_MONTH_OCTOBER, 0x10, CALENDAR_MONTH_NOVEMBER, 0x19) == 1)
     {
         H_Snd_PlayBgmVolumeFile(HSND_CHANNEL_AMBIENCE, "ENV_004.ADX");
         return;
@@ -1193,7 +1187,7 @@ void K_FldFrame_StartFieldAmbience(void)
         return;
     }
 
-    H_Snd_StopChannelNow(4, 0);
+    H_Snd_StopChannelNow(HSND_CHANNEL_AMBIENCE, 0);
 }
 
 /* Update of the Reaper's 'death se' task: plays sound 0x22 every 150 frames while `running` is 1, otherwise 0x21
@@ -2348,20 +2342,20 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
 void* FldFrame_TransWallClumpTriangleCallback(void* resource, RpCollisionTriangle* triangle, FldFrameMaterialSet* set)
 {
     FldFrameMaterialWork* work;
-    FldFrameMaterialIndex* indices;
+    RpTriangle* indices;
     FldFrameResourceTable* table;
     void** slot;
-    void* item;
+    RpMaterial* item;
     s32 count;
     s32 j;
     s32 i;
     u16 index;
     work = set->link->work;
-    indices = (FldFrameMaterialIndex*)work->indices;
+    indices = work->indices;
     work->flags |= 0x40;
-    index = indices[triangle->index].value;
-    item = ((void**)work->items)[index];
-    if (!K_Clump_MatUsrDataHasData((const RpMaterial*)item, sFldFrameMaterialName))
+    index = indices[triangle->index].matIndex;
+    item = work->items[index];
+    if (!K_Clump_MatUsrDataHasData(item, sFldFrameMaterialName))
     {
         return triangle;
     }
@@ -2370,7 +2364,7 @@ void* FldFrame_TransWallClumpTriangleCallback(void* resource, RpCollisionTriangl
     i = 0;
     while (i < count)
     {
-        item = ((void**)work->items)[i];
+        item = work->items[i];
         j = 0;
         while (j < 0x40)
         {
@@ -2458,7 +2452,7 @@ void* FldFrame_TransWallAtomicTriangleCallback(void* unused, RpCollisionTriangle
     FldFrameTriangle* triangles;
     u16 matIndex;
     FldFrameAtomicOutput* output;
-    void* material;
+    RpMaterial* material;
     s32 i;
 
     geometry = ((FldFrameAtomic*)query->atomic)->geometry;
@@ -2466,7 +2460,7 @@ void* FldFrame_TransWallAtomicTriangleCallback(void* unused, RpCollisionTriangle
     geometry->flags |= 0x40;
     matIndex = triangles[triangle->index].matIndex;
     material = geometry->materials[matIndex];
-    if (!K_Clump_MatUsrDataHasData((const RpMaterial*)material, sFldFrameMaterialName))
+    if (!K_Clump_MatUsrDataHasData(material, sFldFrameMaterialName))
     {
         return triangle;
     }
@@ -3296,7 +3290,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         }
         if (work->turnMode != 0)
         {
-            current = 180.0f + func_001a5aa0(mdlGetMatrix(work->resource->mdl));
+            current = 180.0f + KDraw_MatrixYawDeg(mdlGetMatrix(work->resource->mdl));
             work->currentAngle = current;
             heading = 180.0f + angle;
             if (heading > current)
@@ -3408,7 +3402,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         {
             angle *= -1.0f;
         }
-        current = 180.0f + func_001a5aa0(mdlGetMatrix(work->resource->mdl));
+        current = 180.0f + KDraw_MatrixYawDeg(mdlGetMatrix(work->resource->mdl));
         work->currentAngle = current;
         heading = 180.0f + angle;
         if (heading > current)

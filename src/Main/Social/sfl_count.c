@@ -1,4 +1,5 @@
 #include "Kernel/Kwln/kwlnTask.h"
+#include "Main/Social/sfl_ids.h"
 #include "Main/Battle/Cmd/bp_dialog.h"
 #include "include_asm.h"
 #include "rw/rwplcore.h"
@@ -79,7 +80,7 @@ void sflCountStart(void)
     work->lifeFrames = 0;
     work->fadeFrames = 0;
     work->flags &= ~2;
-    work->flags |= 1;
+    work->flags |= SFL_COUNT_ACTIVE;
 }
 
 // FUN_0025b5f0
@@ -90,7 +91,7 @@ void sflCountFadeOut(void)
     K_ASSERT(gSflCountWork != NULL, 0x2b);
     work = gSflCountWork;
     work->fadeFrames = 0;
-    work->flags |= 2;
+    work->flags |= SFL_COUNT_FADE_OUT_REQUESTED;
 }
 
 /* Recovered battle-misc harvest: 0x0025B4F0-0x0025BBF0 */
@@ -98,7 +99,7 @@ void sflCountFadeOut(void)
 u32 sflCountIsActive(void)
 {
     K_ASSERT(gSflCountWork != NULL, 0x2b);
-    return gSflCountWork->flags & 1;
+    return gSflCountWork->flags & SFL_COUNT_ACTIVE;
 }
 
 /* Keep the affine transforms in three passes (without loop hoisting: nd 123, 1,376 B).
@@ -135,7 +136,7 @@ void sflCountUpdate(void)
             work->flags = flags;
             work->flags = flags & ~1;
         }
-        if (work->flags & 2) {
+        if (work->flags & SFL_COUNT_FADE_OUT_REQUESTED) {
             work->fadeFrames = work->fadeFrames + 1;
             if (work->fadeFrames == 0x14) {
                 flags = work->flags & ~2;

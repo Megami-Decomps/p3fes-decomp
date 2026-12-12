@@ -119,6 +119,7 @@ s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 // Hides the parts of the open window's message handle selected by the mask (itfMesMngSetChoiceHiddenMask); the retail HiruSasoi task passes 4.
 void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask);
 void evtMessageWindowClose(EvtMessageWindow* window);
+void evtMessageWindowReset(EvtMessageWindow* window);
 void evtMessageWindowResetTyped(EvtMessageWindow* window);
 
 void evtMessageWindowSetLinkLevelArg(EvtMessageWindow* window, u32 slot, s32 socialLink);

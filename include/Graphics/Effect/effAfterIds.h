@@ -12,7 +12,7 @@ typedef enum AfterImageCommand
     AFTER_CMD_WAIT = 1,             /* operand u32 frames: waits that many frames (elapsed counter), then moves on */
     AFTER_CMD_TRAIL_ON = 0x100,     /* Provisional name: entry flag 2 is read as the trail switch (AfPackUpdate pushes samples only while it is set). sets entry flag 2; AfPackUpdate pushes a trail sample each frame only while it is set */
     AFTER_CMD_TRAIL_OFF = 0x101,    /* Provisional name: the clear of entry flag 2; see TRAIL_ON. clears entry flag 2 */
-    AFTER_CMD_CLEAR_TRAIL = 0x102,  /* target->completedFlags = 0 and target->state = 0 (the same fields as effAfterResetTrail: empties the history) */
+    AFTER_CMD_CLEAR_TRAIL = 0x102,  /* target->count = 0 and target->writeIndex = 0 (the same fields as effAfterResetTrail: empties the history) */
     AFTER_CMD_FADE_START = 0x200,   /* when the fade delay is 0 and a duration is set: effAfterStartFade(duration / 30.0, target) */
     AFTER_CMD_SET_FADE_DELAY = 0x201, /* Provisional name: the u16 operand is stored in the entry's delay: "fade" is assumed from AFTER_CMD_FADE_START's test of it. operand u16 stored in the entry's delay */
     AFTER_CMD_SET_FADE_DURATION = 0x202, /* operand u32 stored in the entry's duration (frames; / 30 = seconds at the fade start) */
@@ -34,7 +34,7 @@ typedef enum AfterRibbonLayout
     AFTER_RIBBON_LAYOUT_2 = 2  /* Neutral name, the proposed AFTER_RIBBON_TRIPLE_B is low and not applied: it would be medium with the difference of layout 2 from layout 1 in effAfterCreateRibbon / RebuildTrailMesh (the vertex counts are equal). the same vertex count as TRIPLE; the difference is not read */
 } AfterRibbonLayout;
 
-/* RuntimeCommandWork.flags: the waiting interpreter and its per-entry trail controls. */
+/* RuntimeResetEntry.flags: the waiting interpreter and its per-entry trail controls. */
 #define AFTER_COMMAND_WAITING          0x1
 #define AFTER_COMMAND_PUSH_TRAIL       0x2
 #define AFTER_COMMAND_DIRECT_ENDPOINTS 0x8

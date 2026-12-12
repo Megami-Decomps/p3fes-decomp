@@ -4,7 +4,7 @@
 #include "Utils.h"
 
 struct MdlEffectRoot;
-// Placement dispatch at 0x00696490. Trace slots 5 and 6 to learn their placement roles;
+// Placement dispatch at 0x00696490. Slots 5 and 6 are null in the retail table;
 // the entry update groups 6 with the unit-following modes.
 typedef enum
 {
@@ -18,6 +18,7 @@ typedef enum
     BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_9 = 9,
     BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_10 = 10,
     BTLFORMATION_PLACE_WEAPON_HELPER_0_SLOT_11 = 11,
+    BTLFORMATION_PLACE_CLEAR_VECTOR = 12,
 } BtlFormationPlaceType;
 
 /* 0x10 bytes. Timing and kind of one effect entry, handed to the per-kind placement routines. */
@@ -79,7 +80,10 @@ typedef struct BtlFormationList {
 typedef char BtlFormationListSizeCheck[(sizeof(BtlFormationList) == 0x314) ? 1 : -1];
 /* Loaded formation resource (0x638 bytes): two 0x314-byte effect blocks, then the load flags
  * (2: effects instantiated, 8: reload on the first extra reference), the reference count and the
- * address of the file the blocks were copied from. */
+ * address of the file the blocks were copied from. btlFormationCopyRecord copies the first 0x630 bytes.
+ * Each list starts at block +8: u16 count at list +8, entries at list +0x14 (stride 0x18). FE skips an
+ * entry; FF clones an already built entry (unchecked reference at +4); otherwise +4 changes from a BED
+ * offset to a built effect pointer. Across 512 skill BEDs all 879 counted entries are kind 7 (0..4 per list). */
 typedef struct BtlFormationState {
   union { /* tagged: flags */
     BtlFormationResourceBlock blocks[2];  // 0x00

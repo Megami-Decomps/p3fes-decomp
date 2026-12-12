@@ -1,0 +1,10 @@
+# US script command index
+
+Look up the signed operand of opcode 8 (COMM, dispatch slot `0x69d400` → `0x35cf20`) in [script-commands.tsv](script-commands.tsv). See the [script walkthrough](../engine-script-commands.md) for a worked example and [native commands](../data-tables-ai.md#native-commands) for links to handler definitions.
+
+- `id` is decimal. `row_va` = `0x7b92b0 + 8*id`; `target_va` is the handler address in SLUS_216.21. The count at `0x7ba260` is 502. The 14 null targets are not known spare slots (29 still has pop count 2).
+- `decomp_label` is this checkout's function name, not a retail symbol. `name_status` is its class in `config/name_sources.txt` (`inferred`, `upstream-map` or `provisional`); `name_review` is the latest verdict in `config/name_reviewed.txt`. A dash means no entry. See [naming](../naming.md).
+- `pop_words` is the number of stack words `CodeFunc_Comm` removes after a nonzero handler return, not a C prototype. The reviewed handlers used `u32(void)` (326), `u32()` (122), `s32(void)` (37), `bool(void)` (2) and `void(void)` (1). The last, COMM 486, does not set `v0`; its retry behavior is unresolved.
+- `field_sites` counts stored COMM instructions, not executions. `distinct_field_banks` counts banks containing the ID. The static US DATA.CVM scan deduplicated 490 packed and 36 loose BFs by SHA-256 (122 banks), skipped PUSHI/PUSHF literals and found 60,160 sites for 204 IDs. Zero means none in this sample.
+- `example_bf_offset` gives a DATA.CVM path, optional `#` zero-based PAC member and `:` member name, then `+` a hex byte offset from the start of the BF. A dash means no example.
+- After renames, set `P3_RETAIL_ELF` to SLUS_216.21 and run `python tools/gen_script_commands.py` (or `--check` to compare only). This reuses `config/script_command_field_usage.json`. Add `--iso DISC.iso` to rescan DATA.CVM and regenerate both files; `--iso DISC.iso --check` compares both against the disc without writing. The ISO supplies the ELF if `P3_RETAIL_ELF` is unset.

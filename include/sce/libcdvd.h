@@ -26,4 +26,14 @@ int sceCdRead(u_int lbn, u_int sectors, void* buffer, sceCdRMode* mode);
 int sceCdSeek(u_int lbn);
 int sceCdMmode(int media);
 
+/* Disc type replies, not init modes or drive errors with overlapping values. */
+typedef enum SCECdvdMediaType
+{
+    SCECdUNKNOWN = 0x5,
+    SCECdPSCD    = 0x10,
+    SCECdPSCDDA  = 0x11,
+    SCECdPS2CD   = 0x12,
+    SCECdPS2CDDA = 0x13
+} SCECdvdMediaType;
+
 #endif

@@ -32,15 +32,17 @@ typedef enum BrpBirthStep
     BRP_BIRTH_WAIT_FADE           = 6
 } BrpBirthStep;
 
-typedef enum BrpCursorRow
+typedef enum BrpSkillCursorColumn
 {
-    BRP_SKILL_ROW_NINTH_SKILL = 2
-} BrpCursorRow;
+    BRP_SKILL_COLUMN_NINTH_SKILL = 2
+} BrpSkillCursorColumn;
 
 typedef enum BrpPersonaFlags
 {
-    BRP_PERSONA_OPEN    = 0x1,
-    BRP_PERSONA_LOADING = 0x8
+    BRP_PERSONA_OPEN                  = 0x1,
+    BRP_PERSONA_HIDE_VALUES_REQUESTED = 0x2,
+    BRP_PERSONA_FADE_OUT_REQUESTED    = 0x4,
+    BRP_PERSONA_LOADING               = 0x8
 } BrpPersonaFlags;
 
 typedef enum BrpSkillStep

@@ -1,9 +1,14 @@
 #ifndef EFF_AFTER_H
 #define EFF_AFTER_H
 
-#include "rw/rwplcore.h"
+#include "Graphics/Effect/effAfpackRenderTypes.h"
 
-/* eff_after.c (0x1e7f90-0x1ecec0, cut out of k_vpad.c): the one function k_vpad.c still calls. */
-void effAfterQueuePush(void* data, const RwV3d* position, const RwV3d* pointB);
+/* Trail and command operations shared by the pack loader and render loop. */
+struct RpGeometry;
+void effAfterQueuePush(RuntimeInterpolation* queue, const RwV3d* pointA, const RwV3d* pointB);
+void effAfterRebuildTrailMesh(RuntimeInterpolation* queue, struct RpGeometry** geometry);
+void effAfterGetBlendedColor(const RuntimeInterpolation* interp, s32 channel, f32 amount, RwRGBA* output);
+void effAfterResetCommand(RuntimeResetEntry* work);
+void effAfterRunCommands(RuntimeResetEntry* work, u32* unused);
 
 #endif

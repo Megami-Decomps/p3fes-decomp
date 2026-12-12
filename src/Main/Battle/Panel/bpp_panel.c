@@ -1289,7 +1289,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             size[1] = frame->height * scale;
             direction[0] = aimX - cx;
             direction[1] = aimY - cy;
-            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(layout->quads[i].vertex, centre, direction, size);
         }
         break;
     }
@@ -1341,7 +1341,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             direction[0] = aimX * cosf(-1.2566371f) - aimY * sinf(-1.2566371f);
             direction[1] = aimX * sinf(-1.2566371f) + aimY * cosf(-1.2566371f);
             pair = &layout->quads[i * 2];
-            bpTexSetQuadRotated(pair, centre, direction, size);
+            bpTexSetQuadRotated(pair->vertex, centre, direction, size);
             t = (f32)(layout->offset[i] + 1) / 10.0f;
             if (t < gBppPanelBlinkKeys[1].riseStart)
             {
@@ -1366,7 +1366,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelBlinkPath[i].b.y, &gBppPanelBlinkPath[i].a.y);
             direction[0] = aimX * cosf(-1.2566371f) - aimY * sinf(-1.2566371f);
             direction[1] = aimX * sinf(-1.2566371f) + aimY * cosf(-1.2566371f);
-            bpTexSetQuadRotated(pair + 1, centre, direction, size);
+            bpTexSetQuadRotated(pair[1].vertex, centre, direction, size);
         }
         break;
     }
@@ -1471,7 +1471,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelDriftPath[slot].b.y, &gBppPanelDriftPath[slot].a.y);
             direction[0] = aimX * cosf(0.0f) - aimY * sinf(0.0f);
             direction[1] = aimX * sinf(0.0f) + aimY * cosf(0.0f);
-            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(layout->quads[i].vertex, centre, direction, size);
         }
         break;
     }
@@ -1685,7 +1685,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             }
             direction[0] = aimX * cosf(angle) - aimY * sinf(angle);
             direction[1] = aimX * sinf(angle) + aimY * cosf(angle);
-            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(layout->quads[i].vertex, centre, direction, size);
         }
         break;
     }
@@ -1768,7 +1768,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelTwinklePath[slot].b.y, &gBppPanelTwinklePath[slot].a.y);
             direction[0] = aimX * cosf(0.0f) - aimY * sinf(0.0f);
             direction[1] = aimX * sinf(0.0f) + aimY * cosf(0.0f);
-            bpTexSetQuadRotated(&layout->quads[i] + 2, centre, direction, size);
+            bpTexSetQuadRotated((&layout->quads[i] + 2)->vertex, centre, direction, size);
         }
         break;
     }
@@ -2092,7 +2092,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             aimY = bppPanelDelta(&gBppPanelSwirlPath[i].b.y, &gBppPanelSwirlPath[i].a.y);
             direction[0] = aimX * cosf(angle) - aimY * sinf(angle);
             direction[1] = aimX * sinf(angle) + aimY * cosf(angle);
-            bpTexSetQuadRotated(&layout->quads[i], centre, direction, size);
+            bpTexSetQuadRotated(layout->quads[i].vertex, centre, direction, size);
         }
         break;
     }

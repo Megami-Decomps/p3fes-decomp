@@ -28,7 +28,7 @@ typedef struct BcmPanelSlotPair
 // 0x510 bytes. Command panel record of the first layout
 typedef struct BcmPanelRecordA
 {
-    u32 flags;             // 0x000. Row flags copied from BcmRow.flags: bit 1 cannot be used, bit 2 not available; the Skill list draw reads bit 1.
+    u32 flags;             // 0x000. Copied from BcmRow.flags: 0x1 cannot be used, 0x2 fusion spell in the Skill list.
     struct FrFontLineLayout* label;            // 0x004
     u32 state;             // 0x008
     s32 costValue;         // 0x00c

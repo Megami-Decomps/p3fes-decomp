@@ -26,7 +26,7 @@ Identity (`id`, recomputed from the row by `identity()`; a row whose id differs 
     data     data:<addr8>                                      the object's start address
     field    field:<Struct>+0x<offset>.<member>[@<view>]       struct + byte offset + CURRENT member + view (a second struct name for one record)
     enum     enum:<family>|<key>|<value>|w<width>|<scope>      a constant for one census key's value: family, typed key (F:/A:/L:/G:/C:), value,
-                                                               integer width in bits (0 = not recorded), scope (`*` or the files regex of its rule)
+                                                               integer width in bits (0 = not recorded), scope (`*` or files regex, plus a digest of `scope_rules` if present)
     const    const:<header>#<NAME>                             a constant of a header (an enumerator or a `#define`)
     family   family:<name>      rule   rule:<name>             records of config/enum_rules.txt
     accept   accept:<key>                                      a line of config/magic_accepted.txt (the owner's "numeric on purpose")
@@ -42,10 +42,11 @@ Status (the lifecycle; the renderer writes `approved` rows only):
     manual             needs hands: not renderable by a tool (a struct split, a retype, a comment, a unit move)
     superseded         replaced by another row (`hold` names it) or by a later gate; kept for the history
 
-Expected site sets: an `enum` row approves an exact set of source sites (rel path, key, context, ordinal of the key's sites in that file); `sites.hash`
-is the SHA-256 of the sorted site lines, `sites.n` their number. The renderer's `expect` step computes the set from a census (`readability.py --raw`)
-and refuses a row whose set differs from the reviewed one; after `enum_sites.py --apply` the `verify-sites` step compares the census AFTER with the
-census BEFORE: exactly the approved sites changed from a literal to a name, nothing else (tools/manifest_render.py).
+Expected site sets: `expect` hashes the sorted lines rel|key|context|line:byte-column|value (`sites.format`: `coordinates`); old hashes without
+`format` use the ordinal ONLY on the before tree. `scope_rules` is a list of verbatim rule records: union their guarded positions, intersect with
+scope, typed key, value and optional `site_refs` (list of `rel:line:byte-column`). `manual` conversions require explicit coordinates. `resolved_split`
+maps each ref to {"final": spelling or null to keep numeric}. `expression` overrides `final` for check-only composite spellings. `verify-sites`
+projects exact source positions and checks the reviewed spellings and both raw censuses (tools/manifest_sites.py).
 """
 from __future__ import annotations
 
@@ -75,7 +76,8 @@ ACTIONS = {
 CONFIDENCE = ("high", "medium", "low", "")
 IDENT = re.compile(r"^[A-Za-z_]\w*$")
 ADDR8 = re.compile(r"^[0-9a-f]{8}$")
-CENSUS_KEY = re.compile(r"^(?:F:[\w]+\.[\w]+|G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
+CENSUS_KEY = re.compile(r"^(?:F:\w+(?:::\((?:anonymous|unnamed) at (?:include|src)/[^()\n]+:\d+:\d+\))?\.\w+|"
+                        r"G:\w+|L:\w+:\w+|C:\w+|A:\w+:\d+)(?:\[\])?$")
 #: the resolved field spellings (docs/naming.md, "Fields nothing reads"): a layout gap / unread member is not a name, so it carries no doubt
 RESOLVED_SPELLING = re.compile(r"^(?:pad_[0-9a-fA-F]{2,}|unused[0-9a-fA-F]{2,}|raw_[0-9a-fA-F]{2,})$")
 EVIDENCE_KINDS = ("code", "callers", "callees", "strings", "twin", "trace", "retail", "unit", "run", "header", "census", "sheet", "none")
@@ -102,6 +104,14 @@ def parse_int(value, what="number") -> int:
 
 
 # ------------------------------------------------------------------------------------------------------------- identity
+def scope_key(row):
+    """The file regex plus the exact reviewed selectors (same file, different banks/receivers)."""
+    scope = row.get("scope") or "*"
+    if row.get("scope_rules"):
+        scope += "@" + site_hash(row["scope_rules"])[:16]
+    return scope
+
+
 def identity(row: dict) -> str:
     """The stable id of a row, from its identity fields (raises ManifestError when one is missing)."""
     k = row.get("kind")
@@ -124,7 +134,7 @@ def identity(row: dict) -> str:
         return "field:%s+0x%x.%s%s" % (row["struct"], off, row["token"], "@" + view if view else "")
     if k == "enum":
         need("family", "key", "value")
-        scope = row.get("scope") or "*"
+        scope = scope_key(row)
         return "enum:%s|%s|%s|w%d|%s" % (row["family"], row["key"], hex(parse_int(row["value"], "value")), int(row.get("width") or 0), scope)
     if k == "const":
         need("header", "name")
@@ -145,7 +155,7 @@ def identity(row: dict) -> str:
 
 
 def site_hash(lines) -> str:
-    """SHA-256 of the sorted site lines (`rel|key|ctx|ordinal|value`): the identity of an approved site set."""
+    """SHA-256 of sorted `rel|key|ctx|line:column|value` lines (v1 also reads pre-coordinate hashes)."""
     h = hashlib.sha256()
     for ln in sorted(lines):
         h.update(ln.encode("utf-8") + b"\n")
@@ -187,6 +197,8 @@ def validate_row(row: dict) -> list[str]:
     sites = row.get("sites")
     if sites is not None and not (isinstance(sites, dict) and isinstance(sites.get("n"), int) and re.fullmatch(r"[0-9a-f]{64}", str(sites.get("hash", "")))):
         p.append("sites must be {\"n\": int, \"hash\": sha256}")
+    elif sites and sites.get("format") not in (None, "coordinates"):
+        p.append("unknown site hash format")
     if row.get("status") == "approved":
         if k in ("func", "data", "field"):
             final = row.get("final", "")
@@ -206,7 +218,7 @@ def validate_row(row: dict) -> list[str]:
         if k == "enum":
             if not CENSUS_KEY.match(row.get("key", "")):
                 p.append("key %r is not a census key (F:Struct.field, A:callee:N, L:fn:local, G:name, C:callee)" % row.get("key"))
-            if not IDENT.match(row.get("final", "")):
+            if not row.get("final") or (not IDENT.match(row["final"]) and not row.get("expression")):
                 p.append("final %r is not an identifier (the constant)" % row.get("final"))
             if row.get("confidence") == "low":
                 p.append("a LOW row is never approved")

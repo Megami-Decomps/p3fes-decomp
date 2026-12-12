@@ -65,7 +65,7 @@ extern void *sflResGetBaseDataFile(s32 index);
 extern void datSetMoney(u32 money);
 // Retail calls the window value setter here with an unsigned value (the shared prototype in nmCmdList.h takes s32 and loads it in another order).
 extern u32 func_003c7c20(s32 slot, u32 value, u32 format);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 static const char *const sSflSuitNames[4] = // 00684610
 {
     "Sword",
@@ -654,7 +654,7 @@ void sflRootBuildCardList(KwlnTask* task)
             break;
         }
     }
-    sflCardFinishNodeStreams();
+    sflCardRequestNodeTextures();
     work->state = BR_CARD_STATE_CREATED;
 }
 #pragma pop
@@ -1103,7 +1103,7 @@ u32 sflRootHasHeroPersona(u16 personaId)
     return i < count;
 }
 
-// Provisional name: 'idle' = no loading (flag 0x80), state 1, base/effect/persona-change archive pending or card activity; sflCardIsReady's meaning is odd
+// Provisional name: 'idle' may describe only resource readiness rather than completion of the whole card scene
 // FUN_001f5810
 u32 sflRootIsCardSceneIdle(KwlnTask* task)
 {
@@ -1117,7 +1117,7 @@ u32 sflRootIsCardSceneIdle(KwlnTask* task)
     } else if (card->state == BR_CARD_STATE_CREATED) {
         result = 0;
     } else if (sflResIsBaseArchivePending() != 0 ||
-               sflCardIsReady() != 0 ||
+               sflCardIsLoadPending() != 0 ||
                sflResIsEffectArchivePending() != 0 ||
                sflResIsPersonaChangeSpritePending() != 0) {
         result = 0;

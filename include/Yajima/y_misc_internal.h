@@ -106,6 +106,8 @@ typedef struct YajimaVec16 {
 #define Y_UnitRow_IsActive(row) (((row)->genusBase != NULL && (row)->resrc != NULL) ? 1 : 0)
 typedef RwV3d YVec3f;
 
+void smapCellToWorld(YVec3f *output, u32 column, u32 row);
+
 /* nmlist.c allocates 0x18-byte node and 0x28-byte manager prefixes, followed
  * by their inline payloads. The manager embeds its 0x10-byte list at +4. */
 typedef struct NmlistNode {
@@ -241,7 +243,7 @@ typedef struct YPathPoint {
     u8 savedY;                  /* 0x00f9 */ \
     u8 pad_00fa[2]; \
     s32 unused00fc;                       /* 0x00fc. unused: zeroed by Y_Misc_UpdateFollowerExploreMode / FollowMode at a reached walk target, never read */ \
-    s8 exploreDirection;                 /* 0x0100 */ /* Provisional name: the name word 'exploreDirection' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 exploreDirection;                 /* 0x0100 */ \
     s8 phase;                   /* 0x0101 */ \
     s8 direction;               /* 0x0102 */ \
     u8 goalX;                   /* 0x0103 */ \
@@ -267,20 +269,20 @@ typedef struct YPathPoint {
     u8 pad_121b[5]; \
     s8 exploreState;            /* 0x1220 sub-state of mode 2 (Y_Misc_UpdateFollowerExploreMode), 0 to 8: cell walk, direction choice, chest sight, stairs search */ \
     u8 unused1221;                        /* 0x1221. unused: cleared by Y_Misc_SetFollowerMode, never read */ \
-    s8 chestSighted;                /* 0x1222 */ /* Provisional name: the name word 'chestSighted' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 chestSighted;                /* 0x1222 */ \
     s8 followState;             /* 0x1223 sub-state of mode 1 (Y_Misc_UpdateFollowerFollowMode), 0 to 0xd: walk behind the hero, aid and revive checks */ \
     u8 unused1224;                        /* 0x1224. unused: cleared by Y_Misc_SetFollowerMode, never read */ \
     u8 pad_1225; \
-    s16 targetSlot;               /* 0x1226 */ /* Provisional name: the name word 'targetSlot' (role read from the uses; no retail or traced witness of the values) */ \
+    s16 targetSlot;               /* 0x1226 */ \
     RwV3d nearestMarkerPosition;             /* 0x1228 */ /* Provisional name: the name word 'nearestMarkerPosition' (role read from the uses; no retail or traced witness of the values) */ \
     s8 unused1234;                        /* 0x1234. unused: twin of F1410 (write-only: the project ruling replaces nearestMarkerIndex) */ \
     s8 routeViaStairs;                /* 0x1235 */ /* Provisional name: the name word 'routeViaStairs' (role read from the uses; no retail or traced witness of the values) */ \
     s8 reportState;             /* 0x1236 state of the requested report script (Y_Misc_UpdateFollowerReport): 0 starts the script procedure scriptProcIndex with the field paused, 1 waits for it; the eight Y_StParts_RequestReport* clear it */ \
-    s8 aidStep;                /* 0x1237 */ /* Provisional name: the name word 'aidStep' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 aidStep;                /* 0x1237 */ \
     s8 aidActive;               /* 0x1238 1 while the follower gives aid (a cure or a revive): Y_StParts_StartFollowerAid sets it, the aid step ends it; Y_Misc_UpdateNpcThinkProcTask runs the aid before the mode switch */ \
     s8 aidKind;                 /* 0x1239 what the aid is (Y_StParts_StartFollowerAid): 2 cure itself, 3 cure another member, 4 revive a member; -1 when the aid ended */ \
     u8 pad_123a;                /* 0x123a */ \
-    s8 cureWaitFrames;                /* 0x123b */ /* Provisional name: the name word 'cureWaitFrames' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 cureWaitFrames;                /* 0x123b */ \
     RwV3d unused123c;                     /* 0x123c. unused: written with the casting follower's position by Y_StParts_FollowerCureSelf / FollowerCureMember, never read */ \
     RwV3d unused1248;                     /* 0x1248. unused: written with the cure target's position by Y_StParts_FollowerCureMember, never read */ \
     s8 reviveApproachActive;    /* 0x1254 1 while the follower walks to a defeated member to revive it (Y_Misc_UpdateFollowerReviveApproach); the follow and explore steps set it */ \
@@ -307,7 +309,6 @@ extern s8 gYFollowersDispersed; /* 007ce6bc. 1 while the field followers (gFldUn
 extern s8 gUnitSlotFlag[4]; // one mode per unit; the declared size keeps it gp-relative (small data) as retail addresses it
 extern u8 gUnitCtlState[24]; // 0095c210
 extern RwTexture* gSmapBackdropTexture; // 007ce6e0
-// Provisional name: whether the orders menu writes this word (it did not change)
 extern s8 gYFollowerCombatOrder; /* default target check mode */
 extern s8 gYFollowerFormation; /* follower formation byte (Y_Misc_SetFollowerFormation): 0 gather, 1 single file */
 extern s16 gYEngagingEnemyRow; /* gFldUnitsEc row the engage mode holds, -1 when none */
@@ -580,11 +581,11 @@ typedef struct YSmapDrawWork {
     u8 unused09ff;                        /* 0x09ff. unused: written 0 by Y_Misc_CreateSmapDrawProcTask, never read */
     YajimaVec2 objectPos[32];   /* 0xa00 */
     YajimaVec2 markerPos;       /* 0xb00 */
-    s8 teleportColumn;                 /* 0xb08 */ // Provisional name: run: set at floor map creation to a grid column (1, 12, 5, 12, 5, 14, 6) on 7 of 15 floors and 0 on the rest; but the pad position gFldDungeonTeleport.spawn was not logged next to it and the hero standing on the pad (gYSmapEscapeFound 0 -> 1) was not observed
-    s8 teleportRow;                 /* 0xb09 */ // Provisional name: run: set with teleportColumn (rows 7, 9, 7, 1, 1 ...) on the floors that have a pad and 0 elsewhere; pad identity as for teleportColumn
+    s8 teleportColumn;                 /* 0xb08 */
+    s8 teleportRow;                 /* 0xb09 */
     u8 unused0b0a;                        /* 0x0b0a. unused: written 1 by Y_Misc_CreateSmapDrawProcTask, never read */
-    s8 stairsEntranceColumn;                 /* 0xb0b */ // Provisional name: run: set 3 flips after every floor map creation to a distinct non-zero grid column (15 floors, 9 distinct values); that the cell is the stairs entrance (Y_Misc_FindSmapStairsEntrance result) rests on the code; hero standing on the stairs (gYSmapStairsFound rises) cannot be separated from the stairs-block branch of the same test
-    s8 stairsEntranceRow;                 /* 0xb0c */ // Provisional name: run: set together with stairsEntranceColumn (rows 3..11) on every floor; same open point as the column
+    s8 stairsEntranceColumn;                 /* 0xb0b */
+    s8 stairsEntranceRow;                 /* 0xb0c */
     u8 pad_b0d[3];
     RwV3d startPos;             /* 0xb10 only x and y are ever written (retail never stores z); readers pass it as RwV3d and use x and z */
     KwlnTask *markTask;         /* 0xb1c */
@@ -875,14 +876,14 @@ typedef struct YUnitCtlWork {
     u8 pad_19[3];
     YVec3f trackedPosition;     /* 0x1c last known position of the followed unit */
     YVec3f position;            /* 0x28 */
-    YVec3f stairsBlockCellPosition;              /* 0x34 */ // Provisional name: four loops store it and the last match wins; the 5-frame turn is the only reader
+    YVec3f stairsBlockCellPosition;              /* 0x34 */
     char paused;            /* 0x40 Enemy think task paused: Y_StParts_UpdateEneThinkProcTask returns before any AI while 1 (set at the end of the create, Y_StParts_SetEnemiesPaused through the YUnitWork alias; saved as FldUnitSavedState.paused) */
     char detectDisabled;            /* 0x41 */
     u8 pad_42[2];
     f32 targetDistance;             /* 0x44 */ // Provisional name: the name word 'targetDistance' (role read from the uses; no retail or traced witness of the values)
     char unused0048;                      /* 0x0048. unused: written with gYFollowersDispersed by Y_StParts_UpdateEnePursuitMode state 12, never read */
     u8 pad_49[7];
-    YVec3f goalPosition;              /* 0x50 */ // Provisional name: run (r2-field gE2): at a wander start it equals wanderOrigin = the unit's position and stays there while the wander steps advance wanderOrigin / wanderTarget (so in the plain wander states it is an anchor, not the step target); the writers that make it a route goal (Y_StParts_PlanEneRoute goalPos, wander state 7 copying wanderTarget) were not reached in the traced runs
+    YVec3f goalPosition;              /* 0x50 */
     char goalCellX;             /* 0x5c the goal cell again, signed (Y_StParts_PickEneWanderDirection compares it with searchX) */
     char goalCellY;             /* 0x5d */
     u8 pad_5e[2];
@@ -1020,7 +1021,6 @@ typedef struct YMapFrameWork {
 
 /* Map-screen state bytes shared by y_misc.c, y_stparts.c and y_timeLimit.c; signed in retail (lb). */
 extern s8 gYSmapStairsFound;
-// Provisional name: "Escape" follows the report script name report_find_escape for the teleport point
 extern s8 gYSmapEscapeFound;
 extern s8 gYSmapStairsUnusedFlag;
 extern s8 gSmapDrawReady; /* 007ce6dc. 1 once the mini map draw task has built its sprites (Y_Misc_UpdateSmapDrawProcTask), cleared when it is destroyed; Y_Misc_IsSmapDrawReady returns it */
@@ -1060,12 +1060,15 @@ enum YLmapModelState {
 
 /* YMapMemberWork.state. */
 enum YStratumState {
+    Y_STRATUM_START_CONFIG_SCRIPT = 2,
+    Y_STRATUM_WAIT_CONFIG_SCRIPT = 3,
     Y_STRATUM_LOAD_TERMINAL = 4,
     Y_STRATUM_CREATE_TERMINAL_SPRITES = 5,
     Y_STRATUM_LOAD_BLOCK = 6,
     Y_STRATUM_WAIT_BLOCK = 7,
     Y_STRATUM_LOAD_FONT = 8,
     Y_STRATUM_WAIT_FONT = 9,
+    Y_STRATUM_ADVANCE_TO_TEXTURE_REQUESTS = 10,
     Y_STRATUM_REQUEST_TEXTURES = 11,
     Y_STRATUM_TAKE_TILE1 = 12,
     Y_STRATUM_TAKE_TILE2 = 13,
@@ -1080,6 +1083,24 @@ enum YStratumState {
     Y_STRATUM_TAKE_TILE5U = 22,
     Y_STRATUM_TAKE_BG1 = 23,
     Y_STRATUM_TAKE_F_TAR1 = 24,
+    Y_STRATUM_CREATE_TMX_TASKS = 26,
+    Y_STRATUM_LAYOUT_BLOCK_TEXTURES = 27,
+    Y_STRATUM_WAIT_FADE = 28, // Reusing the configuration bypasses the wait.
+    Y_STRATUM_SETUP_SCREEN = 29,
+    Y_STRATUM_PANEL_ENTER = 31,
+    Y_STRATUM_NEW_BLOCK_ENTER = 32,
+    Y_STRATUM_NEW_FIRST_BLOCK_ENTER = 33, // First-block variant of the new-block display (previousBlock == 1).
+    Y_STRATUM_SHOW_FLOOR_LIST = 34,
+    Y_STRATUM_FLOOR_SELECTION = 35,
+    Y_STRATUM_RESET_PANEL_TRIO = 36,
+    Y_STRATUM_PANEL_BLOCK_TRANSITION = 37,
+    Y_STRATUM_PANEL_EXIT = 38,
+    Y_STRATUM_NEW_BLOCK_REVEAL = 39,
+    Y_STRATUM_NEW_BLOCK_EXIT = 40,
+    Y_STRATUM_NEW_FIRST_BLOCK_REVEAL = 41,
+    Y_STRATUM_NEW_FIRST_BLOCK_EXIT = 42,
+    Y_STRATUM_RESET_LIST_TRIO = 43,
+    Y_STRATUM_FADE_FLOOR_LIST = 44,
     Y_STRATUM_START_ENTRY_SCRIPT = 45,
     Y_STRATUM_WAIT_FADE_STOP = 47,
     Y_STRATUM_DELAY_STOP = 48,
@@ -1089,12 +1110,16 @@ enum YStratumState {
 enum YFollowState {
     Y_FOLLOW_READ_ROUTE_CELL = 3,
     Y_FOLLOW_QUEUE_ROUTE_POINT = 4,
+    Y_FOLLOW_CHECK_ROUTE_END = 5,
     Y_FOLLOW_WAIT_FINAL_MOVE = 6,
     Y_FOLLOW_GATHER_SETUP = 7,
+    Y_FOLLOW_GATHER_CHECK = 8,
     Y_FOLLOW_GATHER_MOVE = 9,
     Y_FOLLOW_FILE_SETUP = 10,
+    Y_FOLLOW_FILE_CHECK = 11,
     Y_FOLLOW_FILE_MOVE = 12,
     Y_FOLLOW_APPROACH_NEAREST_MARKER = 13,
+    Y_FOLLOW_SELECT_NEXT_MARKER = 14,
     Y_FOLLOW_WAIT_MARKER_MOVE = 15,
 };
 
@@ -1133,12 +1158,20 @@ enum YTimeLimitState {
 
 /* YUnitCtlWork.chaseState. */
 enum YEneChaseState {
+    Y_ENE_CHASE_DIRECT_PLAN = 2,
+    Y_ENE_CHASE_DIRECT_TRACK = 3,
+    Y_ENE_CHASE_RADIUS_PLAN = 4,
+    Y_ENE_CHASE_RADIUS_TRACK = 5,
+    Y_ENE_CHASE_BEGIN_CELL_ROUTE = 12,
     Y_ENE_CHASE_READ_ROUTE_CELL = 13,
     Y_ENE_CHASE_QUEUE_ROUTE_POINT = 14,
     Y_ENE_CHASE_WAIT_ROUTE = 15,
     Y_ENE_CHASE_FIND_ACTIVE_PC = 18,
+    Y_ENE_CHASE_PLAN_TARGET_ROUTE = 19,
     Y_ENE_CHASE_READ_TARGET_ROUTE = 20,
     Y_ENE_CHASE_QUEUE_TARGET_STEP = 21,
+    Y_ENE_CHASE_CHECK_TARGET_ROUTE_END = 22,
+    Y_ENE_CHASE_STEP_AROUND_TARGET = 24,
     Y_ENE_CHASE_WAIT_WANDER_RESET = 25,
 };
 
@@ -1189,5 +1222,13 @@ enum YSoloBattleState {
     Y_SOLO_FIND_EXISTING_BATTLE = 5,
     Y_SOLO_WAIT_EXISTING_BATTLE = 6,
 };
+
+/* YSmapMarker.active selects a marker, not just a visibility bit. */
+typedef enum YSmapMarkerKind
+{
+    Y_SMAP_MARKER_ENEMY = 2,
+    Y_SMAP_MARKER_TREASURE_CHEST = 3,
+    Y_SMAP_MARKER_TELEPORT_POINT = 4,
+} YSmapMarkerKind;
 
 #endif

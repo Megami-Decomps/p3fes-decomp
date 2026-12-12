@@ -6,6 +6,7 @@
 #include "rw/rtquat.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Main/Social/sfl_res.h"
+#include "Main/Social/sfl_ground.h"
 #include "Main/Battle/Result/brp_res.h"
 #include "Main/Social/gc_model.h"
 
@@ -42,7 +43,7 @@ typedef struct BrpBirthWork
     u8  resourceReserved[4];         // 0x372c
     SflResourceManager sflResources; // 0x3730
     u8  pad_37b4[0xc];               // 0x37b4
-    u8  renderWork[0x8da0];          // 0x37c0: sflGroundInit work
+    SflGroundWork renderWork;        // 0x37c0
     KwlnTask* message;               // 0xc560
     u8  tail[0xc];                   // 0xc564
 } BrpBirthWork;                      // 0xc570

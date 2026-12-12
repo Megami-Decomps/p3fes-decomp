@@ -17,7 +17,7 @@ s32 mtMiscAdxBgmMode1ReturnZero(s32 majorNo, s32 id);
 u32 mtMiscPlayEventAdx(u32 handle, int id, s16 slot);
 
 // Builds the three file paths of an event number/part pair (retail: pm1, pm2 and pm3 files).
-void evtPMBuildHddFilePaths(int eventNo, int partNo, u8* pm1Path, u8* pm2Path, u8* pm3Path);
+void evtPMBuildHddFilePaths(int eventNo, int partNo, char* pm1Path, char* pm2Path, char* pm3Path);
 
 // Event sound/camera task callbacks (KwlnTaskUpdateFunc / KwlnTaskDestroyFunc) and their creators.
 void* mtMiscUpdateFrameVarTask(KwlnTask* task);
@@ -40,7 +40,7 @@ void mtMiscEventReleaseNoop(void);
 void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low);
 void mtMiscDismissBustUp(int channel);
 s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex);
-void mtMiscClearSlotRes(int tableAddress, int slotIndex);
+void mtMiscClearSlotRes(EvtEffectTable* table, int slotIndex);
 void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWindow);
 
 void evtEffectTableRelease(EvtEffectTable* table);

@@ -101,9 +101,6 @@ extern void* datGetSkillCardRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priority);
 extern s32 h_campFrStatusIsFlashDrawLoaded(KwlnTask* task);
-extern u32 FUN_0012ac60(f32 depth, RwV2d position, void* personaData, s32 alpha);
-extern u32 FUN_0012a560(f32 depth, RwV2d position, void* personaData, s32 frame);
-extern u32 FUN_00129b30(f32 depth, RwV2d position, void* persona, s32 frame);
 extern u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command);
 extern void H_Pad_StopRumble(void);
 
@@ -120,8 +117,6 @@ KwlnTask* h_campSkillCreateSkillDrawTask(KwlnTask* parent, u32 priority);
 
 /* The root dispatcher passes the origin aggregate in a2 at 0011a55c. */
 extern KwlnTask* h_campComuCreateDrawTask(KwlnTask* parent, u32 priority, CampVec2 unusedOrigin);
-extern void func_001958a0(void* source, KwlnTask* destination);
-extern void func_001957b0(KwlnTask* source, KwlnTask* destination);
 
 /* One name per level 1..6; the seventh slot repeats the sixth. Retail indexes these with `level - 1`. */
 static const char* sCourageLevels[7] = {
@@ -2158,12 +2153,12 @@ void* h_campUpdateMenuTask(KwlnTask* task)
         }
         work->state = 0;
         break;
-    case 5:
+    case CAMP_MENU_START_TASK_STOP:
         work->state = 6;
         work->transitionComplete = 0;
         work->animationState = 0;
         break;
-    case 6:
+    case CAMP_MENU_RUN_TASK_STOP:
         return KWLNTASK_STOP;
     case CAMP_MENU_START_OPEN_STATUS_PERSONA:
         work->state = 8;
@@ -2550,7 +2545,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
@@ -2607,7 +2602,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_TIMED_FINISH:
         count = work->timer - 1;
@@ -2773,8 +2768,8 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 10;
         work->animationState = 2;
-        func_001958a0(sCampMenuTask, work->childTasks[0]);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+        kwlnTaskMoveBefore(sCampMenuTask, work->childTasks[0]);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         found = 0;
@@ -2785,7 +2780,7 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
             for (i = 1; i < 10; i++) {
                 if (work->childTasks[i] != NULL) {
                     if (found == 0) {
-                        func_001957b0(
+                        kwlnTaskMoveAfter(
                             work->childTasks[i],
                             work->childTasks[0]);
                     }
@@ -2837,7 +2832,7 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
@@ -2905,7 +2900,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3317,7 +3312,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3368,7 +3363,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3413,14 +3408,14 @@ void h_campUpdateSocialTransition(KwlnTask* task)
     case 1:
         work->timer = 0;
         work->animationState = 2;
-        func_001958a0(sCampMenuTask, work->childTasks[1]);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+        kwlnTaskMoveBefore(sCampMenuTask, work->childTasks[1]);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
         work->timer = count;
         if (count == 5) {
-            func_001958a0(work->childTasks[2], work->childTasks[1]);
+            kwlnTaskMoveBefore(work->childTasks[2], work->childTasks[1]);
             for (i = 2; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3471,7 +3466,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3529,7 +3524,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3766,7 +3761,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3914,7 +3909,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -4144,13 +4139,13 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 0, work->timer, 0);
         work->visible = 1;
         break;
-    case 3:
+    case CAMP_PC_PANEL_START_SHOW:
         position.x = 30.0f;
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
         work->state = 4;
         break;
-    case 4:
+    case CAMP_PC_PANEL_SHOW:
         position.x = 30.0f;
         position.y = 219.0f;
         h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
@@ -4425,12 +4420,6 @@ void h_campStatusRenderMode(CampVec2 position, f32 scale, DatPersonaWork* person
 
 
 
-void h_campStatusDrawTransition(CampVec2 position, f32 scale,
-                                DatPersonaWork* persona, s32 frame);
-void h_campStatusDrawEntering(CampVec2 position, f32 scale,
-                              void* persona, s32 frame);
-void h_campStatusDrawSteady(CampVec2 position, f32 scale,
-                            void* personaData, s32 alpha);
 
 
 

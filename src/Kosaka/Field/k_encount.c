@@ -230,7 +230,7 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 
 #pragma pop
 #pragma opt_loop_invariants reset
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 extern u32 pbTryAutoHeal(DatUnit* unit);
 extern u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
 extern void* K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position);

@@ -18,30 +18,6 @@
 #include "Kernel/Kwln/kwlnTask.h"
 typedef u32 undefined3;
 typedef u32 int3;
-/* Pool node: doubly linked, with its slot index in the low byte of the third word. */
-typedef struct FmGslContNode FmGslContNode;
-
-/* Links precede the payload returned by fmGslContPopNode. */
-typedef struct FmGslContLinks
-{
-    FmGslContNode* previous;  // 0x00
-    FmGslContNode* next;      // 0x04
-} FmGslContLinks;
-
-typedef char FmGslContLinksSize[(sizeof(FmGslContLinks) == 8) ? 1 : -1];
-
-struct FmGslContNode
-{
-    union {
-        FmGslContLinks links;
-        struct {
-            FmGslContNode* previous;
-            FmGslContNode* next;
-        };
-    };
-    s32 index;               // 0x08. Sign-extended byte slot index
-};
-
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 extern u32 gFmGslContUnusedDecodedLength; /* write-only: fmGslContDecodeRun stores the cell count of the decoded run, nothing reads it */
@@ -326,7 +302,7 @@ int fmGslContDecodeRun(u8* out, int runIndex, void* stream, const FmGslContCodeD
 }
 
 // FUN_003B4920
-void fmGslContPoolInit(FmGslContPool* pool, void* nodes, s32 count, s32 stride)
+void fmGslContPoolInit(FmGslContPool* pool, FmGslContNode* nodes, s32 count, s32 stride)
 {
     s8 index;
     FmGslContNode* current;
@@ -401,9 +377,8 @@ void* fmGslContPoolAlloc(FmGslContPool* pool)
 
 /* Moves a record from the used list back to the end of the pool's unused list. */
 // FUN_003B4A20
-void fmGslContPoolUnlink(void* entry, FmGslContPool* pool)
+void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool)
 {
-    FmGslContNode* node = entry;
     FmGslContNode* previous;
     FmGslContNode* next;
 

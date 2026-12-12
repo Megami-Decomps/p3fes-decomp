@@ -89,13 +89,6 @@ enum CampSystemRow
     CAMP_SYSTEM_ROW_BACK_TO_TITLE = 5,
 };
 
-/* Rows of the Config page (CampSystemMenuWork::configRow): rows 0..6 index optionValues[] and the seven FLG_OPT_* flags; the row after
- * them is the CONFIRM branch of the page. */
-enum CampConfigRow
-{
-    CAMP_CONFIG_ROW_CONFIRM = 7,
-};
-
 /* Root, page entry/exit and input phases share the same transition records. The root rows and the page they enter: Calendar,
  * Quest, Fusion Spells, Old Documents, Config (CampSystemRow); each page has an ENTER / WAIT / page / LEAVE / WAIT_LEAVE run of
  * states (the w5 README's u-camp-system route reads the work state 3 list / 8 Config / 13 Old Documents / 18 Fusion Spells / 23 Quest /
@@ -246,7 +239,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     work->state = CAMP_SYSTEM_ENTER_CONFIG;
                     break;
                 case CAMP_SYSTEM_ROW_BACK_TO_TITLE:
-                    nmMesWindowRequestCurrentMessage(7);
+                    nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_RETURN_TO_TITLE);
                     nmMesWindowQueueCurrentChoice(0);
                     nmMesWindowSetCurrentDefaultChoice(1);
                     work->state = CAMP_SYSTEM_WAIT_CONFIRM;
@@ -1753,7 +1746,7 @@ void h_campSystemDrawConfigRecord(CampMenuDrawItem* item, MaestroBlobNode** reso
         s32 row;
 
         for (row = 0; row < 7; row++) {
-            if (row == 2) {
+            if (row == CAMP_CONFIG_ROW_AUTO_ADVANCE) {
                 if (optionValues[1] == 0) {
                     campD8DrawSprite(inheritedParent, resources[0], 0x9b, item->x, item->y + (f32)(row * 33), item->alpha,
                                   item->scale);
@@ -1772,7 +1765,7 @@ void h_campSystemDrawConfigRecord(CampMenuDrawItem* item, MaestroBlobNode** reso
         s32 row;
 
         for (row = 0; row < 7; row++) {
-            if (row != 2 || optionValues[1] != 0) {
+            if (row != CAMP_CONFIG_ROW_AUTO_ADVANCE || optionValues[1] != 0) {
                 if (optionValues[row] == 1) {
                     campD8DrawSprite(inheritedParent, resources[0], 0x9c, item->x, item->y + (f32)(row * 33), item->alpha,
                                   item->scale);
@@ -1794,7 +1787,7 @@ void h_campSystemDrawConfigRecord(CampMenuDrawItem* item, MaestroBlobNode** reso
 
         for (row = 0; row < 8; row++) {
             if (configRow == row) {
-                if (row == 5) {
+                if (row == CAMP_CONFIG_ROW_MENU_REVERSE) {
                     campD8DrawSprite(inheritedParent, resources[0], 0x95, item->x, item->y + (f32)(row * 33), item->alpha,
                                   item->scale);
                     campD8DrawSprite(inheritedParent, resources[0], 0x96, 230.0f + item->x - 95.0f,
@@ -1806,7 +1799,7 @@ void h_campSystemDrawConfigRecord(CampMenuDrawItem* item, MaestroBlobNode** reso
                     campD8DrawSprite(inheritedParent, resources[0], row + 0x90, item->x, item->y + (f32)(row * 33),
                                   item->alpha, item->scale);
                 }
-            } else if (row == 5) {
+            } else if (row == CAMP_CONFIG_ROW_MENU_REVERSE) {
                 campD8DrawSprite(inheritedParent, resources[0], 0x8c, item->x, item->y + (f32)(row * 33), item->alpha,
                               item->scale);
                 campD8DrawSprite(inheritedParent, resources[0], 0x8d, 230.0f + item->x - 95.0f, item->y + (f32)(row * 33),

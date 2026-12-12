@@ -50,9 +50,6 @@ void bausUpdate(void);
 void biMainUpdate(void);
 void bausDraw(void);
 void bpcDrawEntries(void);
-void biSlotSetFirstValue(void* work, u32 value);
-void biSlotSetSecondValue(void* work, u32 value);
-void func_002453d0(s32 skillId);
 u32 bcmIsAllOutAttackRequested(void);
 u32 bcmIsWaitRequested(void);
 void bpSelectSetPosition();
@@ -101,7 +98,6 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task);
 void bcmInit(void* work);
 void biMainInit(void* work);
 void bpDialogInit(void* work);
-void FUN_00266eb0(void* work);
 void bpSelectInit(void* work);
 void bppMainEnable(void);
 void bpRushSetup(void);
@@ -147,7 +143,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bpdInit(&workData->downMarkers);
     bpDialogInit(&workData->dialog);
     bpRushInit(&workData->rush);
-    FUN_00266eb0(workData->persona);
+    bpPersonaInit(&workData->persona);
     bpSelectInit(workData->endScreen);
     bppMainEnable();
     bpRushSetup();
@@ -191,7 +187,7 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
         }
     }
     bppMainUpdate();
-    if ((work->flags & 0x8000) && (baiMainIsActive() == 0)) {
+    if ((work->flags & BP_ROOT_FLAG_WAIT_INTRO_EFFECT) && (baiMainIsActive() == 0)) {
         bpResNoOp();
         work->flags &= ~0x8000;
     }
@@ -226,7 +222,7 @@ void* bpRootUpdateBattlePanelDrawTask(KwlnTask* task)
 
     work = (BpRootWork*)task->workData;
     misc = (Battle*)gBtl;
-    if ((misc->flags & BTL_FLAG_ENDING) && !(misc->flags & 0x800))
+    if ((misc->flags & BTL_FLAG_ENDING) && !(misc->flags & BTL_FLAG_COMBAT_ACTIVE))
     {
         return NULL;
     }
@@ -515,7 +511,6 @@ u32 bpRootIsInputReady(void)
 }
 
 
-// Provisional name: never ran; 'Analyze' vs 'Full Analysis' for mode 0/1 of bsaMainBeginAnalyze comes from bcm's support kinds (Mitsuru 0, Fuuka 1)
 // FUN_001fe270
 void bpRootBeginAnalyze(u32 unitId)
 {
@@ -529,7 +524,6 @@ void bpRootBeginAnalyze(u32 unitId)
 }
 
 
-// Provisional name: never ran; mode 1 of bsaMainBeginAnalyze = Full Analysis is read from bcm's support kinds (Fuuka) only
 // FUN_001fe2e0
 void bpRootBeginFullAnalysis(u32 unitId)
 {
@@ -543,7 +537,6 @@ void bpRootBeginFullAnalysis(u32 unitId)
 }
 
 
-// Provisional name: never ran; mirror of the Begin pair
 // FUN_001fe350
 void bpRootEndAnalyze(void)
 {
@@ -569,7 +562,6 @@ void bpRootCompleteSelection(u32 arg)
 }
 
 
-// Provisional name: never ran; mirror of the HIGH Request/CompleteSelection (asserts flag 0x200, bseCancelSelection)
 // FUN_001fe430
 void bpRootCancelSelection(void)
 {
@@ -642,7 +634,7 @@ u32 bpRootIsLoadingResources(void)
 void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor)
 {
     BpRootEffectDesc* desc;
-    void* resource;
+    BiSlot* resource;
     s32 level;
 
     desc = descriptor;
@@ -654,8 +646,8 @@ void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor)
     resource = biMainAllocSlot();
     if (desc->flags & BP_EFFECT_CRITICAL) biSlotSetMode(resource, 0);
     else if (desc->flags & BP_EFFECT_WEAK) biSlotSetMode(resource, 1);
-    else if (desc->flags & 4) biSlotSetMode(resource, 3);
-    else if (desc->flags & 8) biSlotSetMode(resource, 2);
+    else if (desc->flags & BP_EFFECT_MISS_GLYPH) biSlotSetMode(resource, 3);
+    else if (desc->flags & BP_EFFECT_BLOCK_GLYPH) biSlotSetMode(resource, 2);
     biSlotSetUnit(resource, desc->unitId);
     if (desc->flags & BP_EFFECT_HP_DELTA) biSlotSetFirstValue(resource, desc->value0);
     if (desc->flags & BP_EFFECT_SP_DELTA) biSlotSetSecondValue(resource, desc->value1);
@@ -687,13 +679,13 @@ void bpRootBeginTargetSelection(s32 id)
     work = (BpRootWork*)sBtlPanelTask->workData;
     if (id == -1)
     {
-        func_002453d0(0);
+        bpcSetSkillId(0);
         bpcStartSelection(1);
         work->flags |= BP_ROOT_FLAG_TARGET_SELECTION;
     }
     else
     {
-        func_002453d0((u16)id);
+        bpcSetSkillId((u16)id);
         bpcStartSelection(0);
         work->flags |= BP_ROOT_FLAG_TARGET_SELECTION;
     }
@@ -817,7 +809,6 @@ s32 bpRootHasUnitHitPopup(u32 unitId)
 }
 
 
-// Provisional name: never ran; body is bsaMainIsActive(&analyze) (the callee name is the bsa unit's own)
 // FUN_001feb70
 u32 bpRootIsAnalyzeActive(void)
 {
@@ -826,7 +817,6 @@ u32 bpRootIsAnalyzeActive(void)
 }
 
 
-// Provisional name: never ran; bsaMainIsTransitioning(&analyze) is the callee's own word
 // FUN_001febb0
 u32 bpRootIsAnalyzeTransitioning(void)
 {
@@ -843,7 +833,7 @@ void bpRootSetIntroMode(s32 mode)
 
     work = (BpRootWork*)sBtlPanelTask->workData;
     work->introMode = mode;
-    work->flags |= 0x4000;
+    work->flags |= BP_ROOT_FLAG_INTRO_CONFIGURED;
     bpResSetUnused006c(mode);
 }
 

@@ -584,7 +584,7 @@ u32 btlActionShouldMoveToTarget(BtlAction* action)
 
         if (btlSkillIsPhysical(specificId) != 0)
         {
-            if ((gBtlCommandRecords[specificId].flags & 1) == 0)
+            if ((gBtlCommandRecords[specificId].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0)
             {
                 return false;
             }
@@ -991,7 +991,7 @@ void btlActionInitStateStart(BtlAction* action)
     }
     if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1)
     {
-        gBtl->flags |= 0x4000;
+        gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
     }
     else
     {
@@ -1907,7 +1907,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
                 bpRootEndAnalyze();
                 if (btlTargetCanToggleRush() == 1)
                 {
-                    gBtl->flags |= 0x4000;
+                    gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
                     bpRootClearRushSecondaryHideRequest();
                 }
                 action->analyzeStep = 5;
@@ -3690,13 +3690,13 @@ void btlActionUpdateStateSkill(BtlAction* action)
     u64 actionUID;
     s32 lastFlag;
     s32 revive;
-    s32 rowCount;
+    s32 formationFlags;
     s32 skillClass;
     BtlUnit* unit;
     u64 chargeUID;
     u64 waitUID;
     s32 isMagic;
-    s32 isPersona;
+    s32 isItemCommand;
     BtlPacket* packet;
     s16 blendFrames;
     s32 survivors;
@@ -3727,9 +3727,11 @@ void btlActionUpdateStateSkill(BtlAction* action)
     pose = 6;
     usesWeapon = (gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_WEAPON) != 0;
     isMagic = (action->activeFlags & BTLACTION_ACTIVE_HAS_PERSONA) != 0 && usesWeapon == 0;
-    isPersona = action->target.commandId == BTL_COMMAND_ITEM;
+    isItemCommand = action->target.commandId == BTL_COMMAND_ITEM;
     hasTarget = btlActionHasNoTargetClass(action);
     skillFlag = btlSkillIsPhysical(skillId);
+    /* skillId is the executed ID. Fusion spell classification uses originalSpecificId, saved by
+     * btlTargetCalcActionResults before it can replace 0x112 or 0x115 with a random variant. */
     skillClass = datCalcIsFusionSpell(action->target.originalSpecificId);
     contactPacket = NULL;
     actionUID = action->uid;
@@ -3794,7 +3796,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         delay = 1;
     }
     castDelay = delay;
-    if (isPersona == 0) {
+    if (isItemCommand == 0) {
         packet = btlEffectCreateSkillNameMessagePacket(action->unit, skillId);
         packet->preUpdateDelay = castDelay;
         packet->actionUID = actionUID;
@@ -3806,7 +3808,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         btlPacketRegister(packet, BTLPACKET_TYPE_2D);
     }
     if (isMagic == 1 && actorKind != -1) {
-        if (isPersona == 0 && skillClass == 0) {
+        if (isItemCommand == 0 && skillClass == 0) {
             if (actorKind == 0) {
                 if (!(action->flags & 0x40)) {
                     rollIndex = btlVoiceIsFirstPersonaSummonVoicePending(action->unit->charId);
@@ -4043,7 +4045,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_0);
             }
             personaUID = leadPacket->uid;
-        } else if (isPersona == 0 && skillClass == 1) {
+        } else if (isItemCommand == 0 && skillClass == 1) {
             leadPacket = btlUnitCreateAnimPacket(action->unit, BTLUNIT_ANIM_CAST_START, 6, 1.0f, BTLUNIT_ANIM_MODE_ONCE_THEN_13);
             leadPacket->actionUID = actionUID;
             btlPacketRegister(leadPacket, BTLPACKET_TYPE_1);
@@ -4086,7 +4088,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             }
             chainUID = cutInPacket->uid;
             hasCharge = 1;
-            if (gBtlCommandRecords[skillId].flags & 0x400) {
+            if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SELECT_CAST_ANIM_24) {
                 animMode = 2;
                 animId = 0x18;
             } else {
@@ -4200,7 +4202,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_0);
             }
             castUID = leadPacket->uid;
-        } else if (isPersona == 1 && skillClass == 0) {
+        } else if (isItemCommand == 1 && skillClass == 0) {
             if (actorKind == 0 && btlActionTargetsMultipleOwnSide(action) != 0 && skillId != SKILL_TRAFURI) {
                 lastFlag = 1;
                 forceCamera = 1;
@@ -4382,33 +4384,40 @@ void btlActionUpdateStateSkill(BtlAction* action)
     packet->parentUID = hitUID;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
+    /* btlPacketRegister calls initFunc. The named packet requests the file there in mode 0, or on its first
+     * update in mode 1. UID wait 4 passes when the parent leaves the wait-target set, not necessarily when
+     * freed. Wait 5 passes if the parent is updating or absent; it is not a completion test. */
+    /* specificId names skill/%03X.se. The sound packet loads it into bank slot 2 without playing it. With
+     * charge: flags 1, wait type 5 (BTLPACKET_WAIT_PACKET_UID_UPDATING: parent absent or updating) on
+     * chainUID. Otherwise: flags 0, wait type 4 (BTLPACKET_WAIT_PACKET_UID_ABSENT) on the effect packet.
+     * Cue queue state 0 follows the cast formation packet, state 1 an ordinary hit formation. */
     btlEffectFormatSkillBedPath(skillId, buffer);
     if (hasCharge != 0) {
         packet = btlPacketCreatePostUpdatePacket();
-        packet->waitType = 4;
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         packet->parentUID = parentUID;
         packet->preUpdateDelay = totalFrames;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         effectPacket = btlFormationCreateNamedPacket(formation, buffer, 1);
-        effectPacket->waitType = 5;
+        effectPacket->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         effectPacket->parentUID = chainUID;
-        effectPacket->postUpdateWaits[0].type = 5;
+        effectPacket->postUpdateWaits[0].type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         effectPacket->postUpdateWaits[0].value = packet->uid;
         effectPacket->actionUID = actionUID;
         btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
         soundPacket = btlSoundCreateSkillSEPacket(skillId, 1);
-        soundPacket->waitType = 5;
+        soundPacket->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
         soundPacket->parentUID = chainUID;
         btlPacketRegister(soundPacket, BTLPACKET_TYPE_1);
     } else {
         effectPacket = btlFormationCreateNamedPacket(formation, buffer, 0);
-        effectPacket->waitType = 4;
+        effectPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         effectPacket->parentUID = parentUID;
         effectPacket->preUpdateDelay = totalFrames;
         effectPacket->actionUID = actionUID;
         btlPacketRegister(effectPacket, BTLPACKET_TYPE_1);
         soundPacket = btlSoundCreateSkillSEPacket(skillId, 0);
-        soundPacket->waitType = 4;
+        soundPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         soundPacket->parentUID = effectPacket->uid;
         btlPacketRegister(soundPacket, BTLPACKET_TYPE_1);
     }
@@ -4418,9 +4427,9 @@ void btlActionUpdateStateSkill(BtlAction* action)
         unit = action->unit;
     }
     formPacket = btlFormationCreatePacket(formation, action->unit, unit, 0, 0);
-    formPacket->waitType = 4;
+    formPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     formPacket->parentUID = effectPacket->uid;
-    formPacket->preUpdateWait.type = 4;
+    formPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     formPacket->preUpdateWait.value = soundPacket->uid;
     if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_BIND_FORMATION_TO_ACTION) {
         formPacket->actionUID = actionUID;
@@ -4448,7 +4457,11 @@ void btlActionUpdateStateSkill(BtlAction* action)
         targetAction = action->target.targetedActions[targetIndex];
         resultCount = targetAction->resultCount;
         resultDelay2 = 0;
-        rowCount = func_002b9640(&targetAction->resultCount);
+        /* func_002b9640 (btlFormationGetFlags) reads a BtlFormationDescriptor starting at resultCount, not just
+         * that byte. It packs survival, repel, outcome and option bits. Normal side-1 hits and the extra
+         * reflected first-target hit add 0x1000. With 0xc00, btlFormationUpdatePacket skips creating formation
+         * work but keeps the packet timing and waits. */
+        formationFlags = func_002b9640(&targetAction->resultCount);
         hitAction = targetAction->repelled != 0 ? action : targetAction;
         if (targetAction->targetSurvived != 0 && action->unit->genus != hitAction->unit->genus) {
             counter += 1;
@@ -4466,20 +4479,20 @@ void btlActionUpdateStateSkill(BtlAction* action)
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         if (targetAction->hitOutcome != BTL_HIT_OUTCOME_ABSORB && targetAction->repelled != 1) {
-            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, rowCount | 0x1000);
+            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0x1000);
             if (cameraPacket == NULL) {
                 if (!(gBtlCommandRecords[skillId].flags & 0x2000)) {
-                    formPacket->waitType = 4;
+                    formPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     formPacket->parentUID = effectPacket->uid;
-                    formPacket->preUpdateWait.type = 4;
+                    formPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     formPacket->preUpdateWait.value = soundPacket->uid;
                 } else {
-                    formPacket->waitType = 4;
+                    formPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     formPacket->parentUID = waitUID;
                 }
                 formPacket->preUpdateDelay = hitAccum;
             } else {
-                formPacket->waitType = 4;
+                formPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                 formPacket->parentUID = cameraPacket->uid;
             }
             if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_BIND_FORMATION_TO_ACTION) {
@@ -4487,11 +4500,11 @@ void btlActionUpdateStateSkill(BtlAction* action)
             }
             btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
             packet = btlSoundCreateCueQueuePacket(1);
-            packet->waitType = 5;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
             packet->parentUID = formPacket->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else {
-            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, rowCount | 0xc00);
+            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0xc00);
             formPacket->waitType = 4;
             formPacket->parentUID = effectPacket->uid;
             formPacket->preUpdateWait.type = 4;
@@ -4502,7 +4515,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             }
             btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
             if (targetAction->hitOutcome != BTL_HIT_OUTCOME_ABSORB && targetAction->repelled == 1 && targetIndex == 0) {
-                rowPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, rowCount | 0x1000);
+                rowPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0x1000);
                 rowPacket->waitType = 5;
                 rowPacket->parentUID = formPacket->uid;
                 if (targetAction->repelled != 0 && (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_DELAY_REPEL_PACKETS)) {
@@ -4549,7 +4562,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         }
         if (lastFlag == 1) {
             if (cameraPacket == NULL && actorKind != -1) {
-                if (isMagic == 1 && skillClass == 0 && isPersona == 0) {
+                if (isMagic == 1 && skillClass == 0 && isItemCommand == 0) {
                     packet = btlUnitCreateColorFadePacket(personaUnit, 0, 0, 0, 4, 0);
                     packet->waitType = 5;
                     packet->parentUID = formPacket->uid;
@@ -5019,7 +5032,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    if (isMagic == 1 && actorKind != -1 && isPersona == 0) {
+    if (isMagic == 1 && actorKind != -1 && isItemCommand == 0) {
         if (forceCamera == 0) {
             if (!(gBtlCommandRecords[skillId].flags & 0x40)) {
                 if (actorKind == 0) {
@@ -5633,7 +5646,7 @@ void btlActionUpdateStateEndure(BtlAction* action)
     BtlPacket* animPacket;
     BtlPacket* messagePacket;
     BtlUnit* unit;
-    s32 work[7];
+    BtlTargetResult work;
     s32 messageId;
     u64 messageUID;
     u64 animUID;
@@ -5678,10 +5691,10 @@ void btlActionUpdateStateEndure(BtlAction* action)
     }
     if (action->skillId == SKILL_ENDURING_SOUL)
     {
-        btlTargetResultReset(work);
-        work[0] = (datCalcGetMaxHp(unit->datUnit) & 0xffff) -
+        btlTargetResultReset(&work);
+        work.hpDelta = (datCalcGetMaxHp(unit->datUnit) & 0xffff) -
                   (datCalcGetHp(unit->datUnit) & 0xffff);
-        root = btlTargetCreateResultPacket(action, action, work, 1, 1);
+        root = btlTargetCreateResultPacket(action, action, &work, 1, 1);
         root->waitType = 4;
         root->parentUID = animUID;
         root->actionUID = action->uid;
@@ -5691,7 +5704,7 @@ void btlActionUpdateStateEndure(BtlAction* action)
         packet->parentUID = animUID;
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        packet = btlFormationCreate050aPacket(unit, unit, -1, 0, 0, 0, 1, work);
+        packet = btlFormationCreate050aPacket(unit, unit, -1, 0, 0, 0, 1, &work);
         packet->waitType = 4;
         packet->parentUID = animUID;
         packet->actionUID = action->uid;
@@ -5849,7 +5862,7 @@ void btlActionUpdateStateEscapeMes(BtlAction* action)
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         if (btlTargetCanToggleRush() == 1)
         {
-            gBtl->flags |= 0x4000;
+            gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
             bpRootClearRushSecondaryHideRequest();
         }
         action->stateStep = 1;
@@ -6652,7 +6665,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 action->flags &= ~BTLACTION_FLAG_ROUNDUP_READY;
                 if (btlTargetCanToggleRush() == 1) {
-                    gBtl->flags |= 0x4000;
+                    gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
                     bpRootClearRushSecondaryHideRequest();
                 }
                 action->roundUpPromptDone = 1;

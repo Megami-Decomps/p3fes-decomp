@@ -90,7 +90,11 @@ typedef struct BtlSkillData
     u8 targetKind;  // 0x09. Bit mask of BtlTargetSide
     u8 targetRange; // 0x0a. Bit mask of BtlTargetFilter
     u8 pad_000b;
-    u16 effectId;   // 0x0c
+    /* Passed as statusMask to btlTargetSelectionCollectUnits. Except for SELF_ONLY, Persona-side collection and
+     * DOWNED_ONLY, a nonzero mask requires a bad status other than DOWN and excludes units with any masked bit.
+     * This is not a BED ID: btlEffectFormatSkillBedPath takes the skill ID, and effectKind (+0x11) selects the
+     * HP calculation. */
+    u16 targetStatusExclusionMask;   // 0x0c
     u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills
     u8 minHits;     // 0x0f. Nonweapon hits: return minHits when minHits >= maxHits; otherwise draw in [minHits, maxHits).
     u8 maxHits;     // 0x10. Exclusive upper bound for that draw. Weapons take a separate path (datCalcRollHitCount).

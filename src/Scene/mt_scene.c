@@ -40,10 +40,6 @@ extern void func_004cb590(RwFrame* frame);
 
 MtScene gMtSceneData;          // 0095afc0
 MtScene* gMtScene = &gMtSceneData; // 007cd540
-extern Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId);
-extern u32 FUN_003b50d0(u32 resManager, u16 resTypeId);
-extern u32 FUN_00530da0(f32 value);
-extern f32 FUN_005318a0(u32 value);
 
 
 
@@ -110,7 +106,10 @@ u32 MT_Scene_HasFieldModelFile(s32 majorId, s32 minorId)
 
 /* Starts loading the scene of a field: clears the scene flags and, when the same field (not a Journey block, majors 20 to 28) is already loaded,
  * only sets MTSCENE_FLAG_CACHE ("Scene data cashe hit"); otherwise destroys the old scene, requests the field pack and its resources, creates the
- * filter task and a new resource manager with the character and NPC light resources. */
+ * filter task and a new resource manager with the character and NPC light resources.
+ * On a cache hit, changing the variant starts an FBN reload (rcLoadState 30); changing the alternate minor
+ * schedules an environment reload (40). If both change, state 32 leads to 40. These are load states, not
+ * delays. */
 // FUN_003b5760
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId)
 {
@@ -193,7 +192,7 @@ void MT_Scene_SetAltMinorId(short altMinorId)
 /* Returns true once the scene's resources are ready: runs K_Fldrc_Init (the field resource load) and creates the
  * scene manager tasks the first time. */
 // FUN_003b5a10
-u32 MT_Scene_TryLoadFinish()
+u32 MT_Scene_TryLoadFinish(void)
 {
     if (gMtScene->resManager == NULL)
     {
@@ -476,7 +475,7 @@ u16 MT_Scene_CreateResModelUnk(u16 resId, Model* mdl)
     } else if (mdl == NULL) {
         return 0;
     } else {
-        res = (Resrc*)FUN_003b50d0((u32)gMtScene->resManager, resTypeId);
+        res = resrcMngCreateRes(gMtScene->resManager, resTypeId);
         if (res == NULL) {
             return 0;
         } else {
@@ -1527,7 +1526,7 @@ u32 MT_Scene_CopyResPosition(u16 dstResId,u16 srcResId)
 // FUN_003B8540
 u32 MT_Scene_GetSegmentHeading(float *start, float *end, float *directionOut, float *headingOut)
 {
-    u32 angleBits;
+    double cosine;
     float length;
     RwV3d delta;
     RwV3d direction;
@@ -1542,11 +1541,8 @@ u32 MT_Scene_GetSegmentHeading(float *start, float *end, float *directionOut, fl
         return 0;
     }
     direction.y = 0.0f;
-    angleBits = FUN_00530da0(direction.x * axis.x +
-                             direction.y * axis.y +
-                             direction.z * axis.z);
-    angleBits = FUN_0052e9a0(angleBits);
-    length = 57.29579f * FUN_005318a0(angleBits);
+    cosine = direction.x * axis.x + direction.y * axis.y + direction.z * axis.z;
+    length = 57.29579f * (float)acos(cosine);
     if (direction.x < 0.0f) {
         length = length * -1.0f;
     }

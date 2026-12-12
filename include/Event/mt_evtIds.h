@@ -335,4 +335,11 @@ enum EvtUnitPosMode {
     EVT_UNIT_POS_DIRECT = 2,
 };
 
+/* SLIGHT target scope shared by scene slots and the preview. */
+typedef enum EvtLightScope
+{
+    EVT_LIGHT_SCOPE_ALL_UNITS = 2,
+    EVT_LIGHT_SCOPE_RESOURCE = 3,
+} EvtLightScope;
+
 #endif

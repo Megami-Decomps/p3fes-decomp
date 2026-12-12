@@ -69,9 +69,12 @@ typedef enum
     BTLSCR_CMD_QUERY_IS_IN_TURN_ORDER = 478, // btlAICommandScriptQueryIsInTurnOrder
     BTLSCR_CMD_SET_BOSS_PERSONA_CHANGE_ACTION = 479, // Provisional name: The requested boss phase change has not been traced to a script caller. Wrapper: btlAICommandScriptSetBossPersonaChangeAction.
     BTLSCR_CMD_COUNT_HEALTHY_NOMAL_UNITS = 485, // btlAICommandScriptCountHealthyNomalUnits
-    BTLSCR_CMD_GET_BOSS_VOICE_CUE_ID = 492, // Provisional name: The script consumer of the returned cue has not been confirmed. Wrapper: btlAICommandScriptGetBossVoiceCueId.
+    BTLSCR_CMD_GET_BOSS_PERSONA_ID = 492, // btlAICommandScriptGetBossPersonaId: form Persona in 0x1b0, otherwise 7.
 } BtlScrCmdId;
 
+/* COMM calls the handler without C arguments. It reads the current script's stack with scrGet*Para (index
+ * 0 = top) and may publish a result with scrSet*ReturnVal. A C return of zero yields (retry next frame,
+ * nothing popped); nonzero pops paramCount words. */
 typedef u32 (*ScrCmdFunc)();
 
 // 8 bytes

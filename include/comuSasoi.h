@@ -20,7 +20,7 @@ typedef struct ComuSasoiCandidates
     u32 mode;                                            // 0x694
 } ComuSasoiCandidates;
 
-// Pending invitation (global at 0x95b790)
+// Invitation request (0x95b790), separate from event_248. Rebuilding the entry leaves month and day unchanged.
 typedef struct ComuSasoiRequest
 {
     u32 active;     // 0x00
@@ -50,9 +50,9 @@ u32 comuSasoiPickNextFreeHoliday(s32* outMonth, s32* outDay);
 u32 comuSasoiCanInvite(u32 comuId);
 u32 comuSasoiHasSlotToday(u32 comuId);
 ComuSasoiRequest* comuSasoiMakeInvitation(s32 comuId);
-ComuSasoiRequest* comuSasoiMakeInvitationNoDate(u32 comuId);
+ComuSasoiRequest* comuSasoiRebuildInvitation(u32 comuId);
 u32 comuSasoiCommitInvitation(void);
-u32 comuSasoiCommitInvitationAlt(void);
+u32 comuSasoiRecommitInvitation(void);
 u32 comuSasoiPickRandomInviter(s32* outComuId);
 ComuSasoiRequest* comuSasoiGetPreparedInvitation(void);
 

@@ -32,7 +32,7 @@ typedef struct MaestroResourceWork
     MaestroBrush* effectResources[40];
     s32 recordIndices[40];
     s32 renderStates[40];
-    MaestroRuntimeResource* runtimeResources[40];
+    struct RwTexture* runtimeResources[40];
     u8 pad_03c8[0x10];
     RwV2d position;
     u8 pad_03e0[8];

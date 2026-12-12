@@ -1,4 +1,5 @@
 #include "rw/rwcore.h"
+#include "mc.h"
 #include "Event/Fcl/fclCombineIds.h"
 #include "Main/datAuxData.h"
 #include "h_pad.h"
@@ -136,7 +137,7 @@ static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
 RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
 extern FclCmbEffScript sFclCmbEffScripts[];
-extern void sdkSndStartStream(int bank, int cueSlot, int variant, int pan);
+extern void sdkSndStartStream(int bank, int cueSlot, int setNumber, int sequenceNumber);
 
 // FUN_00417160
 KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)
@@ -1290,7 +1291,7 @@ u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     case FCLCMBEFF_ITEM_SCENE:
         if (cmd->key.sub == 0) {
             sCombinePanelRingTilt = 35.0f + 20.0f * sinf(gHalfPi * (f32)node->frame / (f32)cmd->duration);
-            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, 4);
+            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, FCLCMBEFF_ITEM_PANEL_SET);
             if (effect != NULL) {
                 item = effect->data;
                 panels = item->object;
@@ -1308,7 +1309,7 @@ u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
                     pscModelSetSpritePosition(sprite, &position.x);
                 }
             }
-            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, 2);
+            effect = nmListFindNodeById(work->pool->self, &work->pool->self->list, FCLCMBEFF_ITEM_MESH);
             if (effect != NULL) {
                 item = effect->data;
                 position.x = 0.0f;
@@ -2153,7 +2154,7 @@ void mcPlayWindowPanelMotion(YFusionPanelWork *work, s32 kind, s32 side)
             return;
         }
         break;
-    case 6:
+    case MC_MOTION_LIST_GROUP:
         if (side == 0) {
             Y_FCL_PANEL_APPLY(1, 0, motion1Start);
             Y_FCL_PANEL_APPLY(2, 0, motion2Start);
@@ -2166,7 +2167,7 @@ void mcPlayWindowPanelMotion(YFusionPanelWork *work, s32 kind, s32 side)
             return;
         }
         break;
-    case 4:
+    case MC_MOTION_SAVE_LOAD_LABEL:
         if (side == 0) {
             Y_FCL_PANEL_APPLY(4, 0, motion4Start);
             return;
@@ -2175,7 +2176,7 @@ void mcPlayWindowPanelMotion(YFusionPanelWork *work, s32 kind, s32 side)
             return;
         }
         break;
-    case 5:
+    case MC_MOTION_ROTATED_DATA_LABEL:
         if (side == 0) {
             Y_FCL_PANEL_APPLY_RESET(5, 0, motion5Start);
             return;

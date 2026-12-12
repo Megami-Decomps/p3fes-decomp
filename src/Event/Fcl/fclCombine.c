@@ -1658,6 +1658,11 @@ static FclShopBgEvent sFclShopBgEventsDrugstoreTrack1[4] = // 006b0870
     { 0, 1, 4 },
     { 0, 2, 10 },
 };
+/* BG event = {frame, row, operation}. The manager passes the event as the layer message, so operation (+6)
+ * is the same s16 as FclShopBgMessage.type. Row 4 is BG list node 5, the node-release layer: operation 6
+ * calls fclShopBuyNodeResume(0), clearing mask 2 in BUY work flags to enable update and draw. Track 0's
+ * {1, 4, 5} does the same for ROOT. Layer flags are separate: on a NULL tick, return 0 means still
+ * animating, 1 clears mask 2 and 2 clears mask 1 (inactive). */
 static FclShopBgEvent sFclShopBgEventsDrugstoreTrack2[10] = // 006b0890
 {
     { 0, 0, 4 },

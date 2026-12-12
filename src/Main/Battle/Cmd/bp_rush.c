@@ -6,20 +6,7 @@
 #include "Main/Battle/Panel/bs_root.h"
 #include "rw/rwcore.h"
 #include "Main/Battle/Panel/bp_rootIds.h"
-
-
-
-
-
-
-
-/* Recovered battle-misc support prelude */
-extern f32 FUN_0052e6d8(f32 angle);
-extern f32 FUN_0052e878(f32 angle);
-
-
-
-
+#include "libm.h"
 
 // FUN_0025cf00
 void bpRushInit(BpRushWork* work)
@@ -64,7 +51,7 @@ void bpRushSetup(void)
     flags = dialog->flags;
     dialog->flags = flags & 0xfffffffd;
     dialog->flags = flags & 0xfffffffd | 4;
-    FUN_0025d130();
+    bpRushUpdateGeometry();
     dialog->flags |= BP_RUSH_FLAG_ACTIVE;
 }
 
@@ -106,7 +93,7 @@ void bpRushUpdate(void)
 
 /* Place the rush prompt's quads: the main quad at (41, 379) with alpha from mainVisibility, and seven spinner quads
  * on a circle (radius 20 * the two visibilities) that rotates with spinFrame / 10 turns; sine/cosine through
- * FUN_0052e878 / FUN_0052e6d8. */
+ * sinf / cosf. */
 // FUN_0025D130
 void bpRushUpdateGeometry(void)
 {
@@ -162,8 +149,8 @@ void bpRushUpdateGeometry(void)
     while (i < 7) {
         quad = work->spinnerQuads[i].vertices;
         angle = angleBase + (6.2831855f * (f32)i) / 7.0f;
-        cosine = width * FUN_0052e6d8(angle);
-        sine = width * FUN_0052e878(angle);
+        cosine = width * cosf(angle);
+        sine = width * sinf(angle);
         rect[0] = ((35.0f + cosine) + 6.0f) + 4.0f;
         rect[1] = ((366.0f + sine) + 13.0f) + 4.0f;
         rect[2] = (f32)frame->width;

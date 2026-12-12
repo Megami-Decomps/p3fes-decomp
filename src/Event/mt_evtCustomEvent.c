@@ -895,7 +895,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         } else {
             evtMessageWindowRequest(window, 1, -1, -1);
         }
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 4, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, HSND_COMSE_GROUP_LINK_EXP_AND_PARAMUD, HSND_COMSE_PARAMUD_GAIN_MESSAGE);
         MT_Scene_SetModelIconById(work->resourceId, 7);
         work->phase = 3;
         break;

@@ -1171,7 +1171,6 @@ void datClearCharIdBits(void)
 }
 #pragma pop
 
-// Provisional name: never ran, that the bit is the enemy-'seen' mark of the analysis record
 // FUN_0017b1e0
 void datSetCharIdBit(u32 id)
 {
@@ -1515,9 +1514,9 @@ u32 datGetPersonaModelKind(u32 id)
 
     if (valid == 0) K_Assert("g_data.c", 0x1755);
     flags = gBtlCharRecords[id].flags;
-    if (flags & 2) return 2;
-    if (flags & 4) return 4;
-    if (flags & 8) return 8;
+    if (flags & PERSONA_MODEL_FLAG_DIRECT_ATOMICS) return 2;
+    if (flags & PERSONA_MODEL_FLAG_CLEAR_SPECIAL_TRANSPARENCY) return 4;
+    if (flags & PERSONA_MODEL_FLAG_ENVMAP_PASS) return 8;
     return 0;
 }
 

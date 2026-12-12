@@ -41,6 +41,9 @@ typedef struct HFileSetupSaveWork
 typedef char HFileSetupSaveWork_size_must_be_0x1420[sizeof(HFileSetupSaveWork) == 0x1420 ? 1 : -1];
 
 void* hmallocCreateChoiceDataFileSetupTask(void);
+KwlnTask* hmallocCreateHonpenFileSetupTask(void);
+KwlnTask* hmallocCreateGojitudanFileSetupTask(void);
+KwlnTask* hmallocCreateTstDvdChkDrawTask(KwlnTask* parent);
 
 #define HFILE_DISC_SCAN_ROOT 0x14
 

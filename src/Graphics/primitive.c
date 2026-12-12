@@ -1,4 +1,5 @@
 #include "temporary.h"
+#include "itfMesIds.h"
 #include "Graphics/primitive.h"
 #include "Kernel/Kwln/kwln.h"
 #include "sce/eestruct.h"
@@ -131,7 +132,6 @@ extern long FUN_004c17f0(void* stream, void* buf, int size);
 extern long FUN_004c18b0();
 extern long func_004c1910();
 extern long FUN_004b6680(void* desc);
-extern f32 FUN_0052e9e8(f32 value);
 void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* frame);
 void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
                      PrimInterpData* second, f32 weight);
@@ -774,7 +774,7 @@ void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
     secondWeight = weight;
     if (dot < 0.999f)
     {
-        angle = FUN_0052e9e8(dot);
+        angle = acosf(dot);
         invSin = 1.0f / sinf(angle);
         firstWeight = invSin * sinf(firstWeight * angle);
         secondWeight = invSin * sinf(secondWeight * angle);
@@ -1017,16 +1017,16 @@ void itfMesApplyRelocs(int* data, s32 base, u8* relocs, s32 relocSize)
     {
         u8 control = *cursor++;
 
-        if ((control & 1) == 0)
+        if ((control & ITF_RELOC_PREFIX_EXTENDED) == 0)
         {
             offset = control >> 1;
         }
-        else if ((control & 2) == 0)
+        else if ((control & ITF_RELOC_PREFIX_THIRD_BIT_FOLLOWS) == 0)
         {
             offset = (control | (*cursor << 8)) >> 2;
             cursor++;
         }
-        else if ((control & 4) == 0)
+        else if ((control & ITF_RELOC_PREFIX_RUN) == 0)
         {
             offset = (control | (cursor[0] << 8) | (cursor[1] << 16)) >> 3;
             cursor += 2;

@@ -132,4 +132,20 @@ typedef struct DatPersonaWork
 
 typedef char DatPersonaWork_size_must_be_0x34[sizeof(DatPersonaWork) == 0x34 ? 1 : -1];
 
+/* Special transparency paths selected by datGetPersonaModelKind. DIRECT_ATOMICS also changes the alpha test.
+ * ENVMAP_PASS requests the battle material pass; the facility handler ignores that case. */
+typedef enum PersonaModelFlag
+{
+    PERSONA_MODEL_FLAG_DIRECT_ATOMICS             = 0x2,
+    PERSONA_MODEL_FLAG_CLEAR_SPECIAL_TRANSPARENCY = 0x4,
+    PERSONA_MODEL_FLAG_ENVMAP_PASS                = 0x8
+} PersonaModelFlag;
+
+/* Persona roster predicates in the arcana list. */
+typedef enum PersonaTableFlag
+{
+    PERSONA_TABLE_FLAG_PARTY             = 0x10,
+    PERSONA_TABLE_FLAG_REQUIRES_MAX_LINK = 0x40
+} PersonaTableFlag;
+
 #endif

@@ -2340,7 +2340,6 @@ void h_campBuildChangeEquipmentList(CampEquipmentWork* work, s16 pcId, s16 equip
 /* opt_loop_invariants on: baseline nd15/object212/224 -> nd0/object212/224; retained W389. */
 #pragma opt_loop_invariants on
 /* Category index (lowest set bit of the type mask) of an equipment item. */
-// Provisional name: the body returns the lowest set bit of the record's type mask, which the callers store as categoryMask: 'category index' is the lane's reading of that mask, and the function never ran
 // FUN_0013c6a0
 u32 h_campGetEquipmentCategoryIndex(s16 equipmentId)
 {
@@ -2380,7 +2379,6 @@ u32 h_campGetEquipmentCategoryIndex(s16 equipmentId)
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 /* Build the item discard screen list: the carried equipment records, then the hero's sorted stock. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Build the item discard screen list: the carried equipment records ...), never executed (the screen is not reached by any route)
 // FUN_0013c780
 void h_campBuildDiscardList(CampEquipmentWork* work)
 {
@@ -2589,7 +2587,6 @@ void h_campBuildEquippedList(u32 pcId, CampEquipmentWork* work)
 
 /* Equipment list page for the primary party member: the same five-row layout as the alternate list below, with
  * the plain text font and the help line at the unscaled origin. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw one equipment list of the equipment swap screen (five rows ...), never executed (the screen is not reached by any route)
 // FUN_0013D1A0
 void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWork* work, s32 alpha)
 {
@@ -3416,7 +3413,6 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
 
 
 /* Equipment detail preview: the selected entry's frame, name and stat digits. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the detail panel (selected piece) of the equipment swap screen), never executed (the screen is not reached by any route)
 // FUN_0013FCA0
 void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentWork* work, s32 alpha)
 {
@@ -3878,7 +3874,6 @@ void h_campItemDrawKeyItemList(CampPair position, f32 texture,
 
 /* Clear the selected hero equipment slot's ID and rebuild the sorted list. Clamp the five-row window to the new
  * end; an empty list leaves selectedEntry at -1. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Discard the selected equipment piece of the Equipment tab and clamp ...), never executed (the screen is not reached by any route)
 // FUN_00141590
 void h_campItemDiscardSelectedEquipment(CampEquipmentWork* work)
 {
@@ -5173,7 +5168,7 @@ void h_campItemDrawRecord(CampMenuDrawItem* record, s32 recordIndex, CampEquipme
         }
         opacity = 255 - record->alpha;
         frFontDrawText((130.0f + (f32)(s32)record->x) - 10.0f, 10.0f + (f32)(s32)record->y, 100.0f, opacity | 0xffffff00U, 10,
-                     1, func_00173220(persona->id), FRFONT_ALIGN_MIDDLE, 0);
+                     1, datPersonaGetRow(persona->id), FRFONT_ALIGN_MIDDLE, 0);
         break;
     case 70:
         campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 8, record->x - 16.0f, record->y, (u8)record->alpha, record->scale);
@@ -7527,10 +7522,10 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         partyId = datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_WEAPON);
         if (result == partyId || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR) ||
             result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS) || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY)) {
-            nmMesWindowRequestCurrentMessage(6);
+            nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_CANNOT_DISCARD_EQUIPPED_ITEM);
             work->state = CAMP_ITEM_WAIT_EQUIP_NOTICE;
         } else {
-            nmMesWindowRequestCurrentMessage(5);
+            nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_DISCARD_ITEM);
             nmMesWindowQueueCurrentChoice(0);
             nmMesWindowSetCurrentDefaultChoice(0);
             work->state = CAMP_ITEM_WAIT_EQUIP_PROMPT;

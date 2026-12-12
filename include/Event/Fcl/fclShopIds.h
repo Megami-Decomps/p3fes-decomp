@@ -76,7 +76,18 @@ typedef enum FclBookPhase
 
 typedef enum FclBookSprite
 {
-    FCL_BOOK_SPRITE_SCROLLBAR = 13
+    FCL_BOOK_SPRITE_ROW_CURSOR        = 2,
+    FCL_BOOK_SPRITE_REGISTRATION_RATE = 3,
+    FCL_BOOK_SPRITE_ARCANA_SORT       = 4,
+    FCL_BOOK_SPRITE_LEVEL_SORT        = 5,
+    FCL_BOOK_SPRITE_LIST_LEFT         = 6,
+    FCL_BOOK_SPRITE_LIST_RIGHT        = 7,
+    FCL_BOOK_SPRITE_BROWSE_TITLE      = 8,
+    FCL_BOOK_SPRITE_REGISTER_TITLE    = 9,
+    FCL_BOOK_SPRITE_REGISTER_ALL      = 10,
+    FCL_BOOK_SPRITE_DESCRIPTION_FRAME = 11,
+    FCL_BOOK_SPRITE_ARCANA_AND_NAME   = 12,
+    FCL_BOOK_SPRITE_SCROLLBAR         = 13
 } FclBookSprite;
 
 typedef enum FclBuyOptions
@@ -88,24 +99,26 @@ typedef enum FclBuyOptions
 
 typedef enum FclBuyPhase
 {
-    FCL_BUY_SELECT          = 2,
-    FCL_BUY_BEGIN_QUANTITY  = 3,
-    FCL_BUY_QUANTITY        = 4,
-    FCL_BUY_SHOW_EQUIP_FULL = 5,
-    FCL_BUY_WAIT_EQUIP_FULL = 6,
-    FCL_BUY_SHOW_ROW_LIMIT  = 7,
-    FCL_BUY_WAIT_ROW_LIMIT  = 8,
-    FCL_BUY_ASK_PURCHASE    = 9,
-    FCL_BUY_PURCHASE_CHOICE = 10,
-    FCL_BUY_ENTER_PARTY     = 11,
-    FCL_BUY_PARTY           = 12,
-    FCL_BUY_ASK_EQUIP       = 13,
-    FCL_BUY_EQUIP_CHOICE    = 14,
-    FCL_BUY_SHOW_EQUIPPED   = 15,
-    FCL_BUY_WAIT_EQUIPPED   = 16,
-    FCL_BUY_SHOW_RANK       = 19,
-    FCL_BUY_WAIT_RANK       = 20,
-    FCL_BUY_CHECK_RANK      = 21
+    FCL_BUY_SELECT              = 2,
+    FCL_BUY_BEGIN_QUANTITY      = 3,
+    FCL_BUY_QUANTITY            = 4,
+    FCL_BUY_SHOW_EQUIP_FULL     = 5,
+    FCL_BUY_WAIT_EQUIP_FULL     = 6,
+    FCL_BUY_SHOW_ROW_LIMIT      = 7,
+    FCL_BUY_WAIT_ROW_LIMIT      = 8,
+    FCL_BUY_ASK_PURCHASE        = 9,
+    FCL_BUY_PURCHASE_CHOICE     = 10,
+    FCL_BUY_ENTER_PARTY         = 11,
+    FCL_BUY_PARTY               = 12,
+    FCL_BUY_ASK_EQUIP           = 13,
+    FCL_BUY_EQUIP_CHOICE        = 14,
+    FCL_BUY_SHOW_EQUIPPED       = 15,
+    FCL_BUY_WAIT_EQUIPPED       = 16,
+    FCL_BUY_SHOW_AFTER_PURCHASE = 17,
+    FCL_BUY_WAIT_AFTER_PURCHASE = 18,
+    FCL_BUY_SHOW_RANK           = 19,
+    FCL_BUY_WAIT_RANK           = 20,
+    FCL_BUY_CHECK_RANK          = 21
 } FclBuyPhase;
 
 typedef enum FclCompareState
@@ -128,14 +141,17 @@ typedef enum FclDateKind
 
 typedef enum FclEquipMatch
 {
-    FCL_EQUIP_MATCH_IGNORE_EXACT_RANK = 0x2,
-    FCL_EQUIP_MATCH_IGNORE_EFFECT     = 0x4,
-    FCL_EQUIP_MATCH_INCLUDE_EQUIPPED  = 0x8
+    FCL_EQUIP_MATCH_RANK_INDEX_CEILING = 0x1, /* Reject equipped rank indices above the packed index. */
+    FCL_EQUIP_MATCH_IGNORE_EXACT_RANK  = 0x2,
+    FCL_EQUIP_MATCH_IGNORE_EFFECT      = 0x4,
+    FCL_EQUIP_MATCH_INCLUDE_EQUIPPED   = 0x8
 } FclEquipMatch;
 
 typedef enum FclEquipReward
 {
-    FCL_EQUIP_REWARD_KEEP_ROLLED_EFFECT = 0x4
+    FCL_EQUIP_REWARD_EXTRA_RNG_DRAW       = 0x1,
+    FCL_EQUIP_REWARD_BYPASS_ZERO_RNG_GATE = 0x2, /* With EXTRA_RNG_DRAW, draw even for a zero rank nibble. */
+    FCL_EQUIP_REWARD_KEEP_ROLLED_EFFECT   = 0x4
 } FclEquipReward;
 
 typedef enum FclFormatSlot
@@ -147,7 +163,9 @@ typedef enum FclFormatSlot
 
 typedef enum FclLineFlags
 {
-    FCL_LINE_CONSUME_FLAG = 0x2
+    FCL_LINE_ELIZABETH_ZERO_LINK_ONLY = 0x1, /* Elizabeth line set. */
+    FCL_LINE_CONSUME_FLAG             = 0x2,
+    FCL_LINE_POLICE_ZERO_LINK_ONLY    = 0x4 /* Police line set. */
 } FclLineFlags;
 
 typedef enum FclListRowMode
@@ -226,11 +244,14 @@ typedef enum FclRegisterPhase
 typedef enum FclRequestMessageSlot
 {
     FCL_REQUEST_SLOT_REQUIREMENT_ITEM     = 2,
-    FCL_REQUEST_SLOT_REQUIREMENT_CATEGORY = 3
+    FCL_REQUEST_SLOT_REQUIREMENT_CATEGORY = 3,
+    FCL_REQUEST_SLOT_REWARD_ITEM_ID       = 7,
+    FCL_REQUEST_SLOT_REWARD_NAME_COLUMN   = 8
 } FclRequestMessageSlot;
 
 typedef enum FclRequestPanel
 {
+    FCL_REQUEST_PANEL_LIST_HEADER  = 2,
     FCL_REQUEST_PANEL_DETAIL       = 3,
     FCL_REQUEST_PANEL_CALENDAR     = 4,
     FCL_REQUEST_PANEL_LIST_VARIANT = 5,
@@ -284,9 +305,17 @@ typedef enum FclSellPhase
 
 typedef enum FclShopAction
 {
+    FCL_SHOP_ACTION_SELL             = 2,
+    FCL_SHOP_ACTION_TALK_OR_HELP     = 3,
+    FCL_SHOP_ACTION_LEAVE            = 4,
     FCL_SHOP_ACTION_BUY_WEAPONS      = 5,
     FCL_SHOP_ACTION_BUY_ARMOR        = 6,
+    FCL_SHOP_ACTION_ARMS_COMBINE     = 7,
+    FCL_SHOP_ACTION_TRADE_ITEMS      = 8,
+    FCL_SHOP_ACTION_TRADE_CARDS      = 9,
+    FCL_SHOP_ACTION_REQUEST          = 10,
     FCL_SHOP_ACTION_CANCEL_REQUEST   = 11,
+    FCL_SHOP_ACTION_COMPENDIUM       = 12,
     FCL_SHOP_ACTION_REGISTER_PERSONA = 13
 } FclShopAction;
 
@@ -379,8 +408,12 @@ typedef enum FclShopState
     FCL_SHOP_STATE_POLL_TALK                    = 53,
     FCL_SHOP_STATE_BEGIN_EXIT                   = 54,
     FCL_SHOP_STATE_REQUEST_EXIT_FADE            = 55,
+    FCL_SHOP_STATE_ADVANCE_LINK                 = 56,
+    FCL_SHOP_STATE_WAIT_RANK_MESSAGE            = 57,
     FCL_SHOP_STATE_START_RANK_CARD              = 58,
     FCL_SHOP_STATE_WAIT_RANK_CARD               = 59,
+    FCL_SHOP_STATE_SHOW_RANK_FOLLOWUP           = 60,
+    FCL_SHOP_STATE_WAIT_RANK_FOLLOWUP           = 61,
     FCL_SHOP_STATE_RESUME_AFTER_RANK            = 62,
     FCL_SHOP_STATE_START_ARMS_COMBINE           = 63,
     FCL_SHOP_STATE_POLL_ARMS_COMBINE            = 64,
@@ -420,11 +453,14 @@ typedef enum FclSpecialList
 typedef enum FclStockEntryFlags
 {
     FCL_STOCK_ENTRY_SALE    = 0x1,
+    FCL_STOCK_ENTRY_SALE_30 = 0x2,
+    FCL_STOCK_ENTRY_SALE_50 = 0x4,
     FCL_STOCK_ENTRY_LIMITED = 0x8
 } FclStockEntryFlags;
 
 typedef enum FclTradeFlags
 {
+    FCL_TRADE_DELIVERY_PRESENT = 0x1, /* Set before checking the delivery date. */
     FCL_TRADE_TWO_DAY_DELIVERY = 0x2
 } FclTradeFlags;
 
@@ -462,5 +498,33 @@ typedef enum FclQuestCancelPhase
     FCL_QUESTCANCEL_SHOW_DEADLINE_REMINDER = 7,
     FCL_QUESTCANCEL_WAIT_DEADLINE_REMINDER = 8
 } FclQuestCancelPhase;
+
+/* Combination of the buy and fusion options in the antique menu. */
+#define FCL_ANTIQUE_PRESET_FUSION_AND_BUY 3
+
+/* Book animation groups. A group may start several sprite streams. */
+typedef enum FclBookPanelGroup
+{
+    FCL_BOOK_GROUP_ROW_CURSOR        = 2,
+    FCL_BOOK_GROUP_DESCRIPTION_FRAME = 11,
+    FCL_BOOK_GROUP_ARCANA_AND_NAME   = 12,
+    FCL_BOOK_GROUP_SCROLL            = 13,
+    FCL_BOOK_GROUP_LIST_CONTENT      = 14,
+    FCL_BOOK_GROUP_BROWSE_CONTROLS   = 15,
+    FCL_BOOK_GROUP_REGISTER_CONTROLS = 16
+} FclBookPanelGroup;
+
+/* Trade requirements: full inventory or insufficient materials. */
+#define FCL_OFFER_ROW_UNAVAILABLE 0x10
+
+#define FCL_PARTY_PANEL_EQUIPMENT_FRAMES 3
+
+/* Purchase-message tiers, tested from largest to smallest. */
+typedef enum FclTierFlags
+{
+    FCL_TIER_FLAG_FAVORITE_SMALL  = 0x4,
+    FCL_TIER_FLAG_FAVORITE_MIDDLE = 0x8,
+    FCL_TIER_FLAG_FAVORITE_LARGE  = 0x10
+} FclTierFlags;
 
 #endif

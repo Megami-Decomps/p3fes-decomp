@@ -111,7 +111,7 @@ typedef struct FldReaperWork
 {
     s32 state;     // 0x00
     s32 paused;    // 0x04. Countdown paused (1): written only by K_FldUnit_SetEnemyPopPaused, K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
-    s32 halted;    // 0x08. The scripted-sequence twin of `paused`, written only by K_FldUnit_SetEnemyPopHalted // Provisional name: r2-field logged odd whole-word values (0x15, 0x2e, 0x20015) in Tartarus runs: either its object window followed a freed work block (r4-field read it as misaligned) or a second writer exists outside the setter; `halted` vs `paused` differ only in their callers
+    s32 halted;    // 0x08. The scripted-sequence twin of `paused`, written only by K_FldUnit_SetEnemyPopHalted
     s32 limit;     // 0x0c. Time limit in seconds (0: no limit)
     u32 elapsed;   // 0x10. Frames elapsed
     s32 spawned;   // 0x14
@@ -177,8 +177,8 @@ static inline s32 K_FldUnit_IsEcActive(s32 slot)
 }
 
 void K_FldUnit_DestroyPcMdl(s32 unitId);
-FldUnit* K_FldUnit_FindFreePc();
-void* K_FldUnit_LoadPcModel(s32 charId);
+FldUnit* K_FldUnit_FindFreePc(void);
+Model* K_FldUnit_LoadPcModel(s32 charId);
 KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fieldUnit);
 FldUnit* K_FldUnit_CreateReaper(u32 unused, const RwV3d* spawnPos);
 void K_FldUnit_Destroy(FldUnit* unit);

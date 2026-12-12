@@ -433,10 +433,11 @@ def main(argv=None):
     except (FieldError, OSError, ValueError) as exc:
         print(f"rename_fields: {exc}", file=sys.stderr)
         return 2
+    touched = sorted(texts)
     nprov = nprov_entries(plan)
     print(f"{len(plan)} member(s) ({nprov} provisional, {len(registered_old)} leaving the registry); "
-          f"{sum(d + u for d, u in counts.values())} occurrences ({len({s for v in decls.values() for s in v})} declaration lines) in {len(files)} files")
-    for rel in files:
+          f"{sum(d + u for d, u in counts.values())} occurrences ({len({s for v in decls.values() for s in v})} declaration lines) in {len(touched)} files")
+    for rel in touched:
         print("  ", rel)
     for rel, own, old in skipped:
         print(f"SKIPPED declaration (macro argument): {rel} {own}.{old}")
@@ -451,7 +452,6 @@ def main(argv=None):
     except txn.EncodeError as exc:
         print(f"rename_fields: {exc}", file=sys.stderr)
         return 2
-    touched = sorted(texts)
 
     def name_audit():
         result = run_gate(["tools/name_audit.py", "--gate"])

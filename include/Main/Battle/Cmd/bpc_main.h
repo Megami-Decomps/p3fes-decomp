@@ -8,6 +8,7 @@
 /* Per-target entry, not the flags of the whole target selection. */
 typedef enum BpcEntryFlag
 {
+    BPC_ENTRY_REFLECT_BADGE = 0x1,
     BPC_ENTRY_THIRD_EYE_DEFENSE = 0x2,
     BPC_ENTRY_ENTERING = 0x10,
     BPC_ENTRY_EXITING = 0x20,
@@ -22,8 +23,11 @@ typedef enum BpcFlag
     BPC_FLAG_SINGLE_TARGET = 0x2,
     BPC_FLAG_SUPPORT_SCAN = 0x4,
     BPC_FLAG_THIRD_EYE = 0x8,
-    BPC_FLAG_EXITING = 0x20
+    BPC_FLAG_EXITING = 0x20,
+    BPC_FLAG_DRAW_STARTED = 0x100,
 } BpcFlag;
+
+#define BPC_MODIFIER_DOWN_ICON 2
 
 #define BPC_MODE_ANALYZE 2
 
@@ -103,6 +107,7 @@ void bpcCancelSelection(void);
 void bpcSetFlag80(void);
 void bpcClearFlag80(void);
 
+void bpcSetSkillId(u16 skillId);
 void bpcStartSelection(u32 mode);
 
 #endif /* BPC_MAIN_H */

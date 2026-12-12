@@ -25,7 +25,7 @@ extern u16 datGetPhysicalCondition(s16 pcId);
 
 static SflResourceManager* sSflRes; // DAT_007ce2f0
 
-void sflResLoadGroundRasters(void* resource);
+void sflResLoadGroundRasters(struct SflGroundRasterResource* resource);
 void sflResDestroyTutorialFiles(void);
 void sflResDestroyPersonaChangeSprite(void);
 
@@ -446,7 +446,7 @@ void* sflResGetBaseSpriteData(void)
     return work->baseSpriteData;
 }
 
-typedef struct
+typedef struct SflGroundRasterResource
 {
     u8 unused00[4];
     u16 count;
@@ -455,22 +455,23 @@ typedef struct
 } SflGroundRasterResource;
 
 // FUN_0020e800
-void sflResLoadGroundRasters(void* resource)
+void sflResLoadGroundRasters(struct SflGroundRasterResource* resource)
 {
     SflResourceManager* work;
     s32* data;
+    u8* bytes = (u8*)resource;
 
     K_ASSERT(sSflRes != NULL, 0x65);
     work = sSflRes;
     K_ASSERT((~work->loadedFlags & 1) != 0, 0x1e3);
-    K_ASSERT(((SflGroundRasterResource*)resource)->count == 3, 0x1e7);
-    data = ((SflGroundRasterResource*)resource)->offsets;
+    K_ASSERT(resource->count == 3, 0x1e7);
+    data = resource->offsets;
     work->groundRasters[0] = bpTexCreateTmxRaster(
-        (u8*)resource + data[0]);
+        bytes + data[0]);
     work->groundRasters[1] = bpTexCreateTmxRaster(
-        (u8*)resource + data[2]);
+        bytes + data[2]);
     work->groundRasters[2] = bpTexCreateTmxRaster(
-        (u8*)resource + data[4]);
+        bytes + data[4]);
     work->loadedFlags |= SFL_LOADED_GROUND;
 }
 

@@ -95,7 +95,10 @@ typedef enum BtlEplKind
 {
     BTL_EPL_KIND_NONE = 0,                      /* row 0 is all zeros */
     BTL_EPL_KIND_UNIT_LIGHT_FADE = 1,           /* step btlEplStepUnitFadeInOut (0x30 bytes of work): fades the selected units' light colour and re-aims their shadow light */
-    BTL_EPL_KIND_COLOR_PAIR_FADE = 2,           /* step btlEplStepColorPairFade (0x10 bytes): fades the field's two light colours */
+    /* Battle character lights, not field lights. The 0x10-byte parameters hold total, fade-in, fade-out and two
+     * packed colours. Fade ambient and directional colours in btlMainGetCharLightSet, blending back toward
+     * btlMainGetCharLightSetBackup on fade-out. */
+    BTL_EPL_KIND_COLOR_PAIR_FADE = 2,           /* step btlEplStepColorPairFade */
     BTL_EPL_KIND_UNIT_RGBA_FADE = 3,            /* step btlEplStepUnitRgbaFade: fades the selected units' RGBA */
     BTL_EPL_KIND_COLOR_VALUE_TARGET_FADE = 4,   /* step btlEplStepColorValueTargetFade */
     BTL_EPL_KIND_COLOR_FADE = 5,                /* step btlEplStepColorFade: fades the scene field tint */
@@ -213,6 +216,20 @@ typedef enum MdlEffectBinding
 /* GS CLAMP_1: region clamp U to 0..639 and V to 0..447. */
 #define MDL_GS_CLAMP_1_SCREEN_640X448 0x6fc009fc00a
 
+/* Sequential track controls. The output mode is a selector, not a blend operation. */
+#define MDL_TRACK_HAS_FRAME_VALUES      0x1
+#define MDL_TRACK_SELECT_OUTPUT_MODE_2  0x2
+#define MDL_TRACK_CLAMP_AND_STOP_AT_END 0x10
+
 #define MDL_TRACK_GROUP 0x10000000
+
+typedef enum MdlEffectNodeFlag
+{
+    MDL_EFFECT_NODE_INHERIT_SCALE       = 0x1,
+    MDL_EFFECT_NODE_SKIP_FRAME_DISPATCH = 0x2
+} MdlEffectNodeFlag;
+
+/* Either flag selects two adjacent tracks outside group mode. */
+#define MDL_TRACK_PAIR_MASK 0xc0
 
 #endif

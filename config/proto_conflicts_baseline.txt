@@ -2,7 +2,6 @@
 # The list may only shrink: `python tools/proto_conflicts.py --update` ratchets it after a fix, and the gate fails on a
 # function that is not listed, a count above its line, and a stale line (the function agrees now, or fewer sites remain).
 AfPackCreate | 1
-AfPackUpdate | 1
 Comu_CollectCallLinks | 2
 Comu_GetCancelledPlanPenaltyDays | 1
 Comu_GetFlagChangeTable | 1
@@ -14,16 +13,11 @@ H_Cursor_SetColor | 1
 H_Cursor_SetPos | 1
 H_Cursor_SetRect | 1
 H_Cursor_SetZOffset | 1
-H_Dbprt_FmtZOff3D | 1
 H_Maestro_GetPerEfect1EndFrame | 1
-H_Snd_CreateStreamTask | 2
 H_Snd_StartMemoryStream | 1
-H_Snd_StreamTaskIsFinished | 1
 K_Data_SelectNpcTalkMessage | 1
 K_Draw_CreateColorBoxTask | 1
 K_Field_CreateRootTask | 1
-K_FldDungeon_GetCellMarkerPos | 2
-K_FldFrame_Raycast | 1
 K_FldFrame_SetEplSlotMatrix | 1
 K_FldFrame_SetEplSlotPosition | 1
 K_FldFrame_SetEplSlotStatus | 4
@@ -31,8 +25,6 @@ K_FldFrame_SetMovePoint | 1
 K_FldFrame_StartEplSlot | 3
 K_FldFrame_StopEplSlot | 2
 K_Misc_FindMaterialUserDataByName | 1
-K_VPad_InstallFieldScript | 2
-K_VPad_RequestFieldScript | 1
 MT_Scene_CreateResType06 | 1
 MT_Scene_GetCurveLengthLimited | 1
 MT_Scene_GetPathLastSegmentIndex | 1
@@ -50,7 +42,6 @@ RpUserDataArraySetInt | 1
 RtQuatRotate | 1
 RwFrameTransform | 3
 RwIm3DTransform | 2
-RwMatrixDestroy | 1
 RwMatrixMultiply | 2
 RwMatrixRotate | 1
 RwMatrixScale | 1
@@ -58,23 +49,16 @@ RwStreamClose | 1
 RwStreamOpen | 1
 RwStreamRead | 1
 RwTexDictionaryStreamRead | 1
-RwV2dLength | 1
-RwV2dNormalize | 1
 RwV3dTransformPoint | 3
 biMainInit | 1
 bpDialogInit | 1
 bpRootShowActionNameBanner | 1
 bpSelectInit | 1
 bpTexSetQuadColor | 1
-bpTexSetQuadRotated | 1
 brDataFindLearnRange | 1
 btlAICommandPickSkillOfElement | 1
-btlActionFindByUnit | 2
 btlCameraAdvanceKeyframes | 1
-btlCameraSetState | 1
 btlCameraUpdateStateAttackDownP | 1
-btlEffectAllocEntry | 1
-btlEffectFreeEntry | 1
 btlFormationDrawEntries | 1
 btlFormationUpdateEntryEffects | 1
 btlMainBlendCameraKeyFrames | 1
@@ -108,10 +92,7 @@ fclMiscShowMessage | 2
 frFontSetListRevealStep | 1
 frFontSetListSlot | 1
 frFontSlotLoadResource | 1
-func_001a5aa0 | 2
 func_0020cc80 | 1
-func_002d1de0 | 1
-func_0039f350 | 1
 func_00464020 | 1
 func_00464120 | 1
 func_00474640 | 1
@@ -145,8 +126,6 @@ func_004cb420 | 1
 func_004cbf20 | 1
 func_004d0be0 | 1
 func_004e3630 | 1
-func_00530da0 | 2
-func_0053c268 | 1
 gcPoseInit | 1
 h_campGetSocialLinkTitle | 1
 itfMesApplyRelocs | 1
@@ -183,17 +162,12 @@ nmMesWindowQueueCurrentChoice | 2
 nmMesWindowRequestCurrentMessage | 1
 nmMesWindowSetCurrentValue | 2
 pbTryAutoHeal | 1
-primAxisLine3D | 2
-primQuad3D | 1
-printf | 2
 psModelIsReady | 1
 psModelSetPersona | 1
-pscModelBuildTileVertices | 1
 pscModelDraw | 3
 pscModelInitQuadVertices | 1
 pscModelPanelScale | 2
 pscModelSetAxisScale | 1
-resrcMngCreateRes | 1
 sdkLboxGetFloatValuePtr | 1
 sdkLboxGetSelectedId | 2
 sdkSndStartStream | 2
@@ -204,8 +178,5 @@ sflCameraSetCamera | 1
 sflCameraSetPositionPose | 1
 sflCameraSetTargetPose | 1
 sflDataUpdatePanelModel | 2
-sprintf | 2
-strlen | 1
 strncmp | 1
-strncpy | 2
-vsprintf | 1
+strncpy | 1

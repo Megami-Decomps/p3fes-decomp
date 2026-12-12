@@ -1,4 +1,5 @@
 #include "Main/Battle/Data/datScript.h"
+#include "Main/Battle/Data/datCalcInit.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
 #include "Script/scrTraceCode.h"
@@ -31,7 +32,6 @@ extern s16* gDatScriptTierPower10; // power by magic tier, ten entries
 extern s16* gDatScriptTierPower21; // AICALC #4: 20 s16 magic-tier values in both banks. The clamp permits index 20, outside the payload.
 u32 datCalcGetUnitAffinity(DatUnit* unit, s16 elementIndex);
 s16 datCalcBadStatusFlagToElement(s16 kind, s32 elementMask);
-extern void datCalcInitializeCharacters(void);
 /* Old-style split, as in btlAICommand.c and btlEffect.c: this unit is compiled without datCalc.h and sees the
  * unit-state getters as returning a full word. Retail widens their results here with no andi (eight call sites for the
  * level, HP, maximum HP and SP getters; the stat getter is read the same way), whereas datCalc.h gives the narrow

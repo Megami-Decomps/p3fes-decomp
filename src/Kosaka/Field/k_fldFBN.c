@@ -24,11 +24,7 @@
 #include "g_flags.h"
 
 extern f32 KDraw_MatrixYawDeg(const RwMatrix* matrix);
-extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
-/* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the caller here sees an int:
- * K_FldFBN_PlaceNpcModels narrows its byte local itself (`andi $a1,$s0,0xFF` at 0x001e3ac8), which it does not do for a u8
- * parameter. Only that call uses it. */
 extern KwlnTask* K_Support_CreateFieldIconDrawTask(KwlnTask* parent, u32 kind, u32 priority);
 extern void K_Support_SetFieldIconModel(KwlnTask* task, Model* model);
 extern void K_Support_SetFieldIconVisible(KwlnTask* task, u32 visible);
@@ -50,7 +46,10 @@ typedef struct FieldNpcFileHeader
  * Nothing in the game writes it (0x007ce200, read by K_FldFBN_StartNpcModels only). */
 static u32 sFbnEditorMode;
 
-// FUN_001E2DA0. Request the selected field archive when no request is active.
+/* With a PAC, return sentinel 1, not a handle: K_FldFBN_StartNpcModels looks up field/pack/fMMM_NNN_VVV.FBN in
+ * the path cache. Only without a PAC do we probe field/data and issue a request to poll. A NULL request or a
+ * missing PAC member can finish without spawning NPCs. */
+// FUN_001E2DA0
 HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant)
 {
     char path[128];
@@ -70,7 +69,7 @@ HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant)
     }
     else
     {
-        result = (HCdvd*)1;
+        result = HCDVD_REQUEST_ARCHIVE;
     }
     return result;
 }
@@ -79,20 +78,23 @@ HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant)
 #pragma opt_loop_invariants on /* measured: K_FldFBN_StartNpcModels 0 edits with opt_loop_invariants on, 105 without (record count, 4 and 0xffff are hoisted out of the match loops) */
 #pragma opt_lifetimes on /* measured: K_FldFBN_StartNpcModels 0 edits with opt_lifetimes on, 210 without (the helper's counters are coloured per loop) */
 #pragma opt_dead_assignments off /* measured: K_FldFBN_StartNpcModels 0 edits with opt_dead_assignments off, 24 with it on (retail keeps the talk-record counter nothing reads: $s6 at 0x001e3080 / 0x001e31bc) */
-/* Creates the models of a field's NPC records and fills K_Field_Get()->models / modelMeta, then places the position
- * markers that follow the records. Virtual records (area 4, room 0xffff) take the editor placeholder in editor
- * mode; in the game the talk tables supply a model for each one they name. Retail has the body twice in
+/* FBN layout in retail (version 0x10001): 0x18-byte header, recordCount NPC nodes of 0x70 bytes, then
+ * markerCount markers of 0x60 bytes. This pass uses sizeof strides; K_FldFBN_PlaceNpcModels indexes by
+ * header->recordSize. Node +4/+6 hold model major/minor, +8 the packed scene resource ID (type << 10 | id).
+ * Saved editor pointers are ignored.
+ * Fill models and modelMeta, then place the markers. Virtual records (4, 0xffff) take the editor placeholder in
+ * editor mode; in the game the talk tables supply the models. Retail has the body twice in
  * K_FldFBN_StartNpcModels, with its own locals each time (the rotation is at sp+0xE0 and sp+0xD0). */
-static inline void FbnCreateModels(void* file)
+static inline void FbnCreateModels(FieldNpcFileHeader* file)
 {
-    FieldNpcFileHeader* header = file;
-    FieldRuntimeResourceNode* match;
+    const FieldNpcFileHeader* header = file;
+    const FieldRuntimeResourceNode* match;
     u32 i;
     u32 count;
     u32 entry;
     u32 j;
     u16 resourceId;
-    FieldRuntimeResourceNode* record;
+    const FieldRuntimeResourceNode* record;
     FldPackRecord* pack;
     RwV3d rotation;
     FieldRuntimeTaskNode* marker;
@@ -102,7 +104,7 @@ static inline void FbnCreateModels(void* file)
     K_Field_Get()->modelCount = header->recordCount;
     K_Field_Get()->models = RwCalloc(1, header->recordCount * sizeof(Model*), 0x40000);
     K_Field_Get()->modelMeta = RwCalloc(1, header->recordCount * sizeof(FldModelDescriptor), 0x40000);
-    record = (FieldRuntimeResourceNode*)header->records;
+    record = (const FieldRuntimeResourceNode*)header->records;
     i = 0;
     count = 0;
     for (; i < header->recordCount; i++, record++)
@@ -125,6 +127,9 @@ static inline void FbnCreateModels(void* file)
     }
     if (sFbnEditorMode == 0)
     {
+        /* Both tables match the full packed MODELNPC ID of a (4, 0xffff) anchor, not just the low ten bits.
+         * Unless both are zero, areaId/roomId supply the model type/ID. Metadata sourceType 1 is A, 2 is B.
+         * Neither loop checks the remaining capacity of models or modelMeta. */
         pack = K_Data_FindCurrentPackRecord();
         if (pack != NULL)
         {
@@ -135,7 +140,7 @@ static inline void FbnCreateModels(void* file)
             {
                 if (talkA->flag == -1 || datGetFlag(talkA->flag) != 1)
                 {
-                    match = (FieldRuntimeResourceNode*)header->records;
+                    match = (const FieldRuntimeResourceNode*)header->records;
                     for (j = 0; j < header->recordCount; j++, match++)
                     {
                         if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == FLDFBN_EDITOR_MODEL_ID &&
@@ -146,7 +151,7 @@ static inline void FbnCreateModels(void* file)
                                 gFldTalkModelSupplied = 1;
                                 K_Field_Get()->models[count] = mdlCreateAndResolvePath(talkA->areaId, talkA->roomId, 0);
                                 K_Field_Get()->modelMeta[count].sourceType = 1;
-                                K_Field_Get()->modelMeta[count].source = talkA;
+                                K_Field_Get()->modelMeta[count].source.talkA = talkA;
                                 K_Field_Get()->modelMeta[count].recordIndex = j;
                                 count++;
                             }
@@ -158,12 +163,14 @@ static inline void FbnCreateModels(void* file)
                 talkA++;
             }
         }
+        /* B group i starts after i delimiters. Search backwards by map, date and lastTime: no excludeFlags may
+         * be set and at least one requireAny flag must be set. */
         for (i = 0; i < sComuTableEmptyRecords; i++)
         {
             talkB = K_Data_FindActiveComuRecord(K_Data_GetEmptyComuRecord(i));
             if (talkB != NULL)
             {
-                match = (FieldRuntimeResourceNode*)header->records;
+                match = (const FieldRuntimeResourceNode*)header->records;
                 for (j = 0; j < header->recordCount; j++, match++)
                 {
                     if (match->modelMajorId == MODEL_TYPE_FLD && match->modelMinorId == FLDFBN_EDITOR_MODEL_ID &&
@@ -174,7 +181,7 @@ static inline void FbnCreateModels(void* file)
                             gFldTalkModelSupplied = 1;
                             K_Field_Get()->models[count] = mdlCreateAndResolvePath(talkB->areaId, talkB->roomId, 0);
                             K_Field_Get()->modelMeta[count].sourceType = 2;
-                            K_Field_Get()->modelMeta[count].source = talkB;
+                            K_Field_Get()->modelMeta[count].source.talkB = talkB;
                             K_Field_Get()->modelMeta[count].recordIndex = j;
                             K_Field_Get()->modelMeta[count].sourceIndex = i;
                             count++;
@@ -245,7 +252,7 @@ u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 min
  * Returns 0 while a model is still loading. `file` is the buffer the pack loader handed over; without a field pack
  * the request's own buffer is used. The middle arm of that choice is a copy the compiler removes, which leaves
  * retail's `beqz; b` pair (0x001e3a1c). */
-s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
+s32 K_FldFBN_PlaceNpcModels(HCdvd* request, struct FieldNpcFileHeader* file)
 {
     FieldNpcFileHeader* header;
     u8* records;
@@ -295,8 +302,11 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         {
             shadow = record->shadowType;
         }
+        /* Retail masks resId to ten bits (0x001e3ac4) and shadow to a byte (0x001e3ac8) for the u16
+         * shadowParam. The byte defaults to 3 through version 0x10000. The returned ID goes straight to the
+         * visibility and placement calls without a zero check. */
         resourceId = MT_Scene_CreateResModelNpc(record->resourceId & 0x3ff, shadow, K_Field_Get()->models[j]);
-        func_001a0dc0(resourceId, 1);
+        SceneDraw_SetResVisibleChecked(resourceId, 1);
         resource = (ResrcModelNpc*)MT_Scene_GetRes(resourceId);
         *mdlGetMatrix(K_Field_Get()->models[j]) = record->matrix;
         rotation.x = KDraw_MatrixPitchDeg(&record->matrix);
@@ -324,11 +334,13 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         }
         resource->fieldType = record->type;
         resource->fieldValue = record->value;
+        /* sourceType comes from the record, talkKind from model metadata. Kind 2 creates the field icon task if
+         * talkB->iconFlag is not 0xff. */
         resource->sourceType = record->sourceType;
         resource->talkKind = K_Field_Get()->modelMeta[j].sourceType;
         if (resource->talkKind == 1)
         {
-            resource->talkA = K_Field_Get()->modelMeta[j].source;
+            resource->talkA = K_Field_Get()->modelMeta[j].source.talkA;
             if (resource->talkA->scale != 0.0f)
             {
                 RwV3d talkScale;
@@ -340,7 +352,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file)
         }
         else if (resource->talkKind == 2)
         {
-            resource->talkB = K_Field_Get()->modelMeta[j].source;
+            resource->talkB = K_Field_Get()->modelMeta[j].source.talkB;
             mdlAnimSet(resource->mdl, 0, resource->talkB->animId, 8, 1);
             if (resource->talkB->iconFlag != 0xff)
             {

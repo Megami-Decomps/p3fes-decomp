@@ -96,8 +96,8 @@ typedef struct BrpSeqWork
     u8 pad_0xa8[0x108];         // 0x0a8
     s32 unlockedSkillCursor;    // 0x1b0
     s32 pendingSkillCount;      // 0x1b4
-    s32 cursorRow;              // 0x1b8. Skill list row (2 is the last skill)
-    s32 cursorColumn;           // 0x1bc
+    s32 skillCursorColumn;      // 0x1b8. Column 2 selects the ninth skill.
+    s32 skillCursorRow;         // 0x1bc. Remembered row; column 2 displays row 1 instead.
     s32 unlockedSkillTotal;     // 0x1c0
     BrpUnlockedSkill unlockedSkills[9]; // 0x1c4. The 0x210 BrRootWork reserves ends after nine rows
 } BrpSeqWork;

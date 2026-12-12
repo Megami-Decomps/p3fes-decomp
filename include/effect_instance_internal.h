@@ -75,7 +75,7 @@ typedef struct EffParticleInstance {
     u8 flags;                /* +0x0E: bit zero owns the emitter */
     u8 padF;
     u8 pad10[0x24];
-    u8 **children;           /* +0x34 */
+    struct MdlEffectRecordBlock **children;           /* +0x34 */
     void *childAllocation;   /* +0x38 */
     u8 **models;             /* +0x3C */
     void *modelAllocation;   /* +0x40 */

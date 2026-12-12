@@ -21,11 +21,6 @@ typedef struct MdlFileAttachment {
     u32 handle; /* +0x4 */
 } MdlFileAttachment;
 
-typedef struct MdlFileReference {
-    u8 pad0[0x8];
-    u16 references; /* +0x8 */
-} MdlFileReference;
-
 /* Block allocated by mdlCreateSharedWrapper: 0x10 header bytes followed by the copied payload. */
 typedef struct MdlFileSharedResource {
     u8 *payload; /* +0x0, points just past the header */
@@ -39,14 +34,17 @@ typedef struct MdlRefWrapper {
     u32 handle; /* +0x4 */
 } MdlRefWrapper;
 
-/* Growable u32 list built by mdlMatAnimCollectorCreate: header, then `capacity` entries. */
-typedef struct MdlU32List {
-    u32 *entries; /* +0x0, points just past the header */
-    u16 count; /* +0x4 */
-    u16 capacity; /* +0x6 */
-    u16 references; /* +0x8 */
-    u8 padA[2];
-} MdlU32List;
+/* Material pointers follow this header in the same allocation. The counting pass
+ * sets the capacity; the collection pass appends at most one match per atomic. */
+typedef struct MdlMatAnimCollector {
+    RpMaterial **entries; /* 0x00 */
+    u16 count;            /* 0x04 */
+    u16 capacity;         /* 0x06 */
+    u16 references;       /* 0x08 */
+    u16 pad_000a;         /* 0x0a */
+} MdlMatAnimCollector;
+
+typedef char MdlMatAnimCollectorSize[sizeof(MdlMatAnimCollector) == 0x0c ? 1 : -1];
 
 /* Keyframe track of the model file: `count` keys, `stride` bytes apart (taken from the file), starting at `keys`. */
 typedef struct MdlFileTrack {
@@ -70,7 +68,7 @@ typedef struct MdlScalarSample {
 
 /* Nodes are allocated as 0x58 bytes. Four 0x10-byte tracks precede the
  * material snapshot; the final words hold the retained collector and link. */
-/* A retained pointer: the collector table, the channel data or the next node. */
+/* Address of the channel data or the next node. */
 typedef u8 *MdlMatAnimAddress;
 typedef struct MdlMatAnimChannel {
     u32 count;
@@ -82,16 +80,11 @@ typedef struct MdlMatAnimNode {
     MdlMatAnimChannel channels[4];
     RwRGBA color;
     RwSurfaceProperties surface;
-    MdlMatAnimAddress table;
+    MdlMatAnimCollector *table;
     MdlMatAnimAddress next;
 } MdlMatAnimNode;
-typedef struct MdlMatAnimCollector {
-    u8 *entries;
-    u16 count;
-    u16 capacity;
-    u16 references;
-    u16 pad_000a;
-} MdlMatAnimCollector;
+
+typedef char MdlMatAnimNodeSize[sizeof(MdlMatAnimNode) == 0x58 ? 1 : -1];
 
 typedef struct MdlMatAnimMatchCount {
     u32 name;

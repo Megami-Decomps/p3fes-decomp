@@ -105,7 +105,7 @@ void brpPersonaSetStateBit10(void)
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x59);
     psStatusSetStateON(work->handle, PS_STATUS_FADE_OUT);
-    work->flags |= 4;
+    work->flags |= BRP_PERSONA_FADE_OUT_REQUESTED;
 }
 
 // Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 8 (the normal preview ...), the function never ran in the traced routes
@@ -128,7 +128,7 @@ void brpPersonaSetStateBit2(void)
     work = gBrpPersonaWork;
     OP_MATCH_ASSERT(work->flags & 1, 0x6b);
     psStatusSetStateON(work->handle, PS_STATUS_HIDE_VALUES);
-    work->flags |= 2;
+    work->flags |= BRP_PERSONA_HIDE_VALUES_REQUESTED;
 }
 
 // FUN_00276c30

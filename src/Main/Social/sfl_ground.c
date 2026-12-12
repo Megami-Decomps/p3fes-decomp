@@ -9,6 +9,7 @@
 #include "Main/Social/sfl_ground.h"
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Social/sfl_ids.h"
+#include "libm.h"
 typedef struct SflGroundRwObject
 {
     u8 type;
@@ -28,80 +29,6 @@ typedef struct SflGroundRwCamera
     f32 nearPlane;      /* 0x80 */
 } SflGroundRwCamera;
 
-
-
-
-typedef struct SflGroundVec2
-{
-    f32 x;
-    f32 y;
-} SflGroundVec2;
-
-typedef struct SflGroundColor
-{
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} SflGroundColor;
-/* The screen vertex (0x40 bytes) is the RenderWare 2D vertex; a sprite is four of them. */
-typedef RwIm2DVertex SflGroundVertex;
-
-typedef struct SflGroundQuad
-{
-    SflGroundVertex vertex[4];
-} SflGroundQuad;
-
-typedef struct SflGroundBanner
-{
-    SflGroundQuad quad[2];
-} SflGroundBanner;
-
-typedef struct SflGroundParticle
-{
-    u32 flags;          /* 0x000 */
-    u32 kind;           /* 0x004 */
-    u8 pad_008[8];
-    SflGroundQuad quad; /* 0x010 */
-    s32 age;            /* 0x110 */
-    s32 life;           /* 0x114 */
-    SflGroundVec2 start;    /* 0x118 */
-    SflGroundVec2 end;      /* 0x120 */
-    u8 pad_128[8];
-} SflGroundParticle;
-
-typedef struct SflGroundRibbon
-{
-    u8 pad_00[0x10];
-    SflGroundQuad quad[4];  /* 0x010 */
-    f32 phase;          /* 0x410 */
-    u32 counter;        /* 0x414 */
-    u32 seed;           /* 0x418 */
-    u8 pad_41c[4];
-} SflGroundRibbon;
-
-/* The Ground task work area (0x8780 bytes); the Bpe icon work follows it. */
-typedef struct SflGroundWork
-{
-    u32 flags;                      /* 0x0000 */
-    s32 timer;                      /* 0x0004 */
-    s32 stage;                      /* 0x0008 */
-    u32 mode;                       /* 0x000c */
-    SflGroundQuad background;       /* 0x0010 */
-    SflGroundBanner banner[6];      /* 0x0110 */
-    SflGroundParticle particle[48]; /* 0x0d10 */
-    SflGroundQuad flashA;           /* 0x4610 */
-    SflGroundQuad flashB;           /* 0x4710 */
-    SflGroundRibbon ribbon[7];      /* 0x4810 */
-    SflGroundQuad strip[6];         /* 0x64f0 */
-    s32 stripTimer;                 /* 0x6af0 */
-    u8 pad_6af4[0x0c];
-    SflGroundVertex grid[9 * 11];    /* 0x6b00 */
-    u16 cellIndex[80 * 6];           /* 0x83c0 */
-} SflGroundWork;
-typedef char SflGroundWorkSize[(sizeof(SflGroundWork) == 0x8780) ? 1 : -1];
-
-/* The Ground task owns this 0x8780-byte Social work area. */
 static SflGroundWork* sSflGround; // puGpffffb624 / DAT_007ce314
 /* 0x0023D7A0 onward is Panel: it switches to gSflPanelWork and sfl_panel.c asserts. */
 
@@ -112,18 +39,12 @@ typedef void (*SflGroundRenderQuadCallback)(void* vertices, u32 count,
 
 extern const u32 DAT_0096009c[];
 
-void sflEffIconDestroy(void* work);
-void sflEffIconDraw();
-void sflEffIconInit(void* work);
-
-
 /* Initialises the Shuffle Time background ('ground'): work block, grid indices, quads. */
 // FUN_00239170 NONMATCHING
 #ifdef NON_MATCHING
-void sflGroundInit(void* memory)
+void sflGroundInit(SflGroundWork* work)
 {
     // Residual: nd 16/268 B; retail forms the second store base before the next vertex, not after.
-    SflGroundWork* work;
     u16* indices;
     s32 col;
     s32 row;
@@ -131,7 +52,6 @@ void sflGroundInit(void* memory)
     s32 vertex;
 
     K_ASSERT(sSflGround == NULL, 0x90);
-    work = (SflGroundWork*)memory;
     work->flags = 0;
     work->mode = SFL_GROUND_MODE_NONE;
     index = 0;
@@ -153,17 +73,16 @@ void sflGroundInit(void* memory)
         }
         vertex++;
     }
-    sflEffIconInit(work + 1);
+    sflEffIconInit(&work->icon);
     sSflGround = work;
 }
 #else
 INCLUDE_ASM("Main/Social/sfl_ground", sflGroundInit);
 #endif
 
-void sflEffIconBuild(void* work);
 void bpTexSetQuadColor(void* destination, const void* color);
-void bpTexSetQuadRotated(void* destination, const void* center,
-                   const void* direction, const void* size);
+void bpTexSetQuadRotated(RwIm2DVertex* quad, const f32* center,
+                   const f32* direction, const f32* size);
 void bpTexSetQuadUvRect(void* destination, const f32* layout);
 void sflGroundSetBannerColor();
 
@@ -180,21 +99,18 @@ void sflGroundSetBannerColor();
 void sflGroundShutdown(void)
 {
     K_ASSERT(sSflGround != NULL, 0x87);
-    sflEffIconDestroy(sSflGround + 1);
+    sflEffIconDestroy(&sSflGround->icon);
     sSflGround = NULL;
 }
 
 extern f32 sqrtf(f32 value);
 extern f32 opTitleSinf(f32 angle);
 extern f32 opTitleCosf(f32 angle);
-extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sinf(f32 angle);
 extern f32 cosf(f32 angle);
 extern void bpTexSetQuadRect(void* destination, const f32* rect);
-extern void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position,
-                         const SflGroundVec2* direction, const SflGroundVec2* scale);
-extern void sflEffIconSetColor(void* work, const SflGroundColor* color);
-extern void sflEffIconUpdate(void* work);
+extern void sflGroundPlaceBanner(SflGroundBanner* banner, const f32 position[2],
+                         const f32 direction[2], const f32 scale[2]);
 
 
 /* measured: sflGroundUpdate nd 667 -> 0 (opt_loop_invariants alone 182, opt_lifetimes alone 643): the grid loop's
@@ -211,9 +127,9 @@ void sflGroundUpdate(void)
     SflGroundParticle* particle;
     SflGroundVertex* tile;
     SflGroundRibbon* ribbon;
-    SflGroundVec2 center;
-    SflGroundVec2 direction;
-    SflGroundVec2 scale;
+    f32 center[2];
+    f32 direction[2];
+    f32 scale[2];
     SflGroundColor color;
     f32 rect[8]; /* the 8-float panel geometry of bp_tex.h (BpTexGeometry); retail reserves 0x20 bytes at sp+0xB0 */
     f32 fade;
@@ -358,7 +274,7 @@ void sflGroundUpdate(void)
             tile->u.els.color.a = (u8)(204.0f * backgroundFade);
             dx = x - 320.0f;
             rwSqrt(&distance, dx * dx + dy * dy);
-            angle = func_0052ea18(dx, dy);
+            angle = atan2f(dx, dy);
             rwSqrt(&diagonal, 640.0f * 640.0f + 448.0f * 448.0f);
             phase = distance / diagonal;
             wave = 90.0f + 90.0f * (-1.0f + opTitleSinf(3.1415927f * (2.0f * (0.8f * phase)) - 3.1415927f * (2.0f * doublePhase)));
@@ -469,113 +385,113 @@ void sflGroundUpdate(void)
             fade = 0.0f;
             zoom = 1.0f;
         }
-        center.x = 320.0f;
-        center.y = 224.0f;
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = 1.0f;
-        scale.y = 1.0f;
+        center[0] = 320.0f;
+        center[1] = 224.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        sflGroundPlaceBanner(&work->banner[4], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[4], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[4], &color);
-        center.x = 320.0f;
-        center.y = 224.0f;
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = zoom;
-        scale.y = zoom;
+        center[0] = 320.0f;
+        center[1] = 224.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = zoom;
+        scale[1] = zoom;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(255.0f * fade);
-        sflGroundPlaceBanner(&work->banner[5], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[5], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[5], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
         if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
-            center.x = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
+            center[0] = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
-            center.y = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
+            center[1] = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * sinf((-10.0f * 3.1415927f / 180.0f)));
         } else {
-            center.x = 320.0f;
-            center.y = 30.0f;
+            center[0] = 320.0f;
+            center[1] = 30.0f;
         }
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = 1.0f;
-        scale.y = 1.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        sflGroundPlaceBanner(&work->banner[0], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[0], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[0], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
         if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
-            center.x = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
+            center[0] = 320.0f + (bannerPhase * (600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
-            center.y = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
+            center[1] = 30.0f + (bannerPhase * (600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - -600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
                                 -600.0f * sinf((-10.0f * 3.1415927f / 180.0f)));
         } else {
-            center.x = 320.0f;
-            center.y = 30.0f;
+            center[0] = 320.0f;
+            center[1] = 30.0f;
         }
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = 1.0f;
-        scale.y = 1.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        sflGroundPlaceBanner(&work->banner[1], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[1], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[1], &color);
 
         bannerPhase = (f32)(work->timer % 40) / 40.0f;
         if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
-            center.x = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
+            center[0] = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
-            center.y = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
+            center[1] = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * sinf((-10.0f * 3.1415927f / 180.0f)));
         } else {
-            center.x = 320.0f;
-            center.y = 418.0f;
+            center[0] = 320.0f;
+            center[1] = 418.0f;
         }
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = 1.0f;
-        scale.y = 1.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        sflGroundPlaceBanner(&work->banner[2], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[2], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[2], &color);
 
         bannerPhase = (f32)((work->timer + 20) % 40) / 40.0f;
         if ((work->flags & SFL_GROUND_FLAG_BANNERS) != 0) {
-            center.x = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
+            center[0] = 320.0f + (bannerPhase * (-600.0f * cosf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * cosf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * cosf((-10.0f * 3.1415927f / 180.0f)));
-            center.y = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
+            center[1] = 418.0f + (bannerPhase * (-600.0f * sinf((-10.0f * 3.1415927f / 180.0f)) - 600.0f * sinf((-10.0f * 3.1415927f / 180.0f))) +
                                  600.0f * sinf((-10.0f * 3.1415927f / 180.0f)));
         } else {
-            center.x = 320.0f;
-            center.y = 418.0f;
+            center[0] = 320.0f;
+            center[1] = 418.0f;
         }
-        direction.x = cosf((-10.0f * 3.1415927f / 180.0f));
-        direction.y = sinf((-10.0f * 3.1415927f / 180.0f));
-        scale.x = 1.0f;
-        scale.y = 1.0f;
+        direction[0] = cosf((-10.0f * 3.1415927f / 180.0f));
+        direction[1] = sinf((-10.0f * 3.1415927f / 180.0f));
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
         color.r = 255;
         color.g = 255;
         color.b = 255;
         color.a = (u8)(76.5f * fade);
-        sflGroundPlaceBanner(&work->banner[3], &center, &direction, &scale);
+        sflGroundPlaceBanner(&work->banner[3], center, direction, scale);
         sflGroundSetBannerColor(&work->banner[3], &color);
         break;
     }
@@ -671,15 +587,15 @@ void sflGroundUpdate(void)
         } else {
             alpha = 1.0f - (progress - 0.8f) / (1.0f - 0.8f);
         }
-        scale.x = 63.0f * zoom;
-        scale.y = 81.0f * zoom;
+        scale[0] = 63.0f * zoom;
+        scale[1] = 81.0f * zoom;
         deltaX = particle->end.x - particle->start.x;
-        center.x = particle->start.x + progress * deltaX;
+        center[0] = particle->start.x + progress * deltaX;
         deltaY = particle->end.y - particle->start.y;
-        center.y = particle->start.y + progress * deltaY;
-        direction.x = particle->end.x - particle->start.x;
-        direction.y = particle->end.y - particle->start.y;
-        bpTexSetQuadRotated(&particle->quad, &center, &direction, &scale);
+        center[1] = particle->start.y + progress * deltaY;
+        direction[0] = particle->end.x - particle->start.x;
+        direction[1] = particle->end.y - particle->start.y;
+        bpTexSetQuadRotated(particle->quad.vertex, center, direction, scale);
         color.r = 255;
         color.g = 255;
         color.b = 255;
@@ -711,11 +627,11 @@ void sflGroundUpdate(void)
             ribbon->counter++;
             ribbon->counter %= 4096;
             waveFade = 0.2f + 0.3f * ((1.0f + sinf(0.0f)) / 2.0f);
-            scale.x = 76.5f;
-            scale.y = 192.0f;
-            center.x = 640.0f * (0.5f + (f32)i) / 7.0f;
-            direction.x = 0.0f;
-            direction.y = -0.1f;
+            scale[0] = 76.5f;
+            scale[1] = 192.0f;
+            center[0] = 640.0f * (0.5f + (f32)i) / 7.0f;
+            direction[0] = 0.0f;
+            direction[1] = -0.1f;
             for (j = 0; j < 4; j++) {
                 f32 ribbonPhase = (f32)j / 4.0f + ribbon->phase;
                 if (!(ribbonPhase <= 1.0f)) {
@@ -724,8 +640,8 @@ void sflGroundUpdate(void)
                 if (i & 1) {
                     ribbonPhase = 1.0f - ribbonPhase;
                 }
-                center.y = -96.0f + 640.0f * ribbonPhase;
-                bpTexSetQuadRotated(&ribbon->quad[j], &center, &direction, &scale);
+                center[1] = -96.0f + 640.0f * ribbonPhase;
+                bpTexSetQuadRotated(ribbon->quad[j].vertex, center, direction, scale);
                 color.r = 255;
                 color.g = 255;
                 color.b = 255;
@@ -853,8 +769,8 @@ void sflGroundUpdate(void)
     color.g = 255;
     color.b = 255;
     color.a = (u8)(128.0f * backgroundFade);
-    sflEffIconSetColor(work + 1, &color);
-    sflEffIconUpdate(work + 1);
+    sflEffIconSetColor(&work->icon, &color);
+    sflEffIconUpdate(&work->icon);
 }
 #pragma pop
 
@@ -946,7 +862,7 @@ void sflGroundDraw(void)
         }
         break;
     }
-    sflEffIconDraw(work + 1);
+    sflEffIconDraw(&work->icon);
     switch (work->mode) {
     case SFL_GROUND_MODE_FLASH:
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
@@ -1080,8 +996,8 @@ extern void bpTexSetQuadCorners(void* destination, const f32* layout);
 #pragma opt_lifetimes on
 /* Places and rotates a banner at a position along a direction with a scale. */
 // FUN_0023C520
-void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position,
-                   const SflGroundVec2* direction, const SflGroundVec2* scale)
+void sflGroundPlaceBanner(SflGroundBanner* banner, const f32 position[2],
+                   const f32 direction[2], const f32 scale[2])
 {
     /* The two quads use the retail 64-byte template at 0068e7c0. */
     SflGroundVec2 vertices[2][4] = {
@@ -1090,10 +1006,10 @@ void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position
     };
     s32 layer;
     s32 vertex;
-    f32 dy = direction->y;
-    f32 dx = direction->x;
+    f32 dy = direction[1];
+    f32 dx = direction[0];
     f32 length = sqrtf(dx * dx + dy * dy);
-    f32 angle = func_0052ea18(dx / length, -(dy / length)) - 1.5707964f;
+    f32 angle = atan2f(dx / length, -(dy / length)) - 1.5707964f;
 
     for (layer = 0; layer < 2; layer++) {
         for (vertex = 0; vertex < 4; vertex++) {
@@ -1105,10 +1021,10 @@ void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position
     for (layer = 0; layer < 2; layer++) {
         for (vertex = 0; vertex < 4; vertex++) {
             SflGroundVec2* point = &vertices[layer][vertex];
-            f32 sx = 1.4f * scale->x;
+            f32 sx = 1.4f * scale[0];
             point->x *= sx;
             {
-                f32 sy = 1.4f * scale->y;
+                f32 sy = 1.4f * scale[1];
                 point->y *= sy;
             }
         }
@@ -1128,8 +1044,8 @@ void sflGroundPlaceBanner(SflGroundBanner* banner, const SflGroundVec2* position
     for (layer = 0; layer < 2; layer++) {
         for (vertex = 0; vertex < 4; vertex++) {
             SflGroundVec2* point = &vertices[layer][vertex];
-            point->x += position->x;
-            point->y += position->y;
+            point->x += position[0];
+            point->y += position[1];
         }
     }
     for (layer = 0; layer < 2; layer++) {
@@ -1343,7 +1259,7 @@ void sflGroundStartFlash(void)
     rect[2] = width / width;
     rect[3] = height / height;
     bpTexSetQuadUvRect(&work->flashA, rect);
-    sflEffIconBuild(&work[1]);
+    sflEffIconBuild(&work->icon);
     work->timer = 0;
     work->flags |= SFL_GROUND_FLAG_FLASH;
     work->mode = SFL_GROUND_MODE_FLASH;

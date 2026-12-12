@@ -131,14 +131,16 @@ typedef enum FclShopItemCategory {
 #define FCL_BANK_CLOSE         0x400
 #define FCL_BANK_END           0x800
 
-/* The common UI stream's fourth argument in the facility menu calls with the two zero selectors. */
+/* COMSE group 0, fourth stream argument. Names describe triggers, not the audio itself. */
 typedef enum NmUiSound {
-    NMUI_SOUND_CURSOR  = 0,
-    NMUI_SOUND_CONFIRM = 1,
-    NMUI_SOUND_CANCEL  = 2,
-    NMUI_SOUND_CUE_3   = 3, /* Compare an audio capture of the party list and the other cue-3 callers before naming the sound. */
-    NMUI_SOUND_PAGE    = 5,
-    NMUI_SOUND_ERROR   = 8
+    NMUI_SOUND_CURSOR                       = 0,
+    NMUI_SOUND_CONFIRM                      = 1,
+    NMUI_SOUND_CANCEL                       = 2,
+    NMUI_SOUND_CUE_3                        = 3, /* Compare an audio capture of the party list and the other cue-3 callers before naming the sound. */
+    NMUI_SOUND_CLOSE                        = 4,
+    NMUI_SOUND_PAGE                         = 5,
+    NMUI_SOUND_SHOP_REWARD_TRADE_OR_BALANCE = 6,
+    NMUI_SOUND_ERROR                        = 8
 } NmUiSound;
 
 /* COMSE group 0: names describe the equipment and fusion triggers only. */

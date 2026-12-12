@@ -288,7 +288,7 @@ void sflPanelUpdateQuads(void)
             center[1] = 224.0f;
             size[0] = (f32)0x2B2 * ramp;
             size[1] = 488.0f * ramp;
-            bpTexSetQuadRotated(&panel->effect[i], center, dir, size);
+            bpTexSetQuadRotated(panel->effect[i].vertices, center, dir, size);
             color[0] = 0xff;
             color[1] = 0xff;
             color[2] = 0xff;
@@ -324,7 +324,7 @@ void sflPanelUpdateQuads(void)
         }
         size[0] = glowW * ramp;
         size[1] = glowH * ramp;
-        bpTexSetQuadRotated(&panel->glow[0], center, dir, size);
+        bpTexSetQuadRotated(panel->glow[0].vertices, center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -346,7 +346,7 @@ void sflPanelUpdateQuads(void)
         glowScale = 1.0f;
         size[0] = glowW * glowScale;
         size[1] = glowH * glowScale;
-        bpTexSetQuadRotated(&panel->glow[1], center, dir, size);
+        bpTexSetQuadRotated(panel->glow[1].vertices, center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -378,7 +378,7 @@ void sflPanelUpdateQuads(void)
         }
         size[0] = glowW * glowScale;
         size[1] = glowH * glowScale;
-        bpTexSetQuadRotated(&panel->glow[2], center, dir, size);
+        bpTexSetQuadRotated(panel->glow[2].vertices, center, dir, size);
         color[0] = 0xff;
         color[1] = 0xff;
         color[2] = 0xff;
@@ -650,7 +650,7 @@ u32 sflPanelIsAnimating(void)
 void sflPanelSetFlag8(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
-    gSflPanelWork->flags |= 8;
+    gSflPanelWork->flags |= SFL_PANEL_FLAG_AWAITING_PICK;
 }
 
 // Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick confirmed' clear is known
@@ -658,5 +658,5 @@ void sflPanelSetFlag8(void)
 void sflPanelClearFlag8(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
-    gSflPanelWork->flags &= 0xfffffff7;
+    gSflPanelWork->flags &= ~(u32)SFL_PANEL_FLAG_AWAITING_PICK;
 }

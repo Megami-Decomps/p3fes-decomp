@@ -2,6 +2,7 @@
 #define BP_TEX_H
 
 #include "Utils.h"
+#include "rw/rwplcore.h"
 
 typedef struct RwRaster RwRaster;
 struct SflCardNode;
@@ -45,8 +46,8 @@ void bpTexSetQuadFrame(void* destination, void* frameData);
 void bpTexSetQuadCorners(void* destination, const f32* vertices);
 void bpTexSetQuadRect(void* destination, const f32* rect);
 void bpTexSetQuadColor(void* destination, const u8* color);
-void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors);
-void bpTexSetQuadRotated(void* destination, const f32* center, const f32* direction, const f32* size);
+void bpTexSetQuadCornerColors(RwIm2DVertex* quad, const BpTexColor* colors);
+void bpTexSetQuadRotated(RwIm2DVertex* quad, const f32* center, const f32* direction, const f32* size);
 void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode);
 f32 bpTexGetDepth(s32 duration);
 void bpTexSetQuadDepth(void* destination, f32 value);

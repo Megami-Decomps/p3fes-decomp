@@ -74,7 +74,7 @@ void brpBirthCreate(void)
     gcResInit(work->cameraWork);
     sflResInit(&work->sflResources);
     brpResInit(&work->resourceWork);
-    sflGroundInit(work->renderWork);
+    sflGroundInit(&work->renderWork);
     work->flags = 0;
     work->state = 0;
     gBrpBirthWork = work;

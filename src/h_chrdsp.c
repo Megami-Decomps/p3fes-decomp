@@ -360,7 +360,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         camera = kwlnGetMainCamera();
         recipZ = 1.0f / camera->nearPlane;
         position = work->position;
-        if (work->characterId == 39)
+        if (work->characterId == HCHRDP_BUST_MUTATSU)
         {
             position.y += 48.0f;
         }
@@ -431,31 +431,31 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
                 RwIm2DGetNearScreenZ() - work->zOffset;
             overlayVertices[vertexIndex].u.els.recipZ = recipZ;
         }
-        if (work->characterId == 15)
+        if (work->characterId == HCHRDP_BUST_IGOR)
         {
             overlayYOffset = 189.0f;
         }
-        else if (work->characterId == 10)
+        else if (work->characterId == HCHRDP_BUST_KOROMARU)
         {
             overlayYOffset = 149.0f;
         }
-        else if (work->characterId == 39)
+        else if (work->characterId == HCHRDP_BUST_MUTATSU)
         {
             overlayYOffset = 81.0f;
         }
-        else if (work->characterId == 30)
+        else if (work->characterId == HCHRDP_BUST_KAZUSHI)
         {
             overlayYOffset = 100.0f;
         }
-        else if (work->characterId == 42)
+        else if (work->characterId == HCHRDP_BUST_AKINARI)
         {
             overlayYOffset = 76.0f;
         }
-        else if (work->characterId == 48)
+        else if (work->characterId == HCHRDP_BUST_DRUGSTORE_SHOPKEEPER)
         {
             overlayYOffset = 97.0f;
         }
-        else if (work->characterId == 12)
+        else if (work->characterId == HCHRDP_BUST_PHAROS)
         {
             overlayYOffset = 134.0f;
         }
@@ -467,7 +467,7 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             overlayYOffset = 122.0f;
         }
-        else if (work->characterId == 5)
+        else if (work->characterId == HCHRDP_BUST_JUNPEI)
         {
             overlayYOffset = 111.0f;
             if ((work->variant == 4) || (work->variant == 5) ||
@@ -476,19 +476,19 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
                 overlayYOffset = 101.0f;
             }
         }
-        else if (work->characterId == 8)
+        else if (work->characterId == HCHRDP_BUST_KEN)
         {
             overlayYOffset = 130.0f;
         }
-        else if (work->characterId == 6)
+        else if (work->characterId == HCHRDP_BUST_FUUKA)
         {
             overlayYOffset = 116.0f;
         }
-        else if (work->characterId == 13)
+        else if (work->characterId == HCHRDP_BUST_RYOJI)
         {
             overlayYOffset = 119.0f;
         }
-        else if (work->characterId == 27)
+        else if (work->characterId == HCHRDP_BUST_BUNKICHI)
         {
             overlayYOffset = 136.0f;
         }

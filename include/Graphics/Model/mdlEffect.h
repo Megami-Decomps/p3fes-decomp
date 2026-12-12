@@ -49,6 +49,8 @@ u16 kwlnGetDrawLayer(void);
 void mdlEffectCopyCameraPosition(struct EffectVuVector* output);
 void mdlFileEmitMaskedFrame1Packet(void);
 void mdlFileRestoreFrame1Packet(void);
+void mdlFileEmitClamp1Packet(u64 value);
+void mdlFileRestoreClamp1Packet(void);
 struct EffMultipartBlock;
 void mdlEffectDestroyMultipartGeometry(struct EffMultipartBlock* block);
 u32 mdlEffectStartCrossfade(u16 slot);

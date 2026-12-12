@@ -477,7 +477,6 @@ void bpResRequestTutorialArchive(void)
     work->requestFlags |= BP_RES_REQUEST_TUTORIAL;
 }
 
-// Provisional name: never ran; requestFlags bit 4 is set by the tutorial-archive request (bp_tutorial.bin)
 // FUN_0021c860
 u32 bpResIsTutorialArchiveLoading(void)
 {
@@ -485,7 +484,6 @@ u32 bpResIsTutorialArchiveLoading(void)
     return gBpResWork->requestFlags & BP_RES_REQUEST_TUTORIAL;
 }
 
-// Provisional name: never ran; returns subBuffers[index] of the bp_tutorial.bin load
 // FUN_0021c8b0
 void* bpResGetTutorialBuffer(s32 index)
 {
@@ -497,7 +495,6 @@ void* bpResGetTutorialBuffer(s32 index)
     return work->subBuffers[index];
 }
 
-// Provisional name: never ran; frees the three sub buffers of the tutorial archive
 // FUN_0021c930
 void bpResFreeTutorialBuffers(void)
 {

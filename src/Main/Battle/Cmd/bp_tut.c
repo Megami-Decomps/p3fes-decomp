@@ -315,7 +315,6 @@ void bpTutUpdate(void)
 
 /* Mark tutorial mode 0-3 seen, request its archive and create the cut-in player. Leave the tutorial active in
  * phase 0 until loading finishes. */
-// Provisional name: never ran; the 'movie' task it starts (0x00110f80) and the module's tutorial role are read from the seen flags FLG_BATTLE_TUTORIAL_1..4_SEEN and bp_tutorial.bin only
 // FUN_002518B0
 void bpTutStart(s32 mode)
 {
@@ -351,7 +350,6 @@ void bpTutStart(s32 mode)
     work->type = mode;
 }
 
-// Provisional name: never ran; returns flags & 1 behind the module assert; bcmUpdate state 10 waits on it
 // FUN_002519D0
 
 
@@ -372,7 +370,6 @@ u32 bpTutIsActive(void)
 
 /* Close the tutorial message window and free its buffers.
  * Asserts gBpTutWork, closes the message window (fclDestroyMessage) and frees the tutorial buffers (bpResFreeTutorialBuffers). */
-// Provisional name: never ran; closes the message window and frees the tutorial buffers
 // FUN_00251A20
 
 

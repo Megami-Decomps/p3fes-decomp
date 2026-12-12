@@ -118,14 +118,16 @@ typedef struct FrFontFileHeader {
   u8 entryCount;   /* 0x0a */
   u8 unused0b[3];     /* 0x0b */
   u16 glyphCount;  /* 0x0e */
-  u8 unused10[6];     /* 0x10 */
+  u16 width;       /* 0x10 */
+  u16 height;      /* 0x12 */
+  u8 pad_14[2];    /* 0x14 */
   u8 hasBlocks;    /* 0x16 */
 } FrFontFileHeader;
 
 /* Loaded font slot entry (0x20 bytes). */
 typedef struct FrFontSlot {
   void *resource;   /* 0x00 */
-  void *font_data;  /* 0x04 */
+  FrFontFileHeader *font_data;  /* 0x04 */
   s32 block0_size;  /* 0x08 */
   u32 block1_size;  /* 0x0c */
   void *block0;     /* 0x10 */

@@ -21,9 +21,6 @@
 #include "itfMesRecords.h"
 #include "itfMesIds.h"
 
-// Message work helpers defined in this unit.
-void FUN_0039f2a0(void);
-void FUN_0039f350(void);
 void FUN_003a3060(s32 stream);
 
 extern u8 *comuGetEventPlaceName(u32 placeId);
@@ -47,7 +44,6 @@ extern u32 itfMesMngGetRecordKind(int windowIndex, int recordIndex);
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void evtMessageWindowClose(EvtMessageWindow* window);
 void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
-void evtMessageWindowResetTyped(EvtMessageWindow* window);
 void evtMessageWindowSetHiddenMask(EvtMessageWindow* window, u32 hiddenMask);
 s32 evtMessageWindowGetResult(EvtMessageWindow* window);
 extern u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u8 mode);
@@ -120,7 +116,7 @@ s32 evtMessageWindowOpenType2(EvtMessageWindow* window, BmdHeader* bmd)
 void evtMessageWindowClose(EvtMessageWindow* window)
 {
   if (evtMessageWindowOpenTest(window)) {
-    FUN_0039f350();
+    evtMessageWindowResetTyped(window);
     FUN_003a3060(window->handle);
     window->opened = 0;
     memset(window,0,sizeof(EvtMessageWindow));
@@ -216,7 +212,7 @@ void evtMessageWindowRequest(EvtMessageWindow* window,s32 messageIndex,s32 choic
 {
   if (evtMessageWindowOpenTest(window)) {
     if (window->requestState != 0) {
-      FUN_0039f2a0();
+      evtMessageWindowReset(window);
     }
     window->requestState = 1;
     window->pendingArgs[0] = messageIndex;

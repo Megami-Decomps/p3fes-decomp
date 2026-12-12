@@ -3,6 +3,7 @@
 #include "Main/Battle/Panel/op_title.h"
 #include "h_pad.h"
 #include "include_asm.h"
+#include "libm.h"
 #include "Yajima/y_misc.h"
 #include "Kosaka/Field/k_unit.h"
 #include "Kosaka/Field/k_event.h"
@@ -487,7 +488,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
     default:
         break;
-    case 2:
+    case Y_STRATUM_START_CONFIG_SCRIPT:
         if (H_Cdvd_IsFileLoaded(work->file) != 0)
         {
             /* The size goes in as an int at both calls: retail loads it ahead of the plain arguments (0x0043cb60,
@@ -504,7 +505,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->state = 3;
         }
         break;
-    case 3:
+    case Y_STRATUM_WAIT_CONFIG_SCRIPT:
         if (kwlnTaskExists(work->scriptTask) == 0)
         {
             work->state = 4;
@@ -570,7 +571,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 10:
+    case Y_STRATUM_ADVANCE_TO_TEXTURE_REQUESTS:
     {
             work->state = 0xb;
             break;
@@ -724,7 +725,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 26:
+    case Y_STRATUM_CREATE_TMX_TASKS:
     {
         s8 last;
         s32 m;
@@ -806,7 +807,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 28:
+    case Y_STRATUM_WAIT_FADE:
     {
             Y_StParts_DrawWaveBackground(work, work->textureC[0]);
             if (work->reuseCfg != 0 || H_Fade_IsFadeOutDone() != 0)
@@ -822,7 +823,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 27:
+    case Y_STRATUM_LAYOUT_BLOCK_TEXTURES:
     {
         s32 m;
         s32 n;
@@ -885,7 +886,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->state = 0x1d;
             break;
     }
-    case 29:
+    case Y_STRATUM_SETUP_SCREEN:
     {
         s32 lp2;
         s32 j;
@@ -1001,7 +1002,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             break;
     }
-    case 31:
+    case Y_STRATUM_PANEL_ENTER:
     {
         s32 lp6;
         s16 stepStart;
@@ -1112,7 +1113,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 32:
+    case Y_STRATUM_NEW_BLOCK_ENTER:
     {
         s16 stepEnd;
         s8 done;
@@ -1226,7 +1227,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 33:
+    case Y_STRATUM_NEW_FIRST_BLOCK_ENTER:
     {
         f32 rise;
         s32 lp8;
@@ -1304,7 +1305,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 34:
+    case Y_STRATUM_SHOW_FLOOR_LIST:
     {
         s8 done;
         YMapSpriteCell *cell;
@@ -1560,7 +1561,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 35:
+    case Y_STRATUM_FLOOR_SELECTION:
     {
         s16 nextId;
         s16 fade;
@@ -1897,7 +1898,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 36:
+    case Y_STRATUM_RESET_PANEL_TRIO:
     {
         s32 i;
             for (i = 0; i < 3; i++) {
@@ -1908,7 +1909,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             work->state = 0x25;
     }
-    case 37:
+    case Y_STRATUM_PANEL_BLOCK_TRANSITION:
     {
         s32 m;
         s8 done;
@@ -2025,7 +2026,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 38:
+    case Y_STRATUM_PANEL_EXIT:
     {
         s32 m;
         s8 done;
@@ -2097,7 +2098,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 39:
+    case Y_STRATUM_NEW_BLOCK_REVEAL:
     {
         s8 done;
         s32 n;
@@ -2281,7 +2282,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 40:
+    case Y_STRATUM_NEW_BLOCK_EXIT:
     {
         s32 k;
         YajimaVec2 baseV;
@@ -2353,7 +2354,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 41:
+    case Y_STRATUM_NEW_FIRST_BLOCK_REVEAL:
     {
         s32 m;
         s8 done;
@@ -2486,7 +2487,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 42:
+    case Y_STRATUM_NEW_FIRST_BLOCK_EXIT:
     {
         s8 done;
         s32 j;
@@ -2550,7 +2551,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         }
         break;
     }
-    case 43:
+    case Y_STRATUM_RESET_LIST_TRIO:
     {
         s32 i;
             for (i = 0; i < 3; i++) {
@@ -2568,7 +2569,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->hold[0].a = 0;
             work->state = 0x2c;
     }
-    case 44:
+    case Y_STRATUM_FADE_FLOOR_LIST:
     {
         s32 k;
         s8 selected;
@@ -3676,8 +3677,8 @@ void Y_StParts_WaveVertexCallback(YParticleArg *particleArg)
     scaledX = particleArg->x * 640.0f;
     scaledY = particleArg->y * 448.0f;
     distanceFromCentre = SQRT((scaledX - 320.0f) * (scaledX - 320.0f) + (scaledY - 224.0f) * (scaledY - 224.0f));
-    angle = FUN_0052ea18(scaledX - 320.0f, scaledY - 224.0f);
-    waveOffset = FUN_0052e878(gPI2 * ((distanceFromCentre / 200.0f - wavePhase) * 2.0f));
+    angle = atan2f(scaledX - 320.0f, scaledY - 224.0f);
+    waveOffset = sinf(gPI2 * ((distanceFromCentre / 200.0f - wavePhase) * 2.0f));
     warpedRadius = waveOffset * 20.0f + distanceFromCentre + 0.0f;
     x = warpedRadius * opTitleSinf(angle) + 320.0f;
     y = warpedRadius * opTitleCosf(angle) + 224.0f;
@@ -4103,11 +4104,11 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
     work = task->workData;
     kind = gFldUnitsEc[work->unitIndex].enemyKind;
     radius = &gUnitRadiusTable[kind];
-    if (work->chaseState >= 2 && work->chaseState < 7) {
+    if (work->chaseState >= Y_ENE_CHASE_DIRECT_PLAN && work->chaseState < 7) {
         Y_StParts_UpdateEneChaseStates(work->unitIndex);
         return;
     }
-    if (work->chaseState >= 7 && work->chaseState < 0xc) {
+    if (work->chaseState >= 7 && work->chaseState < Y_ENE_CHASE_BEGIN_CELL_ROUTE) {
         Y_StParts_UpdateEneChaseStatesAlt(work->unitIndex);
         return;
     }
@@ -4165,7 +4166,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             return;
         }
         break;
-    case 12:
+    case Y_ENE_CHASE_BEGIN_CELL_ROUTE:
         work->unused0048 = gYFollowersDispersed;
         K_FldFrame_SetMovePathMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
         if (Y_StParts_FindEneChasePath(work->unitIndex) == 0) {
@@ -4233,7 +4234,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         work->trackedPosition = K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask);
         work->chaseState = 0x13;
         /* fall through */
-    case 19:
+    case Y_ENE_CHASE_PLAN_TARGET_ROUTE:
         if (Y_StParts_SwitchRouteChaseTarget(task, work->unitIndex) != 1) {
             gridX = K_FldFrame_CtlGetXGrid(gFldUnitsPc[work->targetPc].resrc->collisCtlTask);
             gridZ = K_FldFrame_CtlGetZGrid(gFldUnitsPc[work->targetPc].resrc->collisCtlTask);
@@ -4317,7 +4318,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             }
         }
         break;
-    case 22:
+    case Y_ENE_CHASE_CHECK_TARGET_ROUTE_END:
         if (Y_StParts_SwitchRouteChaseTarget(task, work->unitIndex) != 1 && Y_StParts_ReplanRouteChase(work->unitIndex, work->targetPc) != 1) {
             if (Y_StParts_IsWithinDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                              K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->detectRadius) == 1) {
@@ -4365,7 +4366,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             return;
         }
         break;
-    case 24:
+    case Y_ENE_CHASE_STEP_AROUND_TARGET:
         Y_StParts_StepEneAroundTarget(work->unitIndex, work->targetPc);
         return;
     case Y_ENE_CHASE_WAIT_WANDER_RESET:
@@ -4417,7 +4418,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         }
         work->alertTimer = delay - 1;
         return;
-    case 2:
+    case Y_ENE_CHASE_DIRECT_PLAN:
         K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
         work->targetDistance = Y_StParts_GetDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                                     K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask));
@@ -4447,7 +4448,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
             work->chaseState = 3;
             return;
         }
-    case 3:
+    case Y_ENE_CHASE_DIRECT_TRACK:
         if ((s8)Y_StParts_RetargetNearerPartyMember(work->unitIndex) != 1) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                         K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), radius->sightFov,
@@ -4467,7 +4468,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
             return;
         }
         break;
-    case 4:
+    case Y_ENE_CHASE_RADIUS_PLAN:
         if (Y_StParts_IsStandablePos(K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), work->unitIndex) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -4496,7 +4497,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
             return;
         }
         break;
-    case 5:
+    case Y_ENE_CHASE_RADIUS_TRACK:
         if (Y_StParts_IsWithinSpawnRadius(K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask), work->unitIndex) == 1) {
             K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
             work->chaseState = 2;
@@ -4517,7 +4518,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
     case 7:
     case 8:
         break;
-    case 24:
+    case Y_ENE_CHASE_STEP_AROUND_TARGET:
         Y_StParts_StepEneAroundTarget(work->unitIndex, work->targetPc);
         return;
     case Y_ENE_CHASE_WAIT_WANDER_RESET:
@@ -5155,7 +5156,7 @@ void Y_StParts_UpdateEneChaseStates(char enemyRow)
     work = gFldUnitsEc[enemyRow].thinkTask->workData;
     radius = &gUnitRadiusTable[gFldUnitsEc[work->unitIndex].enemyKind];
     switch (work->chaseState) {
-    case 2:
+    case Y_ENE_CHASE_DIRECT_PLAN:
         K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
         work->targetDistance = Y_StParts_GetDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                                     K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask));
@@ -5185,7 +5186,7 @@ void Y_StParts_UpdateEneChaseStates(char enemyRow)
             work->chaseState = 3;
             return;
         }
-    case 3:
+    case Y_ENE_CHASE_DIRECT_TRACK:
         if ((s8)Y_StParts_RetargetNearerPartyMember(work->unitIndex) != 1) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                             K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
@@ -5205,7 +5206,7 @@ void Y_StParts_UpdateEneChaseStates(char enemyRow)
             return;
         }
         break;
-    case 4:
+    case Y_ENE_CHASE_RADIUS_PLAN:
         if (Y_StParts_IsStandablePos(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -5234,7 +5235,7 @@ void Y_StParts_UpdateEneChaseStates(char enemyRow)
             return;
         }
         break;
-    case 5:
+    case Y_ENE_CHASE_RADIUS_TRACK:
         if (Y_StParts_IsWithinSpawnRadius(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 1) {
             K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
             work->chaseState = 2;
@@ -5717,7 +5718,6 @@ u32 Y_StParts_SwitchRouteChaseTarget(KwlnTask *unused, char enemyRow)
 /* Y_StParts_ReplanRouteChase: every argument of the two path requests is written in the call.  With the start cell and the goal cell in locals
    the folded `&gFldUnitsPc[pcSlot].resrc` was formed after the start-cell calls (retail: before them, 0x00452e30) and the two
    inlined smap conversions took each other's parameter slot (27 edit instructions). */
-// Provisional name: 'ReplanRouteChase': the 1600-unit rule; stairs-block cell handled apart
 // FUN_00452A70
 u32 Y_StParts_ReplanRouteChase(char enemyRow, char partySlot)
 {
@@ -5759,14 +5759,13 @@ u32 Y_StParts_ReplanRouteChase(char enemyRow, char partySlot)
 }
 
 /* Y_StParts_FindStairsEntrancePos finds the stairs block (the first placed cell of pattern 8) and returns the cell outside its open side; the
-   stairs-side cell goes to `unk_34`.  It returns the position by value (the caller's `work->position = Y_StParts_FindStairsEntrancePos(task)` is
+   stairs-side cell goes to `stairsBlockCellPosition`.  It returns the position by value (the caller's `work->position = Y_StParts_FindStairsEntrancePos(task)` is
    the call at 0x0044af14 and the member copy after it); the earlier out-pointer prototype was a guess.  The second scan has its own counters: one
    pair for both scans coloured the second scan's row and column the other way round (24 edit instructions). */
 #pragma push
 /* measured: Y_StParts_FindStairsEntrancePos 20 edit instructions without opt_loop_invariants, 0 with: `row << 8` and `blockCol << 4` sit in the
    inner loops' preheaders (0x00452fb0, 0x00453040). */
 #pragma opt_loop_invariants on
-// Provisional name: 'Entrance': same search as Y_Misc_FindSmapStairsEntrance (duplicate logic), the returned neighbour cell is called the stairs entrance
 // FUN_00452F70
 RwV3d Y_StParts_FindStairsEntrancePos(KwlnTask *task)
 {
@@ -6200,18 +6199,18 @@ void Y_StParts_SetEneMode(char slot, u8 value)
 u32 Y_StParts_IsStandablePos(YVec3f hit, char slot)
 {
     YUnitCtlWork *work;
-    YVec3f probeRay[2];
+    RwLine probeRay;
 
     work = gFldUnitsEc[slot].thinkTask->workData;
-    probeRay[1] = hit;
-    probeRay[0] = probeRay[1];
-    probeRay[0].y = 400.0f;
-    probeRay[1].y = -400.0f;
+    probeRay.end = hit;
+    probeRay.start = probeRay.end;
+    probeRay.start.y = 400.0f;
+    probeRay.end.y = -400.0f;
     if (gFldUnitsEc[(s8)work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
         return 1;
     }
     /* Retail's inlined copy exits at 004549E8 on a miss and 004549F4 on a high hit. */
-    if (FUN_001acc30(probeRay, &hit) == 1) {
+    if (K_FldFrame_Raycast(probeRay, &hit) == 1) {
         if (hit.y <= 50.0f) {
             return 1;
         }
@@ -6477,14 +6476,14 @@ void Y_StParts_StepEneAroundTarget(char enemyRow, char targetSlot)
     if (Y_StParts_IsWithinSpawnRadius(probe, work->unitIndex) == 0) {
         if (Y_StParts_MoveEneToSpawnRadiusEdgeToward(work->unitIndex, probe) == 1) {
             work->chaseState = 0x19;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 6);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_SIDESTEP_START);
         }
     } else {
         standable = Y_StParts_IsStandablePos(probe, work->unitIndex);
         if (standable == 1) {
             K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, &probe, radius->chaseSpeed);
             work->chaseState = 0x19;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 6);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_SIDESTEP_START);
         }
     }
 }
@@ -6611,7 +6610,7 @@ void* Y_StParts_UpdateSmapSymbolDirpTask(KwlnTask* task)
         work->vertex[2].u.els.v = work->scaleY;
         work->vertex[3].u.els.u = work->scaleX;
         work->vertex[3].u.els.v = work->scaleY;
-        Y_StParts_UpdateIconVertices(task, func_001a5aa0(mdlGetMatrix(work->resource->mdl)));
+        Y_StParts_UpdateIconVertices(task, KDraw_MatrixYawDeg(mdlGetMatrix(work->resource->mdl)));
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, work->vertex, 4);
         break;
     case 3:
@@ -7031,7 +7030,6 @@ char Y_StParts_GetFollowerAidKind(char followerSlot)
     return ((YUnitWork *)gFldUnitsPc[followerSlot].thinkTask->workData)->aidKind;
 }
 
-// Provisional name: 'AidTarget': targetSlot is the target slot written by the aid starter (and the defeated member in the revive approach); the field is unnamed; never ran
 // FUN_004573D0
 char Y_StParts_GetFollowerAidTarget(char followerSlot)
 {

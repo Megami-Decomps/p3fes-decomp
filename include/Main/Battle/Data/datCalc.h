@@ -3,6 +3,7 @@
 
 #include "type.h"
 #include "Main/Battle/Data/datCalcAffinity.h"
+#include "Main/Battle/Data/datCalcInit.h"
 
 #define DATCALC_RAND_PERCENT 100
 
@@ -16,6 +17,7 @@
 #define PASSIVESKILL_FLAG_SPRINGOFLIFE2 (1 << 7) // 0x80. Chidori
 
 typedef struct DatUnit DatUnit;
+void datCalcAdvanceBuffTurns(DatUnit* unit);
 
 // Weapon table entry returned by datGetWeaponRecord (0x28 bytes).
 typedef struct DatCalcWeapon
@@ -32,6 +34,8 @@ typedef char DatCalcWeaponSizeCheck[(sizeof(DatCalcWeapon) == 0x28) ? 1 : -1];
 // Skill card/item table entry returned by datGetSkillCardRecord (0x1c bytes).
 typedef struct DatCalcSkillCard
 {
+    /* Low three bytes of the shop's u32 category mask (FclShopConsumableDef.categoryMask), nonzero in all
+     * 224 ITEMTBL.BIN rows. itemType is its top byte, zero in those rows. */
     u8 pad_00[3];   // 0x00
     u8 itemType;    // 0x03. The item type the battle panel reads (bp_root panelDataType)
     u32 useClass;   // 0x04. Use class (ITEMTBL.BIN): 0 healing, 1 battle gem / sutra / magatama, 2 camp-only, 3 unusable

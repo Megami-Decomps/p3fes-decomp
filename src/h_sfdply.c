@@ -10,6 +10,7 @@
 #include "h_cdvd.h"
 #include "h_sfdply.h"
 #include "h_sfd_async.h"
+#include "Scene/mt_scene.h"
 #include "rw/rpworld.h"
 #include "rw/rwplcore.h"
 #include "temporary.h"
@@ -251,7 +252,6 @@ extern void func_004aa5c0(void);
 extern s32 func_004c2120(void* value);
 extern void func_004b7690(void* value);
 extern void K_FldUnit_ResetPcModelSlots(void);
-extern void func_003b5ab0(void);
 extern void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows);
 extern void* func_004fa8f0(s32 channel);
 extern void func_004faec0(void* channel, s32 mode, s32 timeout);
@@ -365,7 +365,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         }
         if (work->stateTimer == 3)
         {
-            func_003b5ab0();
+            MT_Scene_Destroy();
         }
         if (work->stateTimer == 6)
         {

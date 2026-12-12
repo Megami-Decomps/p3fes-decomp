@@ -207,7 +207,6 @@ extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, u32 format);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
-extern void* func_00264ff0(void);
 extern void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId);
 extern void brpPersonaSetStateBit2(void);
 extern void brpParamCreate(void);
@@ -277,7 +276,6 @@ void brRootApplyHeroExperience(KwlnTask *task);
 
 
 
-extern void func_00272330(void* work);
 
 /* Creates the "battle result" task with its four "battle result draw" children: allocates the BrRootWork (0xa7a0 bytes, published
  * in gBrRoot), copies the BtlResult in (brRootInitFromBattleResult), initialises the res, panel, hero, persona, seq, lvpnl, window and
@@ -327,7 +325,7 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
     brPanelInit(&work->panel);
     brHeroInit(&work->hero);
     brPersonaInit(&work->persona);
-    func_00272330(&work->seq);
+    brpSeqInit(&work->seq);
     brLvpnlInit(&work->lvpnl);
     brpPersonaInit(&work->personaWindow);
     brpParamInit(&work->param);
@@ -407,6 +405,9 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 
     switch (work->state)
     {
+        /* The result screen chooses its own BGM after brRootBeginFadeOut sets 0x2000 and the required card
+         * or archive load completes. Work flag 2 (Shuffle Time, from BtlResult flag 1) selects BgmId 78
+         * instead of 60. Retail 78.ADX and 60.ADX are byte-identical. */
         case BR_ROOT_STATE_WAIT_FADE_OUT:
             if ((work->flags & BR_ROOT_FLAG_SHUFFLE) != 0)
             {
@@ -861,13 +862,13 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     break;
 
-                case 3:
+                case BR_PERSONA_PHASE_OPEN_PERSONA:
                     fclDestroyMessage();
                     work->subMode3c = 0;
                     if ((~work->flags & 0x100000) != 0)
                     {
                         brLvpnlCreate();
-                        work->flags |= 0x100000;
+                        work->flags |= BR_ROOT_FLAG_LEVEL_PANEL_CREATED;
                     }
                     if (work->subMode3c != 0)
                     {
@@ -877,7 +878,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->subMode3c = 3;
                     entry.param.unitId = 0;
                     entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
-                    entry.resource = func_00264ff0();
+                    entry.resource = brPersonaGetResource();
                     brpSeqStart(&entry.param);
                     brpPersonaOpen(entry.resource, entry.param.personaId);
                     work->flags |= 0x10000;
@@ -888,7 +889,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->selection = 4;
                     break;
 
-                case 4:
+                case BR_PERSONA_PHASE_WAIT_PORTRAIT:
                     if (brpSeqIsPortraitPending() != 0)
                     {
                         break;
@@ -909,7 +910,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->selection = 5;
                     break;
 
-                case 5:
+                case BR_PERSONA_PHASE_START_LEVEL_MESSAGE:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
                         brpSeqStartLevelUpMessage();
@@ -917,7 +918,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     break;
 
-                case 6:
+                case BR_PERSONA_PHASE_WAIT_SEQUENCE:
                 {
                     s32 value;
                     if (brpSeqIsRunning() != 0)
@@ -930,7 +931,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         brpParamReleaseTexts();
                         entry.param.unitId = 0;
                         entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
-                        entry.resource = func_00264ff0();
+                        entry.resource = brPersonaGetResource();
                         brpSeqStart(&entry.param);
                         brPersonaSetPersona(work->learnedPersonaIds[work->learnedSkillIdx]);
                         work->selection = 4;
@@ -1261,7 +1262,7 @@ void brRootStartHeroLevelUp(void)
     work->flags &= ~0x80000u;
     brHeroCreate();
     brLvpnlCreate();
-    work->flags |= 0x100000;
+    work->flags |= BR_ROOT_FLAG_LEVEL_PANEL_CREATED;
     H_Snd_PlayFile(HSND_CHANNEL_EVENT_ADX, "SOUND2\\EVENT\\EVE_530.ADX");
     work->phase = 1;
 }
@@ -1719,7 +1720,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     work->flags |= 2;
     gcResInit(work->gcResWork);
     sflResInit(&work->resources);
-    sflGroundInit(work->groundMemory);
+    sflGroundInit(&work->groundMemory);
     sflPanelInit(work->groundWork);
     sflPanelActivate();
     gcPoseInit(work->poseManager);
@@ -1773,7 +1774,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (sflCardIsReady() != 0)
+            if (sflCardIsLoadPending() != 0)
             {
                 break;
             }

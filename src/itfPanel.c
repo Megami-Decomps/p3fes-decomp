@@ -1876,7 +1876,7 @@ s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx)
     if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
-    H_Snd_StartAfsTrack(2, 2, packed);
+    H_Snd_StartAfsTrack(HSND_AFS_BANK_MESSAGE_DEFAULT, HSND_CHANNEL_VOICE, packed);
     return 0;
 }
 
@@ -1898,7 +1898,7 @@ u32 itfMesCmdPlayVoiceBank(u32 unused, ItfMesCmdCtx *ctx)
     if ((gFrFontGlyphFlags & FRFONT_GLYPH_NO_VOICE) != 0) {
         return 0;
     }
-    H_Snd_StartAfsTrack(first, 2, second);
+    H_Snd_StartAfsTrack(first, HSND_CHANNEL_VOICE, second);
     return 0;
 }
 #pragma pop
@@ -1913,7 +1913,7 @@ u32 itfMesCmdPlayVoiceUnconditional(u32 arg, ItfMesCmdCtx* ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    H_Snd_StartAfsTrack(2, 2, packed);
+    H_Snd_StartAfsTrack(HSND_AFS_BANK_MESSAGE_DEFAULT, HSND_CHANNEL_VOICE, packed);
     return 0;
 }
 /* measured: itfMesCmdPlayVoiceBankUnconditional nd 110 -> 0 with independent argument decodes. */
@@ -1932,7 +1932,7 @@ u32 itfMesCmdPlayVoiceBankUnconditional(u32 unused, ItfMesCmdCtx *ctx)
     if (datGetFlag(FLG_OPT_VOICE) == 0) {
         return 0;
     }
-    H_Snd_StartAfsTrack(first, 2, second);
+    H_Snd_StartAfsTrack(first, HSND_CHANNEL_VOICE, second);
     return 0;
 }
 #pragma pop
@@ -2355,7 +2355,7 @@ u32 itfMesCmdAddSocialLinkExpWithSound(u32 unused, ItfMesCmdCtx *ctx)
     index = index + 1;
   }
 
-  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 4, (s16)soundVariants[index]);
+  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, HSND_COMSE_GROUP_LINK_EXP_AND_PARAMUD, (s16)soundVariants[index]);
 
   return 0;
 }

@@ -24,7 +24,7 @@
 
 void datSetCharIdBit(u32 id);
 
-BpTexFrameData* bsaMainGetTypeIconFrame(u32 type);
+BpTexFrameData* bsaMainGetArcanaIconFrame(u32 arcana);
 
 #define BSA_FLAG_ACTIVE      0x00000001u
 #define BSA_FLAG_RESOURCE    0x00000002u
@@ -39,7 +39,6 @@ BpTexFrameData* bsaMainGetTypeIconFrame(u32 type);
 
 
 
-// Provisional name: 'bsa' = the Analyze screen module word (the retail assert file name bsa_main.c is the only witness); body only clears voice.flags
 // FUN_0020FE20
 void bsaMainInit(BsaWork* work)
 {
@@ -242,7 +241,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     }
     bpTexSetQuadFrame(
         &work->header[2],
-        bsaMainGetTypeIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana));
+        bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana));
     bpTexSetQuadFrame(&work->header[3], bpTexGetFrame(analyzeAtlas, 0x2f));
 
     /* Retail 0x096c-0x0c30: image handles feed draw setup directly. */
@@ -346,7 +345,6 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
 }
 #pragma pop
 
-// Provisional name: never ran; 'close' = transitionMode 1 (bsaMainBeginAnalyze sets 0 = open with the same flag)
 // FUN_00210D60
 void bsaMainBeginClose(BsaWork* work)
 {
@@ -689,7 +687,7 @@ void bsaMainUpdate(BsaWork* work)
         nameColor = 0xffffff00u | (u8)nameAlpha;
         frFontSetListColor(enemyName, nameColor);
         frFontSetLinePosition(enemyName, 0xA10, (s32)(77.0f + panelOffsetY) * 8);
-        frame = bsaMainGetTypeIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana);
+        frame = bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana);
         rect[0] = 59.0f;
         rect[1] = 78.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
@@ -1222,7 +1220,7 @@ void bsaMainUpdate(BsaWork* work)
         corners[3].blue = shade[2];
         corners[3].alpha = shade[3];
         bpTexSetQuadColor(work->banners, shade);
-        bpTexSetQuadCornerColors(&work->banners[1], corners);
+        bpTexSetQuadCornerColors(work->banners[1].vertices, corners);
         shade[0] = 0x22;
         shade[1] = 0x21;
         shade[2] = 0x1F;
@@ -1245,13 +1243,13 @@ void bsaMainUpdate(BsaWork* work)
         corners[3].blue = shade[2];
         corners[3].alpha = shade[3];
         bpTexSetQuadColor(&work->banners[2], shade);
-        bpTexSetQuadCornerColors(&work->banners[3], corners);
+        bpTexSetQuadCornerColors(work->banners[3].vertices, corners);
         bpTexSetQuadColor(&work->banners[4], shade);
-        bpTexSetQuadCornerColors(&work->banners[5], corners);
+        bpTexSetQuadCornerColors(work->banners[5].vertices, corners);
         shadeIndex = 0;
         while (shadeIndex < 8) {
             bpTexSetQuadColor(&work->darkSkillRows[shadeIndex].top, shade);
-            bpTexSetQuadCornerColors(&work->darkSkillRows[shadeIndex].bottom, corners);
+            bpTexSetQuadCornerColors(work->darkSkillRows[shadeIndex].bottom.vertices, corners);
             shadeIndex += 1;
         }
     }
@@ -1472,7 +1470,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->spHidden.end.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->spHidden.end.vertices, 4, 0, 2, 3);
     }
-    frame = bsaMainGetTypeIconFrame(
+    frame = bsaMainGetArcanaIconFrame(
         gBtlEnemyDataTable[work->voice.enemyId].arcana);
     setBadges = &rwGlobals.device.setRenderState;
     raster = bpTexGetFrameRaster(frame);
@@ -1598,22 +1596,21 @@ void bsaMainReleaseVoiceResource(BsaWork* work)
     }
 }
 
-/* Atlas frame of a skill/affinity type icon.
- * Maps a type 1..0x16 to analyze-atlas frame 0xa + type - 1 (table of the bpResGetTexture(2) frames). */
-// Provisional name: never ran; the argument 'type' (1..0x16, plus 0x17) is read as a skill / affinity type from the icon table shape only (the in-tree comment 'frame 0xa + type - 1' is only true for types 1..0xc: types 0xd..0x16 map to frames 0..9)
+/* Analyze atlas frame for the enemy Arcana.
+ * Texture 2 wraps from frame 0x15 (Strength) to 0 (Hanged Man); 0x17 uses its own frame. */
 // FUN_00215830
-BpTexFrameData* bsaMainGetTypeIconFrame(u32 type)
+BpTexFrameData* bsaMainGetArcanaIconFrame(u32 arcana)
 {
     void* table;
     u32 frame;
 
     table = bpResGetTexture(2);
-    switch (type) {
+    switch (arcana) {
     case 1: case ARCANA_MAGICIAN: case ARCANA_PRIESTESS: case ARCANA_EMPRESS: case ARCANA_EMPEROR: case ARCANA_HIEROPHANT: case ARCANA_LOVERS:
     case ARCANA_CHARIOT: case ARCANA_JUSTICE: case ARCANA_HERMIT: case ARCANA_FORTUNE: case ARCANA_STRENGTH: case ARCANA_HANGED_MAN: case ARCANA_DEATH:
     case ARCANA_TEMPERANCE: case ARCANA_DEVIL: case ARCANA_TOWER: case ARCANA_STAR: case ARCANA_MOON: case ARCANA_SUN:
     case ARCANA_JUDGMENT: case ARCANA_AEON:
-        switch (type) {
+        switch (arcana) {
         case 1:
             frame = 0xa;
             break;

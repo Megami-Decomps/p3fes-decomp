@@ -109,7 +109,7 @@ typedef struct MdlMatAnimChunkHeader {
 } MdlMatAnimChunkHeader;
 /* Context of mdlMatAnimFlagClumpMatches: the collector to fill and the name to look for. */
 typedef struct MdlMatAnimSearch {
-    u32 collector;
+    MdlMatAnimCollector *collector;
     const char *name;
 } MdlMatAnimSearch;
 void mdlFileEffectListClear(u32 *list);
@@ -126,15 +126,15 @@ static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime);
 u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time);
 static u32 *mdlSampleVec4Track(int *table, float t);
 void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3);
-void *mdlMatAnimCollectMaterial(void *material, void *context);
+RpMaterial *mdlMatAnimCollectMaterial(RpMaterial *material, const MdlMatAnimSearch *search);
 void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context);
-void *mdlMatAnimFlagClumpMatches(void *clump, void *context);
+void *mdlMatAnimFlagClumpMatches(void *clump, MdlMatAnimSearch *search);
 void *mdlMatAnimCountAtomicMatch(void *atomic, void *context);
 u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress);
-u32 mdlMatAnimCollectorCreate(u16 capacity);
-void mdlReleaseU16Ref(int wrapper);
-u32 mdlRetainU16Ref(int wrapper);
-void mdlAppendU32Entry(MdlU32List *list, u32 value);
+MdlMatAnimCollector *mdlMatAnimCollectorCreate(u16 capacity);
+void mdlReleaseU16Ref(MdlMatAnimCollector *wrapper);
+MdlMatAnimCollector *mdlRetainU16Ref(MdlMatAnimCollector *wrapper);
+void mdlAppendU32Entry(MdlMatAnimCollector *list, RpMaterial *material);
 extern u64 H_Snd_StartMemoryStream();
 /* Retail view (config/retail_view_allowlist.txt): mdlEffectListDrawInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
 extern void mdlEffectFlushInLayer(void *effect, s32 layer);
@@ -178,8 +178,10 @@ typedef struct MdlNpcModelRemap {
     u16 from;
     u16 to;
 } MdlNpcModelRemap;
+/* Retail 0x69aee0: four 6-byte rows. Remap before looking up the seasonal variant. */
 extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
-/* Ascending ids of the NPC models that have seasonal variants. */
+/* Retail 0x69af00: 190 ascending NPC model IDs. Days 57..178 select the decimal n%05da path, other days
+ * n%05db. The path formatter does not try the other file if one is missing. */
 // Provisional name: the name states the content (NPC model ids); an earlier proposal named the role instead (the ids that have a seasonal pair of files)
 extern u16 gMdlNpcModelIds[0xbe];
 void mdlFileFormatNpcModelPath(char* dst,u16 id);
@@ -189,9 +191,10 @@ u32 mdlFileFormatModelPath(u16 type,u16 id,char* dst);
 
 /* ---- plausible declarations ---- */
 extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);
-extern void sdkSndStartStream(s16 bank, s16 cueSlot, s16 variant, s16 pan);
+extern void sdkSndStartStream(s16 bank, s16 cueSlot, s16 setNumber, s16 sequenceNumber);
 extern s32 H_Snd_IsChannelPlaying(s16 channel);
 extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
+/* Retail 0x69b0d0: 11 halfwords. Decode party placeholders 60000..60399 before category lookup. */
 // Provisional name: an earlier proposal called it gMdlPcNpcModelIds (the NPC model id of each party member): category vs party member wording
 extern const u16 gMdlNpcCategoryModelIds[];
 typedef struct MdlCacheSlot {
@@ -832,7 +835,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
             else
             {
                 weaponType = datCalcGetHeldWeaponType(datGetUnit(PC_HERO));
-                if (weaponType == WEAPON_TYPE_1H_SWORD && datGetFlag(0x15) == 0 && datGetFlag(0x1310) == 0 && mdlFileIsAltVariantUnlocked(1, 1) == 0)
+                if (weaponType == WEAPON_TYPE_1H_SWORD && datGetFlag(FLG_SEES_INVITATION_TRIGGERED) == 0 && datGetFlag(FLG_NEW_CYCLE_INITIALIZED) == 0 && mdlFileIsAltVariantUnlocked(1, 1) == 0)
                 {
                     sprintf(dst, "%splayer/bc001_wp0_c9.RMD", MODEL_PATH);
                 }
@@ -1683,12 +1686,12 @@ static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
         case CHAR_STATUE:
         case CHAR_STATUE_117:
         case CHAR_STATUE_118:
-        case 0xe2:
-        case 0xe3:
-        case 0xe4:
-        case 0xe5:
-        case 0xe6:
-        case 0xe7:
+        case CHAR_0E2:
+        case CHAR_0E3:
+        case CHAR_0E4:
+        case CHAR_0E5:
+        case CHAR_0E6:
+        case CHAR_0E7:
             return 1;
         }
     }
@@ -2113,7 +2116,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                         {
                             owner->rampFrom = 1;
                         }
-                        else if (row->flags & 0x2000)
+                        else if (row->flags & MDL_CUE_ROW_USE_CACHED_BANK)
                         {
                             owner->rampFrom = owner->cue->channel;
                         }
@@ -2523,8 +2526,8 @@ void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other
     u8 *blendWork;
     u8 *createWork;
 
-    collector = (MdlMatAnimCollector *)node->table;
-    if (collector == (MdlMatAnimCollector *)other->table) {
+    collector = node->table;
+    if (collector == other->table) {
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
             dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
@@ -2536,13 +2539,13 @@ void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other
                         blendWork = dispatch->blend(channel, otherChannel, scale1, scale2, scale3);
                         entry = &gMdlMatAnimChannelDispatch[channelIndex];
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-                            entry->apply(blendWork, ((RpMaterial **)collector->entries)[entryIndex]);
+                            entry->apply(blendWork, collector->entries[entryIndex]);
                         }
                     } else {
                         createWork = dispatch->create(channel, scale1, &node->color, scale3);
                         entry = &gMdlMatAnimChannelDispatch[channelIndex];
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-                            entry->apply(createWork, ((RpMaterial **)collector->entries)[entryIndex]);
+                            entry->apply(createWork, collector->entries[entryIndex]);
                         }
                     }
                 }
@@ -2591,7 +2594,7 @@ void mdlMatAnimFreeList(MdlMatAnimNode **list)
             channel->duration.word = 0;
             channel->stride = 0;
         }
-        mdlReleaseU16Ref((u32)node->table);
+        mdlReleaseU16Ref(node->table);
         RwFree(node);
         node = nextNode;
     }
@@ -2619,7 +2622,7 @@ void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
 
     node = *list;
     while (node != NULL) {
-        collector = (MdlMatAnimCollector *)node->table;
+        collector = node->table;
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
             dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
@@ -2633,7 +2636,7 @@ void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
             work = dispatch->begin(channel, scale);
             entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-                entry->apply(work, ((RpMaterial **)collector->entries)[entryIndex]);
+                entry->apply(work, collector->entries[entryIndex]);
             }
         }
         node = (MdlMatAnimNode *)node->next;
@@ -2646,7 +2649,7 @@ static inline MdlMatAnimNode *mdlMatAnimFindNodeByTable(MdlMatAnimNode **list, M
 
     node = *list;
     while (node != NULL) {
-        if (node->table == (u8 *)table) {
+        if (node->table == table) {
             return node;
         }
         node = (MdlMatAnimNode *)node->next;
@@ -2671,7 +2674,7 @@ void mdlMatAnimBlendLists(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 sca
 
     node = *list;
     while (node != NULL) {
-        collector = (MdlMatAnimCollector *)node->table;
+        collector = node->table;
         other = mdlMatAnimFindNodeByTable(list, collector);
         if (other != NULL) {
             mdlMatAnimBlendNode(node, scale1, other, scale2, scale3);
@@ -2684,7 +2687,7 @@ void mdlMatAnimBlendLists(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 sca
                     if (channel->data != NULL) {
                         work = dispatch->create(channel, scale1, &node->color, scale3);
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-                            dispatch->apply(work, ((RpMaterial **)collector->entries)[entryIndex]);
+                            dispatch->apply(work, collector->entries[entryIndex]);
                         }
                     }
                 }
@@ -2715,7 +2718,7 @@ void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
 
     node = *list;
     while (node != NULL) {
-        collector = (MdlMatAnimCollector *)node->table;
+        collector = node->table;
         entryCount = collector->count;
         for (channelIndex = 0; channelIndex < 4; channelIndex++) {
             dispatch = &gMdlMatAnimChannelDispatch[channelIndex];
@@ -2729,7 +2732,7 @@ void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
             work = dispatch->create(channel, scale1, &node->color, scale2);
             entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-                entry->apply(work, ((RpMaterial **)collector->entries)[entryIndex]);
+                entry->apply(work, collector->entries[entryIndex]);
             }
         }
         node = (MdlMatAnimNode *)node->next;
@@ -2749,12 +2752,12 @@ void mdlMatAnimCopyNodeMaterial(MdlMatAnimNode **list)
     u32 entryIndex;
 
     for (node = *list; node != NULL; node = (MdlMatAnimNode *)node->next) {
-        table = (MdlMatAnimCollector *)node->table;
+        table = node->table;
         entryCount = table->count;
         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
-            material = ((RpMaterial **)table->entries)[entryIndex];
+            material = table->entries[entryIndex];
             material->color = node->color;
-            material = ((RpMaterial **)table->entries)[entryIndex];
+            material = table->entries[entryIndex];
             material->surfaceProps = node->surface;
         }
     }
@@ -2839,7 +2842,7 @@ u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, R
     if (allocated != 0) {
         RwFree(name);
     }
-    table = (MdlMatAnimCollector *)search.collector;
+    table = search.collector;
     node = mdlMatAnimFindNodeByTable(list, table);
     if (node == NULL) {
         node = RwMalloc(0x58, 0x40000);
@@ -2851,9 +2854,9 @@ u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, R
             node->channels[index].data = NULL;
         }
         node->next = NULL;
-        node->table = (u8 *)mdlRetainU16Ref((u32)table);
-        collector = (MdlMatAnimCollector *)node->table;
-        material = ((RpMaterial **)collector->entries)[0];
+        node->table = mdlRetainU16Ref(table);
+        collector = node->table;
+        material = collector->entries[0];
         node->color = material->color;
         node->surface = material->surfaceProps;
         if (*list == NULL) {
@@ -2897,12 +2900,11 @@ u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, R
 
 
 
-/* Material callback of the clump walk: appends the material to the collector and continues unless one of its string
- * user data equals the collector's name. P4 twin mdlMatAnimCollectMaterial. */
+/* Append a material whose string user data matches the requested name. Returning NULL
+ * stops the material walk for this atomic. P4 twin mdlMatAnimCollectMaterial. */
 // FUN_00320BA0
-void *mdlMatAnimCollectMaterial(void *material, void *context)
+RpMaterial *mdlMatAnimCollectMaterial(RpMaterial *material, const MdlMatAnimSearch *search)
 {
-    MdlU32List **collector = (MdlU32List **)context;
     s32 arrayCount;
     s32 dataCount;
     s32 arrayIndex;
@@ -2922,8 +2924,8 @@ void *mdlMatAnimCollectMaterial(void *material, void *context)
             while (dataIndex < dataCount) {
                 if (RpUserDataArrayGetFormat(userData) == rpSTRINGUSERDATA) {
                     data = func_0048ef80(userData, dataIndex);
-                    if (strcmp((char *)collector[1], data) == 0) {
-                        mdlAppendU32Entry(collector[0], (u32)material);
+                    if (strcmp(search->name, data) == 0) {
+                        mdlAppendU32Entry(search->collector, material);
                         return NULL;
                     }
                 }
@@ -2957,9 +2959,9 @@ void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context)
 }
 
 // FUN_00320DA0
-void *mdlMatAnimFlagClumpMatches(void *clump, void *context)
+void *mdlMatAnimFlagClumpMatches(void *clump, MdlMatAnimSearch *search)
 {
-    RpClumpForAllAtomics(clump, mdlMatAnimFlagMatchedAtomic, context);
+    RpClumpForAllAtomics(clump, mdlMatAnimFlagMatchedAtomic, search);
     return clump;
 }
 
@@ -3030,41 +3032,41 @@ u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress)
 
 
 // FUN_00320FB0
-u32 mdlMatAnimCollectorCreate(u16 capacity)
+MdlMatAnimCollector *mdlMatAnimCollectorCreate(u16 capacity)
 {
-    MdlU32List *list;
+    MdlMatAnimCollector *list;
 
-    list = (MdlU32List *)RwMalloc(capacity * sizeof(u32) + sizeof(MdlU32List), 0x40000);
-    list->entries = (u32 *)(list + 1);
+    list = RwMalloc(capacity * sizeof(RpMaterial *) + sizeof(MdlMatAnimCollector), 0x40000);
+    list->entries = (RpMaterial **)(list + 1);
     list->count = 0;
     list->references = 1;
     list->capacity = capacity;
-    return (u32)list;
+    return list;
 }
 
 
 
 
 // FUN_00321010
-void mdlReleaseU16Ref(int wrapper)
+void mdlReleaseU16Ref(MdlMatAnimCollector *wrapper)
 {
-    ((MdlFileReference *)wrapper)->references = ((MdlFileReference *)wrapper)->references - 1;
-    if (((MdlFileReference *)wrapper)->references == 0) {
-        RwFree((void *)wrapper);
+    wrapper->references = wrapper->references - 1;
+    if (wrapper->references == 0) {
+        RwFree(wrapper);
     }
 }
 
 // FUN_00321050
-u32 mdlRetainU16Ref(int wrapper)
+MdlMatAnimCollector *mdlRetainU16Ref(MdlMatAnimCollector *wrapper)
 {
-    ((MdlFileReference *)wrapper)->references = ((MdlFileReference *)wrapper)->references + 1;
+    wrapper->references = wrapper->references + 1;
     return wrapper;
 }
 
 // FUN_00321070
-void mdlAppendU32Entry(MdlU32List *list, u32 value)
+void mdlAppendU32Entry(MdlMatAnimCollector *list, RpMaterial *material)
 {
-    list->entries[list->count] = value;
+    list->entries[list->count] = material;
     list->count++;
 }
 

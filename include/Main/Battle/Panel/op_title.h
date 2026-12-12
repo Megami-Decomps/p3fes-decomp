@@ -19,12 +19,13 @@ struct OpTitleMesh
 };
 
 /* What opTitle00269a10 hands the per-vertex callback: the mesh, the grid position as 0..1 fractions, the caller's user word and the vertex index. */
+struct OpWaitWork;
 typedef struct OpTitleMeshArgs
 {
     OpTitleMesh* mesh; /* 0x00 */
     f32 u;             /* 0x04 */
     f32 v;             /* 0x08 */
-    void* user;        /* 0x0c */
+    struct OpWaitWork* user; /* 0x0c */
     u32 index;         /* 0x10 */
 } OpTitleMeshArgs;
 
@@ -32,7 +33,7 @@ typedef struct OpTitleMeshArgs
 typedef struct OpTitleMeshCallback
 {
     void (*function)(OpTitleMeshArgs*); /* 0x00 */
-    void* user;                         /* 0x04 */
+    struct OpWaitWork* user;             /* 0x04 */
 } OpTitleMeshCallback;
 
 /* Title mesh builders and draw hooks (op_title.c). 00269690 builds the mesh for a mode from the column and row counts. */

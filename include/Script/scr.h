@@ -15,16 +15,16 @@ typedef struct BmdHeader BmdHeader;
 typedef struct
 {
     u32 contentType;  // 0x00. See enum 'ScrContentType'
-    u32 elementSize;  // 0x04. Size of ONE element of the content; a blob content (BMD message, strings) has count 1 and the blob size here
+    u32 elementSize;  // 0x04. Bytes per element. In field BFs, MSG and strings have size 1; elementCount is the byte count.
     s32 elementCount; // 0x08
     u32 offset;       // 0x0c. To get the addr of the content: addr = header + header->entry[type].offset
 } ScrContentEntry;
 
-// 112 bytes
+// 112 bytes. Use the container length (e.g. cdvd->fileSize) for the whole BF.
 typedef struct ScrHeader
 {
     s32 pad_0000;                                    // 0x00
-    u32 scrSize;                                   // 0x04. size of the .BF file (in bytes)
+    u32 scrSize;                                   // 0x04. Strings offset in the 122 distinct field BFs (length minus strings byte count); not read here.
     char magic[4];                                 // 0x08. "FLW0"
     u32 pad_000c;
     u32 totalEntries;                              // 0x10
@@ -51,7 +51,8 @@ typedef struct
     s32 pad_001c;    // 0x1c
 } ScrLblPrcd;
 
-// 4 bytes
+/* PC counts 4-byte words from instruction data. PUSHS uses the signed halfword at +2; PUSHI and PUSHF also
+ * consume the following word. PROC advances one word. */
 typedef union
 {
     struct
@@ -70,7 +71,7 @@ typedef struct ScrData
     char scrName[24];                     // 0x00. Name of the current procedure (same as task->taskName)
     s32 pc;                               // 0x18. Program counter
     s32 sp;                               // 0x1c. Stack pointer
-    s8 stackTypes[SCR_STACK_MAX];         // 0x20. Types of each variables in the stack. See enum 'ScrValueType'
+    s8 stackTypes[SCR_STACK_MAX];         // 0x20. Stack tags; see ScrStackType.
     ScrValues stackValues[SCR_STACK_MAX]; // 0x3c. Values of each variables in the stack
     ScrHeader* scrHeader;                 // 0xac
     ScrContentEntry* entries;             // 0xb0

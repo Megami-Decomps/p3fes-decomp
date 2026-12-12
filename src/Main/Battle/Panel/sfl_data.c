@@ -21,14 +21,6 @@ typedef struct PanelVec3 {
     f32 z;
 } PanelVec3;
 
-typedef struct PanelQuaternion {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} PanelQuaternion;
-
-
 typedef struct PanelMatrix {
     PanelVec3 right;
     u32 flags;
@@ -40,14 +32,6 @@ typedef struct PanelMatrix {
     u32 pad3;
 } PanelMatrix;
 
-typedef struct PanelTransform {
-    u8 pad_00[0x10];
-    PanelQuaternion rotation;
-    PanelVec3 translation;
-    PanelVec3 scale;
-    void* model;
-} PanelTransform;
-extern void pscModelBuildTileVertices(void* destination, PscModel* model);
 extern f32 gTwoPi;
 
 
@@ -1397,7 +1381,7 @@ void sflDataUpdatePanelModel(PscModel* model)
             break;
         }
     }
-    if ((model->flags & 8) != 0) {
+    if ((model->flags & PSC_MODEL_TILE_MESH) != 0) {
         pscModelBuildTileVertices(model->tileMesh, model);
     }
 }

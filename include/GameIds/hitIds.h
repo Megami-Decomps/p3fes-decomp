@@ -5,8 +5,9 @@
  * affinity class bits moved from bits 24..26 down to bits 8..10; the function tests the target's affinity word in the order repel, absorb, null
  * (AFFINITY_REPEL / AFFINITY_ABSORB / AFFINITY_NULL in elementIds.h; Tetrakarn / Makarakarn and the Counter skills also give REPEL). */
 #define BTL_HIT_OUTCOME_HIT    0x001 /* the skill lands */
-/* Outcome 0x002 is tested like MISS on reflected retry and damage clearing,
- * but this roller does not produce it. Its meaning is unresolved. */
+/* Outcome 0x002 shares the reflected retry and damage clearing paths with MISS,
+ * but formation handling tests the two bits separately. datCalcRollHitOutcome
+ * does not return 0x002; its meaning is unresolved. */
 #define BTL_HIT_OUTCOME_MISS   0x004
 #define BTL_HIT_OUTCOME_NULL   0x100 /* blocked: the target nulls the element */
 #define BTL_HIT_OUTCOME_REPEL  0x200 /* reflected back at the user */

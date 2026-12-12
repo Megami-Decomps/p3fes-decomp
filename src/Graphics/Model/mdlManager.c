@@ -24,7 +24,6 @@
 #include "rw/rpmatfx.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void* mdlAtomicSetSkinHierarchy(void* atomic, void* hierarchy);
-RpClump* FUN_00491cc0(RpClump* clump);
 RpHAnimHierarchy* func_00466480(RpHAnimHierarchy* parent, s32 startNode, u32 flags, s32 maxKeyFrameSize);
 void mdlSetupUvAnims(MdlTrackAnim* uvControl, RpClump* clump);
 void mdlCueRetain(void* dst, const void* src);
@@ -67,7 +66,6 @@ void mdlSetAttachedWpnParentMatrix(Model* mdl, RwMatrix* matrix);
 void mdlDrawPlanarShadow(Model* mdl);
 MdlAnimSlot* mdlAnimSlotUpdate(MdlAnimSlot* slot, MdlAnimSlot* previous);
 extern void func_004b7510(RtAnimInterpolator* current, RtAnimInterpolator* from, RtAnimInterpolator* to, MdlAnimEntryTable* table, f32 blend);
-extern void func_00311640(RtAnimInterpolator* dst, RtAnimInterpolator* from, RtAnimInterpolator* to, f32 blend);
 void mdlCueOwnerUpdate(MdlCueOwner* owner);
 u32 mdlStreamAdvance(Model* mdl);
 void func_0031ded0(void* data);
@@ -125,7 +123,7 @@ RtAnimInterpolator* mdlAnimLoopCallback(RtAnimInterpolator* animation, void* con
 const char* mdlGetMaterialNameUserData(void* material);
 void* mdlSetupMatFXMaterials(void* atomic, void* data);
 void* mdlFindFrameById(void* object, void* data);
-int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId, RpClump* clumpData);
+int mdlComputeAttachMatrix(RwMatrix* destination, MdlRuntimeBlock* tableData, u32 attachmentId, RpClump* clumpData);
 void* mdlEnsureAtomicMatColors(void* atomic, void* data);
 void* mdlMatColorScaleCallback(void* atomic, void* context);
 void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags);
@@ -943,7 +941,7 @@ void mdlHierarchyUpdateWithScaleKey(RpHAnimHierarchy *hierarchy, MdlAnimSlot *sl
             slot->lookAt.flags = slot->lookAt.flags | MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT;
         } else {
             func_00466ef0(hierarchy);
-            slot->lookAt.flags = slot->lookAt.flags & 0xbfff;
+            slot->lookAt.flags = slot->lookAt.flags & (0xffff & ~MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT);
         }
         hierarchy->currentAnim->keyFrameApplyCB = gMdlHierarchyScale.baseApplyCB;
     }
@@ -1012,7 +1010,7 @@ void* mdlSetupAtomicMatFX(void* atomic, void* data)
     }
 
     if (atomic != 0) {
-        modelAtomic->pipeline = func_0046a890(0x1001f);
+        modelAtomic->pipeline = func_0046a890(MDL_PIPELINE_ATOMIC_SKIN_OVER_64_BONES);
         geometry = (MdlGeometry*)modelAtomic->geometry;
         materialCount = geometry->count;
         for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
@@ -1112,8 +1110,8 @@ void mdlAnimSlotRelease(MdlAnimSlot* slot)
     anim = &slot->anim;
     {
         MdlAnimResourceSet* resources;
-        allocation = anim->resources;
-        resources = allocation;
+        resources = anim->resources;
+        allocation = resources;
         if (resources != NULL) {
             for (resourceIndex = 0; resourceIndex < resources->count; resourceIndex++) {
                 void** primary = resources->primary;
@@ -1141,8 +1139,8 @@ void mdlAnimSlotRelease(MdlAnimSlot* slot)
     }
     {
         MdlAnimEntryTable* table;
-        allocation = anim->table;
-        table = allocation;
+        table = anim->table;
+        allocation = table;
         if (table != NULL) {
             table->refCount--;
             if (table->refCount == 0) {
@@ -1215,7 +1213,7 @@ MdlAnimSlot* mdlAnimSlotUpdate(MdlAnimSlot* slot, MdlAnimSlot* previous)
     if (MDL_ANIM_HAS_CLIP(table, id)) {
         if ((slot->anim.flags & MDLANIM_FLAG_LAYERED) && previous != NULL) {
             current = slot->anim.hierarchy->currentAnim;
-            func_00311640(current, previous->anim.hierarchy->currentAnim, current, 1.0f);
+            mdlBlendAnimInterpolators(current, previous->anim.hierarchy->currentAnim, current, 1.0f);
         }
         if (slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) {
             mdlHierarchyUpdateWithScaleKey(slot->anim.hierarchy, slot);
@@ -1224,7 +1222,7 @@ MdlAnimSlot* mdlAnimSlotUpdate(MdlAnimSlot* slot, MdlAnimSlot* previous)
             slot->lookAt.flags |= MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT;
         } else {
             func_00466ef0(slot->anim.hierarchy);
-            slot->lookAt.flags &= 0xbfff;
+            slot->lookAt.flags &= (0xffff & ~MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT);
         }
         slot->anim.currTime = slot->anim.hierarchy->currentAnim->currentTime;
     }
@@ -1915,21 +1913,6 @@ void* mdlFindFrameById(void* object, void* data)
     return object;
 }
 
-typedef struct MdlMatrixEntry {
-    RwMatrix matrix;
-    s32 id;
-    s32 frameId;
-    u8 pad_0048[8];
-} MdlMatrixEntry;
-
-typedef struct MdlMatrixTable {
-    u16 count;
-    u16 pad_0002;
-    MdlMatrixEntry* entries;
-} MdlMatrixTable;
-
-
-
 /* Find a frame by ID, checking the root before traversing its children. */
 static inline u8* mdlFindFrame(u8* frame, s32 id)
 {
@@ -1946,21 +1929,21 @@ static inline u8* mdlFindFrame(u8* frame, s32 id)
  * frame under the clump and write entry * frame matrix to the destination; returns 0 when either lookup fails. P4
  * twin mdlComputeAttachMatrix. */
 // FUN_00315090
-int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId, RpClump* clumpData)
+int mdlComputeAttachMatrix(RwMatrix* destination, MdlRuntimeBlock* tableData, u32 attachmentId, RpClump* clumpData)
 {
     s32 count;
     u16 entryIndex;
     u32 maskedId;
-    void* entry;
+    MdlMatrixEntry* entry;
     u8* clump;
     s32 frameId;
 
-    count = (s32)*(u16*)tableData;
+    count = tableData->count;
     entryIndex = 0;
     maskedId = attachmentId & 0xFFFF;
     while ((s32)(u16)entryIndex < count) {
-        entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * 0x50);
-        if (maskedId == ((MdlMatrixEntry *)entry)->id) {
+        entry = &tableData->memory[entryIndex];
+        if (maskedId == entry->id) {
             break;
         }
         entryIndex++;
@@ -1969,15 +1952,15 @@ int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId,
         return 0;
     }
 
-    entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * 0x50);
-    frameId = ((MdlMatrixEntry *)entry)->frameId;
+    entry = &tableData->memory[entryIndex];
+    frameId = entry->frameId;
     clump = clumpData->object.parent;
     clump = mdlFindFrame(clump, frameId);
     if (clump == 0) {
         return 0;
     }
 
-    FUN_004c2f30(destination, entry, RwFrameGetLTM((RwFrame *)clump));
+    FUN_004c2f30(destination, &entry->matrix, RwFrameGetLTM((RwFrame *)clump));
     return 1;
 }
 
@@ -2052,14 +2035,14 @@ void mdlDrawPlanarShadow(Model* mdl)
     color.a = 255.0f * ((f32)(mdl->shadowAlpha * mdl->color.a) / 65025.0f);
 
     flags = mdl->shadowFlags;
-    if ((flags & 1) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
+    if ((flags & MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
         lightFrame = kwlnGetDirectionalLight()->object.object.parent;
     } else {
         lightFrame = kwlnGetSecondaryLight()->object.object.parent;
     }
     flags = mdl->shadowFlags;
-    if ((flags & 2) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
-        if (!(flags & 4)) {
+    if ((flags & MDL_SHADOW_FLAG_SMOOTH_LIGHT) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
+        if (!(flags & MDL_SHADOW_FLAG_STRAIGHT_DOWN)) {
             RtQuatConvertFromMatrix(&target, &lightFrame->modelling);
         } else {
             target.imag.x = 0.707107f;
@@ -2606,8 +2589,11 @@ Model* mdlSearch(u16 type, u16 id, u16 flags)
 }
 
 /* W323 followups: base pointer nd197 -> nd184; callback symbols nd184 -> nd168; -1 width nd168 -> nd122; hierarchy local nd122 -> nd107; stack-init order nd107 -> nd101. */
-/* Finishes a freshly streamed model: doubles the atomic entries, sets up the track animation, finds the clump's
- * hierarchy and installs it in slot 0 (further slots get their own copies), then refreshes the per-atomic colours. */
+/* Double the atomic entries. If there is a blend track, set up UV animations (mdlSetupUvAnims). If animation
+ * slot 0 has data, find the clump hierarchy, attach it to the skins, OR 0x3000 into its flags and run
+ * mdlAnimSet for slot 0. In that case each further slot with an entry table gets a layered hierarchy.
+ * Then build the clump draw buckets and ensure material colour backups. For models with motionData, also
+ * refresh the effect handles (func_0031ded0). */
 // Provisional name: the verb / noun is the lane's wording for: Finish a model after its clump arrived: hierarchies, UV animations ..., no P3 string names the step
 // FUN_00316970
 void mdlSetupLoadedClump(Model* mdl)
@@ -2700,6 +2686,9 @@ Model* mdlCreateFromRmdMemory(u16 type, u16 id, void* rmdMemory, u32 rmdSize, u3
     return mdl;
 }
 
+#define MDL_PACK_RMD 0
+#define MDL_PACK_CUE 1
+
 /* Create a model from an already loaded CD archive (plain RMD or pack with RMD + cue data). */
 // FUN_00316C70
 Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
@@ -2731,7 +2720,7 @@ Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
         void* memory;
         u32 rmdSize;
 
-        memory = H_Cdvd_ArchiveGetFile(archive, 0, &fileSize);
+        memory = H_Cdvd_ArchiveGetFile(archive, MDL_PACK_RMD, &fileSize);
         rmdSize = fileSize;
         model = mdlInit(type, id);
         if (readMode & MDL_READSYNC) {
@@ -2742,7 +2731,7 @@ Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
         rmd.size = rmdSize;
         mdlStreamSetRmdFileMemory(model, &rmd);
         mdlStreamRead(model);
-        memory = H_Cdvd_ArchiveGetFile(archive, 1, &fileSize);
+        memory = H_Cdvd_ArchiveGetFile(archive, MDL_PACK_CUE, &fileSize);
         mdlCueOwnerSetData(&model->runtimeData.cueState.owner, type, id, memory, fileSize);
         return model;
     }
@@ -2751,6 +2740,10 @@ Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
 /* measured: mdlCreateAndResolvePath nd 212 -> 0 with loop invariants. */
 #pragma push
 #pragma opt_loop_invariants on
+/* Search backwards from the per-type tail for this ID, even among unfinished models. On a hit, append a waiting
+ * model (MDL_FLAG_STREAMUNK1) instead of resolving the path again. mdlStreamRead searches again for a
+ * STREAMDONE source; mdlCopy clones its clump and takes references on shared animation and track data. The
+ * clone uses the source file selection without rechecking the date, outfit or flags. */
 // FUN_00316e00
 Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode)
 {
@@ -2962,7 +2955,7 @@ void mdlCopy(const Model* src, Model* dst)
     MdlRuntimeBlock* block;
 
     if (src->clump != NULL) {
-        dst->clump = FUN_00491cc0(src->clump);
+        dst->clump = RpClumpClone(src->clump);
         dst->clumpState = K_Clump_CreateBuckets(dst->clump);
     }
     for (i = 0; i < MDL_ANIM_SLOT_COUNT; i++) {
@@ -3777,7 +3770,7 @@ u32 mdlUpdatePoseMatrices(Model* mdl)
 #pragma push
 #pragma opt_common_subs off
 /* Resolve a keyed attachment entry and compose its matrix with the matching clump frame. */
-static inline s32 mdlMatrixFromTable(MdlMatrixTable* list, Model* owner, s32 input, RwMatrix* dst)
+static inline s32 mdlMatrixFromTable(MdlRuntimeBlock* list, Model* owner, s32 input, RwMatrix* dst)
 {
     u8* container;
     s32 count, key, bodyIndex, testIndex, foundIndex, value, result;
@@ -3791,7 +3784,7 @@ static inline s32 mdlMatrixFromTable(MdlMatrixTable* list, Model* owner, s32 inp
     key = input & 0xFFFF;
     while ((testIndex = index & 0xFFFF) < count) {
         bodyIndex = index & 0xFFFF;
-        entry = list->entries + bodyIndex;
+        entry = list->memory + bodyIndex;
         if (key == entry->id) {
             break;
         }
@@ -3801,7 +3794,7 @@ static inline s32 mdlMatrixFromTable(MdlMatrixTable* list, Model* owner, s32 inp
         result = 0;
     } else {
         foundIndex = index & 0xFFFF;
-        entry = list->entries + foundIndex;
+        entry = list->memory + foundIndex;
         value = entry->frameId;
         temp = ((RwObject*)container)->parent;
         temp = mdlFindFrame(temp, value);
@@ -3820,11 +3813,11 @@ static inline s32 mdlMatrixFromTable(MdlMatrixTable* list, Model* owner, s32 inp
 // FUN_00318D10
 u32 mdlGetHelperMatrix(Model* mdl, u32 key, RwMatrix* outMatrix)
 {
-    MdlMatrixTable* table;
+    MdlRuntimeBlock* table;
     u32 result;
     u8* sourceBytes;
 
-    table = (MdlMatrixTable*)mdl->runtimeData.refCountedData;
+    table = mdl->runtimeData.refCountedData;
     if (table != NULL)
     {
         result = mdlMatrixFromTable(table, mdl, key, outMatrix);
@@ -4363,14 +4356,19 @@ static inline MdlTrackEntry* mdlTrackAt(MdlTrackEntry* entries, u32 index)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Read RMD chunks into the model until a zero type or failed header read. Return 1 when parsing ends; asynchronous
- * texture, clump, track and clone work may still need polling. */
+/* RMD chunks have a 12-byte header followed by the payload, without PAC rounding. Async substreams start after
+ * the header just read and extend to the end of the RMD. Async mode queues 0x16 (texture dictionary) and keeps
+ * the first 0x10 (clump) as clumpSource; sync mode reads both directly. Both modes read 0x23 directly and pass
+ * 0x1b to func_004b6a40. A 0x2b before the clump is the UV dictionary; later ones can be per-entry tracks.
+ * Unknown chunks are skipped, but 0x1e consumes only its header. A zero type or failed header read ends the
+ * scan and returns 1; async texture, clump, track and clone work may still need polling. */
 // FUN_00319970
 u32 mdlStreamParseChunks(Model* mdl)
 {
     MdlStream* stream;
     MdlAnimEntryTable* table;
     MdlAnimEntry* entries;
+    MdlMatrixEntry* matrixEntries;
     MdlAnimResourceSet* resources;
     MdlBlendTrack* blendTrack;
     MdlTrackTable* tracks;
@@ -4585,15 +4583,15 @@ u32 mdlStreamParseChunks(Model* mdl)
         case MDL_RMD_CHUNK_MATRIX_TABLE:
             source = stream->rws;
             RwStreamRead(source, &matrixCount, 2);
-            entries = RwMalloc(matrixCount * sizeof(MdlAnimEntry) + sizeof(MdlRuntimeBlock), rwMEMHINTDUR_GLOBAL);
-            block = (MdlRuntimeBlock*)(entries + matrixCount);
+            matrixEntries = RwMalloc(matrixCount * sizeof(MdlMatrixEntry) + sizeof(MdlRuntimeBlock), rwMEMHINTDUR_GLOBAL);
+            block = (MdlRuntimeBlock*)(matrixEntries + matrixCount);
             block->count = matrixCount;
             block->references = 1;
-            block->memory = entries;
+            block->memory = matrixEntries;
             for (k = 0; k < matrixCount; k++) {
-                RwStreamRead(source, &((MdlAnimEntry*)block->memory)[k].rtAnim, 4);
-                RwStreamRead(source, &((MdlAnimEntry*)block->memory)[k].flags, 4);
-                RwStreamRead(source, &((MdlAnimEntry*)block->memory)[k].identityMat, 0x40);
+                RwStreamRead(source, &block->memory[k].id, 4);
+                RwStreamRead(source, &block->memory[k].frameId, 4);
+                RwStreamRead(source, &block->memory[k].matrix, 0x40);
             }
             mdl->runtimeData.refCountedData = block;
             break;
@@ -4823,6 +4821,9 @@ u32 mdlStreamPollRequests(Model* mdl)
 
 
 
+/* Stream states: 0 waits for the file and opens a memory stream (3, 1); 1 polls before a parse retry; 2 parses
+ * (currently always returns 1); 3 waits for async results; 4 releases the scene list, stream and request; 5 is
+ * done. Cue polling and STREAMDONE follow in mdlStreamRead. */
 /* The decode retry is an irreducible loop (a reviewed direct jump, config/goto_allowlist.txt). Retail's `b` at 0x0031B3C0
  * goes back to 0x0031B378, the wait inside the state-1 block, and the loop it closes (0x0031B378..0x0031B3C0) has two
  * entries: the fall-through from the `state == 1` test (0x0031B368, case 1's table target) and case 2's table target
@@ -4846,7 +4847,7 @@ u32 mdlStreamAdvance(Model* mdl)
     result = 0;
     for (;;) {
         switch (stream->state) {
-        case 0:
+        case MDL_STREAM_WAIT_OPEN:
             if (stream->cdvd != NULL) {
                 if ((mdl->flags & MDL_FLAG_STREAMSYNC) != 0) {
                     H_Cdvd_ReadSync(stream->cdvd);
@@ -4858,9 +4859,9 @@ u32 mdlStreamAdvance(Model* mdl)
                     stream->rmd.memory = stream->cdvd->fileMemory;
                     stream->rmd.size = stream->cdvd->fileSize;
                 } else {
-                    stream->rmd.memory = H_Cdvd_ArchiveGetFile(stream->cdvd, 0, &fileSize);
+                    stream->rmd.memory = H_Cdvd_ArchiveGetFile(stream->cdvd, MDL_PACK_RMD, &fileSize);
                     stream->rmd.size = fileSize;
-                    fileData = H_Cdvd_ArchiveGetFile(stream->cdvd, 1, &fileSize);
+                    fileData = H_Cdvd_ArchiveGetFile(stream->cdvd, MDL_PACK_CUE, &fileSize);
                     mdlCueOwnerSetData(&mdl->runtimeData.cueState.owner, mdl->type, mdl->id, fileData, fileSize);
                 }
                 stream->state = 2;
@@ -4870,8 +4871,8 @@ u32 mdlStreamAdvance(Model* mdl)
                 stream->state = 2;
             }
             /* fall through */
-        case 1:
-            if (stream->state == 1) {
+        case MDL_STREAM_RETRY_POLL:
+            if (stream->state == MDL_STREAM_RETRY_POLL) {
             retry:
                 if (mdlStreamPollRequests(mdl) == 0) {
                     break;
@@ -4883,7 +4884,7 @@ u32 mdlStreamAdvance(Model* mdl)
             if (mdlStreamParseChunks(mdl) != 0) {
                 stream->state = 3;
             } else {
-                stream->state = 1;
+                stream->state = MDL_STREAM_RETRY_POLL;
                 goto retry; /* direct jump: retail 0x0031B3C0 -> 0x0031B378, the back edge of an irreducible loop (entries 0x0031B368 and case 2's table target 0x0031B394); b210 does not thread (tools/jump_thread_lab.py); structured forms measured: `continue` re-enters the dispatch, nd 1 */
             }
             if ((mdl->flags & MDL_FLAG_STREAMSYNC) != 0) {

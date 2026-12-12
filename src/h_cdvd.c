@@ -149,6 +149,8 @@ static const char* const sBtlModelDirNames[26] = {
     "\\SND_BENC\\PANEL\\", ""
 };
 extern const char* gBtlModelDirCommands[];
+/* Index i corresponds to gGameDirCommands[i] (retail table 0x5ce780): binary directory-list blobs, not
+ * names. H_Cdvd_SelectDirectory passes the match to VOL (data.cvm); entry 101 is \FIELD\SCRIPT\. */
 static const char* const sGameDirNames[124] = {
     "\\", "\\BUSTUP\\", "\\CAMP\\",
     "\\CAMP\\COMMU\\", "\\CAMP\\COMMU\\TIM2_BUSTUP\\", "\\CAMP\\COMMU\\TIM2_LAEGE\\",
@@ -200,7 +202,6 @@ extern s32 func_004bf6e0(void* context, s32 count, void* key, void* callbackData
 extern void* func_0054d390(void);
 extern void func_0054b2e8(void* handle, const char* name);
 extern void func_0054d0a0(void* handle, const char* name);
-extern void* func_0053b868(void* source, const char* name, const char* table, void* callback);
 // Provisional name: the blob is read as a CVM-style directory image: the exact format and size are not decoded
 extern const char gCvmDirectoryDataAfs[];
 /* Called both with (path, mode, flags) and, by the delete callback, with only
@@ -336,8 +337,12 @@ u32 H_Cdvd_FileExists(const char* path)
 // FUN_00100980
 void H_Cdvd_Read(void)
 {
-    /* Polls the queued reads: open, allocate and read each file, finalise archives, and once a read is complete release the
-     * entries whose references are gone. A state the switch leaves unfinished ends the pass. */
+    /* CRI handoff: 53c910 opens, 53d968 gives the sector count (0x800 bytes each), 53d380 requests that count,
+     * 53db90 polls and 53cdd0 closes. The ADXF size is in bytes. Open failure leaves the request queued and
+     * ends the pass.
+     * The poll values only match the request states numerically: poll 3 starts finalisation, while poll 4
+     * closes and requeues the read just like a sector count mismatch. Request state HCDVD_READ_COMPLETE (4)
+     * means done; only then does this pump account for pending releases. */
     HCdvd* cdvd;
     HCdvd* prev;
     HCdvd* next;
@@ -516,8 +521,8 @@ void H_Cdvd_Read(void)
 }
             #pragma pop
 
-/* Queues a file read: returns the existing request for the same path with its reference count raised, or allocates a
- * new request, fills its volume file name and directory and appends it to the request list in state QUEUED. */
+/* Reuse a request by prefixed path alone, raising its reference count. Neither fileMode nor cached members
+ * enter the comparison: the first request determines parsing. Otherwise append a new request in state QUEUED. */
 // FUN_00100d80
 HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
 {
@@ -571,8 +576,8 @@ HCdvd* H_Cdvd_Request(const char* path, u32 fileMode)
 #pragma push
 /* Removing this loses H_Cdvd_Destroy (MATCH nd0 -> MISMATCH nd121) - measured W161. */
 #pragma opt_loop_invariants on
-/* Releases a request: while the read is still in flight it only counts a pending destroy; otherwise lowers the
- * reference count and, at 0, unlinks it, frees its buffer and cache entries and closes the ADXF file. */
+/* Only a QUEUED request drops its reference immediately. Every other state, even COMPLETE, queues a release for
+ * H_Cdvd_Read. On the last release the owner is unlinked and its cache entries invalidated. */
 // FUN_00100ec0
 u32 H_Cdvd_Destroy(HCdvd* cdvd)
 {
@@ -708,8 +713,9 @@ void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst)
     fileNameDst[strlen(sCdvdVolumePrefix) + nameLength] = '\0';
 }
 
-/* Splits a request path into directory and file name; the file name gets the 'BTL:' prefix when the normalised
- * directory is one of the battle directories, else 'VOL:'. */
+/* Request paths arrive uppercased with backslashes and a VOL: prefix. Match the normalised directory at +4
+ * against up to 200 sCdvdBtlDirectories entries to choose BTL: rather than VOL: for the basename.
+ * H_Cdvd_FileExists instead probes with a VOL: basename. */
 // FUN_00101240
 s32 H_Cdvd_BuildVolumePaths(const char* path, char* fileNameDst, char* dirDst)
 {
@@ -816,9 +822,9 @@ extern u32 sVolumeNameBtl;
 
 extern u32 sVolumeNameVol;
 
-/* Selects the working directory of the CRI volume for a normalised directory: looks it up in the battle directory
- * table, then in the game directory table, and runs the matching directory command; prints ' SetDir Error' when
- * unknown. */
+/* Before opening the basename, match the normalised directory at +4 against the battle list, then the game list
+ * (each ends at a sentinel or 300 entries). Pass the matching binary directory command to func_00566b08. This
+ * lookup is separate from the prefix choice in H_Cdvd_BuildVolumePaths. */
 // FUN_00101520
 void H_Cdvd_SelectDirectory(const char* dir)
 {
@@ -1155,6 +1161,10 @@ void H_Cdvd_InitFileSystems(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 #pragma opt_dead_assignments off
+/* requestData starts at HCdvd.hasExternalMemory (+8), not the request base. NORMAL registers the whole buffer.
+ * For archives register directory + member name, uppercased with backslashes, until an empty name (H_Cdvd_Read
+ * zeroes a 0x100-byte tail). The cache borrows the data, copies 128 path bytes per slot and silently skips
+ * insertion if all 256 slots are full. */
 // FUN_00101E30
 void H_Cdvd_ParseArchive(void* requestData)
 {
@@ -1278,8 +1288,9 @@ void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
 }
 #pragma pop
 
-/* Return the data address of entry `fileIdx` of a loaded archive and store its size in *fileSize (each entry is a
- * header followed by its data padded to 0x40 bytes). */
+/* Return the payload pointer for fileIdx and store the unpadded length in *fileSize. From fileMemory, skip each
+ * preceding 0x100-byte header plus the size at +0xfc rounded up to 0x40 bytes. The caller must supply a valid
+ * index in a loaded archive: there is no end, mode or load check. */
 // FUN_00102100. Get file memory of a specific file in an archive (.PAC, .PAK or .BIN)
 void* H_Cdvd_ArchiveGetFile(HCdvd* cdvd, s32 fileIdx, u32* fileSize)
 {
@@ -1308,8 +1319,8 @@ void* H_Cdvd_ArchiveGetFile(HCdvd* cdvd, s32 fileIdx, u32* fileSize)
 }
 
 
-/* Looks a path up in the file cache (compared after normalising both) and returns the cached file's memory and size,
- * or NULL. */
+/* Return the memory and size from the lowest-numbered matching cache slot, or NULL on a miss. Compare
+ * normalised paths, not archive handles or member ordinals. */
 // FUN_001021c0
 void* H_Cdvd_CacheFindFile(const char* path, u32* fileSize)
 {
@@ -1407,7 +1418,7 @@ void H_Cdvd_StartPlayback(void* handle, const char* path, s32 synchronous)
 }
 
 // FUN_001024a0
-void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback)
+void H_Cdvd_StartAfsLoad(s32 partitionId, const char* path, s32 flags, void* partitionInfo)
 {
     static char uppercasePath[256];
     static char fileName[256];
@@ -1415,7 +1426,7 @@ void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callba
 
     H_Cdvd_BuildPathUppercase(path, uppercasePath);
     H_Cdvd_SplitPath(uppercasePath, fileName, directory);
-    func_0053b868(source, fileName, gCvmDirectoryDataAfs, callback);
+    func_0053b868(partitionId, fileName, gCvmDirectoryDataAfs, partitionInfo);
     (void)flags;
 }
 

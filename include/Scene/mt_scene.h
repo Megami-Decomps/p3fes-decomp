@@ -64,7 +64,7 @@ extern MtScene gMtSceneData;
 extern MtScene* gMtScene;
 
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId);
-u32 MT_Scene_TryLoadFinish();
+u32 MT_Scene_TryLoadFinish(void);
 void MT_Scene_Destroy(void);
 MtScene* MT_Scene_GetScene(void);
 

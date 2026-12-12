@@ -1,4 +1,5 @@
 #include "Kernel/h_fileSetup.h"
+#include "sce/libcdvd.h"
 #include "mc.h"
 #include "h_pad.h"
 #include "Kernel/h_memcard.h"
@@ -110,10 +111,10 @@ static void hmallocDestroyHonpenFileSetupTask(KwlnTask* task)
 }
 
 // FUN_001928D0
-static void* hmallocCreateHonpenFileSetupTask(void)
+KwlnTask* hmallocCreateHonpenFileSetupTask(void)
 {
     void* work;
-    void* task;
+    KwlnTask* task;
 
     work = HMALLOC_ENGINE_ALLOC(1, 0xc, 0x40000);
     if (work == NULL)
@@ -165,10 +166,10 @@ static void hmallocDestroyGojitudanFileSetupTask(KwlnTask* task)
 }
 
 // FUN_00192AA0
-static void* hmallocCreateGojitudanFileSetupTask(void)
+KwlnTask* hmallocCreateGojitudanFileSetupTask(void)
 {
     void* work;
-    void* task;
+    KwlnTask* task;
 
     work = HMALLOC_ENGINE_ALLOC(1, 0xc, 0x40000);
     if (work == NULL)
@@ -581,9 +582,9 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                             mcShowMessage(work->handle, MC_MSG_NOTICE_26);
                         }
                     }
-                    else if (status == 5 || status == 0x10 ||
-                             status == 0x11 || status == 0x12 ||
-                             status == 0x13 || (u32)(status - 0xfd) < 3)
+                    else if (status == SCECdUNKNOWN || status == SCECdPSCD ||
+                             status == SCECdPSCDDA || status == SCECdPS2CD ||
+                             status == SCECdPS2CDDA || (u32)(status - 0xfd) < 3)
                     {
                         mcShowMessage(work->handle, MC_MSG_NOTICE_26);
                         work->pending = 0;
@@ -639,9 +640,9 @@ static void* hmallocUpdateTstDvdChkDrawTask(KwlnTask* task)
                     mcShowMessage(work->handle, MC_MSG_NOTICE_27);
                     work->pending = 0;
                 }
-                else if (status == 5 || status == 0x10 ||
-                         status == 0x11 || status == 0x12 ||
-                         status == 0x13 || (u32)(status - 0xfd) < 3)
+                else if (status == SCECdUNKNOWN || status == SCECdPSCD ||
+                         status == SCECdPSCDDA || status == SCECdPS2CD ||
+                         status == SCECdPS2CDDA || (u32)(status - 0xfd) < 3)
                 {
                     mcShowMessage(work->handle, MC_MSG_NOTICE_27);
                     work->pending = 0;
@@ -660,10 +661,10 @@ static void hmallocDestroyTstDvdChkDrawTask(KwlnTask* task)
 }
 
 // FUN_001938E0
-static void* hmallocCreateTstDvdChkDrawTask(void* parent)
+KwlnTask* hmallocCreateTstDvdChkDrawTask(KwlnTask* parent)
 {
     void* work;
-    void* task;
+    KwlnTask* task;
 
     work = HMALLOC_ENGINE_ALLOC(1, 0x1420, 0x40000);
     if (work == NULL)

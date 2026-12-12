@@ -9,7 +9,7 @@
 // 8 bytes. Row of the command list
 typedef struct BcmRow
 {
-    u32 flags;   // 0x00. Bit 0: cannot be used, bit 1: not available
+    u32 flags;   // 0x00. Bit 0: cannot be used; bit 1 marks a fusion spell in the Skill list.
     u16 id;      // 0x04
     u16 pad_0006;  // 0x06
 } BcmRow;
@@ -107,6 +107,7 @@ typedef struct BcmWork
 extern BcmWork* gBcmWork;
 
 u32 bcmIsItemUsable(u32 id);
+void bcmInitCommandPanelEntries(BpListWork* panel);
 void bcmFinishPanelTransition(void);
 void bcmDisableSkillCommand(void);
 void bcmEnableAttackCommand(void);

@@ -51,7 +51,19 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work);
 /* Bust-up selector, not a party member or a model id. */
 typedef enum HChrdspBustId
 {
-    HCHRDP_BUST_REMAP_TO_29_IN_ANSWER = 9
+    HCHRDP_BUST_JUNPEI                = 5,
+    HCHRDP_BUST_FUUKA                 = 6,
+    HCHRDP_BUST_KEN                   = 8,
+    HCHRDP_BUST_REMAP_TO_29_IN_ANSWER = 9,
+    HCHRDP_BUST_KOROMARU              = 10,
+    HCHRDP_BUST_PHAROS                = 12,
+    HCHRDP_BUST_RYOJI                 = 13,
+    HCHRDP_BUST_IGOR                  = 15,
+    HCHRDP_BUST_BUNKICHI              = 27,
+    HCHRDP_BUST_KAZUSHI               = 30,
+    HCHRDP_BUST_MUTATSU               = 39,
+    HCHRDP_BUST_AKINARI               = 42,
+    HCHRDP_BUST_DRUGSTORE_SHOPKEEPER  = 48
 } HChrdspBustId;
 
 #endif

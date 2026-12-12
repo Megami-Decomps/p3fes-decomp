@@ -16,7 +16,8 @@ What is carried over and how (the mapping is a policy, written here so a reviewe
   enum review rows   ACCEPT-HIGH / RENAME(HIGH) / reviewer-add HIGH -> `approved` (convert); ACCEPT-MEDIUM / MEDIUM -> `held` (the owner has not ruled that
                      MEDIUM constants are applied as provisional: r5-common.md); AGREE-LOW / LOW -> `held` (LOW is never applied); AGREE-NUMERIC /
                      NUMERIC -> `numeric-candidate`; CROSS-LANE-OK / OWNED-* -> `held` (another lane owns the header or the sites); a row with no
-                     single value (`all 6 values`) -> `manual`. A `const` row (the constant of the header) is derived from every enum row.
+                     single value (`all 6 values`) -> `manual`. e2 unresolved prose, split or truncated cells are held with the original sheet fields.
+                     Only simple identifiers give `const` rows. Masks/ORs are check-only expressions; the rule text freezes the selector guards.
   apply sheet rows   rule / family records are copied VERBATIM from the rules files the sheet names (`rule` / `family` rows, status from the sheet);
                      header rows give the header file of each enum tag; every other row (hand edits, renames of existing constants, notes) becomes a
                      `manual` row carrying the sheet text, `held` when the sheet holds it.
@@ -28,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import fnmatch
 import io
 import re
 import sys
@@ -164,22 +166,115 @@ def rule_scope(record_text):
     return m.group(1) if m else "*"
 
 
-def rule_func(record_text):
-    m = re.search(r"^\s+func:\s*(.+?)\s*$", record_text or "", re.M)
-    return m.group(1) if m else ""
+class RuleCatalog:
+    """Bind review cells to selectors, including e2 `name [name=N]` and wildcard cells.
+
+    Without a rule column (e3/e4), require the exact constant/value AND a
+    compatible selector. Do not infer approvals from a key alone.
+    """
+
+    def __init__(self, records):
+        import enum_sites as E
+        if records is None:
+            records = split_rule_records(Path(E.RULE_FILE).read_text(encoding="utf-8"))
+        self.records = {(k if isinstance(k, tuple) else ("rule", k)): text for k, text in records.items()}
+        families, rules, _ = E.parse_rule_text("\n\n".join(records.values()))
+        self.rules = {r["name"]: r for r in rules}
+        self.values = {}
+        for f in families:
+            try:
+                if "enum" in f:
+                    names = E.parse_enum(*f["enum"])
+                elif "defines" in f:
+                    names = E.parse_defines(*f["defines"])
+                else:
+                    names = f["values"]
+            except (OSError, AttributeError, KeyError, ValueError):
+                continue  # no proof of a name yet (e.g. a new header)
+            self.values[f["name"]] = names
+
+    def named(self, cell):
+        items = re.split(r"\s*/\s*|,\s*", cell.partition("[")[0].strip())
+        return [r for n, r in self.rules.items() if any(fnmatch.fnmatchcase(n, pat) for pat in items)]
+
+    def scope(self, cell, key, spelling, value):
+        import enum_sites as E
+        rules = self.named(cell)
+        if not cell:
+            rules = [r for r in self.rules.values() if self.values.get(r.get("family"), {}).get(spelling) == value
+                     and E.rule_covers_key(r, key)]
+        if not rules:
+            return {"rule": cell.partition("[")[0].strip()}
+        # When a cell lists alternatives from different families, a name owned by
+        # just one of them does not authorize the other family's receivers.
+        owners = [r for r in rules if self.values.get(r.get("family"), {}).get(spelling) == value]
+        if owners:
+            rules = owners
+        records = [self.records["rule", r["name"]] for r in rules]
+        files = sorted(set(map(rule_scope, records)))
+        scope = "*" if "*" in files else (files[0] if len(files) == 1 else "|".join("(?:%s)" % f for f in files))
+        return {"rule": rules[0]["name"], "scope_rules": records, "scope": scope}
+
+    def resolve(self, g):
+        """An e2 prose cell may name a whole family. Resolve only complete value lists, one unique name per value."""
+        values = _listed_values(g["value"])
+        if not values:
+            return None
+        text = g["constant"]
+        direct = re.fullmatch(r"(?:\(existing\)\s*|existing\s+)?([A-Za-z_]\w*)(?:\s+\(.*\))?", text)
+        if direct and len(values) == 1 and direct[1].isupper():
+            return [(direct[1], values[0])]
+        rules = self.named(g["rule"])
+        prefix = re.match(r"(?:existing\s+)?(\w+_)\*", text)
+        pairs = []
+        words = set(re.findall(r"\b_?([A-Z][A-Z0-9_]+)\b", text))
+        for value in values:
+            names = {n for r in rules for n, v in self.values.get(r.get("family"), {}).items()
+                     if v == value and (not prefix or n.startswith(prefix[1]))}
+            if len(names) != 1:
+                return None
+            name = names.pop()
+            pairs.append((name, value))
+        # Accept a range only when BOTH endpoints match the reviewed names and
+        # the rule has a unique entry for every integer between them.
+        listed = [name in words or any(name.endswith("_" + word) for word in words) for name, _ in pairs]
+        if prefix or all(listed) or (".." in text and ".." in g["value"] and listed[0] and listed[-1]):
+            return pairs
+        return None
+
+
+def _listed_values(text):
+    """Integers, lists and short inclusive ranges; never parse the prefix of a truncated `0x2~` cell."""
+    if "~" in text or "..." in text:
+        return None
+    text = re.sub(r"\s*\([^()]*\)", "", text).strip()
+    text = re.sub(r"\s*\.\.\s*", "..", text)
+    out = []
+    for part in re.split(r"[\s,/]+", text):
+        start, sep, end = part.partition("..")
+        a = parse_value_cell(start)
+        b = parse_value_cell(end) if sep else a
+        if a is None or b is None or not a <= b <= a + 1024:
+            return None
+        out.extend(range(a, b + 1))
+    return out
+
+
+_MASK_EXPR = re.compile(r"(?:~\s*)?(?:(\()\s*)?[A-Za-z_]\w*(?:\s*\|\s*[A-Za-z_]\w*)*(?(1)\s*\))")
 
 
 # ------------------------------------------------------------------------------------------------------------- enum review rows
 def convert_enum_review(path, lane, base="", sheet_name=None, rules=None, width_of=None):
-    """Reviewed magic-number rows -> `enum` rows (+ `const` rows placed by `header_of`). `rules`: {rule name: record text} for the scope.
-    -> list of rows. Rows of the TSV with no readable single value become `manual` rows."""
+    """Reviewed magic-number rows -> enum or explained rows. `rules` is the output of split_rule_records;
+    absent an apply sheet, bind to this tree's config/enum_rules.txt (also the source for e3/e4's missing rule column)."""
     comments, header, body = read_sheet(path)
     dialect = detect_enum_dialect(header or [])
     if dialect is None:
         raise ConvertError("%s: not a reviewed enum-row layout (header %s)" % (path, header))
     cmap = ENUM_DIALECTS[dialect][1]
     sheet = sheet_name or Path(path).name
-    rows, manual_n = [], 0
+    catalog = RuleCatalog(rules)
+    rows = []
     for n, r in enumerate(body, 1):
         g = {f: cell(r, header, col) for f, col in cmap.items()}
         kind, verdict = g["kind"], g["verdict"].upper()
@@ -212,64 +307,50 @@ def convert_enum_review(path, lane, base="", sheet_name=None, rules=None, width_
             g[part] = re.sub(r"^(?:%s):\s*" % part, "", g[part], flags=re.I)       # the sheets often write `unsure: ...` inside the cell
         value = parse_value_cell(g["value"])
         constant = g["constant"] or g["proposed"]
-        pairs = expand_pairs(g) if value is None or not MF.IDENT.match(constant or "!") else None
-        key = g["key"].split(" ")[0]
+        key = g["key"] if MF.CENSUS_KEY.fullmatch(g["key"]) else g["key"].split(" ")[0]
         family = g["family"].split(" ")[0] or "?"
         prov = {"proposer": lane, "reviewer": "r5erev-%s" % lane.split("-")[-1], "sheet": "%s:%d" % (sheet, n)}
-        if pairs and MF.CENSUS_KEY.match(key) and kind not in ("rename", "finding", "new-declaration") and status in ("approved", "held"):
-            for k, (const_k, value_k) in enumerate(pairs):
-                part = MF.new_row("enum", status, "convert", family=family, key=key, value=value_k, width=(width_of(key) if width_of else 0), scope="*",
-                                  final=const_k, confidence=conf, base=base, prov=dict(prov, part=str(k + 1)), rule=g.get("rule", "").split(" ")[0], unsure=g["unsure"],
-                                  missing=g["missing"], evidence=([{"kind": "sheet", "loc": prov["sheet"], "text": g["reason"][:600]}] if g["reason"] else []), hold=hold)
-                rows.append(part)
-            continue
-        if kind in ("rename", "finding", "new-declaration") or not MF.CENSUS_KEY.match(key) or value is None or not MF.IDENT.match(constant or "!"):
-            manual_n += 1
-            why = hold or "row has no single (key, value, constant) to convert"
-            if status == "approved":
+        mask = re.sub(r"\s+\((?:0x[\da-fA-F]+|spelled out, no new constant)\)$", "", constant)
+        expression = mask if ("~" in mask or "|" in mask) and _MASK_EXPR.fullmatch(mask) else None
+        if dialect == "e2" and status in ("numeric-candidate", "manual"):
+            pairs = None
+        elif value is not None and (MF.IDENT.fullmatch(constant) or expression):
+            pairs = [(expression or constant, value)]
+        elif dialect == "e2":
+            # A final prose cell must not fall back to a rejected or truncated proposed spelling.
+            pairs = catalog.resolve(g)
+            if not pairs:
+                pairs = expand_pairs(dict(g, proposed="", constant=constant.removesuffix(" (existing)")))
+                if pairs and any(n.startswith("_") or "_" not in n for n, _ in pairs):
+                    pairs = None  # abbreviated suffixes such as _52 are not names
+        else:
+            pairs = expand_pairs(g)
+        if dialect == "e2" and g["rule"] and not catalog.named(g["rule"]):
+            pairs = None  # a missing selector (e.g. the Python pairminor guard) is NOT a wildcard
+        if not pairs or kind in ("rename", "finding", "new-declaration") or not MF.CENSUS_KEY.match(key):
+            if dialect == "e2" and status in ("approved", "manual"):
+                status, hold = "held", "ambiguous, truncated or hand-only review cell: resolve the full key/value/spelling and guard before approval"
+            elif status == "approved":
                 status = "manual"
-            rows.append(MF.new_row("manual", status if status in MF.STATUSES else "manual", "note", n="%s#%d" % (sheet, n), base=base, prov=prov,
-                                   text="; ".join(x for x in (kind, g["key"], g["constant"] or g["proposed"], g["value"], g["verdict"], g["reason"][:200]) if x),
-                                   hold=("not a (key, single value, constant) row: " + why)[:300]))
+            rows.append(MF.new_row("manual", status, "note", n="%s#%d" % (sheet, n), base=base, prov=prov,
+                                   text="; ".join(x for x in (kind, g["key"], constant, g["value"], g["verdict"], g["reason"][:200]) if x),
+                                   review_cells=dict(zip(header, r)) if dialect == "e2" else None,
+                                   hold=hold or "row has no single (key, value, constant) to convert"))
             continue
-        scope = rule_scope(rules.get(("rule", g.get("rule", "")), "")) if rules and g.get("rule") else "*"
-        row = MF.new_row("enum", status, "convert", family=family, key=key, value=value, width=(width_of(key) if width_of else 0), scope=scope,
-                         final=constant, confidence=conf, base=base, prov=prov, rule=g.get("rule", ""), unsure=g["unsure"], missing=g["missing"],
-                         evidence=([{"kind": "sheet", "loc": prov["sheet"], "text": g["reason"][:600]}] if g["reason"] else []),
-                         sites=None, hold=hold, nsites=_sites_n(g["sites"]) or 0)
-        row.pop("nsites", None)
-        if _sites_n(g["sites"]) is not None:
-            row["site_count"] = _sites_n(g["sites"])         # the reviewer's count; the expected SET hash is filled from a census (manifest_render expect)
-        if row["id"] in {x["id"] for x in rows[-3:]}:
-            pass
-        rows.append(row)
-    return _dedupe(rows)
-
-
-def _dedupe(rows):
-    """A row repeated in a sheet (the same key / value / constant listed twice) keeps the first; the others are not rows of their own."""
-    seen, out = {}, []
-    for r in rows:
-        if r["id"] in seen:
-            prev = seen[r["id"]]
-            if prev.get("final") != r.get("final"):
-                r = dict(r)
-                r["id"] = r["id"] + "#dup%d" % len([i for i in seen if i.startswith(r["id"])])
-                r["status"], r["hold"] = "held", "the same key and value is listed again with another constant (%s vs %s): the reviewer decides" % (prev.get("final"), r.get("final"))
-                if r["kind"] == "enum":
-                    r["status"] = "held"
-            else:
-                continue
-        seen[r["id"]] = r
-        out.append(r)
-    return out
+        for i, (name, val) in enumerate(pairs, 1):
+            scope = catalog.scope(g.get("rule", ""), key, name, val)
+            rows.append(MF.new_row("enum", status, "convert", family=family, key=key, value=val, width=(width_of(key) if width_of else 0),
+                                   final=name, expression=expression, confidence=conf, base=base, prov=dict(prov, part=str(i)) if len(pairs) > 1 else prov,
+                                   unsure=g["unsure"], missing=g["missing"], hold=hold, site_count=_sites_n(g["sites"]) if len(pairs) == 1 else None,
+                                   evidence=([{"kind": "sheet", "loc": prov["sheet"], "text": g["reason"][:600]}] if g["reason"] else []), **scope))
+    return uniq(rows, sheet)
 
 
 def const_rows_from_enum_rows(enum_rows, header_of, base="", lane=""):
     """One `const` row per distinct (header, constant): the constant a row of the family needs. A constant with two values is a held conflict."""
     by = {}
     for r in enum_rows:
-        if r["kind"] != "enum":
+        if r["kind"] != "enum" or r.get("expression"):
             continue
         by.setdefault((r["family"], r["final"]), []).append(r)
     out = []
@@ -441,9 +522,12 @@ def uniq(rows, sheet=""):
     for r in rows:
         if r["id"] in seen:
             n += 1
-            out.append(MF.new_row("manual", "superseded", "note", n="%s#dup%d" % (sheet or "sheet", n), base=r.get("base", ""), prov=r.get("prov"),
-                                  text="repeats %s: %s -> %s (%s)" % (r["id"], r.get("token", ""), r.get("final", ""), (r.get("prov") or {}).get("sheet", "")),
-                                  hold="the same identity %s is listed twice in this sheet; the first listing is the row" % r["id"]))
+            conflict = r["kind"] == "enum" and seen[r["id"]].get("final") != r.get("final")
+            reason = ("conflicting spellings for %s, reviewer must decide" if conflict else
+                      "the same identity %s is listed twice in this sheet; the first listing is the row")
+            out.append(MF.new_row("manual", "held" if conflict else "superseded", "note", n="%s#dup%d" % (sheet or "sheet", n),
+                                  base=r.get("base", ""), prov=r.get("prov"), hold=reason % r["id"],
+                                  text="repeats %s: %s -> %s (%s)" % (r["id"], r.get("token", ""), r.get("final", ""), (r.get("prov") or {}).get("sheet", ""))))
             continue
         seen[r["id"]] = r
         out.append(r)
@@ -643,6 +727,7 @@ def main(argv=None):
     ap.add_argument("--base", default="")
     ap.add_argument("--apply-sheet", help="enum-review: the R5-APPLY sheet of the lane (headers, rules, held rows)")
     ap.add_argument("--names-dir", default="<worktree>", help="where the rules files a sheet names live when its absolute path is gone")
+    ap.add_argument("--rule-file", help="enum-review without an apply sheet: reviewed selectors and families (default config/enum_rules.txt)")
     ap.add_argument("--kind", help="plan: func | data")
     ap.add_argument("--hold", help="rules: the records are held, for this reason (MEDIUM rule files)")
     args = ap.parse_args(argv)
@@ -659,7 +744,8 @@ def main(argv=None):
             m = MF.Manifest({"manifest": MF.VERSION, "base": args.base, "sheets": [Path(f).name for f in args.files], "lane": args.lane})
             for f in args.files:
                 if mode == "enum-review":
-                    rows = convert_enum_review(f, args.lane, args.base)
+                    records = split_rule_records(Path(args.rule_file).read_text(encoding="utf-8")) if args.rule_file else None
+                    rows = convert_enum_review(f, args.lane, args.base, rules=records)
                 elif mode == "apply-e":
                     rows = convert_apply_sheet_e(f, args.lane, args.base, args.names_dir)[0]
                 elif mode == "apply-generic":

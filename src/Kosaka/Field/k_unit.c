@@ -67,7 +67,6 @@ extern const char sFieldTableEnemyAegisBinPath[];
 
 extern FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn);
 extern u32 K_FldUnit_SetupEcUnit(u32 index);
-extern u32 FUN_0017e480(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern RwV3d Y_StParts_FindReaperSpawnPos(void);
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
@@ -164,7 +163,7 @@ void K_FldUnit_ResetPcModelSlots(void)
 #pragma opt_loop_invariants reset
 
 // FUN_001cd940
-FldUnit* K_FldUnit_FindFreePc()
+FldUnit* K_FldUnit_FindFreePc(void)
 {
     FldUnit* units;
     FldUnit* free;
@@ -190,9 +189,12 @@ FldUnit* K_FldUnit_FindFreePc()
 
 /* Picks the PC model of party member `charId` for the field: scenario-dependent type/id pairs per character, then the
  * cached load of FLDUNIT_LOAD_PC_MODEL. The result variable is the model itself and the u16 type/id are assigned in
- * every arm (measured: an inline helper with a return value, or initialised type/id, left 6 to 300+ edit instructions). */
+ * every arm (measured: an inline helper with a return value, or initialised type/id, left 6 to 300+ edit instructions).
+ * The cache slot (0 or party index + 1) owns the model. K_FldUnit_CreatePcUnits sets ownsModel to 0 so
+ * destroying the PC unit leaves its model cached. At school or the dorm, PC 2 uses type 9 ID 0x0200 (FC_02_00)
+ * if spawned; type 1 ID 2 is a different asset. */
 // FUN_001cd9a0
-void* K_FldUnit_LoadPcModel(s32 charId)
+Model* K_FldUnit_LoadPcModel(s32 charId)
 {
     s32 i;
     u16 type;
@@ -292,7 +294,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         }
         else if (datGetFlag(FLG_CLND_DAY_OFF) == true)
         {
-            if (FUN_0017e480(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
+            if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
             {
                 type = 9;
                 id = 0x103;
@@ -305,7 +307,7 @@ void* K_FldUnit_LoadPcModel(s32 charId)
         }
         else
         {
-            if (FUN_0017e480(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
+            if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 0x1e) == true)
             {
                 type = 9;
                 id = 0x101;
@@ -2566,7 +2568,6 @@ void K_FldUnit_SetEnemyPopPaused(KwlnTask* task, u32 value)
     }
 }
 
-// Provisional name: 'Halted': FldReaperWork.halted is not a pure flag in the Tartarus traces (odd whole-word values: see its field tag); every caller passes 0 or 1 and K_FldUnit_UpdateEnemyPopSchedulerTask returns early while it is 1
 // FUN_001d3810
 void K_FldUnit_SetEnemyPopHalted(KwlnTask* task, u32 value)
 {

@@ -1110,7 +1110,7 @@ void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task)
 void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
 {
     CampBridgeScreenWork* work;
-    RwV2d origin;
+    CampVec2 origin;
     s32 level;
     s32 done;
 
@@ -1139,7 +1139,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             }
             origin.x = origin.y = 0.0f;
             level = work->fadeTimer;
-            FUN_00129b30(100.0f, origin, datPersonaGetByPcId(work->personaIdx), level);
+            h_campStatusDrawTransition(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
         } else {
             if (work->opacity != 0xff) {
                 work->opacity += 10;
@@ -1151,7 +1151,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             }
             origin.x = origin.y = 0.0f;
             level = 0xff - work->opacity;
-            FUN_0012ac60(100.0f, origin, datPersonaGetByPcId(work->personaIdx), level);
+            h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
         }
         if (done != 0) {
             if (work->transitionKind == 0) {
@@ -1192,10 +1192,10 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         }
         origin.x = origin.y = 0.0f;
         level = 0xff - work->opacity;
-        FUN_0012ac60(100.0f, origin, datPersonaGetByPcId(work->personaIdx), level);
+        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
     case CAMP_MEMBER_PERSONA_START_SLIDE_OUT:
         origin.x = origin.y = 0.0f;
-        FUN_0012ac60(100.0f, origin, datPersonaGetByPcId(work->personaIdx), 0);
+        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), 0);
         work->fadeTimer = 0;
         work->state = 5;
         break;
@@ -1205,7 +1205,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         }
         work->fadeTimer++;
         level = work->fadeTimer;
-        FUN_0012a560(100.0f, origin, datPersonaGetByPcId(work->personaIdx), level);
+        h_campStatusDrawEntering(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
         break;
     }
     return NULL;
@@ -1218,7 +1218,6 @@ void h_campFrStatusDestroyPersonaDrawTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Start the fade-out close of the FR status Persona page task), never executed (the screen is not reached by any route)
 // FUN_00167EF0
 void h_campFrStatusBeginPersonaClose(KwlnTask* task)
 {
@@ -1229,7 +1228,6 @@ void h_campFrStatusBeginPersonaClose(KwlnTask* task)
     work->state = 3;
 }
 
-// Provisional name: sets state 4 of the Persona bridge page task, which draws the page once and then runs h_campStatusDrawEntering with an ascending counter for 10 frames before the task stops: whether that reads as a slide-out on screen (the party sibling at 0x166c50 clearly slides, x -= 300) is not witnessed
 // FUN_00167F10
 void h_campFrStatusBeginPersonaSlideOut(KwlnTask* task)
 {
@@ -1658,7 +1656,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             if (work->listB->entryCount != 0) {
                 work->state = 4;
             } else {
-                nmMesWindowRequestCurrentMessage(4);
+                nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_NOTHING_TO_GIVE);
                 work->state = 5;
             }
         } else {
@@ -1775,7 +1773,6 @@ void h_campTradeDestroyEquipmentSwapDrawTask(KwlnTask* task)
 /* Preserve the single floating zero shared by the backdrop X and Y arguments. */
 #pragma push
 #pragma opt_dead_assignments off
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the equipment swap screen with the hero's list only), never executed (the screen is not reached by any route)
 // FUN_00169110
 void h_campTradeDrawEquipmentList(s16 sourceId, CampPair position, CampEquipmentWork* work, s32 fade)
 {
@@ -1796,7 +1793,6 @@ void h_campTradeDrawEquipmentList(s16 sourceId, CampPair position, CampEquipment
 /* Preserve the single floating zero shared by the backdrop X and Y arguments. */
 #pragma push
 #pragma opt_dead_assignments off
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the equipment swap screen with both lists (member and hero)), never executed (the screen is not reached by any route)
 // FUN_001691F0
 void h_campTradeDrawEquipmentSwap(s16 sourceId, CampPair position, CampEquipmentWork* primary, CampEquipmentWork* other, s32 fade)
 {
@@ -1933,12 +1929,12 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             if (work->list->entries[work->list->firstVisibleEntry + work->list->selectedEntry].availableFlag != 0) {
-                nmMesWindowRequestCurrentMessage(5);
+                nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_DISCARD_ITEM);
                 nmMesWindowQueueCurrentChoice(0);
                 nmMesWindowSetCurrentDefaultChoice(0);
                 work->state = 4;
             } else {
-                nmMesWindowRequestCurrentMessage(6);
+                nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_CANNOT_DISCARD_EQUIPPED_ITEM);
                 work->state = 5;
             }
         } else {
@@ -2062,7 +2058,6 @@ void h_campTradeDrawDiscardDetail(MaestroBlobNode** resources, CampPair position
 
 /* Item discard screen draw: the list and detail panels, the frame sprites, the item count (three tinted digits) and the
  * capacity 300 in the fixed digits. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the item discard screen (list, detail, item count / 300)), never executed (the screen is not reached by any route)
 // FUN_00169B90
 void h_campTradeDrawItemDiscard(MaestroBlobNode** resources, CampPair position, CampEquipmentWork* list, s32 fade)
 {
@@ -2252,7 +2247,6 @@ static inline const char* campItemName(u16 itemId, s32 kind)
 #pragma opt_lifetimes on
 /* Item discard list panel: the scroll bar, six row frames (owned rows marked) and the visible items with their category icon
  * and name, the selected row in the bright font. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the list panel of the item discard screen), never executed (the screen is not reached by any route)
 // FUN_0016A700
 void h_campTradeDrawDiscardList(MaestroBlobNode** resources, CampPair position, f32 depth, CampEquipmentWork* list, s32 fade)
 {
@@ -2463,7 +2457,6 @@ void h_campTradeDrawDiscardList(MaestroBlobNode** resources, CampPair position, 
 
 /* Item discard detail panel: the frame, the selected item's category icon, its stats by equipment class (weapon: two values,
  * armour and accessory: one; dashes elsewhere) and its description. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Draw the detail panel of the item discard screen), never executed (the screen is not reached by any route)
 // FUN_0016AF90
 void h_campTradeDrawDiscardDetail(MaestroBlobNode** resources, CampPair position, f32 depth, CampEquipmentWork* list, s32 fade)
 {

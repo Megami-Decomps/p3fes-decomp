@@ -71,4 +71,6 @@ typedef enum MdlCueOwnerFlag
     MDL_CUE_OWNER_ENABLE_START_IDS = 0x20
 } MdlCueOwnerFlag;
 
+#define MDL_CUE_ROW_USE_CACHED_BANK 0x2000
+
 #endif

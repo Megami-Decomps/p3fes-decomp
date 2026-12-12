@@ -179,13 +179,11 @@ extern u32 sEvtDBlurParamBlock[];
 extern u32 sEvtRBlurParamBlock[];
 // Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
 extern u32 sEvtHBlurParamBlock[];
-void FUN_0038d560(s32 slotIndex, s32 type, Resrc* res, f32* first, f32* second, f32* third);
 void mtMiscDestroyKomaSlot(s32 slot);
 u32 mtMiscGetKomaState(s32 slot);
 u32 mtMiscShowKoma(s32 slot);
 void mtMiscEndKoma(s32 slot);
 s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD);
-void FUN_0039eb90(void);
 void MT_Scene_ClearActiveCameraRes(void);
 void evtCustomEventDetachAllNpcModels(void);
 // Provisional name: what model type 0 / id 2 is (not in the MODEL_TYPE enum list shown); the name follows the flag that loads it
@@ -849,7 +847,6 @@ s32 evtWorkCountNodes(EvtEventWork* work)
 /* W367 pragma probe: opt_loop_invariants on nd 61 -> 36; off nd 61; object 116/128. */
 #pragma opt_loop_invariants on
 /* Counts the children of the non-sound nodes (mode 2) or of the ADX_SE / ADX_BGM nodes (mode 3) for the project save. */
-// Provisional name: the group meaning of modes 2 / 3 (non-sound vs ADX_SE / ADX_BGM nodes); editor save, never ran
 // FUN_00361F60
 s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work)
 {
@@ -1399,8 +1396,6 @@ void evtMainFormatMemoryTotalIfPaused(EvtEventWork* work)
 extern u32 evtCustomEventStart();
 extern u32 mtMiscPlayCue(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
-extern void FUN_003bcc80(s32 kind);
-extern void FUN_003bcbf0(u16 first, s16 second);
 extern u8* comuGetEventPlaceName(u32 placeId);
 extern u8* comuGetLinkShortName(s32 socialLink);
 extern void evtMessageWindowSetNumberArg(EvtMessageWindow* window, s32 slot, s32 value);
@@ -1506,12 +1501,12 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
     case EVT_NODE_KIND_QUAKE:
         if (child->duration == 0 && child->payload.kindQuake.half00 == 0) {
             work->flags &= ~EVT_FLAG_QUAKE_ACTIVE;
-            FUN_003bcc80(7);
+            MT_Scene_StopShake();
             return;
         }
         if (frame == child->start) {
             work->flags |= EVT_FLAG_QUAKE_ACTIVE;
-            FUN_003bcbf0(child->duration, child->payload.kindQuake.half00);
+            MT_Scene_StartShake(child->duration, child->payload.kindQuake.half00);
             return;
         }
         break;
@@ -1788,7 +1783,7 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             if (type != 0) {
                 if (type == 1) {
                     if (active != NULL) {
-                        FUN_0038d560(node->slot, type, NULL, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
+                        sceneLightSlotSet(node->slot, type, NULL, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
                     }
                 } else {
                     res = NULL;
@@ -1813,7 +1808,7 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
                     } else {
                         K_Assert("mt_evtMain.c", 0xd69);
                     }
-                    FUN_0038d560(node->slot, node->byte22, res, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
+                    sceneLightSlotSet(node->slot, node->byte22, res, gEvtMotionLerpResult.rows[0], gEvtMotionLerpResult.rows[1], gEvtMotionLerpResult.rows[2]);
                 }
             }
         }
@@ -2180,7 +2175,7 @@ EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node)
         s8 delay = best->payload.angle.footstepDelay;
 
         MT_Scene_SetResFootsteps(node->resTypeId, 2, stream, period, delay);
-        FUN_005225a8("set rot asioto\n");
+        printf("set rot asioto\n");
     }
     return best;
 }
@@ -2286,7 +2281,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
                 MT_Scene_BeginResRotate(resource, &target, 15, MT_SCENE_EASE_LINEAR);
             }
         }
-        FUN_005225a8("pos change takano\n");
+        printf("pos change takano\n");
         break;
     case 2:
         break;
@@ -2453,7 +2448,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
                 MT_Scene_BeginResPathAnimById(node->resTypeId, &curve,
                                               speed, loop);
                 node->word64 = updateNode;
-                FUN_005225a8("bezier path move\n");
+                printf("bezier path move\n");
             }
         }
         break;
@@ -2791,12 +2786,12 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
         MT_Scene_BeginResTimedMoveById(node->resTypeId, &position, matched->duration, matched->payload.h003655f0.mode);
         MT_Scene_BeginResRotateById(node->resTypeId, &rotation, matched->duration, matched->payload.h003655f0.mode);
         MT_Scene_BeginCameraFovById(node->resTypeId, matched->payload.h003655f0.scale, matched->duration);
-        FUN_005225a8("move direct length=%d\n", matched->duration);
+        printf("move direct length=%d\n", matched->duration);
         break;
     case 1:
         if (RESRC_GET_TYPE(matched->payload.h003655f0.effectBits) != 0) {
             MT_Scene_LinkCameraRes(EVT_CAMERA_RES_PRIMARY, matched->payload.h003655f0.effectBits, (f32)matched->payload.h003655f0.effectParam);
-            FUN_005225a8("link camera resrc\n");
+            printf("link camera resrc\n");
         }
         break;
     }
@@ -3032,7 +3027,7 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                   pos1.y = child->payload.placement.target.y;
                   pos1.z = child->payload.placement.target.z;
                   MT_Scene_SetResPlacement(resource,&pos0,&pos1);
-                  FUN_005225a8("p3 eff create\n");
+                  printf("p3 eff create\n");
                 }
                 break;
               case 1:
@@ -3049,11 +3044,11 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                   duration = child->payload.placement.entry;
                   MT_Scene_BeginResTimedMoveById(resource, &pos2, duration, MT_SCENE_EASE_LINEAR);
                   MT_Scene_BeginResRotateById(resource, &pos3, duration, MT_SCENE_EASE_LINEAR);
-                  FUN_005225a8("effect move\n");
+                  printf("effect move\n");
                 }
                 break;
               case 2:
-                mtMiscClearSlotRes((int)work->effectTable,slot);
+                mtMiscClearSlotRes(work->effectTable, slot);
                 break;
               case 3:
                 resource = mtMiscGetSlotRes(work->effectTable, slot);
@@ -3143,7 +3138,7 @@ void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
                         if (child->payload.h00365f80.operation == 0) {
                             sawDefault = 1;
                         }
-                        FUN_005225a8("branch message mesno  =  %d nowframe = %d  branchpos= B%d\n", value, frame, selectedChoice - 200);
+                        printf("branch message mesno  =  %d nowframe = %d  branchpos= B%d\n", value, frame, selectedChoice - 200);
                     }
                 }
             }
@@ -3609,7 +3604,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
 
 #pragma opt_lifetimes reset
 #pragma opt_loop_invariants reset
-// Provisional name: the page identity: slot 15 of the commit table; the body is `return 0`
+/* Node offset strip commit-table slot 15: no work, returns zero. */
 // FUN_00366EA0
 u32 evtMenuNodeOffsetCommit(void)
 {
@@ -4543,7 +4538,7 @@ s32 evtMenuEventSelectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     evtSetMinorNo(menu,gEvtMinorNo);
     majorNo = evtGetMajorNo(menu);
     minorNo = evtGetMinorNo(menu);
-    FUN_00523ac8(menu->eventName,"E%3d_%03d",majorNo,minorNo);
+    sprintf(menu->eventName,"E%3d_%03d",majorNo,minorNo);
     state = menu->projectCursor;
     if (state == 0) {
       evtSaveScene(1,menu);
@@ -5896,7 +5891,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 s32 evtMenuNodeListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     evtMenuPushPage(EVT_MENU_PAGE_CHILD_LIST, 0xc, 3, menu);
-    FUN_005225a8("enter objlist\n");
+    printf("enter objlist\n");
     return 0;
 }
 
@@ -5975,7 +5970,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
                 evtResourceBackupFree(menu);
                 MT_Scene_ClearActiveCameraRes();
                 evtCutinDeleteHaitiNpcs();
-                FUN_0039eb90();
+                evtCustomEventReleaseRes();
                 evtCustomEventDetachAllNpcModels();
                 evtMenuDestroyPcModelRes();
                 menu->flags |= EVT_FLAG_FIELD_EDIT_GO;
@@ -6583,7 +6578,7 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
         } else {
             evtMainSetResourcesRunning(1, work->frame, work);
         }
-        FUN_005225a8("stop manager exec\n");
+        printf("stop manager exec\n");
     }
 }
 
@@ -6644,7 +6639,6 @@ u32 evtMenuDrawsStackedPages(EvtEventWork* work)
 
 /* Column shift applied to all editor pages (the child list of a control camera node is drawn six columns further
  * left). */
-// Provisional name: 'PageColumnShift': the -6 shift of the CTL CAM child list | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0036D470
 u32 evtMenuGetPageColumnShift(EvtEventWork* work)
 {
@@ -6870,7 +6864,7 @@ u32 evtMainLoadEventField(EvtEventWork* work)
     if (alternateMinor != 0) {
         MT_Scene_SetAltMinorId(alternateMinor);
     }
-    FUN_005225a8("load field majorno=%d minorno=%d\n", major, minor);
+    printf("load field majorno=%d minorno=%d\n", major, minor);
     return 1;
 }
 
@@ -7001,7 +6995,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         work->slots.load.state = 14;
     case EVT_SCENE_READ_START_VOICE:
         if (work->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) {
-            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, (void*)2, NULL, (void*)2, evtGetMajorNo(work), evtGetMinorNo(work));
+            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, evtGetMajorNo(work), evtGetMinorNo(work));
             work->slots.load.state = 15;
         } else {
             work->slots.load.state = 16;
@@ -7087,7 +7081,7 @@ u32 evtEventViewerUpdateExit(KwlnTask* task)
 
     work = task->workData;
     if (H_Fade_IsFadeOutDone() == 0) {
-        FUN_005225a8("wait fade end\n");
+        printf("wait fade end\n");
         result = 0;
     }
     else if ((work->sceneInfo.options & EVT_SCENE_OPTION_BATTLE_BLUR) != 0 && btlFadeAllowsBattleTransition() != 1) {
@@ -7197,8 +7191,6 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
 
 /* W367 pragma probe: opt_propagation off nd 1100 -> 1093; on nd 1100; object 1688/1696. */
 #pragma opt_propagation off
-extern s32 FUN_0039eee0(EvtMessageWindow* window);
-extern void FUN_0039f350(EvtMessageWindow* window);
 extern void mtMiscDestroyAllKomaSlots(void);
 extern void fclBankManagerCloseAllAndFlush(void);
 /* Per-frame play state of the event viewer task: evaluates the frame, handles pause / jump / end and advances the
@@ -7303,7 +7295,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
         }
     }
     evtApplySceneLightSlots(work);
-    if (work->customData != NULL && FUN_0039eee0(&work->messageWindow) != 0) {
+    if (work->customData != NULL && evtMessageWindowIsOpen(&work->messageWindow) != 0) {
         evtMessageWindowUpdate(&work->messageWindow);
     }
     evtMainUpdateWaitFlags(work);
@@ -7353,8 +7345,8 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
         work->editMode = 0;
         evtCameraEnterEditor(work);
         evtMenuPushPage(EVT_MENU_PAGE_PROJECT, 2, 2, work);
-        if (work->customData != NULL && FUN_0039eee0(&work->messageWindow) != 0) {
-            FUN_0039f350(&work->messageWindow);
+        if (work->customData != NULL && evtMessageWindowIsOpen(&work->messageWindow) != 0) {
+            evtMessageWindowResetTyped(&work->messageWindow);
         }
         mtMiscDestroyAllKomaSlots();
         fclBankManagerCloseAllAndFlush();
@@ -7397,7 +7389,7 @@ void* evtEventViewerUpdateWaitLoad(KwlnTask* task)
     if ((work->flags & EVT_FLAG_LOAD_REQUEST) != 0) {
         return evtEventViewerProcessSceneRead;
     }
-    FUN_005225a8("(polygon movie start!! zikki load&datset complete)\n");
+    printf("(polygon movie start!! zikki load&datset complete)\n");
     return evtEventViewerUpdateSetup;
 }
 
@@ -7424,9 +7416,9 @@ void* evtEventViewerUpdateStart(KwlnTask* task)
         evtCutinSetSequenceIndex(work, record->subVariantId);
     }
     major = evtGetMajorNo(work);
-    FUN_00523ac8(work->eventName, "E%3d_%03d", major, evtGetMinorNo(work));
+    sprintf(work->eventName, "E%3d_%03d", major, evtGetMinorNo(work));
     major = evtGetMajorNo(work);
-    FUN_005225a8("(zikki playmode process1)majorno = %d minarno = %d\n", major, evtGetMinorNo(work));
+    printf("(zikki playmode process1)majorno = %d minarno = %d\n", major, evtGetMinorNo(work));
     work->flags = 0;
     work->paused = 0;
     work->flags = work->flags | EVT_FLAG_PLAY_MODE;
@@ -7492,13 +7484,13 @@ void evtMainReleaseEvent(EvtEventWork* work)
         }
         evtResourceBackupFree(work);
         MT_Scene_Destroy();
-        FUN_005225a8("free stage\n");
+        printf("free stage\n");
     }
 
     if ((work->flags & EVT_FLAG_PLAY_MODE) == 0 && work->fadeActive == 1) {
         H_Fade_Clear();
         work->fadeActive = 0;
-        FUN_005225a8("fade clear \n");
+        printf("fade clear \n");
     }
 
     dds3NoopHook1();
@@ -7555,7 +7547,7 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     fclBankManagerCloseAllAndFlush();
     evtFreePooled((void*)work->type, EVT_POOL_WORK, 0x990);
     evtSlotTableIdle();
-    FUN_005225a8("evt Shutdown\n");
+    printf("evt Shutdown\n");
 }
 
 

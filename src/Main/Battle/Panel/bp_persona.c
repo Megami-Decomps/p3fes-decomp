@@ -11,6 +11,7 @@
 #include "Main/Battle/Panel/bp_persona.h"
 #include "libm.h"
 #include "Event/Fcl/fclMiscTypes.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 typedef struct OpTitleSlot
 {
     u32 flag;           /* 0x000 */
@@ -38,14 +39,6 @@ typedef struct OpTitleWork
     OpTitleStar stars[3];       /* 0x1034 */
 } OpTitleWork;
 
-typedef struct BpPersonaWork
-{
-    u32 flags;      /* 0x00. 1 window created, 2 window loading */
-    KwlnTask* window; /* 0x04. message window task */
-    u16 persona;    /* 0x08 */
-    u16 pad_0a;
-} BpPersonaWork;
-
 static BpPersonaWork* sBpPersona; // DAT_007ce398
 DatPersonaWork* datPersonaGetHeroPersonaById(u32 personaId);
 
@@ -71,7 +64,7 @@ void bpPersonaInit(BpPersonaWork* work)
 void bpPersonaShutdown(void)
 {
     K_ASSERT(sBpPersona != NULL, 0x24);
-    if (sBpPersona->flags & 1) {
+    if (sBpPersona->flags & BP_PERSONA_FLAG_HAS_STATUS_TASK) {
         bpPersonaDestroy();
     }
     sBpPersona = NULL;
@@ -99,8 +92,8 @@ void bpPersonaLoad(u32 persona)
     {
         psStatusSetLabelMode(work->window, 0);
     }
-    work->flags |= 2;
-    work->flags |= 1;
+    work->flags |= BP_PERSONA_FLAG_STATUS_CHECK_PENDING;
+    work->flags |= BP_PERSONA_FLAG_HAS_STATUS_TASK;
 }
 
 
@@ -124,7 +117,7 @@ void bpPersonaSetPersona(u32 persona)
     work->persona = persona;
     message = datPersonaGetHeroPersonaById(persona);
     psStatusSetPreview(work->window, message, 0);
-    work->flags |= 2;
+    work->flags |= BP_PERSONA_FLAG_STATUS_CHECK_PENDING;
 }
 
 // FUN_00267120
@@ -135,7 +128,7 @@ void bpPersonaDestroy(void)
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
     kwlnTaskDestroyWithHierarchy(work->window);
-    work->flags &= 0xfffffffe;
+    work->flags &= ~(u32)BP_PERSONA_FLAG_HAS_STATUS_TASK;
 }
 
 // FUN_00267180
@@ -145,8 +138,8 @@ void bpPersonaUpdate(void)
 
     K_ASSERT(sBpPersona != NULL, 0x24);
     work = sBpPersona;
-    if ((~work->flags & 1) == 0 && (work->flags & 2) != 0 && psStatusIsLoaded(work->window) != 0) {
-        work->flags &= 0xfffffffd;
+    if ((~work->flags & 1) == 0 && (work->flags & BP_PERSONA_FLAG_STATUS_CHECK_PENDING) != 0 && psStatusIsLoaded(work->window) != 0) {
+        work->flags &= ~(u32)BP_PERSONA_FLAG_STATUS_CHECK_PENDING;
     }
 }
 
@@ -155,7 +148,7 @@ void bpPersonaUpdate(void)
 u32 bpPersonaIsLoading(void)
 {
     K_ASSERT(sBpPersona != NULL, 0x24);
-    return sBpPersona->flags & 2;
+    return sBpPersona->flags & BP_PERSONA_FLAG_STATUS_CHECK_PENDING;
 }
 // FUN_00267260
 void bsRootInit(void)

@@ -2,6 +2,7 @@
 #define BP_ROOT_H
 
 #include "Utils.h"
+#include "rw/std/stddef.h"
 #include "rw/rwplcore.h"
 #include "Main/Battle/Cmd/bsa_main.h"
 #include "Main/Battle/Cmd/bpp_main.h"
@@ -17,8 +18,7 @@
 #include "Main/Battle/Cmd/bpo_main.h"
 #include "Main/Battle/Cmd/bpd_main.h"
 #include "Main/Battle/Cmd/bp_dialog.h"
-
-typedef struct KwlnTask KwlnTask;
+#include "Main/Battle/Panel/bp_persona.h"
 
 // 0x35030 bytes
 typedef struct BpRootWork
@@ -50,11 +50,14 @@ typedef struct BpRootWork
     BpdPanelWork downMarkers;     // 0x33650 // Provisional name: runev2p-btd: bpdDraw patched to ret changes none of 11 shots (9 Skill / attack shots, 2 All-Out prompt shots); but bpdDraw draws only while bpRootEnableDownMarkers is on (the command and target states re-enable it, confirm disables it: btlAction.c:1536 / 1688 / 1605 / 1795) and a unit is DOWN (bpd_main.c:154, bpdUpdate), which none of those shots had; the orange '!!' over the downed foe at the All-Out prompt is therefore not bpdDraw's output (it is drawn elsewhere) and the ablation did not test the name
     BpDialogWork dialog;       // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes)
     BpRushWork rush;          // 0x346e0. Work area of the rush panel (bpRushInit installs it in gBpRushWork)
-    u8 persona[0x10];           // 0x34f00
+    BpPersonaWork persona;      // 0x34f00
+    u8 pad_34f0c[4];            // 0x34f0c
     u8 endScreen[0x120];        // 0x34f10
 } BpRootWork;
 
 typedef char BpRootWork_size_must_be_0x35030[sizeof(BpRootWork) == 0x35030 ? 1 : -1];
+typedef char BpRootWork_persona_at_0x34f00[offsetof(BpRootWork, persona) == 0x34f00 ? 1 : -1];
+typedef char BpRootWork_endScreen_at_0x34f10[offsetof(BpRootWork, endScreen) == 0x34f10 ? 1 : -1];
 
 // 20 bytes
 typedef struct BpRootCommandResult

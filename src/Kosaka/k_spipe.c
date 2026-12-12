@@ -62,7 +62,6 @@ extern void func_004f1f80(void);
 extern RwRGBA gFldShadowRingColor;
 extern void* func_00494cc0(void* material);
 extern void* func_00491a80(void* atomic);
-extern void func_003176c0(Model* model);
 extern RpMaterial* func_00494be0(void);
 extern RpGeometry* func_00493710(s32 numVertices, s32 triangleCount, u32 format);
 extern RpGeometry* func_00493210(RpGeometry* geometry, RpTriangle* triangle, RwUInt16 vertex1, RwUInt16 vertex2, RwUInt16 vertex3);
@@ -1137,14 +1136,14 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 RwMatrixOptimize(mdlGetMatrix(shadow->model), &tolerance);
                 RwMatrixUpdate(mdlGetMatrix(shadow->model));
                 shadow->model->flags |= MDL_FLAG_CULLFRONT;
-                func_003176c0(shadow->model);
+                mdlUpdateModelMatrix(shadow->model);
                 mdlUpdatePoseMatrices(shadow->model);
                 mdlDraw(shadow->model);
                 shadow->model->flags &= ~MDL_FLAG_CULLFRONT;
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 *mdlGetMatrix(shadow->model) = savedMatrix;
                 shadow->model->flags &= ~FLDSHADOW_MODEL_FLAGS_SHADOWPASS;
-                func_003176c0(shadow->model);
+                mdlUpdateModelMatrix(shadow->model);
                 mdlUpdatePoseMatrices(shadow->model);
                 RwCameraEndUpdate(kwlnGetMainCamera());
             }

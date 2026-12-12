@@ -85,7 +85,6 @@ typedef struct FormationUpdateResult {
 } FormationUpdateResult;
 #pragma ali08860
 extern s32 gBtlAiInjuryRankWeights[];
-extern BtlAction* func_0029a210(u32 id);
 typedef char BtlAiWeightedCommand_size_8[sizeof(BtlAiWeightedCommand) == 8 ? 1 : -1];
 extern BtlAiWeightedCommand gBtlAiDefaultCommand;
 extern BtlAiRecord* gBtlAiRecords;
@@ -4376,7 +4375,7 @@ u32 btlAICommandActorQueryMyHp(void)
 
   actorId = scrGetIntPara(0);
   rawPayload = scrGetIntPara(1);
-  actor = func_0029a210(actorId & 0xfffffff);
+  actor = btlActionFindById(actorId & 0xfffffff);
   selector = rawPayload & 0xffffff;
   selector |= 0x01000000;
   dispatchType = (selector & 0xff000000) >> 24;
@@ -4441,7 +4440,7 @@ u32 btlAICommandScriptHasSkillOfElement(void)
   unit = scrGetUserData();
   actorId = scrGetIntPara(0);
   actionId = scrGetIntPara(1);
-  target = func_0029a210(actorId & 0xfffffff);
+  target = btlActionFindById(actorId & 0xfffffff);
   result = btlAICommandPickSkillOfElement((u32)unit,(u32)target,(s16)actionId,0);
   scrSetIntReturnVal(result != -1);
   return 1;
@@ -4477,7 +4476,7 @@ u32 btlAICommandActorQueryMyNomal(void)
 
   actorId = scrGetIntPara(0);
   rawPayload = scrGetIntPara(1);
-  actor = func_0029a210(actorId & 0xfffffff);
+  actor = btlActionFindById(actorId & 0xfffffff);
   selector = rawPayload & 0xffffff;
   selector |= 0x3f000000;
   dispatchType = (selector & 0xff000000) >> 24;
@@ -5114,7 +5113,7 @@ u32 btlAICommandScriptFindSkillOfElement(void)
   selector = scrGetIntPara(0);
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
-  target = func_0029a210(selector & 0xfffffff);
+  target = btlActionFindById(selector & 0xfffffff);
   result = btlAICommandPickSkillOfElement((u32)unit,(u32)target,(s16)actionId,mode);
   scrSetIntReturnVal(result);
   return 1;
@@ -5135,7 +5134,7 @@ u32 btlAICommandScriptFindItemOfElement(void)
   selector = scrGetIntPara(0);
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
-  target = func_0029a210(selector & 0xfffffff);
+  target = btlActionFindById(selector & 0xfffffff);
   result = btlAICommandPickItemOfElement(unit, target, actionId, mode);
   scrSetIntReturnVal(result);
   return 1;
@@ -5156,7 +5155,7 @@ u32 btlAICommandScriptCollectSkills(void)
   selector = scrGetIntPara(0);
   actionId = scrGetIntPara(1);
   mode = scrGetIntPara(2);
-  target = func_0029a210(selector & 0xfffffff);
+  target = btlActionFindById(selector & 0xfffffff);
   result = btlAICommandPickAttackSkill(unit,target,actionId,mode);
   scrSetIntReturnVal(result);
   return 1;
@@ -5581,7 +5580,6 @@ u32 btlAICommandScriptQueueBoss1A4SceneB(void)
 
 /* AI script command: boss-specific action word (0x16b Hermit / 0x126 Erebus) with the script argument, then MYAI
  * pick. */
-// Provisional name: per-encounter action word (Hermit 0x1a5: SKILL_CHARGE + btlBoss1A5SetSpecialState(selector); Erebus 0x1b4: SKILL_DARK_EMBRACE + btlBoss1B4SetSpecialState(selector)) then the MYAI pick; what the selector argument and the paired readiness query (QueryBossActionReady) mean is not decoded
 // FUN_002D0760
 u32 btlAICommandScriptSetBossSpecialAction(void)
 {
@@ -5643,19 +5641,17 @@ u32 btlAICommandScriptSpawnChild(void)
 }
 
 
-// Provisional name: 'BossVoiceCueId': returns the 1B0 cue id or 7; the other encounters' value 7 is unexplained
 // FUN_002D0970
-u32 btlAICommandScriptGetBossVoiceCueId(void)
+u32 btlAICommandScriptGetBossPersonaId(void)
 {
     if (gBtl->startInfo.enmUnits->encountId == BTLENCOUNT_UNKNOWN_1B0) {
-        scrSetIntReturnVal(btlBoss1B0GetVoiceCueId());
+        scrSetIntReturnVal(btlBoss1B0GetPersonaId());
     } else {
         scrSetIntReturnVal(7);
     }
     return 1;
 }
 
-// Provisional name: 'BossPersonaChange': picks the least-used party unit then commandId 5 (Persona changed); only encounter 0x1b0
 // FUN_002D09D0
 u32 btlAICommandScriptSetBossPersonaChangeAction(void)
 {

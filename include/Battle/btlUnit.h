@@ -216,6 +216,7 @@ typedef enum
 /* Initial colors for the unit fade packet. */
 typedef enum BtlUnitColorFadeFlag
 {
+    BTLUNIT_COLORFADE_START_ALPHA_ZERO = 0x1,
     BTLUNIT_COLORFADE_START_OPAQUE = 0x2,
     BTLUNIT_COLORFADE_START_TRANSPARENT_BLACK = 0x4,
     BTLUNIT_COLORFADE_START_OPAQUE_WHITE = 0x8
@@ -223,12 +224,17 @@ typedef enum BtlUnitColorFadeFlag
 
 #define BTLUNIT_COLORFADE_RGB_THEN_ALPHA 2
 
+/* datGetPersonaModelKind, not the model load packet flags. */
+#define BTL_PERSONA_MODEL_CLEAR_SPECIAL_TRANSPARENCY 0x4
+
 /* Model setup packet flags, not the enclosing BtlPacket flags. */
 typedef enum BtlUnitModelLoadFlag
 {
+    BTLUNIT_MODEL_LOAD_SPECIAL_TRANSPARENCY = 0x1,
     BTLUNIT_MODEL_LOAD_FULL_SHADOW = 0x2,
     BTLUNIT_MODEL_LOAD_REGISTER_SCENE = 0x4,
     BTLUNIT_MODEL_LOAD_START_INVISIBLE = 0x8,
+    BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME = 0x20,
     BTLUNIT_MODEL_LOAD_ADD_OBSTACLE = 0x40,
     BTLUNIT_MODEL_LOAD_ZERO_SHADOW_ALPHA = 0x100
 } BtlUnitModelLoadFlag;

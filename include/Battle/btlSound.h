@@ -4,7 +4,9 @@
 #include "Utils.h"
 #include "Battle/btlPacket.h"
 
-#define BTLSOUND_SKILLSE_FLAG_UNK01 (1 << 0) // 0x01
+/* BTLSOUND_PACKET_SKILLSE work flag: skip the skill/%03X.se request at init. The update requests it if
+ * cdvd is still NULL. */
+#define BTLSOUND_SKILLSE_DEFER_REQUEST (1 << 0) // 0x01
 
 typedef struct HCdvd HCdvd;
 typedef struct BtlPacket BtlPacket;
@@ -33,7 +35,7 @@ typedef struct BtlSoundPacketSkillSE
     u16 flags;   // 0x0c
 } BtlSoundPacketSkillSE;
 
-void btlSoundPlayBgm();
+void btlSoundPlayBgm(void);
 
 BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName);
 BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit);

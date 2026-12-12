@@ -10,7 +10,6 @@ typedef struct KwlnTask KwlnTask;
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;
 struct HbnHeader;
-typedef struct RuntimeListNode RuntimeListNode;
 
 // 144 bytes
 typedef struct VPadWork
@@ -58,8 +57,8 @@ KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* md
 
 KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* mdl);
 u32 K_VPad_IsRotating(KwlnTask* rotatePcTask);
-void effAfterInitTrail(void* outputData, const void* configData);
-void effAfterClearGeometry(void* work, struct RpGeometry* render);
+void effAfterInitTrail(RuntimeInterpolation* output, const RuntimeRibbonConfig* config);
+void effAfterClearGeometry(const RuntimeInterpolation* path, struct RpGeometry* render);
 void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
 
@@ -71,7 +70,8 @@ f32 K_VPad_GetMoveSpeed(void);
 /* Field camera/environment (CMR/ENV) archive requests: request, poll, consume, release. */
 HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant);
 u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
-s32 K_FldFBN_PlaceNpcModels(HCdvd* request, void* file);
+struct FieldNpcFileHeader;
+s32 K_FldFBN_PlaceNpcModels(HCdvd* request, struct FieldNpcFileHeader* file);
 /* Set while the talk tables supplied a model (K_FldFBN_StartNpcModels sets it; K_VPad_SaveFieldEditorNodes reads it). */
 // Provisional name: the name word 'gFldTalkModelSupplied' (role read from the writers / readers; an earlier proposal read it as 'talk model loaded'); the meaning of the editor's refusal is unknown
 extern s32 gFldTalkModelSupplied;
@@ -93,20 +93,26 @@ void* K_FldPosEdit_CreateCreateNpcListTask(void* parent);
 void K_SceneDraw_DestroyScreenQuads(void* renderData);
 typedef struct KWindowColorData KWindowColorData;
 void K_SceneDraw_SetScreenQuadMaterial(RuntimeWork* work, s32 index, KWindowColorData* data);
-s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
-void effAfterFrameNormal(RuntimeWork* work, s32 section, RwV3d* output);
-void* effAfterCreateRibbon(RuntimeWork* work, void* material);
-void effAfterDestroyTrail(void* workData);
-f32 effAfterSideSegmentLength(void* data, s32 index, s32 vectorSet);
-f32 effAfterSectionTurnFactor(void* data, s32 index);
-void effAfterStartFade(f32 value, RuntimeWork* work);
-void effAfterResetTrail(RuntimeWork* work);
-s32 AfPackHasEntries(void* workData);
+s32 effAfterHistoryIndex(const RuntimeInterpolation* work, s32 index);
+void effAfterFrameNormal(const RuntimeInterpolation* queue, s32 section, RwV3d* output);
+void* effAfterCreateRibbon(RuntimeInterpolation* work, void* ribbonMaterial);
+void effAfterDestroyTrail(RuntimeInterpolation* queue);
+f32 effAfterSideSegmentLength(const RuntimeInterpolation* history, s32 section, s32 side);
+f32 effAfterSectionTurnFactor(const RuntimeInterpolation* history, s32 section);
+void effAfterStartFade(f32 value, RuntimeInterpolation* interp);
+void effAfterResetTrail(RuntimeInterpolation* interp);
+s32 AfPackHasEntries(const RuntimeResetEntry* entry);
 extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234
 extern f32 gFldPadCameraTurnStep; // 007ce22c
 
 void* AfPackCreate(void* resource, void* owner);
+AfPack* AfPackBindResource(const void* resourceData);
+RuntimeListNode* AfPackCreateInstance(AfPack* pack);
+void AfPackListAppend(RuntimeListNode* node);
+void AfPackStartSections(RuntimeListNode* node);
+s32 AfPackIsActive(RuntimeListNode* node);
+void AfPackUpdate(RuntimeListNode* pack);
 void AfPackDraw(RuntimeListNode* pack);
 
 /* RuntimeFieldEditorWork.state in k_vpad.c, not the nested menu selection. */

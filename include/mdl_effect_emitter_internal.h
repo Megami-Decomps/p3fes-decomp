@@ -33,7 +33,9 @@ typedef struct MdlEffectEmitterParameters {
     EffectScalarTrack size; /* +0x60 */
     EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
-    u8 unused00bc; /* authored 0/1 flag, no reader */
+    /* +0xBC: mdlEffectAllocTrackPath sets flag bit 0 if nonzero (EffWaveUpdate, ParticleDrawBillboards).
+     * +0xBD: nonzero selects a preroll batch instead of the regular emission budget at tick 0 in EffWaveUpdate. */
+    u8 positionMode;
     u8 preroll;
     u8 padBE[2];
     s32 trailCount;

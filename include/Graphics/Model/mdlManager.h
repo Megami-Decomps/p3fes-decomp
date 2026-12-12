@@ -26,7 +26,7 @@ typedef struct HCdvd HCdvd;
 #define MDL_FLAG_CULLFRONT   (1 << 6)  // 0x40.   Use 'rwCULLMODEFRONT', otherwise 'rwCULLMODEBACK'
 #define MDL_FLAG_KEEP_EFFECT_COLOR (1 << 7) // Provisional name: the bit is one branch in mdlDraw (colour not pushed into the effect lists): "keep" may be the inverse of the retail intent. 0x80. mdlDraw does not push the model colour into the effect lists / slot resources and does not multiply the cue tint in while it is set
 #define MDL_FLAG_FOG         (1 << 8)  // 0x100.  Enable fog for the model
-#define MDL_FLAG_UNK200 (1 << 9) // Neutral name, the proposed MDL_FLAG_ALPHA_TEST_BLEND is low and not applied: it would be medium with a second reader or the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x200. mdlDrawSpecialTransparent, with 0x400 clear, picks the alpha-blended test (ref 79 / 8 by alpha > 200) instead of the opaque one; nothing more is established
+#define MDL_FLAG_UNK200 (1 << 9) // Neutral name, the proposed MDL_FLAG_ALPHA_TEST_BLEND is low and not applied: it would be medium with a second reader or the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x200. mdlDrawSpecialTransparent, with 0x400 clear, picks the alpha-blended test (ref 79 / 8 by alpha > 200) instead of the opaque one; this bit also selects the direct visible-atomics path
 #define MDL_FLAG_UNK400 (1 << 10) // Neutral name, the proposed MDL_FLAG_ENVMAP_PREPARE is low and not applied: it would be medium with the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x400. mdlDrawSpecialTransparent runs mdlClumpEnableEnvMapState when it is set
 #define MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS (1 << 11) // Special transparency renders only the visible atomics
 #define MDL_FLAG_STREAMDONE  (1 << 12) // 0x1000
@@ -117,7 +117,7 @@ typedef enum MdlRmdChunk
     MDL_RMD_CHUNK_CLONE_CLIP = 0xf0f00003,        /* the entry copies clip / material track / UV track / effect list of the entry named by a u16 */
     MDL_RMD_CHUNK_NEXT_ENTRY = 0xf0f00004,        /* stream->index++ */
     MDL_RMD_CHUNK_CLIP_ENTRY = 0xf0f00005,        /* a raw MdlAnimEntry record read into the table */
-    MDL_RMD_CHUNK_MATRIX_TABLE = 0xf0f00006,      /* Provisional name: "matrix table" is read from one use (mdlGetHelperMatrix); the 0x50-byte entries mix rtAnim, flags and matrix. a reference-counted table of 0x50-byte entries (rtAnim, flags, matrix): runtimeData.refCountedData; used by mdlGetHelperMatrix */
+    MDL_RMD_CHUNK_MATRIX_TABLE = 0xf0f00006,      /* Provisional name: "matrix table" is read from one use (mdlGetHelperMatrix); runtimeData.refCountedData holds the matrix, helper id and frame id for each entry */
     MDL_RMD_CHUNK_SCALE = 0xf0f00070,             /* MdlScaleChunk (0x2b8 bytes) applied by mdlApplyScaleChunk */
     MDL_RMD_CHUNK_MATANIM_CHANNEL0 = 0xf0f00080,  /* Provisional name: "channel" is the proposal's word for the four material colour track variants of mdlMatAnimReadChunk; what distinguishes them is not read. material colour track channel 0 (mdlMatAnimReadChunk's switch) */
     MDL_RMD_CHUNK_MATANIM_CHANNEL1 = 0xf0f00081,  /* Provisional name: see CHANNEL0. channel 1 */
@@ -261,13 +261,26 @@ typedef struct MdlStream
     u8 state;             // 0x48. Load state 0..5, see mdlStreamAdvance
     u32 isInPacFile;      // 0x4c
 } MdlStream;
-// 8 bytes. Shared by a model and its clones; `memory` is released with the last reference.
+// 0x50 bytes. Each helper matrix is relative to the frame selected by frameId.
+typedef struct MdlMatrixEntry
+{
+    RwMatrix matrix;  // 0x00
+    s32 id;           // 0x40
+    s32 frameId;      // 0x44
+    u8 pad_0048[8];   // 0x48
+} MdlMatrixEntry;
+
+typedef char MdlMatrixEntrySize[sizeof(MdlMatrixEntry) == 0x50 ? 1 : -1];
+
+// 8-byte trailer after the matrix array. Clones share it; the final release frees the array base.
 typedef struct MdlRuntimeBlock
 {
     u16 count;      // 0x00
     u16 references; // 0x02
-    MdlAnimEntry *memory;   // 0x04
+    MdlMatrixEntry* memory; // 0x04
 } MdlRuntimeBlock;
+
+typedef char MdlRuntimeBlockSize[sizeof(MdlRuntimeBlock) == 8 ? 1 : -1];
 
 // 48 bytes. Resources shared by model animation and attachment state.
 typedef struct MdlRuntimeData
@@ -421,6 +434,8 @@ void mdlTransform(Model* mdl, RwMatrix* matrix, RwOpCombineType combineOp);
 void mdlSetEffectLayer(Model* mdl, u16 layer);
 u32 mdlAttachedWpnIsLoaded(Model* mdl, u16 wpnIdx);
 
+u32 mdlBlendAnimInterpolators(RtAnimInterpolator* destination, RtAnimInterpolator* first,
+                              RtAnimInterpolator* second, f32 blend);
 u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags);
 s16 mdlAnimGetId(Model* mdl, u16 slotIdx);
 u32 mdlAnimSlotHasData(const Model* mdl, u16 slotIdx);
@@ -436,6 +451,7 @@ void mdlRotate(Model* mdl, const RwV3d* axis, f32 angle, RwOpCombineType combine
 void mdlScale(Model* mdl, const RwV3d* scale, RwOpCombineType combineOp);
 void mdlSetColor(Model* mdl, const RwRGBA* color);
 RwRGBA* mdlGetColor(Model* mdl);
+void mdlInitIdentityMatrix(RwMatrix* matrix);
 RwMatrix* mdlGetMatrix(Model* mdl);
 u32 mdlGetHelperMatrix(Model* mdl, u32 key, RwMatrix* outMatrix);
 s32 mdlGetHelperPosition(Model* mdl, u32 attachId, RwV3d* out);
@@ -480,6 +496,7 @@ u32 mdlGetHelperCount(Model* mdl);
 /* RenderWare MatFX pipeline selectors used by the model material setup. */
 typedef enum MdlPipelineId
 {
+    MDL_PIPELINE_ATOMIC_SKIN_OVER_64_BONES = 0x1001f,
     MDL_PIPELINE_MATFX_DEFAULT = 0x10020,
     MDL_PIPELINE_MATFX_BUMP_MAP = 0x10021,
     MDL_PIPELINE_MATFX_ENV_MAP = 0x10022,
@@ -491,6 +508,8 @@ typedef enum MdlPipelineId
 
 typedef enum MdlStreamState
 {
+    MDL_STREAM_WAIT_OPEN = 0,
+    MDL_STREAM_RETRY_POLL = 1,
     MDL_STREAM_PARSE_CHUNKS = 2,
     MDL_STREAM_WAIT_REQUESTS = 3,
     MDL_STREAM_TEARDOWN = 4,
@@ -498,5 +517,8 @@ typedef enum MdlStreamState
 } MdlStreamState;
 
 #define MDL_TRACK_ENTRY_BORROWED 0x1
+
+/* Upper bound used only by GET_NPC_PC_ID. */
+#define MDL_NPC_PC_ID_SCRIPT_CUTOFF 500
 
 #endif

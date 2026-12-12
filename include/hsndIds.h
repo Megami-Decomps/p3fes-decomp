@@ -1,15 +1,32 @@
 #ifndef HSNDIDS_H
 #define HSNDIDS_H
 
+/* AFS load partitions. Field startup and post-battle restore load V490001 into different partitions. */
+#define HSND_AFS_PARTITION_EVENT_FIELD 2
+#define HSND_AFS_PARTITION_V450001 3
+#define HSND_AFS_PARTITION_V451001 4
+#define HSND_AFS_PARTITION_V452001 5
+#define HSND_AFS_PARTITION_FIELD_BOOT 6
+
+/* First decimal component of sound/v%03d%03d.afs (450 and 490); the second is supplied separately. */
+#define HSND_AFS_MAJOR_BATTLE_VOICE 0x1c2
+#define HSND_AFS_MAJOR_FIELD 0x1ea
+
 /* Names and evidence of the next four enums and the file index: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 
-/* HsndSlotWork::state: one deferred bank load request per bank slot (hsndSlotUpdate). The same slot numbers are the bank argument of the SE calls (HsndBank). */
+/* Outer bank slot: HsndSlotWork in h_snd.c, advanced by hsndSlotUpdate. Inner: sSfdDecodeSlots in
+ * h_sndcom.c shares NEW and READY (0 and 1), but uses 2..8 for upload steps. Each kwlnUpdate runs
+ * H_Cdvd_Read, H_SndCom_UpdateBankSlots (inner), then H_Snd_Update (outer). REQUESTED submits the file or
+ * memory request (file index 0x3e7 for memory); LOADING polls it. H_Snd_LoadBankFile does nothing for a
+ * READY slot with the same file index. A REQUESTED slot is overwritten. In LOADING, memory or a different
+ * file hits K_Assert; the same file is requested again. Inner requests require an idle slot (1);
+ * H_SndCom_PlayCue and H_SndCom_StopCue also require installed status. */
 typedef enum HsndBankSlotState
 {
     HSND_BANK_SLOT_NEW = 0,       /* set by H_Snd_Init / H_SndCom_InitBankSlots; the first update moves it to READY */
-    HSND_BANK_SLOT_READY = 1,     /* the idle / loaded state: H_Snd_IsBankSlotReady and H_SndCom_IsBankSlotReady test it, the request functions only accept a slot in it */
+    HSND_BANK_SLOT_READY = 1,     /* idle/loaded; H_Snd_LoadBankFile does not require it */
     HSND_BANK_SLOT_REQUESTED = 2, /* set by H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory; hsndSlotUpdate then starts the load */
-    HSND_BANK_SLOT_LOADING = 3    /* hsndSlotUpdate waits for H_SndCom_IsBankSlotReady; a new request asserts while it holds */
+    HSND_BANK_SLOT_LOADING = 3    /* hsndSlotUpdate waits for H_SndCom_IsBankSlotReady */
 } HsndBankSlotState;
 
 /* The bank slot index of H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady / H_Snd_StopSeCue and the first argument of sdkSndStartStream.
@@ -22,7 +39,7 @@ typedef enum HsndBank
 } HsndBank;
 
 /* The channel argument of H_Snd_PlayFile / H_Snd_IsChannelPlaying / H_Snd_StopChannelFade / H_Snd_StopChannel; channel 1 has no proposal. The names describe the field and event
- * users: btlSupport.c (the battle voice streams, H_Snd_StartAfsTrack(bank, 4, id), btlVoiceFadeOutStream) and mdlFile.c (the model cues) reuse channels 3 / 4 for other sounds and keep the numbers. */
+ * users. Battle voice and model cues reuse these channels; in particular channel 4 is not always field ambience. */
 typedef enum HsndChannelIndex
 {
     HSND_CHANNEL_BGM = 0,      /* H_Snd_PlayBgm, H_Snd_StopBgm, H_Snd_GetCurrentBgmId and the BGM restart logic all use channel 0 */
@@ -32,6 +49,12 @@ typedef enum HsndChannelIndex
 
 /* File-backed event streams (EVE_*.ADX and battle ADX packets); channel 3 also has unrelated users. */
 #define HSND_CHANNEL_EVENT_ADX 3
+
+/* btlVoiceFadeOutStream targets the channel used by the battle voice request packet. */
+#define HSND_CHANNEL_BATTLE_VOICE 4
+
+/* Message voice tags without an explicit AFS bank. This is not the playback channel. */
+#define HSND_AFS_BANK_MESSAGE_DEFAULT 2
 
 /* HsndStreamTaskWork::state of the 'H_AfsSetProc' task (H_Snd_StreamTaskUpdate). */
 typedef enum HsndStreamTaskState
@@ -81,12 +104,14 @@ typedef enum HsndBseCardSequence
     HSND_BSE_CARD_LOCKED_OR_BLANK = 11,
     HSND_BSE_CARD_CURSE = 12,
     HSND_BSE_LAST_CHANCE_OR_DOUBLE_UP = 13,
-    HSND_BSE_CARD_FADE_OUT = 14
+    HSND_BSE_CARD_FADE_OUT = 14,
+    HSND_BSE_CARD_REVEAL_MOVE = 15
 } HsndBseCardSequence;
 
 /* BSE group 2: battle and field effects. */
 typedef enum HsndBseEffectsSequence
 {
+    HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD = 4,
     HSND_BSE_FIELD_ENEMY_DEFEAT = 8,
     HSND_BSE_AEGIS_SWING_EFFECT = 12,
     HSND_BSE_TURN_POPUP = 15,
@@ -98,7 +123,8 @@ typedef enum HsndBseEffectsSequence
 typedef enum HsndBseFieldSequence
 {
     HSND_BSE_FOLLOWER_REVIVE = 2,
-    HSND_BSE_ENEMY_ALERT = 4
+    HSND_BSE_ENEMY_ALERT = 4,
+    HSND_BSE_ENEMY_SIDESTEP_START = 6
 } HsndBseFieldSequence;
 
 /* Battle SE groups (third sdkSndStartStream argument, before the sequence). */
@@ -114,6 +140,7 @@ typedef enum HsndBseResultsSequence
     HSND_BSE_SKILL_LEARN = 2,
     HSND_BSE_SKILL_SHIFT = 3,
     HSND_BSE_BIRTH_PROMPT = 4,
+    HSND_BSE_BIRTH_PANEL_TURN_START = 5,
     HSND_BSE_BIRTH_EFFECT_START = 6
 } HsndBseResultsSequence;
 
@@ -142,5 +169,27 @@ typedef enum HSfdDecodeState
     HSFD_DECODE_WAIT_SQ = 7,
     HSFD_DECODE_UPLOAD_MEMORY_BANK = 8
 } HSfdDecodeState;
+
+/* Subcommands for synth bank setup, not sound bank IDs. */
+typedef enum HSndBankCommand
+{
+    HSND_BANK_CMD_REGISTER_HD_BD  = 3,
+    HSND_BANK_CMD_LOAD_SYNTH_BANK = 5
+} HSndBankCommand;
+
+#define HSND_SE_SEQUENCE_SELECTOR 10
+
+/* Battle SE group 7. */
+#define HSND_BSE_BAI_PANEL_ENTRANCE 5
+
+/* Common SE directory groups, named for the triggers here. */
+typedef enum HsndComseGroup
+{
+    HSND_COMSE_GROUP_BATTLE_ENTRY         = 3,
+    HSND_COMSE_GROUP_LINK_EXP_AND_PARAMUD = 4
+} HsndComseGroup;
+
+/* Common SE group 4. */
+#define HSND_COMSE_PARAMUD_GAIN_MESSAGE 3
 
 #endif

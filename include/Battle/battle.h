@@ -210,7 +210,7 @@ typedef struct BtlSoundSlot
 // 100 bytes
 typedef struct BtlSoundState
 {
-    u16 bank;             // 0x00
+    u16 nextHitCueSlot;             // 0x00. Next bank-2 cue slot for an ordinary hit (5..8). Resets to 5 and wraps at 9.
     s8 age;               // 0x02. Frames since the last request, -1 when idle
     u8 pad_0003;            // 0x03
     BtlSoundSlot slot[16]; // 0x04
@@ -362,7 +362,7 @@ typedef struct Battle
             union
             {
                 u16 voiceFadeElapsed;              // 0xb58
-                u32 bossNaviLineId; // Provisional name: the AI-script consumer of the native btlAICommandScriptGetBossVoiceCueId (itself provisional) was not read, and the pairing of a character id with its line (character 1 gives record 0xe1 'Junpei-kun seems tired.') is not explained
+                u32 boss1B0PersonaId; // 0xb58. Persona id selected for the current 0x1b0 form (AI command 492).
             };
             union /* tagged: voiceUpdateFunc */
             {
@@ -389,7 +389,7 @@ typedef struct Battle
                     s32 encounter;                 // 0xb5c
                     s32 boss1A8NaviLinePlayed;                  // 0xb60
                 };
-                u16 voiceUses[11];                 // 0xb5c. Times each character has been picked to speak (btlBoss1B0PickLeastUsedPc, indexed by charId); btlBossOnActionCreate1B0 clears it and then sets voiceUses[PC_HERO] (PC_HERO = charId 1, the u16 unk_b5e view below) to 1: the hero is already spoken for
+                u16 voiceUses[11];                 // 0xb5c. 0x1b0 form picks by charId, not speech counts. btlBossOnActionCreate1B0 starts PC_HERO at 1; the picker increments the chosen PC.
                 u32 unk_b5cw; // 0xb5c. Word view of voiceTimer / encounter (two stores: voiceTimer = 0.0f in the 0x1a6 scene, encounter = -1 in btlBossCameraTryReciteFramesErebus)
             };
         };
@@ -399,7 +399,7 @@ typedef struct Battle
     u16 bossCameraFallback;                                   // 0xb78 // Provisional name: 'fallback' is a reading of 'the boss ATTACK_SHORT camera handed over to the regular btlCameraInitStateAttackShort'; observed: 0->1 on the first flip of cam=10 ATTACK_SHORT (forced 0x1a0 plus w1 logs), so the correlation is settled, the word is not
     u8 unkData6c[0x02];
     u32 bossCameraOwnActionId;                                   // 0xb7c
-    u32 bossCameraOwnGeometryApplied;                                   // 0xb80 // Provisional name: what geometry mode 8 of btlCameraSetupActionGeometry means
+    u32 bossCameraOwnGeometryApplied;                                   // 0xb80
     s16 bossCameraSet;                             // 0xb84. Row of gBtlBossCameraStateEntries in use (btlBossGetCameraStateEntry): 0 by default, 1 for encounter 0x1c8, 2 for encounter 0x1ad
     u8 unkData6d[0x02];
     BtlAction* roundUpActions[4];                  // 0xb88. Party actions that can join the all-out attack, filled by btlActionCanRoundUp
@@ -426,6 +426,12 @@ typedef struct Battle
 
 typedef char BtlSizeCheck[(sizeof(Battle) == 0xd70) ? 1 : -1];
 
+/* Battle.flags: combat interval, input and resource gates. */
+#define BTL_FLAG_COMBAT_ACTIVE 0x800 // From turn order start until the fade-out state begins.
+#define BTL_FLAG_RUSH_TOGGLE_ENABLED 0x4000 // Permission to toggle, not the current Rush state.
+#define BTL_FLAG_SOUND_BANK_READY 0x1000000
+#define BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED 0x2000000 // Light and color updates also require BTL_FLAG_LIGHT_OVERRIDE.
+
 typedef enum
 {
     BTLBATTLE_PACKET_SETFLAGS = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_BATTLE, 2),
@@ -439,6 +445,9 @@ typedef struct BtlBattleFlagPacket
 } BtlBattleFlagPacket;
 
 
+/* Encounter bgm is a selector, not a BgmId. With BTL_FLAG_UNK40 set, btlSoundPlayBgm maps 2..8 to BgmId
+ * 27, 28, 29, 30, 31, 113, 114 respectively. Other values select the scenario default (Journey 2, Answer
+ * 106). */
 typedef enum
 {
     BTLENCOUNT_BGM_FULLMOON = 2,

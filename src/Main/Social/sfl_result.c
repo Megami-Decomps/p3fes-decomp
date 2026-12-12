@@ -37,7 +37,6 @@ static const char *const sSflStatNames[6] = // 00684a10
     "Luck",
     0,
 };
-extern void func_0034fe30(float angleX, void* effect, float angleY, float angleZ);
 extern void mdlEffectCommitAndAdvance(void* effect);
 extern void mdlEffectFlushInLayer(void* effect, u32 layer);
 #define datCreateEquipmentPlain datCreateEquipmentPlain
@@ -153,7 +152,7 @@ void brRewardStart(void)
             }
         }
         sflCardStartExit();
-        work->flags |= 0x80;
+        work->flags |= SFL_RESULT_FLAG_CARD_TEXTURES_REQUESTED;
         work->state = 0;
         break;
     case 0:
@@ -1015,19 +1014,19 @@ void brRewardApplySuitCard(void)
             amount = options[option].amount;
             selectedKind = 9;
             break;
-        case 2:
+        case SFL_WAND_OPTION_CHARM:
             amount = options[option].amount;
             selectedKind = 11;
             break;
-        case 3:
+        case SFL_WAND_OPTION_COURAGE:
             amount = options[option].amount;
             selectedKind = 12;
             break;
-        case 4:
+        case SFL_WAND_OPTION_ACADEMICS:
             amount = options[option].amount;
             selectedKind = 10;
             break;
-        case 5:
+        case SFL_WAND_OPTION_EXP:
             amount = options[option].amount;
             selectedKind = 13;
             break;
@@ -1072,14 +1071,14 @@ void brRewardApplySuitCard(void)
                 }
                 break;
             }
-            case 2: {
+            case SFL_CUP_HERO_SP: {
                 if (datGetSp(PC_HERO) < datGetMaxSp(PC_HERO)) {
                     *weight = options[option].weight;
                     total += *weight;
                 }
                 break;
             }
-            case 3: {
+            case SFL_CUP_PARTY_SP: {
                 brRootGetPartyIds(members, &memberCount);
                 for (spMember = 0; spMember < memberCount; spMember++) {
                     if (datGetSp(members[spMember]) < datGetMaxSp(members[spMember]))
@@ -1091,14 +1090,14 @@ void brRewardApplySuitCard(void)
                 }
                 break;
             }
-            case 4: {
+            case SFL_CUP_CURE_HERO_POISON: {
                 if ((datGetBadStatusNoDown(PC_HERO) & UNIT_BADSTATUS_POISON) != 0) {
                     *weight = options[option].weight;
                     total += *weight;
                 }
                 break;
             }
-            case 5: {
+            case SFL_CUP_CURE_PARTY_POISON: {
                 brRootGetPartyIds(members, &memberCount);
                 for (poisonMember = 0; poisonMember < memberCount; poisonMember++) {
                     if ((datGetBadStatusNoDown(members[poisonMember]) & UNIT_BADSTATUS_POISON) != 0)
@@ -1865,7 +1864,7 @@ void brRewardReleaseResources(void)
     s32 i;
     K_ASSERT(sSflResult != NULL, 0x8c);
     work = (SflResultWork*)sSflResult;
-    if ((work->flags & 0x80) != 0) {
+    if ((work->flags & SFL_RESULT_FLAG_CARD_TEXTURES_REQUESTED) != 0) {
         switch (work->mode) {
         case 1:
             for (i = 0; i < work->entryCount; i++) {
@@ -1880,7 +1879,7 @@ void brRewardReleaseResources(void)
                     break;
                 }
             }
-            work->flags |= 0x80;
+            work->flags |= SFL_RESULT_FLAG_CARD_TEXTURES_REQUESTED;
             work->state = 0;
             break;
         case 0:
@@ -1988,7 +1987,7 @@ void brRewardDrawCupCardEffect(void)
     mdlEffectSetPackedColor(work->activeEffect, &color);
     mdlEffectSetUniformScale(work->activeEffect, 1.2f);
     mdlEffectSetChildPositionVec(work->activeEffect, &position.x);
-    func_0034fe30(0.0f, work->activeEffect, 0.0f, 0.0f);
+    mdlEffectSetEulerRotation(work->activeEffect, 0.0f, 0.0f, 0.0f);
     mdlEffectCommitAndAdvance(work->activeEffect);
     mdlEffectFlushInLayer(work->activeEffect, 7);
 }

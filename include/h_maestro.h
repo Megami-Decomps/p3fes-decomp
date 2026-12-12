@@ -19,7 +19,14 @@ typedef struct RwStream RwStream;
 typedef struct Rt2dMaestro Rt2dMaestro;
 typedef struct Rt2dObject Rt2dObject;   // TODO: create 'rt2d.h' file
 
-// 0x80 bytes. Frame/sprite output record inside a Maestro blob.
+/* SPR layout (campD8UpdateSpritePack): a 0x20-byte header then 8-byte directory rows with SPR-relative
+ * offsets at +4. First resourceCount TMX rows (resources[] has 32 slots; count unchecked), then
+ * outputCount rows pointing to 0x80-byte records like this one. campD8SetSprite uses right-1 and bottom-1
+ * for UVs. Quad size is right-left by bottom-top unless overridden per axis; nonzero scales multiply by
+ * xScale/4096 or yScale/4096. x/y at +0x44/+0x48 offset the position. Only the first nonzero extension
+ * (top, bottom, left, right) draws an extra strip. With flags bit 3 clear, use the texture and scale each
+ * channel by 255/128, capped at 255. With it set, skip the texture and that scaling. All users of this
+ * record share the crop and colors. */
 typedef struct MaestroOutputRecord
 {
     u8 pad_0000[0x14];    // 0x00
@@ -61,12 +68,7 @@ typedef struct MaestroBlobEntry
     u32 offset;           // 0x04 offset of the data in the blob
 } MaestroBlobEntry;
 
-// Runtime resource of a Maestro effect (partial): the mode byte sits in bits 8..15 of flags
-typedef struct MaestroRuntimeResource
-{
-    u8 pad_0000[0x50];
-    u32 flags; // 0x50
-} MaestroRuntimeResource;
+struct RwTexture;
 
 // 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_GetCampFontSpritePack / h_perefect2GetCampResource).
 /* GS ALPHA_1 words used by the immediate-mode 2D draws in h_cutin.c. */
@@ -104,12 +106,13 @@ typedef struct MaestroBlobNode
     struct MaestroBlobNode* prev; // 0x1bc
 } MaestroBlobNode;
 
-// 0x34 bytes. One queued 2D sprite: the blob it draws from, the output record index and the placement/colour state the
-// callers write before campD8SubmitSprite().
+/* 0x34-byte sprite node. campD8MakeSprite links it; campD8SetSprite submits the strip immediately.
+ * campD8SubmitSprite unlinks the node, repairs its neighbors and frees it. Do not retain the node after
+ * submission. */
 typedef struct MaestroRenderNode
 {
     struct MaestroRenderNode* next; // 0x00
-    struct MaestroRenderNode* unused4; // 0x04: preceding node
+    struct MaestroRenderNode* prev; // 0x04: preceding node
     MaestroBlobNode* blob;          // 0x08
     s32 outputIndex;                // 0x0c
     f32 x;                          // 0x10
@@ -176,7 +179,7 @@ KwlnTask* uttmxCreateCutInDrawTask(KwlnTask* parent, u32 priority, struct Maestr
 u32 uttmxIsCutInLoaded(KwlnTask* task);
 u32 uttmxStartCutIn(KwlnTask* task);
 u32 uttmxAdvanceCutInFrame(KwlnTask* task);
-void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource);
+void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, struct RwTexture* resource);
 void uttmxSetCutInColorOffset(KwlnTask* task, s16 index, s16 redOffset, s16 greenOffset, s16 blueOffset);
 void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task);
@@ -184,7 +187,7 @@ void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task);
 KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions);
 KwlnTask* H_Maestro_CreateBattleCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensions dimensions);
 KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, MaestroStreamDimensions dimensions, HCdvd* archive);
-KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive);
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, HCdvd* archive);
 u32 H_Maestro_IsCutInLoaded(KwlnTask* task);
 s32 H_Maestro_ReleaseCutInHold(KwlnTask* task);
 void H_Maestro_SetCutInHoldFrame(KwlnTask* task, s16 count);
@@ -198,7 +201,6 @@ void H_Maestro_SetRewindAtEnd(KwlnTask* task, u32 value);
 void H_Maestro_SetNoDeltaTime(KwlnTask* task, u32 noDeltaTime);
 void H_Maestro_LoadCampFontSprites(void);
 void* H_Maestro_GetCampFontSpritePack(s32 font);
-struct RwTexture;
 void H_Maestro_DrawTexturedRect(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,
                    const struct RwTexture* texture);
 void H_Maestro_DrawTexturedRectOriented(s32 orientation, f32 depth, u32 color, f32 x, f32 y,

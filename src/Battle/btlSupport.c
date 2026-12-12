@@ -31,6 +31,7 @@
 #include "hsndIds.h"
 #include "h_cdvdFiles.h"
 #include "Graphics/Model/mdlCueTypes.h"
+#include "Battle/btlEfficacy.h"
 
 
 
@@ -43,9 +44,6 @@ u32 btlVoiceUpdateLoadPacket(void* workData);
 /* Unlock flag id per voice line (-1 when always available). */
 extern code gBtlVoiceSelectors[];
 
-extern u32 func_00524388(const char* text);
-extern u32 func_0053c268(s32 partitionId);
-extern void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
 extern s32 gBtlCharEventFlagIds[];
 extern s32 gBtlVoiceFirstAfsLoaded;
 
@@ -79,8 +77,8 @@ typedef struct BtlSoundUnitCueWork
 } BtlSoundUnitCueWork;
 typedef struct BtlSoundWaitWork
 {
-    u32 result;        /* 0x00 */
-    u32 state;         /* 0x04 */
+    KwlnTask* streamTask; /* 0x00 */
+    u32 state;            /* 0x04 */
 } BtlSoundWaitWork;
 typedef struct BtlSoundThreeCueWork
 {
@@ -200,7 +198,6 @@ extern BtlEncounterChoiceTable gBtlAnalyzeLinesFuuka;
 #pragma push
 #pragma opt_loop_invariants on /* measured: btlVoiceSelectAnalyzeLine nd 41 -> 0 (the table address stays hoisted out of the two scans) */
 /* Pick the analysis line about an enemy: its weaknesses first, then what it nullifies/repels/absorbs. */
-// Provisional name: 'AnalyzeLine': the 81-line body (weakness first, then null/repel/absorb) was only head-read; the two encounter tables it reads (the Mitsuru and Fuuka analysis-line tables) are undecoded
 // FUN_002dbb00
 u32 btlVoiceSelectAnalyzeLine(BtlUnit* unit)
 {
@@ -297,14 +294,14 @@ u32 btlSoundUpdateBankLoadPacket(void* work2)
         gBtl->soundBankCdvd = H_Cdvd_Request(gBtlSupportVoiceBankFiles[work->resource], 0);
         work->state = 2;
         break;
-    case 2:
+    case BTL_TARGET_CD_WAIT_FILE:
         if (H_Cdvd_IsFileLoaded(gBtl->soundBankCdvd) == 0)
             break;
-    case 3:
+    case BTL_TARGET_CD_MARK_BANK:
         fclMiscOrStateFlags((1u << gBtl->soundBank) | 1);
         work->state = 4;
-    case 4:
-        gBtl->flags |= 0x01000000;
+    case BTL_TARGET_CD_READY:
+        gBtl->flags |= BTL_FLAG_SOUND_BANK_READY;
         return 1;
     }
     return 0;
@@ -750,7 +747,7 @@ void btlSoundReset(void)
     s32 empty;
     u8 state;
 
-    gBtl->sound.bank = 5;
+    gBtl->sound.nextHitCueSlot = 5;
     empty = -1;
     gBtl->sound.age = empty;
     i = 0;
@@ -815,7 +812,7 @@ void btlSupportTeardownNoop(void)
 /* Start the battle BGM for the encounter's music id (full moon, Strega, boss, Nyx ...), a default per scenario
  * otherwise; only when Battle flag 0x40 is set. */
 // FUN_002dcd30
-void btlSoundPlayBgm()
+void btlSoundPlayBgm(void)
 {
     BtlEncountTable* encount;
 
@@ -913,6 +910,9 @@ u32 btlSoundUpdateChannelCuePacket(void* workData)
     return 1;
 }
 
+/* Bank 1 cues (bank, slot, set, sequence): btlAction.c requests (1, 12, 2, 7) for absorb and (1, 13, 2, 6)
+ * for repel. Init stops the slot only if the recorded (soundId, param) pair differs. Update starts it only
+ * on a difference, then records the pair with age 0 (expires after three updates). */
 // FUN_002dd100
 BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
 {
@@ -965,7 +965,7 @@ void btlSoundInitSkillSEPacket(void* work)
 
     packet = (BtlSoundPacketSkillSE*)work;
 
-    if (!(packet->flags & BTLSOUND_SKILLSE_FLAG_UNK01))
+    if (!(packet->flags & BTLSOUND_SKILLSE_DEFER_REQUEST))
     {
         sprintf(buffer, "%s%03X.se", "skill/", packet->skillId);
         packet->cdvd = H_Cdvd_Request(buffer, HCDVD_FILENORMAL);
@@ -985,12 +985,12 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
 {
     BtlSoundPacketSkillSE* packet = (BtlSoundPacketSkillSE*)work;
     char buffer[128];
-    void* file1;
-    void* file2;
-    void* file3;
-    u32 file1Size;
-    u32 file2Size;
-    u32 file3Size;
+    void* hdData;
+    void* bdData;
+    void* sqData;
+    u32 hdSize;
+    u32 bdSize;
+    u32 sqSize;
     s32 i;
 
     if (packet->cdvd == NULL)
@@ -1001,6 +1001,9 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
 
     switch (packet->state)
     {
+    /* Stop bank 2 cue slots 4..9. H_Snd_LoadBankFromMemory borrows the HD/BD/SQ entries of skill/NNN.se,
+     * so keep the archive request alive until slot 2 is ready. Only the pass starting the bank load
+     * increments the timer; the early returns skip it. */
     case 1:
         if (!H_Cdvd_IsFileLoaded(packet->cdvd))
         {
@@ -1013,10 +1016,10 @@ u32 btlSoundUpdateSkillSEPacket(void* work)
             H_Snd_StopSeCue(HSND_BANK_DYNAMIC, (s16)i);
         }
 
-        file1 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_HD, &file1Size);
-        file2 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_BD, &file2Size);
-        file3 = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_SQ, &file3Size);
-        H_Snd_LoadBankFromMemory(HSND_BANK_DYNAMIC, file1, file1Size, file2, file2Size, file3, file3Size);
+        hdData = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_HD, &hdSize);
+        bdData = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_BD, &bdSize);
+        sqData = H_Cdvd_ArchiveGetFile(packet->cdvd, HSND_BANK_FILE_SQ, &sqSize);
+        H_Snd_LoadBankFromMemory(HSND_BANK_DYNAMIC, hdData, hdSize, bdData, bdSize, sqData, sqSize);
         packet->state = 2;
         break;
     case 2:
@@ -1050,6 +1053,10 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
 }
 
 /* Recovered battle-misc harvest: 0x002DD8E0-0x002E2A60 */
+/* sdkSndStartStream(bank, cueSlot, setNumber, sequenceNumber). State 0 (cast): (2, 4, 0, 0), not throttled
+ * here. State 1 (ordinary hit): (2, nextHitCueSlot, 0, 1) only if sound.age == -1, then set age to 0 and
+ * advance the slot. Otherwise drop the request. btlSoundUpdate expires sound.age and each slot age after
+ * three updates. */
 // FUN_002dd510
 u32 btlSoundUpdateCueQueuePacket(void* workData)
 {
@@ -1065,12 +1072,12 @@ u32 btlSoundUpdateCueQueuePacket(void* workData)
         if (gBtl->sound.age == -1)
         {
             u16 nextState;
-            sdkSndStartStream(HSND_BANK_DYNAMIC, (s16)gBtl->sound.bank, 0, (s16)state);
+            sdkSndStartStream(HSND_BANK_DYNAMIC, (s16)gBtl->sound.nextHitCueSlot, 0, (s16)state);
             gBtl->sound.age = 0;
-            nextState = ++(gBtl->sound.bank);
+            nextState = ++(gBtl->sound.nextHitCueSlot);
             if (nextState >= 9)
             {
-                gBtl->sound.bank = 5;
+                gBtl->sound.nextHitCueSlot = 5;
             }
         }
         break;
@@ -1103,7 +1110,7 @@ u32 btlSoundLoadStream(void* workData)
 // FUN_002dd690
 BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
 {
-    u32 length = func_00524388(streamName);
+    u32 length = strlen(streamName);
     BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_STREAM, length + 8);
     BtlSoundStreamWork* work;
 
@@ -1232,38 +1239,38 @@ BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit)
 void btlVoiceLoadAfs(void)
 {
     char path[256];
-    u32 state;
+    s32 state;
     void* memory;
     void* thirdMemory;
     memory = RwMalloc(0xacc, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c2, 1);
-    H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
+    H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V450001, path, 0, memory);
     while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V450)) != 3)
     {
         if (state == HSND_AFS_STATUS_RETRY)
         {
-            H_Cdvd_StartAfsLoad((void*)(uintptr_t)3, path, 0, memory);
+            H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V450001, path, 0, memory);
         }
     }
     gBtlVoiceFirstAfsLoaded = 1;
     memory = RwMalloc(0x540, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c3, 1);
-    H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
+    H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V451001, path, 0, memory);
     while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V451)) != 3)
     {
         if (state == HSND_AFS_STATUS_RETRY)
         {
-            H_Cdvd_StartAfsLoad((void*)(uintptr_t)4, path, 0, memory);
+            H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V451001, path, 0, memory);
         }
     }
     thirdMemory = RwMalloc(0xa0c, 0x40000);
     sprintf(path, "sound/v%03d%03d.afs", 0x1c4, 1);
-    H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
+    H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V452001, path, 0, thirdMemory);
     while ((state = func_0053c268(BTLVOICE_AFS_SLOT_V452)) != 3)
     {
         if (state == HSND_AFS_STATUS_RETRY)
         {
-            H_Cdvd_StartAfsLoad((void*)(uintptr_t)5, path, 0, thirdMemory);
+            H_Cdvd_StartAfsLoad(HSND_AFS_PARTITION_V452001, path, 0, thirdMemory);
         }
     }
     gBtlVoiceAfsLoaded = 1;
@@ -1279,7 +1286,7 @@ void btlVoicePlayActionVoice(u32 id)
 // FUN_002ddbe0
 void btlVoiceFadeOutStream(void)
 {
-    H_Snd_StopChannelFade(4, 0, 8);
+    H_Snd_StopChannelFade(HSND_CHANNEL_BATTLE_VOICE, 0, 8);
 }
 
 // FUN_002ddc10
@@ -3250,7 +3257,7 @@ u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 
 /* Declaration notes: these raw FUN/LAB/DAT symbols are retained where no canonical
  * target-module API has been established.  btlPacketCreate is btlPacketCreate;
- * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/FUN_003005e0 are datCalc status/dead,
+ * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/datCalcHasSkill are datCalc status/dead,
  * low-HP, and skill queries; datCalcGetLevel/datCalcGetHp/datCalcGetMaxHp are the
  * datCalc level/HP/max-HP queries.  FUN_00174800/FUN_00174a90 map to the
  * persona getters, FUN_0016c4f0/FUN_0016c5f0/FUN_0016c970/datGetPhysicalCondition/
@@ -3914,7 +3921,7 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
 {
     BtlSoundWaitWork* work = workData;
     void* buffer;
-    s32 handle;
+    KwlnTask* handle;
 
     if (work->state == 0)
     {
@@ -3922,21 +3929,21 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
         {
             buffer = RwMalloc(0xacc, rwMEMHINTDUR_GLOBAL);
             gBtl->voicePlayback.buffer = buffer;
-            handle = FUN_0010a770(
+            handle = H_Snd_CreateStreamTask(
                 gBtl->btlTask,
                 gBtl->voicePlayback.bank,
                 gBtl->voicePlayback.buffer,
-                4, 0x1c2, 1);
-            work->result = handle;
+                4, HSND_AFS_MAJOR_BATTLE_VOICE, 1);
+            work->streamTask = handle;
         }
         else
         {
-            work->result = 0;
+            work->streamTask = NULL;
         }
         work->state = 1;
     }
-    if (work->result != 0) {
-        if (FUN_0010a720(work->result) != 0) {
+    if (work->streamTask != NULL) {
+        if (H_Snd_StreamTaskIsFinished(work->streamTask) != 0) {
             gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
             return 1;
         }
@@ -3956,7 +3963,7 @@ BtlPacket* btlVoiceCreateLoadPacket(void)
     packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
     packet->updateFunc = btlVoiceUpdateLoadPacket;
     work = (BtlSoundWaitWork*)packet->workData;
-    work->result = 0;
+    work->streamTask = NULL;
     work->state = 0;
     return packet;
 }

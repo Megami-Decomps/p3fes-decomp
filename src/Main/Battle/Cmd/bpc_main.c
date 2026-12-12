@@ -37,8 +37,6 @@ typedef unsigned int ulong;
 extern const char* datPersonaGetFullName(s16 id);
 
 
-// Typed aliases preserve the established ABI of unrelated callers.
-extern int func_0029a1d0(int unit);
 extern u32 datIsCharIdBitSet(u16 charId);
 extern int printf(const char* format, ...);
 
@@ -307,7 +305,7 @@ void bpcDrawEntries(void)
             if ((entry->flags & BPC_ENTRY_PROJECTION_FAILED) != 0) {
                 continue;
             }
-            if ((entry->flags & 1) != 0) {
+            if ((entry->flags & BPC_ENTRY_REFLECT_BADGE) != 0) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x2c)));
                 RpSkyRenderStateSet(3, (void*)0x71801);
                 RpSkyRenderStateSet(2, (void*)0x48);
@@ -425,7 +423,7 @@ void bpcDrawEntries(void)
             if ((work->flags & BPC_FLAG_SUPPORT_SCAN) != 0) {
                 switch (work->affinityStates[0]) {
                 case 1:
-                case 2:
+                case BPC_MODIFIER_DOWN_ICON:
                     frame = bpTexGetFrame(statusAtlas, 0x3b);
                     break;
                 case 0:
@@ -441,7 +439,7 @@ void bpcDrawEntries(void)
                 }
                 switch (work->affinityStates[1]) {
                 case 1:
-                case 2:
+                case BPC_MODIFIER_DOWN_ICON:
                     frame = bpTexGetFrame(statusAtlas, 0x3d);
                     break;
                 case 0:
@@ -457,7 +455,7 @@ void bpcDrawEntries(void)
                 }
                 switch (work->affinityStates[2]) {
                 case 1:
-                case 2:
+                case BPC_MODIFIER_DOWN_ICON:
                     frame = bpTexGetFrame(statusAtlas, 0x3f);
                     break;
                 case 0:
@@ -1001,7 +999,7 @@ void bpcUpdateAffinitySprites(void)
         bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
         bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x11));
         break;
-    case 2:
+    case BPC_MODIFIER_DOWN_ICON:
         bpTexSetQuadFrame(&work->affinitySprites[0], bpTexGetFrame(tex1, 0x3b));
         bpTexSetQuadFrame(&work->modifierSprites[0], bpTexGetFrame(tex3, 0x12));
         break;
@@ -1018,7 +1016,7 @@ void bpcUpdateAffinitySprites(void)
         bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
         bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x11));
         break;
-    case 2:
+    case BPC_MODIFIER_DOWN_ICON:
         bpTexSetQuadFrame(&work->affinitySprites[1], bpTexGetFrame(tex1, 0x3d));
         bpTexSetQuadFrame(&work->modifierSprites[1], bpTexGetFrame(tex3, 0x12));
         break;
@@ -1035,7 +1033,7 @@ void bpcUpdateAffinitySprites(void)
         bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
         bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x11));
         break;
-    case 2:
+    case BPC_MODIFIER_DOWN_ICON:
         bpTexSetQuadFrame(&work->affinitySprites[2], bpTexGetFrame(tex1, 0x3f));
         bpTexSetQuadFrame(&work->modifierSprites[2], bpTexGetFrame(tex3, 0x12));
         break;
@@ -1106,7 +1104,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     case 0:
         datUnit = unit->datUnit;
         if (datCalcHasBarrierAgainstSkill(datUnit, work->skillId) != 0) {
-            entry->flags |= 1;
+            entry->flags |= BPC_ENTRY_REFLECT_BADGE;
         }
         if ((work->flags & BPC_FLAG_THIRD_EYE) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
             !(gBtlEnemyDataTable[unit->datUnit->id].analyzeFlags & 0x20))) {
@@ -1259,7 +1257,7 @@ void bpcPopulateEntries(void)
         for (unit2 = battle->unitLists[UNIT_GENUS_EC].head; unit2 != NULL; unit2 = unit2->next)
         {
             if (((~unit2->flags3 & 8) == 0) &&
-                ((found = (BtlAction *)func_0029a1d0((int)unit2)) != NULL) &&
+                ((found = btlActionFindByUnit(unit2)) != NULL) &&
                 ((found->activeFlags & BTLACTION_ACTIVE_IN_BATTLE) != 0))
             {
                 bpcInitEntry(&work->entries[count], unit2->id);
@@ -1521,7 +1519,7 @@ void bpcDraw(void)
     cursorAtlas = bpResGetTexture(5);
     affinityAtlas = bpResGetTexture(3);
     if ((~work->flags & 0x100) != 0) {
-        work->flags |= 0x100;
+        work->flags |= BPC_FLAG_DRAW_STARTED;
     }
     entryIndex = 0;
     for (; entryIndex < (s32)work->entryCount; entryIndex++) {

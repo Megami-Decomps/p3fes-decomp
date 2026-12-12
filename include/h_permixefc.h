@@ -17,4 +17,6 @@ void h_permixefcSetPartyPanelMode(KwlnTask* task, s32 pcId, s32 mode);
 void h_permixefcSetPartyPanelVisible(KwlnTask* partyPanelTask, s32 visible);
 void h_permixefcSetAreaPanelVisible(KwlnTask* task, u32 visible);
 
+#define PARTY_PNL_TRANSITION_AFTER_SLIDE_IN 3
+
 #endif

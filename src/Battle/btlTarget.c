@@ -1,4 +1,5 @@
 #include "Battle/btlAIPickTable.h"
+#include "Event/Fcl/fclRound2Ids.h"
 #include "Battle/btlSkillData.h"
 #include "Battle/btlMessageIds.h"
 #include "Battle/btlTarget.h"
@@ -45,9 +46,6 @@
 
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
                          u16 skillId, u32 swapSides);
-extern f32 FUN_004c6af0(f32* vector);
-extern f32 FUN_0052e9e8(f32 value);
-extern f32 FUN_0052ea18(f32 x, f32 y);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern u8* gBtlShuffleChances;
 /* Private helper; every caller is in this file. */
@@ -330,13 +328,12 @@ u32 btlScrCmdMoveCameraToStoredPoints(void)
 // FUN_002D10F0
 u32 btlTargetScriptEnqueue(void)
 {
-  extern BtlPacket* func_002db890(void);
   u32 selector;
   u32 value;
   BtlPacket* packet;
   selector = scrGetIntPara(0);
   value = scrGetIntPara(1);
-  packet = func_002db890();
+  packet = btlTargetCreateEmptyPacket();
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
   packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD,selector);
@@ -348,11 +345,10 @@ u32 btlTargetScriptEnqueue(void)
 // FUN_002D1180
 u32 btlTargetScriptEnqueueS32(void)
 {
-  extern BtlPacket* func_002db890(void);
   u32 value;
   BtlPacket* packet;
   value = scrGetIntPara(0);
-  packet = func_002db890();
+  packet = btlTargetCreateEmptyPacket();
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
   return 1;
@@ -369,7 +365,7 @@ u32 btlScrCmdEnableRushToggle(void)
   
   result = btlTargetCanToggleRush();
   if (result == 1) {
-    gBtl->flags = gBtl->flags | 0x4000;
+    gBtl->flags = gBtl->flags | BTL_FLAG_RUSH_TOGGLE_ENABLED;
   }
   return 1;
 }
@@ -384,7 +380,7 @@ u32 btlScrCmdDisableRushToggle(void)
   
   result = btlTargetCanToggleRush();
   if (result == 1) {
-    gBtl->flags = gBtl->flags & 0xffffbfff;
+    gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_RUSH_TOGGLE_ENABLED;
     btlTargetStopRush();
   }
   return 1;
@@ -486,7 +482,7 @@ u32 btlScrCmdGetScriptVar(void)
 
 /* Declaration notes: these raw FUN/LAB/DAT symbols are retained where no canonical
  * target-module API has been established.  btlPacketCreate is btlPacketCreate;
- * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/FUN_003005e0 are datCalc status/dead,
+ * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/datCalcHasSkill are datCalc status/dead,
  * low-HP, and skill queries; datCalcGetLevel/datCalcGetHp/datCalcGetMaxHp are the
  * datCalc level/HP/max-HP queries.  FUN_00174800/datPersonaGetHeroPersona map to the
  * persona getters, FUN_0016c4f0/FUN_0016c5f0/FUN_0016c970/datGetPhysicalCondition/
@@ -665,7 +661,7 @@ void btlTargetStartRush(void)
 {
     if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) == 0) {
         gBtl->flags |= BTL_FLAG_AUTO_BATTLE;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 3);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, NMUI_SOUND_CUE_3);
         bpRootShowRushSpinner();
     }
 }
@@ -675,7 +671,7 @@ void btlTargetStopRush(void)
 {
     if ((gBtl->flags & BTL_FLAG_AUTO_BATTLE) != 0) {
         gBtl->flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, 4);
+        sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0F, 0, NMUI_SOUND_CLOSE);
         bpRootHideRushSpinner();
     }
 }
@@ -695,13 +691,13 @@ static inline void btlTargetSetRushMode(u32* flags, u32 currentMode, u32 enabled
     if (enabled) {
         if (currentMode == 0) {
             *flags |= BTL_FLAG_AUTO_BATTLE;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 3);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, NMUI_SOUND_CUE_3);
             bpRootShowRushSpinner();
         }
     } else {
         if (currentMode != 0) {
             *flags &= ~(u32)BTL_FLAG_AUTO_BATTLE;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, 4);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0x0f, 0, NMUI_SOUND_CLOSE);
             bpRootHideRushSpinner();
         }
     }
@@ -837,7 +833,7 @@ void btlTargetBlendVectors(RtQuat* rotation, const RwV3d* from, const RwV3d* to)
     deltaZ = to->z - from->z;
     angle = 0.0f;
     if (deltaX != 0.0f || deltaZ != 0.0f) {
-        angle = 57.29578f * FUN_0052ea18(deltaX, deltaZ);
+        angle = 57.29578f * atan2f(deltaX, deltaZ);
     }
     RtQuatRotate(rotation, &gBtlAxisY, angle, rwCOMBINEREPLACE);
 }
@@ -876,7 +872,7 @@ f32 btlTargetQuatAngle(const RtQuat* left, const RtQuat* right)
               left->imag.z * -right->imag.z;
         dot += left->real * -right->real;
     }
-    return FUN_0052e9e8(dot) * 2.0f;
+    return acosf(dot) * 2.0f;
 }
 
 /* Distance of a point from the line through a and b; the foot of the perpendicular is written to projected when given. */
@@ -1370,10 +1366,10 @@ typedef BtlTargetNode BtlTargetRouteNode;
 // FUN_002D2F50
 u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
 {
-    f32 linkedDelta[2];
-    f32 fixedDelta[2];
-    f32 startDelta[2];
-    f32 goalDelta[2];
+    RwV2d linkedDelta;
+    RwV2d fixedDelta;
+    RwV2d startDelta;
+    RwV2d goalDelta;
     f32 distance;
     BtlTargetObstacle *obstacle;
     s32 count;
@@ -1393,9 +1389,9 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
                 continue;
             if (btlTargetIsLinkBlocked(node, neighbor) != 0)
                 continue;
-            linkedDelta[0] = node->pos.x - obstacle->corners[index].pos.x;
-            linkedDelta[1] = node->pos.y - obstacle->corners[index].pos.y;
-            distance = FUN_004c6af0(linkedDelta);
+            linkedDelta.x = node->pos.x - obstacle->corners[index].pos.x;
+            linkedDelta.y = node->pos.y - obstacle->corners[index].pos.y;
+            distance = RwV2dLength(&linkedDelta);
             node->distances[(u16)count] = distance;
             node->neighbors[(u16)count] = neighbor;
             count = (u16)(count + 1);
@@ -1411,26 +1407,26 @@ u32 btlTargetCollectNodeNeighbors(BtlTargetNode *node, float threshold)
             continue;
         {
             BtlTargetNode *candidate = &gBtl->partyNodes[index];
-            fixedDelta[0] = node->pos.x - candidate->pos.x;
-            fixedDelta[1] = node->pos.y - candidate->pos.y;
+            fixedDelta.x = node->pos.x - candidate->pos.x;
+            fixedDelta.y = node->pos.y - candidate->pos.y;
         }
-        distance = FUN_004c6af0(fixedDelta);
+        distance = RwV2dLength(&fixedDelta);
         node->distances[(u16)count] = distance;
         node->neighbors[(u16)count] = &gBtl->partyNodes[index];
         count = (u16)(count + 1);
     }
     if (&gBtl->routeStart != node && btlTargetIsLinkBlocked(node, &gBtl->routeStart) == 0) {
-        startDelta[0] = node->pos.x - gBtl->routeStart.pos.x;
-        startDelta[1] = node->pos.y - gBtl->routeStart.pos.y;
-        distance = FUN_004c6af0(startDelta);
+        startDelta.x = node->pos.x - gBtl->routeStart.pos.x;
+        startDelta.y = node->pos.y - gBtl->routeStart.pos.y;
+        distance = RwV2dLength(&startDelta);
         node->distances[(u16)count] = distance;
         node->neighbors[(u16)count] = &gBtl->routeStart;
         count = (u16)(count + 1);
     }
     if (&gBtl->routeGoal != node && btlTargetIsLinkBlocked(node, &gBtl->routeGoal) == 0) {
-        goalDelta[0] = node->pos.x - gBtl->routeGoal.pos.x;
-        goalDelta[1] = node->pos.y - gBtl->routeGoal.pos.y;
-        distance = FUN_004c6af0(goalDelta);
+        goalDelta.x = node->pos.x - gBtl->routeGoal.pos.x;
+        goalDelta.y = node->pos.y - gBtl->routeGoal.pos.y;
+        distance = RwV2dLength(&goalDelta);
         node->distances[(u16)count] = distance;
         node->neighbors[(u16)count] = &gBtl->routeGoal;
         count = (u16)(count + 1);
@@ -2104,8 +2100,8 @@ static inline s32 btlTargetRouteInClosedList(BtlTargetRouteNode *scan, BtlTarget
 // FUN_002D48C0
 u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* end, f32 radius)
 {
-    f32 startDelta[2];
-    f32 goalDelta[2];
+    RwV2d startDelta;
+    RwV2d goalDelta;
     Battle *battle;
     BtlTargetNode *node;
     f32 x;
@@ -2150,9 +2146,9 @@ u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* e
     gBtl->closedList = NULL;
     gBtl->routeStart.g = 0.0f;
     battle = gBtl;
-    startDelta[0] = battle->routeStart.pos.x - battle->routeGoal.pos.x;
-    startDelta[1] = battle->routeStart.pos.y - battle->routeGoal.pos.y;
-    gBtl->routeStart.f = FUN_004c6af0(startDelta);
+    startDelta.x = battle->routeStart.pos.x - battle->routeGoal.pos.x;
+    startDelta.y = battle->routeStart.pos.y - battle->routeGoal.pos.y;
+    gBtl->routeStart.f = RwV2dLength(&startDelta);
     gBtl->routeStart.parent = NULL;
     battle = gBtl;
     battle->routeStart.openNext = battle->openList;
@@ -2176,9 +2172,9 @@ u32 btlTargetFindRoute(BtlTargetRoute* route, const RwV2d* start, const RwV2d* e
             node->neighbors[index]->g = cost;
             node->neighbors[index]->f = cost;
             battle = gBtl;
-            goalDelta[0] = node->neighbors[index]->pos.x - battle->routeGoal.pos.x;
-            goalDelta[1] = node->neighbors[index]->pos.y - battle->routeGoal.pos.y;
-            node->neighbors[index]->f += FUN_004c6af0(goalDelta);
+            goalDelta.x = node->neighbors[index]->pos.x - battle->routeGoal.pos.x;
+            goalDelta.y = node->neighbors[index]->pos.y - battle->routeGoal.pos.y;
+            node->neighbors[index]->f += RwV2dLength(&goalDelta);
             node->neighbors[index]->parent = node;
             if (inClosed != 0) {
                 BtlTargetNode **head;
@@ -2698,11 +2694,9 @@ typedef struct BtlActionResolution
 typedef char BtlActionResolution_size_must_be_0x1c[sizeof(BtlActionResolution) == 0x1c ? 1 : -1];
 
 // FUN_002d5dc0
-void btlTargetResultReset(void* first)
+void btlTargetResultReset(BtlTargetResult* record)
 {
-    BtlTargetResult* record = first;
-
-    memset(record, 0, 0x1c);
+    memset(record, 0, sizeof(*record));
     record->damageType = -1;
 }
 
@@ -3017,7 +3011,7 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
         result = 1;
         if (third == 0 ||
             ((gBtlCharRecords[unit->charId].flags & 0x10) != 0) ||
-            ((gBtlCommandRecords[id].flags & 1) == 0))
+            ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0))
         {
             result = 0;
         }

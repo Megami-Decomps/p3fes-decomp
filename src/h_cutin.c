@@ -105,7 +105,7 @@ typedef struct MaestroStreamWork
 {
     s32 state; // MaestroStreamState
     s32 resourceIndex;
-    void* resources[40];
+    RwTexture* resources[40];
     s16 dimensions[4];
     KwlnTask* resourceTask;
     s32 frameIndex;
@@ -616,10 +616,10 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
         u32 finished;
         work->resources[work->resourceIndex] = hsfdAsyncTakeResult(work->stream, &finished, 0);
         if (finished) {
-            MaestroRuntimeResource* resource;
+            RwTexture* resource;
             work->stream = NULL;
             resource = work->resources[work->resourceIndex];
-            resource->flags = (resource->flags & ~0xff00) | 0x3300;
+            resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
             work->resourceIndex++;
             work->state = MAESTRO_STREAM_NEXT_RESOURCE;
         }
@@ -716,7 +716,7 @@ void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task)
 {
     MaestroStreamWork* work;
     s32 i;
-    void** slot;
+    RwTexture** slot;
     work = (MaestroStreamWork*)task->workData;
     if (work->stream != NULL)
     {
@@ -849,7 +849,7 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, Mae
 
 /* Create a battle cut-in player over an opened archive with an explicit task priority (also used for its draw child). */
 // FUN_00111380
-KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, void* archive)
+KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask* parent, u32 priority, MaestroStreamDimensions dimensions, HCdvd* archive)
 {
     KwlnTask* task;
     MaestroStreamWork* work;
@@ -872,7 +872,7 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask*
     work->createCustomPriorityTask = true;
     work->resourceTaskPriority = priority;
     work->useCdvd = false;
-    work->cdvd = (HCdvd*)archive;
+    work->cdvd = archive;
     work->useCdvd = false;
     return task;
 }
@@ -1504,51 +1504,51 @@ void* campD8LoadSpritePackFromMemory(void* source)
 }
 /* Free a sprite pack: unlink it, destroy its rasters, file request and output records. */
 // FUN_001124B0
-void campD8FreeSpritePack(void* node)
+void campD8FreeSpritePack(MaestroBlobNode* node)
 {
-    MaestroBlobNode* spritePack = (MaestroBlobNode*)node;
     s32 i;
 
-    if (spritePack->prev == NULL)
+    if (node->prev == NULL)
     {
-        if (spritePack->next == NULL)
+        if (node->next == NULL)
         {
             gCampD8SpritePackList = NULL;
         }
         else
         {
-            gCampD8SpritePackList = spritePack->next;
+            gCampD8SpritePackList = node->next;
             gCampD8SpritePackList->prev = NULL;
-            spritePack->next->prev = NULL;
+            node->next->prev = NULL;
         }
     }
     else
     {
-        spritePack->prev->next = spritePack->next;
-        if (spritePack->next != NULL)
+        node->prev->next = node->next;
+        if (node->next != NULL)
         {
-            spritePack->next->prev = spritePack->prev;
+            node->next->prev = node->prev;
         }
     }
     i = 0;
     while (i < 32)
     {
-        if (((MaestroBlobNode*)node)->resources[i] != NULL)
+        RwRaster **slot = &node->resources[i];
+        if (*slot != NULL)
         {
-            func_004cde90(((MaestroBlobNode*)node)->resources[i]);
-            ((MaestroBlobNode*)node)->resources[i] = NULL;
+            func_004cde90(*slot);
+            *slot = NULL;
         }
         i++;
     }
-    if (spritePack->cdvd != NULL)
+    if (node->cdvd != NULL)
     {
-        H_Cdvd_Destroy(spritePack->cdvd);
-        spritePack->cdvd = NULL;
+        H_Cdvd_Destroy(node->cdvd);
+        node->cdvd = NULL;
     }
-    if (spritePack->output != NULL)
+    if (node->output != NULL)
     {
-        RwFree(spritePack->output);
-        spritePack->output = NULL;
+        RwFree(node->output);
+        node->output = NULL;
     }
     RwFree(node);
 }
@@ -2774,13 +2774,13 @@ MaestroRenderNode* campD8MakeSprite(MaestroRenderNode* prev, MaestroBlobNode* bl
     if (prev == NULL) {
         if (gMaestroRenderList == NULL) {
             gMaestroRenderList = node;
-            node->unused4 = NULL;
+            node->prev = NULL;
         } else {
             tail = gMaestroRenderList;
             while (1) {
                 if (tail->next == NULL) {
                     tail->next = node;
-                    node->unused4 = tail;
+                    node->prev = tail;
                     break;
                 }
                 tail = tail->next;
@@ -2788,7 +2788,7 @@ MaestroRenderNode* campD8MakeSprite(MaestroRenderNode* prev, MaestroBlobNode* bl
         }
     } else {
         prev->next = node;
-        node->unused4 = prev;
+        node->prev = prev;
     }
     return node;
 }
@@ -2796,16 +2796,16 @@ static inline void maestroSpriteFree(MaestroRenderNode* node)
 {
     MaestroRenderNode* prev;
 
-    prev = node->unused4;
+    prev = node->prev;
     if (prev == NULL) {
         gMaestroRenderList = node->next;
         if (gMaestroRenderList != NULL) {
-            gMaestroRenderList->unused4 = NULL;
+            gMaestroRenderList->prev = NULL;
         }
     } else {
         prev->next = node->next;
         if (node->next != NULL) {
-            node->next->unused4 = prev;
+            node->next->prev = prev;
         }
     }
     RwFree(node);

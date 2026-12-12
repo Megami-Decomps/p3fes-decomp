@@ -236,22 +236,11 @@ typedef struct PerEfcMixraidHeader
     HCdvd* cdvd;               // 0x40
 } PerEfcMixraidHeader;
 
-// The work block is three 0x364-byte entries; the task header sits at the start of the first one.
-typedef struct PerEfcMixraidEntry
-{
-    PerEfcMixraidHeader header;       // 0x00 (meaningful in entries[0] only)
-    u8 archive[0x110];         // 0x44. Archive record handed to H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority (entries[0..2])
-    void* cache;               // 0x154
-    u8 pad_0158[4];
-    u32 cacheSize;             // 0x15c
-    u8 pad_0160[0x204];
-} PerEfcMixraidEntry;
-
-// 0xa74 bytes. Work of the "H_PerEfcMixraidDraw" task (the fusion-spell cut-in): the task header is entries[0].header.
+/* Fusion-spell cut-in: each player borrows one embedded archive request. */
 typedef struct PerEfcMixraidWork
 {
-    PerEfcMixraidEntry entries[3];
-    u8 pad_0a2c[0x44];
+    PerEfcMixraidHeader header; // 0x00
+    HCdvd archive[3];           // 0x44
     s32 timer;                 // 0xa70
 } PerEfcMixraidWork;
 typedef char PerEfcMixraidWorkSizeCheck[(sizeof(PerEfcMixraidWork) == 0xa74) ? 1 : -1];
@@ -459,7 +448,7 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
     s32 alpha;
 
     work = (PerEfcMixraidWork*)task->workData;
-    header = &work->entries[0].header;
+    header = &work->header;
     switch (header->state)
     {
     case MIXRAID_PICK_FILE:
@@ -529,8 +518,8 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
         {
             for (i = 0; i < 3; i++)
             {
-                work->entries[i].cache = H_Cdvd_ArchiveGetFile(header->cdvd, i + 4, &work->entries[i].cacheSize);
-                H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->entries[i].cache);
+                work->archive[i].fileMemory = H_Cdvd_ArchiveGetFile(header->cdvd, i + 4, &work->archive[i].fileSize);
+                H_Cdvd_CacheAddArchiveEntries("battle/cutin/", work->archive[i].fileMemory);
             }
             dimensions.values[0] = 0x29;
             dimensions.values[1] = 1;
@@ -544,14 +533,14 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
                 dimensions.values[2] = 11;
                 dimensions.values[3] = header->index - 9;
             }
-            header->tasks[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[1].archive);
+            header->tasks[0] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, &work->archive[1]);
             dimensions.values[1] = 2;
-            header->tasks[1] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[2].archive);
+            header->tasks[1] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, &work->archive[2]);
             dimensions.values[0] = 0x29;
             dimensions.values[1] = 1;
             dimensions.values[2] = 10;
             dimensions.values[3] = 0;
-            header->tasks[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, work->entries[0].archive);
+            header->tasks[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, &work->archive[0]);
             header->state = MIXRAID_STARTING_MOVIES;
         }
         break;
@@ -692,24 +681,24 @@ void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task)
 
     for (cacheIndex = 0; cacheIndex < 3; cacheIndex++)
     {
-        if (work->entries[cacheIndex].cache != NULL)
+        if (work->archive[cacheIndex].fileMemory != NULL)
         {
-            H_Cdvd_CacheRemove(work->entries[cacheIndex].cache);
+            H_Cdvd_CacheRemove(work->archive[cacheIndex].fileMemory);
         }
-        work->entries[cacheIndex].cache = NULL;
+        work->archive[cacheIndex].fileMemory = NULL;
     }
     for (resourceIndex = 0; resourceIndex < 4; resourceIndex++)
     {
-        if (work->entries[0].header.resources[resourceIndex] != NULL)
+        if (work->header.resources[resourceIndex] != NULL)
         {
-            RwTextureDestroy(work->entries[0].header.resources[resourceIndex]);
-            work->entries[0].header.resources[resourceIndex] = NULL;
+            RwTextureDestroy(work->header.resources[resourceIndex]);
+            work->header.resources[resourceIndex] = NULL;
         }
     }
-    if (work->entries[0].header.cdvd != NULL)
+    if (work->header.cdvd != NULL)
     {
-        H_Cdvd_Destroy(work->entries[0].header.cdvd);
-        work->entries[0].header.cdvd = NULL;
+        H_Cdvd_Destroy(work->header.cdvd);
+        work->header.cdvd = NULL;
     }
     RwFree(work);
 }
@@ -718,7 +707,7 @@ void h_permixefcDestroyPerEfcMixraidDrawTask(KwlnTask* task)
 // FUN_0018B360
 s32 h_permixefcIsPerEfcMixraidReady(KwlnTask* mixraidTask)
 {
-    return (s32)((PerEfcMixraidWork*)mixraidTask->workData)->entries[0].header.state > 3;
+    return (s32)((PerEfcMixraidWork*)mixraidTask->workData)->header.state > 3;
 }
 
 /* Starts the fusion-spell cut-in once it is loaded (state 4): unpauses its three Maestro tasks, sets its timer to -2
@@ -729,14 +718,14 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
 {
     PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
 
-    if (work->entries[0].header.state == MIXRAID_READY)
+    if (work->header.state == MIXRAID_READY)
     {
-        H_Maestro_StartCutIn(work->entries[0].header.tasks[0]);
-        H_Maestro_StartCutIn(work->entries[0].header.tasks[1]);
-        H_Maestro_StartCutIn(work->entries[0].header.tasks[2]);
+        H_Maestro_StartCutIn(work->header.tasks[0]);
+        H_Maestro_StartCutIn(work->header.tasks[1]);
+        H_Maestro_StartCutIn(work->header.tasks[2]);
         work->timer = -2;
         {
-            u32 payload = (u32)work->entries[0].header.resources[2];
+            u32 payload = (u32)work->header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -750,7 +739,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             }
         }
         {
-            u32 payload = (u32)work->entries[0].header.resources[2];
+            u32 payload = (u32)work->header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -764,7 +753,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             }
         }
         {
-            u32 payload = (u32)work->entries[0].header.resources[2];
+            u32 payload = (u32)work->header.resources[2];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -778,7 +767,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             }
         }
         {
-            u32 payload = (u32)work->entries[0].header.resources[3];
+            u32 payload = (u32)work->header.resources[3];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -792,7 +781,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
             }
         }
         {
-            u32 payload = (u32)work->entries[0].header.resources[3];
+            u32 payload = (u32)work->header.resources[3];
             GsCommandWork* allocation;
 
             allocation = RwCalloc(1, sizeof(*allocation), 0x40000);
@@ -805,7 +794,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
                 }
             }
         }
-        work->entries[0].header.state = MIXRAID_PLAYING;
+        work->header.state = MIXRAID_PLAYING;
     }
 }
 
@@ -813,7 +802,7 @@ void h_permixefcStartPerEfcMixraid(KwlnTask* mixraidTask)
 s32 h_permixefcGetPerEfcMixraidFrame(KwlnTask* mixraidTask)
 {
     PerEfcMixraidWork* work = (PerEfcMixraidWork*)mixraidTask->workData;
-    return work->entries[0].header.state == MIXRAID_PLAYING ? work->timer : 0;
+    return work->header.state == MIXRAID_PLAYING ? work->timer : 0;
 }
 
 // The caller supplies the source Persona pair; this task uses only the fusion skill ID.
@@ -834,7 +823,7 @@ KwlnTask* h_permixefcCreatePerEfcMixraidDrawTask(KwlnTask* parent, s32 mode, con
     {
         return NULL;
     }
-    work->entries[0].header.arg = mode;
+    work->header.arg = mode;
     return task;
 }
 
@@ -868,9 +857,9 @@ u32 h_permixefcStepTransition(void* transition)
     switch (work->drawMode)
     {
     case GS_TRANSITION_DRAW_NONE:
-        return h_permixefcUpdateTransition(transition);
+        return h_permixefcUpdateTransition(work);
     case GS_TRANSITION_DRAW_SPRITE:
-        return h_permixefcUpdateTransitionAndDraw(transition);
+        return h_permixefcUpdateTransitionAndDraw(work);
     }
     return 0;
 }
@@ -969,9 +958,8 @@ void h_permixefcEvalTransitionAlpha(GsTransition* transition, u8* outFade)
 }
 
 // FUN_0018BB20
-u32 h_permixefcUpdateTransition(void* transition)
+u32 h_permixefcUpdateTransition(GsTransition* work)
 {
-    GsTransition* work = (GsTransition*)transition;
     GsPosition position;
     u8 alpha;
 
@@ -983,9 +971,8 @@ u32 h_permixefcUpdateTransition(void* transition)
 }
 
 // FUN_0018BB80
-u32 h_permixefcUpdateTransitionAndDraw(void* transition)
+u32 h_permixefcUpdateTransitionAndDraw(GsTransition* work)
 {
-    GsTransition* work = (GsTransition*)transition;
     GsPosition position;
     u8 alpha;
 
@@ -1842,7 +1829,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
         case 2:
             work->transitionState = 0;
             break;
-        case 3:
+        case PARTY_PNL_TRANSITION_AFTER_SLIDE_IN:
             if (partySize != work->partySize) {
                 work->partySize = partySize;
                 {
@@ -1872,7 +1859,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
             }
             break;
         }
-        if (work->transitionState == 1 || work->transitionState == 3) {
+        if (work->transitionState == 1 || work->transitionState == PARTY_PNL_TRANSITION_AFTER_SLIDE_IN) {
             h_permixefcDrawPartyPnlSub(work);
         }
         break;

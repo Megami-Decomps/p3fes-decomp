@@ -220,7 +220,7 @@ void sflPselUpdate(void)
                 break;
             }
         }
-        if ((work->flags & 0x10) != 0) {
+        if ((work->flags & SFL_PSEL_PREVIEW_FADING) != 0) {
             switch (work->previewFadeDir) {
             case 0:
                 work->previewFadeFrame++;
@@ -250,7 +250,7 @@ void sflPselUpdate(void)
                 work->subState = 0;
                 break;
             case 0:
-                if ((work->flags & 0x10) == 0) {
+                if ((work->flags & SFL_PSEL_PREVIEW_FADING) == 0) {
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0) {
                         sflPselConfirmEntry();
                         break;
@@ -423,7 +423,7 @@ void sflPselClose(void)
     K_ASSERT((work->flags & 1) != 0, 0x2af);
     sflPselOverlayClose();
     sflPselReleaseRowTexts();
-    if ((work->flags & 8) != 0)
+    if ((work->flags & SFL_PSEL_PREVIEW_OPEN) != 0)
     {
         sflPselReleasePreview();
     }
@@ -510,7 +510,7 @@ void sflPselDraw(void)
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 2, 3);
         }
-        if ((work->flags & 8) != 0) {
+        if ((work->flags & SFL_PSEL_PREVIEW_OPEN) != 0) {
             sflPselDrawPanel(&work->previewPanel, &work->entries[work->previewEntryIndex], 0);
         }
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -790,7 +790,7 @@ void sflPselLayoutScreen(void)
     for (i = 0; i < 2; i++) {
         bpTexSetQuadColor(&work->totalCountDigits[i], color);
     }
-    if ((work->flags & 8) != 0) {
+    if ((work->flags & SFL_PSEL_PREVIEW_OPEN) != 0) {
         origin[0] = 198.0f;
         origin[1] = 123.0f;
         sflPselPlacePanel(&work->previewPanel, &work->entries[work->previewEntryIndex], 0, origin, work->previewAlpha);
@@ -1339,8 +1339,8 @@ void sflPselOpenPreview(void)
                   &work->entries[work->previewEntryIndex], 0);
     work->previewFadeFrame = 0;
     work->previewFadeDir = 1;
-    work->flags |= 0x10;
-    work->flags |= 8;
+    work->flags |= SFL_PSEL_PREVIEW_FADING;
+    work->flags |= SFL_PSEL_PREVIEW_OPEN;
 }
 
 // Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
@@ -1353,7 +1353,7 @@ void sflPselStartPreviewFadeOut(void)
     work = sSflPsel;
     work->previewFadeFrame = 0;
     work->previewFadeDir = 0;
-    work->flags |= 0x10;
+    work->flags |= SFL_PSEL_PREVIEW_FADING;
 }
 
 // Provisional name: either it does not draw (state / bookkeeping) or the shots missed it

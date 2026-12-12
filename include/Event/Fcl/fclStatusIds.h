@@ -22,7 +22,8 @@ typedef enum FclAssistSlotFlags
 
 typedef enum PsModelFlags
 {
-    PS_MODEL_FLAG_READY = 0x1
+    PS_MODEL_FLAG_READY                = 0x1,
+    PS_MODEL_FLAG_ENABLE_FADE_AND_DRAW = 0x10000
 } PsModelFlags;
 
 typedef enum PsModelState

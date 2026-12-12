@@ -171,7 +171,7 @@ void gcPoseUpdate(void* camera)
 
     while (list->queueCount != 0) {
         pose = list->queue[list->queueCount - 1];
-        if ((pose->flags & 1) && (pose->flags & 2)) {
+        if ((pose->flags & 1) && (pose->flags & GC_POSE_DIRTY)) {
             switch (pose->type) {
                 case 0:
                     switch (pose->state.position.mode) {
@@ -607,7 +607,7 @@ void gcPoseSetRandomPositionParams(GcPosePositionController* pose, f32 first, s3
     pose->data.random.randomExtent = first;
     pose->data.random.segmentFrames = value;
     pose->data.random.offsetScale = fourth;
-    pose->flags |= 2;
+    pose->flags |= GC_POSE_DIRTY;
 }
 
 // Provisional name: which scale the argument sets
@@ -617,7 +617,7 @@ void gcPoseSetRandomPositionScale(GcPosePositionController* pose, f32 value)
     K_ASSERT(pose->type == 0, 0x31b);
     K_ASSERT(pose->mode == 1, 0x31c);
     pose->data.random.scale = value;
-    pose->flags |= 2;
+    pose->flags |= GC_POSE_DIRTY;
 }
 
 
@@ -1272,7 +1272,7 @@ void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale)
     K_ASSERT(pose->type == 2, 0x588);
     K_ASSERT(pose->state.rotation.mode == 4, 0x589);
     pose->state.rotation.data.random.scale = scale;
-    pose->flags |= 2;
+    pose->flags |= GC_POSE_DIRTY;
 }
 
 // Retail cross-check restored the state-0 interpolation path and state-2 mode fields.
@@ -1305,7 +1305,7 @@ void gcPoseProjectToScreen(float* output, const RwV3d* input)
 void gcPoseAdvance(GcPoseController* pose, s32 delta)
 {
     pose->field_0x10 += delta;
-    pose->flags |= 2;
+    pose->flags |= GC_POSE_DIRTY;
 }
 
 // FUN_00251030
@@ -1313,7 +1313,7 @@ void gcPoseMarkDirty(void* node)
 {
     GcPoseController* pose = node;
 
-    pose->flags |= 2;
+    pose->flags |= GC_POSE_DIRTY;
 }
 
 

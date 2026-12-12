@@ -95,7 +95,7 @@ void bcmPanelOpen(u32 selection)
     panel->flags &= ~0x10;
     if (btlTargetCanToggleRush() == 0)
     {
-        panel->flags |= 0x10;
+        panel->flags |= BCM_PANEL_FLAG_HIDE_RUSH_HINT;
     }
     frame = bpTexGetFrame(texture, 0x10);
     bpTexSetQuadFrame(&panel->slot0010, frame);
@@ -1009,10 +1009,10 @@ void bcmPanelDrawTexts(void)
         frame = texture;
         currentFrame = bpTexGetFrame(frame, work->curSel);
         previousFrame = bpTexGetFrame(texture, work->prevSel);
-        mask |= 1;
+        mask |= BCM_WHEEL_DRAW_SLOT_A;
         if (work->cursorFrame != 4)
         {
-            mask |= 2;
+            mask |= BCM_WHEEL_DRAW_SLOT_B;
         }
         break;
     case 3:
@@ -1022,20 +1022,20 @@ void bcmPanelDrawTexts(void)
         switch (sub)
         {
         case 0:
-            mask |= 1;
+            mask |= BCM_WHEEL_DRAW_SLOT_A;
             if (work->transitionFrame != 3)
             {
-                mask |= 2;
+                mask |= BCM_WHEEL_DRAW_SLOT_B;
             }
             break;
         case 1:
         case BCM_TAB_SKILL:
         case BCM_TAB_OPERATION:
         case BCM_TAB_PERSONA:
-            mask |= 2;
+            mask |= BCM_WHEEL_DRAW_SLOT_B;
             if (work->transitionFrame != 3)
             {
-                mask |= 1;
+                mask |= BCM_WHEEL_DRAW_SLOT_A;
             }
             break;
         }
@@ -1046,20 +1046,20 @@ void bcmPanelDrawTexts(void)
         {
         case 0:
             currentFrame = bpTexGetFrame(texture, work->curSel);
-            mask |= 1;
+            mask |= BCM_WHEEL_DRAW_SLOT_A;
             break;
         case 1:
         case BCM_TAB_SKILL:
         case BCM_TAB_OPERATION:
         case BCM_TAB_PERSONA:
             previousFrame = bpTexGetFrame(texture, work->curSel + 7);
-            mask |= 2;
+            mask |= BCM_WHEEL_DRAW_SLOT_B;
             break;
         }
         break;
     }
 
-    if ((mask & 1) != 0)
+    if ((mask & BCM_WHEEL_DRAW_SLOT_A) != 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(currentFrame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -1067,7 +1067,7 @@ void bcmPanelDrawTexts(void)
         RwIm2DRenderTriangle(work->slotA.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slotA.vertices, 4, 0, 2, 3);
     }
-    if ((mask & 2) != 0)
+    if ((mask & BCM_WHEEL_DRAW_SLOT_B) != 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(previousFrame));
         RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -1697,7 +1697,7 @@ void bcmPanelDrawOperationList(void)
                     }
                     records->tail.descriptionOrigin.x = 171.0f + origin->x;
                     records->tail.descriptionOrigin.y = 19.0f + origin->y;
-                    work->flags |= 4;
+                    work->flags |= BCM_PANEL_FLAG_DRAW_OPERATION_TAIL;
                 }
             }
             break;
@@ -1728,13 +1728,13 @@ void bcmPanelDrawOperationList(void)
                 }
                 records->tail.descriptionOrigin.x = 171.0f + origin->x;
                 records->tail.descriptionOrigin.y = 19.0f + origin->y;
-                work->flags |= 4;
+                work->flags |= BCM_PANEL_FLAG_DRAW_OPERATION_TAIL;
             }
             break;
         }
         break;
     }
-    if (work->flags & 4) {
+    if (work->flags & BCM_PANEL_FLAG_DRAW_OPERATION_TAIL) {
         frame = bpTexGetFrame(atlas, 0x2f);
         bpTexSetQuadFrame(&records->tail.slot, frame);
         rect[0] = 178.0f + origin->x;
@@ -1913,7 +1913,7 @@ void bcmPanelDrawOperationTexts(void)
     RwIm2DRenderTriangle(work->slotD.vertices, 4, 0, 2, 3);
 
     /* RenderWare passes the packed GS TEST and ALPHA bitfields as state values. */
-    if ((work->flags & 4) != 0) {
+    if ((work->flags & BCM_PANEL_FLAG_DRAW_OPERATION_TAIL) != 0) {
         selected = records->tail.current;
         record = &records->c[selected];
         state = record->type;
@@ -4327,7 +4327,7 @@ void bcmPanelDrawHints(void)
             frameAlpha = source->alpha;
             dest->alpha = (u8)((f32)frameAlpha * weight);
         }
-        bpTexSetQuadCornerColors(iconSlot, corners);
+        bpTexSetQuadCornerColors(iconSlot->vertices, corners);
     }
     labelColor[0] = 0xc6;
     labelColor[1] = 0xca;

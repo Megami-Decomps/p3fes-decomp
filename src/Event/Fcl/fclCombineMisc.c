@@ -1905,7 +1905,7 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       }
     }
     break;
-  case 2:
+  case FCL_PICKER_GROUP_ROW_GLOW:
     if (phase == FCL_PANEL_ENTER) {
       while (link != 0) {
         fclCombineListStartPanel(link->payload->data.node_data->panels,2,FCL_PANEL_ENTER,index * 3);
@@ -1935,7 +1935,7 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       }
     }
     break;
-  case 4:
+  case FCL_PICKER_PANEL_INGREDIENT_FRAME:
     if (phase == FCL_PANEL_ENTER) {
       fclCombineListStartPanel(work->panels,4,FCL_PANEL_ENTER,0);
     } else if (phase == FCL_PANEL_EXIT) {
@@ -1949,7 +1949,7 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       fclCombineListStartPanel(work->panels,5,FCL_PANEL_EXIT,0);
     }
     break;
-  case 6:
+  case FCL_PICKER_PANEL_RESULT_FRAME:
     if (phase == FCL_PANEL_ENTER) {
       fclCombineListStartPanel(work->panels,6,FCL_PANEL_ENTER,0);
     } else if (phase == FCL_PANEL_EXIT) {
@@ -1985,14 +1985,14 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       }
     }
     break;
-  case 9:
+  case FCL_PICKER_PANEL_RECIPE_RESULT_FRAME:
     if (phase == FCL_PANEL_ENTER) {
       fclCombineListStartPanel(work->panels,9,FCL_PANEL_ENTER,0);
     } else if (phase == FCL_PANEL_EXIT) {
       fclCombineListStartPanel(work->panels,9,FCL_PANEL_EXIT,0);
     }
     break;
-  case 10:
+  case FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME:
     if (phase == FCL_PANEL_ENTER) {
       fclCombineListStartPanel(work->panels,10,FCL_PANEL_ENTER,0);
     } else if (phase == FCL_PANEL_EXIT) {
@@ -2205,7 +2205,7 @@ void fclCombineListPlayPanelGroup(FclList *work,u32 group,u32 phase)
       }
     }
     break;
-  case 26:
+  case FCL_PICKER_GROUP_CARD_COUNT_MINUS_ONE:
     if (phase == FCL_PANEL_ENTER) {
       switch (work->pickedCount) {
       case 2:
@@ -2341,28 +2341,28 @@ void fclRowMenuPlayPanel(FclRowMenu *menu,u32 panel,u32 phase)
       fclRowMenuStartPanel(((FclShopGatedNode *)((FclShopListMeta *)context->list.cursor->obj)->data)->result,1,1,0);
     }
     break;
-  case 2:
+  case FCL_ROW_PANEL_TOPIC_FRAME:
     if (phase == 0) {
       fclRowMenuStartPanel(menu->result,2,0,0);
     } else if (phase == 1) {
       fclRowMenuStartPanel(menu->result,2,1,0);
     }
     break;
-  case 3:
+  case FCL_ROW_PANEL_TOPIC_TITLE:
     if (phase == 0) {
       fclRowMenuStartPanel(menu->result,3,0,0);
     } else if (phase == 1) {
       fclRowMenuStartPanel(menu->result,3,1,0);
     }
     break;
-  case 4:
+  case FCL_ROW_PANEL_MENU_BACKDROP:
     if (phase == 0) {
       fclRowMenuStartPanel(menu->result,4,0,0);
     } else if (phase == 1) {
       fclRowMenuStartPanel(menu->result,4,1,0);
     }
     break;
-  case 5:
+  case FCL_ROW_PANEL_VELVET_ROOM_TITLE:
     if (phase == 0) {
       fclRowMenuStartPanel(menu->result,5,0,0);
     } else if (phase == 1) {

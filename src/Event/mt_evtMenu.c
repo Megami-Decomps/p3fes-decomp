@@ -190,17 +190,12 @@ extern RwV3d gEvtPathOrigin;
 extern RwV3d gEvtPathTarget;
 extern EvtBezierPath gEvtMenuPathBackup; // the path editor's backup copy of gEvtMenuPath
 static u16 sResPickIds[0x1e];
-// Provisional name: the name follows the stored role (the window's target vector); the layout and meaning were not independently decoded
-extern RwV3d gEvtWindowTarget;
-// Provisional name: the name follows the stored role (the window's position vector); the layout and meaning were not independently decoded
+extern RwV3d gEvtWindowTarget; // Target orientation (angles) for movement and KUBI, not a world position.
 extern RwV3d gEvtWindowPosition;
 /* Descriptor tables whose "END" row carries the empty string at 0x7cd44c: no code refers to that string, so a
  * literal in a static table cannot be placed (link_report: ".sdata: no address"); retail's bytes stay. */
-// Provisional name: the name follows the window kind that adds the table (kind 8, MOVE POS); the 32-byte descriptor row was not decoded independently
 extern const KWindowEntryDescriptor gEvtMovePosWindowDescriptors[1];
-// Provisional name: the name follows the window kind that adds the table (kind 12, KUBI EDIT ROT); the 32-byte descriptor row was not decoded independently
 extern const KWindowEntryDescriptor gEvtKubiRotWindowDescriptors[1];
-// Provisional name: the name follows the window kind that adds the table (kind 9, CTL CAM MOVE DIRECT); the 32-byte descriptor row was not decoded independently
 extern const KWindowEntryDescriptor gEvtCameraMoveWindowDescriptors[1];
 extern const KWindowEntryDescriptor gEvtUnitPickWindowDescriptors[2];
 extern u8 *gEvtFieldKindLabels[];
@@ -218,8 +213,6 @@ typedef union EvtNodeKindLabels
 } EvtNodeKindLabels;
 extern const EvtNodeKindLabels gEvtNodeKindLabels;
 
-u32 FUN_00524388(const char *string);
-u32 FUN_00523ac8(); // (buffer, format, ...)
 
 float evtCommandParamF32(int param);
 u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu);
@@ -237,8 +230,6 @@ void FUN_00100770(u32 task,f32 zOffset);
 void FUN_00100780(u32 task,RwRGBA color);
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
-// Text of a float value slot (mdlEffect.c).
-extern u32 FUN_00530da0(f32 value);
 
 
 #pragma push
@@ -2391,7 +2382,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
   void* handle;
   RwRGBA packColor;
   RwRGBA effectColor;
-  u8 text[72];
+  char text[72];
   RwRGBA* packed;
   f32 depth;
 
@@ -2461,7 +2452,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
               }
             }
             if (count == index) {
-              FUN_00523ac8(text,"RESID  %d",res->base.resTypeId & 0x3ff);
+              sprintf(text,"RESID  %d",res->base.resTypeId & 0x3ff);
               depth = evtMenuLayerDepth(menu->layer);
               evtMenuDrawText(column * 0xc, row * 0xc, depth, style, "%s", text);
               return;
@@ -2521,9 +2512,9 @@ s32 evtMenuResourcePickPage(s32 column, s32 row, EvtEventWork* menu)
 u32 evtMenuEventSelectDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
   f32 depth;
-  u8 text[32];
+  char text[32];
 
-  FUN_00523ac8(text,"[E%3d_%03d.PM1+2+3]",gEvtMajorNo,gEvtMinorNo);
+  sprintf(text,"[E%3d_%03d.PM1+2+3]",gEvtMajorNo,gEvtMinorNo);
   depth = evtMenuLayerDepth(menu->layer);
   evtMenuDrawText(column * 0xc,row * 0xc,depth,0,"%s",text);
   return 2;
@@ -2728,12 +2719,12 @@ u32 evtMenuFloatValueDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 void evtMenuFloatValueDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
 {
     f32 depth;
-    u32 valueText;
+    f64 valueText;
 
     switch (index) {
     case 0:
         depth = evtMenuLayerDepth(menu->layer);
-        valueText = FUN_00530da0(menu->value);
+        valueText = menu->value;
         evtMenuDrawText(column * 12, row * 12, depth, 4, "     %.1f", valueText);
         break;
     case 1:
@@ -4217,11 +4208,11 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
 u32 evtMenuNameKeyboardDrawTitle(s32 column, s32 row, EvtEventWork* menu)
 {
   f32 depth;
-  u8 line[16];
+  char line[16];
 
-  FUN_00523ac8(line,"[%s.%s]",menu->labelA,menu->labelB);
+  sprintf(line,"[%s.%s]",menu->labelA,menu->labelB);
   depth = evtMenuLayerDepth(menu->layer);
-  evtMenuDrawText(column * 0xc, row * 0xc, depth, 0, (const char *)line);
+  evtMenuDrawText(column * 0xc, row * 0xc, depth, 0, line);
   return 2;
 }
 
@@ -4385,7 +4376,7 @@ u32 evtMenuChoicePage(int column,int row,EvtEventWork *menu)
     rowCount = 10;
   }
   else {
-    rowCount = FUN_00524388(menu->title);
+    rowCount = strlen(menu->title);
     if (rowCount < 6) {
       rowCount = 6;
     }
@@ -9280,7 +9271,6 @@ u32 evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
 }
 
 
-// Provisional name: 'MovePosWindowVectors': which two vectors (position and aim) the window edits
 // FUN_00386110
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
@@ -9290,7 +9280,6 @@ void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 }
 
 
-// Provisional name: 'OpenMovePosWindow': window kind 8
 // FUN_00386130
 u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
@@ -9305,7 +9294,6 @@ u32 evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const Rw
 }
 
 
-// Provisional name: 'KubiWindowVectors': position and rotation vectors of window kind 12
 // FUN_00386210
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 {
@@ -9315,7 +9303,6 @@ void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 }
 
 
-// Provisional name: 'OpenKubiRotWindow': window kind 12 on a UNIT KUBI child
 // FUN_00386230
 u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
@@ -9331,7 +9318,6 @@ u32 evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, const Rw
 }
 
 
-// Provisional name: 'OpenCameraMoveWindow': window kind 9 of a CTL CAM MOVE DIRECT child
 // FUN_00386310
 u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 {
@@ -9344,7 +9330,6 @@ u32 evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 }
 
 
-// Provisional name: 'UnitPickState': id table, count, selected index and value slot of window kind 10
 // FUN_00386390
 void evtMenuGetUnitPickState(u16** outTable, s32** outCount, u32** outSelected, s32** outValue)
 {

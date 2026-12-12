@@ -258,6 +258,8 @@ void btlCreate()
     btlEffectInitNoop();
     datSetFlag(FLG_HIDE_DATE_HUD, true);
 
+    /* Includes BTL_FLAG_UNK40 (0x40). The battle BGM helpers (play, stop, fade to stop and stop battle
+     * BGM) act only while it is set. */
     gBtl->flags |= 0x481077c;
 }
 

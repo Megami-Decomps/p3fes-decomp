@@ -12,8 +12,8 @@ US FES, `SLUS_216.21`, inventory at `00bb3aec7f`. Search for a C name or a filen
 
 | Change or trace | Where to look first | What not to confuse |
 |---|---|---|
-| Skill power | [Battle files](data-tables-battle.md#battle-files) → [SKILL #1](data-tables-battle.md#bank-1) → [datCalc.c:1696](../src/Main/Battle/Data/datCalc.c#L1696) → [Formula slots](data-tables-battle.md#formula-slots) | SKILL #0 has attributes; MSG #1 has names; a damage popup need not have a MSG #4 banner. |
-| Enemy turn | [AICALC #15](data-tables-battle.md#bank-12) → [btlAIScript.c:739](../src/Battle/btlAIScript.c#L739) → [AI and scripts](data-tables-ai.md#ai-and-scripts) | A positive EC procedure starts #17, but [COMM 117](data-tables-ai.md#comm-100-199) can still select by weight. The PC script is #16. |
+| Skill power | [Battle files](data-tables-battle.md#battle-files) → [SKILL #1](data-tables-battle.md#bank-1) → [datCalc.c:1699](../src/Main/Battle/Data/datCalc.c#L1699) → [Formula slots](data-tables-battle.md#formula-slots) | SKILL #0 has attributes; MSG #1 has names; a damage popup need not have a MSG #4 banner. |
+| Enemy turn | [AICALC #15](data-tables-battle.md#bank-12) → [btlAIScript.c:738](../src/Battle/btlAIScript.c#L738) → [AI and scripts](data-tables-ai.md#ai-and-scripts) | A positive EC procedure starts #17, but [COMM 117](data-tables-ai.md#comm-100-199) can still select by weight. The PC script is #16. |
 | Two-Persona result | [PERSONA #0–1](data-tables-battle.md#bank-6) plus [Fusion](#fusion) → [fclCombineMisc.c:945](../src/Event/Fcl/fclCombineMisc.c#L945) | Base definition, random preview and committed stock are different. |
 | Reloaded HP | [g_data_2.c:340](../src/Main/g_data_2.c#L340) and [g_data_2.c:594](../src/Main/g_data_2.c#L594) | Save chunks are not resource tables. For Yukari, tag 0x101 copies 0x50 bytes; HP is at payload +8. Roster tag 0x13 holds IDs. |
 | Items, calendar, dungeon and links | [Data files](data-tables-data.md#data-files) | Item names do not bound item records. The field NPC file is not the social directory. |
@@ -29,31 +29,31 @@ SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L82) descriptors 
 
 | Loader / publication | File or member | Mode | IDs |
 |---|---|---|---|
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
-| btlLoadResourceDesc [battle.c:753-790](../src/Battle/battle.c#L753) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
+| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
 | datParseItemTblFile [g_data.c:700](../src/Main/g_data.c#L700) | [DATA.CVM/EVENT/ITEMTBL.BIN](data-tables-data.md#bank-14) | 0/boot | 0–13 |
 | datPsModelLoadTable [g_data.c:611-647](../src/Main/g_data.c#L611) | [DATA.CVM/FACILITY/PS_MODEL.BIN](data-tables-data.md#bank-15) | boot | 0–3 |
 | datParseItemTblFile [g_data.c:700](../src/Main/g_data.c#L700) | [DATA.CVM/EVENT/AEGIS_ITEMTBL.BIN](data-tables-data.md#bank-16) | 1 | 0–13 |
-| K_Data_LoadDngFloorsData [k_data.c:107-130](../src/Kosaka/k_data.c#L107) | [DATA.CVM/FIELD/TABLE/DUNGEONAT.BIN](data-tables-data.md#bank-17) | 0 | 0 |
-| K_Data_LoadDngFloorsData [k_data.c:107-130](../src/Kosaka/k_data.c#L107) | [DATA.CVM/FIELD/TABLE/DUNGEONFES.BIN](data-tables-data.md#bank-18) | 1 | 0 |
+| K_Data_LoadDngFloorsData [k_data.c:104-127](../src/Kosaka/k_data.c#L104) | [DATA.CVM/FIELD/TABLE/DUNGEONAT.BIN](data-tables-data.md#bank-17) | 0 | 0 |
+| K_Data_LoadDngFloorsData [k_data.c:104-127](../src/Kosaka/k_data.c#L104) | [DATA.CVM/FIELD/TABLE/DUNGEONFES.BIN](data-tables-data.md#bank-18) | 1 | 0 |
 | [h_malloc.c:496-516](../src/Kernel/h_malloc.c#L496) | [DATA.CVM/EVENT/AEGIS_SEQ.BIN](data-tables-data.md#bank-19) | 1 | 0 |
 | K_Data_LoadComuTable [k_data.c:633-662](../src/Kosaka/k_data.c#L633) | [DATA.CVM/FIELD/TABLE/COMUTBL.BIN](data-tables-data.md#bank-20) | field | 0 |
 | Comu_LoadTableBinFile [comuFunction.c:70-171](../src/comuFunction.c#L70) | [DATA.CVM/EVENT/COMUPACK.PAK:comuTable.bin](data-tables-data.md#bank-21) | social | 113 populated slots |
 
 ## Fusion
 
-Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. Procedure 26 `comu_velvet_room` (BF directory +0x3b0, entry PC 0x1e1) contains `PUSHS 7; COMM 42` at BF +0x15e4/+0x15e8 (code base 0x7f0, word PCs 0x37d/0x37e). The [COMM 42](data-tables-ai.md#comm-0-99) slot at SLUS `0x7b9400` points to `0x40d410`, [fclShopMisc.c:12183](../src/Event/Fcl/fclShopMisc.c#L12183); parameter 7 starts fusion. This is a static call site, not evidence that the player chose Normal. The ordinary pair path is SPREAD.
+Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. Procedure 26 `comu_velvet_room` (BF directory +0x3b0, entry PC 0x1e1) contains `PUSHS 7; COMM 42` at BF +0x15e4/+0x15e8 (code base 0x7f0, word PCs 0x37d/0x37e). The [COMM 42](data-tables-ai.md#comm-0-99) slot at SLUS `0x7b9400` points to `0x40d410`, [fclShopMisc.c:12196](../src/Event/Fcl/fclShopMisc.c#L12196); parameter 7 starts fusion. This is a static call site, not evidence that the player chose Normal. The ordinary pair path is SPREAD.
 
 Each executable [`NmNodeDesc`](../include/nmSequence.h#L12) template holds **init** `+0`, **destroy** `+4`, **update** `+8`, **draw** `+0xc`, **workSize** `+0x10` and **key[16]** `+0x14`. The first four words are not interchangeable ([nmSequence.c:184](../src/nmSequence.c#L184)). The included C parts belong to [fclFacility.c:832](../src/Event/Fcl/fclFacility.c#L832). At `0x6a4870`, SPREAD points to `0x3d3ca0`, `0x3d3cd0`, `0x3d3d20` and `0x3d4c80`, with `0x410` bytes of work. [RootList](../src/Event/Fcl/fclCombine.c#L393) uses two stack copies of its template; those copies do not establish ownership of the source bytes.
 

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
@@ -100,6 +101,23 @@ class PlanTests(unittest.TestCase):
                 RF.load_plan(write_plan(bad))
         # the same new name in two structs is fine
         RF.load_plan(write_plan([{"struct": "Pool", "old": "a", "new": "c"}, {"struct": "Other", "old": "a", "new": "c"}]))
+
+
+class CliTests(unittest.TestCase):
+    def test_dry_run_with_saved_scan_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(tmp)
+            plan, scan = root / "plan.json", root / "scan.json"
+            plan.write_text(json.dumps([provisional()]), encoding="utf-8")
+            scan.write_text(json.dumps(scan_json(root)), encoding="utf-8")
+
+            def snapshot():
+                return {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+            before = snapshot()
+            with patch.object(RF, "REPO", root):
+                self.assertEqual(RF.main([str(plan), "--scan", str(scan), "--dry-run"]), 0)
+            self.assertEqual(snapshot(), before)
 
 
 class EditTests(unittest.TestCase):

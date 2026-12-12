@@ -563,7 +563,7 @@ void kwlnResetGameDataForNewCycle(void)
         destination += 2;
     } while (copyCount > 0);
 
-    savedAuxValue = datGetAuxData(0x2f);
+    savedAuxValue = datGetAuxData(DATAUX_PLAY_TIME_FRAMES);
     datSetNewGameCycle(datGetNewGameCycle() + 1);
 
     for (i = 0; i < FLG_OPT_COUNT; i++)
@@ -704,9 +704,9 @@ void kwlnResetGameDataForNewCycle(void)
     }
 
     datPersonaSetStockCapacityTier(savedHeroPersona);
-    datSetFlag(0x1310, 1);
+    datSetFlag(FLG_NEW_CYCLE_INITIALIZED, 1);
     datSetFlag(FLG_HERO_DIED, 1);
-    datSetAuxData(0x2f, savedAuxValue);
+    datSetAuxData(DATAUX_PLAY_TIME_FRAMES, savedAuxValue);
 }
 
 // FUN_00196fe0

@@ -207,6 +207,16 @@ class Replacer(unittest.TestCase):
     def setUp(self):
         E.FAMILIES = E.load_families()
 
+    def test_camp_config_field_rules_still_only_name_confirm(self):
+        family = E.FAMILIES["campconfigrow"]
+        self.assertEqual(family.all_names["CAMP_CONFIG_ROW_AUTO_ADVANCE"], 2)
+        self.assertEqual(family.all_names["CAMP_CONFIG_ROW_MENU_REVERSE"], 5)
+        src = "if (work->configRow == 2 || work->configRow == 7) work->configRow = 5;"
+        rules = [r for r in E.RULES if r["name"] in ("campconfigrow-cmp", "campconfigrow-assign")]
+        got = {s: E.replacement(r, r["family"], r["kind"], s)
+               for r, a, b, s in E.find_cmp("src/Camp/_h_camp_system.c", src, E.mask_text(src), rules)}
+        self.assertEqual(got, {"2": None, "5": None, "7": "CAMP_CONFIG_ROW_CONFIRM"})
+
     def test_mask_text_keeps_offsets(self):
         t = 'x = f("0x1d0"); /* 0x1d0 */ y = 0x1d0; // 0x1d0\n'
         m = E.mask_text(t)
@@ -558,7 +568,9 @@ class Replacer(unittest.TestCase):
             self.assertNotIn(proposed, res)
         self.assertEqual(sorted(E.parse_enum(MC, "HMemcardSaveStep").values()), list(range(14)))
         self.assertEqual(sorted(E.parse_enum(MC, "HMemcardFileKind").values()), [0, 1, 2])
-        self.assertEqual(sorted(E.parse_enum(MC, "H_MemcardIoResult").values()), [0x02, 0x11, 0x13, 0x16, 0x1c, 0x2f, 0x9001, 0x9003])
+        io = E.parse_enum(MC, "H_MemcardIoResult")
+        self.assertEqual(sorted(io.values()), [0x02, 0x0d, 0x11, 0x13, 0x16, 0x1c, 0x2f, 0x9001, 0x9003])
+        self.assertEqual(io["H_MEMCARD_IO_ACCESS_DENIED"], 0x0d)
         snd = "include/hsndIds.h"
         self.assertEqual(sorted(E.parse_enum(snd, "HsndBank").values()), [0, 1, 2])
         self.assertEqual(sorted(E.parse_enum(snd, "HsndBankSlotState").values()), [0, 1, 2, 3])

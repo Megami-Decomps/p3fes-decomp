@@ -518,7 +518,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case MC_ANSWER_YES:
                     work->step = 0;
                     mcShowMessage(work->listTask, MC_MSG_SAVING);
-                    func_0018f2a0();
+                    H_Memcard_SetSeqMode9();
                     break;
                 case MC_ANSWER_NO:
                     RwFree(work->saveBuffer);
@@ -545,7 +545,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case MC_ANSWER_YES:
                     work->step = 0;
                     mcShowMessage(work->listTask, MC_MSG_FORMATTING);
-                    func_0018f2b0();
+                    H_Memcard_SetSeqMode4();
                     break;
                 case MC_ANSWER_NO:
                     return 2;
@@ -1459,20 +1459,20 @@ void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
                     }
                 }
                 break;
-            case 2:
+            case MC_PANEL_BUTTON_HINTS:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x10, 0);
                     fclDrawPackSprite(0, 0, 0.0f, alpha, 0x11, 0);
                 }
                 break;
-            case 3:
+            case MC_PANEL_LIST_ARROWS:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     mcDrawListArrows(x, y, alpha, work, node);
                 }
                 break;
-            case 4:
+            case MC_PANEL_SAVE_LOAD_LABEL:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     payload = node->value_storage;
@@ -1494,7 +1494,7 @@ void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
                     }
                 }
                 break;
-            case 5:
+            case MC_PANEL_ROTATED_DATA_LABEL:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
                     mcDrawAnimatedRotatedSpritePair(x, y, alpha, work, node);
@@ -1701,7 +1701,7 @@ void mcDrawMessagePanel(FclPanelStream* stream, void* payload, void* context)
                         break;
                 }
                 break;
-            case 2:
+            case MC_MESSAGE_PANEL_DOWN_TRIANGLE:
                 switch (work->mode)
                 {
                     case 0:

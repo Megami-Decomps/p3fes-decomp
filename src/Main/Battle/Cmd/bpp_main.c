@@ -57,7 +57,7 @@ void bppMainInit(BppMainWork* work)
 void bppMainEnable(void)
 {
     K_ASSERT(gBppMainWork != NULL, 0x43);
-    gBppMainWork->flags |= 0x80;
+    gBppMainWork->flags |= BPP_MAIN_FLAG_ENABLED;
 }
 
 // FUN_0020edc0
@@ -106,9 +106,9 @@ void bppMainUpdate(void)
         }
     }
 
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & BPP_MAIN_FLAG_ENTRIES_CREATED) != 0) {
         action = btlOrderGetActionPlaying();
-        if (action != NULL && (work->flags & 1) != 0 &&
+        if (action != NULL && (work->flags & BPP_MAIN_FLAG_HAS_SELECTED_UNIT) != 0 &&
             action->unit->id == work->selectedId &&
             btlOrderIsRegularTurn(action) == 0) {
             BtlUnit* unit = bpMiscFindUnitById(work->selectedId);
@@ -120,9 +120,9 @@ void bppMainUpdate(void)
             }
             work->flags &= ~4u;
             work->flags &= ~1u;
-        } else if (action != NULL && (work->flags & 1) != 0 &&
+        } else if (action != NULL && (work->flags & BPP_MAIN_FLAG_HAS_SELECTED_UNIT) != 0 &&
                    action->unit->id != work->selectedId) {
-            if ((work->flags & 4) != 0) {
+            if ((work->flags & BPP_MAIN_FLAG_DETAIL_ACTIVE) != 0) {
                 BtlUnit* unit = bpMiscFindUnitById(work->selectedId);
 
                 switch (unit->genus) {
@@ -142,11 +142,11 @@ void bppMainUpdate(void)
                 case UNIT_GENUS_PC:
                     bppPanelActivateDetail(&bppMainGetEntry(actionUnit->datUnit->id)->panel);
                     work->selectedDatId = action->unit->datUnit->id;
-                    work->flags |= 4;
+                    work->flags |= BPP_MAIN_FLAG_DETAIL_ACTIVE;
                     break;
                 }
                 work->selectedId = action->unit->id;
-                work->flags |= 1;
+                work->flags |= BPP_MAIN_FLAG_HAS_SELECTED_UNIT;
             }
         } else if (action != NULL && (~work->flags & 1) != 0 &&
                    btlOrderIsRegularTurn(action) != 0) {
@@ -157,11 +157,11 @@ void bppMainUpdate(void)
             case UNIT_GENUS_PC:
                 bppPanelActivateDetail(&bppMainGetEntry(actionUnit->datUnit->id)->panel);
                 work->selectedDatId = action->unit->datUnit->id;
-                work->flags |= 4;
+                work->flags |= BPP_MAIN_FLAG_DETAIL_ACTIVE;
                 break;
             }
             work->selectedId = action->unit->id;
-            work->flags |= 1;
+            work->flags |= BPP_MAIN_FLAG_HAS_SELECTED_UNIT;
         }
     }
 
@@ -271,7 +271,7 @@ void bppMainCreateEntries(void)
         entry->panel.maxSp =
             datGetMaxSp(entry->pcId) & 0xffff;
     }
-    work->flags |= 2;
+    work->flags |= BPP_MAIN_FLAG_ENTRIES_CREATED;
 }
 
 /* Rebuild the party panels and restore the open detail panel.
@@ -288,7 +288,7 @@ void bppMainRebuildEntries(void)
     work = gBppMainWork;
     bppMainDestroyEntries();
     bppMainCreateEntries();
-    if ((work->flags & 4) != 0) {
+    if ((work->flags & BPP_MAIN_FLAG_DETAIL_ACTIVE) != 0) {
         count = bpMiscCountPartyUnits();
         for (i = 0; i < count; i++) {
             if (work->selectedDatId == (u16)bpMiscGetPartyUnitCharId(i)) {
@@ -413,7 +413,6 @@ void bppMainShowForCommand(void)
     K_ASSERT(gBppMainWork != NULL, 0x43);
     gBppMainWork->flags &= ~BPP_MAIN_FLAG_HIDE_FOR_COMMAND;
 }
-// Provisional name: never ran; 'Analyze' reading of flag 0x20 comes from its callers bpRootBeginAnalyze/BeginFullAnalysis
 // FUN_0020fce0
 void bppMainHideForAnalyze(void)
 {
@@ -421,7 +420,6 @@ void bppMainHideForAnalyze(void)
     gBppMainWork->flags |= BPP_MAIN_FLAG_HIDE_FOR_ANALYZE;
 }
 
-// Provisional name: never ran; mirror
 // FUN_0020fd30
 void bppMainShowForAnalyze(void)
 {

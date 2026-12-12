@@ -91,6 +91,8 @@ Use the high byte of each packed selector as an ID in its own SLUS table; the lo
 
 ## Native commands
 
+For a filterable list with name provenance, field usage and example BF offsets, see `docs/data/script-commands.tsv`. Regenerate with `tools/gen_script_commands.py` after changing a handler label.
+
 The null initializer at [:](../src/Script/scrCommonCommand.c#ScrCommandTable) is a stub. Use SLUS `0x7b92b0 + 8×COMM` (function, stack parameter count); count 502 at `0x7ba260` (+`0xfb0`). Arity is **not** the C parameter list. 488 non-null bindings, 14 null slots. Names below are current C labels, not original symbols. C return types differ, including `void` at [COMM 486](#comm-400-501) ([:](../src/Yajima/y_misc.c#Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS)). This is an index, not an ABI specification.
 
 BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0035cf20:CODEFUNC_NEXTINSTR), a zero native result yields without a dispatcher pop or PC advance. If the PC has not changed, the command is retried. A nonzero result pops the listed stack arguments and advances the PC only if the native left it unchanged.
@@ -106,9 +108,9 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 4 | 0 | 00000000 | — |
 | COMM 5 | 0 | 00000000 | — |
 | COMM 6 | 1 | 003a28a0 | [`itfMesCmdWindowSetHiddenMask`](../src/itfMesManager.c#@003a28a0) |
-| COMM 7 | 1 | 0035aeb0 | [`scrCommand_RESOURCE_LOADED`](../src/Script/scrCommonCommand.c#@0035aeb0) |
-| COMM 8 | 1 | 0035aef0 | [`scrCommand_LOAD_RESOURCE`](../src/Script/scrCommonCommand.c#@0035aef0) |
-| COMM 9 | 1 | 0035af50 | [`scrCommand_UNLOAD_RESOURCE`](../src/Script/scrCommonCommand.c#@0035af50) |
+| COMM 7 | 1 | 0035aeb0 | [`scrCommand_IS_FLAG_SET`](../src/Script/scrCommonCommand.c#@0035aeb0) |
+| COMM 8 | 1 | 0035aef0 | [`scrCommand_SET_FLAG_ON`](../src/Script/scrCommonCommand.c#@0035aef0) |
+| COMM 9 | 1 | 0035af50 | [`scrCommand_CLEAR_FLAG`](../src/Script/scrCommonCommand.c#@0035af50) |
 | COMM 10 | 1 | 0035afb0 | [`scrCommand_RAND`](../src/Script/scrCommonCommand.c#@0035afb0) |
 | COMM 11 | 0 | 0035b000 | [`scrCommand_SYNC`](../src/Script/scrCommonCommand.c#@0035b000) |
 | COMM 12 | 1 | 0035b030 | [`scrCommand_WAIT`](../src/Script/scrCommonCommand.c#@0035b030) |
@@ -611,7 +613,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 489 | 0 | 001c5e60 | [`K_Cmd_CHK_SCENARIO_ANSWER`](../src/Kosaka/k_command.c#@001c5e60) |
 | COMM 490 | 1 | 001c48f0 | [`Cmd_CreateModelResource`](../src/Kosaka/k_command.c#@001c48f0) |
 | COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#@00188510) |
-| COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossVoiceCueId`](../src/Battle/btlAIScript.c#@002d0970) |
+| COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossPersonaId`](../src/Battle/btlAIScript.c#@002d0970) |
 | COMM 493 | 2 | 002cd9c0 | [`btlAICommandScriptSetCommandOverride`](../src/Battle/btlAIScript.c#@002cd9c0) |
 | COMM 494 | 0 | 0017fd30 | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#@0017fd30) |
 | COMM 495 | 1 | 0035fd00 | [`scrComuGetEquippedPersonaStat`](../src/Script/scrComuCommand.c#@0035fd00) |

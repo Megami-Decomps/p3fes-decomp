@@ -104,9 +104,9 @@ void itfMesUpdateRow(ItfMes* object);
 void itfMesUpdateMarker(ItfMes* object);
 void itfMesDraw(ItfMes* object);
 void itfMesDrawFrames(ItfMes* object);
-u32 itfMesMngCalcTask(void);
-u32 itfMesMngDrawTask(void);
-void itfMesMngShutdown(void);
+void* itfMesMngCalcTask(KwlnTask* task);
+void* itfMesMngDrawTask(KwlnTask* task);
+void itfMesMngShutdown(KwlnTask* task);
 
 /* Region call-cast macros */
 
@@ -469,7 +469,7 @@ s32 itfMesMngInitialize(BmdHeader* bmdHeader)
     entry = fmGslContPoolAlloc(&gItfMesManager.pool);
     K_ASSERT(entry != NULL, 0x6a1);
 
-    result = entry->handle;
+    result = entry->links.index;
     mes = itfMesObjectCreate(bmdHeader);
     slot = itfMesInstallInFreeSlot(entry, mes);
     K_ASSERT(slot == 0, 0x6a8);
@@ -1217,12 +1217,12 @@ void itfMesMngSetup(void)
     gItfMesManager.windowCount = 0;
     gItfMesManager.flushCount = 0;
     gItfMesManager.flags = 0;
-    fmGslContPoolInit(&gItfMesManager.pool, gItfMesManager.entries, 0x40, 0x34);
-    for (entry = gItfMesManager.pool.unusedHead; entry != NULL; entry = entry->next) {
+    fmGslContPoolInit(&gItfMesManager.pool, &gItfMesManager.entries[0].links, 0x40, sizeof(ItfMesEntry));
+    for (entry = (ItfMesEntry*)gItfMesManager.pool.unusedHead; entry != NULL; entry = (ItfMesEntry*)entry->links.next) {
         entry->object = NULL;
     }
-    FUN_0035ad80("CalcMsgMng", 0x106f, 0, 0, itfMesMngCalcTask, itfMesMngShutdown, 0);
-    FUN_00194c50("DrawMsgMng", 0x1cbf, itfMesMngDrawTask, itfMesMngShutdown, 0);
+    dds3InitProcess("CalcMsgMng", 0x106f, 0, 0, itfMesMngCalcTask, itfMesMngShutdown, NULL);
+    kwlnTaskInit("DrawMsgMng", 0x1cbf, itfMesMngDrawTask, itfMesMngShutdown, NULL);
     printf("[%s] init mes manage\n", "itfMesManager.c");
 }
 /* Frees a window handle: releases its frames, frees the message objects of its four slots, unlinks the pool entry
@@ -1254,7 +1254,7 @@ void itfMesMngFreeHandle(s32 windowIndex)
             itfMesObjectFree(mes);
         }
     }
-    fmGslContPoolUnlink(entry, &gItfMesManager.pool);
+    fmGslContPoolUnlink(&entry->links, &gItfMesManager.pool);
     gItfMesManager.windowCount--;
 }
 /* Releases and frees one message object: row, label and choice lists, the variable slots, then the object itself. */
@@ -2828,51 +2828,51 @@ void itfMesDrawMarker(ItfMes* object)
                (u8)((f32)(object->placement.slideFrame * 0xff) / 5.0f), 0x10);
 }
 // FUN_003A8440
-u32 itfMesMngCalcTask(void)
+void* itfMesMngCalcTask(KwlnTask* task)
 {
   ItfMesEntry* current;
   ItfMes* object;
 
-  current = gItfMesManager.pool.usedHead;
+  current = (ItfMesEntry*)gItfMesManager.pool.usedHead;
   while (current != NULL) {
     object = current->object;
     itfMesUpdateFrames(object);
     itfMesUpdateRow(object);
     itfMesUpdateChoice(object);
     itfMesUpdateMarker(object);
-    current = current->next;
+    current = (ItfMesEntry*)current->links.next;
   }
-  return 0;
+  return KWLNTASK_CONTINUE;
 }
 
 // FUN_003A84C0
 
 
-u32 itfMesMngDrawTask(void)
+void* itfMesMngDrawTask(KwlnTask* task)
 {
     ItfMesEntry* current;
     u32 count;
 
-    current = gItfMesManager.pool.usedHead;
+    current = (ItfMesEntry*)gItfMesManager.pool.usedHead;
     while (current != NULL) {
         itfMesDraw(current->object);
-        current = current->next;
+        current = (ItfMesEntry*)current->links.next;
     }
     count = gItfMesManager.flushCount;
     gItfMesManager.flushCount = count + 1;
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_003A8530
-void itfMesMngShutdown(void)
+void itfMesMngShutdown(KwlnTask* task)
 {
-    ItfMesEntry* current;
-    ItfMesEntry* next;
+    FmGslContNode* current;
+    FmGslContNode* next;
 
     current = gItfMesManager.pool.usedHead;
     while (current != NULL) {
         next = current->next;
-        itfMesMngFreeHandle(current->handle);
+        itfMesMngFreeHandle(current->index);
         current = next;
     }
     gItfMesManager.frameBase = 0;

@@ -42,6 +42,7 @@ typedef enum H_MemcardResult
 typedef enum H_MemcardIoResult
 {
     H_MEMCARD_IO_NOT_FOUND = 0x02,      /* a failed file search for a slot that has no file: StepSlotScan marks the slot invalid, the area checks treat it as empty, StepLoad returns FILE_NOT_FOUND; POSIX ENOENT */
+    H_MEMCARD_IO_ACCESS_DENIED = 13, /* Low word on a failed permission or hidden-file check. */
     H_MEMCARD_IO_UNK_13 = 0x13,      /* Neutral name, the proposed H_MEMCARD_IO_NO_DEVICE is low and not applied: it would be medium with the libmc2 documentation or a second use of raw 0x13 (only the POSIX ENODEV value match). grouped with 0x6f / 0x16 / 0x9003 as card errors in every probe state; POSIX ENODEV */
     H_MEMCARD_IO_UNK_16 = 0x16,        /* Neutral name, the proposed H_MEMCARD_IO_INVALID is low and not applied: it would be medium with the libmc2 meaning of raw 0x16 (only the POSIX EINVAL value match). the same group as 0x13; POSIX EINVAL */
     H_MEMCARD_IO_ALREADY_EXISTS = 0x11, /* mkdir / create when the folder or file exists: StepSave states 7 and 11 carry on (`case 17`); POSIX EEXIST */
@@ -94,8 +95,8 @@ void H_Memcard_SetSlot(s32 slot);
 void H_Memcard_BeginLoad(s32 slot, void* image, s32* sizeOut);
 s32 H_Memcard_StepLoad(void);
 s32 H_Memcard_StepSlotAreaCheck(void);
-void func_0018f2a0(void);
-void func_0018f2b0(void);
+void H_Memcard_SetSeqMode9(void);
+void H_Memcard_SetSeqMode4(void);
 s32 H_Memcard_StepSave(void);
 
 /* Load and slot/area checks only. StepSave interprets the same variable differently. */

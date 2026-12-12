@@ -784,7 +784,6 @@ u32 fclShopBgDrawDrugstoreLayer(u32 unused0, FclShopBgObject *object)
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's four animated sprites. */
-// Provisional name: the Advance half was not ablated itself; layout 3 is the Journey school store only, The Answer shop 3 was not visited
 // FUN_00412610
 u32 fclShopBgAdvanceSchoolStoreKanji(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
@@ -868,7 +867,6 @@ u32 fclShopBgAdvanceSchoolStoreKanji(u32 unused, FclShopBgObject *object, const 
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: layout 3 is the Journey school store only, The Answer shop 3 was not visited; the logo is 4 sprites for 3 glyphs, the fourth (shadow / outline) was not told apart
 // FUN_00412AF0
 u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object)
 {
@@ -914,7 +912,6 @@ typedef struct FclTitleSpinSet {
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's spinning emblems. */
-// Provisional name: the Advance half was not ablated itself (the tiles frozen); layout 3 is the Journey school store only, The Answer shop 3 was not visited
 // FUN_00412BC0
 u32 fclShopBgAdvanceSchoolStoreSpinTiles(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {

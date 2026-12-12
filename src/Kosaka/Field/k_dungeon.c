@@ -3,6 +3,7 @@
 #include "Kosaka/Field/k_fldObject.h"
 #include "include_asm.h"
 #include "Kosaka/k_data.h"
+#include "Kosaka/k_draw.h"
 #include "Kosaka/Field/k_field.h"
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Kernel/Kwln/kwlnTask.h"
@@ -65,7 +66,6 @@ void K_Field_SetFadeInHold(KwlnTask* fldRootTask, u32 hold);
 extern void K_FldUnit_DestroyPcBadstatTasks(void);
 static s32 sDungeonHeroGridX; // 007ce250. Grid column of the hero's collision controller, stored every update; the centre column of the visible-cell loop
 static s32 sDungeonHeroGridZ; // 007ce254. Grid row of the hero's collision controller (same store)
-extern f32 func_001a5aa0(const void* matrix);
 extern f32 K_FldFrame_CtlGetSphereCollisRadius(KwlnTask* collisCtlTask);
 
 
@@ -1140,7 +1140,7 @@ void K_FldDungeon_UpdateCellVisibility(void)
     xGrid = sDungeonHeroGridX;
     zGrid = sDungeonHeroGridZ;
 
-    angle = func_001a5aa0(
+    angle = KDraw_MatrixYawDeg(
         &((RwFrame*)kwlnGetMainCamera()->object.object.parent)->modelling);
     if (angle <= 22.5f && angle >= -22.5f)
     {
@@ -1386,7 +1386,7 @@ void K_FldDungeon_UpdateCellVisibility(void)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001bf220
-void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
+RwV3d K_FldDungeon_GetCellMarkerPos(u16 x, u16 y)
 {
     ResrcVecParam* resource;
     u32 id;
@@ -1399,7 +1399,7 @@ void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
         while (resource != NULL)
         {
             resourceTypeId = resource->base.resTypeId & 0x3ff;
-            id = K_Field_Get()->dungeonCells[(u16)y][(u16)x].markerId;
+            id = K_Field_Get()->dungeonCells[y][x].markerId;
             if (resourceTypeId == (id & 0x3ff))
             {
                 result = resource->vec100;
@@ -1408,7 +1408,7 @@ void K_FldDungeon_GetCellMarkerPos(RwV3d* dst, u32 x, u32 y)
             resource = (ResrcVecParam*)resource->base.next;
         }
     }
-    *dst = result;
+    return result;
 }
 #pragma pop
 #pragma opt_loop_invariants reset
@@ -1432,7 +1432,7 @@ s32 K_FldDungeon_RollFloorEffect(FldDungeonFloorData* floorData)
 
     chance = (s32)datGetAuxData(DATAUX_FLOOR_EFFECT_COUNTDOWN);
     currentFloor = K_FldDungeon_GetCurrentFloor();
-    if (currentFloor >= datGetAuxData(0x0c))
+    if (currentFloor >= datGetAuxData(DATAUX_DUNGEON_COMMENT_LEVEL))
     {
         return FLDDUNGEON_FLOOR_EFFECT_NONE;
     }

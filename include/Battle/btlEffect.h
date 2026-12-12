@@ -62,8 +62,10 @@ typedef struct BtlMenuTask
 typedef struct BtlEffectPool
 {
     BtlEffectNode* node[0x30]; // 0x00
-    u8 pad_c0[0x08];
+    u32 usedMask;             // 0xc0. The mask is only 32 bits even though the loops visit 48 slots.
+    u8 pad_c4[4];
 } BtlEffectPool;
+typedef char BtlEffectPool_size_must_be_0xc8[sizeof(BtlEffectPool) == 0xc8 ? 1 : -1];
 
 /* BtlEffectHandle.flags */
 typedef enum
@@ -189,6 +191,8 @@ void btlEffectReleaseAllNodes(void);
 void btlEffectReleaseFormationSlots(void);
 BtlEffectPool* btlEffectAllocPool(void);
 void btlEffectFreePool(BtlEffectPool* pool);
+BtlEffectNode* btlEffectAllocEntry(BtlEffectPool* pool);
+u32 btlEffectFreeEntry(BtlEffectPool* pool, BtlEffectNode* entry);
 void btlEffectDestroyHandle(BtlEffectHandle* handle);
 void btlEffectHandleRefresh(BtlEffectHandle* handle);
 u32 btlEffectGetSlotIdFromMask(s32 mask);
@@ -197,7 +201,6 @@ void btlEffectInitLoadPacket(void* workData);
 u32 btlEffectUpdateLoadPacket(void* workData);
 void btlEffectLoadShadowFormations(void);
 u32 btlEffectUpdateFadeOutPacket(void* arg);
-const char* func_00173220(u16 id);
 void bpRootShowActionNameBanner(const char* text);
 void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill);
 void btlEffectInitUnitGauges(BtlUnit* unit, BtlUnitGauge* gauges);
@@ -236,12 +239,12 @@ void btlEffectDrawAllUnitHpGauges(void);
 BtlPacket* btlEffectCreateFinishEffectPacket(void);
 u32 btlEffectUpdateBattlePanelLoadPacket(void* workData);
 void btlBoss1B0PickLeastUsedPc(BtlAction* action);
-u32 btlBoss1B0GetVoiceCueId(void);
+u32 btlBoss1B0GetPersonaId(void);
 u32 btlAICommandScriptGetAffinityId(void);
 u32 btlAICommandScriptQueueBoss1A4Char115Scene(void);
 u32 btlAICommandScriptQueueBoss1A4SceneB(void);
 u32 btlAICommandScriptGetWeaponElement(void);
-u32 btlAICommandScriptGetBossVoiceCueId(void);
+u32 btlAICommandScriptGetBossPersonaId(void);
 u32 btlAICommandScriptSetBossPersonaChangeAction(void);
 u32 btlAICommandScriptSwitchAffinity(void);
 u32 btlAICommandScriptSetUnitFlag10(void);

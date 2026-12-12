@@ -184,7 +184,7 @@ typedef struct BtlTargetActionPacketWork
 /* Removing this loses btlTargetGetGenusMask (MATCH nd0 -> MISMATCH nd28) - measured W161. */
 /* Declaration notes: these raw FUN/LAB/DAT symbols are retained where no canonical
  * target-module API has been established.  btlPacketCreate is btlPacketCreate;
- * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/FUN_003005e0 are datCalc status/dead,
+ * FUN_00300580/FUN_0030b5a0/FUN_0030b5e0/datCalcHasSkill are datCalc status/dead,
  * low-HP, and skill queries; datCalcGetLevel/datCalcGetHp/datCalcGetMaxHp are the
  * datCalc level/HP/max-HP queries.  FUN_00174800/FUN_00174a90 map to the
  * persona getters, FUN_0016c4f0/FUN_0016c5f0/FUN_0016c970/datGetPhysicalCondition/
@@ -2620,7 +2620,7 @@ s32 btlSoundRequestRecord(BtlAction* action, u16 eventId, s32 eventArgument, s32
     BtlTargetEffectFn effect;
     s32 result;
 
-    if ((gBtl->flags & 0x01000000) == 0)
+    if ((gBtl->flags & BTL_FLAG_SOUND_BANK_READY) == 0)
     {
         return 1;
     }
@@ -3151,7 +3151,7 @@ void btlReleaseSoundBank(void)
     {
         H_Cdvd_Destroy(cdvd);
         gBtl->soundBankCdvd = NULL;
-        gBtl->flags &= 0xfeffffff;
+        gBtl->flags &= ~(u32)BTL_FLAG_SOUND_BANK_READY;
     }
     gBtl->soundRecordFlags &= (u16)~1;
     fclMiscSetDoneFlag();

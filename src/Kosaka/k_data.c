@@ -9,6 +9,7 @@
 #include "Main/g_data.h"
 #include "datCalendar.h"
 #include "h_cdvd.h"
+#include "h_snd.h"
 #include "temporary.h"
 #include "Kosaka/Field/k_field.h"
 #include "Scene/mt_scene.h"
@@ -25,10 +26,6 @@
  * ownership and lifetime rules observed in the original code.
  */
 
-extern u32 H_Snd_StreamTaskIsFinished(u32 task);
-extern u32 FUN_0010a770(u32 parent, u32 partitionId, void* buffer,
-                         u32 arg3, u32 namePart0, u32 namePart1);
-extern u32 FUN_0017e480(u32 startMonth, u32 startDay, u32 endMonth, u32 endDay);
 
 
 void* gFldScrMemory; // 007ce228
@@ -41,7 +38,7 @@ FldDungeonFloorData gFldDngFloorsData[500]; // 00867f60
 /* These symbols are consumed by the field encounter/script modules. */
 ScrHeader* gFldFukaScript;
 void* sSoundStreamWork;
-s32 sSoundStreamTask;
+KwlnTask* sSoundStreamTask;
 
 typedef char ResrcNpcTalkBSizeCheck[(sizeof(ResrcNpcTalkB) == 0x80) ? 1 : -1];
 
@@ -136,14 +133,14 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode)
 void K_Data_StartSoundStreamLoad(void)
 {
     sSoundStreamWork = RwCalloc(1, 0x34c, rwMEMHINTDUR_GLOBAL);
-    sSoundStreamTask = (s32)FUN_0010a770(0, 6, sSoundStreamWork, 2, 0x1ea, 1);
+    sSoundStreamTask = H_Snd_CreateStreamTask(NULL, HSND_AFS_PARTITION_FIELD_BOOT, sSoundStreamWork, 2, HSND_AFS_MAJOR_FIELD, 1);
 }
 
 
 // FUN_001b7d60
 u32 K_Data_IsSoundStreamLoaded(void)
 {
-    if (sSoundStreamTask == 0)
+    if (sSoundStreamTask == NULL)
     {
         return true;
     }
@@ -151,7 +148,7 @@ u32 K_Data_IsSoundStreamLoaded(void)
     {
         return false;
     }
-    sSoundStreamTask = 0;
+    sSoundStreamTask = NULL;
     return true;
 }
 
@@ -390,7 +387,7 @@ FldPackRecord* K_Data_FindCurrentPackRecord(void)
     lastTime = 8;
     for (i = 0; i < K_Field_Get()->packCount; i++, record--)
     {
-        if (FUN_0017e480(record->month, record->day, lastMonth, lastDay) == 1)
+        if (clndIsDateInRange(record->month, record->day, lastMonth, lastDay) == 1)
         {
             if (record->month == clndGetCurrentMonth() &&
                 record->day == clndGetCurrentDay() &&
@@ -424,13 +421,16 @@ FldPackRecord* K_Data_FindCurrentPackRecord(void)
 #pragma push
 /* Removing this loses K_Data_GetNpcTalkGroup (MATCH nd0 -> MISMATCH nd14) - measured W161. */
 #pragma opt_loop_invariants on
+/* At packEnd the 0x20-byte pack rows give way to 0x20-byte talk-A rows. A first halfword of 0xffff (month in
+ * the pack view) ends a group. There is no bound on index. The pack flag must be -1 or set; FbnCreateModels
+ * requires the talk-A flag to be -1 or clear. */
 // FUN_001b85a0
-void* K_Data_GetNpcTalkGroup(u32 index)
+ResrcNpcTalkA* K_Data_GetNpcTalkGroup(u32 index)
 {
-    FldPackRecord* record;
+    ResrcNpcTalkA* record;
     u32 emptyCount;
 
-    record = (FldPackRecord*)K_Field_Get()->packEnd;
+    record = (ResrcNpcTalkA*)K_Field_Get()->packEnd;
     emptyCount = 0;
     for (;;)
     {
@@ -438,13 +438,13 @@ void* K_Data_GetNpcTalkGroup(u32 index)
         {
             break;
         }
-        if (record->month == 0xffff)
+        if (record->id == 0xffff)
         {
             emptyCount++;
         }
         record++;
     }
-    return &record->month;
+    return record;
 }
 #pragma pop
 

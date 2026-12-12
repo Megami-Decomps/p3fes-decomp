@@ -50,14 +50,12 @@ typedef struct EdScrollListWork
 #define OP_F82C4 (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafb4)
 // Provisional name: the hold reading comes from phaseEnd in one function and no run played the end of the staff roll to show the pause
 extern volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ s32 gEdScrollFinalHoldFrames;
-extern u8 sLine0Fmt[1];
+extern char sLine0Fmt[8];
 #define OP_F82FC (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cafec)
 #define OP_F839C (*(volatile /* Removing this file's qualifier batch loses 2 MATCH(es) and worsens 0 other function(s) - measured W170. */ float*)(uintptr_t)0x007cb08c)
 
-extern s32 func_00524388(const char* text);
-extern void strncpy(char* dst, const char* src, s32 size);
-extern void printf(const void* text, ...);
 #include "h_cdvd.h"
+#include "libc.h"
 #include "frFont.h"
 
 
@@ -383,7 +381,7 @@ void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
     record = (EdScrollRecord*)recordWork;
     cursor = text;
     start = text;
-    length = func_00524388(text);
+    length = strlen(text);
     count = 0;
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);

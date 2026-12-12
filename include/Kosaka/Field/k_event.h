@@ -113,7 +113,7 @@ typedef struct FldEvent
     KwlnTask* battleTask;           // 0x64
     KwlnTask* campTask;             // 0x68
     HCdvd* sceneCdvd;               // 0x6c. Script file of the next field, loading
-    s32 scriptRequest;              // 0x70. Pending field script request: K_VPad_RequestFieldScript(majorId) result, handed to K_VPad_InstallFieldScript and cleared once that returns nonzero (like FldRootWork.scriptRequest)
+    HCdvd* scriptRequest;           // 0x70. Pending field script request: K_VPad_RequestFieldScript(majorId) result, handed to K_VPad_InstallFieldScript and cleared once that returns nonzero (like FldRootWork.scriptRequest)
     u8 pad_0074[0x0c];
     FldCameraRuntimeCmr camera;     // 0x80. Saved while a battle runs
     s32 promptShown;                // 0xe0. 1 while an interaction prompt is shown

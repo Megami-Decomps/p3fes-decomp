@@ -1,6 +1,7 @@
 #include "Main/Game/game_support.h"
 #include "Main/OpEd/op_root.h"
 #include "Kernel/h_memcard.h"
+#include "Kernel/h_fileSetup.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
@@ -88,7 +89,7 @@ typedef struct OpRootWork
     u8  waitWork[0x1180];  // 0x11f0
     u8  menuWork[0x2090];  // 0x2370
     u8  fadeWork[0x120];   // 0x4400
-    s32 selectedItem;      // 0x4520. Selected menu item: the pad moves it, opRootUpdateMode switches on it (cases 0-3), func_0026da90 / func_0026db30 take it as their index
+    s32 selectedItem;      // 0x4520. Selected menu item: the pad moves it, opRootUpdateMode switches on it (cases 0-3), opMenuSelectItem / opMenuSelectSecondItem take it as their index
     s32 idleFrames;        // 0x4524. Idle frames: counted up every frame, reset by every button use, compared with 0x1c2 (450) in three places
     u32 stage;             // 0x4528. 8 title, 9 and 0x11 menu
     KwlnTask* dvdCheckTask; // 0x452c. The H_TstDvdChkDraw task (mode 2 starts it, mode 3 waits for state 3)
@@ -118,10 +119,6 @@ void opResShutdown(void);
 void H_Free(void* memory);
 void opResDestroyLogo(void);
 void opTitleStop(void);
-extern KwlnTask* func_001938e0(KwlnTask* parent);
-extern KwlnTask* func_001928d0(void);
-extern KwlnTask* func_00192aa0(void);
-void func_0026a0f0(void);
 u32 opLogoIsRunning(void);
 void opRes00266dc0(void);
 void opTitleSetup(void);
@@ -137,8 +134,6 @@ void opTitleStartOutro(void);
 void gmRootSetResult(u32 result);
 u32 opMenuIsIntroPlaying(void);
 void opMenuShowGameList(void);
-void func_0026db30(s32 index);
-void func_0026da90(s32 index);
 void opFadeStartIn(void);
 u32 opFadeIsRunning(void);
 void opMenuShowMainList(void);
@@ -149,7 +144,7 @@ void opMenuUpdate(void);
 void opFadeUpdate(void);
 void opRootRestartOpening(void);
 void opRootEnterGameSelectMenu(void);
-void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 /* Buttons that end the title's idle wait: every face and shoulder button, SELECT and START. */
 #define OPROOT_TITLE_BUTTONS (HPAD_BTN_L2 | HPAD_BTN_R2 | HPAD_BTN_L1 | HPAD_BTN_R1 | HPAD_BTN_TRIANGLE | HPAD_BTN_CIRCLE | \
                               HPAD_BTN_CROSS | HPAD_BTN_SQUARE | HPAD_BTN_SELECT | HPAD_BTN_START)
@@ -180,7 +175,7 @@ void opRootUpdateMode(void)
         case OPROOT_MODE_LOGO:
             if (H_Fade_IsFadeOutDone() != 0 && opResCheckRequestLogo() == 0)
             {
-                func_0026a0f0();
+                opLogoStartRaster();
                 work->mode = OPROOT_MODE_LOGO_WAIT;
             }
             break;
@@ -199,7 +194,7 @@ void opRootUpdateMode(void)
             }
             break;
         case OPROOT_MODE_CHECK_START:
-            work->dvdCheckTask = func_001938e0(NULL);
+            work->dvdCheckTask = hmallocCreateTstDvdChkDrawTask(NULL);
             work->mode = OPROOT_MODE_CHECK_WAIT;
             break;
         case OPROOT_MODE_CHECK_WAIT:
@@ -331,7 +326,7 @@ void opRootUpdateMode(void)
                 case OPROOT_ITEM_RETURN_TO_TITLE:
                     work->selectedItem = 0;
                     opMenuShowGameList();
-                    func_0026db30(0);
+                    opMenuSelectSecondItem(0);
                     work->mode = OPROOT_MODE_GAME_SELECT;
                     break;
                 }
@@ -363,7 +358,7 @@ void opRootUpdateMode(void)
                             work->selectedItem = 3;
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                        func_0026da90(work->selectedItem);
+                        opMenuSelectItem(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
                     {
@@ -380,7 +375,7 @@ void opRootUpdateMode(void)
                             work->selectedItem = 0;
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                        func_0026da90(work->selectedItem);
+                        opMenuSelectItem(work->selectedItem);
                     }
                 }
             }
@@ -471,10 +466,10 @@ void opRootUpdateMode(void)
                 switch (work->selectedItem)
                 {
                 case OPROOT_GAME_JOURNEY:
-                    work->fileSetupTask = func_001928d0();
+                    work->fileSetupTask = hmallocCreateHonpenFileSetupTask();
                     break;
                 default:
-                    work->fileSetupTask = func_00192aa0();
+                    work->fileSetupTask = hmallocCreateGojitudanFileSetupTask();
                     break;
                 }
                 work->mode = OPROOT_MODE_GAME_SELECT_WAIT;
@@ -505,7 +500,7 @@ void opRootUpdateMode(void)
                             work->selectedItem = 1;
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                        func_0026db30(work->selectedItem);
+                        opMenuSelectSecondItem(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
                     {
@@ -522,7 +517,7 @@ void opRootUpdateMode(void)
                             work->selectedItem = 0;
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                        func_0026db30(work->selectedItem);
+                        opMenuSelectSecondItem(work->selectedItem);
                     }
                 }
             }
@@ -535,7 +530,7 @@ void opRootUpdateMode(void)
                 work->selectedItem = 0;
                 work->fileSetupTask = NULL;
                 opMenuShowMainList();
-                func_0026da90(0);
+                opMenuSelectItem(0);
                 work->mode = OPROOT_MODE_MAIN_MENU;
             }
             break;
@@ -712,7 +707,7 @@ void opRootEnterMainMenu(void)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
-    if (H_Snd_GetCurrentBgmId() != 0x36) {
+    if (H_Snd_GetCurrentBgmId() != HSND_BGM_ARIA_OF_THE_SOUL) {
         H_Snd_PlayBgm(HSND_BGM_ARIA_OF_THE_SOUL, 1);
     }
     work->idleFrames = 0;
@@ -741,7 +736,7 @@ void opRootEnterGameSelectMenu(void)
 
     K_ASSERT(sOpRoot != NULL, 0x9a);
     work = sOpRoot;
-    if (H_Snd_GetCurrentBgmId() != 0x36) {
+    if (H_Snd_GetCurrentBgmId() != HSND_BGM_ARIA_OF_THE_SOUL) {
         H_Snd_PlayBgm(HSND_BGM_ARIA_OF_THE_SOUL, 1);
     }
     work->idleFrames = 0;

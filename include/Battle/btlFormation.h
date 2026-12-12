@@ -142,7 +142,7 @@ typedef struct BtlFormationEffectWork
     u16 side;      // 0x0c
     u8 pad_0e[2];
     struct BtlEffectNode* effect; // 0x10
-    u32 resource;  // 0x14
+    struct BtlEffectPool* resource; // 0x14. The source or target unit's effect pool
     u32 elapsed;   // 0x18
     u32 flags;     // 0x1c
 } BtlFormationEffectWork;

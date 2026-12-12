@@ -171,7 +171,7 @@ u32 btlTargetAIPickAction(void);
 s32 btlScrCmd_AI_RND(void);
 u32 btlScrCmdGetScriptVar(void);
 u32 btlScrCmdSetScriptVar(void);
-void btlTargetResultReset(void* first);
+void btlTargetResultReset(BtlTargetResult* record);
 s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 tolerance);
 u32 btlActionAnyTargetResultHasStumble(BtlAction* action);
 u32 btlActionTargetsMultipleOwnSide(BtlAction* action);

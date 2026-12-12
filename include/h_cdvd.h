@@ -99,7 +99,10 @@ void H_Cdvd_CacheAddEntry(void* requestData, void* fileMemory, u32 fileSize,
                    const char* path);
 const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 void H_Cdvd_StartPlayback(void* handle, const char* path, s32 synchronous);
-void H_Cdvd_StartAfsLoad(void* source, const char* path, s32 flags, void* callback);
+void H_Cdvd_StartAfsLoad(s32 partitionId, const char* path, s32 flags, void* partitionInfo);
+/* CRI AFS partition load and status. The caller supplies the partition info storage. */
+s32 func_0053b868(s32 partitionId, const char* name, const char* table, void* partitionInfo);
+s32 func_0053c268(s32 partitionId);
 void H_Cdvd_StreamOpenByPath(void* handle, const char* path);
 void H_Cdvd_StreamOpenHandle(void* handle, const char* path);
 void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);

@@ -89,7 +89,7 @@ typedef struct DatCalcSlotEntry
 typedef struct BtlEnemyData
 {
     u16 flags;         // 0x00. See BtlEnemyFlag
-    u8 arcana;         // 0x02. See enum 'ArcanaId': the enemy's arcana (2..14, Magician..Death). The analyze panel draws its icon (bsaMainGetTypeIconFrame) and the Strong / Effective / Deadly vs <arcana> equipment effects test it (datCalcCalcDamage)
+    u8 arcana;         // 0x02. See enum 'ArcanaId': the enemy's arcana (2..14, Magician..Death). The analyze panel draws its icon (bsaMainGetArcanaIconFrame) and the Strong / Effective / Deadly vs <arcana> equipment effects test it (datCalcCalcDamage)
     u8 level;          // 0x03
     u16 hp;            // 0x04
     u16 sp;            // 0x06
@@ -155,10 +155,11 @@ u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 
-/* DatUnit.flags bits (UNIT_FLAG_ACTIVE and UNIT_FLAG_ENEMY are above). Bit 0x40 is not named: datCalcRollInstantKillGuard returns 0 at once when it is set. */
+/* DatUnit.flags bits (UNIT_FLAG_ACTIVE and UNIT_FLAG_ENEMY are above). */
 #define UNIT_FLAG_ENDURE_USED 0x8
 #define UNIT_FLAG_NO_KNOCKDOWN 0x10
 #define UNIT_FLAG_NO_STUMBLE 0x20
+#define UNIT_FLAG_FORCE_ENDURE_RESULT 0x40 /* The guard returns zero, which still sets ENDURE. */
 #define UNIT_FLAG_HAS_COUNTER 0x200
 #define UNIT_FLAG_ENDURING_SOUL_USED 0x400
 

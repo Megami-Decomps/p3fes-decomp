@@ -621,7 +621,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         /* fall through */
     case FCL_PICKER_DETAIL:
         if (fclCombineListPollDetailClose(work) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
             work->state = 3;
             nmCmdListRequestOpen(list);
             fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
@@ -697,7 +697,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
     mode = panel->mode;
 
     switch (mode) {
-    case 4: {
+    case FCL_PICKER_PANEL_INGREDIENT_FRAME: {
         s16 alpha;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
@@ -724,7 +724,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         }
         return;
     }
-    case 6: {
+    case FCL_PICKER_PANEL_RESULT_FRAME: {
         s16 alpha;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
@@ -737,7 +737,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x36, 0);
         return;
     }
-    case 9: {
+    case FCL_PICKER_PANEL_RECIPE_RESULT_FRAME: {
         s16 alpha;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
@@ -752,7 +752,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x4d, 0);
         return;
     }
-    case 10: {
+    case FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME: {
         s16 alpha;
         if ((work->flags & FCL_LIST_DRAW_FRONT) != 0) {
             return;
@@ -1321,7 +1321,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
             }
             break;
 
-        case 2:
+        case FCL_PICKER_ROW_GLOW:
             if ((record->work->flags & FCL_LIST_DRAW_FRONT) != 0) {
                 fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x31, 0);
                 fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x3d, 0);
@@ -1329,7 +1329,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
             }
             break;
 
-        case 3:
+        case FCL_PICKER_ROW_RESULT:
             if ((flags & FCL_CANDIDATE_UNAVAILABLE) == 0) {
                 if ((record->work->flags & FCL_LIST_DRAW_FRONT) != 0) {
                     fclDrawPackSprite(x, y, 0.0f, (byte)alpha, 0x37, 0);
@@ -1342,7 +1342,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
             }
             break;
 
-        case 7:
+        case FCL_PICKER_ROW_RECIPE_RESULT:
             if ((record->work->flags & FCL_LIST_DRAW_FRONT) != 0) {
                 fclDrawPackSprite(x - 0x145, y, 0.0f, (byte)alpha, 0x37, 0);
                 fclDrawPackSprite(x - 0x145, y, 0.0f, (byte)alpha, 0x38, highlighted);
@@ -1353,7 +1353,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
             }
             break;
 
-        case 8:
+        case FCL_PICKER_ROW_RECIPE_INGREDIENTS:
             if (highlighted) {
                 if ((record->work->flags & FCL_LIST_DRAW_FRONT) != 0) {
                     s32 i;

@@ -875,12 +875,12 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
             fclDrawPackSprite(x, y, 0.0f, alpha, 96, 0);
         }
         break;
-    case 2:
+    case FCL_FUSION_PANEL_TITLE:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 0, 0);
         }
         break;
-    case 3:
+    case FCL_FUSION_PANEL_COMMAND_HELP:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x, y, 0.0f, alpha, 1, 0);
         }
@@ -904,13 +904,13 @@ void fclCombineDrawScreenPanel(FclPanelStream* stream, void* payload, void* cont
             fclDrawPackSprite(x + 567, y + 412, 0.0f, alpha, sprites[1], 0);
         }
         break;
-    case 7:
+    case FCL_FUSION_PRESET_HELP:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 495, y + 409, 0.0f, alpha, sprites[0], 0);
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }
         break;
-    case 8:
+    case FCL_FUSION_PRESET_DETAIL:
         if ((work->flags & FCL_COMBINE_MAIN_DRAW_FRONT) != 0) {
             fclDrawPackSprite(x + 563, y + 409, 0.0f, alpha, sprites[1], 0);
         }

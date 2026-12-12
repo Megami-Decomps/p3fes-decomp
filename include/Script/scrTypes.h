@@ -1,13 +1,17 @@
 #ifndef SCRTYPES_H
 #define SCRTYPES_H
 
+/* Stack tags. Slots 0..26 are ordinary; slot 27 (SCR_STACK_RET) holds the tagged command result. Tags 0/1
+ * store integer/float values directly. Tags 2/3 index the global integer/float arrays in gScrMemory: pop
+ * and parameter readers read through them, unary minus writes back. No producer of 2/3 found here. Tag 4
+ * is the PC saved by CALL and consumed by END; 5 is a string pointer. */
 typedef enum
 {
     SCR_STACK_TYPE_INTEGER, // signed short or int
     SCR_STACK_TYPE_FLOAT,
     SCR_STACK_TYPE_INT_VAR = 2,   // index into gScrMemory->i
     SCR_STACK_TYPE_FLOAT_VAR = 3, // index into gScrMemory->f
-    SCR_STACK_TYPE_ADDR = 4, // Not sure
+    SCR_STACK_TYPE_ADDR = 4,
     SCR_STACK_TYPE_STRING
 } ScrStackType;
 

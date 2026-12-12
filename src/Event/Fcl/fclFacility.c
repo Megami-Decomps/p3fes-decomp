@@ -292,7 +292,7 @@ u32 fclMiscMarkSlotForRelease(FclAssistManager* work, s32 slotIndex);
 u32 fclMiscUpdateMsgAssistTask(void);
 u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request);
 u8 fclMiscCreateAssistWindow(NmMesWindow* handle, BmdHeader* resource);
-u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 position, u32 size);
+u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 assistSlot, u32 messageIndex);
 void fclMiscApplyMessageLayout(s32 window);
 u8 fclMiscShowMessage(u32 recordIndex);
 int psStatusUpdateNop(void);

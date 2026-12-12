@@ -130,8 +130,11 @@ typedef enum SflBaseRaster
 /* STREAMS_PENDING clears when all requests finish. STREAMS_REQUESTED survives until release. */
 typedef enum SflCardFlags
 {
+    SFL_CARD_FLAG_RENDER_ACTIVE          = 0x1,
+    SFL_CARD_FLAG_FACE_DOWN_PHASE        = 0x2,
     SFL_CARD_FLAG_SELECTING              = 0x4,
     SFL_CARD_FLAG_SELECTION_CONFIRMED    = 0x8,
+    SFL_CARD_FLAG_SHUFFLING              = 0x10,
     SFL_CARD_FLAG_WAIT_DIRECTION_RELEASE = 0x20,
     SFL_CARD_FLAG_BUSY                   = 0x40,
     SFL_CARD_FLAG_SKIPPING               = 0x80,
@@ -139,18 +142,23 @@ typedef enum SflCardFlags
     SFL_CARD_FLAG_STREAMS_PENDING        = 0x200,
     SFL_CARD_FLAG_STREAMS_REQUESTED      = 0x400,
     SFL_CARD_FLAG_EXIT                   = 0x800,
+    SFL_CARD_FLAG_LAST_CHANCE_SPIN       = 0x1000,
     SFL_CARD_FLAG_SILENT_REVEAL          = 0x2000
 } SflCardFlags;
 
 typedef enum SflCardNodeFlags
 {
-    SFL_NODE_LEVEL_LOCKED    = 0x1,
-    SFL_NODE_STACK_CHILD     = 0x2,
-    SFL_NODE_ALLOCATED       = 0x4,
-    SFL_NODE_STACK_NODE      = 0x8,
-    SFL_NODE_MOTION_PENDING  = 0x20,
-    SFL_NODE_CURSED          = 0x80,
-    SFL_NODE_TIMED_ANIMATION = 0x200
+    SFL_NODE_LEVEL_LOCKED     = 0x1,
+    SFL_NODE_STACK_CHILD      = 0x2,
+    SFL_NODE_ALLOCATED        = 0x4,
+    SFL_NODE_STACK_NODE       = 0x8,
+    SFL_NODE_STACK_FORMING    = 0x10,
+    SFL_NODE_MOTION_PENDING   = 0x20,
+    SFL_NODE_SHUFFLE_OFFSET   = 0x40,
+    SFL_NODE_CURSED           = 0x80,
+    SFL_NODE_POSE_INITIALIZED = 0x100,
+    SFL_NODE_TIMED_ANIMATION  = 0x200,
+    SFL_NODE_RANGE_CARD_MARK  = 0x400
 } SflCardNodeFlags;
 
 /* Cup choices. The other suits reuse option numbers with unrelated meanings. */
@@ -208,8 +216,9 @@ typedef enum SflLoadedFlags
 
 typedef enum SflPanelFlags
 {
-    SFL_PANEL_FLAG_ACTIVE    = 0x1,
-    SFL_PANEL_FLAG_ANIMATING = 0x2
+    SFL_PANEL_FLAG_ACTIVE        = 0x1,
+    SFL_PANEL_FLAG_ANIMATING     = 0x2,
+    SFL_PANEL_FLAG_AWAITING_PICK = 0x8 /* Set at selection start, cleared on confirmation. */
 } SflPanelFlags;
 
 typedef enum SflPersonaFlags
@@ -229,9 +238,11 @@ typedef enum SflPselEntryFlags
 
 typedef enum SflPselFlags
 {
-    SFL_PSEL_OPEN        = 0x1,
-    SFL_PSEL_LIST_FADING = 0x4,
-    SFL_PSEL_RUNNING     = 0x20
+    SFL_PSEL_OPEN           = 0x1,
+    SFL_PSEL_LIST_FADING    = 0x4,
+    SFL_PSEL_PREVIEW_OPEN   = 0x8,
+    SFL_PSEL_PREVIEW_FADING = 0x10,
+    SFL_PSEL_RUNNING        = 0x20
 } SflPselFlags;
 
 typedef enum SflPselOverlayFlags
@@ -272,16 +283,17 @@ typedef enum SflRequestFlags
 
 typedef enum SflResultFlags
 {
-    SFL_RESULT_FLAG_ACTIVE             = 0x1,
-    SFL_RESULT_FLAG_DEFER_FIRST_UPDATE = 0x2,
-    SFL_RESULT_FLAG_HAS_PERSONAS       = 0x8,
-    SFL_RESULT_FLAG_STOCK_OVERFLOW     = 0x10,
-    SFL_RESULT_FLAG_HAS_NON_PERSONAS   = 0x20,
-    SFL_RESULT_FLAG_LAST_ENTRY_REACHED = 0x40,
-    SFL_RESULT_FLAG_FADE1_ACTIVE       = 0x100,
-    SFL_RESULT_FLAG_FADE2_ACTIVE       = 0x200,
-    SFL_RESULT_FLAG_ENTRIES_PREPARED   = 0x400,
-    SFL_RESULT_FLAG_CUP_EFFECT         = 0x800
+    SFL_RESULT_FLAG_ACTIVE                  = 0x1,
+    SFL_RESULT_FLAG_DEFER_FIRST_UPDATE      = 0x2,
+    SFL_RESULT_FLAG_HAS_PERSONAS            = 0x8,
+    SFL_RESULT_FLAG_STOCK_OVERFLOW          = 0x10,
+    SFL_RESULT_FLAG_HAS_NON_PERSONAS        = 0x20,
+    SFL_RESULT_FLAG_LAST_ENTRY_REACHED      = 0x40,
+    SFL_RESULT_FLAG_CARD_TEXTURES_REQUESTED = 0x80,
+    SFL_RESULT_FLAG_FADE1_ACTIVE            = 0x100,
+    SFL_RESULT_FLAG_FADE2_ACTIVE            = 0x200,
+    SFL_RESULT_FLAG_ENTRIES_PREPARED        = 0x400,
+    SFL_RESULT_FLAG_CUP_EFFECT              = 0x800
 } SflResultFlags;
 
 typedef enum SflRewardKind
@@ -341,5 +353,20 @@ typedef enum SflScriptOpcode
     SFL_SCRIPT_SET_CARD_VALUE   = 7,
     SFL_SCRIPT_SHUFFLE          = 8
 } SflScriptOpcode;
+
+typedef enum SflCountFlags
+{
+    SFL_COUNT_ACTIVE             = 0x1,
+    SFL_COUNT_FADE_OUT_REQUESTED = 0x2
+} SflCountFlags;
+
+/* Wand option indices. Cup uses a different table. */
+typedef enum SflWandOption
+{
+    SFL_WAND_OPTION_CHARM     = 2,
+    SFL_WAND_OPTION_COURAGE   = 3,
+    SFL_WAND_OPTION_ACADEMICS = 4,
+    SFL_WAND_OPTION_EXP       = 5
+} SflWandOption;
 
 #endif

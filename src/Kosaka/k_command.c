@@ -37,6 +37,7 @@
 #include "Event/mt_misc.h"
 #include "h_pad.h"
 #include "Main/Battle/Data/datUnit.h"
+#include "Main/Battle/Data/datCalcInit.h"
 #include "GameIds/itemIds.h"
 #include "pcId.h"
 #include "Kosaka/Field/k_majorIds.h"
@@ -70,9 +71,7 @@ extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 K_FldUnit_ArePcMarkerTasksDone(void);
 extern u32 K_FldUnit_AreEcMarkerTasksDone(void);
 extern void func_004c43b0(void);
-extern void func_0030c440(void);
 extern void btlRollPartyFatigue(void);
-extern void func_003b78b0(u16 resourceId, void* data, void* values);
 extern void K_FldShadow_SetRingRadius(KwlnTask* task, f32 value);
 extern void fclMiscSetBmdSource(BmdHeader* header);
 extern u32 fclMiscHasEntry(s32 slotIndex, s32 argA);
@@ -962,6 +961,9 @@ u32 K_Cmd_SET_AUX_DATA()
     return true;
 }
 
+/* COMM 284: queue (para0 slot, para1 message index) from this script's BMD and keep slot 0 from being
+ * released when a request ends. Always completes; no script result. support_dead pushes message then slot
+ * inside its loop and waits on the last pair outside it. */
 // FUN_001C3CD0
 u32 K_Cmd_QUEUE_REPORT_MESSAGE()
 {
@@ -979,6 +981,9 @@ u32 K_Cmd_QUEUE_REPORT_MESSAGE()
     return true;
 }
 
+/* COMM 315: same parameter order as 284, no script result. Yield while fclMiscHasEntry finds the pair in
+ * any queued request, regardless of owner. A missing pair may mean completion or cancellation, not
+ * necessarily display. */
 // FUN_001C3D60
 u32 K_Cmd_REPORT_MESSAGE_DONE()
 {
@@ -1057,9 +1062,11 @@ u32 K_Cmd_SET_PARTY_AVOID_COMBAT()
 typedef struct KCmdValueList
 {
     u32 count;  // 0x00
-    u32 ids[1]; // 0x04. pc ids (support_dead tests them against 2..7)
+    u32 ids[1]; // 0x04. Character IDs (support_dead compares 2, 3, 4, 5, 7, 8, 9, 10; not 6).
 } KCmdValueList;
 
+/* COMM 304 (no parameters) and 305 (para0 = index) return the count and an ID respectively. Both need the
+ * supporter task's list as script user data; only FUKA.BF uses them among the checked field scripts. */
 // FUN_001c3f60
 u32 K_Cmd_GET_SUPPORT_MEMBER_COUNT()
 {
@@ -1324,7 +1331,7 @@ u32 K_Cmd_CREATE_FLD_MDL_SYNC()
             angles.x = KDraw_MatrixPitchDeg(matrix);
             angles.y = KDraw_MatrixYawDeg(matrix);
             angles.z = KDraw_MatrixRollDeg(matrix);
-            func_003b78b0((u16)resTypeId, &matrix->pos, &angles);
+            MT_Scene_SetResPlacement((u16)resTypeId, &matrix->pos, &angles);
             mdlTransform(fldModel, matrix, 0);
             mdlSetEffectLayer(fldModel, MDL_EFFECT_LAYER_FRONT);
             mdlAnimSet(fldModel, 0, 0, 8, MDLANIM_FLAG_LOOP);
@@ -1379,6 +1386,8 @@ u32 K_Cmd_SET_FLD_MDL_OVERLAY()
     return true;
 }
 
+/* COMM 313(type, id): start an async model load and return the Model pointer as the script result word.
+ * Parameter 0 is the last argument pushed. */
 // FUN_001c4a00
 u32 K_Cmd_CREATE_MDL()
 {
@@ -1396,8 +1405,9 @@ u32 K_Cmd_CREATE_MDL()
     return true;
 }
 
-/* Script command (polled): waits until the NPC model in parameter 0 has streamed, then creates its MODELNPC scene
- * resource at the next free id with a cloned base model; returns the resource id. */
+/* COMM 314(model, shadow): return 0 and yield while mdlStreamRead is pending. Once ready, create the MODELNPC
+ * resource at the next free ID, clone gFldBaseMdl into it and return the resource ID without checking it for
+ * zero. COMM 501 (K_Cmd_SET_NPC_SHADOW) can then set the ring radius if the NPC has a shadow task. */
 // FUN_001c4a60
 u32 K_Cmd_CREATE_NPC_SYNC()
 {
@@ -1916,7 +1926,7 @@ u32 K_Cmd_GET_NPC_PC_ID()
     {
         model = npc->mdl;
         pcId = model->id / 50 + 1;
-        if (model->id > 500)
+        if (model->id > MDL_NPC_PC_ID_SCRIPT_CUTOFF)
         {
             pcId = 0;
         }
@@ -2040,7 +2050,7 @@ u32 K_Cmd_END_STATUS_CHECK()
         {
             K_FldUnit_DestroyPcMdl(slot);
             func_004c43b0();
-            gFldUnitsPc[slot].mdl = (Model*)K_FldUnit_LoadPcModel(pcId);
+            gFldUnitsPc[slot].mdl = K_FldUnit_LoadPcModel(pcId);
         }
         sCmdPartySwapState++;
         return false;
@@ -2106,7 +2116,7 @@ u32 K_Cmd_END_STATUS_CHECK()
         (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
         (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
-        func_0030c440();
+        datCalcInitializeCharacters();
     }
     return true;
 }

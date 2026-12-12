@@ -27,7 +27,6 @@ void nmMesWindowUpdateCurrentAndRelease(void);
 
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
 RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task);
-f32 func_001a5aa0(const void *matrix);
 void K_FldFrame_SetEplSlotStatus(void *task, s32 index, u16 value);
 KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelChar* resource);
 void K_FldFrame_SetMovePoint(void *task, s32 index, const void *point);
@@ -41,7 +40,6 @@ void FUN_00269a10(void *mesh, void *callback);
 void MT_Scene_DestroyRes(u16 resTypeId);
 int FUN_00524670(u64 left, u8 (*right)[16], u32 size);
 void FUN_00524828(void *dst, void *src, int size);
-f32 FUN_0052ea18(f32 x, f32 y);
 
 /* Screen mapping: eases a position pair between two endpoints (mode 0 linear, 1 sine, 2 cosine). */
 void Y_Misc_EaseVec2(YajimaVec2 *position, char mode, s16 fromX, s16 toX, s16 fromY, s16 toY, s16 frame, s16 duration);
@@ -113,8 +111,6 @@ void Y_Misc_DrawTmxQuad(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 heigh
 void Y_Misc_UpdateSmapFloorTilePositions(KwlnTask *task);
 
 
-u32 FUN_001acc30(void *line, void *hitPointDst);
-
 u32 K_Scene_IsBossFloor(void);
 
 
@@ -132,9 +128,7 @@ void nmListClear(NmlistManager *ctx, NmlistList *list);
 
 void FUN_00521250(void *destination, const void *source, u32 size);
 
-u32 FUN_00524388(const char *string);
 
-f32 FUN_0052e878(f32 angle);
 
 s32 K_FldFrame_StartEplSlot(KwlnTask *eplTask, void *position);
 

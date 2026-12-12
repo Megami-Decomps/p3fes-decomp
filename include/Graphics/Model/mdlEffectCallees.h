@@ -21,7 +21,6 @@ RwFrame* func_004caf10(void);
 void FUN_004cb7f0(u32 frame, void *matrix, u32 combineOp);
 
 
-f32 FUN_0052e878(f32 value);
 
 
 

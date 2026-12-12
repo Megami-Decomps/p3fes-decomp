@@ -4,6 +4,9 @@
 #include "Utils.h"
 #include "rw/rtquat.h"
 
+/* Shared by the position and general pose controllers. */
+#define GC_POSE_DIRTY 0x2
+
 /* Position branch of GcPoseState. */
 typedef enum GcPositionMode
 {

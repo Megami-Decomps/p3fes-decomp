@@ -60,8 +60,8 @@ extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscPruneRequests(void);
 
 extern u32 K_Data_IsSoundStreamLoaded(void);
-extern void* K_VPad_RequestFieldScript(u16 majorId);
-extern s32 K_VPad_InstallFieldScript(void* request, u16 majorId);
+extern HCdvd* K_VPad_RequestFieldScript(u16 majorId);
+extern s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId);
 extern u32 K_FldEvent_RequestTableData(u16 majorId, u16 minorId);
 extern u32 K_FldEvent_InstallTableData(void* request);
 extern KwlnTask* nowLoadingCreateTask(void);
@@ -227,6 +227,12 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 break;
             }
             work->scriptRequest = 0;
+            /* States 3, 5, 8 and 11 publish phases 0, 3, 1 and 2 and may start a fresh field init task
+             * (not a resume). All require fieldBuffer; 3 and 8 also require no event scene. States 3, 5
+             * and 11 run a private copy, 8 runs in place. Procedure = minor - 1 except on majors 20..28
+             * and 40..48: use minor - 50 for minor >= 50, skip 1..49. For minor 0 there, state 8 can run a
+             * copy of the dungeon floor script and 11 runs the block script in place. Keyfree state 15
+             * runs minor - 1 in place. */
             sFieldScriptPhase = FLD_SCRIPT_PHASE_BEFORE_SCENE;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {

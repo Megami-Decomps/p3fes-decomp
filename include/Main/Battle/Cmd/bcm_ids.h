@@ -36,6 +36,10 @@ typedef enum BcmActionRowType
     BCM_ROW_SUPPORT = 2,
 } BcmActionRowType;
 
+#define BCM_SKILL_ROW_FUSION_SPELL 0x2
+
+#define BCM_ACTION_ROW_TACTIC_ASSIGNED 0x1
+
 /* bcmCreateSupportList stores these kinds before building the overlay. */
 typedef enum BcmSupportRow
 {

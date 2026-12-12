@@ -568,7 +568,7 @@ void biMainUpdate(void)
                         bpTexSetQuadColor(&glyphs[2], color);
                     }
                     break;
-                case 3:
+                case BI_SLOT_MISS:
                     frame = bpTexGetFrame(atlas, 0x22);
                     geometry[0] = screen.x - (f32) (frame->width / 2);
                     geometry[1] = screen.y - (f32) (frame->height / 2);
@@ -576,7 +576,7 @@ void biMainUpdate(void)
                     geometry[3] = (f32) frame->height;
                     bpTexSetQuadRect(slot->glyphs, geometry);
                     break;
-                case 2:
+                case BI_SLOT_BLOCK:
                     spriteGlyphs = slot->glyphs;
                     x = screen.x - 135.0f;
                     y = screen.y - 87.0f;
@@ -939,7 +939,7 @@ void biMainDraw(void)
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 2, 3);
             break;
         }
-        case 3: {
+        case BI_SLOT_MISS: {
             BiGlyph* panel = slot->glyphs;
 
             frame = bpTexGetFrame(atlas, 0x22);
@@ -950,7 +950,7 @@ void biMainDraw(void)
             RwIm2DRenderTriangle(panel[0].vertices, 4, 0, 2, 3);
             break;
         }
-        case 2: {
+        case BI_SLOT_BLOCK: {
             BiGlyph* panel = slot->glyphs;
             RwRenderStateSetFunc* setOverlayState;
 
@@ -1055,12 +1055,10 @@ BiSlot* biMainAllocSlot(void)
 
 /* Chooses the sprite layout (mode 0..3) of a battle info slot. */
 // FUN_00242320
-void biSlotSetMode(void* work, s32 mode)
+void biSlotSetMode(BiSlot* slot, s32 mode)
 {
-    BiSlot* slot;
     void* renderContext;
 
-    slot = work;
     renderContext = (void*)bpResGetTexture(1);
     kwlnGetMainCamera();
     switch (mode) {
@@ -1112,14 +1110,12 @@ void biSlotSetMode(void* work, s32 mode)
 /* Initialises the two effect quads (red) of a battle info slot. */
 // Provisional name: The two red bar quads are laid out in the update but no draw code in bi_main submits slot->effects (possibly debug geometry); the INITIALIZED flag has no reader
 // FUN_00242540
-void biSlotFinishInit(void* work)
+void biSlotFinishInit(BiSlot* slot)
 {
-    BiSlot* slot;
     RwRGBA color;
     f32 origin[4];
     s32 opaque;
 
-    slot = work;
     opaque = 0xff;
     color.r = opaque;
     color.g = 0;
@@ -1144,9 +1140,9 @@ void biSlotFinishInit(void* work)
 #pragma optimization_level 1
 /* Sets the first number shown by a battle info slot (sign, up to 99999). */
 // FUN_00242600
-void biSlotSetFirstValue(void* work, s32 value)
+void biSlotSetFirstValue(BiSlot* slot, u32 rawValue)
 {
-    BiSlot* slot;
+    s32 value = rawValue;
     char digits[256];
     s32 length;
     s32 magnitude;
@@ -1154,7 +1150,6 @@ void biSlotSetFirstValue(void* work, s32 value)
     s32 capacity;
     s32 displayValue;
 
-    slot = work;
     if (value >= 0) {
         magnitude = value;
     } else {
@@ -1182,9 +1177,9 @@ void biSlotSetFirstValue(void* work, s32 value)
 /* Sets the second number shown by a battle info slot. */
 // Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_00242720
-void biSlotSetSecondValue(void* work, s32 value)
+void biSlotSetSecondValue(BiSlot* slot, u32 rawValue)
 {
-    BiSlot* slot;
+    s32 value = rawValue;
     char digits[256];
     s32 length;
     s32 magnitude;
@@ -1192,7 +1187,6 @@ void biSlotSetSecondValue(void* work, s32 value)
     s32 capacity;
     s32 displayValue;
 
-    slot = work;
     if (value >= 0) {
         magnitude = value;
     } else {
@@ -1340,11 +1334,8 @@ u32 biGetUnitScreenPos(u16 unitId, RwV2d* screenPosition)
 }
 
 // FUN_00242C20
-void biSlotSetMultiHitTiming(void* work, u32 leftValue, u32 rightValue)
+void biSlotSetMultiHitTiming(BiSlot* slot, u32 leftValue, u32 rightValue)
 {
-    BiSlot* slot;
-
-    slot = work;
     slot->flags |= BI_SLOT_RANGE;
     slot->leftValue = leftValue;
     slot->rightValue = rightValue;

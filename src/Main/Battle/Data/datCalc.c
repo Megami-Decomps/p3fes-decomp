@@ -1509,6 +1509,7 @@ static inline void datCalcSetBuffTurns(DatUnit *unit, u8 index, s8 level)
 {
     u16 offset;
     u8 value;
+    u8* packed;
 
     if ((s32)index >= 0x15)
         K_Assert("datCalc.c", 0x455);
@@ -1516,18 +1517,20 @@ static inline void datCalcSetBuffTurns(DatUnit *unit, u8 index, s8 level)
         K_Assert("datCalc.c", 0x456);
     offset = index >> 1;
     if (index & 1) {
-        value = unit->buffTurns[offset];
-        unit->buffTurns[offset] = (value & 0xf) | ((level & 0xf) << 4);
+        packed = &unit->buffTurns[offset];
+        value = *packed;
+        *packed = (value & 0xf) | ((level & 0xf) << 4);
     } else {
-        value = unit->buffTurns[offset];
-        unit->buffTurns[offset] = (value & 0xf0) | (level & 0xf);
+        packed = &unit->buffTurns[offset];
+        value = *packed;
+        *packed = (value & 0xf0) | (level & 0xf);
     }
 }
 /* Advance the turn counter of every active buff of a unit by one.
  * For every buff index 0..0x10 that is active (level from datCalcGetPackedBuffLevel, or the flag bit) raises its turn counter
  * (DatUnit.buffTurns, an unsigned 4-bit counter capped at 15) by 1. */
 // FUN_00302D40
-void datCalcAdvanceBuffTurns(u32 unit)
+void datCalcAdvanceBuffTurns(DatUnit* unit)
 {
   s32 checked;
   u32 index;
@@ -1539,14 +1542,14 @@ void datCalcAdvanceBuffTurns(u32 unit)
     if (checked >= 0x15)
       K_Assert("datCalc.c", 0x4b8);
     if (checked < 0x11)
-      active = datCalcGetPackedBuffLevel((DatUnit*)unit, index % 256U);
+      active = datCalcGetPackedBuffLevel(unit, index % 256U);
     else {
-      u8 result = (((DatUnit*)unit)->buffFlags & (1U << checked)) != 0;
+      u8 result = (unit->buffFlags & (1U << checked)) != 0;
       active = result;
     }
-    level = datCalcGetBuffTurns((DatUnit *)unit, index);
+    level = datCalcGetBuffTurns(unit, index);
     if (active != 0 && level < 15)
-      datCalcSetBuffTurns((DatUnit *)unit, index, level + 1);
+      datCalcSetBuffTurns(unit, index, level + 1);
   }
 }
 
@@ -4994,7 +4997,7 @@ s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
     s32 roll;
 
     result = -1;
-    if ((unit->flags & 0x40) != 0)
+    if ((unit->flags & UNIT_FLAG_FORCE_ENDURE_RESULT) != 0)
     {
         return 0;
     }

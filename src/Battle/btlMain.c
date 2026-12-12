@@ -155,7 +155,6 @@ void K_Scene_SetFieldColorScale(const RwRGBAReal* color);
 
 extern char sBtlRevivalMessageBmd[];
 
-DatUnit* FUN_0016cd60(s16 pcId);
 void bpRootStartIntroEffect();
 
 
@@ -179,8 +178,8 @@ void FUN_0048d480(void* curve,s32 mode,f32 time,RwV3d* dst,void* aux);
 void btlSoundStopBgmFade(u16 fadeDuration);
 void btlBossInitEncounter();
 u32 btlBossStart();
-u32 btlSoundIsRecordPlaying();
-void btlSoundStopBattleBgm();
+u32 btlSoundIsRecordPlaying(void);
+void btlSoundStopBattleBgm(void);
 void btlMainDestroySceneAndDisableLights(void);
 void btlTimeLimitSetFrozen(s32 frozen);
 
@@ -485,7 +484,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
     if (btlPacketCount() == 0 && bpRootReturn0() == 0) {
         btlSoundPlayBgm();
         if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1) {
-            gBtl->flags |= 0x4000;
+            gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
             bpRootClearRushSecondaryHideRequest();
         } else {
             gBtl->flags &= ~0x4000;
@@ -751,7 +750,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
         {
             btlOrderStart();
             bpRootCreatePartyPanels();
-            gBtl->flags |= 0x800;
+            gBtl->flags |= BTL_FLAG_COMBAT_ACTIVE;
             ret = BTL_STATE_ACTION;
         }
     }
@@ -1446,7 +1445,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
     index = 1;
     while (index <= 10)
     {
-        data = (DatUnit*)FUN_0016cd60(index);
+        data = datGetUnit(index);
         switch (data->aiTactic)
         {
         case AI_TACTIC_ASSIGN_TARGET:
@@ -1545,7 +1544,7 @@ void btlMainInitStateTest(BtlStateWork* work)
 // FUN_0029ddc0
 u32 btlMainUpdateStateTest(BtlStateWork* work)
 {
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 3, 0);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
     btlFadeCreateTask(0);
 
     return BTL_STATE_INIT;
@@ -1882,7 +1881,7 @@ void btlMainUpdateUnitLight(BtlUnit* unit)
         case 0:
         case 1:
         {
-            f32* dstf;
+            RwRGBAReal* color;
             position = unit->lightPos;
             btlUnitGetSphereWorldCenter(unit, &center);
             adjusted = center.y + 5.0f;
@@ -1905,14 +1904,15 @@ void btlMainUpdateUnitLight(BtlUnit* unit)
             up.y = at.z * right.x - at.x * right.z;
             up.z = at.x * right.y - at.y * right.x;
             light.up = up;
-            dstf = (f32*)FUN_001a07f0(unit->resTypeId);
-            *(RwRGBAReal*)dstf = unit->lightColor;
+            color = K_Scene_GetResDirLightColor(unit->resTypeId);
+            *color = unit->lightColor;
             *(RwMatrix*)K_Scene_GetResDirLightMat(unit->resTypeId) = light;
             break;
         }
         case 2:
         {
             f32* dstf;
+            RwRGBAReal* color;
 
             RwMatrixRotate(&light, &gBtlAxisX, -90.0f, rwCOMBINEREPLACE);
             dstf = (f32*)K_Scene_GetResAmbLightColor(unit->resTypeId);
@@ -1924,15 +1924,15 @@ void btlMainUpdateUnitLight(BtlUnit* unit)
             dstf[1] = green;
             dstf[2] = blue;
             dstf[3] = alpha;
-            dstf = (f32*)FUN_001a07f0(unit->resTypeId);
+            color = K_Scene_GetResDirLightColor(unit->resTypeId);
             red = gBtlUnitLightColorB.r;
             green = gBtlUnitLightColorB.g;
             blue = gBtlUnitLightColorB.b;
             alpha = gBtlUnitLightColorB.a;
-            dstf[0] = red;
-            dstf[1] = green;
-            dstf[2] = blue;
-            dstf[3] = alpha;
+            color->r = red;
+            color->g = green;
+            color->b = blue;
+            color->a = alpha;
             *(RwMatrix*)K_Scene_GetResDirLightMat(unit->resTypeId) = light;
             break;
         }

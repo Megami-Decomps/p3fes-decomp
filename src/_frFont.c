@@ -21,12 +21,6 @@ typedef s32 (*FrFontTagHandler)(u32 tag, void* context);
 extern FrFontTagHandler gFrFontTagHandlers[76]; /* The callback table stays in retail .data. */
 extern s8 gFrFontSlotHeights[8];
 
-typedef struct FrFontGlyphMetrics
-{
-    u8 pad00[0x10];
-    u16 width;           // 0x10
-    u16 height;          // 0x12
-} FrFontGlyphMetrics;
 /* Empty string used when creating a fresh line in the text interpreter. */
 static char sFrFontEmptyText[4] = {0};
 
@@ -201,7 +195,7 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
     H_PrintMessageForever("FONT SYS : Illegal style no error.(%x)\n", id);
   }
   slot->resource = (void *)resource;
-  slot->font_data = (void *)fontData;
+  slot->font_data = (FrFontFileHeader *)fontData;
   header = (FrFontFileHeader *)fontData;
   data = (u8 *)fontData;
   offset = header->dataOffset + header->entryCount * 0x40;
@@ -220,9 +214,9 @@ void frFontSlotLoad(int slotId, int fontData, int resource)
   }
   slot->unused18 = (u32)(data + offset);
   printf("font trans ADDR=0x%x tbloffset=0x%x fontNum=%d\n", data + offset, offset,
-               ((FrFontFileHeader *)slot->font_data)->glyphCount);
+               slot->font_data->glyphCount);
   slot->glyphData = (u8 *)fontData +
-                 (offset + ((FrFontFileHeader *)slot->font_data)->glyphCount * 4);
+                 (offset + slot->font_data->glyphCount * 4);
 }
 // FUN_003AFC30
 void frFontSlotFree(u32 slot)
@@ -401,7 +395,7 @@ void frFontComputeGlyphMetrics(FrFontGlyphData* glyph, s32 glyphIndex)
     glyph->width = gFrFontSlotHeights[glyph->slot];
     glyph->height = gFrFontSlotHeights[glyph->slot];
     glyph->advance = gFrFontSlotHeights[glyph->slot];
-    if ((glyph->flags & 1) != 0 && ((FrFontFileHeader*)slot->font_data)->hasBlocks != 0) {
+    if ((glyph->flags & 1) != 0 && slot->font_data->hasBlocks != 0) {
         offset = glyphIndex * 2;
         if (offset < slot->block0_size) {
             block = slot->block0;
@@ -448,7 +442,7 @@ FrFontRasterRef *frFontAllocRasterRef(u32 width, u32 height, void *data, u32 mod
 
   node = fmGslContCacheAllocCell();
   if (node == NULL) {
-    FUN_0019d400("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
+    K_Abort("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
   }
   ref = node->storage;
   if (ref == NULL) {
@@ -459,6 +453,11 @@ FrFontRasterRef *frFontAllocRasterRef(u32 width, u32 height, void *data, u32 mod
   return ref;
 }
 #undef frFontGetGlyphRaster
+/* Raster cache key: glyph index and palette, not the font slot. A hit shares an existing reference
+ * (refCount + 1) or allocates just the reference without decoding again (frFontAllocRasterRef ignores the
+ * unset data argument). A miss decodes bits [offsets[i], offsets[i+1]) of the slot's glyph data, low bit
+ * first through six-byte code nodes, into a 0x200-byte buffer. The decoder does not bound its output
+ * length. */
 // FUN_003B0430
 FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex)
 {
@@ -520,14 +519,16 @@ void frFontInitLine(FrFontLineLayout *line)
 }
 #undef frFontComputeGlyphMetrics
 #undef frFontGetGlyphRaster
-/* Creates a glyph node for a character code: font table index from the code, raster reference, metrics and the
- * vertical shift of flagged glyphs. */
+/* Glyph index: space (0x20) maps to 0x1f7; other ch < 0x80 map to ch - 0x20 (negative below 0x20, not
+ * clamped). For ch >= 0x80, t = ch - 0x8080 and index = ((t & 0xff00) >> 1) + (t & 0x7f). A signed index
+ * >= the slot font's glyphCount falls back to 0x147. frFontRasterDrawGlyph reads x in 1/16 and y in 1/8
+ * pixel units; advance is in pixels. */
 // FUN_003B0620
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect)
 {
   FrFontGlyphData *glyph;
   u16 ch;
-  s32 width;
+  s32 glyphIndex;
   s32 encodedIndex;
   s32 shiftedIndex;
   u16 glyphCount;
@@ -538,7 +539,7 @@ FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 e
   glyph = (FrFontGlyphData *)fmGslContPopNode(gFrFontManager.glyphPool);
   gFrFontManager.glyphCount += 1;
   if (glyph == NULL) {
-    FUN_0019d400("FONT SYS : Text buffer overflow error.\n", "frFont.c", 0x743);
+    K_Abort("FONT SYS : Text buffer overflow error.\n", "frFont.c", 0x743);
   }
   glyph->character = character;
   glyph->slot = fontSlot;
@@ -557,25 +558,25 @@ FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 e
   ch = glyph->character;
   if (ch < 0x80) {
     if (ch == 0x20) {
-      width = 0x1F7;
+      glyphIndex = 0x1F7;
     } else {
-      width = ch - 0x20;
+      glyphIndex = ch - 0x20;
     }
   } else {
     encodedIndex = ch - 0x8000;
     shiftedIndex = encodedIndex - 0x80;
-    width = ((shiftedIndex & 0xFF00) >> 1) + (shiftedIndex & 0x7F);
+    glyphIndex = ((shiftedIndex & 0xFF00) >> 1) + (shiftedIndex & 0x7F);
   }
   slot = &gFrFontManager.slots[fontSlot & 0xFF];
-  glyphCount = ((FrFontFileHeader *)slot->font_data)->glyphCount;
-  if (glyphCount <= width) {
-    width = 0x147;
+  glyphCount = slot->font_data->glyphCount;
+  if (glyphCount <= glyphIndex) {
+    glyphIndex = 0x147;
   }
-  glyph->raster = frFontGetGlyphRaster(glyph, width);
-  frFontComputeGlyphMetrics(glyph, width);
+  glyph->raster = frFontGetGlyphRaster(glyph, glyphIndex);
+  frFontComputeGlyphMetrics(glyph, glyphIndex);
   if ((glyph->flags & 0x10) != 0) {
     hit = 0;
-    switch (width + 0x20) {
+    switch (glyphIndex + 0x20) {
     case 0x51:
     case 0x67:
     case 0x6A:
@@ -1293,7 +1294,7 @@ int frFontNodeWidth(FrFontLineLayout *node)
 
 u32 frFontGetFileGlyphWidth(u32 glyphIndex)
 {
-    FrFontGlyphMetrics* metrics = (FrFontGlyphMetrics*)gFrFontManager.slots[glyphIndex & 0xff].font_data;
+    FrFontFileHeader* metrics = gFrFontManager.slots[glyphIndex & 0xff].font_data;
 
     return metrics->width;
 }
@@ -1304,7 +1305,7 @@ u32 frFontGetFileGlyphWidth(u32 glyphIndex)
 
 u32 frFontGetFileGlyphHeight(u32 glyphIndex)
 {
-    FrFontGlyphMetrics* metrics = (FrFontGlyphMetrics*)gFrFontManager.slots[glyphIndex & 0xff].font_data;
+    FrFontFileHeader* metrics = gFrFontManager.slots[glyphIndex & 0xff].font_data;
 
     return metrics->height;
 }

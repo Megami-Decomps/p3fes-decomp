@@ -7,6 +7,7 @@
 #include "rw/rt2danim.h"
 #include "h_cdvd.h"
 #include "rw/rwcore.h"
+#include "rw/rwTextureInternal.h"
 #include "temporary.h"
 #include "h_perefect2.h"
 #include "uttmx.h"
@@ -377,7 +378,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
     MaestroStreamDimensions dimensions;
     MaestroArchiveHeader* header;
     MaestroFrameRecord* record;
-    MaestroRuntimeResource* resource;
+    RwTexture* resource;
     RwV2d points[4];
     f32 angle0;
     f32 angle1;
@@ -686,43 +687,43 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             switch (work->effectCount) {
             case 0:
                 resource = work->loadedResources[0];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 break;
             case 1:
                 resource = work->loadedResources[0];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 resource = work->loadedResources[2];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[3];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[1], 0, work->loadedResources[3]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[1], 1, work->loadedResources[2]);
                 break;
             case 2:
                 resource = work->loadedResources[0];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[1];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 0, work->loadedResources[1]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[0], 1, work->loadedResources[0]);
                 resource = work->loadedResources[2];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[3];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[1], 0, work->loadedResources[3]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[1], 1, work->loadedResources[2]);
                 resource = work->loadedResources[4];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 resource = work->loadedResources[5];
-                resource->flags = (resource->flags & ~0xff00) | 0x3300;
+                resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
                 uttmxSetCutInRuntimeResource(work->resourceTasks[2], 0, work->loadedResources[5]);
                 uttmxSetCutInRuntimeResource(work->resourceTasks[2], 1, work->loadedResources[4]);
                 break;

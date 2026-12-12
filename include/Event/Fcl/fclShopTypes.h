@@ -457,7 +457,11 @@ typedef struct FclShopSkillPickNode {
     FclShopSkillInfo *info;     /* 0x04 */
 } FclShopSkillPickNode;
 
-/* Work of the skill list menu. */
+/* View of the shared 0x58-byte shop list work area (nmCmdListCreate). Mask 1 in flags, set by
+ * fclShopListHideCursor and cleared by fclShopListShowCursor, suppresses the cursor sprite while SHOWN and
+ * the selected look in fclShopDrawListRow. The fading cursor sprite ignores it. In FclShopSlideWork,
+ * listKind (+6) is mode and originX/Y (+0x28) start pose. Pharmacy BUY and SELL fade in over 20 frames and
+ * out over 10. For fadeFrame f = 1..4, panelX = -160 + 40 * f; rows stagger separately. */
 typedef struct FclShopListWork {
     u32 flags;          /* 0x00 */
     s16 shopMode;         /* 0x04. Shop mode (stored by the list creators, indexes the sprite tables) */

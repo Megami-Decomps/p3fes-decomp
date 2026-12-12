@@ -17,8 +17,9 @@ typedef struct FldPackRecord FldPackRecord;
 /* Script phase of the field root (sFieldScriptPhase, read by script command 215 through K_Field_GetScriptPhase): the fNNN_NNN_init procedures
  * of the field scripts ask for it to know how far the field is set up. Values are the writes of K_Field_UpdateRootTask (state 3 -> 0, state 5 -> 3,
  * states 8 and 15 -> 1, state 11 -> 2). Medium: the names are what the root task has done at each write (w4-kfld; w4-kos called the same word
- * FldLoadStage: the two lanes agreed on these four values and kfld's names are used). The two init procedures read in FIELD.BF (f006_001,
- * f006_003) test 1, 2 and 3 only: 1 puts the camera focus on the hero, 2 starts the scene scripts once the scene is visible, 3 sets the
+ * FldLoadStage: the two lanes agreed on these four values and kfld's names are used). The init procedures f006_001_init and
+ * f006_003_init (procedures 0 and 2 of f006.bf, the first member of each F006_NNN.PAC, not the global FIELD.BF loaded by
+ * K_Data_LoadFldMainScript) test 1, 2 and 3 only: 1 puts the camera focus on the hero, 2 starts the scene scripts once the scene is visible, 3 sets the
  * calendar decorations by date. */
 typedef enum FldScriptPhase
 {
@@ -169,10 +170,10 @@ typedef struct Field
     u16 teleportChance;     // 0x44. Percent chance of a teleport marker on a dungeon floor (100 when K_Scene_IsBossFloor is 1)
     u8 pad_0046[2];
     FieldDungeonCell dungeonCells[16][16]; // 0x48
-    void* fieldBuffer;                          // 0x1048. Loaded field archive
+    void* fieldBuffer;                          // 0x1048. Copy of the field BF, not the PAC
     s32 fieldBufferSize;                        // 0x104c
     u8 pad_1050[0x04];
-    KwlnTask* bgmStreamTask;                    // 0x1054
+    KwlnTask* voiceAfsLoadTask;                    // 0x1054
     u32 rcLoadState;                            // 0x1058
     s32 rcQueueCount;                           // 0x105c
     FieldRcQueueEntry rcQueue[FIELD_RC_QUEUE_MAX]; // 0x1060
@@ -215,7 +216,7 @@ typedef struct FldRootWork
     s16 altMinorId;               // 0x1a. Alternate minor id of the field (MINORID, or MINORID + 100..700 for time of day and season): the event reader's out value, K_Field_CreateRootTask's last field parameter or K_Fldrc_GetAltMinorId; handed to MT_Scene_SetAltMinorId (MtScene.altMinorId), returned by K_Field_GetAltMinorId
     u8 pad_001c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
-    void* scriptRequest;          // 0x28. "field/script/fXXX.bf" request (K_VPad_RequestFieldScript), 1 when it is not needed
+    HCdvd* scriptRequest;         // 0x28. Loose BF request, NULL if absent, HCDVD_REQUEST_ARCHIVE for a field PAC
     HCdvd* blockScriptRequest;    // 0x2c. Dungeon block script (K_FldDungeon_RequestBlockScript)
     u8 pad_0030[8];
     KwlnTask* sceneResource;      // 0x38. Event reader task (evtPMFileReaderCreateTask); 0 for a plain field
@@ -273,6 +274,7 @@ enum FldrcLoadState {
     FLDRC_LOAD_RELOAD_PLACE_NPCS = 32,
     FLDRC_LOAD_RELOAD_REQUEST_ENV = 40,
     FLDRC_LOAD_RELOAD_APPLY_ENV = 41,
+    FLDRC_LOAD_FINISH = 999,
 };
 
 /* FldRootWork.state. */

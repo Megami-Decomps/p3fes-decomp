@@ -23,4 +23,8 @@ typedef enum OpRootFlags
     OPROOT_FLAG_MENU_KEY_LATCH = 0x8
 } OpRootFlags;
 
+void opLogoStartRaster(void);
+void opMenuSelectItem(s32 index);
+void opMenuSelectSecondItem(s32 index);
+
 #endif

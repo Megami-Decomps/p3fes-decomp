@@ -37,6 +37,7 @@ u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
 u32 MT_Scene_StopResAnimsById(u16 resId);
 u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId, int enabled);
 void MT_Scene_UnlinkCameraRes(u16 resId);
+void MT_Scene_StartShake(s32 first, s32 second);
 void MT_Scene_StopShake(void);
 void Comu_AdvanceReverseCountdowns(void);
 void Comu_ClearLinkCalledFlags(void);

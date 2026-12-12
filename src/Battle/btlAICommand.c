@@ -77,7 +77,6 @@ typedef struct FormationUpdateResult {
   u16 value3;
   u32 value4;
 } FormationUpdateResult;
-extern u32 func_003005e0();
 extern u32 datCalcHasBuffStates();
 #pragma ali08860
 typedef s32 (*BtlAiConditionTest)(BtlAction* action, u32 conditionValue);
@@ -356,7 +355,7 @@ s32 btlCond_MYABLESKIL(BtlAction* action, u32 option)
     if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
         return 0;
     }
-    if (func_003005e0(unit->datUnit, skill) == 0) {
+    if (datCalcHasSkill(unit->datUnit, skill) == 0) {
         return 0;
     }
     return datCalcGetSkillUsability(unit->datUnit, skill) == 0;
@@ -445,7 +444,7 @@ u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
                     other = action->unit;
                     if (datCalcChkBadStatus(other->datUnit, UNIT_BADSTATUS_NO_SKILLS) != 0) {
                         usable = 0;
-                    } else if (func_003005e0(other->datUnit, skill) == 0) {
+                    } else if (datCalcHasSkill(other->datUnit, skill) == 0) {
                         usable = 0;
                     } else if (datCalcGetSkillUsability(other->datUnit, skill) != 0) {
                         usable = 0;

@@ -31,6 +31,8 @@ typedef struct PanelTileMesh
 typedef char PanelTileMesh_size_must_be_0x9a8[
     sizeof(PanelTileMesh) == 0x9a8 ? 1 : -1];
 
+struct PscModel;
+void pscModelBuildTileVertices(PanelTileMesh* mesh, struct PscModel* transform);
 void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform);
 
 f32 pscCardSlotX(s32 value, s32 mode);
@@ -46,12 +48,16 @@ void pscPanelSetColor(void* work, const RwRGBA* color);
 typedef enum PscModelFlags
 {
     PSC_MODEL_ROTATING_OVERLAY = 0x2,
-    PSC_MODEL_REFRESH_COLORS   = 0x4
+    PSC_MODEL_REFRESH_COLORS   = 0x4,
+    PSC_MODEL_TILE_MESH        = 0x8
 } PscModelFlags;
 
 typedef enum PscModelMode
 {
     PSC_MODEL_MODE_QUAD = 2
 } PscModelMode;
+
+/* Low bits of the mode-zero Persona view, not the suit index. */
+#define PSC_PERSONA_LEVEL_LOCKED 0x1
 
 #endif

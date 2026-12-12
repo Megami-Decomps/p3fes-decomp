@@ -563,8 +563,9 @@ static const u32 sClumpKindRank[10] = { 0, 1, 7, 8, 5, 6, 9, 2, 4, 3 };
 /* measured: K_Clump_CollectMaterialFlags nd 34 -> 0 with opt_loop_invariants on (the rank table base is hoisted out of both searches). */
 #pragma push
 #pragma opt_loop_invariants on
-/* Material callback: classifies an atomic by the per3MatAlpha / per3TrnsWall / per3FogDisable user data of its
- * materials. */
+/* per3TrnsWall marks the node transWall and raises per3MatAlpha values below 2 to kind 2. The atomic keeps the
+ * highest-ranked kind across its materials (sClumpKindRank, low to high: 0, 1, 7, 8, 5, 6, 9, 2, 4, 3) and
+ * records per3FogDisable. */
 // FUN_001a7370
 void* K_Clump_CollectMaterialFlags(void* material, void* flags)
 {
@@ -635,6 +636,8 @@ void* K_Clump_CollectAtomic(void* atomic, void* clumpState)
     return atomic;
 }
 
+/* Free the state and return NULL if no atomic disables fog and no node sits outside list 0 (list 0 itself is
+ * not tested). In its ordinary draw path mdlDraw then calls K_Clump_RenderVisibleAtomics. */
 // FUN_001a7570
 void* K_Clump_CreateBuckets(RpClump* sourceClump)
 {

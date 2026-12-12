@@ -37,7 +37,6 @@ extern void* func_00494be0(void);
 extern void func_00494cc0(void* material);
 extern RwFrame* func_004caf10(void);
 extern RwMatrix* func_004c2fb0(RwMatrix* matrixOut, RwMatrix* matrixIn);
-extern f32 func_0052ea18(f32 y, f32 x);
 
 typedef struct KDrawResourceTaskWork
 {
@@ -709,7 +708,7 @@ f32 KDraw_MatrixYawDeg(const RwMatrix* matrix)
 
     normalized = *matrix;
     func_004c2fb0(&normalized, &normalized);
-    return (-func_0052ea18(normalized.right.z, normalized.right.x) * 180.0f) / gPI;
+    return (-atan2f(normalized.right.z, normalized.right.x) * 180.0f) / gPI;
 }
 
 // FUN_001A5B30
@@ -721,7 +720,7 @@ f32 KDraw_MatrixPitchDeg(const RwMatrix* matrix)
     normalized = *matrix;
     func_004c2fb0(&normalized, &normalized);
     up = &normalized.up;
-    return (-func_0052ea18(up->z, up->y) * 180.0f) / gPI;
+    return (-atan2f(up->z, up->y) * 180.0f) / gPI;
 }
 
 // FUN_001A5BC0
@@ -733,5 +732,5 @@ f32 KDraw_MatrixRollDeg(const RwMatrix* matrix)
     normalized = *matrix;
     func_004c2fb0(&normalized, &normalized);
     up = &normalized.up;
-    return (func_0052ea18(up->x, up->y) * 180.0f) / gPI;
+    return (atan2f(up->x, up->y) * 180.0f) / gPI;
 }

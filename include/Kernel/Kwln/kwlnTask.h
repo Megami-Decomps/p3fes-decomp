@@ -118,8 +118,9 @@ typedef enum KwlnTaskScope
  * ('draw opac field', 0x816 = 2070) to just past '<<< show raster >>>' (7396), with the UI and loader tasks scheduled between them. */
 #define KWLN_PRIO_DRAW_FIRST 0x816 // Provisional name: the band ends are read from two task priorities (k_sceneDraw.c's first task, just past "<<< show raster >>>"); "draw / UI band" is the description.
 #define KWLN_PRIO_DRAW_END   0x1CE6 // Provisional name: see DRAW_FIRST: the exclusive end is 2 past the last named task.
-/* The ranges sTaskPriorityGateA / sTaskPriorityGateB suspend while the gate is set (the names are those two statics; what is unmapped is which tasks the ranges cover). No code ever sets either gate (kwlnTaskSetPriorityGateB has no caller, only a getter whose result k_spipe.c
- * discards); the tasks in range A were not mapped, range B covers the draw tasks of kwlnRoot.c from '2D Draw Begin' (4196) up to 'etc Draw End' (7379). */
+/* kwlnTaskUpdate skips the corresponding priority range while a gate is set. Range A is unmapped.
+ * Range B covers the draw tasks from '2D Draw Begin' (4196) up to 'etc Draw End' (7379); k_vpad.c
+ * closes gate B for the kwlnTaskMain call during screenshot capture, then reopens it. */
 #define KWLN_PRIO_GATE_A_BEGIN 0x833
 #define KWLN_PRIO_GATE_A_END   0x103E
 #define KWLN_PRIO_GATE_B_BEGIN 0x1064
@@ -176,5 +177,10 @@ void* kwlnTaskGetWorkData(KwlnTask* task);
 void kwlnTaskAddChild(KwlnTask* parentTask, KwlnTask* childTask);
 void kwlnTaskDetachParent(KwlnTask* childTask);
 void kwlnTaskEnableFlags(KwlnTask* task, u32 flags, u32 scope);
+void kwlnTaskDisableFlags(KwlnTask* task, u32 flags, u32 scope);
+void kwlnTaskSetPriorityGateB(u32 enabled);
+u32 kwlnTaskIsPriorityGateBOpen(void);
+void kwlnTaskMoveAfter(KwlnTask* sourceTask, KwlnTask* task);
+void kwlnTaskMoveBefore(KwlnTask* sourceTask, KwlnTask* task);
 
 #endif

@@ -57,7 +57,6 @@ static const char *const sBcmTacticNames[10] = // 00684f00
     "Orgia Mode",
 };
 u32 bcmIsSkillUsableInBattle(u32 id);
-void func_00208570(void* descriptor);
 void bcmDestroyCommandResources(void);
 u32 bcmIsItemUsable(u32 id);
 void datSetAiTactic(s16 pcId, s16 aiTacticId);
@@ -65,7 +64,6 @@ int printf(const char*, ...);
 void bcmPanelDestroy(void);
 void bcmPanelOpen(u32 selection);
 void bcmStoreOwnedResource(FrFontLineLayout* value);
-void func_00208570(void* descriptor);
 static const char *sBcmLabelRequestHelp = "Request Help"; // 007cc418
 static const char *sBcmLabelAllMembers = "All Members"; // 007cc414
 static const char *sBcmLabelSupport = "Support"; // 007cc410
@@ -431,7 +429,7 @@ void bcmUpdate(void)
                         work->state = BCM_STATE_SUPPORT_LIST;
                         work->supportSubState = 1U;
                         work->flags |= BCM_FLAG_SUPPORT_SHORTCUT;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
                     } else {
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
@@ -536,7 +534,7 @@ void bcmUpdate(void)
                     } else {
                         forward = 0;
                         backward = 0;
-                        if (datGetFlag(0x188) == 0) {
+                        if (datGetFlag(FLG_OPT_BATTLE_WHEEL_RIGHT_FORWARD) == 0) {
                             if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT)) {
                                 forward = 1;
                             }
@@ -1452,7 +1450,7 @@ void bcmCreateSkillList(void)
     {
         p->rows[0].flags = 0;
         p->rows[0].id = special->result;
-        p->rows[0].flags |= 2;
+        p->rows[0].flags |= BCM_SKILL_ROW_FUSION_SPELL;
         if (datCalcGetSkillUsability(misc->datUnit, p->rows[0].id))
         {
             p->rows[0].flags |= 1;
@@ -1486,7 +1484,7 @@ void bcmCreateSkillList(void)
     p->rowList.flags = 0;
     p->rowList.shown = p->rowShown;
     p->rowList.total = p->rowTotal;
-    func_00208570(&p->rowList);
+    bcmInitCommandPanelEntries(&p->rowList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
         selectedSkill = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SKILL);
@@ -1554,9 +1552,9 @@ void bcmCreateSkillList(void)
         {
             row->flags |= 1;
         }
-        if (p->rows[i].flags & 2)
+        if (p->rows[i].flags & BCM_SKILL_ROW_FUSION_SPELL)
         {
-            row->flags |= 2;
+            row->flags |= BCM_SKILL_ROW_FUSION_SPELL;
         }
         row->label = p->rowHandles[i];
         skill = &p->rows[i].id;
@@ -1580,7 +1578,7 @@ void bcmCreateSkillList(void)
     p->panel.skillIconIndex = 0;
     p->panel.skillIconVisible = 1;
     bcmPanelOpenSkillList();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     p->state = BCM_STATE_SKILL_LIST;
 }
 #pragma pop
@@ -1657,9 +1655,9 @@ void bcmUpdateSkillListPanel(void)
         {
             row->flags |= 1;
         }
-        if (bcmListRow(work, i + work->rowList.scroll)->flags & 2)
+        if (bcmListRow(work, i + work->rowList.scroll)->flags & BCM_SKILL_ROW_FUSION_SPELL)
         {
-            row->flags |= 2;
+            row->flags |= BCM_SKILL_ROW_FUSION_SPELL;
         }
         record = &gBtlSkillTable[(u16)bcmListRow(work, i + work->rowList.scroll)->id];
         switch (record->costType)
@@ -1713,8 +1711,8 @@ void bcmConfirmSkill(void)
     output->label = work->rowHandles[4];
     if (work->rows[work->rowList.selected].flags & 1)
         output->flags |= 1;
-    if (work->rows[work->rowList.selected].flags & 2)
-        output->flags |= 2;
+    if (work->rows[work->rowList.selected].flags & BCM_SKILL_ROW_FUSION_SPELL)
+        output->flags |= BCM_SKILL_ROW_FUSION_SPELL;
     switch (gBtlSkillTable[(u16)work->rows[work->rowList.selected].id].costType)
     {
     case 1:
@@ -1841,7 +1839,7 @@ void bcmCheckItemCommandUsable(void)
 #pragma opt_loop_invariants on
 /* Open the Item list: gather usable items, restore the last selection and build the panel.
  * Collects the owned usable items 0xfa0+i into itemIds (bcmIsItemBattleListEligible + datGetItemCount(PC_HERO,id)), builds the row
- * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, func_00208570), restores the last chosen item
+ * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, bcmInitCommandPanelEntries), restores the last chosen item
  * with datGetAuxData(0x32) when ... */
 // FUN_00202D70
 void bcmCreateItemList(void)
@@ -1876,7 +1874,7 @@ void bcmCreateItemList(void)
     work->itemList.flags = 0;
     work->itemList.shown = work->itemShown;
     work->itemList.total = work->itemTotal;
-    func_00208570(&work->itemList);
+    bcmInitCommandPanelEntries(&work->itemList);
 
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
@@ -1939,7 +1937,7 @@ void bcmCreateItemList(void)
     work->panel.listTotal = work->itemTotal;
     work->panel.skillIconVisible = 0;
     bcmPanelOpenItemList();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     work->state = BCM_STATE_ITEM_LIST;
 }
 #pragma pop
@@ -2197,7 +2195,7 @@ void bcmCreatePersonaList(void)
     work->personaList.selected = 0;
     work->personaList.shown = work->personaShown;
     work->personaList.total = work->personaCount;
-    func_00208570(&work->personaList);
+    bcmInitCommandPanelEntries(&work->personaList);
     count = work->personaCount;
     if (count > 4)
         count = 4;
@@ -2215,7 +2213,7 @@ void bcmCreatePersonaList(void)
     work->panel.listScroll = work->personaList.scroll;
     work->panel.listTotal = work->personaCount;
     bcmPanelOpenPersonaList();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     work->personaSubState = 0;
     work->state = BCM_STATE_PERSONA_LIST;
 }
@@ -2568,7 +2566,7 @@ void bcmCreateOperationList(void)
     work->operationList.flags = 0;
     work->operationList.shown = work->operationShown;
     work->operationList.total = work->operationTotal;
-    func_00208570(&work->operationList.flags);
+    bcmInitCommandPanelEntries(&work->operationList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         selected = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_OPERATION);
@@ -2660,7 +2658,7 @@ void bcmCreateOperationList(void)
     work->panel.listScroll = work->operationList.scroll;
     work->panel.listTotal = work->operationTotal;
     bcmPanelOpenOperationList();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     work->state = BCM_STATE_OPERATION_LIST;
 }
 
@@ -3268,7 +3266,7 @@ void bcmCreateTacticsList(void)
     work->tacticsList.scroll = 0;
     work->tacticsList.shown = work->tacticsShown;
     work->tacticsList.total = work->tacticsTotal;
-    func_00208570(&work->tacticsList);
+    bcmInitCommandPanelEntries(&work->tacticsList);
     switch (work->operationRows[work->operationList.selected].type)
     {
     case BCM_ROW_MEMBER:
@@ -3308,7 +3306,7 @@ void bcmCreateTacticsList(void)
     work->panel.overlay.detailDescription = work->detailDescription;
     work->panel.skillIconVisible = 0;
     bcmPanelOpenOverlay();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     printf("start command operation ----------+\n");
     work->flags |= BCM_FLAG_TACTICS_LIST;
     work->tacticsSubState = 0;
@@ -3406,7 +3404,7 @@ void bcmReturnToOperationList(void)
     work->panel.listTotal = work->operationTotal;
     bcmPanelRefreshOperationRows();
     bcmPanelCloseOverlay();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
     work->tacticsSubState = 2;
 }
 #pragma pop
@@ -3547,7 +3545,7 @@ void bcmConfirmTactic(void)
                     case BCM_ROW_MEMBER:
                         id = work->tacticIds[work->tacticsList.selected];
                         row->value = id;
-                        row->flags |= 1;
+                        row->flags |= BCM_ACTION_ROW_TACTIC_ASSIGNED;
                         break;
                     }
                 }
@@ -3556,7 +3554,7 @@ void bcmConfirmTactic(void)
             break;
         case BCM_ROW_MEMBER:
             dispatchRow->value = id;
-            dispatchRow->flags |= 1;
+            dispatchRow->flags |= BCM_ACTION_ROW_TACTIC_ASSIGNED;
             bcmPlayPartyVoiceForUnit(dispatchRow->id);
             break;
         case BCM_ROW_SUPPORT:
@@ -3606,7 +3604,7 @@ void bcmConfirmTacticTarget(void)
                 case BCM_ROW_MEMBER:
                     row->value = work->tacticIds[work->tacticsList.selected];
                     row->selection = work->selectionResult;
-                    row->flags |= 1;
+                    row->flags |= BCM_ACTION_ROW_TACTIC_ASSIGNED;
                     break;
                 }
             }
@@ -3616,7 +3614,7 @@ void bcmConfirmTacticTarget(void)
     case BCM_ROW_MEMBER:
         dispatchRow->value = work->tacticIds[work->tacticsList.selected];
         dispatchRow->selection = work->selectionResult;
-        dispatchRow->flags |= 1;
+        dispatchRow->flags |= BCM_ACTION_ROW_TACTIC_ASSIGNED;
         bcmPlayPartyVoiceForUnit(dispatchRow->id);
         break;
     case BCM_ROW_SUPPORT:
@@ -3703,7 +3701,7 @@ void bcmCreateSupportList(void)
     work->supportList.flags = 0;
     work->supportList.total = work->targetTotal;
     work->supportList.shown = work->targetShown;
-    func_00208570(&work->supportList);
+    bcmInitCommandPanelEntries(&work->supportList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         aux = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SUPPORT);
@@ -3818,7 +3816,7 @@ void bcmCreateSupportList(void)
     work->panel.overlay.detailLabel = work->detailLabel;
     work->panel.overlay.detailDescription = NULL;
     bcmPanelOpenOverlay();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 3);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
     work->supportSubState = 0;
     work->state = BCM_STATE_SUPPORT_LIST;
 }
@@ -3832,7 +3830,7 @@ void bcmCloseSupportList(void)
     K_ASSERT(gBcmWork != NULL, 0x164);
     work = gBcmWork;
     bcmPanelCloseOverlay();
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
     work->supportSubState = 9;
 }
 
@@ -4504,11 +4502,11 @@ void bcmFinishPanelTransition(void)
         K_ASSERT(0, 0x1414);
         break;
     }
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, 4);
+    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
     work->state = BCM_STATE_WHEEL;
 }
 
-// Every caller (func_00208570) passes a BpListWork cursor: flag 4 set, the eight navigation sounds cleared, pan 5 on the sounds 2, 3, 6 and 7
+// Enable cursor sounds, clear the eight navigation cues and set pan 5 on sounds 2, 3, 6 and 7.
 // FUN_00208570
 void bcmInitCommandPanelEntries(BpListWork* panel)
 {

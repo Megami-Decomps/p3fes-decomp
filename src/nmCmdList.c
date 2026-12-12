@@ -215,6 +215,10 @@ u32 nmCmdListUpdate(NmContext* ctx)
     }
     return result;
 }
+/* Panel callback first. With DRAW_ITEMS set, nmListRemoveCheckedNodes calls ctx->onCheck for each node.
+ * Here that is nmCmdListDrawItem, which always returns 0, so no nodes are removed. A command-list node's
+ * obj is an NmItem: +0xc is the one-based index (NmObject.key[2]), +0x1c the user work
+ * (NmObject.params[1]). The visible row is the index minus the top node's index. */
 // FUN_003C6380
 u32 nmCmdListDraw(NmContext* ctx)
 {
@@ -943,8 +947,8 @@ u32 fclDestroyMessage(void)
     NmMesWindow* win;
 
     win = nmMesWindowGetCurrent();
-    FUN_005225a8(&gTraceLineFormat, &gFclMiscSourceFile[0], 0x158);
-    FUN_005225a8("fclDestroyMessage\n");
+    printf("[%s:%d]", gFclMiscSourceFile, 0x158);
+    printf("fclDestroyMessage\n");
     H_Dbprt_FmtLog("fclDestroyMessage\n");
     if (win == NULL) {
         result = 0;
@@ -1141,6 +1145,12 @@ void nmHelpMessageDraw(s32 x, s32 y, f32 scale, u32 color, u32 style, u32 effect
 #pragma push
 #pragma opt_propagation off
 #pragma opt_lifetimes on
+/* Help category 0 (NM_HELP_ITEM): ids >= 5000 use itemTables[5], otherwise datGetItemCategory selects the
+ * entry. Item category 4 maps to sNmItemMessageHandles[5], the datItemHelp.bmd bank loaded by
+ * datLoadHelpAndItemTables, not necessarily handle 5. Item 4001 selects record 1. The check rejects only
+ * count < index, so index == count passes. style/effect are font slot/palette (shop callers pass 1/5;
+ * itfMesMngDrawRecordText maps effect 10 to palette 5 at 85% alpha). itfMesRecordFixup relocates a BMD
+ * once in place, relative to its entries at +0x20. */
 // FUN_003C7E50
 u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 category, s32 item)
 {

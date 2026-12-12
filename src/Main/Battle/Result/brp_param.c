@@ -11,6 +11,7 @@
 #include "frFontIds.h"
 #include "nmCmdListIds.h"
 #include "h_cdvdFiles.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 static BrpParamWork* sBrpParam; // gBrpParamWork
 
@@ -70,7 +71,7 @@ void brpParamInit(BrpParamWork *work)
 void brpParamShutdown(void)
 {
     OP_MATCH_ASSERT(gBrpParamWork != NULL, 0x61);
-    if ((gBrpParamWork->flags & 1) != 0)
+    if ((gBrpParamWork->flags & BRP_PARAM_FLAG_ACTIVE) != 0)
         brpParamReleaseTexts();
     gBrpParamWork = NULL;
 }
@@ -123,7 +124,7 @@ void brpParamCreate(void)
     work->frame = 0;
     brpParamLayout();
     work->flags &= ~0x40u;
-    work->flags |= 1;
+    work->flags |= BRP_PARAM_FLAG_ACTIVE;
 }
 
 
@@ -140,7 +141,7 @@ void brpParamReleaseTexts(void)
     work = (BrpParamWork*)gBrpParamWork;
     if (work->fontCount != 0)
         brpParamReleaseSkillTexts();
-    if ((work->flags & 2) != 0)
+    if ((work->flags & BRP_PARAM_FLAG_HAS_LABEL) != 0)
         brpParamReleaseLabel();
     work->flags &= ~1u;
 }
@@ -169,7 +170,7 @@ void brpParamUpdate(void)
     }
     work->frame++;
     work->frame %= 10;
-    if ((work->flags & 0x10) != 0)
+    if ((work->flags & BRP_PARAM_FLAG_SKILL_TIMER) != 0)
     {
         if (work->timer < 0x1e)
             work->timer++;
@@ -269,8 +270,8 @@ void brpParamLayout(void)
         frFontSetLinePosition(item->fontHandle, (s32)(16.0f * (10.0f + x)), (s32)(8.0f * (y - 0.8f)));
         frFontSetListColor(item->fontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
     }
-    if ((work->flags & 2) != 0) {
-        if ((work->flags & 0x10) != 0) {
+    if ((work->flags & BRP_PARAM_FLAG_HAS_LABEL) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_SKILL_TIMER) != 0) {
             if (work->timer < 5) {
                 blend = 0.0f;
             } else if (work->timer < 10) {
@@ -303,7 +304,7 @@ void brpParamLayout(void)
         color[2] = 0xff;
         color[3] = 0xff;
         bpTexSetQuadColor(work->panel13, color);
-        if ((work->flags & 0x10) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_SKILL_TIMER) != 0) {
             if (work->timer < 5) {
                 alpha = 0.0f;
             } else if (work->timer < 10) {
@@ -429,7 +430,7 @@ void brpParamLayout(void)
         color[2] = 0xff;
         color[3] = 0xff;
         bpTexSetQuadColor(entry->panel18, color);
-        if ((work->flags & 4) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_STAT_GAIN_FADE) != 0) {
             if (work->state < 10) {
                 alpha = 1.0f;
             } else if (work->state < 20) {
@@ -520,7 +521,7 @@ void brpParamDraw(void)
     res8 = h_perefect2GetCampResource(CAMP_RES_MAIN05);
     res10 = h_perefect2GetCampResource(CAMP_RES_STATUS02);
     res1 = brResGetIcon(1);
-    if ((~work->flags & 1) == 0 && (work->flags & 0x40) == 0) {
+    if ((~work->flags & 1) == 0 && (work->flags & BRP_PARAM_FLAG_HIDDEN) == 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
@@ -528,7 +529,7 @@ void brpParamDraw(void)
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, true);
-        if ((work->flags & 0x20) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_SKILL_CURSOR) != 0) {
             frame = bpTexGetFrame(res1, 2);
             bpTexSetQuadFrame(quad, frame);
             rect[0] = 302.0f;
@@ -555,7 +556,7 @@ void brpParamDraw(void)
 
             frFontDrawListEx(listItem->fontHandle, 1, 0);
         }
-        if ((work->flags & 2) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_HAS_LABEL) != 0) {
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
             raster = maestroBlobGetEntryRaster(res8, 0x15);
@@ -621,7 +622,7 @@ void brpParamDraw(void)
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x18));
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 2, 3);
-            if ((work->flags & 8) != 0) {
+            if ((work->flags & BRP_PARAM_FLAG_SHOW_STAT_GAINS) != 0) {
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x1b));
@@ -629,7 +630,7 @@ void brpParamDraw(void)
                 RwIm2DRenderTriangle(entry->panel1b, 4, 0, 2, 3);
             }
         }
-        if ((work->flags & 0x20) != 0) {
+        if ((work->flags & BRP_PARAM_FLAG_SKILL_CURSOR) != 0) {
             skill = gBrpCursorSkillId;
             if (skill != -1) {
                 nmHelpMessageDraw(0x13c, 0x100, 0.0f, -1, 1, 6, NM_HELP_SKILL, skill);
@@ -691,7 +692,7 @@ void brpParamReleaseLabel(void)
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = (BrpParamWork*)gBrpParamWork;
-    if ((work->flags & 2) != 0) {
+    if ((work->flags & BRP_PARAM_FLAG_HAS_LABEL) != 0) {
         frFontListReleaseWhenFaded(work->labelFontHandle);
     }
     work->flags &= ~2u;
@@ -718,7 +719,7 @@ void brpParamSetLabel(u32 id)
     work->labelFontHandle = handle;
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    work->flags |= 2;
+    work->flags |= BRP_PARAM_FLAG_HAS_LABEL;
 }
 
 // FUN_00279450
@@ -773,7 +774,7 @@ void brpParamSetStatGain(s32 index, u32 value)
 void brpParamShowStatGains(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
-    gBrpParamWork->flags |= 8;
+    gBrpParamWork->flags |= BRP_PARAM_FLAG_SHOW_STAT_GAINS;
 }
 
 // FUN_002796b0
@@ -784,14 +785,14 @@ void brpParamStartStatGainFade(void)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = gBrpParamWork;
     work->state = 0;
-    work->flags |= 4;
+    work->flags |= BRP_PARAM_FLAG_STAT_GAIN_FADE;
 }
 
 // FUN_00279700
 u32 brpParamIsStatGainFadeActive(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
-    return gBrpParamWork->flags & 4;
+    return gBrpParamWork->flags & BRP_PARAM_FLAG_STAT_GAIN_FADE;
 }
 // Provisional name: the 30-flip timer of flag 0x10 blends the entries (timer < 5 / < 10 ramps); 'skill timer' reading from its two callers (skill-learn start/finish)
 // FUN_00279750
@@ -802,7 +803,7 @@ void brpParamStartSkillTimer(void)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = gBrpParamWork;
     work->timer = 0;
-    work->flags |= 0x10;
+    work->flags |= BRP_PARAM_FLAG_SKILL_TIMER;
 }
 
 // Provisional name: polls flag 0x10 of the 30-flip timer from brpSeqUpdate
@@ -810,7 +811,7 @@ void brpParamStartSkillTimer(void)
 u32 brpParamIsSkillTimerRunning(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
-    return gBrpParamWork->flags & 0x10;
+    return gBrpParamWork->flags & BRP_PARAM_FLAG_SKILL_TIMER;
 }
 
 // Provisional name: flag 0x20 makes the draw show the skill cursor quad and the skill help text; seen in vfuse/vspec only
@@ -818,7 +819,7 @@ u32 brpParamIsSkillTimerRunning(void)
 void brpParamEnableSkillCursor(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
-    gBrpParamWork->flags |= 0x20;
+    gBrpParamWork->flags |= BRP_PARAM_FLAG_SKILL_CURSOR;
 }
 
 // Provisional name: inverse of the Enable row
@@ -829,7 +830,6 @@ void brpParamDisableSkillCursor(void)
     gBrpParamWork->flags &= ~0x20u;
 }
 
-// Provisional name: ran 4 times under task persona grow (m-vfuse 3929, 4277; m-vspec 6454, 6950); the arguments were not logged; the parameters are named after the body (the first is stored into cursorCol, the second into cursorRow) while the brp_seq.c callers pass (work->cursorRow, 0 or 1 or work->cursorColumn) from the BrpSeqWork cursor, so either the BrpSeqWork or the BrpParamWork field names are swapped relative to the screen
 // FUN_00279890
 void brpParamSetCursor(u32 column, u32 row)
 {
@@ -845,7 +845,7 @@ void brpParamSetCursor(u32 column, u32 row)
 void brpParamHide(void)
 {
     K_ASSERT(gBrpParamWork != NULL, 0x61);
-    gBrpParamWork->flags |= 0x40;
+    gBrpParamWork->flags |= BRP_PARAM_FLAG_HIDDEN;
 }
 
 

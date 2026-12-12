@@ -19,7 +19,8 @@
 
 
 
-/* Stub only. See docs/data-tables-ai.md for the 502 retail COMM slots at 0x7b92b0.
+/* Stub only. The signed COMM operand indexes 502 retail rows at 0x7b92b0 (14 null handlers); the
+ * count at 0x7ba260 follows the rows. See docs/data-tables-ai.md and docs/data/script-commands.tsv.
  * BF supplies instructions. A native zero yields without dispatcher pop or PC advance
  * (retry if unchanged); nonzero pops the stack arity and advances only if the PC is unchanged. */
 // 007b92b0
@@ -30,12 +31,11 @@ ScrCommandTable gScrCmdTable =
         { NULL, 0 },
     },
 
-    // count
     ARRAY_SIZE(gScrCmdTable.cmds)
 };
 
 // FUN_0035AEB0
-s32 scrCommand_RESOURCE_LOADED(void) {
+s32 scrCommand_IS_FLAG_SET(void) {
     s32 value;
 
     value = scrGetIntPara(0);
@@ -47,21 +47,21 @@ s32 scrCommand_RESOURCE_LOADED(void) {
 // FUN_0035AEF0
 
 
-u32 scrCommand_LOAD_RESOURCE(void)
+u32 scrCommand_SET_FLAG_ON(void)
 
 
 
 {
 
-  u32 resourceId;
+  u32 flagId;
 
   
 
-  resourceId = scrGetIntPara(0);
+  flagId = scrGetIntPara(0);
 
-  K_ASSERT(resourceId < 0x1600, 0x75);
+  K_ASSERT(flagId < 0x1600, 0x75);
 
-  datSetFlagOn(resourceId);
+  datSetFlagOn(flagId);
 
   return 1;
 
@@ -70,21 +70,21 @@ u32 scrCommand_LOAD_RESOURCE(void)
 // FUN_0035AF50
 
 
-u32 scrCommand_UNLOAD_RESOURCE(void)
+u32 scrCommand_CLEAR_FLAG(void)
 
 
 
 {
 
-  u32 resourceId;
+  u32 flagId;
 
   
 
-  resourceId = scrGetIntPara(0);
+  flagId = scrGetIntPara(0);
 
-  K_ASSERT(resourceId < 0x1600, 0x84);
+  K_ASSERT(flagId < 0x1600, 0x84);
 
-  datClearFlag(resourceId);
+  datClearFlag(flagId);
 
   return 1;
 

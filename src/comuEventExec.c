@@ -256,7 +256,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 case 0:
                     if (datIsComuEventRecordValid(&record->prompts[1]) == 1)
                     {
-                        s32 mode = evtGetCutFlag(9);
+                        s32 mode = evtGetCutFlag(COMU_CUT_RANKUP_BRANCH);
 
                         if (mode == 0)
                         {
@@ -369,9 +369,9 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
             {
                 datSetSocialLinkBrokenFlag(datGetActiveSocialLink(), 0);
             }
-            if (evtGetCutFlag(7) == 0 || evtGetCutFlag(7) == 2)
+            if (evtGetCutFlag(COMU_CUT_INVITATION_COMMIT_GATE) == 0 || evtGetCutFlag(COMU_CUT_INVITATION_COMMIT_GATE) == 2)
             {
-                if (evtGetCutFlag(7) == 2)
+                if (evtGetCutFlag(COMU_CUT_INVITATION_COMMIT_GATE) == 2)
                 {
                     if (datGetSecondComuEvent(&activeLink) == 0)
                     {

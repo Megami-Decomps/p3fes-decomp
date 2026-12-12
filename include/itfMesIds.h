@@ -196,4 +196,12 @@ typedef enum ItfFrameAnimPhase
     ITF_FRAME_ANIM_CLOSING = 3
 } ItfFrameAnimPhase;
 
+/* MSG1 relocation prefix, tested low bit first. Each test assumes the preceding bits were set. */
+typedef enum ItfRelocControl
+{
+    ITF_RELOC_PREFIX_EXTENDED          = 0x1,
+    ITF_RELOC_PREFIX_THIRD_BIT_FOLLOWS = 0x2,
+    ITF_RELOC_PREFIX_RUN               = 0x4
+} ItfRelocControl;
+
 #endif

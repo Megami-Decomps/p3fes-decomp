@@ -310,7 +310,9 @@ typedef struct SwayParticleParameters {
     EffectScalarTrack size; /* +0x60 */
     EffectScalarTrack angle; /* +0x8C */
     s32 lifetime;
-    u8 unused00bc, preroll, pad_00be[2]; /* +0xBC: an authored 0 / 1 flag nobody reads (the old name localSpace claimed a role) */
+    /* +0xBC: mdlEffectAllocTrackPath sets flag bit 0 if nonzero (EffWaveUpdate, ParticleDrawBillboards).
+     * +0xBD: nonzero selects a preroll batch instead of the regular emission budget at tick 0 in EffWaveUpdate. */
+    u8 positionMode, preroll, pad_00be[2];
     s32 trailCount, trailWidth;
     f32 spread, speed, speedVariation, deceleration;
     f32 initialAmplitude, initialAmplitudeVariation;

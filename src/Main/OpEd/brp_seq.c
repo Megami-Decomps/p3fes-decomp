@@ -6,6 +6,7 @@
 #include "nmCmdList.h"
 #include "Main/Battle/Result/br_lvpnl.h"
 #include "Main/OpEd/brp_seq.h"
+#include "libc.h"
 #include "Main/Battle/Result/brp_param.h"
 #include "Main/Battle/Result/brp_birth.h"
 #include "Main/Battle/Data/datCalc.h"
@@ -38,13 +39,12 @@ extern void brDataFindLearnRange(u8* entries, s32 capacity, s32 lowerBound, u8 r
 extern u16 brDataChooseShiftPersona();
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 extern DatPersonaWork* datPersonaGetHeroPersonaById(u16 personaId);
 extern s32 brpSeqCountSkillsToLearn(void);
 extern u32 brpSeqHasBirthReward(void);
 extern const char* gStatNameStrings[];
-extern void sprintf(void*, ...);
 extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 /* Unprototyped: retail passes the halfword persona id zero-extended (lhu) to these two, while their definitions take an s16. */
 extern u32 brDataRollGiftItem();
@@ -79,8 +79,6 @@ s32 brpSeqCountFurtherUpcomingSkills(void);
             K_Assert(__FILE__, (line));  \
         }                                \
     } while (0)
-extern void func_00272330(void *work);
-extern void printf(const void *message, ...);
 #define opTexW(resource, frame) \
     ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexH(resource, frame) \
@@ -237,7 +235,7 @@ void brpSeqUpdate(void)
     s32 close;
     s32 index;
     u16 skillId;
-    u8 text[256];
+    char text[256];
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
@@ -332,18 +330,18 @@ void brpSeqUpdate(void)
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
                     brpParamEnableSkillCursor();
-                    work->cursorRow = 0;
-                    work->cursorColumn = 0;
-                    brpParamSetCursor(work->cursorRow, 0);
+                    work->skillCursorColumn = 0;
+                    work->skillCursorRow = 0;
+                    brpParamSetCursor(work->skillCursorColumn, 0);
                     work->skillStep = 3;
                 }
                 break;
             case BRP_SKILL_SELECT_SKILL:
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-                    if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
+                    if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
                         index = 8;
                     } else {
-                        index = work->cursorColumn + work->cursorRow * 4;
+                        index = work->skillCursorRow + work->skillCursorColumn * 4;
                     }
                     nmMesWindowSetCurrentString(0, gSkillNameTable[work->initialSkills[index]]);
                     nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL_Q);
@@ -351,59 +349,59 @@ void brpSeqUpdate(void)
                     sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     work->skillStep = 4;
                 } else {
-                    if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
-                        if (work->cursorColumn < 3) {
-                            work->cursorColumn++;
+                    if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
+                        if (work->skillCursorRow < 3) {
+                            work->skillCursorRow++;
                         } else {
-                            work->cursorColumn = 0;
+                            work->skillCursorRow = 0;
                         }
-                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
-                            brpParamSetCursor(work->cursorRow, 1);
+                        if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
+                            brpParamSetCursor(work->skillCursorColumn, 1);
                         } else {
-                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                    } else if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
-                        if (work->cursorColumn > 0) {
-                            work->cursorColumn--;
+                    } else if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
+                        if (work->skillCursorRow > 0) {
+                            work->skillCursorRow--;
                         } else {
-                            work->cursorColumn = 3;
+                            work->skillCursorRow = 3;
                         }
-                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
-                            brpParamSetCursor(work->cursorRow, 1);
+                        if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
+                            brpParamSetCursor(work->skillCursorColumn, 1);
                         } else {
-                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
-                        if (work->cursorRow < BRP_SKILL_ROW_NINTH_SKILL) {
-                            work->cursorRow++;
+                        if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL) {
+                            work->skillCursorColumn++;
                         } else {
-                            work->cursorRow = 0;
+                            work->skillCursorColumn = 0;
                         }
-                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
-                            brpParamSetCursor(work->cursorRow, 1);
+                        if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
+                            brpParamSetCursor(work->skillCursorColumn, 1);
                         } else {
-                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
-                        if (work->cursorRow > 0) {
-                            work->cursorRow--;
+                        if (work->skillCursorColumn > 0) {
+                            work->skillCursorColumn--;
                         } else {
-                            work->cursorRow = 2;
+                            work->skillCursorColumn = 2;
                         }
-                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
-                            brpParamSetCursor(work->cursorRow, 1);
+                        if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
+                            brpParamSetCursor(work->skillCursorColumn, 1);
                         } else {
-                            brpParamSetCursor(work->cursorRow, work->cursorColumn);
+                            brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
                         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
-                    if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
+                    if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
                         index = 8;
                     } else {
-                        index = work->cursorColumn + work->cursorRow * 4;
+                        index = work->skillCursorRow + work->skillCursorColumn * 4;
                     }
                     skillId = work->initialSkills[index];
                     if (skillId != 0) {
@@ -420,10 +418,10 @@ void brpSeqUpdate(void)
                     case 0: {
                         s32 slot;
                         nmMesWindowCloseCurrent(1);
-                        if (work->cursorRow == BRP_SKILL_ROW_NINTH_SKILL) {
+                        if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
                             index = 8;
                         } else {
-                            index = work->cursorColumn + work->cursorRow * 4;
+                            index = work->skillCursorRow + work->skillCursorColumn * 4;
                         }
                         skillId = work->initialSkills[index];
                         slot = index;
@@ -749,7 +747,7 @@ void brpSeqApplyReward(void)
 // FUN_00273B30
 void brpSeqStartStatGains(void)
 {
-    u8 text[256];
+    char text[256];
     BrpSeqWork *work;
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
@@ -1561,7 +1559,7 @@ void brpCreatePersonaGrowTasks(void)
 {
     BrpRootWork *work = (BrpRootWork *)OP_ALLOC(0x4510, 0x40000);
     work->flags = 0;
-    func_00272330(&work->seq);
+    brpSeqInit(&work->seq);
     brResInit(&work->res);
     brLvpnlInit(&work->lvpnl);
     brpPersonaInit(&work->persona);

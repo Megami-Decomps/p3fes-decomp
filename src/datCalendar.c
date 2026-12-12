@@ -2402,7 +2402,7 @@ typedef struct
 
 
 extern void* campD8LoadSpritePack(const char* path);
-extern void campD8FreeSpritePack(void* node);
+
 extern f32 sClndDayPartsOffsetX;
 extern void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* atlas, s32 outputIndex, f32 x, f32 y,
                            u8 alpha, u8 red, u8 green, u8 blue, f32 depth);

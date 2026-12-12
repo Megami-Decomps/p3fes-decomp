@@ -359,7 +359,9 @@ def load_families():
                                "Main/Battle/Data/datPersonaTypes.h", zero_ok=True)
     f["campmenupage"] = Family("campmenupage", parse_enum("include/Camp/h_camp.h", "CampMenuPage"), None, zero_ok=True)  # included by h_camp.c itself
     f["campsystemrow"] = Family("campsystemrow", parse_enum("src/Camp/_h_camp_system.c", "CampSystemRow"), None, zero_ok=True)
-    f["campconfigrow"] = Family("campconfigrow", parse_enum("src/Camp/_h_camp_system.c", "CampConfigRow"), None)
+    # Legacy configRow field rules cover CONFIRM only. The option rows have separate draw-local guards.
+    f["campconfigrow"] = Family("campconfigrow", parse_enum("include/Camp/campIds.h", "CampConfigRow"), None,
+                                skip=("CAMP_CONFIG_ROW_AUTO_ADVANCE", "CAMP_CONFIG_ROW_MENU_REVERSE"))
     f["campfrcmd"] = Family("campfrcmd", parse_enum("src/Camp/_h_camp_fr_status.c", "CampFrStatusCommand"), None)
     f["dungeoncellopen"] = Family("dungeoncellopen", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_OPEN_"), KF + "k_field.h")
     f["dungeoncellpattern"] = Family("dungeoncellpattern", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_PATTERN_"), KF + "k_field.h")
@@ -2715,6 +2717,11 @@ def scan(path, only=None):
     m = mask_text(t)
     rel = relp(path)
     rules = [r for r in RULES if (not only or r["name"] in only) and (not r.get("files") or re.search(r["files"], rel))]
+    return _edits(path, t, selector_candidates(path, t, m, rules, only))
+
+
+def selector_candidates(path, t, m, rules, only=()):
+    """All guarded spans before value lookup or competing-rule resolution (also for a manifest's before image)."""
     found = []
     for gen in (find_calls(path, t, m, rules), find_cmp(path, t, m, rules), find_masks(path, t, m, rules),
                 find_affinity(path, t, m, rules), find_ladder(path, t, m, rules), find_bswitch(path, t, m, rules), find_pairminor(path, t, m, rules),
@@ -2734,18 +2741,20 @@ def scan(path, only=None):
             a, b, tok = node_
             if LIT.match(tok):
                 found.append(({"name": tr, "kind": "table", "family": TABLE_FAMILY[tr]}, a, b, tok))
-    edits, seen = [], set()
     franges = {r["name"]: func_ranges(m, r["func"]) for r in rules if r.get("func")}
+    return [(r, a, b, s) for r, a, b, s in found
+            if not r.get("func") or any(x <= a < y for x, y in franges[r["name"]])]
+
+
+def _edits(path, t, found):
+    edits, seen = [], set()
     for r, a, b, s in sorted(found, key=lambda x: (x[1], x[0]["name"])):
-        if r.get("func") and not any(x <= a < y for x, y in franges[r["name"]]):
-            continue
         if (a, b) in seen:
             continue
         new = replacement(r, r["family"], r["kind"], s)
         if new is None:
             # another rule may name the same literal (a value its own family refuses): let it try before giving up
-            alt = [(r2, s2) for r2, a2, b2, s2 in found if (a2, b2) == (a, b) and r2 is not r
-                   and not (r2.get("func") and not any(x <= a < y for x, y in franges[r2["name"]]))]
+            alt = [(r2, s2) for r2, a2, b2, s2 in found if (a2, b2) == (a, b) and r2 is not r]
             for r2, s2 in sorted(alt, key=lambda x: x[0]["name"]):
                 cand = replacement(r2, r2["family"], r2["kind"], s2)
                 if cand is not None:

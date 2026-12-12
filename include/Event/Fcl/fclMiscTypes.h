@@ -91,7 +91,10 @@ typedef char FclMiscEffectWorkSize[(sizeof(FclMiscEffectWork) == 0x100) ? 1 : -1
 typedef struct FclMiscRequest
 {
     NmNode* node; // 0x00
-    u32 flags;           // 0x04. Bit 0: waiting for the slot, bit 1: handle open, bit 2: playing
+    /* Mask 1: waiting for sprite slots 0 and slotIndex to load. 2: dequeued, before the message opens
+     * (fclMiscPruneLists prunes unstarted requests). 4: closing, waiting for the window to finish before
+     * release. COMM 284 queues with argB and mode zero; the manager saves the then-current BMD. */
+    u32 flags;           // 0x04
     u8 pad_08[6];        // 0x08
     u16 mode;            // 0x0e
     NmMesWindow handle; // 0x10

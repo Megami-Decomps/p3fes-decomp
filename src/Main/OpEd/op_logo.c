@@ -3,6 +3,7 @@
 #include "Kosaka/k_assert.h"
 #include "Main/OpEd/op_fade.h"
 #include "Main/OpEd/op_res.h"
+#include "Main/OpEd/op_root.h"
 #include "h_pad.h"
 #include "Main/Battle/Panel/bp_tex.h"
 

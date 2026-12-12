@@ -411,81 +411,81 @@ void btlEffectFreePool(BtlEffectPool* pool)
 /* Takes the first entry of the pool whose bit in usedMask is clear: resets its formation, effect and model, restores
  * the default node fields and marks it used; NULL when all 0x30 are in use. */
 // FUN_002BB9C0
-u16 *btlEffectAllocEntry(int pool)
+BtlEffectNode* btlEffectAllocEntry(BtlEffectPool* pool)
 {
-    BtlEffectNode *entryState;
-    BtlEffectNodePool *nodePool = (BtlEffectNodePool *)(pool);
-  u16 *entry;
-  u32 index;
-  u32 mask;
+    BtlEffectNode* entry;
+    BtlFormationWork* formation;
+    u32 index;
+    u32 mask;
 
-  mask = 1;
-  index = 0;
-  while (index < 0x30) {
-    if ((((BtlEffectNodePool *)(pool))->usedMask & mask) == 0) {
-      entry = *(u16 * *)&((BtlEffectNodePool *)pool)->nodes[index];
-      entryState = (BtlEffectNode *)(entry);
-      if (((BtlEffectNode *)(entry))->formation != NULL) {
-        btlFormationResetState((BtlFormationWork *)((BtlEffectNode *)(entry))->formation);
-        entryState->formation = NULL;
-      }
-      if (((BtlEffectNode *)(entry))->effect != NULL) {
-        mdlEffectDestroyWithNodes(((BtlEffectNode *)(entry))->effect);
-        entryState->effect = NULL;
-      }
-      if (((BtlEffectNode *)(entry))->model != NULL) {
-        mdlDestroy(((BtlEffectNode *)(entry))->model);
-        entryState->model = NULL;
-      }
-      ((BtlEffectNode *)(entry))->color = 0xffffffff;
-      ((BtlEffectNode *)(entry))->fadeStep = 0x14;
-      ((BtlEffectNode *)(entry))->counter = 0;
-      *entry = 0x200;
-      nodePool->usedMask |= mask;
-      return entry;
+    mask = 1;
+    index = 0;
+    while (index < 0x30) {
+        if ((pool->usedMask & mask) == 0) {
+            entry = pool->node[index];
+            formation = (BtlFormationWork*)entry->formation;
+            if (formation != NULL) {
+                btlFormationResetState(formation);
+                entry->formation = NULL;
+            }
+            if (entry->effect != NULL) {
+                mdlEffectDestroyWithNodes(entry->effect);
+                entry->effect = NULL;
+            }
+            if (entry->model != NULL) {
+                mdlDestroy(entry->model);
+                entry->model = NULL;
+            }
+            entry->color = 0xffffffff;
+            entry->fadeStep = 0x14;
+            entry->counter = 0;
+            entry->flags = BTLEFFECT_NODE_FLAG_ACTIVE;
+            pool->usedMask |= mask;
+            return entry;
+        }
+        mask <<= 1;
+        index++;
     }
-    mask <<= 1;
-    index++;
-  }
-  return NULL;
+    return NULL;
 }
 
 /* Returns an entry to the pool: resets its formation, effect and model, restores the default node fields and clears
  * its bit in usedMask; 0 when the entry is not in the pool. */
 // FUN_002BBAC0
-u32 btlEffectFreeEntry(int pool, u16 *entry)
+u32 btlEffectFreeEntry(BtlEffectPool* pool, BtlEffectNode* entry)
 {
-    BtlEffectNode *entryState = (BtlEffectNode *)(entry);
-  u32 index;
-  u32 mask;
+    BtlFormationWork* formation;
+    u32 index;
+    u32 mask;
 
-  mask = 1;
-  index = 0;
-  while (index < 0x30) {
-    if (*(u16 * *)&((BtlEffectNodePool *)pool)->nodes[index] == entry) {
-      if (((BtlEffectNode *)(entry))->formation != NULL) {
-        btlFormationResetState((BtlFormationWork *)((BtlEffectNode *)(entry))->formation);
-        entryState->formation = NULL;
-      }
-      if (((BtlEffectNode *)(entry))->effect != NULL) {
-        mdlEffectDestroyWithNodes(((BtlEffectNode *)(entry))->effect);
-        entryState->effect = NULL;
-      }
-      if (((BtlEffectNode *)(entry))->model != NULL) {
-        mdlDestroy(((BtlEffectNode *)(entry))->model);
-        entryState->model = NULL;
-      }
-      ((BtlEffectNode *)(entry))->color = 0xffffffff;
-      ((BtlEffectNode *)(entry))->fadeStep = 0x14;
-      ((BtlEffectNode *)(entry))->counter = 0;
-      *entry = 0x200;
-      ((BtlEffectNodePool *)(pool))->usedMask &= ~mask;
-      return 1;
+    mask = 1;
+    index = 0;
+    while (index < 0x30) {
+        if (pool->node[index] == entry) {
+            formation = (BtlFormationWork*)entry->formation;
+            if (formation != NULL) {
+                btlFormationResetState(formation);
+                entry->formation = NULL;
+            }
+            if (entry->effect != NULL) {
+                mdlEffectDestroyWithNodes(entry->effect);
+                entry->effect = NULL;
+            }
+            if (entry->model != NULL) {
+                mdlDestroy(entry->model);
+                entry->model = NULL;
+            }
+            entry->color = 0xffffffff;
+            entry->fadeStep = 0x14;
+            entry->counter = 0;
+            entry->flags = BTLEFFECT_NODE_FLAG_ACTIVE;
+            pool->usedMask &= ~mask;
+            return 1;
+        }
+        mask <<= 1;
+        index++;
     }
-    mask <<= 1;
-    index++;
-  }
-  return 0;
+    return 0;
 }
 
 // FUN_002BBBC0
@@ -1036,7 +1036,7 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
             name = gDatCharNames[id].text;
             break;
         case 2:
-            name = func_00173220(id);
+            name = datPersonaGetRow(id);
             break;
         }
         itfMesMngSetVariableText(gBtl->mesHandleIdx, 0, name);
@@ -1445,12 +1445,12 @@ u32 btlFormationUpdate050aPacket(void *data)
                     skillStatus = 0;
                 }
                 if ((skillStatus & 0x1f800) == 0) {
-                    flags |= 8;
+                    flags |= BP_EFFECT_BLOCK_GLYPH;
                 } else {
-                    flags |= 4;
+                    flags |= BP_EFFECT_MISS_GLYPH;
                 }
             } else if (suppressResult) {
-                flags |= 4;
+                flags |= BP_EFFECT_MISS_GLYPH;
             }
             if (work->resultFlags & 0x100000) {
                 flags |= BP_EFFECT_DOWN_GLYPH;
@@ -1461,7 +1461,7 @@ u32 btlFormationUpdate050aPacket(void *data)
             switch (kind) {
             case 1:
             case 2:
-                flags |= 0x80;
+                flags |= BP_EFFECT_ALL_CANDIDATES_SKILL;
                 break;
             default:
                 break;
@@ -1480,7 +1480,7 @@ u32 btlFormationUpdate050aPacket(void *data)
         bpRootCreateUnitHitPopup(&desc);
         work->enabled = 0;
     } else {
-        if (bpRootHasUnitHitPopup(work->target->id) == 0 || (gBtl->flags & 0x800) == 0) {
+        if (bpRootHasUnitHitPopup(work->target->id) == 0 || (gBtl->flags & BTL_FLAG_COMBAT_ACTIVE) == 0) {
             return 1;
         }
     }
@@ -1549,7 +1549,7 @@ u32 btlEffectUpdateFusionSpellMessagePacket(void* workData)
             break;
         }
         if (btlTargetCanToggleRush() == 1) {
-            gBtl->flags |= 0x4000;
+            gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
             bpRootClearRushSecondaryHideRequest();
         }
         return 1;
@@ -2208,7 +2208,7 @@ void btlEffectDestroyBattleCommandCalcTask(KwlnTask* task)
     bpRootEndCommandInput();
     result = btlTargetCanToggleRush();
     if (result == 1) {
-        gBtl->flags = gBtl->flags | 0x4000;
+        gBtl->flags = gBtl->flags | BTL_FLAG_RUSH_TOGGLE_ENABLED;
         bpRootClearRushSecondaryHideRequest();
     }
     work = kwlnTaskGetWorkData(task);
@@ -2448,7 +2448,7 @@ void btlEffectDrawAllUnitHpGauges(void)
 
     if ((((gBtl->stateWork.currState != BTL_STATE_TEST) && (btlFadeSuppressesFormationUpdates() == 0)) &&
          ((gBtl->flags2 & BTL_FLAG2_UNK04) == 0)) &&
-        ((gBtl->flags & 0x800) != 0)) {
+        ((gBtl->flags & BTL_FLAG_COMBAT_ACTIVE) != 0)) {
         for (listIndex = 0; listIndex < 4; listIndex = listIndex + 1) {
             list = &gBtl->unitLists[listIndex];
             for (unit = list->head; unit != NULL; unit = unit->next) {
@@ -2684,7 +2684,7 @@ u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* sel
         filter |= BTL_TARGET_FILTER_EXCLUDE_SELF;
       }
     }
-    btlTargetSelectionCollectUnits(action, selection, sides, filter, gBtlSkillTable[skillId].effectId);
+    btlTargetSelectionCollectUnits(action, selection, sides, filter, gBtlSkillTable[skillId].targetStatusExclusionMask);
   }
   return gBtlSkillTable[skillId].kind;
 }

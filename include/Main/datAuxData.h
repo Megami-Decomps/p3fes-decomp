@@ -7,6 +7,8 @@
  * item / operation / support picked in the battle command menu (FLG_OPT_BATTLE_COMMAND_MEMORY: bcm_main.c reads and writes each); 0x35 is the floor
  * clndScrCmdStartSaveWindow stores before a save and clndEnterSavedLocation / clndUpdateAigesCalendarTask restore. */
 typedef enum DatAuxSlot {
+    DATAUX_DUNGEON_COMMENT_LEVEL = 0xc,
+    DATAUX_PLAY_TIME_FRAMES = 0x2f, // 30 ticks per second; preserved across cycles.
     DATAUX_BATTLE_COMMAND_MEMORY_COMMAND = 0x30,
     DATAUX_BATTLE_COMMAND_MEMORY_SKILL = 0x31,
     DATAUX_BATTLE_COMMAND_MEMORY_ITEM = 0x32,

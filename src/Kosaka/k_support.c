@@ -97,7 +97,7 @@ extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 
 extern s32 K_Support_GetWalkAnimId(s32 charId);
-extern void sdkSndStartStream(s32 bank, s16 cueSlot, s32 variant, s16 pan);
+extern void sdkSndStartStream(s32 bank, s16 cueSlot, s32 setNumber, s16 sequenceNumber);
 static const RwV3d sKFootstepDir = { 0.0f, 1.0f, 0.0f }; // 00683bb8
 void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 static u32 sFootstepCounters[RESRC_ID_MASK + 1]; // 00875a50: per resource id, the footstep sound variant counter
@@ -184,9 +184,11 @@ static inline s32 PeriodicListDown(EncounterRecord* record)
 #pragma push
 #pragma opt_loop_invariants on /* measured: K_Support_UpdateSupporterProcTask 0 edits with opt_loop_invariants on, 54 without (the down scan forms the unit address first and keeps it in $s0) */
 // FUN_001d9860
-/* Periodic field task: every 900 counts of gFrameCount it runs its checks (reaper state 2 once, then members that are
- * down, reaper state 1, members below 30% hit points, ailing ones, ones between 30% and 60%) and starts the matching
- * procedure of script gFldFukaScript with the list of members; state 3 waits until the started scripts have ended. */
+/* State 1 scans when gFrameCount - timestamp > 900, not at equality (retail sltiu 0x385). State 0, every
+ * K_Support_SetPeriodicDisabled call (disable or enable), the return from state 3 and each scan reset the
+ * timestamp. Reaper stage 2 has a once-only gate (initialGate) ahead of the timer. One scan can start
+ * several gFldFukaScript tasks; each uses the first free slot and passes its record as user data. State 3
+ * waits for the scripts to end. */
 void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
 {
     PeriodicWork* work;
@@ -1010,7 +1012,7 @@ u32 K_Support_FieldHasPartyPanel(void)
     {
         result = 0;
     }
-    if (datGetFlag(0xc27) == 1)
+    if (datGetFlag(FLG_FORCE_FIELD_PARTY_PANEL_ELIGIBLE) == 1)
     {
         result = 1;
     }

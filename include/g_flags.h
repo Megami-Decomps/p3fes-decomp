@@ -5,6 +5,7 @@
 
 // !! 'gGlobalFlags' array is in 'g_data.c' file !!
 
+#define FLG_SEES_INVITATION_TRIGGERED           21   // idx 0 (1 << 21). Set before calling the invitation event (129/1).
 #define FLG_EVENT_APR_21_STARTED                36   // idx 1 (1 << 4). set when the calendar starts the April 21 event (event 0x8d) after the morning timer
 #define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc fclShopPartyListFill drops the pc 9 slot from the shop party list
 #define FLG_EVENT_APR_27_STARTED                266  // idx 8 (1 << 10). set when the calendar starts the April 27 event (event 0x6f) after the morning timer
@@ -31,8 +32,10 @@
 #define FLG_CAMP_MENU_DISABLED                  369  // idx 11 (1 << 17). the field's triangle button does not open the camp menu while set
 #define FLG_OPT_VIBRATION                       387  // idx 12 (1 << 3). option: controller vibration (first of the 7 option flags FLG_OPT_FIRST..)
 #define FLG_OPT_VOICE                           388  // idx 12 (1 << 4). option: event and battle voice
+#define FLG_OPT_VOICE_AUTO_ADVANCE              389  // idx 12 (1 << 5). Voice-dependent auto page advance.
 #define FLG_OPT_BATTLE_COMMAND_MEMORY           390  // idx 12 (1 << 6). option: the battle command menu opens on the last used command (aux data 0x30 / 0x31 / 0x33)
 #define FLG_OPT_TACTICS_MEMORY                  391  // idx 12 (1 << 7). option: the party keeps its tactics between battles
+#define FLG_OPT_BATTLE_WHEEL_RIGHT_FORWARD      392  // idx 12 (1 << 8). Right steps forward on the battle command wheel instead of Left.
 #define FLG_OPT_CAMERA_INVERT                   393  // idx 12 (1 << 9). option: the field camera turns the other way (right stick)
 #define FLG_COMU_EVENT_SET                      2432 // idx 76 (1 << 0). DatSocialLinkBlock::event_1e4 holds a pending event record
 #define FLG_COMU_EVENT_248_SET                  2435 // idx 76 (1 << 3). DatSocialLinkBlock::event_248 holds the second scene boot record
@@ -87,6 +90,7 @@
 #define FLG_CLND_MORNING_EVENT_321_DUE          3038 // idx 94 (1 << 30). the school-morning step plays event 0x321 first when it is set (comuTimerStepAsaCheckHidukeDue); in the daily block 0xbd0..0xbff; the comuTable flag changes set it on 25 dates (exam weeks and story days)
 #define FLG_ROOM_HELP_SEEN                      3086 // idx 96  (1 << 14). "If you go back into your room, it will become midnight"
 #define FLG_FIELD_REVIVE_DEAD_PC                3105 // idx 97 (1 << 1). party members that are dead come back with 1 HP when the field is entered / after a field battle
+#define FLG_FORCE_FIELD_PARTY_PANEL_ELIGIBLE    3111 // idx 97 (1 << 7). Makes the field eligible even after the Forest exclusion.
 #define FLG_HERO_HANDS_IN_POCKET                3125 // idx 97  (1 << 21)
 #define FLG_FIELD_ENEMY_ENGAGE_ANY_LEVEL        3173 // idx 99 (1 << 5). medium: K_FldEvent_WillEnemyEngage returns true at once while it is set, skipping the level comparison; the enemy think procs of y_stparts.c test it too (the setter is outside the recovered code)
 #define FLG_TARTARUS_TUTORIAL_SHADOW_1          3574 // idx 111 (1 << 22). cleared when the first Tartarus tutorial shadow's battle starts
@@ -114,6 +118,7 @@
 #define FLG_BATTLE_TUTORIAL_2_SEEN              4872 // idx 152 (1 << 8). battle tutorial 2 (Tartarus tutorial shadow 2) was shown
 #define FLG_BATTLE_TUTORIAL_3_SEEN              4873 // idx 152 (1 << 9). battle tutorial 3 (Tartarus tutorial shadow 3) was shown
 #define FLG_BATTLE_TUTORIAL_4_SEEN              4874 // idx 152 (1 << 10). battle tutorial 4 (Tartarus tutorial shadow 4) was shown
+#define FLG_NEW_CYCLE_INITIALIZED               4880 // idx 152 (1 << 16). Set after restoring new-cycle data; also checked by shops and model selection.
 #define FLG_DIFFICULTY_EASY                     4881 // idx 152 (1 << 17). difficulty Easy: datScriptRunFormula picks the first formula table, enemy exp x1.2
 #define FLG_NAVI_DISABLED                       4887 // idx 152 (1 << 23). no battle navigator (bpMiscGetSupportKind 2)
 #define FLG_SHUFFLE_DOUBLE_DRAW                 4888 // idx 152 (1 << 24). shuffle time: the card draw may double (gBrCardDoubleDrawChance)
@@ -137,6 +142,7 @@
 #define FLG_FIELD_ENEMY_SPAWN_OFF               5141 // idx 160 (1 << 21). no random field enemies and no Reaper while set
 #define FLG_BR_SHUFFLE_TUTORIAL_SEEN            5142 // idx 160 (1 << 22). the shuffle-time tutorial message of the result screen (message 7) was shown: brRootUpdateShuffleRootTask shows it once, then message 6
 #define FLG_CAMP_PORTAL_ITEM_USED               5143 // idx 160 (1 << 23). a portal item (consumable effect 0xe9) was used from the camp: the camp closes and the field runs a script
+#define FLG_INHIBIT_PLAY_TIME_INCREMENT         5144 // idx 160 (1 << 24). Skip the game-root play time increment.
 #define FLG_EVENT_PLAYING                       5145 // idx 160 (1 << 25). an event scene is playing: set when the event viewer starts its session (evtEventViewerBeginSession, called by evtEventViewerUpdateStart), cleared by evtEventViewerDestroyTask; fclBankManagerCloseAllAndFlush ends the bust-up slots only while it is clear
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
@@ -192,6 +198,7 @@
 #define FLG_MONORAIL_WIN_OVERRIDE              4962 // idx 155 (1 << 2). Gates the two result-index overrides.
 #define FLG_TIME25_FADE_PENDING                5138 // idx 160 (1 << 18). Time25 task creation sets it; Dark Hour fade-in clears and requests 40-frame HFADE_DAY.
 #define FLG_KEEP_SMAP_MARKED_CELLS             5140 // idx 160 (1 << 20). Suppresses clearing the 256 marked cells only, not all markers.
+#define FLG_BOSS_1A4_CHAR115_SCENE_STARTED      5616 // idx 175 (1 << 16). Set on entry to the 1A4 character 0x115 scene, before playback.
 #define FLG_EREBUS_VOICE_SCENE_SEEN            5631 // idx 175 (1 << 31). Scene 1B4 tests then latches before first-only packet sequence.
 
 #define FLG_MAX 5632

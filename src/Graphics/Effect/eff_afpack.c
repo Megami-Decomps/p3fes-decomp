@@ -1,11 +1,11 @@
 #include "rw/rwcore.h"
 #include "h_snd.h"
-#include "rw/rpgeometry.h"
+#include "rw/rpworldTypes.h"
 #include "Utils.h"
 #include "include_asm.h"
 #include "h_cdvd.h"
 #include "Kosaka/Field/k_fieldRuntime.h"
-#include "Graphics/Effect/effAfpackRenderTypes.h"
+#include "Graphics/Effect/eff_after.h"
 #include "Kosaka/k_vpad.h"
 #include "Kosaka/k_assert.h"
 #include "Kernel/Kwln/kwln.h"
@@ -34,15 +34,6 @@ typedef struct RuntimeVec3
     f32 y;
     f32 z;
 } RuntimeVec3;
-    typedef struct RuntimeRenderCollection
-    {
-        u32 flags;
-        u8* input;
-        u8* entries;
-        void** renderObjects;
-        u8* commands;
-        RuntimeVec3* worldPositions;
-    } RuntimeRenderCollection;
 
 struct RuntimeWork
 {
@@ -107,17 +98,6 @@ struct RuntimeControllerWork
     void* model;
     void* controller;
 };
-struct RuntimeListNode
-{
-    u32 flags;
-    AfPack* work;
-    RuntimeRenderEntry* vertices;          /* 0x08 */
-    RuntimeRenderObjectSlot* renderObjects; /* 0x0c */
-    RuntimeResetEntry* entries;            /* 0x10 */
-    u8 pad_0014[4];
-    RuntimeListNode* previous;
-    RuntimeListNode* next;
-};
 typedef struct RuntimeMatrix
 {
     f32 values[16];
@@ -127,53 +107,6 @@ typedef struct RuntimeTransitionAngles
     u8 pad_0000[0x24];
     RuntimeVec3 value;
 } RuntimeTransitionAngles;
-
-typedef struct RuntimeResetWork
-{
-    u32 flags;
-    u32 value;
-    u32 completedFlags;
-    u32 pad_000c;
-    void* work;
-} RuntimeResetWork;
-
-typedef struct RuntimePathWork
-{
-    u32 flags;
-    RuntimeVec3* firstVectors;
-    RuntimeVec3* secondVectors;
-    RuntimeVec3* thirdVectors;
-    RuntimeMatrix* matrix;
-    u32 rowCount;
-    u32 columnCount;
-    u32 unused001c; /* effAfterCreatePathWork (eff_after.c:94) stores 0 */
-    u8 color[4];
-} RuntimePathWork;
-
-typedef struct RuntimeDistanceWork
-{
-    void** config;
-    u8 pad_0004[4];
-    s32 count;
-    u8 pad_000c[4];
-    RuntimeVec3* firstVectors;
-    RuntimeVec3* secondVectors;
-} RuntimeDistanceWork;
-
-typedef struct RuntimeCommandWork
-{
-    u32 flags;
-    u16* cursor;
-    u8 pad_0008[8];
-    RuntimeWork* target;
-    u32 elapsed;
-    u16 delay;
-    u16 pad_001a;
-    u32 duration;
-} RuntimeCommandWork;
-
-
-
 
 extern void func_00492d10(void* atomic, void* frame);
 extern void func_00491a80(void* atomic);
@@ -194,9 +127,6 @@ extern RuntimeListNode* gAfPackNodeTail;
 extern RuntimeListNode* gAfPackNodeHead;
 extern void* gAfPackRenderTask;
 extern RwTexture* gAfPackTexture;
-extern void AfPackUpdate(RuntimeRenderCollection* work);
-extern void effAfterResetCommand(RuntimeResetWork* work);
-extern void effAfterRunCommands(RuntimeCommandWork* work, u32* unused);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
@@ -363,7 +293,7 @@ typedef struct AfPackTiming
 /* Build the afterimage pack in one allocation, copying commands and timing and resolving section references to
  * pointers. Parameter, material and section counts must each fit 16 slots; IDs must resolve. */
 // FUN_001EE2E0
-RuntimeWork* AfPackBindResource(const void* resourceData)
+AfPack* AfPackBindResource(const void* resourceData)
 {
     AfPackParameterRecord* parameterRecords[16];
     s32 n;
@@ -510,7 +440,7 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
         dst->alpha[0] = src->values[8];
         dst->width[1] = src->values[9];
         dst->alpha[1] = src->values[10];
-        dst->unused002c = src->values[11];
+        dst->scale = src->values[11];
         dst->unused0030 = src->values[12];
     }
     for (materialIndex = 0; materialIndex < header->materialCount; materialIndex++)
@@ -648,7 +578,7 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
             break;
         }
     }
-    return (RuntimeWork*)node;
+    return node;
 }
 #pragma pop
 
@@ -658,30 +588,28 @@ RuntimeWork* AfPackBindResource(const void* resourceData)
 /* Return a render node that retains the bound pack and creates a trail, material and framed ribbon atomic for each
  * section. Material flag 1 selects the pack texture. */
 // FUN_001EEB90
-RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
+RuntimeListNode* AfPackCreateInstance(AfPack* pack)
 {
-    AfPack* pack;
-    RuntimeRenderNode* node;
+    RuntimeListNode* node;
     RuntimeRibbonMaterial* material;
     RpGeometry* geometry;
     RwRGBA color;
     s32 size;
     s32 i;
 
-    pack = (AfPack*)input;
     size = 0;
-    size += sizeof(RuntimeRenderNode);
-    size += pack->sectionCount * sizeof(RuntimeRenderEntry);
+    size += sizeof(RuntimeListNode);
+    size += pack->sectionCount * sizeof(RuntimeInterpolation);
     size += pack->sectionCount * sizeof(RuntimeRenderObjectSlot);
     size += pack->sectionCount * sizeof(RuntimeResetEntry);
     size += pack->sectionCount * sizeof(RuntimeRenderVectors);
     node = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
-    node->entries = (RuntimeRenderEntry*)(node + 1);
+    node->entries = (RuntimeInterpolation*)(node + 1);
     node->renderObjects = (RuntimeRenderObjectSlot*)(node->entries + pack->sectionCount);
     node->resets = (RuntimeResetEntry*)(node->renderObjects + pack->sectionCount);
     node->vectors = (RuntimeRenderVectors*)(node->resets + pack->sectionCount);
     node->flags = 0;
-    node->input = input;
+    node->input = pack;
     node->color.r = 0xFF;
     node->color.g = 0xFF;
     node->color.b = 0xFF;
@@ -704,7 +632,7 @@ RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
                 func_00494d50(node->renderObjects[i].material, material->texture);
             }
             node->renderObjects[i].material->color = color;
-            geometry = effAfterCreateRibbon((RuntimeWork*)&node->entries[i], node->renderObjects[i].material);
+            geometry = effAfterCreateRibbon(&node->entries[i], node->renderObjects[i].material);
             node->renderObjects[i].atomic = func_00491880();
             func_004919b0(node->renderObjects[i].atomic, geometry, 0);
             func_00492d10(node->renderObjects[i].atomic, func_004caf10());
@@ -714,31 +642,29 @@ RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
             i++;
         }
     }
-    return (RuntimeWork*)node;
+    return node;
 }
 #pragma pop
 
 // FUN_001EEE40. Bind render entries and initialize their runtime state.
-void AfPackStartSections(RuntimeWork* node)
+void AfPackStartSections(RuntimeListNode* node)
 {
-    RuntimeRenderBinding* work;
     RuntimeResetEntry* entry;
     s32 i;
     u32 status;
 
-    work = (RuntimeRenderBinding*)node;
-    for (i = 0; i < work->config->sectionCount; i++)
+    for (i = 0; i < node->input->sectionCount; i++)
     {
-        entry = &((RuntimeResetEntry*)work->entries)[i];
-        entry->commands = work->config->commands[i];
-        entry->work = &((RuntimeRenderEntry*)work->renderObjects)[i];
-        effAfterResetCommand((RuntimeResetWork*)entry);
+        entry = &node->resets[i];
+        entry->commands = (u16*)node->input->commands[i];
+        entry->target = &node->entries[i];
+        effAfterResetCommand(entry);
     }
-    work->flags |= 1;
-    for (i = 0; i < work->config->sectionCount; i++)
+    node->flags |= 1;
+    for (i = 0; i < node->input->sectionCount; i++)
     {
-        entry = &((RuntimeResetEntry*)work->entries)[i];
-        effAfterRunCommands((RuntimeCommandWork*)entry, &status);
+        entry = &node->resets[i];
+        effAfterRunCommands(entry, &status);
     }
 }
 
@@ -758,20 +684,20 @@ void AfPackCreateAfterEffectRenderTask(void)
 }
 
 // FUN_001EEFC0
-void AfPackListAppend(void* node)
+void AfPackListAppend(RuntimeListNode* node)
 {
     if (gAfPackNodeTail == NULL)
     {
-        ((RuntimeListNode *)node)->previous = NULL;
-        ((RuntimeListNode *)node)->next = NULL;
+        node->previous = NULL;
+        node->next = NULL;
         gAfPackNodeHead = node;
         gAfPackNodeTail = node;
         return;
     }
     else
     {
-        ((RuntimeListNode *)node)->previous = gAfPackNodeTail;
-        ((RuntimeListNode *)node)->next = NULL;
+        node->previous = gAfPackNodeTail;
+        node->next = NULL;
         gAfPackNodeTail->next = node;
     }
     gAfPackNodeTail = node;
@@ -813,11 +739,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
     {
         if ((node->flags & AFTER_NODE_RELEASED) != 0)
         {
-            AfPackUpdate((RuntimeRenderCollection*)node);
+            AfPackUpdate(node);
         }
         else if ((node->flags & AFTER_NODE_REQUEST_UPDATE) != 0)
         {
-            AfPackUpdate((RuntimeRenderCollection*)node);
+            AfPackUpdate(node);
             node->flags &= ~2;
         }
     }
@@ -828,9 +754,9 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
         node = current;
         current = current->next;
         active = 0;
-        for (index = 0; index < node->work->sectionCount; index++)
+        for (index = 0; index < node->input->sectionCount; index++)
         {
-            active |= AfPackHasEntries(&node->entries[index]);
+            active |= AfPackHasEntries(&node->resets[index]);
         }
 
         if (active == 0)
@@ -861,11 +787,11 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
                 gAfPackNodeHead = node->next;
             }
 
-            work = node->work;
-            for (index = 0; index < node->work->sectionCount; index++)
+            work = node->input;
+            for (index = 0; index < node->input->sectionCount; index++)
             {
-                effAfterDestroyTrail(&node->vertices[index]);
-                FUN_004caf80(node->renderObjects[index].atomic->parent);
+                effAfterDestroyTrail(&node->entries[index]);
+                FUN_004caf80(node->renderObjects[index].atomic->object.object.parent);
                 func_00491a80(node->renderObjects[index].atomic);
                 {
                     RuntimeRenderObjectSlot* slot = &node->renderObjects[index];
@@ -909,7 +835,7 @@ void AfPackReleaseByOwner(void* owner)
     {
         node = current;
         current = current->next;
-        if (node->work->owner == owner)
+        if (node->input->owner == owner)
         {
             if (gAfPackNodeHead == NULL)
             {
@@ -937,11 +863,11 @@ void AfPackReleaseByOwner(void* owner)
                 gAfPackNodeHead = node->next;
             }
 
-            work = node->work;
-            for (index = 0; index < node->work->sectionCount; index++)
+            work = node->input;
+            for (index = 0; index < node->input->sectionCount; index++)
             {
-                effAfterDestroyTrail(&node->vertices[index]);
-                FUN_004caf80(node->renderObjects[index].atomic->parent);
+                effAfterDestroyTrail(&node->entries[index]);
+                FUN_004caf80(node->renderObjects[index].atomic->object.object.parent);
                 func_00491a80(node->renderObjects[index].atomic);
                 {
                     RuntimeRenderObjectSlot* slot = &node->renderObjects[index];

@@ -7,6 +7,7 @@
 #include "rw/rwcore.h"
 #include "Kernel/Kwln/kwln.h"
 #include "libc.h"
+#include "libm.h"
 #include "rwEngineCalls.h"
 #include "Main/Battle/Panel/bp_rootIds.h"
 
@@ -20,9 +21,7 @@
 
 
 extern f32 sinf(f32 value);
-extern f32 FUN_0052e6d8(f32 value);
 
-extern f32 func_0052ea18(f32 y, f32 x);
 extern f32 sqrtf(f32 value);
 
 typedef struct BpTexTexture
@@ -285,7 +284,7 @@ void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
                 xMode = 2;
                 yMode = 0;
                 break;
-            case 2:
+            case BP_QUAD_EDGE_BOTTOM:
                 xMode = 0;
                 yMode = 2;
                 break;
@@ -293,7 +292,7 @@ void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
                 xMode = 1;
                 yMode = 0;
                 break;
-            case 4:
+            case BP_QUAD_EDGE_TOP_RIGHT:
                 xMode = 2;
                 yMode = 1;
                 break;
@@ -499,10 +498,8 @@ void bpTexSetQuadColor(void* destination, const u8* color)
 /* Set an individual RGBA colour for each vertex of a quad.
  * Stores colors[0..3] into the four vertex colours. */
 // FUN_0021DD60
-void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
+void bpTexSetQuadCornerColors(RwIm2DVertex* quad, const BpTexColor* colors)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
-
     quad[0].u.els.color.r = (f32)colors[0].red;
     quad[0].u.els.color.g = (f32)colors[0].green;
     quad[0].u.els.color.b = (f32)colors[0].blue;
@@ -528,12 +525,11 @@ void bpTexSetQuadCornerColors(void* destination, const BpTexColor* colors)
  * Rotates the quad corners (sine/cosine of the angle of the direction vector, atan via x0052ea18) around the centre
  * with the given size. */
 // FUN_0021e170
-void bpTexSetQuadRotated(void* destination,
+void bpTexSetQuadRotated(RwIm2DVertex* quad,
                    const f32* center,
                    const f32* direction,
                    const f32* size)
 {
-    RwIm2DVertex* quad = (RwIm2DVertex*)destination;
     f32 sourcePoints[4][2];
     f32* nextPoint;
     f32* point;
@@ -552,8 +548,8 @@ void bpTexSetQuadRotated(void* destination,
 
     length = sqrtf(direction[0] * direction[0] +
                    direction[1] * direction[1]);
-    angle = func_0052ea18(direction[0] / length,
-                          -(direction[1] / length));
+    angle = atan2f(direction[0] / length,
+                   -(direction[1] / length));
     sourcePoints[0][0] = -size[0] / 2.0f;
     sourcePoints[0][1] = -size[1] / 2.0f;
     sourcePoints[1][0] = size[0] / 2.0f;
@@ -569,10 +565,10 @@ void bpTexSetQuadRotated(void* destination,
         y = *nextPoint;
         x = *point;
         sine = sinf(angle);
-        cosine = FUN_0052e6d8(angle);
+        cosine = cosf(angle);
         rotatedX = x * cosine - y * sine;
         sine = sinf(angle);
-        cosine = FUN_0052e6d8(angle);
+        cosine = cosf(angle);
         rotatedY = x * sine + y * cosine;
         point[0] = rotatedX;
         nextPoint[0] = rotatedY;
@@ -633,7 +629,7 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
-        case 2:
+        case BP_QUAD_EDGE_BOTTOM:
             bpTexGetFrameUvMode(frame, uv, 2);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[2];
@@ -647,7 +643,7 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
-        case 4:
+        case BP_QUAD_EDGE_TOP_RIGHT:
             bpTexGetFrameUvMode(frame, uv, 4);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];

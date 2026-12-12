@@ -69,8 +69,6 @@ typedef struct F32Vec4 {
 } F32Vec4;
 extern u32 FUN_0048dab0(int count, int type, void* points);
 extern void btlMainBlendCameraKeyFrames(f32* out, f32* start, f32* end, f32 t);
-extern f32 tanf(f32 x);
-extern f32 func_002d1de0(RtQuat* out, const RwV3d* a, const RwV3d* b);
 
 
 
@@ -1046,8 +1044,6 @@ void btlCameraFreeze(void)
 }
 /* Old-style on purpose: the call sites pass RtQuat*, f32* and the unit-local blend structs (BtlCameraQuatBlend, a work.values array) to the three slerp parameters; rtquat.h and rwplcore.c type them as RtQuat/RtQuatSlerpCache/float*. */
 extern void FUN_004be310();
-extern void FUN_004c6b20(void* out, const void* in);
-extern f32 FUN_0052e930(f32 angle);
 /* This no-argument declaration is caller-specific; the state-table callback uses a camera pointer. */
 
 typedef struct BtlCameraQuatBlend
@@ -1290,7 +1286,6 @@ void btlCameraUpdateStateOwn(BtlCamera* camera)
 
 
 
-void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 farScale);
 // FUN_002a54f0
 void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 farScale)
 {
@@ -1889,7 +1884,7 @@ void btlCameraInitStateMoveTarget(BtlCamera* camera)
         height = 675.0f;
     }
     dist = (1.5f * (0.5f * height)) /
-           FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+           tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     RtQuatTransformVectors(&eyeAdj, &gBtlAxisNegZ, 1, &frames[1].rot);
     direction.y = eyeAdj.y;
     RwV3dNormalize(&direction, &direction);
@@ -1945,7 +1940,7 @@ void btlCameraInitStateMoveTarget(BtlCamera* camera)
     eyeAdj.x = eyeAdj.x * dist;
     eyeAdj.y = eyeAdj.y * dist;
     eyeAdj.z = eyeAdj.z * dist;
-    sideOffset = dist * FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    sideOffset = dist * tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     sideOffset = sideOffset * 0.21875f;
     horiz.x = eyeAdj.x;
     horiz.y = eyeAdj.z;
@@ -2075,7 +2070,7 @@ void btlCameraInitStateMoveTargetA(BtlCamera* camera)
     pos.x = out.x;
     pos.y = eyeY;
     pos.z = out.y;
-    cameraDistance = dist / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    cameraDistance = dist / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     if (cameraDistance < 500.0f)
     {
         cameraDistance = 500.0f;
@@ -2196,11 +2191,11 @@ void btlCameraInitStateMoveHome(BtlCamera* camera)
         RtQuatRotate(&frames[1].rot, &gBtlAxisY, 30.000002f, rwCOMBINEPOSTCONCAT);
     }
     RtQuatTransformVectors(&eyeAdj, &gBtlAxisNegZ, 1, &frames[1].rot);
-    dist = 375 / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    dist = 375 / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     eyeAdj.x = eyeAdj.x * dist;
     eyeAdj.y = eyeAdj.y * dist;
     eyeAdj.z = eyeAdj.z * dist;
-    sideOffset = dist * FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    sideOffset = dist * tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     sideOffset = sideOffset * 0.21875f;
     horiz.x = eyeAdj.x;
     horiz.y = eyeAdj.z;
@@ -2821,7 +2816,7 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         direction.z = candidate.z - base.z;
         RwV3dNormalize(&direction, &direction);
         btlCameraLookAtQuat((work + 10), &candidate, &base, &gBtlAxisY);
-        radius1 = scale / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+        radius1 = scale / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
         candidate.x = direction.x * radius1;
         candidate.y = direction.y * radius1;
         candidate.z = direction.z * radius1;
@@ -2869,10 +2864,10 @@ void btlCameraFrameActionAll(BtlCamera* camera, u32 suppressEffects)
         halfHeight = 0.5f * height2;
         if (radius2 > halfHeight)
             radius1 = (1.25f * radius2) /
-                      FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+                      tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
         else
             radius1 = (1.25f * halfHeight) /
-                      FUN_0052e930(0.5f * camera->fovRad);
+                      tanf(0.5f * camera->fovRad);
         if (radius1 - radius2 < 350.0f) radius1 = 350.0f + radius2;
         candidate.x = direction.x * radius1;
         candidate.y = direction.y * radius1;
@@ -4015,7 +4010,7 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
   persona = camera->action->unit->personaUnit;
   flag1 = 1;
   flag2 = flag1;
-  camera->subState = FUN_002a7830(camera);
+  camera->subState = btlCameraSelectMode(camera);
   if (camera->stateHistory[0] == BTLCAMERA_STATE_SKILLEXEC_PS) {
     flag1 = 0;
     flag2 = 0;
@@ -4597,10 +4592,10 @@ void btlCameraFrameOrbit(BtlCamera *camera, float angle, float distanceScale, fl
   center.y = halfHeight * heightScale + center.y;
   if (radius > halfHeight) {
     requiredDistance = (radius * distanceScale) /
-      FUN_0052e930(1.2f * (camera->fovRad * 0.5f));
+      tanf(1.2f * (camera->fovRad * 0.5f));
   } else {
     requiredDistance = (halfHeight * distanceScale) /
-      FUN_0052e930(camera->fovRad * 0.5f);
+      tanf(camera->fovRad * 0.5f);
   }
   if (requiredDistance < minimumDistance) {
     requiredDistance = minimumDistance;
@@ -4720,7 +4715,7 @@ u32 btlCameraBuildCommandFramePair(BtlCamera* camera, u32 mode, BtlCameraKeyFram
     scaledRadius = unit->sphereRadius * unit->scale;
     scaledRadius = scaledRadius * 1.65f;
     btlUnitGetSphereWorldCenter(unit, &unitPosition);
-    func_002d1de0(&position, &unitPosition, &target);
+    btlTargetBlendVectors(&position, &unitPosition, &target);
     unitPosition.y = unitPosition.y + 0.45f * (unit->height * unit->scale);
     RtQuatTransformVectors(&direction, &gBtlAxisX, 1, &position);
     direction.x = direction.x * scaledRadius;
@@ -4854,13 +4849,13 @@ void btlCameraInitStatePersona(BtlCamera* camera)
   work.center.y = height * 0.25f + work.center.y;
   if (radius > height) {
     distance = (1.25f * radius) /
-      FUN_0052e930(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
+      tanf(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
   }
   else {
     distance = (1.25f * height) /
-      FUN_0052e930(camera->fovRad * 0.5f);
+      tanf(camera->fovRad * 0.5f);
   }
-  FUN_004be1e0(&work.direction, &gBtlAxisZ, 1, &unit->rot);
+  RtQuatTransformVectors(&work.direction, &gBtlAxisZ, 1, &unit->rot);
   scale = distance + 125.0f;
   dx = work.direction.x * scale;
   dy = work.direction.y * scale;
@@ -4925,13 +4920,13 @@ void btlCameraInitStateOverlimit(BtlCamera* camera)
   work.center.y = height * 0.25f + work.center.y;
   if (radius > height) {
     distance = (1.5f * radius) /
-      FUN_0052e930(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
+      tanf(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
   }
   else {
     distance = (1.5f * height) /
-      FUN_0052e930(camera->fovRad * 0.5f);
+      tanf(camera->fovRad * 0.5f);
   }
-  FUN_004be1e0(&work.direction, &gBtlAxisZ, 1, &unit->rot);
+  RtQuatTransformVectors(&work.direction, &gBtlAxisZ, 1, &unit->rot);
   scale = distance + 125.0f;
   dx = work.direction.x * scale;
   dy = work.direction.y * scale;
@@ -5365,7 +5360,6 @@ void btlCameraTargetBuildFramesB(BtlCamera* camera, int snapToTarget)
 }
 
 extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, void* target, u16 skillId, u32 swapSides);
-extern u16 FUN_002c09f0(void* target);
 
 // FUN_002AF7F0
 void btlCameraInitStateTarget(BtlCamera* camera)
@@ -5377,7 +5371,7 @@ void btlCameraInitStateTarget(BtlCamera* camera)
   id = action->target.specificId;
   value = btlTargetSelectionCollectForSkill(action,0,id,0);
   camera->track.flag = value;
-  value = FUN_002c09f0(&action->selection);
+  value = btlEffectCollectGenusMask(&action->selection);
   camera->track.mode = value;
   camera->track.action = NULL;
   return;
@@ -6029,7 +6023,7 @@ void btlCameraFrameSweep(BtlCamera* camera, f32 sweepAngle, f32 duration)
     if (extent < 400.0f) {
         extent = 400.0f;
     }
-    tanHalfFov = FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    tanHalfFov = tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     distance = (0.5f * extent) / tanHalfFov;
     RtQuatTransformVectors(&viewDirection, &gBtlAxisNegZ, 1, &frames[1].rot);
     direction.y = viewDirection.y;
@@ -6074,7 +6068,7 @@ void btlCameraFrameSweep(BtlCamera* camera, f32 sweepAngle, f32 duration)
     viewDirection.x = viewDirection.x * distance;
     viewDirection.y = viewDirection.y * distance;
     viewDirection.z = viewDirection.z * distance;
-    finalTanHalfFov = FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    finalTanHalfFov = tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     lateralOffset = distance * finalTanHalfFov;
     lateralOffset *= 0.21875f;
     xz.x = viewDirection.x;
@@ -6663,8 +6657,7 @@ void btlCameraInitStateAttackSlip(BtlCamera* camera)
     scratch.viewDirection.x = scratch.direction.x;
     scratch.viewDirection.y = scratch.direction.z;
     RwV2dNormalize(&scratch.viewDirection, &scratch.viewDirection);
-    FUN_004be1e0(&scratch.direction, &gBtlAxisX, 1,
-                 &target->rot);
+    RtQuatTransformVectors(&scratch.direction, &gBtlAxisX, 1, &target->rot);
     scratch.eyeDirection.x = scratch.direction.x;
     scratch.eyeDirection.y = scratch.direction.z;
     RwV2dNormalize(&scratch.eyeDirection, &scratch.eyeDirection);
@@ -6727,10 +6720,9 @@ void btlCameraInitStateAttackSlip(BtlCamera* camera)
     scratch.direction.z = scratch.center.z - scratch.endpoint.z;
     radius = RwV3dLength(&scratch.direction);
     distance = radius +
-               distance / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+               distance / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     distance = (distance > 0.0f) ? distance : 0.0f;
-    FUN_004be1e0(&scratch.direction, &gBtlAxisNegZ, 1,
-                 &scratch.pose.rot);
+    RtQuatTransformVectors(&scratch.direction, &gBtlAxisNegZ, 1, &scratch.pose.rot);
     scratch.direction.x = scratch.direction.x * distance;
     scratch.direction.y = scratch.direction.y * distance;
     scratch.direction.z = scratch.direction.z * distance;
@@ -6781,7 +6773,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   f32 poly;
   f32 product;
   ratio = btlUnitGetGroupBounds(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 1, &work.helper, &work.result, &work.bottom, 1);
-  initial = ratio / FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+  initial = ratio / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   work.output[0] = 0.0f;
   work.output[1] = work.result;
   work.output[2] = -ratio;
@@ -6837,7 +6829,7 @@ void btlCameraFrameSlerpTarget(BtlCamera* camera, BtlCameraCurveFrame* frame)
   work.transformed.x = work.transformed.x * initial;
   work.transformed.y = work.transformed.y * initial;
   work.transformed.z = work.transformed.z * initial;
-  factor = initial * FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+  factor = initial * tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   factor = factor * 0.21875f;
   work.scale.x = work.transformed.x;
   work.scale.y = work.transformed.z;
@@ -6929,13 +6921,13 @@ void btlCameraInitStateReset(BtlCamera* camera)
     scratch.pos.y = norm;
     btlCameraLookAtQuat(&scratch.pose.rot, &scratch.pos, &scratch.target, &gBtlAxisY);
     minDistance = (0.75f * distance) /
-                  FUN_0052e930(gBtlCameraFovDefault *
+                  tanf(gBtlCameraFovDefault *
                                (0.5f * camera->fovRad));
     scratch.diff.x = scratch.pos.x - scratch.target.x;
     scratch.diff.y = scratch.pos.y - scratch.target.y;
     scratch.diff.z = scratch.pos.z - scratch.target.z;
     norm = RwV3dNormalize((RwV3d*)&scratch.diff.x,(RwV3d*) &scratch.diff.x);
-    distance = FUN_0052e930(gBtlCameraFovDefault *
+    distance = tanf(gBtlCameraFovDefault *
                             (0.5f * camera->fovRad));
     candidate = norm +
                 (unit->sphereRadius *
@@ -7069,10 +7061,10 @@ void btlCameraInitStateWin(BtlCamera* camera)
     scratch.center.y = 0.2f * temp_f21 + scratch.center.y;
     if (!(temp_f20 <= temp_f21)) {
         var_f25 = (1.25f * temp_f20) /
-                  FUN_0052e930(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
+                  tanf(gBtlCameraFovDefault * (camera->fovRad * 0.5f));
     } else {
         var_f25 = (1.25f * temp_f21) /
-                  FUN_0052e930(camera->fovRad * 0.5f);
+                  tanf(camera->fovRad * 0.5f);
     }
     if (datCalcRand(DATCALC_RAND_PERCENT) > 0x32) {
         var_f24 = 60.0f;
@@ -7085,7 +7077,7 @@ void btlCameraInitStateWin(BtlCamera* camera)
     while ((recordIndex & 0xffff) < 4) {
         RwMatrixRotate(&scratch.matrix, &gBtlAxisY, var_f24, 0);
         RwV3dTransformVector(&scratch.view, &gBtlAxisZ, &scratch.matrix);
-        FUN_004be1e0(&scratch.transformed, &scratch.view, 1, &temp_16->rot);
+        RtQuatTransformVectors(&scratch.transformed, &scratch.view, 1, &temp_16->rot);
         temp_f22 = scratch.transformed.x * var_f25;
         temp_f21_2 = scratch.transformed.y * var_f25;
         temp_f20_2 = scratch.transformed.z * var_f25;
@@ -7195,9 +7187,7 @@ void btlCameraInitStateOrder(BtlCamera* camera)
 {
   struct Scratch {
     BtlCameraKeyFrame matrix;
-    RwV3d transformed;
-    RwV3d view;
-    u8 pad_0034[4];
+    BtlCameraKeyFrame next;
     RwV3d center;
     u8 pad_0044[4];
     RwV3d direction;
@@ -7243,17 +7233,17 @@ void btlCameraInitStateOrder(BtlCamera* camera)
   scratch.target.x = scratch.center.x;
   scratch.target.y = scratch.halfB * 2.5f;
   scratch.target.z = scratch.center.z;
-  btlCameraLookAtQuat(&scratch.view, &scratch.target, &scratch.candidate, &gBtlAxisY);
-  FUN_004be1e0(&scratch.direction, &gBtlAxisNegZ, 1, &scratch.view);
+  btlCameraLookAtQuat(&scratch.next.rot, &scratch.target, &scratch.candidate, &gBtlAxisY);
+  RtQuatTransformVectors(&scratch.direction, &gBtlAxisNegZ, 1, &scratch.next.rot);
   scratch.direction.x = scratch.direction.x * scale;
   scratch.direction.y = scratch.direction.y * scale;
   scratch.direction.z = scratch.direction.z * scale;
-  scratch.transformed.x = scratch.candidate.x + scratch.direction.x;
-  scratch.transformed.y = scratch.candidate.y + scratch.direction.y;
-  scratch.transformed.z = scratch.candidate.z + scratch.direction.z;
+  scratch.next.pos.x = scratch.candidate.x + scratch.direction.x;
+  scratch.next.pos.y = scratch.candidate.y + scratch.direction.y;
+  scratch.next.pos.z = scratch.candidate.z + scratch.direction.z;
   btlCameraClampOffsetToLimit(&scratch.matrix, &scratch.matrix.pos);
-  btlCameraClampOffsetToLimit((BtlCameraKeyFrame *)&scratch.transformed, &scratch.transformed);
-  btlMainCurveSetPoses(&camera->curve, &scratch.matrix, (BtlCameraKeyFrame *)&scratch.transformed, 1);
+  btlCameraClampOffsetToLimit(&scratch.next, &scratch.next.pos);
+  btlMainCurveSetPoses(&camera->curve, &scratch.matrix, &scratch.next, 1);
   btlCameraSetCurveDuration(camera, 0.75f);
 }
 
@@ -7303,7 +7293,7 @@ void btlCameraInitStateReinforce(BtlCamera* camera)
     halfDistance = RwV3dLength(&work.delta);
     halfDistance = halfDistance * 0.5f;
     desiredDistance = (1.5f * radius) /
-                      FUN_0052e930(0.5f * camera->fovRad);
+                      tanf(0.5f * camera->fovRad);
 
     RtQuatTransformVectors(&work.delta, &gBtlAxisZ, 1, &unit->rot);
     x = 0.5f * radius;
@@ -7412,13 +7402,12 @@ void btlCameraInitStateReinforce(BtlCamera* camera)
     work.delta.z *= halfDistance;
 
     sideOffset = halfDistance *
-                 FUN_0052e930(gBtlCameraFovDefault *
+                 tanf(gBtlCameraFovDefault *
                               (0.5f * camera->fovRad));
     sideOffset = sideOffset * 0.21875f;
     work.horizontal.x = work.delta.x;
     work.horizontal.y = work.delta.z;
-    FUN_004c6b20(&work.horizontal,
-                 &work.horizontal);
+    RwV2dNormalize(&work.horizontal, &work.horizontal);
     work.pointNear.x += work.horizontal.y * sideOffset;
     work.pointNear.z -= work.horizontal.x * sideOffset;
 
@@ -7451,20 +7440,18 @@ void btlCameraUpdateStateReinforce(int cameraAddress)
 void btlCameraInitStateAnalyze(BtlCamera* camera)
 {
   typedef struct B47Scratch {
-    f32 finalPos[3];
-    f32 quatCopy[4];
-    f32 worldBase[3];
-    f32 quat[4];
+    BtlCameraKeyFrame first;
+    BtlCameraKeyFrame last;
     u8 pad0[8];
-    f32 transformed[3];
+    RwV3d transformed;
     u8 pad1[4];
-    f32 worldSecond[3];
+    RwV3d worldSecond;
     u8 pad2[4];
-    f32 worldFirst[3];
+    RwV3d worldFirst;
     u8 pad3[4];
-    f32 sourceSecond[3];
+    RwV3d sourceSecond;
     u8 pad4[4];
-    f32 sourceFirst[3];
+    RwV3d sourceFirst;
     u8 pad5[4];
   } B47Scratch;
   BtlAction* action;
@@ -7485,55 +7472,49 @@ void btlCameraInitStateAnalyze(BtlCamera* camera)
   state = unit->idleAnimId;
   switch (state) {
   case BTLUNIT_ANIM_IDLE_AILMENT:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
+    scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
+    scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
     break;
   case 9:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim9First;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim9Second;
+    scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim9First;
+    scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim9Second;
     break;
   case BTLUNIT_ANIM_IDLE_LOWHP:
     if (datCalcEnemyHasTableFlag(unit->datUnit) != 0) {
-      *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
-      *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
+      scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeIdleAnim3First;
+      scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeIdleAnim3Second;
       break;
     }
   default:
-    *(RwV3d*)scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeDefaultFirst;
-    *(RwV3d*)scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeDefaultSecond;
+    scratch.sourceFirst = gBtlPartyRecords[unit->charId].analyzeDefaultFirst;
+    scratch.sourceSecond = gBtlPartyRecords[unit->charId].analyzeDefaultSecond;
     break;
   }
 
-  FUN_004be1e0(scratch.sourceFirst,
-               scratch.sourceFirst, 1, &unit->rot);
-  FUN_004be1e0(scratch.sourceSecond,
-               scratch.sourceSecond, 1,
-               &unit->rot);
-  scratch.worldFirst[0] = unit->pos.x + scratch.sourceFirst[0];
-  scratch.worldFirst[1] = unit->pos.y + scratch.sourceFirst[1];
-  scratch.worldFirst[2] = unit->pos.z + scratch.sourceFirst[2];
-  scratch.worldSecond[0] = unit->pos.x + scratch.sourceSecond[0];
-  scratch.worldSecond[1] = unit->pos.y + scratch.sourceSecond[1];
-  scratch.worldSecond[2] = unit->pos.z + scratch.sourceSecond[2];
+  RtQuatTransformVectors(&scratch.sourceFirst, &scratch.sourceFirst, 1, &unit->rot);
+  RtQuatTransformVectors(&scratch.sourceSecond, &scratch.sourceSecond, 1, &unit->rot);
+  scratch.worldFirst.x = unit->pos.x + scratch.sourceFirst.x;
+  scratch.worldFirst.y = unit->pos.y + scratch.sourceFirst.y;
+  scratch.worldFirst.z = unit->pos.z + scratch.sourceFirst.z;
+  scratch.worldSecond.x = unit->pos.x + scratch.sourceSecond.x;
+  scratch.worldSecond.y = unit->pos.y + scratch.sourceSecond.y;
+  scratch.worldSecond.z = unit->pos.z + scratch.sourceSecond.z;
 
-  btlCameraLookAtQuat(scratch.quat, scratch.worldFirst, scratch.worldSecond,
-               &gBtlAxisY);
-  *(RwV3d*)scratch.worldBase = *(RwV3d*)scratch.worldFirst;
-  *(RtQuat*)scratch.quatCopy = *(RtQuat*)scratch.quat;
-  FUN_004be1e0(scratch.transformed, &gBtlAxisNegZ, 1,
-               scratch.quat);
-  scratch.transformed[0] = scratch.transformed[0] * 100.0f;
-  scratch.transformed[1] = scratch.transformed[1] * 100.0f;
-  scratch.transformed[2] = scratch.transformed[2] * 100.0f;
-  scratch.finalPos[0] = scratch.worldBase[0] + scratch.transformed[0];
-  scratch.finalPos[1] = scratch.worldBase[1] + scratch.transformed[1];
-  scratch.finalPos[2] = scratch.worldBase[2] + scratch.transformed[2];
-  if (scratch.finalPos[1] < 25.0f) {
-    scratch.finalPos[1] = 25.0f;
+  btlCameraLookAtQuat(&scratch.last.rot, &scratch.worldFirst, &scratch.worldSecond, &gBtlAxisY);
+  scratch.last.pos = scratch.worldFirst;
+  scratch.first.rot = scratch.last.rot;
+  RtQuatTransformVectors(&scratch.transformed, &gBtlAxisNegZ, 1, &scratch.last.rot);
+  scratch.transformed.x = scratch.transformed.x * 100.0f;
+  scratch.transformed.y = scratch.transformed.y * 100.0f;
+  scratch.transformed.z = scratch.transformed.z * 100.0f;
+  scratch.first.pos.x = scratch.last.pos.x + scratch.transformed.x;
+  scratch.first.pos.y = scratch.last.pos.y + scratch.transformed.y;
+  scratch.first.pos.z = scratch.last.pos.z + scratch.transformed.z;
+  if (scratch.first.pos.y < 25.0f) {
+    scratch.first.pos.y = 25.0f;
   }
   btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-  btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)scratch.finalPos,
-               (BtlCameraKeyFrame *)scratch.worldBase, 1);
+  btlMainCurveSetPoses(&camera->curve, &scratch.first, &scratch.last, 1);
   btlCameraSetCurveDuration(camera, 2.0f);
 }
 
@@ -7596,7 +7577,7 @@ void btlCameraRoundupUpdateFrame(BtlCamera* camera, f32 scaleFactor)
   RwMatrixRotate(&scratch.matrix,&gBtlAxisX,-17.5f,0);
   RwMatrixRotate(&scratch.matrix,&gBtlAxisY,camera->focus.position.x,2);
   RwV3dTransformVector(&scratch.direction, &gBtlAxisZ, &scratch.matrix);
-  tanHalf = FUN_0052e930(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+  tanHalf = tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   tanHalf = (scale * scaleFactor) / tanHalf;
   scratch.pose.pos.x = scratch.direction.x * tanHalf;
   scratch.pose.pos.y = scratch.direction.y * tanHalf;
@@ -7652,13 +7633,13 @@ void btlCameraInitStateEscape(int cameraAddress)
   btlUnitGetGridSphereCenter(unit,&pos);
   pos.y = pos.y + 0.8f * (unit->height * unit->scale);
   btlCameraLookAtQuat(&pkt.endRot,&pos,&mat,&gBtlAxisY);
-  tanHalf = FUN_0052e930(1.2f * (0.5f * camera->fovRad));
+  tanHalf = tanf(1.2f * (0.5f * camera->fovRad));
   scale = scale / tanHalf;
   diff.x = pos.x - mat.x;
   diff.y = pos.y - mat.y;
   diff.z = pos.z - mat.z;
   length = RwV3dNormalize(&diff,&diff);
-  tanHalf = FUN_0052e930(1.2f * (0.5f * camera->fovRad));
+  tanHalf = tanf(1.2f * (0.5f * camera->fovRad));
   length = length + (5.0f * (unit->sphereRadius * unit->scale)) / tanHalf;
   if (!(scale <= length)) {
     scale = scale;
@@ -8217,17 +8198,17 @@ u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
             entry = &script->entries[next];
             if (!(work->flags & BTLCAMERA_B64_FLAG_SPHERE_AXIS))
             {
-                func_002d1de0(&rotation, &work->firstAction->unit->pos, &work->secondAction->unit->pos);
+                btlTargetBlendVectors(&rotation, &work->firstAction->unit->pos, &work->secondAction->unit->pos);
             }
             else
             {
                 btlUnitGetSphereCenterTowardTarget(work->firstAction->unit, work->secondAction->unit, &unitA);
                 btlUnitGetSphereCenterTowardTarget(work->secondAction->unit, work->firstAction->unit, &unitB);
-                func_002d1de0(&rotation, &unitA, &unitB);
+                btlTargetBlendVectors(&rotation, &unitA, &unitB);
             }
             offsetA = entry->start[0];
             offsetB = entry->start[1];
-            if (work->flags & 2)
+            if (work->flags & BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X)
             {
                 offsetA.x *= -1.0f;
                 offsetB.x *= -1.0f;
@@ -8248,7 +8229,7 @@ u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
             }
             offsetA = entry->target[0];
             offsetB = entry->target[1];
-            if (work->flags & 2)
+            if (work->flags & BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X)
             {
                 offsetA.x *= -1.0f;
                 offsetB.x *= -1.0f;
@@ -8362,9 +8343,9 @@ void btlCameraB64InitWork(B64CameraWork *seq,BtlAction *owner,BtlAction *target,
   seq->index = -1;
   seq->frame = 0;
   seq->flags = seq->flags | BTLCAMERA_B64_FLAG_RUNNING;
-  seq->flags = seq->flags & 0xfffd;
-  if (((mask & 1) != 0) && !(datCalcRand(DATCALC_RAND_PERCENT) < 0x32)) {
-    seq->flags = seq->flags | 2;
+  seq->flags = seq->flags & (u16)~BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X;
+  if (((mask & BTLCAMERA_B64_INIT_RANDOM_MIRROR_LOCAL_X) != 0) && !(datCalcRand(DATCALC_RAND_PERCENT) < 0x32)) {
+    seq->flags = seq->flags | BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X;
   }
   if ((mask & 2) != 0) {
     seq->flags = seq->flags | 4;

@@ -4,6 +4,7 @@
 #include "Kosaka/k_assert.h"
 #include "temporary.h"
 #include "h_pad.h"
+#include "h_dbprt.h"
 #include "include_asm.h"
 #include "Event/mt_evtNode.h"
 #include "Event/mt_evtCutin.h"
@@ -16,6 +17,7 @@
 #include "Event/mt_evtMiscTwinTypes.h"
 #include "Event/mt_miscRandom.h"
 #include "Graphics/Model/mdlManager.h"
+#include "Graphics/primitive.h"
 #include "Script/scrTraceCode.h"
 #include "Event/mt_evtMisc.h"
 #include "Kosaka/Field/k_sceneDraw.h"
@@ -35,10 +37,7 @@ typedef u8 bool;
 typedef char *va_list;
 #define va_start(ap,last) (ap = ((va_list)__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)))
 #define va_end(ap) ((void)0)
-extern void vsprintf(u8 *text,const char *format,va_list args);
-extern u32 FUN_00530da0(float value);
-// Draws one formatted menu line: screen position, layer depth, colour and text.
-extern void FUN_001050e0(RwV2d position, f32 depth, RwRGBA color, u8 *text);
+extern int vsprintf(char* buffer, const char* fmt, va_list args);
 /* One entry of the weighted-pick table at 0x9589e0: the ticket range
  * [start, end] the random draw falls in, and the entry's weight. */
 typedef struct MtEvtWeightEntry {
@@ -54,10 +53,8 @@ extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 
 extern EvtChildNode gEvtEaseClipboard; // the child copied by evtEaseClipboardCopy
 extern EvtRecordTable gEvtChildTemplateTable[];
-extern void FUN_00359380(f32 length,void *mat,int saveAndRestoreRenderState);
 extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *outPcId,int *outVariant);
 extern u32 MT_Scene_SetResActive(int res,int enabled);
-// Provisional name: it duplicates EvtLightBurst.count; the release uses the global, so it is a last-created count, not a per-burst one; "LightBurst" is itself a provisional (editor-only) name
 extern u32 sEvtLightBurstRowCount;
 extern u32 gEvtEaseClipboardKind;
 
@@ -157,7 +154,7 @@ u32 evtSlotTableIdle(void)
 // FUN_00386D50
 void evtFormatMemoryTotal(EvtEventWork *work)
 {
-    u32 usedMb;
+    f64 usedMb;
     int i;
     char text [32];
     for (i = 0; i < 0xd; i = i + 1) {
@@ -165,7 +162,7 @@ void evtFormatMemoryTotal(EvtEventWork *work)
     if (gRwAllocatedBytes < work->slots.allocBaseline) {
         work->slots.allocBaseline = gRwAllocatedBytes;
     }
-    usedMb = FUN_00530da0(((float)(gRwAllocatedBytes - work->slots.allocBaseline) / 1024.0f) / 1024.0f);
+    usedMb = ((float)(gRwAllocatedBytes - work->slots.allocBaseline) / 1024.0f) / 1024.0f;
     sprintf(text,"TOTAL(%3.2fM)",usedMb);
     return;
 }
@@ -222,7 +219,7 @@ void evtDrawResourceAxes(void)
       position = res->position;
       rotation = res->rotation;
       matrix = MT_Scene_BuildResMatrix(&position, &rotation);
-      FUN_00359380(15.0f,&matrix,1);
+      primAxisLine3D(&matrix, 15.0f, 1);
     }
   }
   return;
@@ -904,7 +901,6 @@ void evtResourceBackupRestore(EvtEventWork* work)
 #pragma opt_lifetimes on
 #pragma opt_loop_invariants on
 /* Editor: copies a UNIT node's children into the paste buffer. */
-// Provisional name: 'ChildTemplateCopy': the table gEvtChildTemplateTable is the paste buffer (applied name); purpose read from code
 // FUN_00389B50
 void evtChildTemplateCopy(EvtNode* node)
 {
@@ -946,7 +942,6 @@ void evtChildTemplateCopy(EvtNode* node)
 
 
 /* Editor: pastes the buffered UNIT children into a node. */
-// Provisional name: 'ChildTemplatePaste': paste of the buffered UNIT children
 // FUN_00389D80
 void evtChildTemplatePaste(EvtEventWork* work, EvtNode* node)
 {
@@ -990,7 +985,6 @@ void evtChildTemplatePaste(EvtEventWork* work, EvtNode* node)
 
 
 /* Editor: frees the paste buffer of UNIT children. */
-// Provisional name: 'ChildTemplateFree': frees the paste buffer entries
 // FUN_00389F40
 void evtChildTemplateFree(void)
 {
@@ -1056,7 +1050,7 @@ void evtSetCameraMode(EvtEventWork* work, s32 mode)
 }
 
 
-// Provisional name: 'EaseClipboardCopy': gEvtEaseClipboard holds one child copied with its node kind; purpose read from the matching paste
+// Provisional name: The CTL CAM clipboard is confirmed, but Ease may misdescribe a full camera payload including mode, position and FOV.
 // FUN_0038A140
 void evtEaseClipboardCopy(u32 kind, const EvtChildNode* child)
 {
@@ -1071,7 +1065,7 @@ void evtEaseClipboardCopy(u32 kind, const EvtChildNode* child)
  * measured: evtEaseClipboardPaste nd 28 -> 0 with the word type the kind-tagged float/word union (4 -> 0: the element copy of an aggregate forms both addresses before the load) and opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: 'EaseClipboardPaste': pastes the clipboard child only when the node kind matches (kind 0x21 copies unk_02, the ease payload and the area)
+// Provisional name: The CTL CAM clipboard is confirmed, but Ease may misdescribe a full camera payload including mode, position and FOV.
 // FUN_0038A180
 void evtEaseClipboardPaste(s32 kind, EvtChildNode* child)
 {
@@ -1106,7 +1100,7 @@ float evtMenuLayerDepth(int layer)
 void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
 {
   va_list args;
-  u8 text[256];
+  char text[256];
   RwRGBA color;
   RwV2d position;
 
@@ -1163,7 +1157,7 @@ void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
 
   position.x = (f32)x;
   position.y = (f32)y;
-  FUN_001050e0(position,depth,color,text);
+  H_Dbprt_FmtZOff3D(position, depth, color, text);
 }
 
 
@@ -1222,7 +1216,6 @@ u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* 
 }
 
 
-// Provisional name: 'CameraSnapshotSave': resource 0x1e59 as the working camera is read from evtSetCameraMode
 // FUN_0038A590
 void evtCameraSnapshotSave(EvtEventWork* work, s32 slot)
 {
@@ -1279,7 +1272,6 @@ void evtCameraApplySelection(EvtEventWork* work)
 /* opt_lifetimes on: evtGetCameraFlatAxes nd12 -> nd0, object 320/320; measured W319. */
  #pragma push
  #pragma opt_lifetimes on
-// Provisional name: 'CameraFlatAxes' (which axes); never ran
 // FUN_0038A7C0
 void evtGetCameraFlatAxes(RwV3d* atOut, RwV3d* rightOut)
 {
@@ -1317,7 +1309,6 @@ f32 evtCommandParamF32(s32 param) {
 
 /* Declared with its resource result: retail never writes $v0 here, the caller's argument register comes back (evtLightBurstCreate reads ->next from it). */
 /* Editor light preview: saves one resource's light colours and block into a row. */
-// Provisional name: 'LightBurstSaveRow' (what a light burst row is); never ran
 // FUN_0038A920
 ResrcMenuPayload* evtLightBurstSaveRow(EvtMenuRow* rows, ResrcMenuPayload* resource, s32 index)
 {
@@ -1400,7 +1391,6 @@ ResrcMenuPayload* evtLightBurstSaveRow(EvtMenuRow* rows, ResrcMenuPayload* resou
 /* measured: evtLightBurstCreate nd ~120 -> 0 with opt_propagation off (the 0 + x of the three-list total is kept, the burst fields are copied through locals). */
 #pragma opt_propagation off
 /* Editor: snapshots the lighting of a group of scene resources (the 'light burst' the SLIGHT page previews). */
-// Provisional name: 'LightBurstCreate' (light burst = the effect type); never ran
 // FUN_0038AB00
 EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
 {
@@ -1428,9 +1418,9 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
     } else if (mode == 1) {
         total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC) + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
         total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_FLD);
-    } else if (mode == 2) {
+    } else if (mode == EVT_LIGHT_SCOPE_ALL_UNITS) {
         total = total + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELNPC) + MT_Scene_GetTotalResInList(RESRC_TYPE_MODELCHAR);
-    } else if (mode == 3) {
+    } else if (mode == EVT_LIGHT_SCOPE_RESOURCE) {
         total = 1;
     } else {
         sEvtLightBurstRowCount = 0;
@@ -1461,7 +1451,7 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
-    } else if (mode == 2) {
+    } else if (mode == EVT_LIGHT_SCOPE_ALL_UNITS) {
         for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL;) {
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
@@ -1470,7 +1460,7 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
             res = evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, index)->base.next;
             index++;
         }
-    } else if (mode == 3) {
+    } else if (mode == EVT_LIGHT_SCOPE_RESOURCE) {
         res = MT_Scene_GetRes(resId);
         if (res != NULL) {
             evtLightBurstSaveRow(rows, (ResrcMenuPayload*)res, 0);
@@ -1532,7 +1522,6 @@ EvtLightBurst* evtLightBurstCreate(s32 mode, u16 resId)
 
 
 /* Editor light preview: restores one saved resource's lighting. */
-// Provisional name: 'LightBurstRestoreRow'; never ran
 // FUN_0038AF70
 void evtLightBurstRestoreRow(EvtMenuRow* row)
 {
@@ -1607,7 +1596,6 @@ void evtLightBurstRestoreRow(EvtMenuRow* row)
 
 
 /* Editor light preview: restores the lighting of the saved resources and frees the burst. */
-// Provisional name: 'LightBurstRelease'; never ran
 // FUN_0038B140
 void evtLightBurstRelease(EvtLightBurst *burst)
 {
@@ -1681,7 +1669,6 @@ void evtLightBurstRelease(EvtLightBurst *burst)
 /* W415 ORDER probes: explicit ascending switch plus f32 copy types lowered nd319 -> 12 (obj648/window656). The remaining five words are only post-call loop setup order at offsets 336/340/344 (move/addiu); no width-pair rows. Assignment reorder regressed to nd24; all six local declaration permutations were nd12,16,17,18,19,20; schedule-on was nd422/obj596. For-loop and while-loop rewrites of that setup both regressed to nd226/obj656 and nd227/obj656. */
 /* W420 negative: post-call assignment reorder nd12/object648/window656/rate1.85% -> nd24/object648/window656/rate3.70%; rejected. */
 /* Editor light preview: applies preview colours and angles to one saved resource. */
-// Provisional name: 'LightBurstApplyRow'; never ran
 // FUN_0038B2C0
 void evtLightBurstApplyRow(const EvtMenuRow* row, const RwRGBAReal* ambient,
                   const RwRGBAReal* directional, const RwV3d* angles, s32 mode)
@@ -1725,7 +1712,6 @@ void evtLightBurstApplyRow(const EvtMenuRow* row, const RwRGBAReal* ambient,
 
 
 
-// Provisional name: 'LightBurstApply'; never ran
 // FUN_0038B550
 void evtLightBurstApply(EvtLightBurst* burst, const RwRGBAReal* ambient,
                   const RwRGBAReal* directional, const RwV3d* angles)
@@ -1741,7 +1727,6 @@ void evtLightBurstApply(EvtLightBurst* burst, const RwRGBAReal* ambient,
 }
 
 /* Builds a light direction matrix from yaw / pitch angles. */
-// Provisional name: 'BuildLightDirMatrix' (which light); never ran
 // FUN_0038B600
 void evtBuildLightDirMatrix(RwMatrix* matrix, const RwV3d* angles)
 {
@@ -2404,7 +2389,7 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
     }
     for (index = 0; index < 3; index++) {
         slot = &gSceneLightSlots[index];
-        if (slot->mode == 3 && slot->resource == resource) {
+        if (slot->mode == EVT_LIGHT_SCOPE_RESOURCE && slot->resource == resource) {
             found = index;
             if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_MODELNPC) {
                 SceneDraw_SetCustomLight(resource->resTypeId, 1);
@@ -2414,7 +2399,7 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
     }
     if (found == -1 && RESRC_GET_TYPE(resource->resTypeId) != RESRC_TYPE_FLD) {
         for (index = 0; index < 3; index++) {
-            if (gSceneLightSlots[index].mode == 2) {
+            if (gSceneLightSlots[index].mode == EVT_LIGHT_SCOPE_ALL_UNITS) {
                 found = index;
                 break;
             }
@@ -2456,7 +2441,7 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
         }
         return;
     }
-    if ((gSceneLightSlots[found].mode == 2 || gSceneLightSlots[found].mode == 1) && RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_MODELNPC) {
+    if ((gSceneLightSlots[found].mode == EVT_LIGHT_SCOPE_ALL_UNITS || gSceneLightSlots[found].mode == 1) && RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_MODELNPC) {
         reload = 1;
     }
     if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_MODELNPC) {
@@ -2512,8 +2497,8 @@ void evtApplyLightSlotToResource(EvtMiscWork *work, Resrc *resource, Resrc *sour
 /* Stores a SLIGHT node's light into slot `slotIndex` (< 3): second colour, angles, first colour, mode; the resource
  * pointer is kept only for mode 3. */
 // FUN_0038D560
-void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
-                       f32 *angles, f32 *firstColor)
+void sceneLightSlotSet(s32 slotIndex, s32 mode, Resrc* resource, f32* secondColor,
+                       f32* angles, f32* firstColor)
 {
   if (slotIndex < 3) {
     gSceneLightSlots[slotIndex].secondColor.x = secondColor[0];
@@ -2530,10 +2515,10 @@ void sceneLightSlotSet(s32 slotIndex, s32 mode, u32 resource, f32 *secondColor,
     gSceneLightSlots[slotIndex].firstColor.w = 1.0f;
     gSceneLightSlots[slotIndex].mode = mode;
     if (mode == 3) {
-      gSceneLightSlots[slotIndex].resource = (void *)resource;
+      gSceneLightSlots[slotIndex].resource = resource;
     }
     else {
-      gSceneLightSlots[slotIndex].resource = 0;
+      gSceneLightSlots[slotIndex].resource = NULL;
     }
   }
   return;
@@ -2673,7 +2658,6 @@ u32 evtGetCutFlagCommand(void)
 }
 
 
-// Provisional name: 'ChildHasPathBlock' (path block meaning); never ran
 // FUN_0038DA10
 u32 evtChildHasPathBlock(EvtChildNode* child)
 {

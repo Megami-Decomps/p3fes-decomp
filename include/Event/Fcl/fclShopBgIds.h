@@ -178,4 +178,7 @@ typedef enum FclSchoolKanjiOp
     FCL_SCHOOL_KANJI_BUY_OUT = 10
 } FclSchoolKanjiOp;
 
+/* Background list ID used to synchronize the accessory ring. */
+#define FCL_ACCESSORY_RING_FRAME_SOURCE 4
+
 #endif

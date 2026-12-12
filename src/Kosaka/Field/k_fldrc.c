@@ -96,9 +96,9 @@ void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color);
 void *FldRc_ScaleAtomicSurfaceProps(void *object, void *data);
 /* Applies a field's .ENV record (FILE is its loaded bytes): the light parameters, the fog and clear colours, the camera planes, the field and model light
  * colours and matrices of the resource lists, according to the record version. */
-static inline void fldrc_apply_field_config(void* file)
+static inline void fldrc_apply_field_config(FldrcFieldConfig* file)
 {
-    FldrcFieldConfig* config;
+    const FldrcFieldConfig* config;
     RwRGBAReal* colorDst;
     RwMatrix* matrixDst;
     ResrcLightNpc* listB;
@@ -110,7 +110,7 @@ static inline void fldrc_apply_field_config(void* file)
     s32 j;
     f32 f;
 
-    config = (FldrcFieldConfig*)file;
+    config = file;
     listA = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     listB = (ResrcLightNpc*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTNPC);
     K_Scene_SetFilterIndex(config->field08[0]);
@@ -205,13 +205,13 @@ static inline void fldrc_apply_field_config(void* file)
         while (modelList != NULL)
         {
             RpClump* clump = mdlGetClump(modelList->mdl);
-            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &config->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelColor);
             modelList = (ResrcModelChar*)modelList->base.next;
         }
         while (npcList != NULL)
         {
             RpClump* clump = mdlGetClump(npcList->mdl);
-            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &config->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelColor);
             npcList = (ResrcModelNpc*)npcList->base.next;
         }
     }
@@ -447,7 +447,6 @@ void K_Fldrc_QueueFieldResources(s16 majorId, s16 minorId)
 /* Three consecutive requests, started together (state 4) and waited for in order (state 5). */
 static HCdvd* sFldrcLoadRequests[3]; // 00867ef8
 extern u32 K_Scene_IsBossFloor(void);
-extern f32 func_001a5aa0(const RwMatrix* matrix);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 /* The .MAP starts with a word before the cell grid read by the dungeon loader. */
@@ -724,7 +723,7 @@ u32 K_Fldrc_Init(void)
                             K_Assert("k_fldrc.c", 0x2e4);
                         }
                         angles.x = KDraw_MatrixPitchDeg(matrix);
-                        angles.y = func_001a5aa0(matrix);
+                        angles.y = KDraw_MatrixYawDeg(matrix);
                         angles.z = KDraw_MatrixRollDeg(matrix);
                         MT_Scene_SetResPlacement(handle, &matrix->pos, &angles);
                         if (fldrc_primary_model(i)->flags & 2) {
@@ -880,7 +879,7 @@ u32 K_Fldrc_Init(void)
             break;
         }
         return false;
-    case 999:
+    case FLDRC_LOAD_FINISH:
         if (sFldPacCdvd != NULL) {
             H_Cdvd_Destroy(sFldPacCdvd);
             sFldPacCdvd = NULL;

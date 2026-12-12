@@ -861,7 +861,7 @@ u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
   }
   tagValue16 = (short)(((u16)highByte << 8) | (lowByte & 0xff));
 
-  resource = datGetFlag(0x185);
+  resource = datGetFlag(FLG_OPT_VOICE_AUTO_ADVANCE);
   if (resource == 0) {
     return 0;
   }

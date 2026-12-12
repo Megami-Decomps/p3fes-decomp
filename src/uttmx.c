@@ -166,9 +166,16 @@ extern void H_Maestro_RequestEndMarkSprDraw(KwlnTask* task);
 
 /* W414: hidden-return scan found no h_maestro candidate; materializing depth in count, then initializing i before the shift, reached nd14 -> 0 (obj 168/176). */
 
-/* Decode a version-2 TMX0 buffer into a newly created image, converting its palette and pixel data.
- * Return NULL if the header or pixel format is unsupported. Indexed TMX palettes have four- or
- * eight-bit image depth. */
+/* Decode a version-2 TMX0 buffer. The only return is the raster, not a validation result. K_Assert is a no-op
+ * (retail 0x19d3f0); the magic check calls it only if the TMX prefix is wrong AND byte 3 is not '0'. An unknown
+ * pixel format reaches RwRasterCreate with depth 0.
+ * For PSMT8 / PSMT8H (0x13 / 0x1b) the call is RwRasterCreate(width, height, 8, 0x2000 | 0x504); PSMT4 uses
+ * depth 4 and flags 0x4000 | 0x504. Indexed files store the 0x40-byte header, then all palettes (256 entries
+ * each at 8-bit depth, sized by paletteFormat), then pixels. Upload pixels first (004ce200(raster, 0, 1), copy,
+ * 004cde00), then the optional first palette (004cdf30(raster, 1), copy 256 * 4 bytes at 8-bit depth,
+ * 004cde40).
+ * tmxCopyViaScratchpad calls FUN_004d5e90 first, then copies only size >> 4 whole quadwords, omitting any 1..15
+ * byte tail. */
 /* Removing this worsens H_Maestro_ReleaseCutInHold (nd2 -> nd4); loses H_Maestro_SetCutInPosition (MATCH nd0 -> MISMATCH nd4) - measured W161. */
 // FUN_0010E880
 void* uttmxCreateRasterFromTmx(const TmxHeader* tmx)
@@ -1000,7 +1007,7 @@ u32 uttmxAdvanceCutInFrame(KwlnTask* resourceTask)
 /* Retail expands this call inside H_Maestro_UpdateCutInPlayerTask (no inlining there: nd 988). */
 #pragma auto_inline on
 // FUN_001105D0
-void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource)
+void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, RwTexture* resource)
 {
     MaestroResourceWork* work;
 
@@ -1010,7 +1017,7 @@ void uttmxSetCutInRuntimeResource(KwlnTask* task, s32 index, void* resource)
         work->runtimeResources[index] = resource;
         if (resource != NULL)
         {
-            work->runtimeResources[index]->flags = (work->runtimeResources[index]->flags & 0xFFFFFF00) | 2;
+            work->runtimeResources[index]->filterAddressing = (work->runtimeResources[index]->filterAddressing & 0xFFFFFF00) | 2;
         }
     }
 }

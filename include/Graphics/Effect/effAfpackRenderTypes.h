@@ -5,6 +5,7 @@
 #include "rw/rwplcore.h"
 
 typedef struct RuntimeWork RuntimeWork;
+typedef struct RuntimePathWork RuntimePathWork;
 
 // 8 bytes. Start (0) and end (1) colour of one ribbon channel
 typedef struct RuntimeColorPair
@@ -32,7 +33,7 @@ typedef struct RuntimeRibbonParam
     f32 tailPrev;     // 0x18
     f32 width[2];     // 0x1c
     f32 alpha[2];     // 0x24
-    f32 unused002c;  // 0x2c
+    f32 scale;       // 0x2c. Scale of the sum of both edge lengths
     f32 unused0030;       // 0x30
 } RuntimeRibbonParam;
 
@@ -69,18 +70,6 @@ typedef struct AfPack
 
 typedef char AfPack_size_must_be_0x24[sizeof(AfPack) == 0x24 ? 1 : -1];
 
-// 0x14 bytes. Alias of the runtime work used by the bind-and-run pass.
-typedef struct RuntimeRenderBinding
-{
-    u32 flags;               // 0x00
-    AfPack* config;     // 0x04
-    void* renderObjects;     // 0x08
-    u32 pad_000c;            // 0x0c
-    void* entries;           // 0x10. count reset records, 0x20 bytes each
-} RuntimeRenderBinding;
-
-typedef char RuntimeRenderBinding_size_must_be_0x14[sizeof(RuntimeRenderBinding) == 0x14 ? 1 : -1];
-
 // 0x08 bytes. One (geometry, material) pair in the render-object array.
 typedef struct RuntimeRenderObject
 {
@@ -102,30 +91,46 @@ typedef char RuntimeRenderMaterial_size_must_be_0x08[sizeof(RuntimeRenderMateria
 // 0x08 bytes. One padded slot in the node's render-object pointer array.
 typedef struct RuntimeRenderObjectSlot
 {
-    RwObject* atomic;            // 0x00. RenderWare atomic header, whose parent is its frame
+    struct RpAtomic* atomic;       // 0x00. Its frame is the parent of the RenderWare object
     RuntimeRenderMaterial* material; // 0x04. Material with trailing colour bytes
 } RuntimeRenderObjectSlot;
 
 typedef char RuntimeRenderObjectSlot_size_must_be_0x08[sizeof(RuntimeRenderObjectSlot) == 0x08 ? 1 : -1];
 
-// 0x4c bytes. One render record in RuntimeRenderNode::entries.
-typedef struct RuntimeRenderEntry
+// 0x4c bytes. Sample rings, paths and interpolation state of one ribbon.
+typedef struct RuntimeInterpolation
 {
-    RuntimeRibbonConfig* config; // 0x00
-    u8 pad_0004[0x48];         // 0x04
-} RuntimeRenderEntry;
+    const RuntimeRibbonConfig* config;   // 0x00
+    u32 flags;          // 0x04. Bit 0: interpolation requested, bit 1: colours built
+    s32 count;          // 0x08. Samples queued
+    s32 writeIndex;     // 0x0c
+    RwV3d* vectors[2];  // 0x10. Sampled positions and normals
+    RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
+    RuntimePathWork* firstPath;  // 0x28. Sampled path storage (effAfterInitTrail: capacity - 1 columns, 0x40 rows)
+    RuntimePathWork* secondPath; // 0x2c. The second one, same shape
+    RwV3d* extraData;   // 0x30. Tail of the allocation owning the six rings; not separately freed
+    RwMatrix* matrix;   // 0x34. Created by effAfterInitTrail (RwMatrixCreate)
+    u32 phase;          // 0x38
+    f32 time;           // 0x3c
+    f32 from;           // 0x40
+    f32 to;             // 0x44
+    s16 mode;           // 0x48. Ribbon layout
+    u8 pad_004a[2];
+} RuntimeInterpolation;
+typedef char RuntimeInterpolation_size_must_be_0x4c[sizeof(RuntimeInterpolation) == 0x4c ? 1 : -1];
 
-typedef char RuntimeRenderEntry_size_must_be_0x4c[sizeof(RuntimeRenderEntry) == 0x4c ? 1 : -1];
-
-// 0x20 bytes. Reset record used by the bind-and-run pass.
+// 0x20 bytes. Resetting a section rewinds the command cursor to the start of its stream.
 typedef struct RuntimeResetEntry
 {
-    u32 flags;            // 0x00
-    u32 value;            // 0x04
-    u8* commands;         // 0x08. The command stream of the pack section this record runs (AfPack::commands)
-    u32 pad_000c;       // 0x0c
-    void* work;           // 0x10
-    u8 pad_0014[0x0c];  // 0x14
+    u32 flags;                    // 0x00
+    u16* cursor;                  // 0x04. Current opcode
+    u16* commands;                // 0x08. First opcode of this section (AfPack::commands)
+    u8 pad_000c[4];
+    RuntimeInterpolation* target; // 0x10
+    u32 elapsed;                  // 0x14
+    u16 delay;                    // 0x18
+    u8 pad_001a[2];
+    u32 duration;                 // 0x1c
 } RuntimeResetEntry;
 
 typedef char RuntimeResetEntry_size_must_be_0x20[sizeof(RuntimeResetEntry) == 0x20 ? 1 : -1];
@@ -140,18 +145,19 @@ typedef struct RuntimeRenderVectors
 typedef char RuntimeRenderVectors_size_must_be_0x18[sizeof(RuntimeRenderVectors) == 0x18 ? 1 : -1];
 
 // 0x24 bytes. Render node built by the render setup routine; the four record arrays follow it.
-typedef struct RuntimeRenderNode
+typedef struct RuntimeListNode
 {
     u32 flags;                              // 0x00
-    RuntimeWork* input;                     // 0x04
-    RuntimeRenderEntry* entries;            // 0x08. count records, 0x4c bytes each
-    RuntimeRenderObjectSlot* renderObjects; // 0x0c. count atomic/material slots
-    RuntimeResetEntry* resets;              // 0x10. count command records, 0x20 bytes each
-    RuntimeRenderVectors* vectors;          // 0x14. count world-space samples, 0x18 bytes each
-    u8 pad_0018[8];                       // 0x18
-    RwRGBA color;                           // 0x20. Default render colour
-} RuntimeRenderNode;
+    AfPack* input;                          // 0x04. Bound section configuration
+    RuntimeInterpolation* entries;          // 0x08. 0x4c-byte trail queues
+    RuntimeRenderObjectSlot* renderObjects; // 0x0c. Atomic/material pairs
+    RuntimeResetEntry* resets;              // 0x10. 0x20-byte command records
+    RuntimeRenderVectors* vectors;          // 0x14. Pairs of world-space samples
+    struct RuntimeListNode* previous;       // 0x18
+    struct RuntimeListNode* next;           // 0x1c
+    RwRGBA color;                           // 0x20
+} RuntimeListNode;
 
-typedef char RuntimeRenderNode_size_must_be_0x24[sizeof(RuntimeRenderNode) == 0x24 ? 1 : -1];
+typedef char RuntimeListNode_size_must_be_0x24[sizeof(RuntimeListNode) == 0x24 ? 1 : -1];
 
 #endif

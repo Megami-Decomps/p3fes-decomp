@@ -54,7 +54,6 @@ extern void func_00494cc0(void* material);
 extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
 extern void* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags);
 extern void* func_00494be0(void);
-extern u32 func_00195790(void);
 // Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced; runev2 poked the colour word to opaque red and shot the Koromaru party-talk menu: identical, because that window is the message manager's, not the KSK window (no KSK window / list box notice was on screen); the poke of the judged object would not count as evidence either way
 extern RwRGBA sKskWindowQuadColor;
 /* One window quad = four consecutive RwV3d of the layout geometry's morph-target verts (a view of RpMorphTarget::verts, 4 per quad). */
@@ -501,7 +500,7 @@ s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* char
 #pragma opt_loop_invariants on
 /* Update of 'draw character model': collects the character resources (assert beyond the sort limit), sorts them far
  * to near when shouldSortChars is set, and draws each with the character light, its custom light or directional-only
- * light, then draws the npcs and the other models the same way and restores all lights. */
+ * light, then draws the NPCs and other models and restores all lights. */
 // FUN_0019e330
 void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
 {
@@ -624,6 +623,11 @@ void* K_SceneDraw_UpdateDrwChrMdlTask(KwlnTask* drwChrMdlTask)
         }
     }
 
+    /* The NPC passes here (priority 2084) require RESRC_FLAG_VISIBLE and alpha 255: shared NPC light first,
+     * then RESRC_FLAG_CUSTOM_LIGHT with each NPC's own light. Both draw baseMdl for RESRC_FLAG_DRAW_BASE and
+     * flush up to three effects (helper 2, layer 5). NPCs below 255 go to 'draw trans NPC(sort)' (4183), which
+     * sorts only when shouldSortNpcs is set and draws no baseMdl. mdlDraw still requires STREAMDONE, no NODRAW
+     * and positive alpha. */
     if (npcRes != NULL)
     {
         RpLightSetColor(kwlnGetAmbientLight(), &npcLight->ambColor);
@@ -1006,7 +1010,7 @@ KwlnTask* K_SceneDraw_CreateTasks(KwlnTask* rootProcTask)
     sceneDrawTask = kwlnTaskCreateWithAutoPriority(rootProcTask, KWLN_PRIO_GAME_ROOT_BASE, "scene draw CTL", NULL, NULL, NULL);
 
     K_FldShadow_CreateShadowMapTask(sceneDrawTask);
-    kwlnTaskCreate(sceneDrawTask, "draw opac field", 2070, K_SceneDraw_UpdateDrwOpcFldTask, NULL, NULL);
+    kwlnTaskCreate(sceneDrawTask, "draw opac field", KWLN_PRIO_DRAW_FIRST, K_SceneDraw_UpdateDrwOpcFldTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw opac field object", KWLN_PRIO_FIELD_OPAQUE_OBJECT, K_SceneDraw_UpdateDrwOpcFldObjTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw character model", KWLN_PRIO_DRAW_CHARACTER_MODEL, K_SceneDraw_UpdateDrwChrMdlTask, NULL, NULL);
     kwlnTaskCreate(sceneDrawTask, "draw trans field obj preChar", KWLN_PRIO_EFFECT_ATTACH, K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask, NULL, NULL);
@@ -1443,7 +1447,7 @@ void* K_Scene_GetResAmbLightColor(u16 resTypeId)
 }
 
 // FUN_001a07f0
-void* SceneDraw_GetLightMatrixA(u16 resTypeId)
+RwRGBAReal* K_Scene_GetResDirLightColor(u16 resTypeId)
 {
     Resrc* res;
     u32 type;
@@ -1938,6 +1942,9 @@ RwTexture* K_Scene_AppendTextureToList(RwTexture* texture, void* data)
     return texture;
 }
 
+/* Each K_Scene_AppendTextureToList node begins with the texture name. Look it up again in the texture manager
+ * (func_004d11f0 / func_004d1170), pass the result to RwTextureDestroy and free the node. Names already
+ * registered when the list was built were not added. */
 // FUN_001a14c0
 void K_Scene_DestroyTextureList(KSceneListNode* list)
 {
@@ -2166,7 +2173,7 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
     {
         K_SceneDraw_LayoutKskWindow(task, &work->rect);
     }
-    if (func_00195790() == 1 && work->request == 1)
+    if (kwlnTaskIsPriorityGateBOpen() == 1 && work->request == 1)
     {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);

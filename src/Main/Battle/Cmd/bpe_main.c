@@ -13,6 +13,7 @@
 #include "rw/rprandom.h"
 #include "rw/rpptank.h"
 #include "Main/Battle/Cmd/bpe_main.h"
+#include "Main/Social/sfl_ground.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "libm.h"
 #include "Main/Battle/Data/datCalc.h"
@@ -67,28 +68,13 @@ typedef struct BpeCamera
     RwObject object;        /* 0x00. The head of the main RwCamera: parent (+4) is its RwFrame */
 } BpeCamera;
 
-typedef struct SflGroundColor
-{
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} SflGroundColor;
+
 /* Vertex stream of the icon atomic: base pointer and byte stride (RpPTank lock result). */
 typedef struct BpeStream
 {
     u8* data;
     s32 stride;
 } BpeStream;
-
-typedef struct BpeIconWork
-{
-    BpeVec3 position[0x80]; /* 0x000 */
-    BpeIconObject* object;  /* 0x600 */
-    u32 flags;              /* 0x604 */
-    BpeVec3 center;         /* 0x608 */
-    SflGroundColor color;   /* 0x614 */
-} BpeIconWork;
 
 extern void* bpResGetFusionSpellMessage(s32 index);
 extern void nmMesWindowOpenCurrent(void* resource);
@@ -98,9 +84,6 @@ extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, s32 format);
 /* The window's numbered text slots: 0 and 1 hold the actor and target persona names, 2 the result value (format 5). */
 #define BPE_VALUE_SLOT_RESULT 2
 extern void fclDestroyMessage(void);
-/* Old-style on purpose: retail narrows the persona id (andi 0xffff) before each call, as a u16 parameter does; the canonical
- * datPersonaGetRow(s32) would drop the narrowing. */
-extern const char* func_00173220(u16 value);
 extern void fclMiscCreatePopupWindow(void* resource);
 extern void fclMiscShowMessage(s32 recordIndex);
 #include "Main/Social/sfl_res.h"
@@ -109,37 +92,7 @@ extern void fclMiscShowMessage(s32 recordIndex);
 #include "Graphics/Model/mdlEffectCallees.h"
 #include "rw/rwplcore.h"
 #include "rwEngineCalls.h"
-typedef struct SflGroundVec2
-{
-    f32 x;
-    f32 y;
-} SflGroundVec2;
-typedef struct SflGroundTile
-{
-    u8 pad0[8];
-    f32 color;
-    u8 pad0c[12];
-    f32 scale;
-    u32 white0;
-    u32 white1;
-    u32 white2;
-    u32 white3;
-} SflGroundTile;
-typedef void (*SflGroundTickCallback)(void* owner);
-#define GROUND_TILE(work, offset) ((SflGroundTile*)GROUND_PTR((work), (offset)))
-#define GROUND_PTR(work, offset) ((void*)((u8*)(work) + (offset)))
-#define GROUND_U32(work, offset) (*(u32*)GROUND_PTR((work), (offset)))
-#define GROUND_F32(work, offset) (*(f32*)GROUND_PTR((work), (offset)))
-enum
-{
-    SFL_GROUND_WORK_SIZE = 0x8780,
-    SFL_GROUND_PANEL_OFFSET = 0x110,
-    SFL_GROUND_PANEL_STRIDE = 0x200,
-    SFL_GROUND_PARTICLE_OFFSET = 0xD10,
-    SFL_GROUND_PARTICLE_STRIDE = 0x130,
-    SFL_GROUND_TILE_OFFSET = 0x6B00,
-    SFL_GROUND_TILE_STRIDE = 0x40
-};
+
 
 
 
@@ -191,8 +144,8 @@ void bpeUpdate(void)
                 nmMesWindowCloseCurrent(0);
                 fclDestroyMessage();
                 nmMesWindowOpenCurrent(cursor);
-                nmMesWindowSetCurrentString(0, func_00173220(work->actor));
-                nmMesWindowSetCurrentString(1, func_00173220(work->target));
+                nmMesWindowSetCurrentString(0, datPersonaGetRow(work->actor));
+                nmMesWindowSetCurrentString(1, datPersonaGetRow(work->target));
                 nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, work->result, ITF_MES_VAR_SKILL_NAME);
                 nmMesWindowRequestCurrentMessage(0);
                 work->mode = 1;
@@ -241,8 +194,8 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
         work->mode = 0;
     } else {
         nmMesWindowOpenCurrent(second);
-        nmMesWindowSetCurrentString(0, func_00173220(actor));
-        nmMesWindowSetCurrentString(1, func_00173220(target));
+        nmMesWindowSetCurrentString(0, datPersonaGetRow(actor));
+        nmMesWindowSetCurrentString(1, datPersonaGetRow(target));
         nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, ITF_MES_VAR_SKILL_NAME);
         nmMesWindowRequestCurrentMessage(0);
         work->mode = 1;
@@ -269,19 +222,16 @@ u32 bpeIsFusionSpellMessagePending(u32 flag)
 /* Removing this worsens sflEffIconBuild (nd110 -> nd136) - measured W161. */
 // Provisional name: runev2p-bab (FORCED reachability only): patched to ret all 29 shots are identical (called at 2507); the particles are not on screen in these frames
 // FUN_00249680
-void sflEffIconInit(void* work)
+void sflEffIconInit(BpeIconWork* icon)
 {
-    ((BpeIconWork*)work)->flags = 0;
+    icon->flags = 0;
 }
 /* Free the icon effect object.
  * When flags & 1 frees the icon object (FUN_004caf80/func_00474630). */
 // Provisional name: 'Icon' is the tree's type word (BpeIconWork) for the 128-particle sprite cloud; the module word sfl_eff is a retail debug string; frees the object when flag 1 is set
 // FUN_00249690
-void sflEffIconDestroy(void* work)
+void sflEffIconDestroy(BpeIconWork* icon)
 {
-    BpeIconWork* icon;
-
-    icon = work;
     if (icon->flags & 1) {
         FUN_004caf80(icon->object->object.parent);
         func_00474630(icon->object);
@@ -311,7 +261,7 @@ void sflEffIconDestroy(void* work)
  * 150 per axis and save the world position of camera-local (0, 0, 100) as the center. */
 // Provisional name: whether the background cards are built here at all (bpTexSetQuadRotated removal hides them)
 // FUN_002496E0
-void sflEffIconBuild(void* work)
+void sflEffIconBuild(BpeIconWork* icon)
 {
     struct Buffer {
         u8* data;
@@ -333,7 +283,6 @@ void sflEffIconBuild(void* work)
         u8 pad2[4];
         u8 white[4];
     };
-    BpeIconWork* icon;
     BpeIconNode* node;
     BpeCamera* camera;
     RwTexture *texture;
@@ -346,7 +295,6 @@ void sflEffIconBuild(void* work)
     s32 i;
     struct Local local;
 
-    icon = (BpeIconWork*)work;
     camera = (BpeCamera*)kwlnGetMainCamera();
     icon->object = (BpeIconObject*)RpPTankAtomicCreate(0x80, 0x20080003, 0);
     func_00492d10(icon->object, func_004caf10());
@@ -446,7 +394,7 @@ void sflEffIconBuild(void* work)
 /* measured: sflEffIconUpdate 9 -> 0 edits with opt_loop_invariants on (the file-scope `on` above applies; a preceding `off` had been turned on for it by mistake). */
 // Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00249C10
-void sflEffIconUpdate(void* work)
+void sflEffIconUpdate(BpeIconWork* icon)
 {
     BpeVec3* position;
     u8* positionData;
@@ -454,7 +402,6 @@ void sflEffIconUpdate(void* work)
     f32 deltaY;
     u8* color;
     f32 alpha;
-    BpeIconWork* icon;
     BpeVec3 point;
     RwMatrix* cameraMatrix;
     RwFrame* frame;
@@ -470,7 +417,6 @@ void sflEffIconUpdate(void* work)
     s32 i;
     RwMatrix* matrix;
 
-    icon = (BpeIconWork*)work;
     camera = (BpeCamera*)kwlnGetMainCamera();
     if ((~icon->flags & 1) != 0) {
         return;
@@ -597,10 +543,8 @@ void sflEffIconDraw(BpeIconWork* work)
  * icon->color = *color. */
 // Provisional name: stores an RGBA colour in the effect work; 'Icon' wording
 // FUN_0024A230
-void sflEffIconSetColor(void* work, const SflGroundColor* color)
+void sflEffIconSetColor(BpeIconWork* icon, const SflGroundColor* color)
 {
-    BpeIconWork* icon = (BpeIconWork*)work;
-
     icon->color = *color;
 }
 

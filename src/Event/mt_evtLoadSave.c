@@ -51,7 +51,7 @@ void evtSetMinorNo(EvtEventWork* work, u32 minorNo);
 void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work);
 void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work);
 /* RwFopen and RwFclose of the RenderWare file system (named RwFclose at 0x004c0370; the open call is the unnamed function at 0x004c0240). */
-extern void* func_004c0240(const u8* path, const char* mode);
+extern void* func_004c0240(const char* path, const char* mode);
 extern void RwFclose(void* file);
 void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work);
 void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work);
@@ -105,7 +105,6 @@ extern s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
 #pragma opt_lifetimes on
 /* Index child effects and paths, then write the 32-byte PMD header and 16-byte directory entries with
  * file-relative byte offsets. PM2 lists scene sections, PM3 only child records. PM1 asserts and returns. */
-// Provisional name: the full 479-line section-table writer was only partly string-backed (retail string "path data no=%d\n")
 // FUN_0038DAD0
 void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
 {
@@ -594,7 +593,6 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
 #pragma push
 #pragma opt_propagation off
 /* Editor save: writes every child of the event's nodes as 0x3c-byte scene records. */
-// Provisional name: 'WriteRecords': the retail string only says 'save obj->resid'
 // FUN_0038E660
 void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work)
 {
@@ -679,9 +677,9 @@ static inline void evtAssertFilesOpen(void* pm2File, void* pm3File)
 // FUN_0038E860
 u32 evtSaveScene(s32 enable, EvtEventWork* work)
 {
-    u8 pm2Path[0x40];
-    u8 pm3Path[0x40];
-    u8 pm1Path[0x40];
+    char pm2Path[0x40];
+    char pm3Path[0x40];
+    char pm1Path[0x40];
     void* pm2File;
     void* pm3File;
     EvtNode* last;

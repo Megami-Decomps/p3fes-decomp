@@ -6,6 +6,7 @@
 #include "Main/Social/sfl_script.h"
 #include "Main/Social/sfl_psel.h"
 #include "Main/Social/sfl_res.h"
+#include "Main/Social/sfl_ground.h"
 #include "Main/Social/sfl_count.h"
 #include "Main/Social/sfl_persona.h"
 #include "Main/Battle/Result/br_root.h"
@@ -34,11 +35,7 @@ typedef struct BrCardWork
     SflResourceManager resources;    // 0x0060
     s32 reservedEntryCount;                      // 0x00e4. Number of reserved (non-random) entries // Provisional name: 'reserved' comes from the header comment and one clamp, the code never says what a reserved entry is
     u8 pad_00e8[0xf0 - 0xe8];           // 0x00e8
-    u32 groundMemory[(0x2a50 - 0xf0) / 4]; // 0x00f0. Ground renderer memory (sflGroundInit)
-    u32 field2a50;                  // 0x2a50
-    u8 pad_2a54[8];
-    s32 field2a5c;                  // 0x2a5c
-    u8 unk_2a60[0x8e90 - 0x2a60];     // 0x2a60
+    SflGroundWork groundMemory;    // 0x00f0..0x8e8f; +0x2a50 and +0x2a5c in BrCardWork lie in particle[23].quad
     u32 groundWork[(0x95c0 - 0x8e90) / 4]; // 0x8e90 (sflPanelInit)
     u8 gcResWork[0xbcf0 - 0x95c0];     // 0x95c0 (gcResInit) // Provisional name: the region size 0x2730 is inferred from the next member's offset and not from gcResInit itself
     u8 cameraWork[0x14];              // 0xbcf0 (sflCameraInit: SflCameraWork)

@@ -1970,8 +1970,8 @@ typedef struct EvtEventWork
     s32 limitMax;                   // 0x14: limit - 1
     s32 frame;                      // 0x18: current event frame
     s32 prevFrame;                  // 0x1c: frame handled by the last tick; -1 when the pending event is cleared
-    s16 pageColumnShift;             // 0x20: column shift the edit pages add (evtMenuGetPageColumnShift) // Provisional name: the second use (the node short name) shows the old name is half right: which of the two roles is the primary one is not settled
-    s16 pageRowBase;                // 0x22: row of the selected node name // Provisional name: as pageColumnShift: the node-name use is the second role and which one is primary is not settled
+    s16 pageColumnShift;             // 0x20: column shift the edit pages add (evtMenuGetPageColumnShift)
+    s16 pageRowBase;                // 0x22: base row of the edit pages; node name at base + 2
     u32 jumpPending;                // 0x24: 1 while a jump is pending (set with jumpFrame by the jump nodes and evtWorkSetJumpFrame, cleared by evtEventViewerUpdatePlay)
     s32 jumpFrame;                  // 0x28: the target frame of the pending jump
     EvtSceneInfo sceneInfo;         // 0x2c: copy of the scene file's info block

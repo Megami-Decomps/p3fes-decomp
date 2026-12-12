@@ -457,7 +457,6 @@ void Comu_AdvanceReverseCountdowns(void)
 
 
 {
-  extern u32 FUN_0016e100(s16 socialLink);
   /* This caller uses the s32 ABI; the settled callers above intentionally materialize long arguments. */
   extern s32 datIsSocialLinkReversedOrPending(s32 socialLink);
   extern s8 FUN_0016dba0(s16 socialLink);
@@ -477,7 +476,7 @@ void Comu_AdvanceReverseCountdowns(void)
   for (linkId = 0; linkId < SOCIAL_LINK_COUNT; linkId = linkId + 1) {
 
 
-    if (((((flag = FUN_0016e100((short)linkId)) != 0) &&
+    if (((((flag = datSocialLinkLevelIsNotZero((short)linkId)) != 0) &&
 
           ((flag = datIsSocialLinkReversedOrPending(linkId)) != 1)) &&
 
@@ -1062,7 +1061,7 @@ s16* Comu_ListArcanaPersonas(s32 socialLink, s32* count)
             continue;
         }
         flags = gPersonaTable[i].flags;
-        if ((flags & 0x10) || (flags & 8) || ((flags & 0x40) && datGetSocialLinkLevel(socialLink) != SOCIAL_LINK_MAX_LEVEL)) {
+        if ((flags & PERSONA_TABLE_FLAG_PARTY) || (flags & 8) || ((flags & PERSONA_TABLE_FLAG_REQUIRES_MAX_LINK) && datGetSocialLinkLevel(socialLink) != SOCIAL_LINK_MAX_LEVEL)) {
             continue;
         }
         personaLevel = gPersonaTable[i].baseLevel;

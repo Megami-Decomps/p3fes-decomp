@@ -223,9 +223,11 @@ typedef struct BtlCamera
     u8 unkData6[0x02];
 } BtlCamera;
 
+#define BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X 0x2
 #define BTLCAMERA_B64_FLAG_SPHERE_AXIS 0x10
 
 /* Initialization mask, not the running camera flags. */
+#define BTLCAMERA_B64_INIT_RANDOM_MIRROR_LOCAL_X 0x1
 #define BTLCAMERA_B64_INIT_SPHERE_AXIS 0x8
 
 #define BTLCAMERA_CURVE_FLAG_SMOOTHSTEP 0x2
@@ -283,6 +285,8 @@ typedef struct BtlCameraPacketMoveTo
 void btlCameraMain();
 void btlCameraDebugDraw();
 void btlCameraFreeze(void);
+void btlCameraSetState(u16 state, BtlAction* action, u32 resetPose);
+void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 farScale);
 void btlCameraRoundupUpdateFrame(BtlCamera* camera, f32 scaleFactor);
 void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const RwV3d* second, f32 radius, u16 mode);
 u32 btlCameraSelectMode(BtlCamera* camera);

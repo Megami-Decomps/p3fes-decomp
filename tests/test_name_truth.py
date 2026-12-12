@@ -47,7 +47,7 @@ class UnitTests(unittest.TestCase):
         self.assertIn("sfl_card.c", res[0][3])
 
     def test_the_unit_that_matches_is_silent(self):
-        self.assertEqual(self.run_unit({"sflCardIsReady": 0x254F20}, {0x254F20: (["sfl_card.c"], "own")}), [])
+        self.assertEqual(self.run_unit({"sflCardIsLoadPending": 0x254F20}, {0x254F20: (["sfl_card.c"], "own")}), [])
 
     def test_a_part_of_one_module_is_not_a_contradiction(self):
         # h_camp.c and its _h_camp_status.c part are one module: one stem is a prefix of the other

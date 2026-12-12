@@ -49,6 +49,8 @@ See the [project README](../README.md) for the supported version and the quickst
 
 ## Retail data notes
 
+- [Engine guide for modders](engine-for-modders.md): trace field actors, skill effects, scripts, sound and the pharmacy UI.
+- [Script command index](data/script-commands.md): look up COMM handlers, pop counts and field examples.
 - [BGM track listing](bgm-tracks.md): the tracks in `BGM.CVM` identified so far.
 
 ## Scope notes

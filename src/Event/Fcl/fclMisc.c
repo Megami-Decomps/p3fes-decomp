@@ -167,7 +167,8 @@ static inline FclAssistSlot* FclMiscFindPendingSlot(NmNode* node, s32 index)
     }
     return NULL;
 }
-/* Queue the sprite set of message-window slot `slotIndex` (0..0xb) for loading, or cancel its pending release.
+/* Queue the sprite set of message-window slot `slotIndex` (0..0xa) for loading, or cancel its pending release.
+ * The manager has 11 slots; the assertions also admit 0xb, which is out of bounds.
  * slot=&work->slots[slotIndex]; the release bit it clears is the one fclMiscMarkSlotForRelease sets. */
 // FUN_003C8400
 u32 fclMiscRequestSlotLoad(FclAssistManager* work, s32 slotIndex)
@@ -200,7 +201,9 @@ u32 fclMiscRequestSlotLoad(FclAssistManager* work, s32 slotIndex)
     return 0;
 }
 /* Start or poll only the head of the message sprite queue, marking and dequeuing it when ready. Then process
- * releases for slots 0-10, deferring any still loading. Always return 0. */
+ * releases for slots 0-10, deferring any still loading. Always return 0. Slot 0 loads facility/i_jmes01.spr,
+ * others facility/i_jmes_b%02d.spr. When datGetScenarioMode is nonzero, slot 1 uses i_jmes_b03.spr and slot 9
+ * uses AGS_i_jmes_b%02d.spr. Slot 6 therefore uses i_jmes_b06.spr in both modes. */
 // FUN_003C8550
 u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
 {
@@ -594,19 +597,21 @@ void fclMiscReleaseHandle(NmMesWindow *window)
         window->paused = 0;
     }
 }
+/* Open record messageIndex of the request's BMD on this handle's window and route it to assistSlot. An
+ * invalid handle does nothing. */
 // Provisional name: never executed: the role is read from the caller fclMiscUpdateRequest only
 // FUN_003C9290
 
 
-u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 position, u32 size)
+u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 assistSlot, u32 messageIndex)
 {
   if (handle->handle < 0) {
     return 0;
   }
   itfMesMngSetFlagBits(handle->handle, ITF_MES_OPEN_WITH_MESSAGE);
-  itfMesMngRequestMessage(handle->handle, size, 0);
+  itfMesMngRequestMessage(handle->handle, messageIndex, 0);
   itfMesMngStyleRowText(handle->handle, 1, 5, 0x20, 0);
-  itfMesMngSetAssistSlot(handle->handle, position);
+  itfMesMngSetAssistSlot(handle->handle, assistSlot);
   handle->openState = 1;
   return 0;
 }
@@ -1865,7 +1870,7 @@ s32 psModelUpdateTask(KwlnTask *task)
         }
         break;
     case PS_MODEL_STATE_UPDATE:
-        if ((work->flags & PS_MODEL_FLAG_READY) && (work->flags & 0x10000)) {
+        if ((work->flags & PS_MODEL_FLAG_READY) && (work->flags & PS_MODEL_FLAG_ENABLE_FADE_AND_DRAW)) {
             colorFade = &work->colorFade;
             if (work->colorFade.elapsed < work->colorFade.duration) {
                 colorFade->elapsed = work->colorFade.elapsed + 1;

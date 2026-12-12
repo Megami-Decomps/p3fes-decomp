@@ -72,7 +72,7 @@ void baiMainUpdate(void)
         return;
     }
     if (work->timer == 0xE) {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 7, 5);
+        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 7, HSND_BSE_BAI_PANEL_ENTRANCE);
     }
 
     switch (work->mode) {

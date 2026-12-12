@@ -7,7 +7,4 @@
 void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task);
 void AfPackReleaseByOwner(void* owner);
 
-typedef struct RuntimeWork RuntimeWork;
-RuntimeWork* AfPackCreateInstance(RuntimeWork* input);
-
 #endif

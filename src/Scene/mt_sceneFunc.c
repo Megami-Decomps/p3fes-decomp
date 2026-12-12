@@ -18,6 +18,7 @@
 #include "Graphics/Model/mdlManager.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "libm.h"
+#include "rw/std/math.h"
 #include "h_cdvd.h"
 #include "Graphics/Model/mdlEffect.h"
 #include "Event/Comu/comuFunction.h"
@@ -63,9 +64,6 @@ extern HCdvd* gMtSceneIconEffectFiles[];
 extern const char* const gMtSceneIconEffectPaths[26]; // 25 paths followed by a NULL entry
 
 
-// Event flag test: nonzero when the flag is set (mt_misc.c).
-extern f64 acos(f64 value);
-void MT_Scene_StopShake(void);
 void MT_Scene_DrawEffectsSorted(Resrc* head);
 void mdlEffectFlushInLayer(Model* effect, s32 layer);
 void MT_Scene_UpdateShake(void);
@@ -127,7 +125,6 @@ u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed
 u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
 u32 MT_Scene_BeginResFade(Resrc* res, u8 targetAlpha, u32 duration, u32 specialTransparency);
 u32 MT_Scene_StopResAnimsById(u16 resId);
-extern f64 FUN_00530da0(f32 value);
 
 // Note: MT_SceneFunc_LoadIconEffects keeps an absolute table base in retail.
 
@@ -159,7 +156,6 @@ float MT_Scene_SamplePath(char *pathData,float elapsedDistance,float totalDistan
 /* Retail call: FUN_003bc0e0 + 0x0d8. */
 s32 MT_Scene_GetShakeOffset(RwV2d* offset);
 void MT_Scene_UpdateShake(void);
-void MT_Scene_StopShake(void);
 int MT_Scene_CompareEffectDistance(const void* lhsSlot, const void* rhsSlot);
 void MT_Scene_DrawEffectsSorted(Resrc* head);
 // Icon textures loaded for the scene menu (indexed like gMtSceneIconEffectPaths).
@@ -195,7 +191,7 @@ u32 MT_Scene_BeginResPathAnim(Resrc* res, ResrcPathBlock* path, f32 speed, u32 l
     }
     *(ResrcPathBlock*)res->ownedData = *path;
     res->moveParam.length = MT_Scene_GetCurveLength((ScenePath*)res->ownedData);
-    printf("path bezier max kyori = %f \n", FUN_00530da0(res->moveParam.length));
+    printf("path bezier max kyori = %f \n", res->moveParam.length);
     return 1;
 }
 // FUN_003B89F0

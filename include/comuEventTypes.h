@@ -8,4 +8,11 @@
  * stores the 1-based choice index in *answerCount (the choice is record->prompts[*answerCount - 1]). Returns 0 once the record is done. */
 u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAnswers);
 
+/* Choice result slots used by the social event dispatcher. Other scenes can reuse these slots. */
+typedef enum ComuCutSlot
+{
+    COMU_CUT_INVITATION_COMMIT_GATE = 7,
+    COMU_CUT_RANKUP_BRANCH          = 9
+} ComuCutSlot;
+
 #endif

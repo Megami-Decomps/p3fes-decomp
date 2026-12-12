@@ -691,7 +691,7 @@ void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, DatPersona
     x = position.x;
     opacity = 255 - fade;
     cutoff = 255 - opacity;
-    sprintf(text, sCampHpNameFormat, func_00173220(persona->id));
+    sprintf(text, sCampHpNameFormat, datPersonaGetRow(persona->id));
     frFontDrawTextWidthScaled(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x74);
     if (datPersonaGetHeartItemState(persona) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -2841,7 +2841,6 @@ void h_campStatusDrawPersonaStatPanelNoValues(CampVec2 position, f32 depth, void
 }
 #pragma pop
 
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Persona stat panel variant that shows the skill values (and ...), never executed (the screen is not reached by any route)
 // FUN_0012BFB0
 void h_campStatusDrawPersonaSkillPanel(CampVec2 position, f32 scale, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 alpha)
@@ -4714,7 +4713,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campPersonaDispCtlSetPersona(work->child, work->personaIds[work->selected], -1);
         h_campPersonaDispCtlDraw(work->child);
         h_campStatusUpdatePersonaDetailRecords(work->detailSprites, work->resources, work->heroPersonaIdx, work->selected, work->previous);
-        nmMesWindowRequestCurrentMessage(3);
+        nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_EQUIP_PERSONA);
         nmMesWindowQueueCurrentChoice(0);
         nmMesWindowSetCurrentDefaultChoice(0);
         work->state = CAMP_PERSONA_EQUIP_WAIT;
@@ -4726,7 +4725,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         if (nmMesWindowCurrentOpenState() == 0) {
             switch (nmMesWindowGetCurrentChoice()) {
             case 0:
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 4);
+                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD);
                 datPersonaSetEquippedHeroPersona(work->heroPersonaIdx[work->selected]);
                 h_campReplacePersonaTextureControlResource(datGetPersonaId(PC_HERO));
                 break;
@@ -4743,7 +4742,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         h_campStatusUpdatePersonaListRecords(work->listSprites, work->resources, work->heroPersonaIdx, work->selected);
         heroSlot = work->heroPersonaIdx[work->selected];
         if (heroSlot == datGetEquippedPersona(1)) {
-            nmMesWindowRequestCurrentMessage(2);
+            nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_CANNOT_DISMISS_EQUIPPED_PERSONA);
             work->state = CAMP_PERSONA_DISCARD_DENIED;
         } else {
             nmMesWindowRequestCurrentMessage(1);
@@ -4902,7 +4901,6 @@ void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, CampStatP
 }
 
 /* Persona card with the skill-values panel. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Persona card with the skill-values panel), never executed (the screen is not reached by any route)
 // FUN_00133460
 void h_campStatusDrawPersonaCardSkills(CampVec2 position, f32 alpha, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 fade)

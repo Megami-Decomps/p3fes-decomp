@@ -117,6 +117,8 @@ typedef enum CampMenuTransition
     CAMP_MENU_RUN_OPEN_ROOT                  = 2,
     CAMP_MENU_START_OPEN_STATUS              = 3,
     CAMP_MENU_RUN_OPEN_STATUS                = 4,
+    CAMP_MENU_START_TASK_STOP                = 5,
+    CAMP_MENU_RUN_TASK_STOP                  = 6,
     CAMP_MENU_START_OPEN_STATUS_PERSONA      = 7,
     CAMP_MENU_RUN_OPEN_STATUS_PERSONA        = 8,
     CAMP_MENU_START_BACK_TO_STATUS           = 9,
@@ -174,6 +176,8 @@ typedef enum CampMenuTransition
 typedef enum CampPcPanelState
 {
     CAMP_PC_PANEL_ENTER                = 2,
+    CAMP_PC_PANEL_START_SHOW           = 3,
+    CAMP_PC_PANEL_SHOW                 = 4,
     CAMP_PC_PANEL_START_SLIDE_OUT_LEFT = 5,
     CAMP_PC_PANEL_SLIDE_OUT_LEFT       = 6,
     CAMP_PC_PANEL_START_SLIDE_IN_LEFT  = 7,
@@ -310,5 +314,25 @@ typedef enum CampBlendPhase
     CAMP_ANIM_BLEND_TO_20   = 3,
     CAMP_ANIM_BLEND_TO_ZERO = 4
 } CampBlendPhase;
+
+/* Rows of the Config page (CampSystemMenuWork::configRow): rows 0..6 index optionValues[] and the seven FLG_OPT_* flags; the row after
+ * them is the CONFIRM branch of the page. */
+typedef enum CampConfigRow
+{
+    CAMP_CONFIG_ROW_AUTO_ADVANCE = 2,
+    CAMP_CONFIG_ROW_MENU_REVERSE = 5,
+    CAMP_CONFIG_ROW_CONFIRM      = 7
+} CampConfigRow;
+
+/* Message indices in gCampSystemMessageBmd, not global message IDs. */
+typedef enum CampSystemMessage
+{
+    CAMP_SYSTEM_MSG_CANNOT_DISMISS_EQUIPPED_PERSONA = 2,
+    CAMP_SYSTEM_MSG_EQUIP_PERSONA                   = 3,
+    CAMP_SYSTEM_MSG_NOTHING_TO_GIVE                 = 4,
+    CAMP_SYSTEM_MSG_DISCARD_ITEM                    = 5,
+    CAMP_SYSTEM_MSG_CANNOT_DISCARD_EQUIPPED_ITEM    = 6,
+    CAMP_SYSTEM_MSG_RETURN_TO_TITLE                 = 7
+} CampSystemMessage;
 
 #endif

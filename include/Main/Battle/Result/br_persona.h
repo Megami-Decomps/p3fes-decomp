@@ -19,5 +19,6 @@ void brPersonaDestroy(void);
 void brPersonaShutdown(void);
 void brPersonaLoad(u32 personaId);
 void brPersonaSetPersona(u32 personaId);
+KwlnTask* brPersonaGetResource(void);
 
 #endif

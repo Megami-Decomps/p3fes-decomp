@@ -4,6 +4,7 @@
 #include "Main/Battle/Data/datPersona.h"
 #include "Main/Battle/Result/br_persona.h"
 #include "Event/Fcl/fclMiscTypes.h"
+#include "Main/Battle/Result/br_cardIds.h"
 
 
 static BrPersonaWork* sBrPersona; // 007ce380
@@ -22,7 +23,7 @@ void brPersonaInit(BrPersonaWork* work)
 void brPersonaShutdown(void)
 {
     K_ASSERT(sBrPersona != NULL, 0x27);
-    if (sBrPersona->flags & 1) {
+    if (sBrPersona->flags & BR_PERSONA_FLAG_HAS_STATUS_TASK) {
         brPersonaDestroy();
     }
     sBrPersona = NULL;
@@ -44,7 +45,7 @@ void brPersonaLoad(u32 personaId)
     psStatusSetPreview(task, resource, NULL);
     psStatusSetPersonaTint(work->task, -1);
     psStatusSetStateON(work->task, PS_STATUS_FADE_IN);
-    work->flags |= 1;
+    work->flags |= BR_PERSONA_FLAG_HAS_STATUS_TASK;
 }
 
 // FUN_00264ef0
@@ -68,7 +69,7 @@ void brPersonaDestroy(void)
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
     kwlnTaskDestroyWithHierarchy(work->task);
-    work->flags &= 0xfffffffe;
+    work->flags &= ~(u32)BR_PERSONA_FLAG_HAS_STATUS_TASK;
 }
 
 // FUN_00264ff0

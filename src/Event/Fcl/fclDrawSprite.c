@@ -773,7 +773,7 @@ u32 fclShopBgAdvanceAccessoryBeadedRing(FclShopBgManager *work, FclShopBgLayer *
             break;
         case FCL_BEAD_RING_BUY:
         case FCL_BEAD_RING_SELL:
-            node = nmListFindNodeById(work->listTask, &work->listTask->list, 4);
+            node = nmListFindNodeById(work->listTask, &work->listTask->list, FCL_ACCESSORY_RING_FRAME_SOURCE);
             if (node != NULL) {
                 peer = node->obj;
             }

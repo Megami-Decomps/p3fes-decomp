@@ -901,8 +901,21 @@ header edits and rule records. The MANIFEST (`*.manifest.jsonl`, one JSON row pe
   collisions, duplicate owners, stale keys, orphan selectors, widths, encodings, changed site sets, missing evidence. The reconciliation proves `input rows =
   applied + individually explained non-applied`; `--what-if-held` renders held MEDIUM rows as provisional approvals (either owner answer is supported; never written);
   `--write --allow PATH...` writes everything in one transaction.
-* **Site sets** (`expect`, `verify-sites`): the reviewer approves the exact source sites of an enum row; after `enum_sites.py --apply` the census AFTER is compared
-  with the census BEFORE: exactly the approved sites changed from a literal to a name, nothing else. `check-rows` writes the normalized `enum_sites.py --check --rows` input.
+* **Site sets** (`expect`, `verify-sites`): run `python tools/manifest_render.py expect M --census before.json --write` on the before tree, review the sets,
+  then after application run `python tools/manifest_render.py verify-sites M --before before.json --after after.json --before-ref BASE --status approved manual`.
+  Use raw censuses (`readability.py --raw`), not the thresholded dashboard. `BASE` defaults to the manifest base or HEAD. After source defaults to the working
+  tree; use `--after-ref TIP` to replay committed trees. Supply the revisions that produced the two censuses. `--review-ref` (default: manifest base) is where
+  explicit coordinates were recorded. A merge may shift an unchanged review line; a changed line requires review. No checkout is needed. `check-rows` writes
+  `enum_sites.py --check --rows` input for simple identifiers; an `expression` is check-only, not an identifier to define.
+* **Scope and hand edits**: `scope` is a file regex or `*`; converted rows also carry `scope_rules` (union of verbatim guarded selectors, replayed on the before
+  source, including function, argument and receiver checks). Convert with the reviewed apply sheet or `--rule-file FILE`; the fallback is this tree's
+  `config/enum_rules.txt`. e2 prose with no unique complete mapping is held with the original fields, not guessed. `site_refs: ["src/a.c:42:13", ...]` restricts
+  a row to listed one-based byte coordinates of its typed key and value. A manual conversion needs them; `--status approved manual` checks it but does not make it
+  renderable. Use `resolved_split: {"src/a.c:42:13": {"final": "NAME"}, ...}` for a per-position split; an explicit null final keeps that site numeric.
+* **Proof boundary**: new hashes use positions (`sites.format: coordinates`). Existing ordinal hashes remain readable as before-tree checksums only. The verifier
+  projects source tokens, checks the approved spelling even when the after AST has no record, and compares the other raw points including naming kind and enum hint.
+  This is not a whole-source audit: edits outside both census sets (for example stores) still need separate review. It proves spelling, not definitions, C semantics
+  or MATCH. See `notes/recovery-inventory-110.md` for replay commands and coverage.
 
 **Transactional renamers.** `rename.py`, `rename_data.py` and `rename_fields.py` build every output in memory (`tools/txn.py` overlay), `--dry-run` writes nothing (not
 even the skip report), characters a file's encoding cannot hold are refused before the first write, the write is one transaction limited to an explicit path

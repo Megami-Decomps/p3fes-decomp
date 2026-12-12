@@ -402,9 +402,8 @@ ComuSasoiRequest* comuSasoiMakeInvitation(s32 comuId)
     return &gComuSasoiRequest;
 }
 
-// Provisional name: run (c2-dayse flip 7842, c2-dayja flip 20766): called once per invitation in the same flip as comuSasoiCommitInvitationAlt and returns a record whose month / day are the NEXT day ({1, 9, 13, 0x70006, 2} for link 6; {1, 1, 17, 0x70008, 2} for link 8), with event_248 still empty before the Alt commit; so the registry description 'rebuilds the record of a link whose appointment is already pending' does not fit the observed call, and what 'NoDate' stands for is still unclear (the body builds the candidate with date arguments 0 / NULL)
 // FUN_003C3050
-ComuSasoiRequest* comuSasoiMakeInvitationNoDate(u32 comuId)
+ComuSasoiRequest* comuSasoiRebuildInvitation(u32 comuId)
 {
     if (Comu_BuildEventCandidate(0, NULL, comuId, COMU_EVENT_INVITATION, &gComuSasoiRequest.entry) == 0) {
         return NULL;
@@ -425,7 +424,7 @@ u32 comuSasoiCommitInvitation(void)
 }
 
 // FUN_003C3120
-u32 comuSasoiCommitInvitationAlt(void)
+u32 comuSasoiRecommitInvitation(void)
 {
     if (gComuSasoiRequest.active == 0) {
         return 0;

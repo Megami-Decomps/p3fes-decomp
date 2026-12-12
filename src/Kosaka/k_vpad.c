@@ -130,16 +130,12 @@ static const KWindowEntryDescriptor sVpadMainMenuDescriptors[11] = // 00683e10
 // cannot serve both reading sites (lit_accept: the references imply two addresses); these two stay addresses.
 extern char sChoiceNoText;
 extern char sChoiceYesText;
-extern RuntimeWork* AfPackBindResource(const void* resourceData);
-extern void AfPackStartSections(RuntimeWork* work);
-extern void AfPackListAppend(void* node);
 static const RwV3d sKVpadAxis = { 0.0f, 1.0f, 0.0f }; // 00684400
 extern void func_00492d10(void* atomic, void* frame);
 extern void func_00491a80(void* atomic);
 #include "libc.h"
 #include "rwEngineCalls.h"
 #include "Graphics/Effect/eff_afpack.h"
-s32 AfPackIsActive(RuntimeListNode* node);
 #include "../src/Graphics/Effect/eff_after_geometry.inc"
 #include "Graphics/Effect/eff_after.h"
 void AfPackReleaseByOwner(void* owner);
@@ -150,7 +146,6 @@ extern char sHexFormatString;
 extern char sIntPairFormatString;
 static u32 sImageDumpIndex; // 007ce2c4
 extern void* func_004bad50(void* file, const char* path);
-extern void func_00195770(s32 enabled);
 extern void func_004bf540();
 extern void* func_00491880(void);
 extern void func_004919b0(void* atomic, void* geometry, s32 flags);
@@ -165,7 +160,6 @@ extern f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern s32 K_VPad_SaveFieldEditorNodes();
 
-extern void effAfterRunCommands(RuntimeCommandWork* work, u32* unused);
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
 extern void brpParamUpdate(void);
@@ -1435,7 +1429,6 @@ s32 K_VPad_SaveFieldEditorNodes(void)
 /* The list entry's value slot: an int for the numeric entries, a 16-bit resource id for the "RESID" entry, a node
  * pointer in the list editors; each use says which. */
 extern void sdkLboxRemoveEntry(KwlnTask* task, s32 id);
-extern void func_001a0dc0(u16 resourceId, s32 value);
 extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
 extern void K_FldShadow_SetRingRadius(KwlnTask* renderTexTask, f32 radius);
 /* Cross-unit split: the owner (src/Scene/mt_scene.c) defines the second parameter as u8, the callers here see an int.
@@ -1607,7 +1600,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
             RwV3d ahead;
 
             work->resourceId = MT_Scene_CreateResModelNpc(id, work->shadowType, work->model);
-            func_001a0dc0(work->resourceId, 1);
+            SceneDraw_SetResVisibleChecked(work->resourceId, 1);
             work->collisCtlTask = ((ResrcModelNpc*)MT_Scene_GetRes(work->resourceId))->collisCtlTask;
             K_FldFrame_CtlSetSphereCollisRadius(work->collisCtlTask, work->collisionRadius);
             K_FldFrame_CtlSetFlags(work->collisCtlTask, COLLISCTL_FLAG_DEBUGDRAW);
@@ -2306,11 +2299,14 @@ void K_VPad_CreateHbnResources(HbnHeader* header)
 }
 #pragma pop
 
-// FUN_001E7200. Request the field event archive.
-void* K_VPad_RequestFieldScript(u16 majorId)
+/* NULL: no loose field/script/fMMM.bf; K_VPad_InstallFieldScript finishes without installing a buffer.
+ * HCDVD_REQUEST_ARCHIVE: field PAC loaded; install looks up field/pack/fMMM.bf in the cache, with no
+ * loose-file fallback on a miss. Otherwise the result is a pending loose-file request. */
+// FUN_001E7200
+HCdvd* K_VPad_RequestFieldScript(u16 majorId)
 {
     char path[128];
-    void* result;
+    HCdvd* result;
 
     if (K_Fldrc_GetFldPacCdvd() == NULL)
     {
@@ -2326,12 +2322,12 @@ void* K_VPad_RequestFieldScript(u16 majorId)
     }
     else
     {
-        result = (void*)1;
+        result = HCDVD_REQUEST_ARCHIVE;
     }
     return result;
 }
 
-// Load the current field archive into the global field buffer.
+// fieldBuffer holds a copy of the BF bytes, not the PAC memory.
 // FUN_001E7290
 s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId)
 {
@@ -2481,9 +2477,9 @@ void* K_VPad_RenderCaptureFrame(void* cameraBackup)
     camera->block10c = source->block10c;
     camera = (RuntimeCameraState*)kwlnGetMainCamera();
     camera->block124 = source->block124;
-    func_00195770(0);
+    kwlnTaskSetPriorityGateB(0);
     kwlnTaskMain();
-    func_00195770(1);
+    kwlnTaskSetPriorityGateB(1);
     return cameraBackup;
 }
 
@@ -2691,10 +2687,8 @@ f32 K_SceneDraw_DepthToViewZ(u32 depth)
 }
 
 // FUN_001ED080. Initialize the field interpolation target.
-void effAfterStartFade(f32 value, RuntimeWork* work)
+void effAfterStartFade(f32 value, RuntimeInterpolation* interp)
 {
-    RuntimeInterpolation* interp = (RuntimeInterpolation*)work;
-
     interp->phase = 0;
     interp->from = interp->time;
     interp->to = value;
@@ -2702,10 +2696,8 @@ void effAfterStartFade(f32 value, RuntimeWork* work)
 }
 
 // FUN_001ED0B0. Reset field interpolation state.
-void effAfterResetTrail(RuntimeWork* work)
+void effAfterResetTrail(RuntimeInterpolation* interp)
 {
-    RuntimeInterpolation* interp = (RuntimeInterpolation*)work;
-
     interp->flags = 0;
     interp->time = 0.0f;
     interp->count = 0;
@@ -2721,9 +2713,8 @@ void effAfterAdvanceTime(RuntimeInterpolation* work, const f32* delta)
 
 // Interpolate one path color pair with the active fade.
 // FUN_001ED0F0
-void effAfterGetBlendedColor(const RuntimeWork* work, s32 channel, f32 amount, RwRGBA* output)
+void effAfterGetBlendedColor(const RuntimeInterpolation* interp, s32 channel, f32 amount, RwRGBA* output)
 {
-    const RuntimeInterpolation* interp = (const RuntimeInterpolation*)work;
     const u8* colors[2] = {0};
     f32 inverseAmount;
     f32 duration;
@@ -2770,25 +2761,10 @@ void effAfterGetBlendedColor(const RuntimeWork* work, s32 channel, f32 amount, R
     }
 }
 
-typedef struct RuntimePathParams
-{
-    u8 pad_0000[8];
-    u32 firstCount;  // 0x08
-    u32 secondCount; // 0x0c
-    u32 value;       // 0x10
-} RuntimePathParams;
-// Field path object (see effAfterInitTrail); only the part effAfterClearGeometry reads
-typedef struct RuntimePathHeader
-{
-    const RuntimePathParams* params; // 0x00
-    u8 pad_0004[0x44];
-    s16 type;                        // 0x48
-} RuntimePathHeader;
 /* Blanks the vertex colours and positions of a trail's geometry when it is created. */
 // FUN_001ED8A0. Clear generated colors, vertices, and render bounds.
-void effAfterClearGeometry(void* work, RpGeometry* render)
+void effAfterClearGeometry(const RuntimeInterpolation* path, RpGeometry* render)
 {
-    RuntimePathHeader* path;
     RwV3d* vertices;
     s32 colorIndex;
     RwRGBA* colors;
@@ -2797,18 +2773,17 @@ void effAfterClearGeometry(void* work, RpGeometry* render)
     s32 i;
     s16 type;
 
-    path = (RuntimePathHeader*)work;
-    type = path->type;
+    type = path->mode;
     switch (type)
     {
-        case 0:
-            count = path->params->secondCount * 2 + 1;
+        case AFTER_RIBBON_STRIP:
+            count = path->config->sectionCount * 2 + 1;
             break;
-        case 1:
-            count = path->params->secondCount * 3 + 6;
+        case AFTER_RIBBON_TRIPLE:
+            count = path->config->sectionCount * 3 + 6;
             break;
-        case 2:
-            count = path->params->secondCount * 3 + 6;
+        case AFTER_RIBBON_LAYOUT_2:
+            count = path->config->sectionCount * 3 + 6;
             break;
     }
 
@@ -2836,20 +2811,17 @@ void effAfterClearGeometry(void* work, RpGeometry* render)
     render->morphTarget->boundingSphere = bounds;
 }
 
-// FUN_001ED9E0. Check whether the field resource contains any entries.
-s32 AfPackHasEntries(void* workData)
+// FUN_001ED9E0. Is the section's current opcode still short of the stream terminator?
+s32 AfPackHasEntries(const RuntimeResetEntry* entry)
 {
-    RuntimeWork* work;
-
-    work = (RuntimeWork*)workData;
-    return *(u16*)work->requestFlags != 0;
+    return *entry->cursor != AFTER_CMD_END;
 }
 
 // FUN_001EDA00. Build and register a field render object.
 void* AfPackCreate(void* resource, void* owner)
 {
-    RuntimeWork* initial;
-    RuntimeWork* object;
+    AfPack* initial;
+    RuntimeListNode* object;
 
     if (datGetFlag(0x1400) != 0)
     {
@@ -2899,47 +2871,45 @@ void AfPackRefreshEndpoints(RuntimeWork* work)
 }
 #pragma pop
 
-extern void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry);
-
 /* Per-frame update of an after-effect pack: runs its commands and refreshes the trail meshes. */
 // FUN_001EDBE0. Advance a field runtime node: run each entry's commands, push its world-space sample and refresh the trail mesh.
 void AfPackUpdate(RuntimeListNode* pack)
 {
     RpGeometry* geometry;
-    RuntimeSelectedPair world;
+    RuntimeRenderVectors world;
     u32 unused;
     f32 delta;
     s32 i;
     s32 hasField;
     RwMatrix* matrix;
-    RuntimeSelectedPair* pair;
-    RuntimeNodeSlot* slot;
+    RuntimeRenderVectors* pair;
+    RuntimeRenderObjectSlot* slot;
     RwRGBA color;
     Model* owner;
 
     hasField = 0;
-    if (pack->work->owner->animSlots[0].anim.speed != 0.0f)
+    if (((RuntimeSelectionList*)pack->input)->owner->animSlots[0].anim.speed != 0.0f)
     {
         hasField = 1;
     }
-    for (i = 0; i < pack->work->count; i++)
+    for (i = 0; i < pack->input->sectionCount; i++)
     {
         if (hasField != 0)
         {
-            effAfterRunCommands(&pack->entries[i], &unused);
+            effAfterRunCommands(&pack->resets[i], &unused);
             if ((~pack->flags & 8) != 0)
             {
-                if ((pack->entries[i].flags & AFTER_COMMAND_PUSH_TRAIL) != 0)
+                if ((pack->resets[i].flags & AFTER_COMMAND_PUSH_TRAIL) != 0)
                 {
-                    if ((pack->entries[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
+                    if ((pack->resets[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
                     {
-                        pair = &pack->pairs[i];
-                        effAfterQueuePush(&pack->vertices[i], &pair->first, &pair->second);
+                        pair = &pack->vectors[i];
+                        effAfterQueuePush(&pack->entries[i], &pair->position, &pair->normal);
                     }
                     else
                     {
                         matrix = RwMatrixCreate();
-                        owner = pack->work->owner;
+                        owner = ((RuntimeSelectionList*)pack->input)->owner;
                         if ((~owner->flags & 0x8000) != 0)
                         {
                             RwMatrixInvert(matrix, mdlGetMatrix(owner));
@@ -2948,9 +2918,9 @@ void AfPackUpdate(RuntimeListNode* pack)
                         {
                             RwMatrixInvert(matrix, &owner->attachMat);
                         }
-                        RwV3dTransformPoint(&world.first, &pack->pairs[i].first, matrix);
-                        RwV3dTransformPoint(&world.second, &pack->pairs[i].second, matrix);
-                        effAfterQueuePush(&pack->vertices[i], &world.first, &world.second);
+                        RwV3dTransformPoint(&world.position, &pack->vectors[i].position, matrix);
+                        RwV3dTransformPoint(&world.normal, &pack->vectors[i].normal, matrix);
+                        effAfterQueuePush(&pack->entries[i], &world.position, &world.normal);
                         RwMatrixDestroy(matrix);
                     }
                 }
@@ -2974,9 +2944,9 @@ void AfPackUpdate(RuntimeListNode* pack)
             slot = &pack->renderObjects[i];
             slot->material->color = color;
         }
-        effAfterAdvanceTime(&pack->vertices[i], &delta);
+        effAfterAdvanceTime(&pack->entries[i], &delta);
         geometry = pack->renderObjects[i].atomic->geometry;
-        effAfterRebuildTrailMesh(&pack->vertices[i], &geometry);
+        effAfterRebuildTrailMesh(&pack->entries[i], &geometry);
     }
 }
 
@@ -3018,12 +2988,12 @@ void AfPackDraw(RuntimeListNode* pack)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    for (i = 0; i < ((RuntimeSelectionList*)pack->work)->count; i++)
+    for (i = 0; i < pack->input->sectionCount; i++)
     {
         RpSkyRenderStateSet(2, (void*)0x48);
         RpSkyRenderStateSet(3, (void*)0x71801);
         frame = pack->renderObjects[i].atomic->object.object.parent;
-        if ((pack->entries[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
+        if ((pack->resets[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
         {
             func_004cb930(frame);
         }
@@ -3032,7 +3002,7 @@ void AfPackDraw(RuntimeListNode* pack)
             Model* owner;
 
             func_004cb930(frame);
-            owner = ((RuntimeSelectionList*)pack->work)->owner;
+            owner = ((RuntimeSelectionList*)pack->input)->owner;
             if ((~owner->flags & 0x8000) != 0)
             {
                 RwFrameTransform(frame, mdlGetMatrix(owner), rwCOMBINEREPLACE);

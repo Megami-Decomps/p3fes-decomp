@@ -16,10 +16,6 @@ BtlPacket* btlEffectCreateCrossfadePacket(u16 type);
 
 BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction* action, u16 mode, const char* procedureName);
 
-BtlPacket* FUN_002dd690(u16 channel, const char* streamName);
-
-f32 FUN_0052e930(f32 angle);
-
 BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 duration);
 
 BtlPacket* btlMainCreateUnitFadeInPacket(s32 arg);

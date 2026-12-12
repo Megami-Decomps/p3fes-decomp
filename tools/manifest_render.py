@@ -3,7 +3,7 @@
 
     python tools/manifest_render.py render M.manifest.jsonl [--root TREE] [--census raw.json] [--dry-run | --write --allow PATH ...] [--what-if-held]
     python tools/manifest_render.py expect M.manifest.jsonl --census before.json [--write]     # the expected site set of every enum row
-    python tools/manifest_render.py verify-sites M.manifest.jsonl --before before.json --after after.json   # the AST site-set check
+    python tools/manifest_render.py verify-sites M.manifest.jsonl --before before.json --after after.json [--before-ref BASE] [--after-ref TIP] [--status approved manual]
     python tools/manifest_render.py check-rows M.manifest.jsonl -o rows.tsv                    # the normalized `enum_sites.py --check --rows` input
 
 `render` reads the FINAL rows of status `approved` and produces, without touching the tree (`tools/txn.Tree` overlay):
@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest as MF  # noqa: E402
+import manifest_sites as MS  # noqa: E402
 import txn  # noqa: E402
 
 CLOSERS = re.compile(r"(?:COUNT|NUM|MAX|END|LAST|SIZE)$")
@@ -373,7 +374,7 @@ def _check_duplicates(rd, rows):
     vals = collections.defaultdict(list)
     for r in rows:
         if r["kind"] == "enum":
-            vals[(r["key"], r["value"], r.get("scope", "*"))].append(r)
+            vals[(r["key"], r["value"], MF.scope_key(r))].append(r)
     for k, rs in vals.items():
         fam = {(r["family"], r["final"]) for r in rs}
         if len(fam) > 1:
@@ -383,6 +384,18 @@ def _check_duplicates(rd, rows):
     names = collections.Counter(r["name"] for r in rows if r["kind"] in ("rule", "family") for _ in [0])
     seen = {}
     for r in rows:
+        if r["kind"] == "family":
+            # Family.by_value keeps the first spelling silently. Two different
+            # meanings of 1 (genus mask vs. reset flags) need distinct families.
+            import enum_sites as E
+            for family in E.parse_rule_text(r["text"])[0]:
+                values = {}
+                for name, value in family.get("values", {}).items():
+                    if value in values:
+                        rd.error(r["id"], f"duplicate value {value:#x}: {values[value]} and {name} in one family")
+                        rd.recon.skip(r["id"], "preflight error: duplicate family value")
+                        break
+                    values[value] = name
         if r["kind"] in ("rule", "family"):
             k = (r["kind"], r["name"])
             if k in seen and seen[k]["text"] != r["text"]:
@@ -484,9 +497,24 @@ def _render_enums(rd, rows, census):
     census_keys = None
     if census:
         census_keys = {s[3] for s in census["magic"]} | {s[3] for s in census["named"]}
+        index = MS.Index(census, root=tree.root, rows=rows)
     for r in enums:
         v = MF.parse_int(r["value"])
         problems = []
+        if r.get("sites") and census:
+            want = r["sites"]
+            try:
+                got, _ = index.select(r, want.get("format") == "coordinates")
+                if want["hash"] != MF.site_hash(got) or want["n"] != len(got):
+                    problems.append("the site set changed: reviewed %d site(s) %s, the census has %d %s: back to the reviewer" % (
+                        want["n"], want["hash"][:10], len(got), MF.site_hash(got)[:10]))
+            except MF.ManifestError as exc:
+                problems.append(str(exc))
+        if r.get("expression"):
+            if problems:
+                rd.error(r["id"], "; ".join(problems))
+            rd.recon.skip(r["id"], "check-only expression: verify-sites checks the spelling; no identifier to declare or render")
+            continue
         c = cs_by_name.get(r["final"])
         if c is not None and MF.parse_int(c["value"]) != v:
             problems.append("its constant %s is defined as %#x by row %s" % (r["final"], MF.parse_int(c["value"]), c["id"]))
@@ -503,12 +531,6 @@ def _render_enums(rd, rows, census):
             problems.append("its rule %s is neither a rule row of this manifest nor in config/enum_rules.txt (orphan row)" % rname)
         if c is None and not _constant_in_tree(tree, r["final"], v):
             problems.append("constant %s = %#x is neither defined by a const row nor present in the tree" % (r["final"], v))
-        if r.get("sites") and census:
-            want = r["sites"]
-            got = expected_sites(r, census)
-            if want["hash"] != MF.site_hash(got) or want["n"] != len(got):
-                problems.append("the site set changed: reviewed %d site(s) %s, the census has %d %s: back to the reviewer" % (
-                    want["n"], want["hash"][:10], len(got), MF.site_hash(got)[:10]))
         if problems:
             rd.error(r["id"], "; ".join(problems))
             rd.recon.skip(r["id"], "preflight error: " + problems[0][:140])
@@ -596,6 +618,8 @@ def check_rows_tsv(rows):
     """The `enum_sites.py --check --rows` input: enum, key, constant, value, confidence, verdict."""
     out = ["# rendered from the manifest: enum\tkey\tconstant\tvalue\tconfidence\tverdict", "enum\tkey\tconstant\tvalue\tconfidence\tverdict"]
     for r in sorted(rows, key=lambda x: (x["family"], x["key"], x["value"])):
+        if r.get("expression"):
+            continue
         out.append("\t".join((r["family"], r["key"], r["final"], hex(MF.parse_int(r["value"])), r.get("confidence", "high") or "high", "accepted")))
     return "\n".join(out) + "\n"
 
@@ -730,107 +754,62 @@ def _records(census):
     return grp
 
 
-_BYKEY = {}
+_INDEX = {}
 
 
-def _by_key(census):
-    hit = _BYKEY.get(id(census))
-    if hit is not None and hit[0] is census:
-        return hit[1]
-    idx = collections.defaultdict(list)
-    for gk, recs in _records(census).items():
-        idx[gk[1]].append((gk, recs))
-    _BYKEY.clear()
-    _BYKEY[id(census)] = (census, idx)
-    return idx
-
-
-def expected_sites(row, census):
-    """The site lines (`rel|key|ctx|ordinal|value`) an enum row approves: its key's literal sites with its value, in its scope (the rule's file regex)."""
-    scope = row.get("scope") or "*"
-    rx = re.compile(scope) if scope != "*" else None
-    v = MF.parse_int(row["value"])
-    out = []
-    for (rel, key, ctx), recs in _by_key(census).get(row["key"], ()):
-        if rx and not rx.search(rel):
-            continue
-        for i, (_l, _c, kind, val) in enumerate(recs):
-            if kind == "M" and (val == v or (val & 0xffffffff) == (v & 0xffffffff)):
-                out.append("%s|%s|%s|%d|%d" % (rel, key, ctx, i, val))
-    return out
+def expected_sites(row, census, root=None):
+    """Read v1 ordinal hashes on the before tree only. `expect` writes coordinate hashes."""
+    root = root or Path(__file__).resolve().parents[1]
+    hit = _INDEX.get(root)
+    if hit is None or hit[0] is not census:
+        _INDEX.clear()
+        hit = _INDEX[root] = (census, MS.Index(census, root=root))
+    return hit[1].select(row, (row.get("sites") or {}).get("format") == "coordinates")[0]
 
 
 def cmd_expect(args):
     from readability import load_raw
     m = MF.Manifest.load(args.manifest)
     census, _u = load_raw(args.census, check=not args.allow_stale, allow_stale=args.allow_stale)
+    index = MS.Index(census, root=Path(__file__).resolve().parents[1], rows=m.rows.values())
     n = 0
     for r in m.sorted_rows():
-        if r["kind"] != "enum":
+        if r["kind"] != "enum" and not (r["kind"] == "manual" and MS.references(r) and (r.get("final") or r.get("resolved_split"))):
             continue
-        lines = expected_sites(r, census)
+        lines, _ = index.select(r, coordinates=True)
         print("%-90s %4d site(s) %s" % (r["id"][:90], len(lines), MF.site_hash(lines)[:10]))
         if args.write:
-            r["sites"] = {"n": len(lines), "hash": MF.site_hash(lines)}
+            r["sites"] = {"format": "coordinates", "n": len(lines), "hash": MF.site_hash(lines)}
         n += 1
     if args.write:
         m.save(args.manifest)
-    print("%d enum row(s)%s" % (n, "; site sets written" if args.write else ""))
+    print("%d site row(s)%s" % (n, "; site sets written" if args.write else ""))
     return 0
 
 
-def verify_sites(rows, before, after, statuses=("approved",)):
-    """The before / after AST site-set check: -> (converted, problems). Only the approved sites may change, each from a literal to a name."""
-    expected = set()
-    for r in rows:
-        if r["kind"] == "enum" and r["status"] in statuses:
-            for ln in expected_sites(r, before):
-                rel, key, ctx, i, _v = ln.split("|")
-                expected.add((rel, key, ctx, int(i)))
-    bg, ag = _records(before), _records(after)
-    problems, converted, vanished = [], 0, 0
-    for grp in sorted(set(bg) | set(ag)):
-        b, a = bg.get(grp, []), ag.get(grp, [])
-        j = 0
-        for i, (_l, _c, kb, vb) in enumerate(b):
-            exp = (grp[0], grp[1], grp[2], i) in expected
-            here = a[j] if j < len(a) else None
-            if exp:
-                if here is not None and here[2] == "N":
-                    converted += 1
-                    j += 1
-                elif here is not None and here[2] == "M" and here[3] == vb:
-                    problems.append("approved site not converted: %s:%d %s (%s)" % (grp[0], here[0], grp[1], hex(vb) if isinstance(vb, int) else vb))
-                    j += 1
-                else:
-                    converted += 1          # the literal is gone and no named site took its place: it became a composite expression (`~NAME`, `A | B`)
-                    vanished += 1
-            else:
-                if here is not None and (here[2], here[3]) == (kb, vb):
-                    j += 1
-                else:
-                    problems.append("UNAPPROVED change: %s:%d %s: %s %s -> %s" % (
-                        grp[0], b[i][0], grp[1], kb, hex(vb) if isinstance(vb, int) else vb, "%s %s" % (here[2], hex(here[3]) if isinstance(here[3], int) else here[3]) if here else "gone"))
-                    if here is not None:
-                        j += 1
-        if j < len(a):
-            problems.append("%s %s %s: %d site(s) appeared that no row approved (first at line %d)" % (grp[0], grp[1], grp[2], len(a) - j, a[j][0]))
-    missing = expected - {(g[0], g[1], g[2], i) for g in bg for i in range(len(bg[g]))}
-    for ident in sorted(missing):
-        problems.append("approved site not in the census before: %s" % (ident,))
-    verify_sites.vanished = vanished
+def verify_sites(rows, before, after, statuses=("approved",), *, old=None, new=None, review=None):
+    """Check exact AST positions; pass source mappings for position translation and spelling proof (always done by the CLI)."""
+    converted, verify_sites.vanished, problems = MS.verify(rows, before, after, statuses, old, new, review)
     return converted, problems
 
 
 def cmd_verify_sites(args):
     from readability import load_raw
     m = MF.Manifest.load(args.manifest)
-    before, _ = load_raw(args.before, check=not args.allow_stale, allow_stale=True)
-    after, _ = load_raw(args.after, check=False)
-    converted, problems = verify_sites(m.sorted_rows(), before, after, tuple(args.status))
+    before, _ = load_raw(args.before, check=False)
+    try:
+        after, _ = load_raw(args.after, check=not (args.after_ref or args.allow_stale))
+    except ValueError as exc:
+        raise MF.ManifestError(str(exc)) from exc
+    rows = m.sorted_rows()
+    review_ref = args.review_ref or m.header.get("base")
+    selected = [r for r in rows if r["status"] in args.status]
+    old, new, review = MS.sources(Path(__file__).resolve().parents[1], selected, before,
+                                  args.before_ref or review_ref or "HEAD", args.after_ref, review_ref)
+    converted, problems = verify_sites(rows, before, after, tuple(args.status), old=old, new=new, review=review)
     for p in problems[:args.limit]:
         print("  " + p)
-    print("site-set check: %d approved site(s) converted (%d of them no longer a census site: a composite expression), %d problem(s)" % (
+    print("site-set check: %d approved site(s) converted (%d without a named census record), %d problem(s)" % (
         converted, getattr(verify_sites, "vanished", 0), len(problems)))
     return 1 if problems else 0
 
@@ -910,6 +889,9 @@ def main(argv=None):
     v.add_argument("manifest")
     v.add_argument("--before", required=True)
     v.add_argument("--after", required=True)
+    v.add_argument("--before-ref", help="git revision of --before (default: manifest base or HEAD)")
+    v.add_argument("--after-ref", help="git revision of --after (default: current working tree)")
+    v.add_argument("--review-ref", help="git revision of explicit coordinates (default: manifest base)")
     v.add_argument("--allow-stale", action="store_true")
     v.add_argument("--status", nargs="+", default=["approved"], help="the row statuses whose sites are expected to convert (held, for a what-if apply)")
     v.add_argument("--limit", type=int, default=40)

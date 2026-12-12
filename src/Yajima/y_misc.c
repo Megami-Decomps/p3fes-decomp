@@ -103,18 +103,14 @@ s8 gYLmapQuitRequest;
 /* The lmap model the minimap is showing: indexes gLmapModelsB, set from the model index of the lmap work. */
 static s8 sLmapModelIdx;
 KwlnTask *gLmapMoveTask;
-// Provisional name: none of the three flags was ever observed: the follower pickup route does not exist among the traces; the sibling flags gYFollower2HasCollected / gYFollower3HasCollected share the doubt
 extern s8 gYFollower1HasCollected;
-// Provisional name: none of the three flags was observed set: the follower pickup route does not exist among the traces; an earlier proposal read them as once-per-event report latches (gYFollowerReported)
 extern s8 gYFollower2HasCollected;
-// Provisional name: none of the three flags was observed set: the follower pickup route does not exist among the traces; an earlier proposal read them as once-per-event report latches (gYFollowerReported)
 extern s8 gYFollower3HasCollected;
 MaestroBlobNode* gSmapMiniMapSprites;
 extern u32 K_Support_FieldHasMinimap(void);
 extern void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask* task);
 extern RwTexture *gSmapTexture[9];
 
-// Provisional name: the single-file formation (mode 1) was not selected: the bytes read 0x030201 (ids 1,2,3 in slot order) from floor entry in the default formation and 0 at floor exit, so the filler did run; that the ids are a single-file queue order is still read from the leader tests (==1 / ==2) only
 extern s8 gYFollowerQueue[3];
 KwlnTask* gYTimerTask;
 extern Model* gLmapModelsA[];
@@ -126,7 +122,6 @@ extern char sSmapFloorTexturePath[0x100];
 /* Prototypes for the callees of the script bindings and the combine-effect player. */
 KwlnTask **Y_Misc_GetLmapProcTaskSlot(void);
 HCdvd *Y_Misc_GetLmapProcDataRequest(KwlnTask *task);
-RwV3d FUN_004311f0(u32 x, u32 y);
 void Y_StParts_RequestReportEndGather();
 s8 Y_Misc_RequestSmapFloorFiles(KwlnTask *task, s32 major, s32 minor);
 void Y_Misc_DrawSmapFloorPartyArrows(KwlnTask *task);
@@ -138,7 +133,6 @@ void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32
 void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 void Y_Misc_DrawSmapObjects(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
 void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s32 y);
-s32 FUN_00530da0(f32 value);
 /* FUSION_PROTOS */
 #include "sce/eeregs.h"
 #include "Kosaka/k_assert.h"
@@ -155,10 +149,8 @@ s32 FUN_00530da0(f32 value);
 /* declarations hoisted from between function bodies */
 extern f32 sqrtf(f32 value);
 
-extern u8 FUN_0016c470(s16 id);
 
-extern void K_FldDungeon_GetCellMarkerPos(void *dst, u16 x, u16 y);
-
+extern RwV3d K_FldDungeon_GetCellMarkerPos(u16 x, u16 y);
 
 
 
@@ -167,7 +159,7 @@ extern void K_FldDungeon_GetCellMarkerPos(void *dst, u16 x, u16 y);
 
 
 
-extern u8 FUN_0016c470(s16 id);
+
 
 void Y_StParts_RequestReportEndGather();
 void Y_StParts_RequestReportEndGather();
@@ -2238,7 +2230,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         probe.x = 0.0f;
         probe.y = 0.0f;
         probe.z = 0.0f;
-        printf("len = %f\n", FUN_00530da0(RwV3dLength(&probe)));
+        printf("len = %f\n", RwV3dLength(&probe));
     }
     return NULL;
 }
@@ -3194,7 +3186,7 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     campD8SetSprite(sprite, 1);
                     campD8SubmitSprite(sprite);
                     break;
-                case 2:
+                case Y_SMAP_MARKER_ENEMY:
                     delta.x = gSmapMarkers[i].position.x - K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask).x;
                     delta.y = gSmapMarkers[i].position.y - K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask).y;
                     delta.z = gSmapMarkers[i].position.z - K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask).z;
@@ -3215,7 +3207,7 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                         campD8SubmitSprite(sprite);
                     }
                     break;
-                case 3:
+                case Y_SMAP_MARKER_TREASURE_CHEST:
                     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 0xc);
                     sprite->depth = 3.0f;
                     sprite->x = screen.x;
@@ -3237,7 +3229,7 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                     campD8SetSprite(sprite, 1);
                     campD8SubmitSprite(sprite);
                     break;
-                case 4:
+                case Y_SMAP_MARKER_TELEPORT_POINT:
                     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 5);
                     sprite->depth = 3.0f;
                     sprite->x = screen.x;
@@ -3395,7 +3387,6 @@ void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s
 /* measured: Y_Misc_FindSmapStairsEntrance nd 40 -> 0 with opt_loop_invariants on (the row/column offsets move out of the cell walks). */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: 'Entrance': returns the marker position of the first corridor cell next to the stairs block (retail leaves it uninitialised if none); it also stores startColumn/startRow/startPos, which the name omits
 // FUN_0042FD80
 RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task)
 {
@@ -3429,19 +3420,19 @@ RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task)
         for (y = stairsBlockRow; y < stairsBlockRow + 2; y++) {
             if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_UP) != 0 &&
                 K_Field_Get()->dungeonCells[y - 1][x].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
-                K_FldDungeon_GetCellMarkerPos(&position.x, x, y - 1);
+                position = K_FldDungeon_GetCellMarkerPos(x, y - 1);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_LEFT) != 0 &&
                 K_Field_Get()->dungeonCells[y][x - 1].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
-                K_FldDungeon_GetCellMarkerPos(&position.x, x - 1, y);
+                position = K_FldDungeon_GetCellMarkerPos(x - 1, y);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_DOWN) != 0 &&
                 K_Field_Get()->dungeonCells[y + 1][x].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
-                K_FldDungeon_GetCellMarkerPos(&position.x, x, y + 1);
+                position = K_FldDungeon_GetCellMarkerPos(x, y + 1);
             }
             if ((K_Field_Get()->dungeonCells[y][x].connections & DUNGEON_CELL_OPEN_RIGHT) != 0 &&
                 K_Field_Get()->dungeonCells[y][x + 1].patternId != DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
-                K_FldDungeon_GetCellMarkerPos(&position.x, x + 1, y);
+                position = K_FldDungeon_GetCellMarkerPos(x + 1, y);
             }
         }
     }
@@ -3525,7 +3516,6 @@ void Y_Misc_SetStaireDispPosition(KwlnTask *task, YajimaVec2 screenPosition)
     work->shown = 1;
 }
 
-// Provisional name: only the copy of YMarkWork.box (boxX/boxY/width/height) is certain; the caller names it 'tint'
 // FUN_00430270
 void Y_Misc_GetStaireDispBox(RwV4d *outBox, KwlnTask *task)
 {
@@ -3849,8 +3839,9 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
     }
     switch (work->mode) {
     case Y_FOLLOWER_MODE_INIT:
-        position = FUN_004311f0(K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff,
-                                K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff);
+        smapCellToWorld(&position,
+                        K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff,
+                        K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff);
         work->position = position;
         work->mapX = smapWorldToColumn(work->position);
         work->mapY = smapWorldToRow(work->position);
@@ -3966,7 +3957,6 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
 
 /* Count a follower's visit to its current dungeon cell and report when the cell has been visited often enough to
  * change the search. */
-// Provisional name: the return value (1 on every 5th/9th visit of a pattern-3/1 cell, 3rd/4th for unit 2) has no settled meaning; 'Count' covers only the visit counter | runev1 run, still open: what the caller does with a 1 (a repeated visit)
 // FUN_00431880
 u32 Y_Misc_CountFollowerCellVisit(KwlnTask *task)
 {
@@ -4512,7 +4502,6 @@ void Y_Misc_FlipFollowerHandAfterRoomSteps(KwlnTask *task)
     }
 }
 
-// Provisional name: 'StraightSide': phase 2/3 = straight-then-right / straight-then-left is a reading of the phase field
 // FUN_004333D0
 void Y_Misc_FlipFollowerStraightSideAfterRoomSteps(KwlnTask *task)
 {
@@ -4598,7 +4587,6 @@ static s8 Y_NpcCellBlocked(u8 column, u8 row)
 /* Direction of the least visited open neighbour cell for a follower. Among the open neighbours (connection bits 1,
  * 2, 8, 4) picks the direction with the lowest visit[] value (ties go to the later one), skipping cells whose
  * patternId is 4 (Y_NpcCellBlocked), stores it in direction and returns it. */
-// Provisional name: 'LeastVisited' (visit[] is a visit counter, ties to the later direction) in the explore order case 4; never ran
 // FUN_004339D0
 s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
 {
@@ -5030,7 +5018,6 @@ static inline s8 Y_FindNearbyFoe(s8 slot)
     return 0;
 }
 
-// Provisional name: 'Queue': ids 1..3 in gYFollowerQueue[] taken as single-file order places (the proposer's UNSURE text said it ran; it never ran: case 10 of the formation update)
 // FUN_00434C90
 void Y_Misc_AssignFollowerQueueIndex(char slot)
 {
@@ -5276,7 +5263,6 @@ s8 Y_Misc_GetUnitThinkMode(FldUnit *row)
 #pragma opt_loop_invariants on
 /* Number of party members near a follower whose HP is below full. Counts the active party rows within 500 units of
  * `slot`'s unit whose HP is below their maximum (the hero via datGetHp/datGetMaxHp, followers via Y_Misc_GetFieldUnitHp). */
-// Provisional name: 'Hurt' = HP below max, 'Near' = within 500 units; the count includes the follower itself; only caller is the heal chooser, never ran
 // FUN_00435440
 char Y_Misc_CountHurtMembersNear(char slot)
 {
@@ -5611,7 +5597,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         work->followState = 1;
         break;
     }
-    case 8: {
+    case Y_FOLLOW_GATHER_CHECK: {
         RwV3d delta;
         RwV3d heroPos;
         RwV3d otherPos;
@@ -5697,7 +5683,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
         break;
     }
-    case 11:
+    case Y_FOLLOW_FILE_CHECK:
         switch (gUnitSlotFlag[work->unitIndex]) {
         case 1: {
             RwV3d delta;
@@ -5921,7 +5907,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             work->stepCount = work->stepCount - 1;
             work->target.x = 800.0f * work->route[work->stepCount].x;
             work->target.z = 800.0f * work->route[work->stepCount].y;
-            K_FldDungeon_GetCellMarkerPos(&cell3, (u16)smapWorldToColumn(work->target), (u16)smapWorldToRow(work->target));
+            cell3 = K_FldDungeon_GetCellMarkerPos((u16)smapWorldToColumn(work->target), (u16)smapWorldToRow(work->target));
             work->target = cell3;
             work->followState = 4;
             break;
@@ -5945,7 +5931,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             break;
         }
         break;
-    case 5:
+    case Y_FOLLOW_CHECK_ROUTE_END:
         if (K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetXGrid(work->body->resrc->collisCtlTask) &&
             K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) == K_FldFrame_CtlGetZGrid(work->body->resrc->collisCtlTask)) {
             work->followState = 0;
@@ -5993,7 +5979,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         }
         break;
     }
-    case 14: {
+    case Y_FOLLOW_SELECT_NEXT_MARKER: {
         ResrcVecParam *res;
         f32 total;
         f32 distance;
@@ -6061,7 +6047,6 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
     }
 }
 #pragma pop
-// Provisional name: the report procedure 0 (party_end_gather) is read from the callee Y_StParts_RequestReportEndGather and the call sites in the follow update; the slot is not passed on (K&R callee); never ran
 // FUN_00437E00
 void Y_Misc_RequestFollowerEndGatherReport(char followerSlot, s32 unused)
 {
@@ -6108,7 +6093,7 @@ void Y_Misc_FindNearestStairsPos(YVec3f *outPosition, char slot)
     for (; x < 0x10; x++) {
         for (y = 0; y < 0x10; y++) {
             if (K_Field_Get()->dungeonCells[y][x].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
-                K_FldDungeon_GetCellMarkerPos(&position.x, x, y);
+                position = K_FldDungeon_GetCellMarkerPos(x, y);
                 delta.x = position.x - mdlGetMatrix(row->mdl)->pos.x;
                 delta.y = position.y - mdlGetMatrix(row->mdl)->pos.y;
                 delta.z = position.z - mdlGetMatrix(row->mdl)->pos.z;
@@ -6250,7 +6235,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
         } while (work->exploreDirection == 0);
         work->exploreState = 2;
     case Y_EXPLORE_STEP_SET_CELL_TARGET:
-        K_FldDungeon_GetCellMarkerPos(&cell, smapWorldToColumn(work->position), smapWorldToRow(work->position));
+        cell = K_FldDungeon_GetCellMarkerPos(smapWorldToColumn(work->position), smapWorldToRow(work->position));
         work->goal = cell;
         switch (work->exploreDirection) {
         case Y_DIR_UP:
@@ -6270,7 +6255,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
             work->target.z = work->position.z;
             break;
         }
-        K_FldDungeon_GetCellMarkerPos(&cell2, smapWorldToColumn(work->target), smapWorldToRow(work->target));
+        cell2 = K_FldDungeon_GetCellMarkerPos(smapWorldToColumn(work->target), smapWorldToRow(work->target));
         work->target = cell2;
         work->exploreState = 3;
         return;
@@ -6768,7 +6753,7 @@ void Y_Misc_RequestFollowerSoloBattle(char followerSlot, char enemyRow)
         work->mode = Y_FOLLOWER_MODE_SOLO_BATTLE;
         work->soloBattleState = 5;
         work->soloBattleFoeRow = enemyRow;
-        work->unused121a = FUN_0016c470(gFldUnitsPc[work->unitIndex].charId);
+        work->unused121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
     }
 }
 
@@ -6911,7 +6896,6 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: 'Aid' sub-step: aidStep counts 0,1,2 then clears aidActive / aidKind / targetSlot; never ran
 // FUN_0043A960
 void Y_Misc_UpdateFollowerAid(KwlnTask *task)
 {
@@ -7003,7 +6987,6 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
 
 /* Choose the healing skill a follower would use on a party member (reply code for the party talk). Scans the 8
  * skills of the member (datPersonaGetSkillsByPcId) for SKILL 0xc0..0xc5 (Dia .. Mediarahan); no such skill -> 3. */
-// Provisional name: 'ChooseHealSkill': scans the member's 8 skills for 0xc0..0xc5 (Dia..Mediarahan) and scores them; only caller is the party-talk heal request; never ran
 // FUN_0043A9D0
 s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
 {
@@ -7305,7 +7288,6 @@ short Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB)
 /* Walk a follower to a defeated member and revive it. Runs while reviveApproachActive == 1: walks to a point 200
  * units from the defeated member unk_1226 (move point at speed 25.6), then calls Y_StParts_FollowerReviveMember
  * (cast the revive skill), goes back to mode 2 or 1 by gYFollowersDispersed; reviveApproachStep steps 0, 1, 2. */
-// Provisional name: 'ReviveApproach': walks to 200 units from the defeated member then casts via Y_StParts_FollowerReviveMember; never ran
 // FUN_0043BF50
 void Y_Misc_UpdateFollowerReviveApproach(KwlnTask *task)
 {
@@ -7519,7 +7501,6 @@ KwlnTask *Y_Misc_CreateTreasureFreeProcTask(void *arg)
     return task;
 }
 
-// Provisional name: 'Free' = no script request, aid or revive approach active; never ran
 // FUN_0043C730
 s32 Y_Misc_IsFollowerFree(slot)
 char slot;

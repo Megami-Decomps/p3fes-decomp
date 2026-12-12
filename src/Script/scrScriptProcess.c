@@ -47,6 +47,11 @@ ScrData* scrStartScript(ScrHeader* header,
         return NULL;
     }
 
+    /* This bound uses entry 0 by position. scrStartScript2 and scrFindPrcdIdxByName locate procedures by
+     * type. All 122 distinct field BFs list procedures, labels, instructions, MSG and strings in that
+     * order. No validation of offsets, counts or a NUL within the 24-byte name: scrName is copied up to
+     * the NUL. Start takes an index; scrFindPrcdIdxByName separately searches by strcmp and returns -1 on
+     * a miss. */
     if (prcdIdx < 0 || prcdIdx >= entries[SCR_CONTENT_TYPE_PROCEDURE].elementCount)
     {
         K_ABORT("scrStartScript(..) invalid start procedure!!\n", 159);
@@ -238,6 +243,8 @@ ScrData* scrStartScript2(ScrHeader* header, u32 prcdIdx)
 }
 #pragma opt_loop_invariants reset
 
+/* In all three creators dds3InitProcess ignores the two delay arguments (1, 1). kwlnTaskInit supplies
+ * runningDelay 0 and destroyDelay 2. */
 // FUN_0035bb40. Create a script task by a script header
 KwlnTask* scrCreateTaskFromHeader(u32 priority, ScrHeader* header, u32 prcdIdx)
 {
@@ -325,8 +332,9 @@ KwlnTask* scrCreateTask(u32 priority, ScrHeader* header, ScrContentEntry* entrie
     return scrTask;
 }
 
-/* Frees a script: logs its end ("end <%s>"), frees the local int / float tables, the message handle and the script
- * copy, unlinks it from the script list and frees the ScrData. */
+/* Releases local int/float tables and the message handle when present, and the script copy only if owned
+ * (scriptMemory). Unlinks and frees ScrData. The task remains visible to kwlnTaskExists until destruction;
+ * K_Support_UpdateSupporterProcTask waits for all 16 script task slots to be clear. */
 // FUN_0035be30
 void scrReleaseScript(ScrData* scr)
 {

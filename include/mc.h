@@ -125,4 +125,23 @@ typedef enum McWindowState
     MC_WINDOW_STOP = 10
 } McWindowState;
 
+typedef enum McListPanel
+{
+    MC_PANEL_BUTTON_HINTS       = 2,
+    MC_PANEL_LIST_ARROWS        = 3,
+    MC_PANEL_SAVE_LOAD_LABEL    = 4,
+    MC_PANEL_ROTATED_DATA_LABEL = 5
+} McListPanel;
+
+/* The message callback has a separate ID space from the list window. */
+#define MC_MESSAGE_PANEL_DOWN_TRIANGLE 2
+
+/* Window motion selectors. The list group plays several panel IDs. */
+typedef enum McWindowMotion
+{
+    MC_MOTION_SAVE_LOAD_LABEL    = 4,
+    MC_MOTION_ROTATED_DATA_LABEL = 5,
+    MC_MOTION_LIST_GROUP         = 6
+} McWindowMotion;
+
 #endif

@@ -13,6 +13,7 @@
 #include "Event/mt_evtMovie.h"
 #include "Event/mt_evtDraw.h"
 #include "Event/mt_evtMisc.h"
+#include "Event/mt_evtMenu.h"
 #include "Kernel/Kwln/kwlnTask.h"
 #include "Graphics/primitive.h"
 #include "Kernel/Kwln/kwln.h"
@@ -70,8 +71,6 @@ extern RwV4d sFunctionCurveDefaultY[];
 // Provisional name: the name word 'sFunctionCurveTexts' (role read from the readers; no string or table witness beyond record 0, and the count of records is unknown)
 extern EvtCurveTextRecord sFunctionCurveTexts[]; // curve + three menu strings
 extern RwIm2DVertex gEvtDebugQuad[5];
-// Text of a float value slot.
-extern u32 FUN_00530da0(f32 value);
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -98,7 +97,6 @@ void mtMiscDestroyAllKomaSlots(void);
 
 
 
-extern void FUN_0038a260(f32 depth, int width, int height, int unused, void *data, ...);
 typedef struct {
   u32 state;
   u32 active;
@@ -136,7 +134,6 @@ extern PolyMovieData sDefaultPmd1Header;
 extern PolyMovieBlock sDefaultPmd2Header;
 extern PolyMovieData sDefaultPmd3Header;
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
 #pragma opt_loop_invariants off
@@ -510,7 +507,6 @@ EvtMovieFile* evtPMCreateDefaultPm1(EvtMovieFile** outTable)
     return block;
 }
 
-// Provisional name: 'DefaultPm2': same for PM2
 // FUN_00394D60
 EvtMovieFile* evtPMCreateDefaultPm2(EvtMovieFile** outTable)
 {
@@ -523,7 +519,6 @@ EvtMovieFile* evtPMCreateDefaultPm2(EvtMovieFile** outTable)
     return block;
 }
 
-// Provisional name: 'DefaultPm3': same for PM3
 // FUN_00394DF0
 EvtMovieFile* evtPMCreateDefaultPm3(EvtMovieFile** outTable)
 {
@@ -538,10 +533,10 @@ EvtMovieFile* evtPMCreateDefaultPm3(EvtMovieFile** outTable)
 
 /* Builds the three hard-disk paths of an event's PM1 / PM2 / PM3 files (debug / development source). */
 // FUN_00394E70
-void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *pm3Path)
+void evtPMBuildHddFilePaths(int eventNo,int partNo,char *pm1Path,char *pm2Path,char *pm3Path)
 {
     int groupNo;
-    u8 path [256];
+    char path[256];
     if (pm1Path == 0) {
         K_Assert("mt_evtPolygonMovie.c",0x665);
     }
@@ -552,15 +547,15 @@ void evtPMBuildHddFilePaths(int eventNo,int partNo,u8 *pm1Path,u8 *pm2Path,u8 *p
         K_Assert("mt_evtPolygonMovie.c",0x667);
     }
     groupNo = ((int)eventNo / 10) * 10;
-    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
-    FUN_00523ac8(pm1Path,"hdd:/");
-    FUN_00523e68(pm1Path,path);
-    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
-    FUN_00523ac8(pm2Path,"hdd:/");
-    FUN_00523e68(pm2Path,path);
-    FUN_00523ac8(path,"persona3_data/event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
-    FUN_00523ac8(pm3Path,"hdd:/");
-    FUN_00523e68(pm3Path,path);
+    sprintf(path,"persona3_data/event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
+    sprintf(pm1Path,"hdd:/");
+    strcat(pm1Path,path);
+    sprintf(path,"persona3_data/event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
+    sprintf(pm2Path,"hdd:/");
+    strcat(pm2Path,path);
+    sprintf(path,"persona3_data/event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
+    sprintf(pm3Path,"hdd:/");
+    strcat(pm3Path,path);
     return;
 }
 
@@ -581,10 +576,10 @@ void evtPMBuildFilePaths(int eventNo,int partNo,char *pm1Path,char *pm2Path,char
         K_Assert("mt_evtPolygonMovie.c",0x6b1);
     }
     groupNo = ((int)eventNo / 10) * 10;
-    FUN_00523ac8(pm1Path,"event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
-    FUN_00523ac8(pm2Path,"event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
-    FUN_00523ac8(pm3Path,"event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
-    FUN_00523ac8(pakPath,"event/e%03d/E%03d_%03d.PAK",groupNo,eventNo,partNo);
+    sprintf(pm1Path,"event/e%03d/E%03d_%03d.PM1",groupNo,eventNo,partNo);
+    sprintf(pm2Path,"event/e%03d/E%03d_%03d.PM2",groupNo,eventNo,partNo);
+    sprintf(pm3Path,"event/e%03d/E%03d_%03d.PM3",groupNo,eventNo,partNo);
+    sprintf(pakPath,"event/e%03d/E%03d_%03d.PAK",groupNo,eventNo,partNo);
     return;
 }
 
@@ -674,12 +669,12 @@ u32 mtMiscQueuedSoundNoop(void)
 // FUN_003952D0
 u32 mtMiscPlayEventAdx(u32 handle,int id,s16 slot)
 {
-    u8 name [32];
+    char name[32];
     if (id == 0) {
         H_Snd_StopChannelNow(slot,0);
     }
     else {
-        FUN_00523ac8(name,"SOUND2/EVENT/EVE_%03d.ADX",id);
+        sprintf(name,"SOUND2/EVENT/EVE_%03d.ADX",id);
         H_Snd_PlayFile(slot,name);
     }
     return 0;
@@ -992,8 +987,8 @@ void mtMiscDrawDebugPath(EvtEventWork* work)
 void mtMiscDrawCurvePreview(EvtEventWork* work)
 {
   const RwV4d* curve;
-  u32 firstText;
-  u32 secondText;
+  f64 firstText;
+  f64 secondText;
   s32 i;
   f32 t;
   RwV4d curveA;
@@ -1049,17 +1044,17 @@ void mtMiscDrawCurvePreview(EvtEventWork* work)
     drawPosition.y = (1.0f - curveB.z) * 220.0f + 70.0f;
     evtDrawRect2D(7.0f,&drawPosition,&drawSize,&colors[2]);
 
-    firstText = FUN_00530da0(curveA.y);
-    secondText = FUN_00530da0(curveB.y);
+    firstText = curveA.y;
+    secondText = curveB.y;
 
-    FUN_0038a260(7.0f,0x24,0x48,0,sFunctionCurveTexts[0].text1,firstText,secondText);
+    evtMenuDrawText(0x24, 0x48, 7.0f, 0, sFunctionCurveTexts[0].text1, firstText, secondText);
 
-    firstText = FUN_00530da0(curveA.z);
-    secondText = FUN_00530da0(curveB.z);
+    firstText = curveA.z;
+    secondText = curveB.z;
 
-    FUN_0038a260(7.0f,0x24,0x54,0,sFunctionCurveTexts[0].text2,firstText,secondText);
+    evtMenuDrawText(0x24, 0x54, 7.0f, 0, sFunctionCurveTexts[0].text2, firstText, secondText);
 
-    FUN_0038a260(7.0f,0x24,0x60,0,sFunctionCurveTexts[0].text3);
+    evtMenuDrawText(0x24, 0x60, 7.0f, 0, sFunctionCurveTexts[0].text3);
 
     drawPosition.x = 36.0f;
     drawPosition.y = 72.0f;
@@ -1347,23 +1342,17 @@ s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex)
     }
 }
 // FUN_00396910
-void mtMiscClearSlotRes(int tableAddress, int slotIndex)
+void mtMiscClearSlotRes(EvtEffectTable* table, int slotIndex)
 {
-    u16 *slot;
     u16 oldResourceId;
-    int value;
-
     if ((slotIndex < 0x10) && (FUN_003b5cf0() != 0)) {
-        value = (int)slotIndex * 2;
-        value = value + tableAddress;
-        slot = &((EvtEffectTable *)value)->slots[0];
-        oldResourceId = ((EvtEffectTable *)value)->slots[0];
+        oldResourceId = table->slots[slotIndex];
         if (oldResourceId != 0) {
             if (MT_Scene_GetRes(oldResourceId) != 0) {
                 MT_Scene_DestroyRes(oldResourceId);
                 printf("MT_RegEff_Delete()  delete effect Resrc\n");
             }
-            *slot = 0;
+            table->slots[slotIndex] = 0;
         }
     }
     return;

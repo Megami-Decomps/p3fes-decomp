@@ -954,7 +954,7 @@ s32 H_Memcard_StepLoad(void)
                             return H_MEMCARD_RESULT_IO_ERROR;
                         case H_MEMCARD_IO_UNK_16:
                             return H_MEMCARD_RESULT_IO_ERROR;
-                        case 0xd:
+                        case H_MEMCARD_IO_ACCESS_DENIED:
                             return H_MEMCARD_RESULT_IO_ERROR;
                         case H_MEMCARD_IO_NOT_FOUND:
                             return H_MEMCARD_RESULT_IO_ERROR;
@@ -1082,7 +1082,7 @@ s32 H_Memcard_StepSlotScan(void)
                     case H_MEMCARD_IO_UNK_16:
                         MEMCARD_FREE(sMemcardBuffer);
                         return H_MEMCARD_RESULT_IO_ERROR;
-                    case 0xd:
+                    case H_MEMCARD_IO_ACCESS_DENIED:
                         MEMCARD_FREE(sMemcardBuffer);
                         return H_MEMCARD_RESULT_IO_ERROR;
                     case H_MEMCARD_IO_NOT_FOUND:

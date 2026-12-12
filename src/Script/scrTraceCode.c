@@ -313,9 +313,9 @@ static u32 CodeFunc_Proc(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
-/* Opcode handler for a script command call (COMM n): looks the command up in gScrCmdTable and calls it; when it
- * returns false the pc and stack stay and the command is called again next frame (yield), otherwise its parameters
- * are popped (paramCount) and the pc advances. */
+/* COMM: the C return controls dispatch. Zero yields without a VM pop or PC advance. Nonzero pops
+ * paramCount words and advances only if the PC is unchanged. PUSHREG copies tagged slot 27, not the C
+ * return; the slot need not be fresh, and even a yielding handler can publish a result. */
 // FUN_0035cf20. Call a native function
 static u32 CodeFunc_Comm(ScrData* scr)
 {
@@ -325,6 +325,8 @@ static u32 CodeFunc_Comm(ScrData* scr)
     s32 cmdIdx;
 
     cmdIdx = scr->instrContent[scr->pc].opOperand16.sOperand;
+    /* K_Assert returns: even an out-of-range signed index or null handler proceeds to the call. The third
+     * test itself loads cmdFunc; keep it evaluated. The pop below has no stack check. */
     K_ASSERT(cmdIdx >= 0, 342);
     K_ASSERT(cmdIdx < gScrCmdTable.count, 343);
     K_ASSERT((cmdFunc = gScrCmdTable.cmds[cmdIdx].func) != NULL, 344);
@@ -347,6 +349,8 @@ static u32 CodeFunc_Comm(ScrData* scr)
     return CODEFUNC_NEXTINSTR;
 }
 
+/* END with an empty stack stops the script (scrScriptProcess returns KWLNTASK_STOP, scheduling task
+ * destruction). With a CALL address on top, resume at the saved PC + 1. */
 // FUN_0035d040
 static u32 CodeFunc_End(ScrData* scr)
 {
@@ -896,6 +900,8 @@ u32 scrTraceCode(ScrData* scr)
         K_ASSERT(opCode >= SCR_CODEFUNC_PUSHI, 895);
         K_ASSERT(opCode < SCR_CODEFUNC_MAX, 896);
 
+        /* Only the 16-bit operand is logged, not the opcode, PC or script. Different sites can look
+         * identical. */
         if (gTraceCode == true)
         {
             instruction = &scr->instrContent[scr->pc];

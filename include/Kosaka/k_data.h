@@ -38,6 +38,7 @@ typedef enum FldDungeonScriptProc
 
 typedef struct Model Model;
 typedef struct HCdvd HCdvd;
+typedef struct ResrcNpcTalkA ResrcNpcTalkA;
 typedef struct ResrcNpcTalkB ResrcNpcTalkB;
 
 // 16 bytes
@@ -76,7 +77,10 @@ typedef struct FldNpcDef
 typedef struct FldModelDescriptor
 {
     s32 sourceType;  // 0x00. 0: the record's own model, 1: an NPC talk record, 2: an NPC community record
-    void* source;    // 0x04. That record (ResrcNpcTalkA / ResrcNpcTalkB)
+    union {
+        struct ResrcNpcTalkA* talkA;
+        struct ResrcNpcTalkB* talkB;
+    } source;        // 0x04. Selected by sourceType
     s32 recordIndex; // 0x08. Record of the .FBN file the model is placed by
     u8 pad_000c[0x04];
     u32 sourceIndex; // 0x10. Group of the community table (sourceType 2)
@@ -108,7 +112,7 @@ HCdvd* K_Data_RequestNsScript(void);
 u32 K_Data_InstallNsScript(HCdvd* request);
 FldPackRecord* K_Data_FindCurrentPackRecord(void);
 /* The first NPC talk record (ResrcNpcTalkA) of a group; those records follow the pack records. */
-void* K_Data_GetNpcTalkGroup(u32 index);
+ResrcNpcTalkA* K_Data_GetNpcTalkGroup(u32 index);
 void K_Data_ReleaseNmScript(void);
 void K_Data_ReleaseNsScript(void);
 void K_Data_LoadComuTable(void);

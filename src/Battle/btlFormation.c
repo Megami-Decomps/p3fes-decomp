@@ -1,4 +1,5 @@
 #include "Battle/btlFormation.h"
+#include "Battle/btlEffect.h"
 #include "rw/std/stdlib.h"
 #include "Battle/btlTargetGeometry.h"
 #include "Battle/btlPacketCreators.h"
@@ -101,9 +102,6 @@ extern u32 btlFormationIsDurationElapsed(void* workData);
 void btlFormationInitSelfEffectPacket(void* workData);
 extern u32 btlFormationUpdateSelfEffectPacket(void* workData);
 void btlFormationDestroySelfEffectPacket(void* workData);
-extern BtlEffectNode* btlEffectAllocEntry(int resource);
-extern u32 btlEffectFreeEntry(int resource, BtlEffectNode* node);
-typedef u32 (*FormationPredicate)(int unit,u32 selector);
 #include "Battle/btlCamera.h"
 #include "Kosaka/k_view.h"
 #include "Kernel/Kwln/kwln.h"
@@ -1494,6 +1492,10 @@ u32 btlFormationIsLoaded(BtlFormationState* state)
   return (state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0;
 }
 
+/* Side 0 reads list 0 +0, side 1 reads list 1 +0xc (blocks[1].unk14); other sides return 0. For an unfrozen
+ * node with nonzero alpha, btlFormationUpdatePacket adds 2 to elapsed until it reaches 2 * lifetime - 13, then
+ * sets FADE_OUT. Unless flag 0x4000 is set, btlFormationUpdateSelfEffectPacket uses twice the side-0 lifetime
+ * as a timeout (0 disables it). */
 // FUN_002b9370
 u32 btlFormationGetSideLifetime(BtlFormationState* state, u16 side)
 {
@@ -1513,6 +1515,9 @@ u32 btlFormationGetSideLifetime(BtlFormationState* state, u16 side)
   return result;
 }
 
+/* List +4, with index masked to 16 bits but not bounds-checked. After load, btlFormationIsDurationElapsed tests
+ * elapsed >= 2 * duration (threshold 2 if the product is below 1). With flag 0x1000,
+ * btlFormationUpdateEntryEffects also compares the work counter to the undoubled side-1 duration. */
 // FUN_002B93C0
 u32 btlFormationGetBlockDuration(BtlFormationState* formation, u32 index)
 {
@@ -1994,7 +1999,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
     case BTLFORMATION_PLACE_AROUND_OWN_SIDE:
     case BTLFORMATION_PLACE_AROUND_OPPOSING_SIDE:
     case BTLFORMATION_PLACE_AROUND_ALL_UNITS:
-    case 12:
+    case BTLFORMATION_PLACE_CLEAR_VECTOR:
         effectVuStore0(out);
         break;
     case BTLFORMATION_PLACE_HELPER_SLOT_1:
@@ -2713,10 +2718,13 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 
 /* Removing this loses btlFormationSelectEnemyEntry (MATCH nd0 -> MISMATCH nd81) - measured W161. */
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
+/* 13 pointers at 0x696490 by params->type: 0 around unit, 1/7 at helper, 2 own side, 3 opposing side,
+ * 4 all units, 5/6 null, 8/10 weapon helper 1, 9/11 weapon helper 0, 12 clear attach vector. Params also
+ * serves as BtlFormationAnchor: +1 height mode, +2 position mode, +4 joint or radius. Type 0 scales the
+ * unit bounds by unit->scale. */
 extern BtlFormationPlaceFunc gBtlFormationPlaceFuncs[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
 void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
-void func_002d1de0(RtQuat* rotation, const RwV3d* from, const RwV3d* to);
 
 /* Fade scale of an effect that follows a unit: the unit's reach, clamped to 0.8 .. 2.5. */
 static inline f32 btlFormationEffectScale(const BtlUnit* unit)
@@ -2783,7 +2791,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
             } else {
                 btlUnitGetSphereWorldCenter(source, &sourceCenter);
                 btlUnitGetSphereWorldCenter(work->target, &targetCenter);
-                func_002d1de0(&work->rotation, &sourceCenter, &targetCenter);
+                btlTargetBlendVectors(&work->rotation, &sourceCenter, &targetCenter);
             }
             work->scale = source->scale;
         }
@@ -2899,8 +2907,10 @@ void btlFormationInitNamedPacket(void* workData)
   return;
 }
 
-/* Start a deferred formation file request if needed and return 0 while loading. On completion copy the cached
- * record, destroy the request, clear the loading flag, release the packet's state reference and return 1. */
+/* Start a deferred formation file request if needed and return 0 while loading. Skill callers supply
+ * skill/%03X.BED (battle/BTL_TEST.BED for resourceFlags bit 0), a whole NORMAL file. On completion assume
+ * a cache hit, copy and resolve the BED without checking offsets against the returned size, destroy the
+ * request, clear the loading flag, release the packet's state reference and return 1. */
 // FUN_002baad0 MATCHING
 u32 btlFormationUpdateNamedPacket(void* workData)
 {
@@ -2939,6 +2949,8 @@ u32 btlFormationUpdateNamedPacket(void* workData)
   return result;
 }
 
+/* The requested size is sizeof(FormationLoadWork) + strlen(path), but strcpy also copies the terminating NUL.
+ * There is no explicit space for it here; independent writers need strlen(path) + 1 for the string. */
 // FUN_002bac00
 BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const char* path, u16 mode)
 {
@@ -2967,10 +2979,10 @@ void btlFormationInitPacket(void* workData)
   work->target->packetCount = work->target->packetCount + 1;
   switch ((s16)work->side) {
   case 0:
-    work->resource = (u32)work->source->effectPool;
+    work->resource = work->source->effectPool;
     break;
   case 1:
-    work->resource = (u32)work->target->effectPool;
+    work->resource = work->target->effectPool;
     break;
   }
   work->effect = btlEffectAllocEntry(work->resource);
@@ -3088,7 +3100,7 @@ void btlFormationInitSelfEffectPacket(void* workData)
   work->elapsed = 0;
   btlFormationCopyDefault(work->formation);
   work->unit->packetCount = work->unit->packetCount + 1;
-  work->effect = btlEffectAllocEntry((u32)work->unit->effectPool);
+  work->effect = btlEffectAllocEntry(work->unit->effectPool);
   return;
 }
 
@@ -3142,7 +3154,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
 void btlFormationDestroySelfEffectPacket(void* workData)
 {
     BtlFormationHoldWork* work = workData;
-  btlEffectFreeEntry((u32)work->unit->effectPool,work->effect);
+  btlEffectFreeEntry(work->unit->effectPool, work->effect);
   btlFormationReleaseState(work->formation);
   work->unit->packetCount = work->unit->packetCount + -1;
   return;

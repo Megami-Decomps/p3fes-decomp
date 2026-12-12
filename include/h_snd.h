@@ -165,13 +165,13 @@ typedef struct HsndSlotWork
 typedef struct HsndStreamTaskWork
 {
     u32 state;               /* 0x00 */
-    void* source;            /* 0x04 */
-    void* arg0;              /* 0x08 */
+    s32 partitionId;         /* 0x04 */
+    u32 arg0;                /* 0x08 */
     s32 namePart0;           /* 0x0C */
     s32 namePart1;           /* 0x10 */
     u32 frameCount;          /* 0x14 */
     u32 completedFrames;     /* 0x18 */
-    void* callback;          /* 0x1C */
+    void* partitionInfo;     /* 0x1C */
     HCdvd* cdvd;             /* 0x20 */
 } HsndStreamTaskWork;
 
@@ -198,13 +198,16 @@ u8 H_Snd_StartMemoryStream(s16 channelIndex, void* streamData, s16 parameter);
 u8 H_Snd_StartAfsTrack(u32 bank, u32 channelIndex, u32 id);
 u8 H_Snd_PlayFile(s16 channel, const char* name);
 u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name);
-void sdkSndStartStream(s32 bank, s32 cueSlot, s32 variant, s32 pan);
+/* Starts a cue in an SPU sound-effect bank, not ADX playback. The event editor's SPU_SE type selects the
+ * bank (0 BSE -> bank 1, 1 COMSE -> bank 0); child bytes +0x11..+0x13 supply CHNO, SET NUMBER and SEQ
+ * NUMBER. */
+void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 s32 H_Snd_IsChannelPlaying(s16 channel);
 void* H_Snd_StreamTaskUpdate(KwlnTask* task);
 void H_Snd_StreamTaskDestroy(KwlnTask* task);
 u32 H_Snd_StreamTaskIsFinished(KwlnTask* task);
-KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, void* source, void* callback,
-                                 void* arg0, s32 namePart0, s32 namePart1);
+KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, s32 partitionId, void* partitionInfo,
+                                 u32 arg0, s32 namePart0, s32 namePart1);
 
 /* 1 while battle voice playback is set up: attenuates BGM channel 0 by -0x32 instead of -0x1E (set and cleared by btlVoice, cleared by the channel reset) */
 extern u32 gSndBgmVoiceDuck; // 007cdf0c

@@ -15,6 +15,8 @@ ResrcMenuPayload* evtLightBurstSaveRow(EvtMenuRow* rows, ResrcMenuPayload* res, 
 void evtLightBurstRestoreRow(EvtMenuRow* row);
 void evtLightBurstApplyRow(const EvtMenuRow* row, const RwRGBAReal* ambient, const RwRGBAReal* directional, const RwV3d* angles, s32 mode);
 void sceneLightSlotsReset(void);
+void sceneLightSlotSet(s32 slotIndex, s32 mode, Resrc* resource, f32* secondColor,
+                       f32* angles, f32* firstColor);
 u32 evtGetCutFlagCommand(void);
 void evtResourceBackupSave(EvtEventWork* work);
 void evtGetCameraFlatAxes(RwV3d* atOut, RwV3d* rightOut);

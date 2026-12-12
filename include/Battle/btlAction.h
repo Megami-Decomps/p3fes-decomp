@@ -22,6 +22,9 @@ typedef struct BtlCommandRecord
 // BtlCommandRecord.flags
 typedef enum
 {
+    BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2 = 0x1, // Enables movement and paired placement category 2 for physical skills.
+    BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0 = 0x200, // Physical skills select placement category 0 even when unpaired.
+    BTL_COMMAND_FLAG_SELECT_CAST_ANIM_24 = 0x400, // Select logical animation 24 instead of 25 during the fusion cast.
     BTL_COMMAND_FLAG_FIXED_CAMERA = 0x4000, // The command is shot from a fixed camera (btlCameraCommandHasFlag4000; the camera scripts of Megidola / Megidolaon / Morning Star / Die for Me switch on it)
 } BtlCommandFlag;
 
@@ -249,6 +252,7 @@ void btlActionDestroyAll();
 BtlAction* btlActionFindByUnit(BtlUnit* unit);
 BtlAction* btlActionFindById(u32 id);
 
+/* BTL.CVM battle/EFFECT.TBL section 0 (descriptor 0x693088): 464 rows of 28 bytes by skill ID, not BED index. */
 extern BtlCommandRecord* gBtlCommandRecords;
 
 #endif

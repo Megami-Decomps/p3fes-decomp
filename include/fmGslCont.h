@@ -39,20 +39,30 @@ struct GslPoolNode
     u8 payload[];              /* 0x08. Runtime-sized payload follows each node header. */
 };
 
-/* The itfMes entry pool: records of a caller-chosen size (0x34 for ItfMesEntry) whose first bytes are the links (previous, next, index);
- * Alloc moves one from the unused list to the used list, Unlink moves it back. The records are the caller's type, so the pool
- * and its entry points hold untyped pointers. */
+/* Each record starts with these links. The caller supplies the full record size to PoolInit. */
+typedef struct FmGslContNode
+{
+    struct FmGslContNode* previous; // 0x00
+    struct FmGslContNode* next;     // 0x04
+    s32 index;                      // 0x08. Sign-extended slot index
+} FmGslContNode;
+
+typedef char FmGslContNodeSize[sizeof(FmGslContNode) == 0x0c ? 1 : -1];
+
+/* Alloc moves a record from the unused list to the used list; Unlink moves it back. */
 typedef struct FmGslContPool
 {
-    void* usedHead;        /* 0x00 */
-    void* usedTail;        /* 0x04 */
-    void* unusedHead;      /* 0x08 */
-    void* unusedTail;      /* 0x0c */
+    FmGslContNode* usedHead;   // 0x00
+    FmGslContNode* usedTail;   // 0x04
+    FmGslContNode* unusedHead; // 0x08
+    FmGslContNode* unusedTail; // 0x0c
 } FmGslContPool;
 
-void fmGslContPoolInit(FmGslContPool* pool, void* nodes, s32 count, s32 stride);
+typedef char FmGslContPoolSize[sizeof(FmGslContPool) == 0x10 ? 1 : -1];
+
+void fmGslContPoolInit(FmGslContPool* pool, FmGslContNode* nodes, s32 count, s32 stride);
 void* fmGslContPoolAlloc(FmGslContPool* pool);
-void fmGslContPoolUnlink(void* entry, FmGslContPool* pool);
+void fmGslContPoolUnlink(FmGslContNode* node, FmGslContPool* pool);
 
 GslPoolNode* fmGslContAllocNodes(s32 payloadSize, s32 count);
 u32 fmGslContPushNode(void* payload, GslPoolNode* pool);

@@ -268,32 +268,38 @@ typedef enum FclPanelFlags
 
 typedef enum FclPickerGroup
 {
-    FCL_PICKER_GROUP_RESULT             = 3,
-    FCL_PICKER_GROUP_RECIPE_RESULT      = 7,
-    FCL_PICKER_GROUP_RECIPE_INGREDIENTS = 8,
-    FCL_PICKER_GROUP_ROW_FRAME          = 11,
-    FCL_PICKER_GROUP_CURRENT_PICK       = 22,
-    FCL_PICKER_GROUP_PREVIOUS_PICK      = 23,
-    FCL_PICKER_GROUP_NEXT_PICK          = 24,
-    FCL_PICKER_GROUP_ADD_PICKED_CARD    = 25,
-    FCL_PICKER_GROUP_NEXT_CARD          = 27,
-    FCL_PICKER_GROUP_ALL_PICKED_CARDS   = 28
+    FCL_PICKER_GROUP_ROW_GLOW             = 2,
+    FCL_PICKER_GROUP_RESULT               = 3,
+    FCL_PICKER_GROUP_RECIPE_RESULT        = 7,
+    FCL_PICKER_GROUP_RECIPE_INGREDIENTS   = 8,
+    FCL_PICKER_GROUP_ROW_FRAME            = 11,
+    FCL_PICKER_GROUP_CURRENT_PICK         = 22,
+    FCL_PICKER_GROUP_PREVIOUS_PICK        = 23,
+    FCL_PICKER_GROUP_NEXT_PICK            = 24,
+    FCL_PICKER_GROUP_ADD_PICKED_CARD      = 25,
+    FCL_PICKER_GROUP_CARD_COUNT_MINUS_ONE = 26,
+    FCL_PICKER_GROUP_NEXT_CARD            = 27,
+    FCL_PICKER_GROUP_ALL_PICKED_CARDS     = 28
 } FclPickerGroup;
 
 typedef enum FclPickerPanel
 {
-    FCL_PICKER_PANEL_ROW_COUNT     = 5,
-    FCL_PICKER_PANEL_ROW_FRAME     = 11,
-    FCL_PICKER_PANEL_HERO_LEVEL    = 12,
-    FCL_PICKER_PANEL_CAPACITY      = 13,
-    FCL_PICKER_PANEL_CAPACITY_ZOOM = 14,
-    FCL_PICKER_PANEL_SPREAD        = 15,
-    FCL_PICKER_PANEL_PRE_PICK      = 16,
-    FCL_PICKER_PANEL_ONE_PICKED    = 17,
-    FCL_PICKER_PANEL_TWO_PICKED    = 18,
-    FCL_PICKER_PANEL_RECIPE_PICK   = 19,
-    FCL_PICKER_PANEL_FIRST_CARD    = 20,
-    FCL_PICKER_PANEL_SECOND_CARD   = 21
+    FCL_PICKER_PANEL_INGREDIENT_FRAME      = 4,
+    FCL_PICKER_PANEL_ROW_COUNT             = 5,
+    FCL_PICKER_PANEL_RESULT_FRAME          = 6,
+    FCL_PICKER_PANEL_RECIPE_RESULT_FRAME   = 9,
+    FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME = 10,
+    FCL_PICKER_PANEL_ROW_FRAME             = 11,
+    FCL_PICKER_PANEL_HERO_LEVEL            = 12,
+    FCL_PICKER_PANEL_CAPACITY              = 13,
+    FCL_PICKER_PANEL_CAPACITY_ZOOM         = 14,
+    FCL_PICKER_PANEL_SPREAD                = 15,
+    FCL_PICKER_PANEL_PRE_PICK              = 16,
+    FCL_PICKER_PANEL_ONE_PICKED            = 17,
+    FCL_PICKER_PANEL_TWO_PICKED            = 18,
+    FCL_PICKER_PANEL_RECIPE_PICK           = 19,
+    FCL_PICKER_PANEL_FIRST_CARD            = 20,
+    FCL_PICKER_PANEL_SECOND_CARD           = 21
 } FclPickerPanel;
 
 typedef enum FclPickerState
@@ -308,8 +314,12 @@ typedef enum FclPickerState
 
 typedef enum FclRowPanel
 {
-    FCL_ROW_PANEL_CALENDAR  = 6,
-    FCL_ROW_PANEL_SCROLLBAR = 7
+    FCL_ROW_PANEL_TOPIC_FRAME       = 2,
+    FCL_ROW_PANEL_TOPIC_TITLE       = 3,
+    FCL_ROW_PANEL_MENU_BACKDROP     = 4,
+    FCL_ROW_PANEL_VELVET_ROOM_TITLE = 5,
+    FCL_ROW_PANEL_CALENDAR          = 6,
+    FCL_ROW_PANEL_SCROLLBAR         = 7
 } FclRowPanel;
 
 /* Model selectors in the scene arms of FclCmbEffKey, not general command IDs. */
@@ -318,5 +328,21 @@ typedef enum FclSceneSubkind
     FCLCMBEFF_SCENE_NPC_MODEL     = 2,
     FCLCMBEFF_SCENE_PERSONA_MODEL = 3
 } FclSceneSubkind;
+
+/* The root pair preset plays these two panels together. */
+typedef enum FclFusionPanel
+{
+    FCL_FUSION_PANEL_TITLE        = 2,
+    FCL_FUSION_PANEL_COMMAND_HELP = 3
+} FclFusionPanel;
+
+/* Per-row stream modes, distinct from the main picker panels. */
+typedef enum FclPickerRow
+{
+    FCL_PICKER_ROW_GLOW               = 2,
+    FCL_PICKER_ROW_RESULT             = 3,
+    FCL_PICKER_ROW_RECIPE_RESULT      = 7,
+    FCL_PICKER_ROW_RECIPE_INGREDIENTS = 8
+} FclPickerRow;
 
 #endif

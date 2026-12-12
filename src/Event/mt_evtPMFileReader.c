@@ -241,7 +241,6 @@ KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId
     return kwlnTaskInitEx("evtPMFileReader", KWLN_PRIO_EVENT_VIEWER, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
 }
 
-// Provisional name: the only difference from evtPMFileReaderCreateTask is a second re-zeroing of loadDirectory through the task's work data; its sole caller is the event viewer's evtEventViewerProcessSceneRead (the field root uses the other)
 // FUN_00397F80
 KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables)
 {

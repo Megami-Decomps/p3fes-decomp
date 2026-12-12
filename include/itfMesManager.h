@@ -191,13 +191,13 @@ typedef struct ItfMesSlot
 /* Entry of the manager pool (0x40 entries of 0x34 bytes at 0x959ee0). */
 typedef struct ItfMesEntry
 {
-    struct ItfMesEntry* prev; // 0x00
-    struct ItfMesEntry* next; // 0x04
-    s32 handle;               // 0x08
+    FmGslContNode links;      // 0x00. The pool index at 0x08 is the message handle
     ItfMes* object;           // 0x0c
     ItfMes* active;           // 0x10
     ItfMesSlot slot[4];       // 0x14
 } ItfMesEntry;
+
+typedef char ItfMesEntrySize[sizeof(ItfMesEntry) == 0x34 ? 1 : -1];
 
 /* Tail of a record: label names, then the font data used by MSG1 records. */
 typedef struct ItfMesRecordTail

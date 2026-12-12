@@ -31,6 +31,7 @@
 #include "Battle/btlOrder.h"
 #include "Graphics/Effect/effMisc.h"
 #include "libc.h"
+#include "libm.h"
 #include "GameIds/charIds.h"
 #include "Graphics/Model/mdlEffectIds.h"
 #include "pcId.h"
@@ -103,7 +104,6 @@ void btlPacketResetUnit(BtlUnit* unit);
 u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 s16 btlUnitGetAnimIndex(BtlUnit* unit, u16 id);
-f32 func_0052ea18(f32 y, f32 x);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 btlUnitUpdateBackstepPacket(void* work);
@@ -1008,9 +1008,9 @@ u32 btlUnitUpdateMovement(BtlUnit* unit)
             f32 currentAngle;
             f32 magnitude;
 
-            targetAngle = gRadToDegFactor2 * func_0052ea18(facing.x, facing.z);
+            targetAngle = gRadToDegFactor2 * atan2f(facing.x, facing.z);
             RtQuatTransformVectors(&facing, &sPathForward, 1, &unit->rot);
-            currentAngle = gRadToDegFactor2 * func_0052ea18(facing.x, facing.z);
+            currentAngle = gRadToDegFactor2 * atan2f(facing.x, facing.z);
             turn = targetAngle - currentAngle;
             magnitude = fabs(turn);
             if (!(magnitude <= sBtlPathTurnEpsilon) && !(unit->stateFlags & BTLUNIT_ROTATE_FLAG_SNAP)) {
@@ -1666,7 +1666,7 @@ u32 btlUnitUpdateRotateTowardUnitPacket(void* work)
 
             if (x != 0.0f || z != 0.0f)
             {
-                angle = func_0052ea18(x, z) * gRadToDegFactor2;
+                angle = atan2f(x, z) * gRadToDegFactor2;
                 RtQuatRotate(&rot, &gBtlAxisY, angle, rwCOMBINEREPLACE);
                 if (!(unit->flags3 & BTLUNIT_FLAG3_NOROT))
                 {
@@ -2373,9 +2373,9 @@ u32 btlCommandGetPlacementCategory(BtlUnit* persona, BtlUnit* unit, s16 commandI
     }
     if (btlSkillIsPhysical(commandId) != 0)
     {
-        if (!(gBtlCommandRecords[commandId].flags & 0x200))
+        if (!(gBtlCommandRecords[commandId].flags & BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0))
         {
-            if (paired == 0 || (gBtlCommandRecords[commandId].flags & 1) == 0)
+            if (paired == 0 || (gBtlCommandRecords[commandId].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0)
             {
                 return 1;
             }
@@ -3188,7 +3188,7 @@ u32 btlUnitUpdateModelPacket(void* work)
                 setup = datGetPersonaModelKind(unit->charId);
                 if (setup & 2) {
                     unit->mdl->flags |= MDL_FLAG_UNK200;
-                } else if (setup & 4) {
+                } else if (setup & BTL_PERSONA_MODEL_CLEAR_SPECIAL_TRANSPARENCY) {
                     btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
                     packet->flags &= ~1;
                 }
@@ -3212,7 +3212,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         if (packet->flags & BTLUNIT_MODEL_LOAD_START_INVISIBLE) {
             unit->cols[0].a = 0;
         }
-        if (packet->flags & 1) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_SPECIAL_TRANSPARENCY) {
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_SPECIAL_TRANSPARENCY);
         }
         if (packet->flags & BTLUNIT_MODEL_LOAD_FULL_SHADOW) {
@@ -3226,7 +3226,7 @@ u32 btlUnitUpdateModelPacket(void* work)
         if (packet->flags & BTLUNIT_MODEL_LOAD_ADD_OBSTACLE) {
             btlTargetAddUnitObstacle(unit, NULL);
         }
-        if (packet->flags & 0x20) {
+        if (packet->flags & BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME) {
             u32 updating;
             u16 logicalId;
             s16 duration;
@@ -3439,7 +3439,7 @@ u32 btlUnitUpdateColorFadePacket(void* work)
              ((u32)unit->cols[BTLUNIT_COL_MAIN].a << 24 |
               (u32)unit->cols[BTLUNIT_COL_MAIN].b << 16));
         packet->startColor = color;
-        if (packet->flags & 1) {
+        if (packet->flags & BTLUNIT_COLORFADE_START_ALPHA_ZERO) {
             packet->startColor &= 0xffffff;
         }
         if (packet->flags & BTLUNIT_COLORFADE_START_OPAQUE) {

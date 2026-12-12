@@ -4,6 +4,14 @@
 #include "Utils.h"
 #include "Battle/battle.h"
 
+/* The file poll can fall through both remaining stages in the same update. */
+typedef enum BtlTargetCdState
+{
+    BTL_TARGET_CD_WAIT_FILE = 2,
+    BTL_TARGET_CD_MARK_BANK = 3,
+    BTL_TARGET_CD_READY = 4,
+} BtlTargetCdState;
+
 /* Command to voice bank mapping in btlEfficacyGetResultIndexForNyxSceneCue. */
 typedef enum BtlNyxSceneCue
 {

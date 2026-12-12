@@ -53,22 +53,8 @@ typedef struct GcCameraView
     f32 windowX; // 0x68
     f32 windowY; // 0x6c
 } GcCameraView;
-typedef struct PanelQuaternion {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} PanelQuaternion;
-typedef struct PanelTransform {
-    u8 pad_00[0x10];
-    PanelQuaternion rotation;
-    RwV3d translation;
-    RwV3d scale;
-    void* model;
-    f32 elapsed;
-    u8 color[4];
-} PanelTransform;
-extern void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform);
+
+extern void pscBuildModelMatrix(RwMatrix* output, const PscModel* transform);
 static const RwV3d sGcModelLightAxis = { 0.0f, 0.0f, 1.0f }; // 0068e0c8
 static const RwV3d sGcModelModelNormal = { 0.0f, 0.0f, 1.0f }; // 0068e0d8
 static const RwV3d sGcModelFlipAxis = { 0.0f, 1.0f, 0.0f }; // 0068e0e8
@@ -93,7 +79,8 @@ extern u16 gSflTileMeshIndices[];
 extern void func_004f1ed0(void* vertices, u32 count, void* matrix, u32 stride);
 extern void func_004f1fd0(u32 primitive, const void* indices, u32 count);
 extern void func_004f1f80(void);
-void sflResLoadGroundRasters(void* resource);
+struct SflGroundRasterResource;
+void sflResLoadGroundRasters(struct SflGroundRasterResource* resource);
 void sflResDestroyTutorialFiles(void);
 void sflResDestroyPersonaChangeSprite(void);
 
@@ -136,7 +123,7 @@ void pscModelDraw(PscModel* model)
         break;
     }
     matrix = RwMatrixCreate();
-    pscBuildModelMatrix(matrix, (const PanelTransform*)model);
+    pscBuildModelMatrix(matrix, model);
     if (model->flags & PSC_MODEL_REFRESH_COLORS)
     {
         pscPanelWriteVertexColors(lightQuad, model->color.c);
@@ -156,7 +143,7 @@ void pscModelDraw(PscModel* model)
             f = 255.0f * modeZeroModel->u.m01.b8[0].dir.y;
             tint.c[3] = (u8)f;
             pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
-            if (modeZeroModel->u.m01.arcanaGroup & 1)
+            if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
                 tint.c[0] = 0;
@@ -168,7 +155,7 @@ void pscModelDraw(PscModel* model)
             {
                 pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, model->color.c);
             }
-            if (modeZeroModel->u.m01.arcanaGroup & 1)
+            if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
                 tint.c[3] = 0;
@@ -209,7 +196,7 @@ void pscModelDraw(PscModel* model)
         tint.c[3] = (u8)f;
         pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, tint.c);
         tint = model->color;
-        if (modeZeroModel->u.m01.arcanaGroup & 1)
+        if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
         {
             tint.c[3] = 0;
         }
@@ -343,7 +330,7 @@ void pscModelDraw(PscModel* model)
     func_004f1ed0(lightQuad, 4, matrix, 3);
     func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
     func_004f1f80();
-    if (model->flags & 8)
+    if (model->flags & PSC_MODEL_TILE_MESH)
     {
         if (~model->tileMesh->flags & 1)
         {
@@ -656,7 +643,7 @@ void gcmBuildTileIndices(void)
 
 /* Builds the matrix of a panel model from its transform (scale, rotation, translation), relative to the main camera's frame. */
 // FUN_0020ca90
-void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
+void pscBuildModelMatrix(RwMatrix* output, const PscModel* transform)
 {
     const RwV3d* cameraScale;
     RwMatrix* rotation;
@@ -686,9 +673,9 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
 
     aspectRatio = (f32)viewport.width * cameraScale->y /
                   ((f32)viewport.height * cameraScale->x);
-    scale.x = transform->scale.x;
-    scale.y = aspectRatio * transform->scale.y;
-    scale.z = transform->scale.z;
+    scale.x = transform->axisScale.x;
+    scale.y = aspectRatio * transform->axisScale.y;
+    scale.z = transform->axisScale.z;
     RwMatrixScale(output, &scale, 0);
 
     rotation = RwMatrixCreate();
@@ -696,13 +683,13 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
              (transform->rotation.x * transform->rotation.x +
               transform->rotation.y * transform->rotation.y +
               transform->rotation.z * transform->rotation.z +
-              transform->rotation.w * transform->rotation.w);
+              transform->rotationW * transform->rotationW);
     scaledX = transform->rotation.x * factor;
     scaledY = transform->rotation.y * factor;
     scaledZ = transform->rotation.z * factor;
-    xw = scaledX * transform->rotation.w;
-    yw = scaledY * transform->rotation.w;
-    zw = scaledZ * transform->rotation.w;
+    xw = scaledX * transform->rotationW;
+    yw = scaledY * transform->rotationW;
+    zw = scaledZ * transform->rotationW;
     xx = transform->rotation.x * scaledX;
     yy = transform->rotation.y * scaledY;
     zz = transform->rotation.z * scaledZ;
@@ -726,10 +713,10 @@ void pscBuildModelMatrix(RwMatrix* output, const PanelTransform* transform)
 
     RwMatrixTransform(output, rotation, rwCOMBINEPOSTCONCAT);
     RwMatrixDestroy(rotation);
-    RwMatrixTranslate(output, &transform->translation, 2);
-    if (transform->model != NULL)
+    RwMatrixTranslate(output, &transform->position, 2);
+    if (transform->frame != NULL)
     {
-        RwMatrixTransform(output, RwFrameGetLTM(transform->model), rwCOMBINEPOSTCONCAT);
+        RwMatrixTransform(output, RwFrameGetLTM(transform->frame), rwCOMBINEPOSTCONCAT);
     }
 }
 
@@ -851,7 +838,7 @@ typedef struct PanelCameraFrame
  * and lights each from the mesh's light position (specular = pow6 * specularWeight, diffuse = clamped *
  * diffuseWeight). */
 // FUN_0020cf20
-void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
+void pscModelBuildTileVertices(PanelTileMesh* mesh, PscModel* transform)
 {
     RwV3d* cameraPosition;
     RwV3d lightAxis;
@@ -884,7 +871,6 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
     u8 shade;
     f32 af;
     f32 scaled;
-    PanelTileMesh* mesh = (PanelTileMesh*)destination;
 
     lightAxis = sGcModelLightAxis;
     view = (PanelCameraFrame*)kwlnGetMainCamera();
@@ -896,14 +882,14 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
     pscBuildModelMatrix(cam, transform);
     RwV3dTransformVector(&modelNormal, &modelNormal, cam);
     lightPosition = mesh->lightPosition;
-    if (transform->model != NULL)
+    if (transform->frame != NULL)
     {
-        RwV3dTransformPoint(&position, &transform->translation,
-                            RwFrameGetLTM(transform->model));
+        RwV3dTransformPoint(&position, &transform->position,
+                            RwFrameGetLTM(transform->frame));
     }
     else
     {
-        position = transform->translation;
+        position = transform->position;
     }
     dot = modelNormal.x * (cameraPosition->x - position.x) + modelNormal.y * (cameraPosition->y - position.y) +
           modelNormal.z * (cameraPosition->z - position.z);
@@ -913,7 +899,7 @@ void pscModelBuildTileVertices(void* destination, PanelTransform* transform)
         RwMatrixRotate(cam, &flipAxis, 180.0f, 1);
         mesh->flags |= 1;
     }
-    rgba = transform->color;
+    rgba = transform->color.c;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 100.0f;

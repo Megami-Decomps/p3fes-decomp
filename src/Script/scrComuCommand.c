@@ -991,7 +991,6 @@ void evtWorkSetJumpFrame(EvtEventWork* work, u32 frame)
 }
 
 /* Resets the event main task's work block (limit 0x21c frames) while keeping the debug menu's window slots. */
-// Provisional name: never ran, 'event work block' and the paused state are read from the body and its only caller (the event viewer)
 // FUN_00361070
 void evtWorkReset(EvtEventWork* work)
 {

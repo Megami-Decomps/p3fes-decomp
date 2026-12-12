@@ -306,8 +306,8 @@ void* comuTimerStepCheckAppointment(KwlnTask* task)
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepAppointmentCancelEvent;
         } else {
-            K_ASSERT(comuSasoiMakeInvitationNoDate(linkId) != 0, 0x249);
-            K_ASSERT(comuSasoiCommitInvitationAlt() != 0, 0x24b);
+            K_ASSERT(comuSasoiRebuildInvitation(linkId) != 0, 0x249);
+            K_ASSERT(comuSasoiRecommitInvitation() != 0, 0x24b);
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepAsaHolidayMeeting;
         }

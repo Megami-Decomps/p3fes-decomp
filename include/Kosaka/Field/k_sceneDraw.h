@@ -16,6 +16,7 @@ RwRGBAReal* K_Scene_GetFldAmbLightColor(void);
 RwRGBAReal* K_Scene_GetFldDirLightColor(void);
 RwMatrix* K_Scene_GetFldDirLightMat(void);
 RwRGBAReal* K_Scene_GetCharDirLightColor();
+RwRGBAReal* K_Scene_GetResDirLightColor(u16 resTypeId);
 u32 K_Scene_IsRandomDungeonFloor(void);
 u32 K_Scene_IsBossFloor(void);
 void K_Scene_SetShouldSortChars(u32 shouldSortChars);

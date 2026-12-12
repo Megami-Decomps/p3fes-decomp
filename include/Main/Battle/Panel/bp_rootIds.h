@@ -15,6 +15,15 @@
 #define BCM_PANEL_LIST_OPERATION 0x04u
 #define BCM_PANEL_LIST_PERSONA 0x08u
 
+/* Party panel lifetime and selection. */
+typedef enum BppMainFlag
+{
+    BPP_MAIN_FLAG_HAS_SELECTED_UNIT = 0x1,
+    BPP_MAIN_FLAG_ENTRIES_CREATED = 0x2,
+    BPP_MAIN_FLAG_DETAIL_ACTIVE = 0x4,
+    BPP_MAIN_FLAG_ENABLED = 0x80,
+} BppMainFlag;
+
 /* BppMainWork.flags: bppMainUpdate slides out when any of these bits is set. */
 #define BPP_MAIN_FLAG_HIDE_FOR_COMMAND 0x10u // Provisional name: the r2 R1 trace ties this to the order view, not to command choice.
 #define BPP_MAIN_FLAG_HIDE_FOR_ANALYZE 0x20u // Provisional name: the setter/clearer indicate Analyze, but the pair did not run in the traces.
@@ -32,7 +41,9 @@ typedef enum BcmPanelFlag
 {
     BCM_PANEL_FLAG_BUILT = 0x1,
     BCM_PANEL_FLAG_TAB_TRANSITION = 0x2,
-    BCM_PANEL_FLAG_OVERLAY_ANIMATING = 0x8
+    BCM_PANEL_FLAG_DRAW_OPERATION_TAIL = 0x4,
+    BCM_PANEL_FLAG_OVERLAY_ANIMATING = 0x8,
+    BCM_PANEL_FLAG_HIDE_RUSH_HINT = 0x10,
 } BcmPanelFlag;
 
 typedef enum BcmPanelMode
@@ -67,9 +78,12 @@ typedef enum BpEffectOption
 {
     BP_EFFECT_CRITICAL = 0x1,
     BP_EFFECT_WEAK = 0x2,
+    BP_EFFECT_MISS_GLYPH = 0x4,
+    BP_EFFECT_BLOCK_GLYPH = 0x8,
     BP_EFFECT_HP_DELTA = 0x10,
     BP_EFFECT_SP_DELTA = 0x20,
-    BP_EFFECT_DOWN_GLYPH = 0x40
+    BP_EFFECT_DOWN_GLYPH = 0x40,
+    BP_EFFECT_ALL_CANDIDATES_SKILL = 0x80, // Skill targeting kind 1 or 2; not the number of hits.
 } BpEffectOption;
 
 #define BP_PALETTE_FLAG_HAS_COLORS 0x1
@@ -98,7 +112,9 @@ typedef enum BpRootFlag
     BP_ROOT_FLAG_ANALYZE_OPEN = 0x100,
     BP_ROOT_FLAG_LOADING_RESOURCES = 0x400,
     BP_ROOT_FLAG_FUSION_SPELL_MESSAGE = 0x1000,
-    BP_ROOT_FLAG_ANALYZE_REQUESTED = 0x2000
+    BP_ROOT_FLAG_ANALYZE_REQUESTED = 0x2000,
+    BP_ROOT_FLAG_INTRO_CONFIGURED = 0x4000,
+    BP_ROOT_FLAG_WAIT_INTRO_EFFECT = 0x8000,
 } BpRootFlag;
 
 typedef enum BpRushFlag
@@ -122,5 +138,24 @@ typedef enum BseFlag
     BSE_FLAG_SELECTION_PENDING = 0x1,
     BSE_FLAG_CANCELLED = 0x2
 } BseFlag;
+
+typedef enum BcmWheelDrawMask
+{
+    BCM_WHEEL_DRAW_SLOT_A = 0x1,
+    BCM_WHEEL_DRAW_SLOT_B = 0x2,
+} BcmWheelDrawMask;
+
+typedef enum BpPersonaFlag
+{
+    BP_PERSONA_FLAG_HAS_STATUS_TASK = 0x1,
+    BP_PERSONA_FLAG_STATUS_CHECK_PENDING = 0x2,
+} BpPersonaFlag;
+
+/* Logical edges after the frame flips. */
+typedef enum BpQuadEdge
+{
+    BP_QUAD_EDGE_BOTTOM = 2,
+    BP_QUAD_EDGE_TOP_RIGHT = 4,
+} BpQuadEdge;
 
 #endif

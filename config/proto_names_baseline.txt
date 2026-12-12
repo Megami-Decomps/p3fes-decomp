@@ -1,7 +1,5 @@
 # proto_names.py: functions whose declarations disagree on a real parameter name: `function position name1/name2`.
 # A debt list: it may only shrink (python tools/proto_names.py lint --gate; --update rewrites it from the tree).
-AfPackStartSections 0 node/work
-AfPackUpdate 0 pack/work
 Comu_FindEventFlag 0 a/eventId
 Comu_MarkLinkCalled 0 linkId/socialLink
 Comu_StartFieldEventSeq 0 eventId/value0
@@ -14,13 +12,10 @@ FUN_004c2f30 0 dst/out
 FUN_004c6be0 1 basis/in
 FUN_004c6be0 2 matrix/source
 FUN_004f1780 1 enabled/lock
-FUN_0052e6d8 0 angle/value
-FUN_0052e878 0 angle/value
 FldRc_PollPayloadReaders 0 res/resource
 FldRc_ScaleMaterialColors 0 fieldData/resource
 H_Cdvd_FileContextFree 0 context/contextData
 H_Cdvd_SlotSeek 0 result/resultData
-H_Cdvd_StartAfsLoad 1 name/path
 H_Cdvd_StreamAttachCacheEntry 1 slot/slotData
 H_Cdvd_StreamContextFree 0 context/contextData
 H_Cdvd_StreamOpenByPath 1 name/path
@@ -61,7 +56,6 @@ K_SceneDraw_SetScreenQuadMaterial 1 index/quadIndex
 K_Support_IsSupporterReady 0 supporterTask/task
 K_VPad_FreeAllFieldResourceNodes 0 enabled/releaseResources
 K_VPad_FreeAllFieldTaskNodes 0 enabled/releaseResources
-K_VPad_InstallFieldScript 0 request/value
 MT_Scene_BeginResPathAnimById 0 resId/resTypeId
 MT_Scene_CreateResType06 2 mode/param
 MT_Scene_DrawEffectsSorted 0 head/resListHead
@@ -163,7 +157,6 @@ Y_StParts_StepEneAroundTarget 1 target/targetSlot
 Y_StParts_SwitchRouteChaseTarget 1 enemyRow/slot
 Y_StParts_UpdateEneChaseStatesAlt 0 enemyRow/slot
 Y_StParts_WaveVertexCallback 0 arg/particleArg
-acos 0 value/x
 acosf 0 value/x
 bpRootShowRoundUpDialog 0 charId/id
 bpTexGetFrameRaster 0 frame/frameData
@@ -181,11 +174,8 @@ btlCameraAdvanceKeyframes 1 deltaTime/step
 btlCameraBuildTargetOnlyFrames 1 first/firstScale
 btlCameraUnitAnimFinished 1 unit/unitPtr
 btlCommandIsMovement 2 allowMove/third
-btlEffectAllocEntry 0 pool/resource
 btlEffectCreateCrossfadePacket 0 mode/type
 btlEffectFormatSkillBedPath 0 skillId/value
-btlEffectFreeEntry 0 pool/resource
-btlEffectFreeEntry 1 entry/node
 btlFormationCreatePacket 2 target/targetUnit
 btlFormationDrawEntries 0 formation/work
 btlFormationSetSlot 0 formation/state
@@ -245,16 +235,6 @@ datSaveWornEquipment 1 dstIndex/dstSlot
 datScheduleComuEvent 2 record/values
 datSetOldFatigueCounter 1 fatigueCounter/oldFatigueCounter
 datSetScenarioIndex 0 arg/value
-effAfterCreateRibbon 1 material/ribbonMaterial
-effAfterDestroyTrail 0 queue/workData
-effAfterInitTrail 0 outputData/queue
-effAfterInitTrail 1 configData/sectionConfig
-effAfterQueuePush 1 pointA/position
-effAfterSectionTurnFactor 0 data/queue
-effAfterSectionTurnFactor 1 index/section
-effAfterSideSegmentLength 0 data/queue
-effAfterSideSegmentLength 1 index/section
-effAfterSideSegmentLength 2 side/vectorSet
 evtCustomEventDetachModel 1 index/slot
 evtCustomEventGetPackModel 2 outValue/size
 evtCustomEventHiruSasoiMessageIndex 0 kind/messageSet
@@ -350,10 +330,6 @@ frFontRasterDrawGlyph 1 y/yFixed
 frFontSetListMode 0 line/list
 frFontSetListRevealStep 0 line/list
 frFontSetListSlot 0 line/list
-func_00173220 0 id/value
-func_002d1de0 0 out/rotation
-func_002d1de0 1 a/from
-func_002d1de0 2 b/to
 func_00464020 0 collision/world
 func_00464020 3 data/param
 func_00464120 0 atomic/collision
@@ -378,7 +354,6 @@ func_0057f768 0 data/params
 gcPoseBuildRandomPositionControlPoints 0 pose/state
 gcPoseBuildRandomRotationControlPoints 0 pose/state
 gcResRequestPersonaCardTexture 0 id/value
-h_campStatusDrawEntering 2 persona/personaData
 h_campStatusDrawSkillValues 2 bonus/preview
 h_campStatusDrawSkillValues 4 alpha/fade
 h_campStatusDrawStatValues 2 bonus/preview
@@ -440,10 +415,9 @@ primCircleLine3D 3 mat/sourceMatrix
 primCircleLine3D 4 preserveState/saveAndRestoreRenderState
 primCylinderLine3D 4 saveAndRestoreRenderState/setStates
 primSphereLine3D 3 preserveState/saveAndRestoreRenderState
-printf 0 fmt/format/message/text
+printf 0 fmt/format
 psModelSetPersona 0 object/task
 psModelSetPersona 1 personaId/value
-pscModelBuildTileVertices 1 model/transform
 pscModelDraw 0 frame/model/panel
 pscModelInitQuadVertices 0 dst/quad
 pscModelSetAxisScale 0 panel/work
@@ -480,5 +454,3 @@ uttmxIsCutInLoaded 0 resourceTask/task
 uttmxSetCutInColorOffset 0 resourceTask/task
 uttmxSetCutInColorOffset 1 index/slot
 uttmxStartCutIn 0 resourceTask/task
-vsprintf 0 buffer/text
-vsprintf 1 fmt/format

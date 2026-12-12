@@ -146,7 +146,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     break;
   case EVT_CARD_PHASE_FLASH:
     evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_FLASH);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, 4);
+    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD);
     card->slide = 0;
     card->phase = 11;
     break;
