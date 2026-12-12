@@ -33,7 +33,7 @@ Identity (`id`, recomputed from the row by `identity()`; a row whose id differs 
     verdict  verdict:<addr8>                                   a ledger verdict (right / wrong / partly / unverifiable) or a promotion
     manual   manual:<n>                                        a row nothing renders: an instruction or a case for a person
 
-Status (the lifecycle; the renderer writes `approved` rows only):
+Status (the renderer writes approvals, including MEDIUM policy holds with `--provisional-held`):
 
     approved           reviewed, the bar met (HIGH: two independent kinds of evidence; MEDIUM only where the owner allowed provisional names)
     held               reviewed but waits for something outside the row (an owner decision, another lane's header, a missing observation)
@@ -163,6 +163,11 @@ def site_hash(lines) -> str:
 
 
 # ------------------------------------------------------------------------------------------------------------- validation
+def reason(row):
+    """MEDIUM constants in v1 review sheets store their why as evidence text."""
+    return row.get("why") or " | ".join(e["text"] for e in row.get("evidence", []) if e.get("kind") != "none")
+
+
 def _statement(row, key, problems, required=False):
     text = (row.get(key) or "").strip()
     if required and len(text) < 8:
@@ -234,6 +239,7 @@ def validate_row(row: dict) -> list[str]:
                 p.append(str(exc))
             if row.get("confidence") == "medium":
                 _statement(row, "unsure", p, required=True)
+                _statement(row, "missing", p, required=True)
             if row.get("confidence") == "low":
                 p.append("a LOW row is never approved")
         if k in ("family", "rule") and not str(row.get("text", "")).strip():

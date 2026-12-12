@@ -97,9 +97,12 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
    prov_upstream_unreviewed `upstream-map` names (somebody else's naming) with no `right` verdict in config/name_reviewed.txt
    prov_known_wrong     names that ledger judges `wrong` or `partly` and that are still in the tree
 
-Informational, not ratcheted: the enumerators and `#define` constants the enums lanes marked provisional (a comment that starts with
-`Provisional name: <what is unsure>`: `provisional_decl_tags`; they have no registry line; a trailing tag inside a struct is a field tag and a
-full-line tag above a provisional data object's declaration is a data tag, neither is counted there), the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
+  provisional constants (config/enum_sources.txt, docs/provisional-enums.md)
+   enum_provisional       identifier uses outside comments and strings, counted per constant and file
+   enum_provisional_defs  definitions; one per constant, including object-like macros
+   Both may rise only by converting literals to those very names (against --enum-base, default HEAD).
+
+Informational, not ratcheted: the tables the C defines for a retail address (`data_table`: `static T x[] = {..}; // 006a99d0`), the bytes
 of `unk_`/`pad` fields, the inferred names by evidence kind, the retail source files no file of ours carries (needs P3_RETAIL_ELF).
 
 Usage:
@@ -144,6 +147,8 @@ import magic_owner as MO  # noqa: E402
 sys.path.insert(0, str(TOOLS))
 import srcunits as SU  # noqa: E402
 import provisional as PV  # noqa: E402
+import provisional_enums as PE  # noqa: E402
+import txn  # noqa: E402
 
 BASELINE = REPO / "config" / "readability_baseline.json"
 REVIEWED = REPO / "config" / "name_reviewed.txt"
@@ -1132,6 +1137,8 @@ CATEGORIES = [
     ("untyped_callback_param", "types", "void* payload parameters of callbacks (idiomatic C: informational)", False),
     ("magic_key", "numbers", "magic number keys (expression/parameter with >= 3 literal sites)", True),
     ("magic_site", "numbers", "magic number sites", True),
+    (PE.USES, "numbers", "uses of provisional constants (identifier tokens)", True),
+    (PE.DEFS, "numbers", "provisional constant definitions (enumerators and macros)", True),
     ("magic_accepted_key", "numbers", "magic keys accepted as numeric (config/magic_accepted.txt; informational)", False),
     ("magic_accepted_site", "numbers", "magic number sites of accepted keys (informational)", False),
     ("raw_byte_offset", "offsets", "byte-pointer literal offsets", True),
@@ -1268,7 +1275,7 @@ def weak_reason(evidence: str) -> bool:
     return (not text) or len(text) < 8 or bool(FORWARD_REASON.match((evidence or "").strip())) or "no function-level reason" in text
 
 
-def aggregate(raw, units_n, owners=None, owner_rule="anchor"):
+def aggregate(raw, units_n, owners=None, owner_rule="anchor", enums=None):
     """raw -> {"rows": {entity: {cat: n}}, "totals": {cat: n}, "tree": {...stats...}, "identities": {...}}.
 
     `owners`: {identity: entity} persisted magic-key owners (None: read config/readability_identities.txt; {} none). `owner_rule` "anchor" is the shared
@@ -1556,7 +1563,12 @@ def aggregate(raw, units_n, owners=None, owner_rule="anchor"):
             else:
                 rows["(unattributed)"]["prov_upstream_unreviewed"] += 1
     tree["name_classes"] = dict(classes)
-    tree["provisional_decl_tags"] = len(PV.collect_decl_tags(REPO))
+    entries, problems = enums if enums is not None else PE.scan(txn.Tree(REPO))
+    tree["enum_problems"] = problems
+    tree["provisional_decl_tags"] = sum(e.cls == PV.CLASS and bool(e.declaration) for e in entries.values())
+    for cat, ident, (rel, line, col) in PE.objects(entries):
+        add(cat, rel, 1, f"{line}:{col} {ident.split('#')[1]}")
+        track(cat, ident, rel)
     rec_file = REPO / "config" / "symbols_recovered.txt"
     if rec_file.is_file():
         tree["recovered_data_symbols"] = sum(1 for ln in rec_file.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -1646,7 +1658,7 @@ def snapshot(res):
 
 def write_baseline(snap):
     meta = {"version": 1, "clang": CLANG_PIN, "min_fn_lines": MIN_FN_LINES,
-            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; fn_provisional, data_provisional and field_provisional may rise only by converting placeholders / unk_ fields (docs/naming.md). `--update` lowers it, never raises it (a provisional count follows the unknowns it replaced)."}
+            "note": "Readability ratchet (tools/readability.py --gate): a count may only fall; provisional counts may rise only by converting placeholders, unk_ fields or literals (docs/naming.md). `--update` lowers it, never raises it (a provisional count follows the unknowns it replaced)."}
     lines = ["{"]
     lines.append('  "version": %d,' % meta["version"])
     lines.append('  "clang": "%s",' % meta["clang"])
@@ -1708,7 +1720,20 @@ def _rise_text(key, v, base_row, snap_row):
         v, base_row.get(key, 0), sum(conv.values()), " + ".join("%d %s" % (n, src) for src, n in conv.items()))
 
 
-def compare_ids(cur, base):
+def enum_caps(base, ids, base_ids, credits):
+    """Give each proven literal conversion to its own unit, area and total only."""
+    if not credits:
+        return base
+    caps = {"totals": dict(base["totals"]), "areas": {a: dict(c) for a, c in base["areas"].items()},
+            "units": {u: dict(c) for u, c in base["units"].items()}}
+    for cat, ident, unit, extra in PE.rises(ids, base_ids):
+        n = min(extra, credits.get(ident, 0))
+        for row in (caps["totals"], caps["areas"].setdefault(area_of(unit), {}), caps["units"].setdefault(unit, {})):
+            row[cat] = row.get(cat, 0) + n
+    return caps
+
+
+def compare_ids(cur, base, enum_credits=None):
     """The identity half of the ratchet (tools/magic_owner.py). -> (failures, warnings).
 
     * a magic key (identity = callee / function by guest address, struct + field, global) that is NOT in the baseline is new debt, and so is a key that
@@ -1726,6 +1751,10 @@ def compare_ids(cur, base):
                 ident, entity, n, " (a rename of %s? `readability.py --rekey OLD=NEW`)" % hints[0] if hints else ""))
         elif n > bm[ident][1]:
             fails.append("magic key %s (%s): %d sites > baseline %d" % (ident, entity, n, bm[ident][1]))
+    for cat, ident, entity, extra in PE.rises(cur, base):
+        missing = extra - (enum_credits or {}).get(ident, 0)
+        if missing > 0:
+            fails.append(f"{cat} {ident} ({entity}): +{missing} without a literal conversion to this constant (check --enum-base)")
     unbacked, _spent = MO.object_credits(cur, base, area_of)
     for cat, lst in sorted(unbacked.items()):
         for ident, entity, n, why in lst:
@@ -1733,7 +1762,7 @@ def compare_ids(cur, base):
     return fails, warns
 
 
-def compare(snap, base, ids=None, base_ids=None):
+def compare(snap, base, ids=None, base_ids=None, enum_credits=None):
     """-> (failures, warnings, improvements): lists of text lines.
 
     A count may only fall, except a CONVERTS category (`fn_provisional`, `data_provisional`, `field_provisional`), which may rise by as many as its source categories fell.
@@ -1756,7 +1785,7 @@ def compare(snap, base, ids=None, base_ids=None):
             if v > _cap(k, bu, c):
                 warns.append("unit %s %s: %s" % (u, k, _rise_text(k, v, bu, c)))
     if ids is not None and base_ids is not None:
-        f2, w2 = compare_ids(ids, base_ids)
+        f2, w2 = compare_ids(ids, base_ids, enum_credits)
         fails += f2
         warns += w2
     return fails, warns, better
@@ -1851,12 +1880,14 @@ def render(res, base, vendor=None, retail=None):
     w("# Readability census")
     w("")
     w("*Generated by `python tools/readability.py --write-docs`: do not edit by hand. The counts are the ones `python tools/readability.py --gate`")
-    w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional` / `data_provisional` / `field_provisional`, which rise only as placeholders and `unk_` fields are converted into provisional names (docs/naming.md).*")
+    w("ratchets (`config/readability_baseline.json`, `ninja readability`): provisional counts may rise only by converting placeholders, `unk_` fields or literals (docs/naming.md). Other ratcheted counts may only fall.*")
     w("")
     w("*Ratchet identity (`tools/magic_owner.py`, `config/readability_identities.txt`): a magic key is counted in the row of the file that declares it (a struct's")
     w("definition, a callee's, function's or global's definition: its owner is persisted, so removing a literal never moves a key to another unit or area); the gate")
     w("also compares by identity (a new key, or a key that gained sites, fails even when another key fell by as much) and accepts a provisional name only through")
     w("the old -> new transition of its own object in the same area.*")
+    w("")
+    w("[Provisional constants](provisional-enums.md): `enum_provisional` counts written uses, including macro bodies, stores, 0/1 and composite masks, not comments, strings or repeated expansions. `enum_provisional_defs` counts declarations. Neither has a measured hours rate. A new use needs a literal converted to that constant in that file; a new definition needs a conversion to that name. Run `python tools/readability.py --update` before committing (or give `--enum-base REF` for the before tree). Promotion lowers both counts. `python tools/provisional.py enums --check` detects stale use locations; regenerate with `python tools/provisional.py enums`.")
     w("")
     w("The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,")
     w("measured. Scope: %d first-party source units (%s non-blank lines of C in `src/` plus %d first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section)." % (
@@ -1927,7 +1958,7 @@ def render(res, base, vendor=None, retail=None):
     w("| integer sites that already use an enumerator or a macro (`named_sites`) | %s |" % fmt(tot.get("named_sites", 0)))
     lit_all = tot.get("magic_site", 0)
     w("| magic-number sites whose key already has named constants (`magic_with_name_peer`: renaming is mechanical) | %s of %s |" % (fmt(tot.get("magic_with_name_peer", 0)), fmt(lit_all)))
-    w("| enumerators and `#define` constants marked provisional (a comment starting `Provisional name:`; enums lanes, no registry line; not ratcheted) | %s |" % fmt(tree.get("provisional_decl_tags", 0)))
+    w("| [provisional constants](provisional-enums.md) (definitions / uses) | %s / %s |" % (fmt(tot.get(PE.DEFS, 0)), fmt(tot.get(PE.USES, 0))))
 
     tiers = tree.get("inferred_tiers", {})
     w("| `inferred` names by evidence | %s |" % ", ".join("%s %s" % (k, fmt(v)) for k, v in sorted(tiers.items(), key=lambda kv: -kv[1])))
@@ -2281,7 +2312,8 @@ def census(args):
         for p, e in errors:
             print("readability: parse failed: %s: %s" % (p, e), file=sys.stderr)
     args.census_records = raw            # `--migrate-owners` reads them again: one walk, not two
-    return aggregate(raw, units_n), errors
+    args.enums = PE.scan(txn.Tree(REPO))
+    return aggregate(raw, units_n, enums=args.enums), errors
 
 
 def write_identities(ids):
@@ -2594,6 +2626,7 @@ def main(argv=None):
     ap.add_argument("--gate", action="store_true", help="exit 1 when a count rose above config/readability_baseline.json")
     ap.add_argument("--update", action="store_true", help="lower the baseline to the current counts (never raises)")
     ap.add_argument("--init", action="store_true", help="write the baseline from the current counts")
+    ap.add_argument("--enum-base", default="HEAD", help="before revision for provisional literal conversions (default HEAD)")
     ap.add_argument("--adopt", metavar="CATEGORY[,CATEGORY]",
                     help="add NEW ratcheted categories (not in the baseline yet) at their current counts; refuses a category the baseline has")
     ap.add_argument("--write-docs", action="store_true", help="regenerate docs/readability.md")
@@ -2676,23 +2709,53 @@ def main(argv=None):
             print("readability: no baseline yet: --init first")
             return 1
         try:
-            new = adopted(snap, base, [k for k in args.adopt.split(",") if k])
+            keys = [k for k in args.adopt.split(",") if k]
+            new = adopted(snap, base, keys)
+            enum_keys = set(keys) & {PE.USES, PE.DEFS}
+            if enum_keys:
+                if enum_keys != {PE.USES, PE.DEFS} or not base_ids or ids_problems or res["tree"]["enum_problems"]:
+                    raise ValueError("adopt both enum categories together on a clean registry and identities file")
+                write_identities({**base_ids, **{k: ids.get(k, {}) for k in enum_keys}})
         except ValueError as exc:
             print("readability: %s" % exc)
             return 1
         write_baseline(new)
         print("readability: adopted %s into %s" % (args.adopt, BASELINE.relative_to(REPO)))
         return 0
+    credits = {}
+    if args.gate or args.update:
+        entries, problems = args.enums
+        if not base_ids and (ids.get(PE.DEFS) or (base or {}).get("totals", {}).get(PE.DEFS)):
+            print(f"readability: missing {MO.IDENTITIES} for provisional constants")
+            return 1
+        if problems or ids_problems:
+            for name, msg in problems:
+                print(f"provisional: {name}: {msg}")
+            for msg in ids_problems:
+                print(f"{MO.IDENTITIES}: {msg}")
+            return 1
+        tree = txn.Tree(REPO)
+        if PE.stage_index(tree, entries) and not args.update:
+            print(f"stale {PE.INDEX}: run python tools/provisional.py enums")
+            return 1
+        if base is not None and base_ids is not None:
+            try:
+                credits = PE.credits(tree, entries, ids, base_ids, args.enum_base)
+            except (ValueError, OSError) as exc:
+                print(f"provisional conversion check: {exc}")
+                return 1
+            base = enum_caps(base, ids, base_ids, credits)
     if args.update:
         if base is None:
             print("readability: no baseline yet: --init first")
             return 1
-        fails, warns, better = compare(snap, base, ids, base_ids)
+        fails, warns, better = compare(snap, base, ids, base_ids, credits)
         if fails:
             print("readability: refusing to update, counts rose:")
             for f in fails[:40]:
                 print("  " + f)
             return 1
+        txn.Transaction(tree, [PE.INDEX]).commit()
         write_baseline(lowered(snap, base))
         write_identities(MO.lowered_ids(ids, base_ids) if base_ids is not None else ids)
         print("readability: baseline lowered (%d totals fell)" % len(better))
@@ -2709,8 +2772,7 @@ def main(argv=None):
             for pr in accepted_problems:
                 print("  " + pr)
             return 1
-        fails, warns, better = compare(snap, base, ids, base_ids)
-        fails += ["%s: %s" % (MO.IDENTITIES, m) for m in ids_problems]
+        fails, warns, better = compare(snap, base, ids, base_ids, credits)
         if base_ids is None:
             warns.append("%s is missing: the ratchet runs on counts only (no per-key / per-object identity); python tools/readability.py --migrate-owners adopts it" % MO.IDENTITIES)
         for key, kept, derived in res["tree"].get("magic_owner_drift", [])[:5]:

@@ -90,11 +90,11 @@ when a checkout is missing the corresponding class simply finds nothing.
 
 ## Provisional names
 
-*Provisional names (functions, data objects and struct fields) are the project's best reading, not settled names: a modder should read the
+*Provisional names (functions, data objects, struct fields and enum constants) are the project's best reading, not settled names: a modder should read the
 `// Provisional name:` comment (or run `python tools/provisional.py list`) and see what is unsure before building on one.*
 
 The source has to read like source before every name is settled, so a reviewer's confidence decides what is done with a proposed name
-(owner decision, 12/10; extended from functions to data objects and struct fields the same day):
+(owner decision, 12/10; extended to enum constants on 12/12):
 
 | review confidence | what the project does |
 | --- | --- |
@@ -103,7 +103,7 @@ The source has to read like source before every name is settled, so a reviewer's
 | LOW | not applied: the function keeps its placeholder |
 
 The name is an ordinary identifier. It carries no `Maybe`/`Prov`/`Guess` marker, because a marker would have to be edited out of every caller when
-the name is promoted and would make the identifier something a reader skips. The doubt lives in three places, and `python tools/name_audit.py --gate`
+the name is promoted and would make the identifier something a reader skips. For functions and data the doubt lives in three places, and `python tools/name_audit.py --gate`
 (`ninja names`, so every gate) fails when they disagree ([tools/provisional.py](../tools/provisional.py) is the shared module):
 
 1. **the registry line** in `config/name_sources.txt`, class `provisional`:
@@ -131,19 +131,14 @@ What the gate checks, both directions: the line parses and its parts are stateme
 well-formed tag directly above its marker whose text equals `unsure:`; the ledger row exists with `provisional medium <lane>` and the registry's
 address. Conversely: a tag on a function whose registry class is not `provisional`, a tag that is not directly above a marker (inside a body, under
 the marker, in a header), and a `provisional` ledger row for a name the registry calls something else all fail. The registry class is for
-**functions and data objects** (the next sections), and `config/field_sources.txt` for **struct fields** (below). The enums lanes mark a MEDIUM enumerator or `#define` constant with the same words: a comment that STARTS with
-`Provisional name: <what is unsure>` on the member's own line (trailing `/* .. */` or `// ..`, the rest of the comment may describe it), e.g.
-`MDL_SHADOW_FLAG_SMOOTH_LIGHT (1 << 1) // Provisional name: "smooth" is the slerp with shadowLightBlend vs snapping (one function). 0x02. ..`.
-Constants are not registry names, so they have no registry line or ledger row and the gate does not check them (it never mistakes them for a
-function tag: a function's tag is a line of its own directly above a `// FUN_` marker); the census counts them (`provisional_decl_tags`), and the lane
-that promotes one deletes the `Provisional name:` sentence from its comment. A trailing comment inside a struct body is a field tag and a full-line
-tag above the declaration of a provisional data object is a data tag (both below), never an enumerator tag.
+**functions and data objects** (the next sections). Struct fields have `config/field_sources.txt`, [constants](#provisional-enum-constants)
+have `config/enum_sources.txt`; neither has an address or a ledger row.
 
 How the other tools read it:
 
 * `tools/name_truth.py` treats a provisional name like an `inferred` one: the `unit`, `outlier`, `role` and P4 checks look at the name and the code, not
   the class, and the `reason` check reads the `why` part as the reason. Its report counts them.
-* `tools/readability.py` counts the enumerator and constant tags apart (`provisional_decl_tags`, informational) and a provisional function in `fn_provisional` (a subset of `fn_named`: it is a real name, no longer a placeholder, not yet
+* `tools/readability.py` counts provisional constants separately (see below) and a provisional function in `fn_provisional` (a subset of `fn_named`: it is a real name, no longer a placeholder, not yet
   a settled one; `docs/readability.md` shows the column) and never as `fn_placeholder`; the tag is not a comment about the function (it does not make a
   function "documented"). A provisional data object is counted in `data_provisional` (a subset of `data_named`) and a provisional struct field in
   `field_provisional` (a subset of `fields_named`), each per declaration site. The ratchet, one rule for the three kinds: **the unknown counts may only
@@ -163,6 +158,22 @@ context suggests (`IsStartBlocked`, `OnLoop`, `FreeWorkMemory`, `IntroMode`): a 
 did, and a provisional name's `unsure:` is where such a guess belongs, not the identifier. Round 5 examples: `bpRootReturn0` / `bpResReturn0`
 (the constant the callee returns, not "is start blocked"), `bpResSetUnused006c` (the member written, not "intro mode"), `H_NoopOneArg`,
 `evtMenuBeforeDeleteChildNoop`, `itfPnlNoopBeforeDraw`, `AfPackNoop`.
+
+### Provisional enum constants
+
+Seen a constant at a use site? Search [the provisional index](provisional-enums.md) for the identifier. Each entry links to the declaration and **every written use**, with the reason, the remaining doubt and the evidence needed to settle it. The source spelling is deliberately clean. A declaration without C users can still be a script ID.
+
+A reviewed MEDIUM enumerator or object-like integer macro has exactly one declaration, with a trailing `// Provisional name: <unsure>` (legacy trailing `/* Provisional name: ... */` also accepted), and one UTF-8 registry line:
+
+```
+NAME 0xVALUE Family provisional provisional: <why>; unsure: <the entire tag text after the colon>; missing: <what would settle it>
+```
+
+Use the enum tag (or anonymous typedef name) or a stable macro family prefix. Integers may be negative. The same three statement rules apply as for functions. `python tools/provisional.py check` checks declarations, values, evidence, orphan tags and the index. `name_audit.py --gate` checks registry ↔ source, and `readability.py --gate` also checks the index. After line shifts run `python tools/provisional.py enums` and commit `docs/provisional-enums.md`; `enums --check` never writes.
+
+`enum_provisional` counts identifier uses per constant and file, excluding its declaration, comments and strings. Both preprocessing arms and macro bodies count once as written, not once per expansion. `enum_provisional_defs` counts definitions. The baseline keys include family, name and value. A new use needs an equal-value literal converted to **that name in that file**, not a fall in `magic_site` (which excludes many stores, 0/1 and keys with fewer than three literals). A new definition needs a conversion to it, even when the header and use are in different areas. Neither the disappearance of another name nor a fresh statement earns credit. Run `python tools/readability.py --update` before committing the conversion, or specify `--enum-base REF` for the before revision carrying the same enum identities. The proof uses source-token changes, not review by value: ambiguous edits must be split from the conversion. `--update` refreshes the index too.
+
+After independent review settles the name, `python tools/provisional.py promote NAME --to inferred --evidence "inferred: <new evidence>"` (optional `--lane` or `--dry-run`) records the evidence, removes the tag and regenerates the index in one transaction. Run the checks and `readability.py --update` to lower both counts. Keep ordinary explanatory material from older block tags in the new evidence or a separate comment.
 
 ### Provisional data objects
 
@@ -792,7 +803,7 @@ checked against the community tables (Amicitia wiki `Persona_3/Skills`: ids 0x00
 
 `python tools/enum_sites.py` replaces literals by these names. A *site class* is a rule with its evidence (a callee parameter
 named `skillId`, a member documented `See enum 'UnitGenus'`, a ladder of comparisons against 1000/2000/3000/4000/5000, the
-rows of a table whose fields the struct names): the replacement is by value, so the object code cannot change, and
+rows of a table whose fields the struct names): the context authorizes the site, **never the value alone**. The substitution must preserve the value and
 `tools/verify.py` over every function stays the check. A value with no real name (a placeholder row, `0` as "no id") stays a
 number. What is *not* replaced is listed in the lane notes (`notes/recovery-inventory-41.md`, `notes/recovery-inventory-45.md`, `notes/recovery-inventory-51.md`).
 
@@ -899,8 +910,8 @@ header edits and rule records. The MANIFEST (`*.manifest.jsonl`, one JSON row pe
   `config/enum_rules.txt`, `magic_accepted.txt` and ledger lines, and the rename groups (one defining file per `rename.py` run, the data rows, one struct per
   `rename_fields.py` plan, rendered by the renamers' own `build()` on the same overlay: registries, tags, ledger, config re-keys). Preflight: identifier / macro
   collisions, duplicate owners, stale keys, orphan selectors, widths, encodings, changed site sets, missing evidence. The reconciliation proves `input rows =
-  applied + individually explained non-applied`; `--what-if-held` renders held MEDIUM rows as provisional approvals (either owner answer is supported; never written);
-  `--write --allow PATH...` writes everything in one transaction.
+  applied + individually explained non-applied`; `--what-if-held` previews MEDIUM policy holds (never writable); `--write --allow PATH...` writes everything in one transaction.
+* **MEDIUM enum apply**: pass `--provisional-held` to `expect`, `render`, `check-rows` and `verify-sites` on the same reviewed subset. This includes the converter's MEDIUM policy holds, not LOW, manual notes or owner conflicts. The converter carries the reason as `why` or `evidence[].text`. A declaration uses its `const` row (or the typed row's family and optional `header` if no owner row exists). For a macro supply `macro: true`, the owning header and an existing macro prefix as the tag. An existing untagged name is not silently demoted. Use an existing enum or establish the reviewed header anchor first. Writes require a fresh `--census`, frozen nonempty coordinate hashes and explicit `site_refs` or reviewed selector records. Do not use `--allow-stale`. Review even a zero-result row before setting it aside. Re-run the exact before/after check after replacing the authorized literals; never infer that all matches of a rule are approved. See [rtools4 notes](notes/recovery-inventory-114.md).
 * **Site sets** (`expect`, `verify-sites`): run `python tools/manifest_render.py expect M --census before.json --write` on the before tree, review the sets,
   then after application run `python tools/manifest_render.py verify-sites M --before before.json --after after.json --before-ref BASE --status approved manual`.
   Use raw censuses (`readability.py --raw`), not the thresholded dashboard. `BASE` defaults to the manifest base or HEAD. After source defaults to the working

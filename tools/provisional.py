@@ -3,7 +3,7 @@
 
 A provisional name is a REVIEWED, MEDIUM-confidence name that the project applies for readability while one fact is still missing.
 HIGH names stay the normal class, LOW names are not applied. The name itself carries no marker (it stays a clean identifier); the doubt
-lives in places that must agree. Three kinds of name can be provisional:
+lives in places that must agree. Four kinds of name can be provisional:
 
 FUNCTIONS and DATA OBJECTS (global / static objects) are names of config/name_sources.txt; the doubt is in three places:
 
@@ -21,11 +21,11 @@ STRUCT FIELDS have no address and no ledger row; their registry is config/field_
                                        on EVERY definition of the struct (a struct that is duplicated carries the tag on each copy; a field written
                                        in a macro body carries it once, in the macro, for every struct that includes it)
 
-`python tools/name_audit.py --gate` fails when the places of a name are missing or disagree (`check`, `check_fields` below). The same words
-mark a MEDIUM enumerator or `#define` constant (the enums lanes' convention, enums-6): a comment that STARTS with
-`Provisional name: <what is unsure>`, trailing on the line of the enumerator, which has no registry line or ledger row and is not checked
-(the census counts them: `provisional_decl_tags`; a trailing comment inside a struct body is a field tag, a full-line tag above the
-declaration of a provisional data object is a data tag, neither is counted there).
+ENUMERATORS and object-like #define constants: config/enum_sources.txt, trailing tag, no ledger row. See provisional_enums.py.
+`python tools/name_audit.py --gate` fails when the registry and source (and ledger where applicable) disagree.
+
+    python tools/provisional.py enums [--check]              # regenerate (or check) docs/provisional-enums.md
+    python tools/provisional.py promote NAME --to inferred --evidence "..."   # constant: reviewed evidence + remove tag + refresh index
 
     python tools/provisional.py list                         # every provisional name: why / unsure / missing
     python tools/provisional.py check                        # the gate's provisional checks alone
@@ -69,7 +69,7 @@ MIN_PART = 8                          # characters: a part shorter than this say
 
 MARKER = re.compile(r"^\s*//\s*FUN_([0-9A-Fa-f]{8})\b")
 #: a tag on a declaration (an enumerator or a `#define` constant: the enums lanes' convention): `Provisional name: <what is unsure>`
-#: starting a trailing comment (`/* .. */` or `// ..`) on the line of the name; no registry line, not checked, counted by the census
+#: starting a trailing comment (`/* .. */` or `// ..`) on the line of the name; see provisional_enums.scan for the checked index
 DECL_TAG = re.compile(r"(?://|/\*)[ \t]*Provisional name:[ \t]*(?P<text>\S.*?)[ \t]*(?:\*/)?[ \t]*$")
 #: the exact tag line of a FUNCTION (the EOL already stripped): one space after the slashes, one after the colon, text, no trailing blank
 TAG_EXACT = re.compile(r"^[ \t]*// Provisional name: (?P<text>\S(?:.*\S)?)$")
@@ -223,7 +223,7 @@ def claimed_lines(lines, text, data_names):
 
 
 def collect_decl_tags(root=REPO):
-    """-> [(relative path, line, text)]: the enumerator / constant tags of src/ and include/ (informational: no registry, not checked).
+    """-> [(relative path, line, text)]: the enumerator / constant tags of src/ and include/ (legacy count; see provisional_enums.scan).
     A trailing tag on a struct member is a field tag and a full-line tag above a provisional data object's declaration is a data tag:
     neither is counted here."""
     root = Path(root)
@@ -282,7 +282,7 @@ def set_tag(text: str, addr: int, unsure):
 def scan_data_tags(lines, names):
     """The DATA tags of a file: full-line tag-like comments that are next to no `// FUN_` marker and sit directly above a line that
     names one of `names` (the data objects of the registry): [{"line": 1-based, "text": text or None when malformed, "names": [the names on
-    the next line], "raw"}]. A full-line tag above a line that names none of them is an enumerator / constant tag (not checked)."""
+    the next line], "raw"}]. A full-line tag above a line that names none of them is a possible enumerator / constant tag."""
     out = []
     if not names:
         return out
@@ -628,15 +628,19 @@ def check(existing, found, ledger, owned, stray, data_owned=None):
     return out
 
 
-def check_all(existing, found, ledger, root=REPO):
-    """Every provisional check of `name_audit.py --gate` on `root`: functions, data objects and struct fields. -> [(name, message)]."""
+def check_all(existing, found, ledger, root=REPO, enums=None):
+    """Every provisional check of `name_audit.py --gate` on `root`: functions, data objects, fields and constants. -> [(name, message)]."""
     root = Path(root)
     owned, stray = collect_tags(root)
     data_owned = collect_data_tags(root, {n for n, v in found.items() if v[3] != "func"})
     problems = check(existing, found, ledger, owned, stray, data_owned)
     entries, errors = read_field_registry(root / "config" / "field_sources.txt")
     bodies, macros, lines = collect_field_bodies(root)
-    return problems + check_fields(entries, errors, bodies, macros, lines)
+    import provisional_enums as PE
+    import txn
+    if enums is None:
+        enums = PE.scan(txn.Tree(root))
+    return problems + check_fields(entries, errors, bodies, macros, lines) + enums[1]
 
 
 def counts(existing, entries):
@@ -661,10 +665,15 @@ def append_ledger(rows, path=None):
     path.write_bytes((raw + "".join(r + eol for r in rows)).encode("latin-1"))
 
 
-def promote(name, to, evidence, lane, root=REPO, dry_run=False):
+def promote(name, to, evidence, lane="", root=REPO, dry_run=False):
     """A provisional name has new, reviewed evidence: its registry line takes the class `to` and the evidence, the tag leaves the
     source, and the ledger gets a `right high` row. -> list of what changed. Raises ValueError when the name cannot be promoted."""
     root = Path(root)
+    import provisional_enums as PE
+    import txn
+    tree = txn.Tree(root)
+    if name in PE.registry(tree)[0]:
+        return PE.promote(tree, name, to, evidence, lane, dry_run)
     import name_audit as NA
     if to == CLASS or to not in NA.CLASSES:
         raise ValueError("--to must be one of %s" % ", ".join(c for c in NA.CLASSES if c != CLASS))
@@ -777,12 +786,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="every provisional name with its why / unsure / missing")
-    sub.add_parser("check", help="the provisional checks of name_audit --gate, alone")
+    sub.add_parser("check", help="the provisional checks of name_audit --gate, plus the constant index")
+    enums = sub.add_parser("enums", help="regenerate docs/provisional-enums.md")
+    enums.add_argument("--check", action="store_true", help="fail on stale output instead of writing")
     pr = sub.add_parser("promote", help="move a provisional name to a normal class after reviewed evidence")
-    pr.add_argument("name", help="a function or data name, or STRUCT.NAME (or A,B.NAME) for a struct field (then --to is not used)")
+    pr.add_argument("name", help="a function, data or constant name, or STRUCT.NAME (or A,B.NAME) for a struct field (then --to is not used)")
     pr.add_argument("--to", help="the new class: inferred, p4-twin, debug-string, file-literal, upstream-map, sdk")
     pr.add_argument("--evidence", help="the evidence column of the new registry line (`inferred: <reason>` for inferred)")
-    pr.add_argument("--lane", required=True, help="the review lane that judged the new evidence (ledger row `right high <lane>`)")
+    pr.add_argument("--lane", default="", help="review lane (required except for constants)")
     pr.add_argument("--dry-run", action="store_true")
     pf = sub.add_parser("promote-field", help="a provisional field is settled: its registry line and every tag go")
     pf.add_argument("struct", help="the struct (`A,B` for the structs that share a #define field list)")
@@ -805,7 +816,22 @@ def main(argv=None):
     ln.add_argument("--missing", required=True)
     ln.add_argument("--lane", required=True)
     args = ap.parse_args(argv)
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import provisional_enums as PE
+    import txn
+    tree = txn.Tree(REPO)
+    if args.cmd == "enums":
+        entries, problems = PE.scan(tree)
+        for name, msg in problems:
+            print(f"provisional: {name}: {msg}")
+        if problems:
+            return 1
+        if PE.stage_index(tree, entries):
+            if args.check:
+                print(f"stale {PE.INDEX}: run python tools/provisional.py enums")
+                return 1
+            txn.Transaction(tree, [PE.INDEX]).commit()
+        print(f"{PE.INDEX}: up to date")
+        return 0
     if args.cmd == "promote" and "." in args.name:
         struct, _dot, member = args.name.rpartition(".")
         args.cmd, args.struct, args.name = "promote-field", struct, member
@@ -833,7 +859,7 @@ def main(argv=None):
         return 2
     if args.cmd == "promote":
         try:
-            for c in promote(args.name, args.to, args.evidence, args.lane, dry_run=args.dry_run):
+            for c in promote(args.name, args.to, args.evidence, args.lane, root=REPO, dry_run=args.dry_run):
                 print(("would change: " if args.dry_run else "changed: ") + c)
         except ValueError as exc:
             print("provisional: %s" % exc, file=sys.stderr)
@@ -854,13 +880,20 @@ def main(argv=None):
             if e.cls == CLASS:
                 p = parse_evidence(e.evidence) or {"why": e.evidence, "unsure": "?", "missing": "?"}
                 print("%s+0x%x %s (field)\n    why:     %s\n    unsure:  %s\n    missing: %s" % (e.struct, e.offset, e.name, p["why"], p["unsure"], p["missing"]))
+        for e in PE.registry(tree)[0].values():
+            if e.cls == CLASS and e.parts:
+                print(f"{e.family} {e.name} = {e.value:#x} (constant)\n    why:     {e.parts['why']}\n    unsure:  {e.parts['unsure']}\n    missing: {e.parts['missing']}")
         return 0
     found = NA.collect()
-    problems = check_all(existing, found, read_ledger())
+    enums, enum_errors = PE.scan(tree)
+    problems = check_all(existing, found, read_ledger(), enums=(enums, enum_errors))
+    if not enum_errors and PE.stage_index(tree, enums):
+        problems.append((PE.INDEX, "stale: run python tools/provisional.py enums"))
     for name, msg in problems:
         print("provisional: %s: %s" % (name, msg))
     nfun, nfield = counts(existing, read_field_registry()[0])
-    print("provisional: %d name(s) (functions and data), %d field(s), %d problem(s)" % (nfun, nfield, len(problems)))
+    nenum = sum(e.cls == CLASS for e in enums.values())
+    print(f"provisional: {nfun} name(s) (functions and data), {nfield} field(s), {nenum} constant(s), {len(problems)} problem(s)")
     return 1 if problems else 0
 
 

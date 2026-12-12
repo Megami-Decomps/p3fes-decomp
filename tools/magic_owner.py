@@ -46,7 +46,8 @@ REPO = Path(__file__).resolve().parents[1]
 IDENTITIES = "config/readability_identities.txt"
 #: categories whose objects are tracked by identity (the sources of a conversion, the converted, the verdicts) and the magic keys
 OBJECT_CATEGORIES = ("fn_placeholder", "fn_addr_named", "fn_provisional", "data_placeholder", "data_addr_named", "data_provisional",
-                     "field_unk_touched", "field_unk_untouched", "field_pad_touched", "field_provisional", "prov_known_wrong")
+                     "field_unk_touched", "field_unk_untouched", "field_pad_touched", "field_provisional", "prov_known_wrong",
+                     "enum_provisional", "enum_provisional_defs")
 #: provisional category -> (its source categories, whether a retired known-wrong verdict at the address is a credit too)
 CONVERTS_FROM = {"fn_provisional": (("fn_placeholder", "fn_addr_named"), True),
                  "data_provisional": (("data_placeholder", "data_addr_named"), True),
@@ -55,7 +56,8 @@ HEADER = [
     "# Readability identities (tools/magic_owner.py, tools/readability.py): `category <TAB> identity <TAB> owner entity <TAB> count`, sorted.",
     "# magic_key: the PERSISTED owner of each flagged magic key and its site count (anchored to the declaration / definition; moving an owner is `readability.py --migrate-owners`).",
     "# The other categories record, per object, what it was at the last baseline (placeholder / address-named / provisional / known wrong): a provisional name is",
-    "# accepted only through its own object's old -> new transition in the same area. `readability.py --update` lowers the file with the baseline; it never adds an object.",
+    "# accepted only through its own object's old -> new transition in the same area. For constants (enum:family#NAME#value), the transition is a literal",
+    "# converted to that name (per source path for uses). `readability.py --update` lowers this file together with the baseline.",
 ]
 
 
@@ -353,7 +355,7 @@ def lowered_ids(cur, base):
     out = {}
     for cat in set(cur) | set(base):
         b, c = base.get(cat, {}), cur.get(cat, {})
-        if cat in ("fn_provisional", "data_provisional", "field_provisional"):
+        if cat in ("fn_provisional", "data_provisional", "field_provisional", "enum_provisional", "enum_provisional_defs"):
             out[cat] = dict(c)
         elif cat == "magic_key":
             out[cat] = {i: (b[i][0], min(b[i][1], c[i][1])) for i in b if i in c}

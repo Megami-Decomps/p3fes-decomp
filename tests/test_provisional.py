@@ -110,7 +110,7 @@ class TagScanTests(unittest.TestCase):
 
 class EnumTagCompatTests(unittest.TestCase):
     """The enums lanes (enums-6) mark MEDIUM enumerators and constants with the same words: `Provisional name: <what is unsure>` starting a
-    trailing comment. Those need no registry line and the function checks never see them."""
+    trailing comment. These have a separate registry; the function checks never see them."""
 
     HEADER = [
         "enum GsTransitionPos {",
@@ -137,7 +137,7 @@ class EnumTagCompatTests(unittest.TestCase):
             self.assertEqual((owned, stray), ({}, []))
             decl = P.collect_decl_tags(root)
             self.assertEqual(sorted((f, n) for f, n, _t in decl), [("include/ids.h", 2), ("include/ids.h", 4), ("include/ids.h", 5), ("src/e.c", 1)])
-            # no provisional registry line: nothing to complain about
+            # Function checks alone do not validate the enum registry.
             existing, found = {"f": ("00100000", "inferred", "inferred: does the thing")}, {"f": (0x100000, "inferred", "", "func")}
             self.assertEqual(P.check(existing, found, {}, owned, stray), [])
 
@@ -541,7 +541,11 @@ class DataTreeTests(unittest.TestCase):
             (root / "config" / "name_reviewed.txt").write_text("gItemRecords 007ce290 provisional medium fields-apply3\n")
             existing = {"gItemRecords": ("007ce290", "provisional", DEVIDENCE), "gPlain": ("007ce2a0", "inferred", "inferred: x counter")}
             found = {"gItemRecords": (0x7ce290, "inferred", "", "data"), "gPlain": (0x7ce2a0, "inferred", "", "data")}
-            self.assertEqual(P.check_all(existing, found, P.read_ledger(root / "config" / "name_reviewed.txt"), root), [])
+            # Formerly ignored, the standalone comment above FLG is now an orphan.
+            ledger = P.read_ledger(root / "config" / "name_reviewed.txt")
+            self.assertIn("orphan", P.check_all(existing, found, ledger, root)[0][1])
+            (root / "src" / "a.c").write_text("extern u32 gItemRecords[256];\nu32 gPlain;\n#define FLG 3\n")
+            self.assertEqual(P.check_all(existing, found, ledger, root), [])
             (root / "include" / "item.h").write_text("extern u32 gItemRecords[256];\n")
             out = P.check_all(existing, found, P.read_ledger(root / "config" / "name_reviewed.txt"), root)
             self.assertEqual(len(out), 1)

@@ -26,6 +26,7 @@ line in `config/name_sources.txt`:
                    and config/name_reviewed.txt carries `provisional medium <lane>`. A MEDIUM struct FIELD name has
                    its own registry, config/field_sources.txt (`Struct 0xOFF name provisional provisional: ..`), and a
                    trailing `// Provisional name:` comment on the field's declaration (every copy of the struct).
+                   Provisional enumerators and integer macros have a trailing tag and a config/enum_sources.txt line.
                    `--gate` checks that the places agree (tools/provisional.py; docs/naming.md)
 
 Usage:
@@ -636,7 +637,7 @@ def main(argv=None):
                 print(f"  {name}: {msg}")
             status = 1
         else:
-            print(f"provisional gate: {nfun} provisional function/data name(s), {nfield} provisional field(s); registry line, ledger row and tag agree")
+            print(f"provisional gate: {nfun} provisional function/data name(s), {nfield} provisional field(s); registries (including constants), ledger and tags agree")
         # one name per address: the registry and the legacy spellings (tools/name_dupes.py)
         import name_dupes
         print()

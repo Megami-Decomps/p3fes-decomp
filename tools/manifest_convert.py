@@ -13,8 +13,8 @@ shape); a sheet in an unknown layout is an ERROR naming the header it has, never
 
 What is carried over and how (the mapping is a policy, written here so a reviewer can argue with it):
 
-  enum review rows   ACCEPT-HIGH / RENAME(HIGH) / reviewer-add HIGH -> `approved` (convert); ACCEPT-MEDIUM / MEDIUM -> `held` (the owner has not ruled that
-                     MEDIUM constants are applied as provisional: r5-common.md); AGREE-LOW / LOW -> `held` (LOW is never applied); AGREE-NUMERIC /
+  enum review rows   ACCEPT-HIGH / RENAME(HIGH) / reviewer-add HIGH -> `approved` (convert); ACCEPT-MEDIUM / MEDIUM -> `held` (use
+                     manifest_render.py --provisional-held with reviewed coordinates); AGREE-LOW / LOW -> `held` (LOW is never applied); AGREE-NUMERIC /
                      NUMERIC -> `numeric-candidate`; CROSS-LANE-OK / OWNED-* -> `held` (another lane owns the header or the sites); a row with no
                      single value (`all 6 values`) -> `manual`. e2 unresolved prose, split or truncated cells are held with the original sheet fields.
                      Only simple identifiers give `const` rows. Masks/ORs are check-only expressions; the rule text freezes the selector guards.
@@ -84,11 +84,13 @@ ENUM_DIALECTS = {
             "unsure": "unsure", "missing": "missing", "reason": "reason", "sites": "sites", "proposed": "constant"}),
 }
 
+MEDIUM_HOLD = "MEDIUM constant: render as provisional only with reviewed sites and --provisional-held"
+
 #: reviewer verdict -> (status, hold reason or None). Prefix match, upper case.
 VERDICT_STATUS = [
     ("ACCEPT-HIGH", ("approved", None)),
     ("RENAME", ("approved", None)),
-    ("ACCEPT-MEDIUM", ("held", "MEDIUM constant: applied only as a provisional name, and the owner has not ruled that enum constants may be provisional")),
+    ("ACCEPT-MEDIUM", ("held", MEDIUM_HOLD)),
     ("AGREE-LOW", ("held", "LOW confidence: no independent second evidence; stays a number until a witness is found")),
     ("AGREE-NUMERIC", ("numeric-candidate", "proposer and reviewer agree the number carries no name; an owner `accept` row can list the key")),
     ("AGREE", ("numeric-candidate", "proposer and reviewer agree the number carries no name; an owner `accept` row can list the key")),
@@ -293,14 +295,14 @@ def convert_enum_review(path, lane, base="", sheet_name=None, rules=None, width_
         if status is None and verdict in ("", "OK", "NAME", "ADDED", "ACCEPT") or (status is None and conf in ("high", "medium")):
             status = "approved" if conf == "high" else "held"
             if status == "held":
-                hold = "MEDIUM constant: applied only as a provisional name, and the owner has not ruled that enum constants may be provisional"
+                hold = MEDIUM_HOLD
         if status is None:
             status, hold = "held", "verdict %r not recognised by the converter: kept as held for a person to classify" % verdict
         if odd_conf and status in ("approved", None):
             status, hold = "held", "the confidence column says %r: another lane owns this row (header / sites), applied there" % odd_conf
         if status == "approved" and conf not in ("high",):
             if conf == "medium":
-                status, hold = "held", "MEDIUM constant: applied only as a provisional name, and the owner has not ruled that enum constants may be provisional"
+                status, hold = "held", MEDIUM_HOLD
             else:
                 status, hold = "held", "approved verdict with confidence %r: not HIGH" % conf
         for part in ("unsure", "missing"):
@@ -366,7 +368,7 @@ def const_rows_from_enum_rows(enum_rows, header_of, base="", lane=""):
         if len(values) > 1:
             status, hold = "held", "the constant %s is given the values %s by different rows" % (name, ", ".join(hex(v) for v in values))
         row = MF.new_row("const", status, "define", header=header, name=name, value=values[0], tag=family, confidence=conf, base=base,
-                         unsure=unsure, missing=missing, hold=hold, prov={"lane": lane})
+                         why=MF.reason(rs[0]) if conf == "medium" else None, unsure=unsure, missing=missing, hold=hold, prov={"lane": lane})
         out.append(row)
     return out
 
@@ -378,7 +380,7 @@ def sheet_status(text):
     if t == "APPLY-HIGH":
         return "approved", None
     if t.startswith("HOLD-MEDIUM") and "APPLY" not in t:
-        return "held", "MEDIUM: held until the owner rules whether MEDIUM constants are applied as provisional names"
+        return "held", MEDIUM_HOLD
     if t == "OWNER":
         return "held", "owner decision (the sheet row says so)"
     if t == "NOTE":

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Render a manifest (tools/manifest.py) into every output of an apply lane, IN MEMORY, with a preflight and a reconciliation.
 
-    python tools/manifest_render.py render M.manifest.jsonl [--root TREE] [--census raw.json] [--dry-run | --write --allow PATH ...] [--what-if-held]
+    python tools/manifest_render.py render M.manifest.jsonl [--root TREE] [--census raw.json] [--dry-run | --write --allow PATH ...] [--provisional-held | --what-if-held]
     python tools/manifest_render.py expect M.manifest.jsonl --census before.json [--write]     # the expected site set of every enum row
     python tools/manifest_render.py verify-sites M.manifest.jsonl --before before.json --after after.json [--before-ref BASE] [--after-ref TIP] [--status approved manual]
     python tools/manifest_render.py check-rows M.manifest.jsonl -o rows.tsv                    # the normalized `enum_sites.py --check --rows` input
+
+`--provisional-held` includes reviewed MEDIUM constants, their typed enum rows and associated selectors on render, expect, check-rows and verify-sites.
+The writable path needs frozen coordinates and a fresh before census. `--what-if-held` is still a non-writable preview.
 
 `render` reads the FINAL rows of status `approved` and produces, without touching the tree (`tools/txn.Tree` overlay):
 
@@ -37,6 +40,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest as MF  # noqa: E402
 import manifest_sites as MS  # noqa: E402
+import provisional_enums as PE  # noqa: E402
 import txn  # noqa: E402
 
 CLOSERS = re.compile(r"(?:COUNT|NUM|MAX|END|LAST|SIZE)$")
@@ -202,20 +206,19 @@ def insert_constants(text, tag, consts, rid_of):
     for name, value, comment in sorted(add, key=lambda t: (t[1], t[0])):
         lines.append("%s%s = %#x,%s" % (indent, name, value, (" // " + comment) if comment else ""))
     block = eol.join(lines) + eol
-    if at_closer:
-        ls = text.rfind("\n", 0, anchor) + 1
-        new = text[:ls] + block + text[ls:]
+    end = anchor if at_closer else body[1]
+    ls = text.rfind("\n", 0, end) + 1
+    if text[ls:end].strip():  # single-line body or terminator sharing a line
+        head, tail = text[:end].rstrip() + eol, (indent if at_closer else "") + text[end:]
     else:
-        # after the last entry: make sure the previous last entry has a comma, then add the block before the closing brace line
-        close_ls = text.rfind("\n", 0, body[1]) + 1
-        head = text[:close_ls]
-        stripped = _mask(head).rstrip()
-        # find the end of the last entry in the real text (a trailing comment stays on its line)
-        if last is not None and not _mask(text)[last["end"]:body[1]].strip(" \t\r\n,") and "," not in _mask(text)[last["end"]:body[1]].replace("\n", ""):
-            # no comma after the last entry: add one right after it
-            pos = last["end"]
-            head = text[:pos] + "," + text[pos:close_ls]
-        new = head + block + text[close_ls:]
+        head, tail = text[:ls], text[ls:]
+    if last and not at_closer:
+        code = _mask(head).rstrip()
+        if not code.endswith(","):
+            # A trailing provisional tag belongs to the old last entry. Put
+            # the comma *before* that comment, not on the next line.
+            head = head[:len(code)] + "," + head[len(code):]
+    new = head + block + tail
     # proof: every pre-existing enumerator keeps its value
     nbody = find_enum(new, tag)
     after = enum_values(enum_entries(new, nbody))
@@ -228,6 +231,21 @@ def insert_constants(text, tag, consts, rid_of):
         if adict.get(name) != value:
             return text, ["%s does not evaluate to %#x after the insertion (got %s)" % (name, value, adict.get(name))], present
     return new, [], present
+
+
+def insert_macros(text, tag, consts):
+    """An explicit macro family, after its last object-like definition in the named header."""
+    prefix = tag.removesuffix("*")
+    if not MF.IDENT.fullmatch(prefix) or not all(name.startswith(prefix) for name, _, _ in consts):
+        return text, [f"not a macro family prefix: {tag}"], []
+    anchors = list(re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+" + re.escape(prefix) + r"\w*[ \t]+.+$", _mask(text)))
+    if not anchors or anchors[-1][0].rstrip().endswith("\\"):
+        return text, [f"need a single-line #define {prefix}... anchor"], []
+    at = anchors[-1].end()
+    if text[at-1] == "\r":
+        at -= 1
+    block = "".join(f"{_eol(text)}#define {name} {v:#x} // {comment}" for name, v, comment in sorted(consts))
+    return text[:at] + block + text[at:], [], []
 
 
 def scan_definitions(tree, names):
@@ -299,33 +317,42 @@ def tree_identifier_hits(tree, names, skip=()):
 
 
 # ------------------------------------------------------------------------------------------------------------- the renderer
-def _selected(m, include, what_if_held):
-    rows = []
+def _selected(m, include, provisional_held):
+    """Release only the policy hold, never a conflicting owner, LOW or a manual decision."""
+    chosen = {}
+    held = [r for r in m.sorted_rows() if r["status"] == "held"]
     for r in m.sorted_rows():
-        if r["status"] in include:
-            rows.append(r)
-        elif what_if_held and r["status"] == "held" and r["kind"] in ("const", "enum") and r.get("confidence") == "medium" \
-                and r.get("unsure") and r.get("missing") and "MEDIUM" in (r.get("hold") or ""):
-            r2 = dict(r)
-            r2["status"] = "approved"
-            r2["_whatif"] = True
-            rows.append(r2)
-        elif what_if_held and r["status"] == "held" and r["kind"] in ("rule", "family") and (
-                "MEDIUM" in (r.get("hold") or "") or "every rule of this family is held" in (r.get("hold") or "")):
-            r2 = dict(r)
-            r2["status"] = "approved"
-            r2["_whatif"] = True
-            rows.append(r2)
-    return rows
+        if r["status"] in include and r["status"] != "held":
+            chosen[r["id"]] = r
+    if provisional_held or "held" in include:
+        def policy(r):
+            reason = (r.get("hold") or "").removeprefix("its enum rows are held: ")
+            return r.get("confidence") == "medium" and (
+                reason.startswith(("MEDIUM constant:", "MEDIUM: held until the owner")) or
+                reason in ("MEDIUM", "waiting for the owner's decision on MEDIUM constants"))
+
+        for r in held:
+            if r["kind"] in ("enum", "const") and policy(r):
+                chosen[r["id"]] = dict(r, status="approved")
+        rules = {r.get("rule") for r in chosen.values() if r["kind"] == "enum"}
+        for r in held:
+            if r["kind"] == "rule" and r["name"] in rules and policy(r):
+                chosen[r["id"]] = dict(r, status="approved")
+        families = {x[1] for r in chosen.values() if r["kind"] == "rule"
+                    if (x := re.search(r"^\s+family:\s*(\S+)", r["text"], re.M))}
+        for r in held:
+            if r["kind"] == "family" and r["name"] in families and (policy(r) or r.get("hold") == "every rule of this family is held"):
+                chosen[r["id"]] = dict(r, status="approved")
+    return [chosen[k] for k in sorted(chosen)]
 
 
-def render(manifest, root, include=("approved",), census=None, what_if_held=False, renamers=True, field_scan=None):
+def render(manifest, root, include=("approved",), census=None, what_if_held=False, renamers=True, field_scan=None, provisional_held=False):
     """-> Rendered. Nothing is written to `root`."""
     tree = txn.Tree(root)
     rd = Rendered(tree, manifest)
     rd.what_if = what_if_held
     rd.field_scan = field_scan
-    chosen = {r["id"]: r for r in _selected(manifest, include, what_if_held)}
+    chosen = {r["id"]: r for r in _selected(manifest, include, what_if_held or provisional_held)}
     for rid, r in manifest.rows.items():
         if rid not in chosen:
             rd.recon.skip(rid, "%s: %s" % (r["status"], r.get("hold") or "no reason recorded"))
@@ -338,7 +365,7 @@ def render(manifest, root, include=("approved",), census=None, what_if_held=Fals
             rd.error(r["id"], "; ".join(probs))
             rd.recon.skip(r["id"], "preflight error: " + probs[0])
             continue
-        if r["status"] == "approved" and r["kind"] in ("enum", "const") and not (r.get("evidence") or r.get("sites") or r.get("prov")):
+        if r["status"] == "approved" and r["kind"] in ("enum", "const") and not (r.get("evidence") or r.get("sites") or r.get("prov") or r.get("why")):
             rd.error(r["id"], "an approved row carries no evidence and no provenance")
             rd.recon.skip(r["id"], "preflight error: no evidence")
             continue
@@ -411,11 +438,61 @@ def _width_fits(value, width):
     return -(1 << (width - 1)) <= value < (1 << width)
 
 
+def _provisional_constants(rd, consts, enums):
+    """Older sheets put the reason only on the typed site, or have no const rows at all."""
+    owners = {r["name"]: r for r in consts}
+    reserved = {r["name"] for r in rd.manifest.rows.values() if r["kind"] == "const"}
+    for r in enums:
+        if r.get("confidence") != "medium" or r.get("expression"):
+            continue
+        name = r["final"]
+        c = owners.get(name)
+        if c is None and name not in reserved:
+            # This is a second output of the enum row, not an extra input row.
+            c = owners[name] = dict(r, kind="const", name=name, header=r.get("header", "auto"), tag=r["family"])
+            consts.append(c)
+        if not c or c.get("confidence") != "medium" or c.get("tag") != r["family"]:
+            rd.error(r["id"], f"{name} needs a provisional const owner of family {r['family']}; review the conflict")
+
+
+def _stage_registry(rd, consts, enums):
+    pending = [r for r in consts if r.get("confidence") == "medium" and r["id"] in rd.recon.applied]
+    if not pending:
+        return
+    tree = rd.tree
+    have, _ = PE.registry(tree)
+    old = tree.text_or(PE.REGISTRY, PE.HEADER)
+    add = []
+    for r in pending:
+        name = r["name"]
+        linked = [e for e in enums if e["final"] == name and e.get("confidence") == "medium"]
+        why = next((s for e in [r, *linked] if (s := MF.reason(e))), "")
+        try:
+            family = r.get("tag", "").removesuffix("*")
+            line = PE.registry_line(name, MF.parse_int(r["value"]), family, why, r["unsure"], r.get("missing", ""))
+            if name in have:
+                if old.splitlines()[have[name].lineno-1] != line:
+                    raise ValueError(f"{name} already has different evidence or status in {PE.REGISTRY}")
+            else:
+                add.append(line)
+            rd.recon.apply(r["id"], PE.REGISTRY)
+        except ValueError as exc:
+            rd.error(r["id"], f"{PE.REGISTRY}: {exc}")
+    if add:
+        eol = _eol(old)
+        tree.set_text(PE.REGISTRY, old.rstrip("\r\n") + eol + eol.join(sorted(add)) + eol)
+    # Never silently reclassify an existing, untagged name as provisional.
+    _, problems = PE.scan(tree)
+    for name, msg in problems:
+        rd.error(next((r["id"] for r in pending if r["name"] == name), None), f"{name}: {msg}")
+
+
 def _render_enums(rd, rows, census):
     tree = rd.tree
     consts = [r for r in rows if r["kind"] == "const"]
     enums = [r for r in rows if r["kind"] == "enum"]
     fams = [r for r in rows if r["kind"] in ("family", "rule")]
+    _provisional_constants(rd, consts, enums)
     cs_by_name = {r["name"]: r for r in consts}
     # ---- header blocks
     new_names = {r["name"] for r in consts}
@@ -465,7 +542,11 @@ def _render_enums(rd, rows, census):
                 comment = ("Provisional name: " + r["unsure"]) if r.get("confidence") == "medium" else (r.get("comment") or "")
                 comment = re.sub(r"\s+", " ", comment).strip()
                 todo.append((r["name"], v, comment, r))
-            new, problems, present = insert_constants(text, tag, [(n, v, c) for n, v, c, _r in todo], lambda n: None)
+            values = [(n, v, c) for n, v, c, _r in todo]
+            if all(r.get("macro") and r.get("confidence") == "medium" for r in rs):
+                new, problems, present = insert_macros(text, tag, values)
+            else:
+                new, problems, present = insert_constants(text, tag, values, lambda n: None)
             if problems:
                 for _n, _v, _c, r in todo:
                     rd.error(r["id"], "%s: %s" % (header, "; ".join(problems)[:300]))
@@ -484,6 +565,7 @@ def _render_enums(rd, rows, census):
                         rd.error(r["id"], str(exc))
                         rd.recon.applied.pop(r["id"])
                         rd.recon.skip(r["id"], "preflight error: encoding")
+    _stage_registry(rd, consts, enums)
     # ---- enum rows: constant exists (header / this manifest) with the row's value, rule exists, key not stale, width fits
     rule_names = {r["name"] for r in fams if r["kind"] == "rule"}
     existing_rules = set()
@@ -499,6 +581,8 @@ def _render_enums(rd, rows, census):
         census_keys = {s[3] for s in census["magic"]} | {s[3] for s in census["named"]}
         index = MS.Index(census, root=tree.root, rows=rows)
     for r in enums:
+        if r["id"] in rd.recon.explained:
+            continue
         v = MF.parse_int(r["value"])
         problems = []
         if r.get("sites") and census:
@@ -533,6 +617,7 @@ def _render_enums(rd, rows, census):
             problems.append("constant %s = %#x is neither defined by a const row nor present in the tree" % (r["final"], v))
         if problems:
             rd.error(r["id"], "; ".join(problems))
+            rd.recon.applied.pop(r["id"], None)
             rd.recon.skip(r["id"], "preflight error: " + problems[0][:140])
         else:
             rd.recon.apply(r["id"], "enum_sites rows (already converted: the key has no site left)" if gone_applied else "enum_sites rows")
@@ -771,15 +856,16 @@ def cmd_expect(args):
     from readability import load_raw
     m = MF.Manifest.load(args.manifest)
     census, _u = load_raw(args.census, check=not args.allow_stale, allow_stale=args.allow_stale)
-    index = MS.Index(census, root=Path(__file__).resolve().parents[1], rows=m.rows.values())
+    rows = _selected(m, ("approved", "manual"), True) if args.provisional_held else m.sorted_rows()
+    index = MS.Index(census, root=Path(__file__).resolve().parents[1], rows=rows)
     n = 0
-    for r in m.sorted_rows():
+    for r in rows:
         if r["kind"] != "enum" and not (r["kind"] == "manual" and MS.references(r) and (r.get("final") or r.get("resolved_split"))):
             continue
         lines, _ = index.select(r, coordinates=True)
         print("%-90s %4d site(s) %s" % (r["id"][:90], len(lines), MF.site_hash(lines)[:10]))
         if args.write:
-            r["sites"] = {"format": "coordinates", "n": len(lines), "hash": MF.site_hash(lines)}
+            m.rows[r["id"]]["sites"] = {"format": "coordinates", "n": len(lines), "hash": MF.site_hash(lines)}
         n += 1
     if args.write:
         m.save(args.manifest)
@@ -801,12 +887,13 @@ def cmd_verify_sites(args):
         after, _ = load_raw(args.after, check=not (args.after_ref or args.allow_stale))
     except ValueError as exc:
         raise MF.ManifestError(str(exc)) from exc
-    rows = m.sorted_rows()
+    rows = _selected(m, args.status, args.provisional_held)
     review_ref = args.review_ref or m.header.get("base")
-    selected = [r for r in rows if r["status"] in args.status]
-    old, new, review = MS.sources(Path(__file__).resolve().parents[1], selected, before,
+    if args.provisional_held or "held" in args.status:
+        _require_frozen(rows)
+    old, new, review = MS.sources(Path(__file__).resolve().parents[1], rows, before,
                                   args.before_ref or review_ref or "HEAD", args.after_ref, review_ref)
-    converted, problems = verify_sites(rows, before, after, tuple(args.status), old=old, new=new, review=review)
+    converted, problems = verify_sites(rows, before, after, tuple(args.status) + ("approved",), old=old, new=new, review=review)
     for p in problems[:args.limit]:
         print("  " + p)
     print("site-set check: %d approved site(s) converted (%d without a named census record), %d problem(s)" % (
@@ -816,10 +903,34 @@ def cmd_verify_sites(args):
 
 def cmd_check_rows(args):
     m = MF.Manifest.load(args.manifest)
-    text = check_rows_tsv([r for r in m.sorted_rows() if r["kind"] == "enum" and r["status"] == "approved"])
+    rows = _selected(m, ("approved",), args.provisional_held)
+    text = check_rows_tsv([r for r in rows if r["kind"] == "enum"])
     Path(args.out).write_text(text, encoding="utf-8", newline="")
     print("wrote %s: %d row(s)" % (args.out, text.count("\n") - 2))
     return 0
+
+
+def _require_frozen(rows, args=None):
+    """A policy release is not permission to select all occurrences of a number."""
+    medium = [r for r in rows if r["kind"] in ("enum", "const") and r.get("confidence") == "medium"]
+    if not medium:
+        return
+    if args and (not args.census or args.allow_stale or Path(args.root).resolve() != Path(__file__).resolve().parents[1]):
+        raise MF.ManifestError("provisional writes require --census from this checkout without --allow-stale")
+    rules = {r["name"] for r in rows if r["kind"] == "rule"}
+    names = set()
+    for r in medium:
+        if r["kind"] != "enum":
+            continue
+        sites = r.get("sites") or {}
+        if sites.get("format") != "coordinates" or not sites.get("n"):
+            raise MF.ManifestError(f"{r['id']}: need a nonempty frozen site set (expect --write, then review)")
+        if not (MS.references(r) or r.get("scope_rules") or r.get("rule") in rules):
+            raise MF.ManifestError(f"{r['id']}: need site_refs or a reviewed selector for the typed key")
+        names.update(PE.ID.findall(r.get("expression") or r["final"]))
+    for r in medium:
+        if r["kind"] == "const" and r["name"] not in names:
+            raise MF.ManifestError(f"{r['id']}: no reviewed MEDIUM conversion to this constant")
 
 
 def cmd_render(args):
@@ -828,7 +939,12 @@ def cmd_render(args):
     if args.census:
         from readability import load_raw
         census, _u = load_raw(args.census, check=not args.allow_stale, allow_stale=args.allow_stale)
-    rd = render(m, args.root, include=tuple(args.status), census=census, what_if_held=args.what_if_held, renamers=not args.no_renamers, field_scan=args.field_scan)
+    if args.write and set(args.status) - {"approved", "held"}:
+        raise MF.ManifestError("only approvals and provisional policy holds can be written")
+    if args.write and not args.what_if_held:
+        _require_frozen(_selected(m, args.status, args.provisional_held), args)
+    rd = render(m, args.root, include=tuple(args.status), census=census, what_if_held=args.what_if_held, renamers=not args.no_renamers,
+                field_scan=args.field_scan, provisional_held=args.provisional_held)
     print(rd.report())
     if args.out_dir:
         out = Path(args.out_dir)
@@ -900,6 +1016,8 @@ def main(argv=None):
     c.add_argument("manifest")
     c.add_argument("-o", "--out", required=True)
     c.set_defaults(fn=cmd_check_rows)
+    for parser in (r, e, v, c):
+        parser.add_argument("--provisional-held", action="store_true", help="include reviewed MEDIUM enum policy holds as provisional")
     args = ap.parse_args(argv)
     try:
         return args.fn(args)

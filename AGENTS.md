@@ -25,8 +25,8 @@ holds the working rules that only matter when an agent is driving the repository
 - `ninja protonames` (`python tools/proto_names.py lint --gate`) is part of the gates too: a prototype parameter has the name another declaration or the definition of the same function already gives it (`python tools/proto_names.py apply --write` copies them; it never touches a definition), and no function gains a second real name at one position (baseline `config/proto_names_baseline.txt`, may only shrink). Needs python `clang` like `ninja readability`.
 - `ninja readability` (`python tools/readability.py --gate`) is part of the gates: no readability count may rise (placeholder `FUN_`/`func_`/`D_`
   names, `unk_` fields, untyped pointers, magic numbers, raw offsets, long functions with no comment, weak name provenance; baseline
-  `config/readability_baseline.json`, may only shrink; the exceptions are `fn_provisional`, `data_provisional` and `field_provisional`, the
-  provisional names, which may rise only by converting placeholders / `unk_` fields). New code is named, typed and commented as it is written (docs/CONTRIBUTING.md, "The readability ratchet").
+  `config/readability_baseline.json`, may only shrink; the exceptions are provisional names (`fn_provisional`, `data_provisional`, `field_provisional`),
+  which may rise only by converting placeholders / `unk_` fields, and `enum_provisional` / `enum_provisional_defs`, only by converting literals). New code is named, typed and commented as it is written (docs/CONTRIBUTING.md, "The readability ratchet").
 
 ## Source edits
 
@@ -66,7 +66,8 @@ holds the working rules that only matter when an agent is driving the repository
   `Struct 0xOFFSET name provisional provisional: <why>; unsure: <what>; missing: <what>` in `config/field_sources.txt` and a trailing
   `// Provisional name: <unsure>` comment on its declaration in every copy of the struct (`/* Provisional name: .. */` before the backslash in a
   `#define` field list); `tools/rename_fields.py` writes both. `name_audit.py --gate` checks all of them. A MEDIUM enumerator or `#define` constant
-  carries the same words in its own trailing comment (`Provisional name: <what is unsure>`, no registry line); the gate does not check those.
+  carries the same trailing tag and a `config/enum_sources.txt` line; use `manifest_render.py --provisional-held` on the reviewed subset,
+  `verify-sites` for the exact typed sites and `python tools/provisional.py enums` to refresh `docs/provisional-enums.md` after line shifts.
   A struct field that no code READS is not named: it becomes `pad_XXXX` (a layout gap), `raw_XXXX` (the raw view of a union slot whose typed views are named) or `unusedXXXX` (only written, with a comment naming the writer, or only
   copied with its struct), XXXX its hex byte offset (two or more digits, no forced four); the census counts that as resolved (not unknown, not provisional; only a read
   of a `pad_` / `unused` member is flagged; `docs/naming.md`).
@@ -170,7 +171,7 @@ cleaned or demoted, never add one.
 | `tools/gen_game_ids.py` | generate `include/GameIds/*.h` (skill, persona, character, arcana, item, AI-condition, command, AI-pick, boss-encounter, equipment-effect and script-command ids) from the retail name tables on the disc; identifiers only, `--check` compares with the committed headers |
 | `tools/enum_sites.py` | replace game-id literals by the `GameIds` enumerators / `UNIT_BADSTATUS_*` / `AFFINITY_*` names, rule by rule (each rule is a site class with its evidence); inventory, `--list RULE`, `--apply`, `--report BASE`; the replacement is by value, `tools/verify.py` stays the authority; site kinds also cover flag-word bits (`flagbits`), negative literals (a rule's `signed` option: `return -3;`, `case -1:`), `return N` of a named function (`ret`), `switch (EXPR)` over an expression the name finder cannot spell (`switchexpr`: `*part`, `gEvtFieldKinds[kind][col]`) and the first `count` entries of the editor's label-row tables; `flagbits` also reads receivers spelled through an accessor (`callchain`: `nmContextManager(ctx)->flags`), `x = x | BIT`, and a word that is the OR of two or three named bits (`compose` families) |
 | `tools/fn_splice.py` | `put` / `score`: replace or score a whole function definition (signature and body) in place, line endings kept |
-| `tools/provisional.py` | the provisional name class (functions, data objects, struct fields): `list`, `check`, `promote NAME --to CLASS --evidence .. --lane ..` (registry class change + tag removal + ledger row; a function or a data object), `promote STRUCT.NAME --lane ..` / `promote-field STRUCT NAME --lane ..` (a field: registry line and tags go), `line` / `field-line` (print the lines of one name); `rename.py` / `rename_data.py` write them for a plan entry with `"source": "provisional"` |
+| `tools/provisional.py` | the provisional name class (functions, data objects, struct fields, constants): `list`, `check`, `promote NAME --to CLASS --evidence .. --lane ..` (registry class change + tag removal + ledger row; a function or a data object), `promote STRUCT.NAME --lane ..` / `promote-field STRUCT NAME --lane ..` (a field: registry line and tags go), `line` / `field-line` (print the lines of one name); `rename.py` / `rename_data.py` write them for a plan entry with `"source": "provisional"` |
 | `tools/rename_fields.py`, `tools/field_scan.py` | rename struct members by their owner struct (libclang scan, byte-exact edit; a plan entry with `"source": "provisional"` also writes `config/field_sources.txt` and the trailing tags); `field_scan.py` is the compiler-free struct-body scanner the gate uses |
 | `tools/port_p4.py` | port a Persona 4 twin into its per-toolchain unit |
 | `tools/tu_pools.py` | translation-unit boundary evidence |

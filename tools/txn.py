@@ -26,7 +26,7 @@ import os
 from pathlib import Path
 
 UTF8_FILES = {"config/enum_rules.txt", "config/magic_accepted.txt", "config/readability_baseline.json", "config/magic_key_owners.txt",
-              "config/readability_identities.txt"}
+              "config/readability_identities.txt", "config/enum_sources.txt", "docs/provisional-enums.md"}
 
 
 class EncodeError(ValueError):
