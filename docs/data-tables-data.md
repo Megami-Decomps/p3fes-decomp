@@ -30,7 +30,7 @@ datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:4
 | #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4024) |
 | #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4036)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4104) |
 | #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4018) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#L133) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#L128) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2558) |
 
 <a id="bank-15"></a>
@@ -66,7 +66,7 @@ datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:4
 | #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4024) |
 | #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4036)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4104) |
 | #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4018) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#L133) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#L128) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2558) |
 
 <a id="bank-17"></a>
@@ -109,7 +109,7 @@ K_Data_LoadComuTable [k_data.c:633-662](../src/Kosaka/k_data.c#L633) · mode `fi
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#L45) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#L220) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#L725) |
+| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#L45) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#L220) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#L725)<br>[`K_Data_FindActiveComuRecord`](../src/Kosaka/k_data.c#L750) · [Field schedule](modder-joins.md#field-schedule) |
 
 <a id="bank-21"></a>
 

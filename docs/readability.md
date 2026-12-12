@@ -11,7 +11,7 @@ the old -> new transition of its own object in the same area.*
 [Provisional constants](provisional-enums.md): `enum_provisional` counts written uses, including macro bodies, stores, 0/1 and composite masks, not comments, strings or repeated expansions. `enum_provisional_defs` counts declarations. Neither has a measured hours rate. A new use needs a literal converted to that constant in that file; a new definition needs a conversion to that name. Run `python tools/readability.py --update` before committing (or give `--enum-base REF` for the before tree). Promotion lowers both counts. `python tools/provisional.py enums --check` detects stale use locations; regenerate with `python tools/provisional.py enums`.
 
 The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,
-measured. Scope: 187 first-party source units (359,248 non-blank lines of C in `src/` plus 237 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
+measured. Scope: 187 first-party source units (359,249 non-blank lines of C in `src/` plus 237 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
 Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.
 
 **Estimated remaining effort: 125 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
@@ -135,7 +135,7 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 
 | domain | units | lines | functions | FUN_/func_ + fn+addr | provisional (fn / data / field) | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| battle | 61 | 105,298 | 2,427 | 4 | 237 / 8 / 40 | 8 | 41 | 65 | 30 | 0 | 7 | 0 | 2 | 11 | 6 | 0 | 11 | **31** |
+| battle | 61 | 105,299 | 2,427 | 4 | 237 / 8 / 40 | 8 | 41 | 65 | 30 | 0 | 7 | 0 | 2 | 11 | 6 | 0 | 11 | **31** |
 | persona-skill-item-data | 6 | 52,549 | 1,384 | 0 | 167 / 9 / 7 | 3 | 11 | 42 | 26 | 0 | 0 | 0 | 0 | 6 | 4 | 0 | 7 | **17** |
 | calendar-social | 24 | 26,538 | 616 | 0 | 39 / 5 / 1 | 0 | 21 | 11 | 20 | 0 | 1 | 0 | 0 | 2 | 4 | 0 | 2 | **7** |
 | field-event-script | 45 | 92,813 | 1,875 | 1 | 101 / 23 / 68 | 3 | 32 | 56 | 12 | 0 | 1 | 0 | 0 | 9 | 4 | 0 | 7 | **20** |
@@ -156,7 +156,7 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | `Main` | 9,927 | 394 | 0 | 42 / 1 / 1 | 0 | 0 | 2 / 0 | 0 | 1 | 86 | 26 | 0 | 0 | 0 | 6 |
 | `Yajima` | 19,506 | 364 | 1 | 28 / 4 / 32 | 0 | 0 | 1 / 0 | 4 | 5 | 178 | 1 | 0 | 0 | 0 | 5 |
 | `Main/Social` | 14,661 | 327 | 0 | 16 / 1 / 0 | 0 | 2 | 0 / 0 | 0 | 21 | 23 | 20 | 0 | 0 | 0 | 5 |
-| `Main/Battle/Cmd` | 14,268 | 322 | 0 | 48 / 0 / 3 | 3 | 1 | 0 / 0 | 0 | 12 | 134 | 0 | 0 | 0 | 0 | 4 |
+| `Main/Battle/Cmd` | 14,269 | 322 | 0 | 48 / 0 / 3 | 3 | 1 | 0 / 0 | 0 | 12 | 134 | 0 | 0 | 0 | 0 | 4 |
 | `Kosaka/Field` | 23,043 | 418 | 0 | 9 / 4 / 7 | 0 | 0 | 0 / 0 | 0 | 9 | 154 | 4 | 0 | 0 | 0 | 4 |
 | `Main/Battle/Result` | 11,044 | 213 | 0 | 41 / 0 / 3 | 0 | 0 | 1 / 4 | 0 | 5 | 71 | 0 | 0 | 0 | 0 | 4 |
 | `Kosaka` | 12,751 | 367 | 0 | 15 / 1 / 0 | 0 | 0 | 2 / 0 | 0 | 13 | 53 | 2 | 0 | 0 | 0 | 3 |
@@ -509,7 +509,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 276 | `include/Main/Battle/Cmd/gc_pose.h` | battle | 224 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 277 | `src/Main/Battle/Cmd/bai_main.c` | battle | 318 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | 278 | `src/Main/Battle/Cmd/bas_main.c` | battle | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 279 | `src/Main/Battle/Cmd/bcm_main.c` | battle | 4,328 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 55 | 0 | 0 | 0 | 0 |
+| 279 | `src/Main/Battle/Cmd/bcm_main.c` | battle | 4,329 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 55 | 0 | 0 | 0 | 0 |
 | 280 | `src/Main/Battle/Cmd/bp_dialog.c` | battle | 388 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 281 | `src/Main/Battle/Cmd/bp_list.c` | battle | 169 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 282 | `src/Main/Battle/Cmd/bp_res.c` | battle | 473 | 1 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 |

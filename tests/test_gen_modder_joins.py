@@ -1,4 +1,5 @@
 """Public checks run even on CI without retail inputs."""
+from collections import Counter
 import os
 from pathlib import Path
 import re
@@ -52,7 +53,7 @@ class ModderJoins(unittest.TestCase):
 
     def test_counts_and_operand_coordinates(self):
         rows = list(joins.tsv('modder-joins'))
-        self.assertEqual(len(rows), 240)
+        self.assertEqual(len(rows), 291)
         for kind, count in [('wrapper', 14), ('hp', 18), ('terminal', 28), ('selection', 34), ('award', 10)]:
             self.assertEqual(sum(row['kind'] == kind for row in rows), count)
         for row in rows:
@@ -60,6 +61,32 @@ class ModderJoins(unittest.TestCase):
                 fields = dict(item.split('=') for item in row['joins'].split(';'))
                 self.assertEqual(int(fields['operand']), int(row['offset_or_va'], 16) - 6)
                 self.assertEqual(int(fields['tableOperand']), int(fields['operand']) + 0xdc84)
+
+    def test_walk5_coordinates(self):
+        rows = [r for r in joins.tsv('modder-joins') if r['ticket'].startswith('W5.')]
+        self.assertEqual(Counter(r['ticket'] for r in rows), {
+            'W5.3A': 24, 'W5.4A': 4, 'W5.7A': 7, 'W5.8A': 3, 'W5.9A': 13})
+        for r in rows:
+            self.assertNotRegex(r['joins'], r'(?:^|;)(?:quantity|number|seed|upper|lower|chance[A-D]|'
+                                r'populated|average|threshold|level|first|height|before|after|arg\d+)=')
+        index = joins.Index(None)
+        public = joins.OUTPUT.read_bytes()
+        for kind, pos in [('requirement', 0x6ad59a), ('clamp', 0x378), ('rank', 0x68d14a),
+                          ('label', 0x684f20), ('schedule', 0x4480), ('anchor', 0x39308),
+                          ('variable', 0x2e79)]:
+            old = f'\t{kind}\t{pos:#x}\t'.encode()
+            bad = f'\t{kind}\t{pos+1:#x}\t'.encode()
+            self.assertEqual(public.count(old), 1)
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                joins.validate(index, public.replace(old, bad, 1))
+
+    def test_walk5_private_fields_rejected_offline(self):
+        public = joins.OUTPUT.read_bytes()
+        marker = b'\trequirement\t0x6ad59a\t'
+        self.assertEqual(public.count(marker), 1)
+        bad = public.replace(marker, marker + b'quantity=9;', 1)
+        with self.assertRaisesRegex(ValueError, 'private index field'):
+            joins.validate(joins.Index(None), bad)
 
     def test_guide_links(self):
         guide = joins.ROOT / 'docs/modder-joins.md'

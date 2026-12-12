@@ -105,23 +105,23 @@ void *brRootUpdateShuffleRootTask(KwlnTask *task);
 /* Level a result card can still be at: by the player's level, per scenario mode (retail 0x684700 and 0x6846e0). */
 static const s16 sScenarioCardLevels[10] = { 23, 23, 24, 24, 25, 25, 26, 27, 28, 29 };
 static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
-/* Result-card picker (retail 0x1f3270-0x1f4650): picks the persona cards the battle result shows (level window, weights, the four reserved
- * and random "blank" arcana cards), the reward action/value/points and the card count, then creates the card nodes.
+/* Result-card picker (retail 0x1f3270-0x1f4650): Persona candidates, reserved white cards and suit ranks.
+ * See docs/modder-joins.md#shuffle-pools for the separate trigger, rank rolls and extra Persona test.
  * measured: opt_loop_invariants on + opt_lifetimes on 666 -> 502 edit instructions (the persona-table base and the player level are hoisted
  * out of the scan loop, `i` takes temporaries in the call-free loops); the s32 `playerLevel` temp keeps `baseLevel`'s extension at the
  * assignment (s16 from s16 elides it); `if (a == b) {} else {}` shapes are single-case switches / `cardLevel <= level` forms; the asserts that
  * follow a printf test `> 6` / `> 4` (the `slti $at` form). `mode` is read unset when `work->variant` is not 0..2 (retail leaves $s4 as it was
  * at 0x1f368c and reads it at 0x1f36e4, where the default arm asserts line 0x5f2).
  * The spill slots are closed by the web numbering (slots are handed out in descending vreg order): `first` is declared just before `last`, `j` after `reserved`,
- * and the first loop (the 0x100 persona scan) uses `j`, so the card-selection loop's `j` is a later web than the hoisted span-row temporary. The blank-card
+ * and the first loop (the 0x100 persona scan) uses `j`, so the card-selection loop's `j` is a later web than the hoisted span-row temporary. The suit-card
  * re-roll's `type = (type == 3) ? type + 1 : type;` keeps the `bne` on the `continue` jump (retail 0x1f4340 targets the `b` at 0x1f434c); the `if (type == 3) type++;`
  * form is threaded straight to the loop head (15 -> 1 -> 0 edit instructions). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Build the card list (ranges, blanks, spans, rewards) for the Shuffle Time of this battle.
- * 535-line setup: reads the card tables (sflDataGetCardRanges, blank ranges, span weights, action rows, rank table, reward
- * rows) and builds the list of cards of this battle by level range, scenario and flags. */
+/* Build the Shuffle Time card list from encounter rank, levels, scenario and flags.
+ * Ordinary Persona candidates come from gPersonaTable. The extra test in mode 2 uses
+ * sflDataGetCardRanges; sflDataGetBlankRanges feeds suits, not reserved white cards. */
 // FUN_001f3270
 void sflRootBuildCardList(KwlnTask* task)
 {
@@ -218,7 +218,7 @@ void sflRootBuildCardList(KwlnTask* task)
     } else {
         limit = (s16)level < 50 ? 10 : 15;
     }
-    for (j = 0; j < 0x100; j++) {
+    for (j = 0; j < 0x100; j++) { // Maximum killed level window, hero threshold and possible above-hero replacement.
         if (!(gPersonaTable[j].flags & 0xdb)) {
             s16 cardLevel = gPersonaTable[j].baseLevel;
             if (cardLevel <= level && cardLevel >= level - limit) {
@@ -393,7 +393,7 @@ void sflRootBuildCardList(KwlnTask* task)
                 if (picked >= matches) {
                     K_Assert("sfl_root.c", 0x5d8);
                 }
-                range = &cardRanges[picked];
+                range = &cardRanges[picked]; // Retail uses the match ordinal, not row i. Reachability of the 0x2000 path is unverified.
                 check.type = 0;
                 check.data.card.id = range->cardId;
                 if (brRewardHasEntry(&check) == 0) {
@@ -659,9 +659,9 @@ void sflRootBuildCardList(KwlnTask* task)
 #pragma pop
 
 /* Store the card setup parameters of the battle in the Shuffle Time work.
- * Copies BrCardSetupParams into BrCardWork (level, enemyLevel, requestCode, killCount, flags) and counts the hero's
- * personas (datPersonaCountHeroPersonas). */
-// Provisional name: 'SetupParams' = copies BrCardSetupParams (level, enemyLevel, requestCode, killCount, flags) and counts the hero personas
+ * Copy level, enemyLevel and requestCode, not killCount or flags. Choose the variant by requestCode;
+ * only code 0x1d5 also checks the hero stock for Pixie. */
+// Provisional name: SetupParams may suggest a full copy; only level, enemyLevel and requestCode transfer, and requestCode also selects the variant
 // FUN_001f4650
 void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
 {

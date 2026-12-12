@@ -28,7 +28,7 @@ datParseItemTblFile [:](../src/Main/g_data.c#0016c2f0:gDatWeaponRecords..entry~4
 | #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#gDatRankScaleTable) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#00171510:gDatRankScaleTable) |
 | #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#gDatEffectRollRows) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#DatEffectRollRow+typedef) | [`datRollEquipmentEffect`](../src/Main/g_data.c#gDatEffectRollRows+table)<br>[`datGetFixedEffect`](../src/Main/g_data.c#001715f0:gDatEffectRollRows) |
 | #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#gDatEffectPricingRows) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#DatEffectPricingRow+typedef) | [`datGetEffectPricingRow`](../src/Main/g_data.c#001714f0:gDatEffectPricingRows) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#gDatSocialLinkAvailability) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#DatSocialLinkAvailability+typedef) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#0014f680:gDatSocialLinkAvailability~1/2)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#001599f0:DatSocialLinkAvailability) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#gDatSocialLinkAvailability) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#DatSocialLinkAvailability+typedef) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#0014f680:gDatSocialLinkAvailability~1/2)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#001599f0:DatSocialLinkAvailability)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#gDatCalendarEventNames) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#DatCalendarEventName+typedef) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#gDatCalendarEventNames) |
 
 <a id="bank-15"></a>
@@ -64,7 +64,7 @@ datParseItemTblFile [:](../src/Main/g_data.c#0016c2f0:gDatWeaponRecords..entry~4
 | #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#gDatRankScaleTable) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#00171510:gDatRankScaleTable) |
 | #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#gDatEffectRollRows) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#DatEffectRollRow+typedef) | [`datRollEquipmentEffect`](../src/Main/g_data.c#gDatEffectRollRows+table)<br>[`datGetFixedEffect`](../src/Main/g_data.c#001715f0:gDatEffectRollRows) |
 | #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#gDatEffectPricingRows) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#DatEffectPricingRow+typedef) | [`datGetEffectPricingRow`](../src/Main/g_data.c#001714f0:gDatEffectPricingRows) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#gDatSocialLinkAvailability) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#DatSocialLinkAvailability+typedef) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#0014f680:gDatSocialLinkAvailability~1/2)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#001599f0:DatSocialLinkAvailability) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#gDatSocialLinkAvailability) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#DatSocialLinkAvailability+typedef) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#0014f680:gDatSocialLinkAvailability~1/2)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#001599f0:DatSocialLinkAvailability)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#gDatCalendarEventNames) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#DatCalendarEventName+typedef) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#gDatCalendarEventNames) |
 
 <a id="bank-17"></a>
@@ -107,7 +107,7 @@ K_Data_LoadComuTable [:](../src/Kosaka/k_data.c#K_Data_LoadComuTable..001b8b40:s
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#ResrcNpcTalkB+static) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#ResrcNpcTalkB+typedef) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#001b8d60:sComuTable) |
+| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#ResrcNpcTalkB+static) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#ResrcNpcTalkB+typedef) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#001b8d60:sComuTable)<br>[`K_Data_FindActiveComuRecord`](../src/Kosaka/k_data.c#@001b8db0) · [Field schedule](modder-joins.md#field-schedule) |
 
 <a id="bank-21"></a>
 

@@ -80,7 +80,7 @@ class Index:
         check('EVT_FIELD_MESSAGE, EVT_FIELD_FLAG' in read('src/Event/mt_evtMenu.c'), 'condition column')
         check('AI_PC_%03X_%03X' in read('src/Battle/btlAIScript.c'), 'PC lookup')
         self.tags = {int(r['row']): r for r in tsv('bindings') if r['table'] == 'gFrFontTagHandlers'}
-        for tag in (4, 8, 40, 41, 63, 65):
+        for tag in (2, 3, 4, 8, 26, 40, 41, 63, 65):
             row = self.tags[tag]
             cell = int(row['cell_va'], 16)
             check(cell == 0x6A2370 + tag * 4, 'tag cell')
@@ -109,6 +109,8 @@ class Index:
             'CodeFunc_Jmp, CodeFunc_Call, CodeFunc_Run' in read('src/Script/scrTraceCode.c'), 'opcode order'
         )
 
+        walk5_check(self)
+
     def bank(self, ticket, name, data):
         prefix = f'{ticket}\t{name}\t{sha256(data).hexdigest()}'
 
@@ -127,7 +129,7 @@ class Index:
         return self.bank(ticket, 'SLUS_216.21', self.elf.d)
 
 
-def bmd(data, base, i, put):
+def bmd(data, base, i, put, slots=None):
     """Unrelocated MSG1, just the text/choice layouts used in these examples."""
     check(span(data, base + 8, 4) == b'MSG1' and not data[base + 28], 'BMD header')
     count = u32(data, base + 24)
@@ -158,6 +160,13 @@ def bmd(data, base, i, put):
                 tag = data[pos + 1]
                 check(2 <= tag <= 76, 'tag range')
                 tags.append(tag)
+                # Only the audited request messages use this short biased-slot decoder.
+                if slots is not None and tag in (3, 26):
+                    check(size == (4 if tag == 3 else 6), 'variable tag size')
+                    for q in range(pos + 2, pos + size, 2):
+                        check(data[q + 1] == 1 and 1 <= data[q] <= 13, 'simple request slot')
+                        slots.append(data[q] - 1)
+                        put('variable', pos, row=i, page=j, tag=tag, operand=q, slot=slots[-1])
                 if tag == 41:
                     check(size == 6, 'tag 41 size')
                     lo, hi = data[pos + 2 : pos + 4]
@@ -581,6 +590,329 @@ def tactic(index, btl):
         bf.edge(0x1183C, 11, bf.procs[3])
 
 
+def walk5_check(index):
+    """Source/ELF anchors, also for runs without a disc."""
+    for path, token in (
+        ('src/Event/Fcl/fclShopMisc.c', 'gFclShopSlots[data->slot].reward.stat[5]'),
+        ('src/Event/Fcl/fclShopMisc.c', 'count = gFclShopSlotCount;'),
+        ('src/Main/g_data.c', 'datSetAuxData(pcId + 15, 50);'),
+        ('src/datCalendar.c', 'pcId == PC_HERO && datGetFlag(FLG_HERO_CURED) != 0'),
+        ('src/Main/Battle/Result/sfl_root.c', 'range = &cardRanges[picked];'),
+        ('src/_frFont.c', 'if (character >= 0x80)'),
+        ('src/Main/Battle/Cmd/bcm_main.c', 'sBcmTacticNames[work->tacticIds[i] - 1]'),
+        ('src/Camp/_h_camp_system.c', '(entry->first == 3) && (entry->type == 0x13)'),
+        ('src/Camp/_h_camp_system.c', 'gDatCalendarEventNames[event->type]'),
+        ('src/Kosaka/k_data.c', 'candidate->excludeFlags[slot]'),
+    ):
+        check(token in read(path), f'walk 5 anchor: {path}')
+    e = index.elf
+    if e:
+        check(e.get(0x7CD8F0, 'II') == (0x6AD4C0, 100), 'request pointer/count')
+        # The two GP-relative loads in fclShopFillRequestRows refer to the descriptor.
+        pointer, count = (0x7D2CF0 + e.get(site, 'h')[0] for site in (0x4045F4, 0x4045F8))
+        check((pointer, count) == (0x7CD8F0, 0x7CD8F4), 'request gp loads')
+        offsets = [e.get(site, 'h')[0] for site in (0x403874, 0x403894, 0x403754)]
+        check(offsets == [0x10, 0x20, 0x3A], 'requirement, reward and sort key')
+        # The slot accessor and extra-card path scale indices by 64 and 4 respectively.
+        check(((e.get(0x40374C, 'I')[0] >> 6) & 31) == 6, 'slot stride')
+        (ordinal,) = e.get(0x1F3B6C, 'I')
+        check((ordinal >> 16, (ordinal >> 6) & 31) == (22, 2), 'ordinal s6 scaled by 4')
+        check(round(e.get(0x7CAD60, 'f')[0], 6) == 1.2, 'fatigue level coefficient')
+        check(e.get(0x16D7B0, 'h')[0] == 50 and e.get(0x16D7C8, 'h')[0] == 60, 'tired/sick seeds')
+        for site, target in ((0x16D7B4, 0x16F3E0), (0x180630, 0x16D6B0), (0x3B0AB0, 0x3B0620)):
+            check(e.get(site, 'I')[0] == ((3 << 26) | (target >> 2)), 'setter or glyph call')
+        # SICK and TIRED both read FLG_HERO_CURED and clear s3 before the GREAT overrides.
+        for site in (0x180470, 0x1805A4):
+            check(e.get(site, 'H')[0] == 2718, 'hero cure flag')
+            check(e.get(site + 4, 'I')[0] == ((3 << 26) | (0x16F190 >> 2)), 'cure flag read')
+            check(e.get(site + 20, 'I')[0] == ((19 << 11) | 0x2D), 'hero cure selects NORMAL')
+        check(e.get(0x684F20, 'I') == (0x684ED8,), 'tactic label pointer')
+
+
+def walk5_coordinates(ticket, bank, kind, offset, f):
+    """Cross-check coordinates independent of digests; offset is the hex column."""
+    pos = int(offset, 16)
+    if ticket == 'W5.3A' and bank == 'SLUS_216.21':
+        if kind == 'requestTable':
+            check(
+                (pos, f['va'], f['rows'], f['countOffset']) == (0x7CD8F0, 0x6AD4C0, 100, pos + 4),
+                'slot descriptor',
+            )
+        else:
+            base = 0x6AD4C0 + 64 * f['slot']
+            check(f['slot'] == 3, 'slot index')
+            if kind == 'request':
+                check(pos == base and f['operand'] == base + 58, 'slot sort key')
+            elif kind in ('requirement', 'reward'):
+                delta = 26 if kind == 'requirement' else 38
+                check(
+                    (pos, f['countOffset'], f['idOffset']) == (base + delta, pos + 1, pos + 2),
+                    'slot item coordinates',
+                )
+            else:
+                check(
+                    kind == 'messageId'
+                    and pos in range(base + 48, base + 56, 2)
+                    and f['entry'] == (9 if pos < base + 52 else 8),
+                    'slot message bank',
+                )
+    if ticket == 'W5.3A' and kind == 'variable':
+        args = {3: (5, 6), 26: (3, 2)}[f['tag']]
+        check(f['slot'] in args, 'substitution slot')
+        delta = 2 if f['tag'] == 3 else 2 + 2 * args.index(f['slot'])
+        check(f['operand'] == pos + delta, 'substitution operand')
+    if ticket == 'W5.4A' and kind == 'clamp':
+        check(f['actor'] == 1 and f['rows'] == 11 and pos == 0x374 + 4 * f['actor'], 'clamp position')
+    if ticket == 'W5.7A' and kind == 'rank':
+        check(pos == 0x68D140 + 10 * f['row'] and f['operand'] == pos + 1, 'rank position')
+    if ticket == 'W5.8A' and kind == 'label':
+        check(pos == 0x684F00 + 4 * f['row'] and f['row'] == f['tactic'] - 1, 'label position')
+    if ticket == 'W5.9A' and kind == 'calendar':
+        check(pos == 0x88DC and f['target'] == pos + 12 * (f['rows'] + 3), 'calendar probe')
+    if ticket == 'W5.9A' and kind == 'anchor':
+        check(pos == f['member'] + 24 + 112 * f['row'], 'FBN position')
+    if ticket == 'W5.9A' and kind == 'schedule':
+        check(pos == 128 * f['row'] and f['operand'] == pos + 36 + 4 * 6, 'Monday gate')
+
+
+def request_slot(index, data):
+    """Resolve the printed number first, then follow both message windows and the loose camp copy."""
+    e = index.elf
+    ticket = 'W5.3A'
+    emit = index.exe(ticket)
+    base, n = e.get(0x7CD8F0, 'II')
+    check((base, n) == (0x6AD4C0, 100) and e.off(base) == 0x5AD540, 'slot extent')
+    printed = [e.get(base + 64 * i + 58, 'h')[0] for i in range(n)]
+    check(printed == list(range(n)), 'printed numbers')
+    slot = printed.index(3)
+    va = base + 64 * slot
+    emit('requestTable', 0x7CD8F0, va=base, rows=n, countOffset=0x7CD8F4)
+    emit('request', va, slot=slot, operand=va + 58, number=printed[slot])
+    check(e.get(va + 16, 'I')[0] & 1, 'consumed item')
+    for kind, delta, item, qty in [('requirement', 26, 4012, 1), ('reward', 38, 4009, 3)]:
+        tag, count, ident = e.get(va + delta, 'BBH')
+        check((tag, count, ident) == (0, qty, item), kind)
+        emit(
+            kind,
+            va + delta,
+            slot=slot,
+            kindId=tag,
+            countOffset=va + delta + 1,
+            idOffset=va + delta + 2,
+            item=ident,
+            quantity=count,
+        )
+    files = list(members(data.get('FACILITY/FCL_ELEVATORGIRL.PAK')))
+    loose = 'FACILITY/MSG_QUEST.BMD'
+    camp = data.get(loose)
+    check(camp == files[9][2], 'loose quest messages differ')
+    rows = e.get(va + 48, '4h')
+    check(rows == (3, 103, 168, 68), 'request message rows')
+    for i, row in enumerate(rows):
+        j = 9 if i < 2 else 8
+        name, off, b = files[j]
+        check(name == ('msg/msg_quest.bmd' if j == 9 else 'msg/msg_elevator_girl.bmd'), 'shop BMD')
+        emit('messageId', va + 48 + 2 * i, slot=slot, entry=j, row=row)
+        put = index.bank(ticket, f'FACILITY/FCL_ELEVATORGIRL.PAK#{j}', b)
+        put('bank', 0, entry=j, member=off, row=row, rows=u32(b, 24))
+        seen = []
+        tags = bmd(b, 0, row, put, seen)
+        check(tags == [{8, 63, 26}, {8, 63, 26}, {4, 8, 63}, {2, 3, 4, 8, 63}][i], 'request tags')
+        check(seen == [[3, 2], [3, 2], [], [5, 6]][i], 'request substitutions')
+        if j == 9:
+            bmd(camp, 0, row, index.bank(ticket, loose, camp))
+
+
+def tired_recovery(index, btl):
+    ticket = 'W5.4A'
+    emit = index.exe(ticket)
+    for site in (0x180470, 0x1805A4):
+        emit('cure', site, flag=index.elf.get(site, 'H')[0], target=0x16F190)
+    emit('tired', 0x16D7B0, target=0x16F3E0, seed=index.elf.get(0x16D7B0, 'H')[0])
+    path = 'BATTLE/AICALC.TBL'
+    tbl = btl.get(path)
+    start, b = list(blocks(tbl, 18))[9]
+    lo, hi = unpack('<HH', b, 4)
+    check((start, len(b), lo, hi) == (0x374, 44, 10, 48), 'fatigue PC 1')
+    index.bank(ticket, path, tbl)('clamp', start + 4, block=9, actor=1, rows=11, lower=lo, upper=hi)
+
+
+def shuffle_pools(index, btl):
+    """Journey encounter 1 and a separate hypothetical test of the 0x2000 arm."""
+    ticket = 'W5.7A'
+    e = index.elf
+    emit = index.exe(ticket)
+
+    def table(name):
+        path = 'BATTLE/' + name + '.TBL'
+        tbl = btl.get(path)
+        return tbl, index.bank(ticket, path, tbl)
+
+    tbl, put = table('AICALC')
+    start, b = list(blocks(tbl, 18))[6]
+    check(len(b) == 15 and start == 0x2E4, 'shuffle trigger')
+    put('trigger', start, block=6, rows=len(b), operand=start + 9, first=b[0])
+    tbl, put = table('ENCOUNT')
+    start, b = list(blocks(tbl, 5))[0]
+    check(start == 4 and len(b) == 1024 * 28, 'encounter rows')
+    rank = u32(b, 28 + 24)
+    refs = [i for i in range(1024) if u32(b, 28 * i + 24) == rank]
+    populated = [i for i in refs if any(unpack('<5H', b, 28 * i + 8))]
+    check((rank, len(refs), len(populated)) == (1, 423, 81), 'rank fan-in')
+    enemies = [enemy for enemy in unpack('<5H', b, 28 + 8) if enemy]
+    check(enemies == [1], 'encounter 1')
+    put(
+        'encounterRank',
+        start + 28,
+        encounter=1,
+        row=rank,
+        operand=start + 52,
+        rows=len(refs),
+        populated=len(populated),
+    )
+    tbl, put = table('UNIT')
+    enemy = 4 + 62 * enemies[0]
+    check(u32(tbl, 0) == 336 * 62 and tbl[enemy + 3] == 2, 'enemy 1 level')
+    level = tbl[enemy + 3]
+    put('enemy', enemy, block=0, row=enemies[0], level=level)
+    tbl, put = table('PERSONA')
+    check(u32(tbl, 0) == 256 * 14, 'Persona definition rows')
+    threshold = e.get(0x6846E0 + 2, 'h')[0] + 1  # Journey hero level 2
+    pool = []
+    for i in range(256):
+        flags, base = unpack('<HxB', tbl, 4 + 14 * i)
+        if not flags & 0xDB and level - 10 <= base <= level and base < threshold:
+            pool.append(i)
+    check(threshold == 3 and pool == [46], 'ordinary pool example')
+    put('candidate', 4 + 14 * pool[0], block=0, row=pool[0], threshold=threshold)
+    pos = 0x68D140 + 10 * rank
+    a, b, c, d, action, ranges = e.get(pos + 1, '4BxHH')
+    check(0 < a <= 100 and 1 <= action <= 10 and ranges < 32, 'rank 1')
+    emit('rank', pos, row=rank, operand=pos + 1, chanceA=a, chanceB=b, chanceC=c, chanceD=d)
+    emit('suitRange', 0x68DD20 + 8 * ranges, row=ranges)
+    test = [e.get(0x68D8F0 + 4 * i, 'BBH') for i in range(5)]
+    matches = [i for i, (lo, hi, _) in enumerate(test) if lo <= 35 <= hi]
+    check(matches == [2] and test[0][2] == 7 and test[2][2] == 119, 'hypothetical ordinal')
+    emit('extraMatch', 0x68D8F0 + 4 * matches[0], row=matches[0], target=0x68D8F0, slot=0, average=35)
+
+
+def tactic_label(index, data):
+    ticket = 'W5.8A'
+    e = index.elf
+    emit = index.exe(ticket)
+    ptr = 0x684F00 + 8 * 4
+    (va,) = e.get(ptr, 'I')
+    label = e.string(va).encode('ascii')
+    (height,) = e.get(0x7CD4FA, 'b')
+    check((e.off(va), len(label), height) == (0x584F58, 8, 26), 'tactic label')
+    path = 'FONT/FONT0.FNT'
+    font = data.get(path)
+    block = u32(font, 0) + 64 * font[10]
+    count = unpack('<H', font, 14)[0]
+    check(font[22] and count == 506 and block == 0x60 and u32(font, block) == count * 2, 'font block')
+    bearings = span(font, block + 4, 2 * count)
+
+    def width(text):
+        # frFontCreateGlyphNode + frFontComputeGlyphMetrics, printable ASCII in slot 2 only.
+        total = 0
+        for ch in text:
+            check(32 <= ch < 127, 'example needs printable ASCII')
+            i = 0x1F7 if ch == 32 else ch - 32
+            left, right = unpack('<bb', bearings, i * 2)
+            w = right - left + (4 if ch in (33, 49) else 0) + (3 if i >= 0x1C6 else 2)
+            check(w >= 0, 'unsupported signed metric')
+            total += w * height // 32 if right else height
+        return total
+
+    before, after = width(label), width(b'Wait')
+    check((before, after) == (97, 50), 'nominal advance')
+    emit('label', ptr, slot=2, tactic=9, row=8, va=va, before=before, after=after)
+    emit('height', 0x7CD4FA, slot=2, height=height)
+    index.bank(ticket, path, font)('bearings', block + 4, block=0, rows=count)
+
+
+def field_schedule(index, data):
+    """Compare the two calendar sections; join Talk B to the scene resource and loose script."""
+    ticket = 'W5.9A'
+    for path in ('EVENT/ITEMTBL.BIN', 'EVENT/AEGIS_ITEMTBL.BIN'):
+        tbl = data.get(path)
+        start = 0x88DC
+        rows = u32(tbl, start - 16)
+        check(rows == 91 and u32(tbl, start + 12 * rows) == 35, 'calendar sections')
+        march = unpack('<hhih', tbl, start + 82 * 12)
+        check(march[:2] == (3, 5) and march[2] != 0 and march[3] == 19, 'March bypass')
+        # Deliberately bound the probe to #12, the next header and a single #13 name.
+        probe = next((i for i in range(rows + 4) if not unpack('<h', tbl, start + 12 * i)[0]), -1)
+        check(probe == 94, 'calendar first zero month')
+        index.bank(ticket, path, tbl)('calendar', start, block=12, rows=rows, target=start + 12 * probe)
+    path = 'FIELD/TABLE/COMUTBL.BIN'
+    records = data.get(path)
+    check(len(records) == 219 * 128, 'Talk B size')
+    stop = [i for i in range(219) if unpack('<H', records, 128 * i)[0] == 65535]
+    check(stop[66:68] == [136, 138], 'group 67')
+    at = (stop[66] + 1) * 128
+    slot = unpack('<H', records, at)[0]
+    required = unpack('<7i', records, at + 8)
+    excluded = unpack('<15i', records, at + 36)
+    check(required[0] == 1792 and all(f == -1 for f in required[1:]) and excluded[2] == 1817, 'link gates')
+    check(excluded.count(2568) == 1 and excluded.index(2568) == 6, 'Monday veto')
+    check({2692, 2691, 2695, 444, 2803, 2570}.issubset(excluded) and 2569 not in excluded, 'other vetoes')
+    major, minor, area, room, msg, proc = unpack('<4H4xii', records, at + 96)
+    check(unpack('<HH', records, at + 2) == (4, 16), 'start date')
+    check((slot, major, minor, area, room, msg, proc) == (52, 8, 1, 5, 3751, -1, 21), 'Tanaka row')
+    index.bank(ticket, path, records)(
+        'schedule',
+        at,
+        group=67,
+        row=137,
+        slot=slot,
+        major=major,
+        minor=minor,
+        proc=proc,
+        flag=excluded[6],
+        operand=at + 36 + 4 * 6,
+        flag0=required[0],
+        flag1=excluded[2],
+    )
+    path = f'FIELD/PACK/F{major:03}_{minor:03}.PAC'
+    pack = data.get(path)
+    anchors = []
+    for j, (name, off, fbn) in enumerate(members(pack)):
+        if not name.lower().endswith('.fbn'):
+            continue
+        magic, version, n, size = unpack('<4I', fbn)
+        check((magic, version, size) == (0x12345678, 0x10001, 112), 'FBN shape')
+        span(fbn, 24, n * size)
+        for i in range(n):
+            pos = 24 + i * size
+            if unpack('<3H', fbn, pos + 4) == (4, 65535, (3 << 10) | slot):
+                anchors.append((j, name, off, i, off + pos))
+    check(anchors == [(10, 'f008_001_000.FBN', 0x38640, 29, 0x39308)], 'field anchor')
+    entry, _, off, row, coord = anchors[0]
+    index.bank(ticket, path, pack)('anchor', coord, slot=slot, entry=entry, member=off, row=row, variant=0)
+    path = 'FIELD/SCRIPT/NPCCOMU.BF'
+    bf = BF(index, ticket, path, data.get(path))
+    check(bf.procs[proc] == 0x10E00 and bf.names[proc] == 'NPC_TANAKA_01', 'Tanaka procedure')
+    bf.put('talkB', bf.procs[proc], proc=proc, link=24, slot=slot)
+    for p, comm, args in (
+        (0x10E10, 218, (24,)),
+        (0x114F8, 7, (2691,)),
+        (0x11530, 3, (425,)),
+        (0x11550, 221, (24,)),
+        (0x11570, 222, ()),
+        (0x1157C, 234, (24, 1000)),
+    ):
+        check(bf.where(p)['proc'] == proc, 'wrong owner')
+        bf.site(p, comm, *args)
+    check([bf.ops[p] for p in (0x10E08, 0x10E14, 0x10E18)] == [(29, 0), (4, 0), (22, 0)], 'level == 0')
+    check(
+        [bf.ops[p] for p in range(0x11534, 0x11548, 4)] == [(4, 0), (32, 79), (29, 0), (30, 79), (22, 0)],
+        'cursor == 0',
+    )
+    bf.edge(0x10E1C, 28, 0x114A4)
+    bf.edge(0x11548, 28, 0x1158C)
+
+
 def generate(index, iso):
     with iso.open('rb') as disc:
         root = volume_files(Cvm(disc, 0))
@@ -591,6 +923,11 @@ def generate(index, iso):
         village(index, data)
         dialogue(index, data)
         tactic(index, btl)
+        request_slot(index, data)
+        tired_recovery(index, btl)
+        shuffle_pools(index, btl)
+        tactic_label(index, data)
+        field_schedule(index, data)
     return tuple(('\n'.join(lines) + '\n').encode('ascii') for lines in (index.lines, index.details))
 
 
@@ -606,6 +943,8 @@ def validate(index, public):
             check(digest == sha256(index.elf.d).hexdigest(), 'ELF digest')
         fields = {k: int(v) for k, v in (item.split('=') for item in values.split(';'))}
         check(all(public_field(k) for k in fields), 'private index field')
+        if ticket.startswith('W5.'):
+            walk5_coordinates(ticket, bank, kind, offset, fields)
         if kind == 'title':
             i = fields['row']
             check(int(offset, 16) == 0x6833C0 + 4 * i and index.titles[i] == fields['floor'], 'title row')
@@ -621,7 +960,7 @@ def validate(index, public):
                 )
                 terminals.add(i)
     check(titles == set(range(6)) and terminals == set(range(28)), 'table coverage')
-    check(tickets == set('1A 1B 2A 3A 3B 3C 7A 8A'.split()), 'example coverage')
+    check(tickets == set('1A 1B 2A 3A 3B 3C 7A 8A W5.3A W5.4A W5.7A W5.8A W5.9A'.split()), 'example coverage')
 
 
 def summary(public, details_digest):

@@ -40,7 +40,7 @@
 #include "Event/Fcl/fclRound2Ids.h"
 #include "hsndIds.h"
 #include "Main/Battle/Cmd/bp_list.h"
-
+/* Tactic label table below: tactic ID - 1, raw slot-2 text. See docs/modder-joins.md#tactic-label. */
 void basRequestAnalyze(u32 unitId);
 u32 basIsAnalyzePending(void);
 static const char *const sBcmTacticNames[10] = // 00684f00

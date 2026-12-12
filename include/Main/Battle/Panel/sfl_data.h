@@ -33,10 +33,10 @@ typedef struct SflCardRank
     u8 chanceD;     // 0x04: percent
     u8 pad_0005;
     u16 rewardRow;  // 0x06: 1-based column of the action table (sflDataGetActionRows)
-    u16 rangeRow;   // 0x08: row of the blank card range table (sflDataGetBlankRanges)
+    u16 rangeRow;   // 0x08: direct suit-rank row (sflDataGetBlankRanges)
 } SflCardRank;
 
-/* Persona id window of the cards that count at one player level (sflDataGetCardRanges). */
+/* Extra Persona test (flags & 0x2000): enemy level vs rows 0..4, then index by match ordinal. See docs/modder-joins.md#shuffle-pools. */
 typedef struct SflCardRange
 {
     u8 min;         // 0x00
@@ -66,13 +66,13 @@ typedef struct SflIdRange
     u8 max;
 } SflIdRange;
 
-/* One row per blank card range (sflDataGetBlankRanges): the id range each of four card types draws from. */
+/* Suit rank ranges in column order Sword, Wand, Cup, Coin. Not white cards. */
 typedef struct SflBlankRanges
 {
     SflIdRange range[4];
 } SflBlankRanges;
 
-/* Weights of the ids of a blank card range, one row per span of two to four ids (sflDataGetSpanWeights). */
+/* Suit rank weights for inclusive spans 2..4; index by span - 2. */
 typedef s8 SflSpanWeights[4];
 
 /* Reward action by [player situation][1-based rank column] (sflDataGetActionRows). */

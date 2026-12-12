@@ -413,6 +413,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006ac910 · 0x5ac990 | [`sFclShopElevatorGirlJourneyLineBRows`](../src/Event/Fcl/fclShopMisc.c#L1781) | 1 × 24 | [`sFclShopElevatorGirlJourneyData`](../src/Event/Fcl/fclShopMisc.c#L1791) |
 | 0x006ac930 · 0x5ac9b0 | [`sFclShopElevatorGirlJourneyData`](../src/Event/Fcl/fclShopMisc.c#L1785) | 1 × 28 | [`sFclShopEntries`](../src/Event/Fcl/fclShopMisc.c#L1848) |
 
+Elizabeth requests are separate from these price tiers. SLUS pointer [`gFclShopSlots`](../src/Event/Fcl/fclShopMisc.c#L201) at `0x007cd8f0` points to `0x006ad4c0` (file `0x5ad540`). Count at `0x007cd8f4`: 100 × 64-byte [`FclShopSlot`](../include/Event/Fcl/fclShopTypes.h#L245) records. [`fclShopFillRequestRows`](../src/Event/Fcl/fclShopMisc.c#L10002) filters them; [`fclShopGetRequestSortKey`](../src/Event/Fcl/fclShopMisc.c#L9455) reads the displayed number at +`0x3a`. See [Request slot](modder-joins.md#request-slot).
+
 ### Shop Combine
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |

@@ -198,7 +198,7 @@ float gFclShopZoomSettleDrop;
 float gFclShopZoomSettleFrom;
 FclShopPersonaSkill *gFclShopPersonaSkills;
 s32 gFclShopPersonaSkillCount;
-FclShopSlot *gFclShopSlots;
+FclShopSlot *gFclShopSlots; // SLUS 0x7cd8f0 -> 0x6ad4c0. See docs/modder-joins.md#request-slot.
 FclShopItemKey *gFclShopItemKeys;
 // Provisional name: 'Slot' is the row struct's name FclShopSlotRow
 FclShopSlotRow *gFclShopSlotRows;
@@ -1941,7 +1941,7 @@ static char sFclStockCountFormat[4] = "%d";
 float gFclShopDimAlphaScale;
 float gFclShopPanelAlphaScale;
 float gDegToRad;
-extern s32 gFclShopSlotCount;
+extern s32 gFclShopSlotCount; // SLUS 0x7cd8f4: 100 physical slots, not visible rows.
 extern u32 datGetNewGameCycle(void);
 u32 gFclScriptShopMode;
 extern u32 datRefreshShopStock(u32 index);

@@ -70,19 +70,19 @@
 #define FLG_TIME_IS_DARK_HOUR                   2695 // idx 84  (1 << 7)
 #define FLG_HERO_SICK_RECOVERY_30               2702 // idx 84 (1 << 14). sick hero recovers 30 faster tonight (cleared after the update)
 #define FLG_HERO_SICK_RECOVERY_60               2703 // idx 84 (1 << 15). sick hero recovers 60 faster tonight
-#define FLG_COND_HELP_SICK_TO_GOOD              2709 // idx 84 (1 << 21). hero condition help message 0 pending: previous SICK, now GOOD (no cure flag)
+#define FLG_COND_HELP_SICK_TO_GOOD              2709 // idx 84 (1 << 21). hero help 0: SICK -> NORMAL, no recovery bonus or cure
 #define FLG_COND_HELP_STAY_SICK                 2710 // idx 84 (1 << 22). hero condition help message 1 pending: previous SICK, still SICK
 #define FLG_COND_HELP_TIRED_TO_SICK             2711 // idx 84 (1 << 23). hero condition help message 2 pending: previous TIRED, now SICK
 #define FLG_COND_HELP_SCHEDULED_SICK            2712 // idx 84 (1 << 24). hero condition help message 3 pending: the calendar table made the hero SICK (condition 5)
 #define FLG_COND_HELP_SCHEDULED_TIRED           2713 // idx 84 (1 << 25). hero condition help message 4 pending: the calendar table made the hero TIRED (condition 3)
-#define FLG_COND_HELP_TIRED_TO_GOOD             2714 // idx 84 (1 << 26). hero condition help message 5 pending: previous TIRED, now GOOD (no cure flag)
-#define FLG_COND_HELP_GOOD_TO_GREAT             2715 // idx 84 (1 << 27). hero condition help message 7 pending: now GREAT (from GOOD, or scheduled as condition 2)
-#define FLG_COND_HELP_GREAT_TO_GOOD             2716 // idx 84 (1 << 28). hero condition help message 8 pending: previous GREAT, now GOOD
+#define FLG_COND_HELP_TIRED_TO_GOOD             2714 // idx 84 (1 << 26). hero help 5: TIRED -> NORMAL without cure
+#define FLG_COND_HELP_GOOD_TO_GREAT             2715 // idx 84 (1 << 27). hero help 7: NORMAL -> GREAT or scheduled GREAT
+#define FLG_COND_HELP_GREAT_TO_GOOD             2716 // idx 84 (1 << 28). hero help 8: GREAT -> NORMAL
 #define FLG_COND_HELP_STAY_TIRED                2717 // idx 84 (1 << 29). hero condition help message 9 pending: previous TIRED, still TIRED
-#define FLG_HERO_CURED                          2718 // idx 84 (1 << 30). the hero is turned GOOD tonight from SICK or TIRED
-#define FLG_COND_HELP_SICK_CURED                2719 // idx 84 (1 << 31). hero condition help message 10 pending: previous SICK, now GOOD with FLG_HERO_CURED set
-#define FLG_COND_HELP_TIRED_CURED               2765 // idx 86 (1 << 13). hero condition help message 11 pending: previous TIRED, now GOOD with FLG_HERO_CURED set
-#define FLG_COND_HELP_SICK_RECOVERY_BONUS       2766 // idx 86 (1 << 14). hero condition help message 12 pending: previous SICK, now GOOD with a sick recovery bonus flag (0xa8e / 0xa8f)
+#define FLG_HERO_CURED                          2718 // idx 84 (1 << 30). hero SICK/TIRED cure selects NORMAL (0) before possible GREAT overrides
+#define FLG_COND_HELP_SICK_CURED                2719 // idx 84 (1 << 31). hero help 10: SICK -> NORMAL with cure and no recovery bonus
+#define FLG_COND_HELP_TIRED_CURED               2765 // idx 86 (1 << 13). hero help 11: TIRED -> NORMAL with cure
+#define FLG_COND_HELP_SICK_RECOVERY_BONUS       2766 // idx 86 (1 << 14). hero help 12: SICK -> NORMAL with a recovery bonus (checked before cure)
 #define FLG_ENEMY_EXP_X1_3                      3024 // idx 94 (1 << 16). enemy experience x1.3 (datCalcGetEnemyExperience)
 #define FLG_SHUFFLE_MONEY_DOUBLE                3025 // idx 94 (1 << 17). shuffle time: the money card pays double
 #define FLG_FATIGUE_DOUBLE                      3026 // idx 94 (1 << 18). party fatigue rolls are doubled (cleared every morning)

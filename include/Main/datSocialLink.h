@@ -12,13 +12,13 @@ void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount);
 #include "comuSasoiData.h"
 
 
-/* 12-byte records of the table the blob parser (datParseItemTblFile) stores in gDatSocialLinkAvailability; zero `first` ends it. */
+/* ITEMTBL #12: 91 calendar labels per US bank, not NPC availability. The zero month probe is beyond #12. See docs/modder-joins.md#field-schedule. */
 typedef struct DatSocialLinkAvailability
 {
-    s16 first;         // 0x00
-    s16 second;        // 0x02
-    s32 flag;          // 0x04. Story flag that makes the link available, 0 for none
-    s16 type;          // 0x08
+    s16 first;         // 0x00. Month
+    s16 second;        // 0x02. Day
+    s32 flag;          // 0x04. Display if zero or set; March type 19 bypasses this test
+    s16 type;          // 0x08. Index into gDatCalendarEventNames
     s16 pad_000a;    // 0x0a
 } DatSocialLinkAvailability;
 extern DatSocialLinkAvailability* gDatSocialLinkAvailability; // 007cdfb8

@@ -1158,10 +1158,10 @@ u32 btlMainUpdateStateWin(BtlStateWork* work)
     return BTL_STATE_NULL;
 }
 
-/* After a won battle: every living party member loses a point of stamina unless tired or sick already, then at most
- * one member's condition changes (to tired when the stamina counter is used up, or to sick: by a 10% roll when someone
- * is sick already, weighted by the member's condition, and always possible from condition 4), and that member gets the
- * camera, animation, cue, voice and message packets for it. */
+/* Unless skipped, the Journey pass drains 1 before the dead check; SICK, SLIGHTLY_SICK
+ * and TIRED skip this drain. The next pass stops at the first living PC whose condition
+ * changes. Zero stamina can give TIRED; sickness can supersede it. For the independent
+ * field roll see datUnitUpdatePcFatigue. */
 /* measured: btlMainInitStateCondition nd 70 -> 0 with opt_lifetimes on (the unit cursor and the pc id of the two party
  * loops, the second action pointer and the packets share s0-s4 by lifetime). */
 #pragma push

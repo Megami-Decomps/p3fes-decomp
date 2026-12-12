@@ -657,7 +657,7 @@ int frFontKerningOffset(FrFontGlyphData *glyph)
  * shifting the lead byte to assemble the encoded glyph. */
 #pragma push
 #pragma opt_propagation off
-/* Create the glyph nodes of a text list from an encoded string, applying kerning and tags. */
+/* Raw NUL-terminated text: each byte >= 0x80 takes a trail byte. Kerning, no tag dispatch or wrapping. For tags see frFontBuildText. */
 // FUN_003B0970
 FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, int effect, FrFontLineLayout* line)
 {

@@ -2,7 +2,7 @@
 #define GAMEIDS_SOCIALLINKIDS_H
 
 /* Social link id: the index of the 30-slot per-link arrays of DatSocialLinkBlock (rank, points, dates ...), of
- * gDatSocialLinkArcana (the arcana of each id), gDatSocialLinkAvailability and the flag banks datSocialLinkHasPendingFlag
+ * gDatSocialLinkArcana (the arcana of each id) and the flag banks datSocialLinkHasPendingFlag
  * and friends index with it (`flag + socialLink`).
  *
  * The names are the community's id table (Amicitia wiki, Persona 3/Social Links: https://amicitia.miraheze.org/wiki/Persona_3/Social_Links);

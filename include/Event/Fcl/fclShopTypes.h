@@ -227,10 +227,10 @@ typedef struct FclShopReward {
     u8 count;               /* 0x07 */
     FclShopSlotValue value; /* 0x08 */
     u32 feeBase;            /* 0x0c. Fee base of the request: the Cancel list charges half of it (request 55: 18,000 -> 9,000 yen) */
-    s16 stat[8];            /* 0x10. Slots: [0] titleMessageId (one-line title in the Accept list), [1] descriptionMessageId (the long text under it), [6] stars (the 1..5 level stars); the other slots are not named */
+    s16 stat[8];            /* 0x10. [0/1] help title/description, [2/3] feedback/reward messages, [4] read after removal, [5] printed number and sort key, [6] stars. */
 } FclShopReward;            /* 0x20 */
 
-/* What a slot needs before it can be bought (0x10 bytes). */
+/* Elizabeth request requirement (0x10 bytes). Bit 0 of flags gates consumption, not eligibility. */
 typedef struct FclShopRequirement {
     u32 flags;              /* 0x00. 2: needs a compendium persona */
     u16 acceptedFlagId;            /* 0x04 */

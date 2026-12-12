@@ -29,8 +29,8 @@ typedef struct BrCardWork
     s32 selectionStartDelay;                      // 0x0014 // Provisional name: nothing ever stores a negative value, so the delay is dormant and may not be a delay in retail
     u32 unused0018; // 0x0018. written only by sflRootBuildCardList (zeroed once)
     u8 pad_001c[0x38];                 // 0x001c
-    s32 enemyLevel;                  // 0x0054. Enemy level of the battle (sflRootStoreSetupParams stores BrCardSetupParams.enemyLevel): sflRootBuildCardList keeps the card ranges whose min..max contain it
-    u32 level;                       // 0x0058
+    s32 enemyLevel;                  // 0x0054. Average enemy level for the 0x2000 test (levelSum / killCount for positive killCount).
+    u32 level;                       // 0x0058. Maximum killed enemy level for the ordinary Persona window.
     u8 pad_005c[0x04];                 // 0x005c
     SflResourceManager resources;    // 0x0060
     s32 reservedEntryCount;                      // 0x00e4. Number of reserved (non-random) entries // Provisional name: 'reserved' comes from the header comment and one clamp, the code never says what a reserved entry is

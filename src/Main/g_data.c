@@ -1271,9 +1271,9 @@ u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain)
     return false;
 }
 
-/* Sets a party member's physical condition (GOOD 0, GREAT 2, TIRED 3, SICK 5).
- * When it changes, writes a per-condition value (0 for GOOD, 1 for GREAT with slot pcId + 25 cleared, 50 for TIRED, 60
- * for SICK) into the member's aux data slot pcId + 15; leaving TIRED restores the fatigue counter to oldFatigueCounter. */
+/* NORMAL is 0, GOOD is 1. On change, aux[pcId+15] gets 0 for NORMAL, 1 for GREAT (also clear
+ * aux[pcId+25]), 50 for TIRED or 60 for SICK. Leaving TIRED restores oldFatigueCounter.
+ * See docs/modder-joins.md#tired-recovery for the separate morning roll and cure. */
 // FUN_0016d6b0
 void datSetPhysicalCondition(s16 pcId, u16 physicalCondition)
 {

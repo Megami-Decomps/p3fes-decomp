@@ -19,8 +19,8 @@
  */
 
 
-/* True when the pair (first, second) is listed in gDatSocialLinkAvailability and its availability flag is zero or
- * set. */
+/* Calendar month/day match: displayable ITEMTBL event or a separate datGetSocialLinkDate entry.
+ * For field NPC eligibility see K_Data_FindActiveComuRecord, not this helper. */
 // FUN_0014F680
 u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
 {
