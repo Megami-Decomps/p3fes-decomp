@@ -111,6 +111,14 @@ Usage:
     python tools/readability.py --unit src/Battle/btlMain.c   # one unit's counts and sites
     python tools/readability.py --list CATEGORY      # the sites of one category
     python tools/readability.py --accepted           # config/magic_accepted.txt: each listed key, its reason, reviewer and live site count
+    python tools/readability.py --raw census.json    # save the census WITH its stamp (src / include hashes, census code, both arms, libclang); --from-raw refuses a stale one
+    python tools/readability.py --from-raw census.json --migrate-owners   # the one-time migration of the magic-key owners (tools/magic_owner.py), with its proof
+    python tools/readability.py --rekey OLD=NEW      # a renamed struct field / local keeps its owner and site count in config/readability_identities.txt
+
+Ratchet identity (tools/magic_owner.py, config/readability_identities.txt): a magic key belongs to the file that DECLARES it (a struct's definition, a callee's or
+function's definition, a global's definition), identified by guest address where there is one, persisted when first adopted; the gate also diffs by identity (a
+key that is not in the baseline, or that gained sites, fails whatever fell elsewhere) and accepts a provisional name only through the old -> new transition of its
+OWN object in the same area (a placeholder / address-named / unk_ object that left its category, or a known-wrong verdict at its address that is retired).
 
 Needs python `clang` (libclang 18). `--gate` without it fails with the install line: a ratchet that silently skips is no gate.
 """
@@ -118,6 +126,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -128,6 +137,8 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import magic_owner as MO  # noqa: E402
 sys.path.insert(0, str(TOOLS))
 import srcunits as SU  # noqa: E402
 import provisional as PV  # noqa: E402
@@ -374,7 +385,7 @@ class Walker:
             return None
         p = c.get_pointee().get_canonical()
         if p.kind == self.T.RECORD:
-            return p.spelling.replace("struct ", "").replace("union ", "")
+            return MO.portable_spelling(p.spelling, REPO).replace("struct ", "").replace("union ", "")
         return None
 
     def inner_type(self, c):
@@ -401,7 +412,8 @@ class Walker:
             for pre in ("struct ", "union "):
                 if oname.startswith(pre):
                     oname = oname[len(pre):]
-            return "F:%s.%s" % (oname, ref.spelling)
+            # a record with no tag is spelled by WHERE it is written, with the absolute path of the header as this host opened it: repo-relative here
+            return "F:%s.%s" % (MO.portable_spelling(oname, REPO), ref.spelling)
         if k == K.DECL_REF_EXPR:
             ref = e.referenced
             if ref is None:
@@ -633,7 +645,7 @@ class Walker:
             size = 0
         owner = self.owner_name(c)
         self.rec["field"].add((p[0], p[1], p[2], owner, nm, size))
-        if (owner, nm) in prov_field_keys():
+        if (owner, nm) in prov_field_keys() or FIELD_UNK.match(nm) or FIELD_PAD.match(nm) or FIELD_UNUSED.match(nm):
             self.rec["field_offset"].add((p[0], p[1], p[2], owner, nm, self.field_offset(c, nm)))
 
     def field_offset(self, f, name):
@@ -746,7 +758,7 @@ class Walker:
                 key = "G:%s" % ref.spelling
             else:
                 key = "L:%s:%s:%d" % (fn, ref.spelling, dp[1])
-        self.rec["untyped_view"].add((pp[0], pp[1], pp[2], key, "%s:%d" % (dp[0], dp[1]), ref.type.spelling, target, how))
+        self.rec["untyped_view"].add((pp[0], pp[1], pp[2], key, "%s:%d" % (dp[0], dp[1]), MO.portable_spelling(ref.type.spelling, REPO), target, how))
 
     def cast(self, c, fn):
         K, T = self.K, self.T
@@ -1242,8 +1254,15 @@ def weak_reason(evidence: str) -> bool:
     return (not text) or len(text) < 8 or bool(FORWARD_REASON.match((evidence or "").strip())) or "no function-level reason" in text
 
 
-def aggregate(raw, units_n):
-    """raw -> {"rows": {entity: {cat: n}}, "totals": {cat: n}, "tree": {...stats...}}."""
+def aggregate(raw, units_n, owners=None, owner_rule="anchor"):
+    """raw -> {"rows": {entity: {cat: n}}, "totals": {cat: n}, "tree": {...stats...}, "identities": {...}}.
+
+    `owners`: {identity: entity} persisted magic-key owners (None: read config/readability_identities.txt; {} none). `owner_rule` "anchor" is the shared
+    rule of tools/magic_owner.py (a key belongs to the file that declares / defines it); "first-site" is the OLD rule (the first sorted file that
+    writes it), kept only to recompute the old baseline for the migration proof (`--migrate-owners`).
+
+    Record spellings are repo-relative whatever host made the census (`portable_raw`; a no-op on a census made by this tool), so a key never carries a path."""
+    raw = portable_raw(dict(raw))
     rows = collections.defaultdict(lambda: collections.Counter())
     sites = collections.defaultdict(list)          # cat -> [(file, line, text)]
     tree = collections.Counter()
@@ -1260,6 +1279,14 @@ def aggregate(raw, units_n):
         if detail != "":
             sites[cat].append((rel, detail))
 
+    # per-object identities of the converting categories (tools/magic_owner.py): what each object IS now, for the old -> new transitions of the ratchet
+    resolver = MO.Resolver(read_sources())
+    objects = {c: {} for c in MO.OBJECT_CATEGORIES}
+
+    def track(cat, ident, rel):
+        e = objects[cat].setdefault(ident, [ent(rel), 0])
+        e[1] += 1
+
     # functions
     fn_names = {}
     prov_names = {n for n, _a, source, _e in read_sources() if source == PV.CLASS}
@@ -1268,13 +1295,16 @@ def aggregate(raw, units_n):
         rows[ent(rel)]["fn_total"] += 1
         if is_placeholder(name):
             add("fn_placeholder", rel, 1, "%d %s" % (line, name))
+            track("fn_placeholder", resolver.fn(name), rel)
         elif is_addr_named(name):
             add("fn_addr_named", rel, 1, "%d %s" % (line, name))
+            track("fn_addr_named", resolver.fn(name), rel)
         else:
             rows[ent(rel)]["fn_named"] += 1
             if name in prov_names:
                 # a real name the project is not sure of: counted apart (a subset of fn_named), never as a placeholder
                 add("fn_provisional", rel, 1, "%d %s" % (line, name))
+                track("fn_provisional", resolver.fn(name), rel)
         if doc:
             rows[ent(rel)]["fn_documented"] += 1
         if b - a + 1 >= MIN_FN_LINES and not doc:
@@ -1295,12 +1325,15 @@ def aggregate(raw, units_n):
         if is_placeholder(name):
             add("data_placeholder", rel, 1, "%d %s" % (line, name))
             seen_data.add(name)
+            track("data_placeholder", resolver.data(name), rel)
         elif is_addr_named(name):
             add("data_addr_named", rel, 1, "%d %s" % (line, name))
+            track("data_addr_named", resolver.data(name), rel)
         else:
             rows[ent(rel)]["data_named"] += 1
             if name in prov_names:
                 add("data_provisional", rel, 1, "%d %s" % (line, name))
+                track("data_provisional", resolver.data(name), rel)
     tree["data_ph_distinct"] = len(seen_data)
     for rel, line, col, name in sorted(raw["data_ph_ref"]):
         add("data_ph_refs", rel, 1)
@@ -1326,11 +1359,18 @@ def aggregate(raw, units_n):
     # reference at all) is resolved. A raw file saved before `field_read` existed falls back to any touch.
     reads = {(r, l, c, o, n) for r, l, c, o, n in raw["field_read"]} if raw.get("field_read") is not None else touched
     unk_bytes = collections.Counter()
+    field_off = {(r, l, c, o, n): off for r, l, c, o, n, off in raw.get("field_offset", ())}
+
+    def field_ident(rel, line, col, owner, name):
+        off = field_off.get((rel, line, col, owner, name), -1)
+        return "field:%s+0x%x" % (owner, off) if off >= 0 else "field:%s.%s" % (owner, name)
+
     for rel, line, col, owner, name, size in sorted(raw["field"]):
         rows[ent(rel)]["fields_total"] += 1
         if FIELD_UNK.match(name):
             kind = "field_unk_touched" if (rel, line, col, owner, name) in touched else "field_unk_untouched"
             add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
+            track(kind, field_ident(rel, line, col, owner, name), rel)
             unk_bytes[kind] += size
             rows[ent(rel)]["bytes_" + kind] += size
         elif FIELD_UNUSED.match(name):
@@ -1340,11 +1380,14 @@ def aggregate(raw, units_n):
         elif FIELD_PAD.match(name):
             kind = "field_pad_touched" if (rel, line, col, owner, name) in reads else "field_pad_untouched"
             add(kind, rel, 1, "%d %s.%s (%d bytes)" % (line, owner, name, size))
+            if kind == "field_pad_touched":
+                track(kind, field_ident(rel, line, col, owner, name), rel)
             rows[ent(rel)]["bytes_" + kind] += size
         else:
             rows[ent(rel)]["fields_named"] += 1
             if (owner, name) in prov_fields:
                 add("field_provisional", rel, 1, "%d %s.%s" % (line, owner, name))
+                track("field_provisional", field_ident(rel, line, col, owner, name), rel)
     bad_offsets = []
     for rel, line, col, owner, name, off in sorted(raw.get("field_offset", ())):
         want = prov_fields.get((owner, name))
@@ -1419,7 +1462,7 @@ def aggregate(raw, units_n):
         rows[ent(rel)]["named_sites"] += 1
     keys_flagged = 0
     peer = 0
-    first_site = {}
+    flagged = {}
     accepted, _accepted_problems = read_magic_accepted()
     accepted_seen = set()
     accepted_first = {}
@@ -1436,14 +1479,26 @@ def aggregate(raw, units_n):
                 accepted_first.setdefault(key, rel)
             continue
         keys_flagged += 1
+        flagged[key] = g
         for rel, line, ctx, val in g["magic"]:
             add("magic_site", rel, 1, "%d %s %s %s" % (line, key, ctx, val))
-            first_site.setdefault(key, rel)
             if g["named"] or g["enum"]:
                 rows[ent(rel)]["magic_with_name_peer"] += 1
                 peer += 1
-    for key, rel in sorted(first_site.items()):
-        add("magic_key", rel, 1, key)       # a key is attributed to the first file that writes it
+    # a key is owned by the file that declares / defines it (tools/magic_owner.py), persisted: never by which literal sites survive
+    if owners is None:
+        ids_file, _p = MO.read(REPO / MO.IDENTITIES)
+        owners = MO.persisted_owners(ids_file)
+    omap = MO.owner_map(raw, ent, owners, resolver, owner_rule, keys=set(flagged))
+    magic_ids, drift = {}, []
+    for key, o in sorted(omap.items()):
+        rows[o["entity"]]["magic_key"] += 1
+        sites["magic_key"].append((o["anchor"] or o["entity"], key))
+        prev = magic_ids.get(o["identity"])       # two spellings of one callee / global (a rename in progress) are one identity: their sites add up
+        magic_ids[o["identity"]] = (prev[0] if prev else o["entity"], o["sites"] + (prev[1] if prev else 0))
+        if o["drift"]:
+            drift.append((key, o["entity"], o["derived"]))
+    tree["magic_owner_drift"] = drift
     for key, rel in sorted(accepted_first.items()):
         add("magic_accepted_key", rel, 1, key)
     tree["magic_accepted_stale"] = sorted(p for p in accepted if p not in accepted_seen)   # listed, but no key of >= 3 sites matches
@@ -1477,6 +1532,7 @@ def aggregate(raw, units_n):
         if reviewed.get(name) in ("wrong", "partly"):
             if rel:
                 add("prov_known_wrong", rel, 1, "%s %s %s" % (name, addr, reviewed[name]))
+                track("prov_known_wrong", resolver.fn(name) if name in fn_names else resolver.data(name), rel)
             else:
                 rows["(unattributed)"]["prov_known_wrong"] += 1
         if source == "upstream-map" and reviewed.get(name) != "right":
@@ -1528,8 +1584,12 @@ def aggregate(raw, units_n):
         for k, v in c.items():
             totals[k] += v
     # the ratcheted "distinct" figures the tree has beside the per-site ones
+    identities = {"magic_key": magic_ids}
+    for cat, objs in objects.items():
+        if objs:
+            identities[cat] = {i: (e[0], e[1]) for i, e in objs.items()}
     return {"rows": {e: dict(c) for e, c in rows.items()}, "totals": dict(totals), "tree": dict(tree),
-            "sites": {k: v for k, v in sites.items()}, "units": units_n}
+            "sites": {k: v for k, v in sites.items()}, "units": units_n, "identities": identities}
 
 
 # ---------------------------------------------------------------------------------------------- effort model
@@ -1577,6 +1637,7 @@ def write_baseline(snap):
     lines.append('  "version": %d,' % meta["version"])
     lines.append('  "clang": "%s",' % meta["clang"])
     lines.append('  "min_fn_lines": %d,' % meta["min_fn_lines"])
+    lines.append('  "magic_key_owner_rule": "anchor",')       # the key's owner is the file that declares it (tools/magic_owner.py); a missing line = the old first-site rule
     lines.append('  "note": %s,' % json.dumps(meta["note"]))
     lines.append('  "totals": {')       # one key per line: lanes lowering different categories merge without a conflict
     items = sorted(snap["totals"].items())
@@ -1633,10 +1694,36 @@ def _rise_text(key, v, base_row, snap_row):
         v, base_row.get(key, 0), sum(conv.values()), " + ".join("%d %s" % (n, src) for src, n in conv.items()))
 
 
-def compare(snap, base):
+def compare_ids(cur, base):
+    """The identity half of the ratchet (tools/magic_owner.py). -> (failures, warnings).
+
+    * a magic key (identity = callee / function by guest address, struct + field, global) that is NOT in the baseline is new debt, and so is a key that
+      gained sites, whatever fell under another key or in another area: a total or an area count can be paid for by a different key's fall, the identity
+      cannot (`A:datScriptRunFormula:0` losing its `14` in btlSupport.c does not become a new key of datCalc.c: it never moves);
+    * a provisional object (function, data object, struct field) beyond its own baseline count needs a transition of the SAME object in the SAME area
+      (placeholder / address-named / unk_ / pad_ left, or a known-wrong verdict at its address retired): no credit is borrowed from another object."""
+    fails, warns = [], []
+    cm, bm = cur.get("magic_key", {}), base.get("magic_key", {})
+    vanished = {i: v for i, v in bm.items() if i not in cm}
+    for ident, (entity, n) in sorted(cm.items()):
+        if ident not in bm:
+            hints = [i for i, v in sorted(vanished.items()) if v[1] == n and v[0] == entity]
+            fails.append("magic key %s (%s): not in the baseline, %d site(s): new debt%s" % (
+                ident, entity, n, " (a rename of %s? `readability.py --rekey OLD=NEW`)" % hints[0] if hints else ""))
+        elif n > bm[ident][1]:
+            fails.append("magic key %s (%s): %d sites > baseline %d" % (ident, entity, n, bm[ident][1]))
+    unbacked, _spent = MO.object_credits(cur, base, area_of)
+    for cat, lst in sorted(unbacked.items()):
+        for ident, entity, n, why in lst:
+            fails.append("%s %s (%s): +%d with no transition of this object (%s)" % (cat, ident, entity, n, why))
+    return fails, warns
+
+
+def compare(snap, base, ids=None, base_ids=None):
     """-> (failures, warnings, improvements): lists of text lines.
 
-    A count may only fall, except a CONVERTS category (`fn_provisional`, `data_provisional`, `field_provisional`), which may rise by as many as its source categories fell."""
+    A count may only fall, except a CONVERTS category (`fn_provisional`, `data_provisional`, `field_provisional`), which may rise by as many as its source categories fell.
+    With `ids` and `base_ids` (the identities of the census and of config/readability_identities.txt) the per-object checks of compare_ids are added."""
     fails, warns, better = [], [], []
     for k, v in sorted(snap["totals"].items()):
         b = base["totals"].get(k, 0)
@@ -1654,6 +1741,10 @@ def compare(snap, base):
         for k, v in sorted(c.items()):
             if v > _cap(k, bu, c):
                 warns.append("unit %s %s: %s" % (u, k, _rise_text(k, v, bu, c)))
+    if ids is not None and base_ids is not None:
+        f2, w2 = compare_ids(ids, base_ids)
+        fails += f2
+        warns += w2
     return fails, warns, better
 
 
@@ -1747,6 +1838,11 @@ def render(res, base, vendor=None, retail=None):
     w("")
     w("*Generated by `python tools/readability.py --write-docs`: do not edit by hand. The counts are the ones `python tools/readability.py --gate`")
     w("ratchets (`config/readability_baseline.json`, `ninja readability`): a count may only fall, except `fn_provisional` / `data_provisional` / `field_provisional`, which rise only as placeholders and `unk_` fields are converted into provisional names (docs/naming.md).*")
+    w("")
+    w("*Ratchet identity (`tools/magic_owner.py`, `config/readability_identities.txt`): a magic key is counted in the row of the file that declares it (a struct's")
+    w("definition, a callee's, function's or global's definition: its owner is persisted, so removing a literal never moves a key to another unit or area); the gate")
+    w("also compares by identity (a new key, or a key that gained sites, fails even when another key fell by as much) and accepts a provisional name only through")
+    w("the old -> new transition of its own object in the same area.*")
     w("")
     w("The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,")
     w("measured. Scope: %d first-party source units (%s non-blank lines of C in `src/` plus %d first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section)." % (
@@ -2035,14 +2131,103 @@ def retail_units_info(report=None):
 RAW_CACHE = REPO / "build" / "readability_raw.json"
 
 
-def load_raw(path):
+#: what a saved census (`--raw`, build/readability_raw.json) was made from. A cache that is trusted by its PATH alone served a census of another tree
+#: (a lane that switched branch, an edited header) as the current one: the file carries a stamp, and a reader compares it with the tree it reads.
+STAMP_VERSION = 1
+STAMP_ARMS = ("plain", "-DNON_MATCHING")      # the two preprocessing arms every unit is parsed in (extract())
+
+
+class StaleCensus(ValueError):
+    """A saved census is not the census of this tree (or has no stamp): its records may describe other sources."""
+
+
+def _hash_tree(root, sub):
+    h, n = hashlib.sha256(), 0
+    base = Path(root) / sub
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        for f in sorted(filenames):
+            p = Path(dirpath) / f
+            h.update(p.relative_to(root).as_posix().encode("utf-8") + b"\0")
+            h.update(hashlib.sha256(p.read_bytes()).digest())
+            n += 1
+    return h.hexdigest(), n
+
+
+def libclang_version():
+    """The libclang the census parsed with: the python package version and the size of the shared library it loaded (a swapped library with
+    the same package number changes the size)."""
+    try:
+        import importlib.metadata as md
+        import clang.cindex as ci
+        pkg = md.version("libclang")
+        try:
+            size = Path(ci.conf.get_filename()).stat().st_size
+        except (OSError, TypeError, AttributeError):
+            size = 0
+        return "libclang %s (%d bytes)" % (pkg, size)
+    except Exception:  # noqa: BLE001  (no clang: the stamp says so, a reader then refuses the census)
+        return "no libclang"
+
+
+def census_stamp(root=None):
+    """The inputs of a census as a dict: the hashes of every file of src/ and include/ (what the units include), the census code itself, both
+    preprocessing arms with the fixed clang arguments, and the libclang version. Two censuses are interchangeable iff the stamps are equal."""
+    root = Path(root) if root else REPO
+    src_h, src_n = _hash_tree(root, "src")
+    inc_h, inc_n = _hash_tree(root, "include")
+    code = hashlib.sha256()
+    for name in ("readability.py", "srcunits.py"):
+        f = root / "tools" / name
+        code.update(name.encode() + b"\0" + (hashlib.sha256(f.read_bytes()).digest() if f.is_file() else b"-"))
+    return {"version": STAMP_VERSION, "src": src_h, "include": inc_h, "files": src_n + inc_n, "census_code": code.hexdigest(),
+            "arms": list(STAMP_ARMS), "clang_args": list(BASE_ARGS), "min_fn_lines": MIN_FN_LINES, "libclang": libclang_version()}
+
+
+def stamp_problems(saved, current):
+    """Why a saved stamp is not the current one ([] when they agree)."""
+    if not saved:
+        return ["the census file has no stamp (made by an older tool): regenerate it"]
+    out = []
+    for k in ("version", "src", "include", "census_code", "arms", "clang_args", "min_fn_lines", "libclang"):
+        if saved.get(k) != current.get(k):
+            what = {"src": "a file of src/ differs", "include": "a file of include/ differs", "census_code": "tools/readability.py or srcunits.py differs",
+                    "arms": "the preprocessing arms differ", "clang_args": "the clang arguments differ", "libclang": "the libclang differs"}.get(k, k + " differs")
+            out.append("%s (saved %r, now %r)" % (what, str(saved.get(k))[:40], str(current.get(k))[:40]))
+    return out
+
+
+#: census record columns that hold a type spelling or a key built from one (a record with no tag is spelled by the path of its header)
+_SPELLED_COLUMNS = {"magic": (3,), "named": (3,), "untyped_view": (3, 5, 6), "voidparam_pass": (5,)}
+
+
+def portable_raw(raw):
+    """The census records with every host-dependent record spelling made repo-relative (`magic_owner.portable_spelling`): a census made before the
+    fix, or on another host, then reads like one made here. Idempotent; a record that has no such spelling is the same tuple."""
+    for cat, cols in _SPELLED_COLUMNS.items():
+        if cat in raw:
+            raw[cat] = {tuple(MO.portable_spelling(x, REPO) if i in cols and isinstance(x, str) else x for i, x in enumerate(rec)) for rec in raw[cat]}
+    return raw
+
+
+def load_raw(path, check=False, allow_stale=False, current=None):
+    """-> (raw records, units). With `check` the file's stamp must equal the stamp of the tree (`current`, default census_stamp()); a stale or
+    unstamped file raises StaleCensus, or only warns on stderr with `allow_stale`."""
     d = json.loads(Path(path).read_text(encoding="utf-8"))
-    return {k: {tuple(x) for x in v} for k, v in d["raw"].items()}, d.get("units", 0)
+    if check:
+        problems = stamp_problems(d.get("stamp"), current if current is not None else census_stamp())
+        if problems:
+            if not allow_stale:
+                raise StaleCensus("%s is not the census of this tree: %s" % (path, "; ".join(problems)))
+            print("readability: WARNING: using a stale census %s: %s" % (path, "; ".join(problems)), file=sys.stderr)
+    return portable_raw({k: {tuple(x) for x in v} for k, v in d["raw"].items()}), d.get("units", 0)
 
 
-def save_raw(path, raw, units_n):
+def save_raw(path, raw, units_n, stamp=None):
+    """Write the census with its stamp (computed here unless given: pass the stamp taken BEFORE the walk so an edit during it shows)."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps({"units": units_n, "raw": {k: sorted(v) for k, v in raw.items()}}), encoding="utf-8")
+    Path(path).write_text(json.dumps({"units": units_n, "stamp": stamp if stamp is not None else census_stamp(),
+                                      "raw": {k: sorted(v) for k, v in raw.items()}}), encoding="utf-8")
 
 
 def print_accepted(res, accepted, problems):
@@ -2068,16 +2253,125 @@ def print_accepted(res, accepted, problems):
 
 def census(args):
     if args.from_raw:
-        raw, units_n = load_raw(args.from_raw)
+        try:
+            raw, units_n = load_raw(args.from_raw, check=True, allow_stale=args.allow_stale)
+        except StaleCensus as exc:
+            sys.exit("readability: %s (--allow-stale reads it anyway)" % exc)
         errors = []
     else:
+        stamp = census_stamp()
         raw, errors, units_n = extract(args.jobs, args.only)
         if args.raw:
-            save_raw(args.raw, raw, units_n)
+            save_raw(args.raw, raw, units_n, stamp)
     if errors:
         for p, e in errors:
             print("readability: parse failed: %s: %s" % (p, e), file=sys.stderr)
+    args.census_records = raw            # `--migrate-owners` reads them again: one walk, not two
     return aggregate(raw, units_n), errors
+
+
+def write_identities(ids):
+    p = REPO / MO.IDENTITIES
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(MO.dumps(ids).encode("utf-8"))
+
+
+def census_raw(args):
+    return args.census_records
+
+
+def site_multiset_hash(raw):
+    """SHA-256 of every literal and named site of the census (file, line, column, key, context, value): the thing an owner migration must not change."""
+    h = hashlib.sha256()
+    for cat in ("magic", "named"):
+        for rec in sorted(raw[cat], key=repr):
+            h.update((cat + repr(rec) + "\n").encode("utf-8"))
+    return h.hexdigest()
+
+
+def migrate_owners(args, raw, snap_now, base):
+    """`--migrate-owners`: the explicit migration of the key owners, with its proof (see magic_owner.py). Writes only the magic_key rows of the baseline and the identities."""
+    if base is None:
+        print("readability: no baseline yet: --init first")
+        return 1
+    units_n = 0
+    old = aggregate(raw, units_n, owners={}, owner_rule="first-site")
+    new = aggregate(raw, units_n, owners={}, owner_rule="anchor")
+    s_old, s_new = snapshot(old), snapshot(new)
+    problems = []
+    if s_old["totals"] != s_new["totals"]:
+        problems.append("the totals differ between the two rules: %s" % {k: (s_old["totals"].get(k), s_new["totals"].get(k)) for k in s_old["totals"] if s_old["totals"].get(k) != s_new["totals"].get(k)})
+    for k in ("magic_site",):
+        for a in set(s_old["areas"]) | set(s_new["areas"]):
+            if s_old["areas"].get(a, {}).get(k, 0) != s_new["areas"].get(a, {}).get(k, 0):
+                problems.append("magic_site of area %s differs between the rules" % a)
+    other = {k for k in s_old["totals"] if k not in ("magic_key",)}
+    for k in sorted(other):
+        for table in ("areas", "units"):
+            for e in set(s_old[table]) | set(s_new[table]):
+                if s_old[table].get(e, {}).get(k, 0) != s_new[table].get(e, {}).get(k, 0):
+                    problems.append("%s of %s %s differs between the rules" % (k, table[:-1], e))
+    fails, _w, _b = compare(s_old, base)
+    if fails:
+        problems.append("the committed baseline is not the old rule's counts of this tree (%d count(s) above it: %s): migrate on the tree the baseline was lowered on" % (len(fails), fails[0]))
+    slack = {k: base["totals"].get(k, 0) - s_old["totals"].get(k, 0) for k in s_old["totals"] if base["totals"].get(k, 0) != s_old["totals"].get(k, 0)}
+    print("readability: owner migration proof (site multiset sha256 %s, %d literal + %d named sites)" % (site_multiset_hash(raw)[:16], len(raw["magic"]), len(raw["named"])))
+    print("  totals under both rules identical: %s; magic_key total %d, magic_site total %d" % (s_old["totals"] == s_new["totals"], s_new["totals"].get("magic_key", 0), s_new["totals"].get("magic_site", 0)))
+    print("  baseline vs the old rule's counts: %s" % ("identical" if not slack else "slack in %s" % slack))
+    moved = []
+    for table in ("areas", "units"):
+        for e in sorted(set(s_old[table]) | set(s_new[table])):
+            a, b = s_old[table].get(e, {}).get("magic_key", 0), s_new[table].get(e, {}).get("magic_key", 0)
+            if a != b:
+                moved.append((table[:-1], e, a, b))
+    print("  magic_key rows that move owner (old -> new): %d; net change per table: %s" % (
+        len(moved), {t: sum(b - a for tt, _e, a, b in moved if tt == t) for t in ("area", "unit")}))
+    for t, e, a, b in moved[:30]:
+        print("    %-5s %-48s %4d -> %4d" % (t, e, a, b))
+    if problems:
+        print("readability: refusing to migrate:")
+        for pr in problems:
+            print("  " + pr)
+        return 1
+    areas = {a: dict(c) for a, c in base["areas"].items()}
+    units = {u: dict(c) for u, c in base["units"].items()}
+    for table, target, snapn in (("areas", areas, s_new["areas"]), ("units", units, s_new["units"])):
+        for e in sorted(set(target) | set(snapn)):
+            row = target.setdefault(e, {})
+            v = snapn.get(e, {}).get("magic_key", 0)
+            if v:
+                row["magic_key"] = v
+            else:
+                row.pop("magic_key", None)
+        for e in [e for e, r in target.items() if not r]:
+            del target[e]
+    migrated = {"totals": dict(base["totals"]), "areas": dict(sorted(areas.items())), "units": dict(sorted(units.items()))}
+    write_baseline(migrated)
+    write_identities(new["identities"])
+    print("readability: migrated: baseline magic_key rows rewritten under the anchored rule, %s written (%d key owners, %d tracked objects)" % (
+        MO.IDENTITIES, len(new["identities"].get("magic_key", {})), sum(len(v) for k, v in new["identities"].items() if k != "magic_key")))
+    return 0
+
+
+def rekey(spec, ids, base_ids):
+    """`--rekey OLD=NEW`: a magic key identity whose struct field / local was renamed keeps its owner and site count under the new identity."""
+    old, _, new = spec.partition("=")
+    if base_ids is None or old not in base_ids.get("magic_key", {}):
+        print("readability: %s is not a persisted magic key" % old)
+        return 1
+    if new not in ids.get("magic_key", {}):
+        print("readability: the census has no flagged key %s" % new)
+        return 1
+    entity, n = base_ids["magic_key"][old]
+    if ids["magic_key"][new][1] != n:
+        print("readability: %s has %d site(s), %s had %d: not a rename, refusing" % (new, ids["magic_key"][new][1], old, n))
+        return 1
+    out = {c: dict(v) for c, v in base_ids.items()}
+    del out["magic_key"][old]
+    out["magic_key"][new] = (entity, n)
+    write_identities(out)
+    print("readability: %s -> %s (owner %s, %d sites)" % (old, new, entity, n))
+    return 0
 
 
 def main(argv=None):
@@ -2094,7 +2388,14 @@ def main(argv=None):
     ap.add_argument("--unit", help="restrict --list / the table to one unit (repo-relative path)")
     ap.add_argument("--json", metavar="FILE", help="write the aggregate as JSON")
     ap.add_argument("--raw", metavar="FILE", help="save the merged raw AST records (re-aggregate with --from-raw)")
-    ap.add_argument("--from-raw", metavar="FILE", help="aggregate saved raw records instead of parsing")
+    ap.add_argument("--from-raw", metavar="FILE", help="aggregate saved raw records instead of parsing (refused when its stamp is not this tree's)")
+    ap.add_argument("--allow-stale", action="store_true", help="with --from-raw: read a census whose stamp differs from the tree (a warning is printed)")
+    ap.add_argument("--migrate-owners", action="store_true",
+                    help="the ONE-TIME migration of the magic-key owners from the old first-site rule to the anchored rule (tools/magic_owner.py): recompute the old "
+                         "baseline under the new rule, prove the site multiset and every total are unchanged, rewrite only the magic_key rows and write "
+                         "config/readability_identities.txt. Refuses when the committed baseline is not the old rule's counts of this tree")
+    ap.add_argument("--rekey", metavar="OLD=NEW", help="rename a magic key identity in config/readability_identities.txt (a struct field or local that was renamed): "
+                    "requires the census to hold NEW with the same site count as OLD had")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--only", default="", help="parse only units whose path contains this text")
     ap.add_argument("--no-vendor", action="store_true", help="skip the vendor appendix of --write-docs")
@@ -2117,9 +2418,16 @@ def main(argv=None):
         return print_accepted(res, accepted, accepted_problems)
     if args.json:
         Path(args.json).write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf-8")
+    ids = res.get("identities", {})
+    base_ids, ids_problems = MO.read(REPO / MO.IDENTITIES)
+    if args.migrate_owners:
+        return migrate_owners(args, census_raw(args), snap, base)
+    if args.rekey:
+        return rekey(args.rekey, ids, base_ids)
     if args.init:
         write_baseline(snap)
-        print("readability: wrote %s" % BASELINE.relative_to(REPO))
+        write_identities(ids)
+        print("readability: wrote %s and %s" % (BASELINE.relative_to(REPO), MO.IDENTITIES))
         return 0
     if args.write_docs:
         vendor = None
@@ -2157,13 +2465,14 @@ def main(argv=None):
         if base is None:
             print("readability: no baseline yet: --init first")
             return 1
-        fails, warns, better = compare(snap, base)
+        fails, warns, better = compare(snap, base, ids, base_ids)
         if fails:
             print("readability: refusing to update, counts rose:")
             for f in fails[:40]:
                 print("  " + f)
             return 1
         write_baseline(lowered(snap, base))
+        write_identities(MO.lowered_ids(ids, base_ids) if base_ids is not None else ids)
         print("readability: baseline lowered (%d totals fell)" % len(better))
         return 0
     if args.gate:
@@ -2178,7 +2487,12 @@ def main(argv=None):
             for pr in accepted_problems:
                 print("  " + pr)
             return 1
-        fails, warns, better = compare(snap, base)
+        fails, warns, better = compare(snap, base, ids, base_ids)
+        fails += ["%s: %s" % (MO.IDENTITIES, m) for m in ids_problems]
+        if base_ids is None:
+            warns.append("%s is missing: the ratchet runs on counts only (no per-key / per-object identity); python tools/readability.py --migrate-owners adopts it" % MO.IDENTITIES)
+        for key, kept, derived in res["tree"].get("magic_owner_drift", [])[:5]:
+            warns.append("owner drift: %s is kept in %s, its declaration is now in %s (`--migrate-owners` moves it explicitly)" % (key, kept, derived))
         fails += ["provisional field offset: " + m for m in res["tree"].get("field_offset_problems", [])]
         for b in better:
             print("  better: " + b)

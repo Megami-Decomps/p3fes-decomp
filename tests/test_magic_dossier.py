@@ -212,7 +212,8 @@ class CensusTests(DossierCase):
     def test_keys_are_built_from_the_census_records(self):
         self.assertEqual(set(self.keys), {"F:FooWork.state", "F:FooWork.flags", "A:fooStart:1"})
         s = self.keys["F:FooWork.state"]
-        self.assertEqual((s["n"], s["nvals"], s["unit"]), (4, 3, "src/Battle/btlFoo.c"))
+        # the OWNER is the file that defines FooWork (the shared rule of tools/magic_owner.py, the one readability.py's ratchet uses), not the busiest unit
+        self.assertEqual((s["n"], s["nvals"], s["unit"], s["main_unit"]), (4, 3, "include/Battle/btlFoo.h", "src/Battle/btlFoo.c"))
         self.assertEqual(dict(s["vals"]), {3: 1, 7: 2, 0x20: 1})
         self.assertEqual(s["ctxs"], {"cmp": 2, "case": 2})
         self.assertEqual(len(s["named"]), 1)
@@ -435,6 +436,89 @@ class CliTests(DossierCase):
             self.assertEqual(M.main(["--classes"]), 0)
         for c in M.CLASS_TABLE:
             self.assertIn(c, out.getvalue())
+
+
+class CensusStampTests(unittest.TestCase):
+    """The census cache is trusted by what it was made from, not by its path (speedrev 3A.1)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "src").mkdir()
+        (self.root / "include").mkdir()
+        (self.root / "tools").mkdir()
+        (self.root / "src" / "a.c").write_text("int a;\n", encoding="latin-1")
+        (self.root / "include" / "a.h").write_text("extern int a;\n", encoding="latin-1")
+        self.raw = {k: set() for k in R.CATS_SITE}
+        self.path = self.root / "census.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_the_stamp_covers_sources_headers_arms_and_libclang(self):
+        s1 = R.census_stamp(self.root)
+        self.assertEqual(s1["arms"], list(R.STAMP_ARMS))
+        self.assertEqual(sorted(R.STAMP_ARMS), ["-DNON_MATCHING", "plain"])    # both preprocessing arms
+        self.assertIn("libclang", s1["libclang"])
+        self.assertEqual(R.stamp_problems(s1, R.census_stamp(self.root)), [])
+        (self.root / "include" / "a.h").write_text("extern long a;\n", encoding="latin-1")
+        s2 = R.census_stamp(self.root)
+        self.assertNotEqual(s1["include"], s2["include"])
+        self.assertEqual(s1["src"], s2["src"])
+        self.assertTrue(any("include/" in p for p in R.stamp_problems(s1, s2)))
+        (self.root / "src" / "a.c").write_text("int a = 1;\n", encoding="latin-1")
+        self.assertTrue(any("src/" in p for p in R.stamp_problems(s1, R.census_stamp(self.root))))
+        s3 = dict(s2, arms=["plain"])
+        self.assertTrue(any("arms" in p for p in R.stamp_problems(s2, s3)))
+        s4 = dict(s2, libclang="libclang 17.0.0 (1 bytes)")
+        self.assertTrue(any("libclang" in p for p in R.stamp_problems(s2, s4)))
+
+    def test_a_census_of_another_tree_is_refused_a_given_file_and_remade_for_the_cache(self):
+        R.save_raw(self.path, self.raw, 3, R.census_stamp(self.root))
+        raw, units = R.load_raw(self.path, check=True, current=R.census_stamp(self.root))
+        self.assertEqual(units, 3)
+        (self.root / "src" / "a.c").write_text("int a = 2;\n", encoding="latin-1")
+        with self.assertRaises(R.StaleCensus):
+            R.load_raw(self.path, check=True, current=R.census_stamp(self.root))
+        R.load_raw(self.path, check=True, allow_stale=True, current=R.census_stamp(self.root))     # warns, does not raise
+        saved = (M.REPO, R.REPO, R.RAW_CACHE)
+        try:
+            M.REPO = R.REPO = self.root
+            with self.assertRaises(SystemExit) as ctx:
+                M.load_census(str(self.path))
+            self.assertIn("not the census of this tree", str(ctx.exception))
+            self.assertIsNotNone(M.load_census(str(self.path), allow_stale=True))
+            # the default cache: stale -> a fresh census (here a stub), written with the current stamp unless write_cache is False
+            R.RAW_CACHE = self.root / "cache.json"
+            R.save_raw(R.RAW_CACHE, self.raw, 1, R.census_stamp(self.root))
+            (self.root / "include" / "a.h").write_text("extern short a;\n", encoding="latin-1")
+            calls = []
+            old_extract = R.extract
+            R.extract = lambda jobs, only: (calls.append(1) or (self.raw, [], 9))
+            try:
+                _raw, units = M.load_census(write_cache=False)
+                self.assertEqual((calls, units), ([1], 9))
+                self.assertTrue(R.stamp_problems(json_stamp(R.RAW_CACHE), R.census_stamp(self.root)))     # not rewritten
+                _raw, units = M.load_census()
+                self.assertEqual(units, 9)
+                self.assertEqual(R.stamp_problems(json_stamp(R.RAW_CACHE), R.census_stamp(self.root)), [])
+                M.load_census()                                                                              # now a hit: no third walk
+                self.assertEqual(len(calls), 2)
+            finally:
+                R.extract = old_extract
+        finally:
+            M.REPO, R.REPO, R.RAW_CACHE = saved
+
+    def test_an_unstamped_census_is_stale(self):
+        import json
+        self.path.write_text(json.dumps({"units": 1, "raw": {}}), encoding="utf-8")
+        with self.assertRaises(R.StaleCensus):
+            R.load_raw(self.path, check=True, current=R.census_stamp(self.root))
+
+
+def json_stamp(path):
+    import json
+    return json.loads(Path(path).read_text(encoding="utf-8")).get("stamp")
 
 
 if __name__ == "__main__":

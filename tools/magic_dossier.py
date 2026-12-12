@@ -42,6 +42,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+import magic_owner as MO  # noqa: E402
 import readability as R  # noqa: E402
 
 MIN_SITES = 3          # the census threshold: a key is flagged with >= 3 literal sites
@@ -188,7 +189,9 @@ def tier_of(cls, unit):
     if cls in A_CLASSES:
         return "A"
     if cls in B_CLASSES:
-        return "A" if GAMEPATH.match(unit or "") else "B"
+        # a key owned by a header (a struct's declaration, tools/magic_owner.py) is judged by the matching src/ path: include/Battle/x.h ~ src/Battle/x.c
+        path = unit or ""
+        return "A" if GAMEPATH.match(path) or GAMEPATH.match(path.replace("include/", "src/", 1)) else "B"
     return "C"
 
 
@@ -205,23 +208,39 @@ def key_family(key):
 
 
 # ---------------------------------------------------------------------------------------------- the census
-def load_census(raw_path=None, jobs=4, refresh=False):
-    """(raw, units): the merged `readability.py --raw` records (a given file, else the build/ cache, else a fresh census that is cached)."""
+def load_census(raw_path=None, jobs=4, refresh=False, allow_stale=False, write_cache=True, root=None):
+    """(raw, units): the merged `readability.py --raw` records.
+
+    A census file carries a stamp (readability.census_stamp: the hashes of every file of src/ and include/, the census code, both preprocessing
+    arms with the clang arguments and the libclang version) and is used only when that stamp is the stamp of THIS tree. A given file that is stale
+    (or unstamped: made by an older tool) is refused unless `allow_stale` (then it warns); the default cache `build/readability_raw.json` is
+    simply made again, and written only when `write_cache` (read-only trees: pass False, the census then lives in memory)."""
     path = Path(raw_path) if raw_path else R.RAW_CACHE
+    current = R.census_stamp(root)
     if path.is_file() and not (refresh and not raw_path):
-        return R.load_raw(path)
+        try:
+            return R.load_raw(path, check=True, allow_stale=allow_stale, current=current)
+        except R.StaleCensus as exc:
+            if raw_path:
+                sys.exit("magic_dossier: %s (regenerate it with `python tools/readability.py --raw %s`, or --allow-stale)" % (exc, raw_path))
+            print("magic_dossier: %s: making the census again" % exc, file=sys.stderr)
     if raw_path:
         sys.exit("magic_dossier: %s does not exist (python tools/readability.py --raw %s)" % (raw_path, raw_path))
     raw, errors, units = R.extract(jobs, "")
     for p, e in errors:
         print("magic_dossier: parse failed: %s: %s" % (p, e), file=sys.stderr)
-    R.save_raw(path, raw, units)
+    if write_cache:
+        R.save_raw(path, raw, units, current)      # the stamp of the tree BEFORE the walk: an edit during it makes the cache stale, not wrong
     return raw, units
 
 
-def build_keys(raw, min_sites=MIN_SITES, protos=None):
+def build_keys(raw, min_sites=MIN_SITES, protos=None, owners=None):
     """[key record] of the census `magic` / `named` records: key, kind, n, vals [(value, sites)], ctxs, sites, named, enum, unit, domain, group,
-    files, class, treatment, tier. Sorted by sites, biggest first; keys under `min_sites` literal sites are not flagged by the census."""
+    files, class, treatment, tier. Sorted by sites, biggest first; keys under `min_sites` literal sites are not flagged by the census.
+
+    `unit` is the OWNER of the key under the one rule readability.py's ratchet uses (tools/magic_owner.py: the file that declares / defines the key,
+    persisted in config/readability_identities.txt; `owners` overrides the persisted map), not the unit with the most sites (`main_unit`)."""
+    raw = R.portable_raw(dict(raw))                 # a key never carries the path of the host that made the census (tools/magic_owner.py)
     sites, named = collections.defaultdict(list), collections.defaultdict(list)
     enum = collections.defaultdict(bool)
     for rel, line, col, key, ctx, val, en in sorted(raw["magic"]):
@@ -230,16 +249,21 @@ def build_keys(raw, min_sites=MIN_SITES, protos=None):
     for rel, line, col, key, ctx, how in sorted(raw["named"]):
         named[key].append((rel, line, col, ctx, how))
     out = []
+    if owners is None:
+        ids_file, _problems = MO.read(R.REPO / MO.IDENTITIES)
+        owners = MO.persisted_owners(ids_file)
+    wanted = {k for k, ss in sites.items() if len(ss) >= min_sites}
+    omap = MO.owner_map(raw, entity_of, owners, MO.Resolver(R.read_sources()), keys=wanted)
     for key, ss in sites.items():
         if len(ss) < min_sites:
             continue
         ents = collections.Counter(entity_of(s[0]) for s in ss)
-        unit = ents.most_common(1)[0][0]
+        unit = omap[key]["entity"]
         dom = R.domain_of(unit)
         vals = collections.Counter(s[4] for s in ss)
         kr = {"key": key, "kind": key[0], "n": len(ss), "nvals": len(vals), "vals": vals.most_common(),
               "ctxs": dict(collections.Counter(s[3] for s in ss)), "sites": ss, "named": named.get(key, []), "enum": enum[key], "unit": unit,
-              "units": len(ents), "domain": dom, "group": GROUP.get(dom, "engine"), "files": collections.Counter(s[0] for s in ss)}
+              "units": len(ents), "main_unit": ents.most_common(1)[0][0], "identity": omap[key]["identity"], "domain": dom, "group": GROUP.get(dom, "engine"), "files": collections.Counter(s[0] for s in ss)}
         kr["class"], kr["treatment"] = classify(kr, protos or {})
         kr["tier"] = tier_of(kr["class"], unit)
         out.append(kr)
@@ -799,6 +823,8 @@ def main(argv=None):
     ap.add_argument("--reviewer", default="owner", help="reviewer of --accept-lines (default owner)")
     ap.add_argument("--raw", metavar="FILE", help="a `tools/readability.py --raw` file (default build/readability_raw.json, made when absent)")
     ap.add_argument("--refresh", action="store_true", help="run the census again and rewrite the build/ cache")
+    ap.add_argument("--allow-stale", action="store_true", help="read a --raw census whose stamp is not this tree's (a warning is printed)")
+    ap.add_argument("--no-cache-write", action="store_true", help="never write build/readability_raw.json (a read-only tree): a missing or stale cache is made in memory")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     args = ap.parse_args(argv)
     try:
@@ -811,7 +837,7 @@ def main(argv=None):
             print("%-26s %-4s  %s" % (c, ("A/B*" if t == "B" else t), what))
         print("(* B classes are tier A in gameplay units: %s)" % GAMEPATH.pattern)
         return 0
-    raw, _units = load_census(args.raw, args.jobs, args.refresh)
+    raw, _units = load_census(args.raw, args.jobs, args.refresh, args.allow_stale, not args.no_cache_write)
     keys0 = [k for k in {s[3] for s in raw["magic"]}]
     callees = {k.split(":")[1] for k in keys0 if k.startswith("A:")}
     protos = prototypes(callees)

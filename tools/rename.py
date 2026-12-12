@@ -33,7 +33,9 @@ moves to the new name, its config/name_sources.txt line is replaced by the new o
 config/name_sources.txt line; a name that already has a line there (a registered name the definition did not use
 yet) gets none. A reason names no placeholder function: it would go stale at the next rename.
 
-What a run does, in order, and where it stops (restoring only the files it touched):
+What a run does, in order, and where it stops (every output is built in memory first: `--dry-run` writes nothing, not even the skip report; the
+files are then written in ONE transaction (tools/txn.py) limited to an explicit path allowlist, and a failed check restores EXACTLY the files the run wrote,
+from the bytes it read before: no `git checkout`, no directory-wide restore, an unrelated edit of any file survives):
 
  1. every identifier that spells the address as `FUN_`/`func_` (any hex case, nothing after the digits) becomes the
     new name in code, `#define` bodies and comments of src/ and include/; `// FUN_XXXXXXXX` markers and strings
@@ -60,7 +62,7 @@ What a run does, in order, and where it stops (restoring only the files it touch
  6. with --commit the touched files and name_sources.txt are committed; `{n}` and `{stem}` in the message become
     the number of names and the file's stem.
 
-Exit status: 0 done (or nothing to do), 1 a check failed (the touched files are restored), 2 a bad plan.
+Exit status: 0 done (or nothing to do), 1 a check failed (the files this run wrote are restored), 2 a bad plan, a collision or evidence a file's encoding cannot hold.
 """
 from __future__ import annotations
 
@@ -74,6 +76,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import provisional as PV  # noqa: E402
+import txn  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 EXCLUDE_FILE = REPO / "config" / "rename_exclude.txt"
@@ -97,7 +100,11 @@ class PlanError(ValueError):
 
 
 def load_plan(path, allow_provisional=True):
-    plan = json.loads(Path(path).read_text(encoding="utf-8"))
+    return check_plan(json.loads(Path(path).read_text(encoding="utf-8")), allow_provisional)
+
+
+def check_plan(plan, allow_provisional=True):
+    """Validate (and normalise in place) a plan given as a list of entries; the file reader is load_plan. Raises PlanError."""
     news, addrs, olds = {}, {}, set()
     for entry in plan:
         entry["addr"] = entry["addr"].lower().removeprefix("0x").zfill(8)
@@ -271,9 +278,8 @@ def check_units(files, baseline_path=BASELINE):
     return problems
 
 
-def register(applied):
-    """Append the name_sources lines of the names that have none yet; the line of an `old` name goes. -> the lines."""
-    raw = SOURCES.read_bytes().decode("latin-1")
+def register_text(raw, applied):
+    """-> (new config/name_sources.txt TEXT, the lines added): the line of an `old` name goes, a name that has no line yet gets one. Pure."""
     eol = "\r\n" if "\r\n" in raw else "\n"
     if not raw.endswith("\n"):
         raw += eol
@@ -283,8 +289,24 @@ def register(applied):
         raw = "".join(keep)
     have = {line.split(" ", 1)[0] for line in raw.splitlines() if line and not line.startswith("#")}
     lines = [f"{p['new']} {p['addr']} {p['source']} {p['reason']}" for p in applied if p["new"] not in have]
-    SOURCES.write_bytes((raw + "".join(line + eol for line in lines)).encode("latin-1"))
+    return raw + "".join(line + eol for line in lines), lines
+
+
+def register(applied):
+    """Append the name_sources lines of the names that have none yet; the line of an `old` name goes. -> the lines. (Writes: the renamers
+    themselves use register_text on an in-memory tree.)"""
+    new, lines = register_text(SOURCES.read_bytes().decode("latin-1"), applied)
+    SOURCES.write_bytes(new.encode("latin-1"))
     return lines
+
+
+def ledger_text(raw, applied):
+    """-> (new config/name_reviewed.txt TEXT, the rows added): `name addr provisional medium <lane>` of every provisional entry. Pure."""
+    rows = [PV.ledger_line(p["new"], p["addr"], p["lane"]) for p in applied if p["source"] == PV.CLASS]
+    eol = "\r\n" if "\r\n" in raw else "\n"
+    if rows and raw and not raw.endswith("\n"):
+        raw += eol
+    return raw + "".join(r + eol for r in rows), rows
 
 
 def register_ledger(applied):
@@ -295,13 +317,19 @@ def register_ledger(applied):
     return rows
 
 
-def provisional_olds(applied, path=None):
-    """{old name} of the entries that rename a name whose registry class is provisional now."""
+def provisional_olds(applied, path=None, tree=None):
+    """{old name} of the entries that rename a name whose registry class is provisional now (read from `tree` when given)."""
     olds = {p["old"] for p in applied if p.get("old")}
     out = set()
     path = path or SOURCES
-    if olds and Path(path).is_file():
-        for line in Path(path).read_bytes().decode("latin-1").splitlines():
+    if olds and tree is not None:
+        lines = tree.text_or("config/name_sources.txt", "", "latin-1").splitlines()
+    elif olds and Path(path).is_file():
+        lines = Path(path).read_bytes().decode("latin-1").splitlines()
+    else:
+        lines = []
+    if olds:
+        for line in lines:
             parts = line.split(None, 3)
             if len(parts) >= 3 and parts[0] in olds and parts[2] == PV.CLASS:
                 out.add(parts[0])
@@ -409,7 +437,7 @@ def data_registrations(text, entries):
 # config files that spell identifiers, with their own rules
 REGISTRY_FILES = ("config/symbols_recovered.txt", "config/symbol_addrs.txt")
 TWINS_FILE = "config/name_twins_allowlist.txt"
-SKIP_PROSE = {"symbol_addrs.txt", "symbols_recovered.txt", "name_sources.txt", "name_twins_allowlist.txt"}
+SKIP_PROSE = {"symbol_addrs.txt", "symbols_recovered.txt", "name_sources.txt", "name_twins_allowlist.txt"}   # handled explicitly above; proto_names_baseline.txt too (function column only)
 REG_LINE = re.compile(r"^(?P<name>[A-Za-z_]\w*)(?P<rest> = 0x(?P<addr>[0-9A-Fa-f]{1,8});.*)$")
 
 
@@ -422,24 +450,56 @@ def sort_baseline(text):
     return "".join(head) + "".join(sorted(body, key=lambda ln: ln.partition("|")[0].strip()))
 
 
-def retarget_config(kept, mapping, root=REPO):
+def retarget_proto_names(raw, spell, by_addr_rx=None):
+    """config/proto_names_baseline.txt TEXT after a rename: `function position name1/name2` lines. Only the FUNCTION column is respelled (a parameter
+    name that happens to spell the old function name is not touched) and the entries are sorted again by (function, position), as
+    `tools/proto_names.py lint --update` writes them; the comment lines stay first."""
+    eol = "\r\n" if "\r\n" in raw else "\n"
+    head, body = [], []
+    for ln in raw.splitlines():
+        if ln.startswith("#") or not ln.strip():
+            head.append(ln)
+            continue
+        parts = ln.split(" ", 2)
+        fn = parts[0]
+        fn = spell.get(fn) or (by_addr_rx(fn) if by_addr_rx else None) or fn
+        body.append((fn, int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0, " ".join([fn] + parts[1:])))
+    body.sort(key=lambda t: (t[0], t[1]))
+    out = head + [t[2] for t in body]
+    return eol.join(out) + (eol if raw.endswith("\n") else "")
+
+
+def retarget_config(kept, mapping, root=REPO, tree=None):
     """-> {relative path: new text} for the config files a rename touches (nothing is written here).
+
+    `tree`: a txn.Tree to read from instead of `root` (the in-memory pipeline: an earlier builder's output is visible).
 
     registry: an `old` registration takes the new name (both files), a placeholder registration of a renamed address
     leaves config/symbols_recovered.txt (the name resolves through the `// FUN_` marker; the splat map keeps its
     `func_` lines); name_twins_allowlist: the twin-group line of a renamed address goes (both spellings are one name
-    now); every other config list, and the reasons of the other name_sources lines, spell the new name instead of the
-    renamed identifier (an allowlist keyed by function name, proto_conflicts_baseline.txt)."""
+    now); proto_names_baseline: the function column is re-keyed and the file re-sorted; every other config list, and the reasons
+    of the other name_sources lines, spell the new name instead of the renamed identifier (an allowlist keyed by function name,
+    proto_conflicts_baseline.txt)."""
     import name_dupes as D
+
+    def rd(rel):
+        if tree is not None:
+            return tree.text(rel, "latin-1") if tree.exists(rel) else None
+        path = Path(root) / rel
+        return path.read_bytes().decode("latin-1") if path.is_file() else None
+
+    def listing():
+        if tree is not None:
+            return [r for r in tree.walk("config", (".txt",)) if r.count("/") == 1]
+        return [p.relative_to(root).as_posix() for p in sorted((Path(root) / "config").glob("*.txt"))]
 
     addrs = {int(p["addr"], 16): p for p in kept}
     olds = {p["old"]: p["new"] for p in kept if p.get("old")}
     out = {}
     for rel in REGISTRY_FILES:
-        path = Path(root) / rel
-        if not path.is_file():
+        raw = rd(rel)
+        if raw is None:
             continue
-        raw = path.read_bytes().decode("latin-1")
         lines, changed = [], False
         for line in raw.splitlines(True):
             body = line.rstrip("\r\n")
@@ -456,18 +516,17 @@ def retarget_config(kept, mapping, root=REPO):
         if changed:
             out[rel] = "".join(lines)
     data = [p for p in kept if p.get("kind") == "data"]
-    rec = Path(root) / "config/symbols_recovered.txt"
-    if data and rec.is_file():
-        cur = out.get("config/symbols_recovered.txt", rec.read_bytes().decode("latin-1"))
+    rec_raw = rd("config/symbols_recovered.txt")
+    if data and rec_raw is not None:
+        cur = out.get("config/symbols_recovered.txt", rec_raw)
         new = data_registrations(cur, data)
-        if new != rec.read_bytes().decode("latin-1"):
+        if new != rec_raw:
             out["config/symbols_recovered.txt"] = new
-    twins = Path(root) / TWINS_FILE
-    if twins.is_file():
-        raw = twins.read_bytes().decode("latin-1")
-        keep = [ln for ln in raw.splitlines(True) if ln.startswith("#") or not ln.strip()
+    twins_raw = rd(TWINS_FILE)
+    if twins_raw is not None:
+        keep = [ln for ln in twins_raw.splitlines(True) if ln.startswith("#") or not ln.strip()
                 or int(ln.split("|", 1)[0].strip(), 16) not in addrs]
-        if len(keep) != len(raw.splitlines(True)):
+        if len(keep) != len(twins_raw.splitlines(True)):
             out[TWINS_FILE] = "".join(keep)
     spell = dict(mapping)
     by_addr = {p["addr"].lower(): p["new"] for p in kept}
@@ -483,18 +542,25 @@ def retarget_config(kept, mapping, root=REPO):
             return spell[name]
         return by_addr.get(name.split("_", 1)[1].lower(), name)
 
+    def addr_spelling(name):
+        m = PLACEHOLDER.match(name)
+        return by_addr.get(m.group(1).lower()) if m else None
+
     if spell or by_addr:
-        for path in sorted((Path(root) / "config").glob("*.txt")):
-            if path.name in SKIP_PROSE:
+        for rel in listing():
+            name = rel.rsplit("/", 1)[-1]
+            if name in SKIP_PROSE:
                 continue
-            raw = path.read_bytes().decode("latin-1")
-            new = word.sub(respell, raw)
-            if new != raw and path.name == "proto_conflicts_baseline.txt":
-                new = sort_baseline(new)
+            raw = rd(rel)
+            if name == "proto_names_baseline.txt":
+                new = retarget_proto_names(raw, spell, addr_spelling)
+            else:
+                new = word.sub(respell, raw)
+                if new != raw and name == "proto_conflicts_baseline.txt":
+                    new = sort_baseline(new)
             if new != raw:
-                out[path.relative_to(root).as_posix()] = new
-        src = Path(root) / "config" / "name_sources.txt"
-        raw = src.read_bytes().decode("latin-1")
+                out[rel] = new
+        raw = rd("config/name_sources.txt")
         gone = set(olds)
         lines = []
         for ln in raw.splitlines(True):
@@ -516,22 +582,106 @@ GATES = (
 )
 
 
-def restore(files):
-    if files:
-        run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt", *REGISTRY_FILES, TWINS_FILE])
-        run(["git", "checkout", "-q", "--", "config"])
+class Built:
+    """Everything one rename run produces, in memory: the tree overlay (sources and config), the report lines, the skipped entries."""
+
+    def __init__(self, tree, kept, mapping, skipped, counts, touched, config_changed, lines, ledger_rows, notes):
+        self.tree, self.kept, self.mapping, self.skipped, self.counts = tree, kept, mapping, skipped, counts
+        self.touched, self.config_changed, self.lines, self.ledger_rows, self.notes = touched, config_changed, lines, ledger_rows, notes
+
+    def allow(self):
+        """The explicit allowlist of this run: exactly the paths it staged (sources, config files, the skip report)."""
+        return sorted(self.tree.changed())
+
+
+def build(plan, rel, tree, exclude, registered, texts=None):
+    """Build ALL outputs of one rename run (tools/rename.py's steps 1, 2, 3 and 5) in `tree`'s overlay; nothing is written to the disk.
+
+    -> Built. Raises PlanError (a collision, a data entry without `old`), ValueError (a provisional tag with no place) and txn.EncodeError (a
+    character a file's encoding cannot hold: the plan's evidence text, a name): all before anything is written."""
+    if texts is None:
+        texts = source_texts(tree.root)
+        for p, data in tree.overlay.items():
+            if p in texts and data is not None:
+                texts[p] = data.decode("latin-1")
+    kept, mapping, skipped, collisions = scan(plan, texts, exclude, registered)
+    if collisions:
+        raise PlanError("a new name is already in use: %s" % sorted(set(collisions))[:10])
+    notes = []
+    for entry in kept:
+        if not any(n == entry["new"] for n in mapping.values()):
+            notes.append(f"no placeholder or old spelling of {entry['addr']} in src/ or include/ ({entry['new']})")
+    if not kept:
+        return Built(tree, [], {}, skipped, {}, [], {}, [], [], notes + ["everything skipped"])
+    fun_addrs = set().union(*(markers(t) for t in texts.values()))
+    for entry in kept:
+        entry["kind"] = entry_kind(entry, fun_addrs)
+        if entry["kind"] == "data" and not entry.get("old"):
+            raise PlanError(f"the data entry {entry['addr']} {entry['new']} has no \"old\" (the object's current name); "
+                            "a DAT_/D_ placeholder with no other name is tools/rename_data.py's")
+    changed, counts = rewrite(texts, mapping)
+    olds_prov = provisional_olds(kept, tree=tree)
+    funcs = [p for p in kept if p["kind"] == "func"]
+    if any(p["source"] == PV.CLASS for p in funcs) or any(p.get("old") in olds_prov for p in funcs):
+        try:
+            tagged = apply_tags(changed.get(rel, texts.get(rel, "")), funcs, olds_prov)
+        except ValueError as exc:
+            raise ValueError(f"cannot place a provisional tag in {rel}: {exc}") from None
+        if tagged != texts.get(rel):
+            changed[rel] = tagged
+    if any(p["kind"] == "data" for p in kept):
+        try:
+            changed = data_tag_edits(kept, texts, changed)
+        except ValueError as exc:
+            raise ValueError(f"cannot place a provisional data tag: {exc}") from None
+    for path, text in changed.items():
+        tree.set_text(path, text, "latin-1")
+        texts[path] = text           # a caller that chains runs passes the same `texts`: the next run scans this run's output
+    touched = sorted(changed)
+    config_changed = retarget_config(kept, mapping, tree=tree)
+    for rel_cfg, text in config_changed.items():
+        tree.set_text(rel_cfg, text, "latin-1")
+    new_src, lines = register_text(tree.text("config/name_sources.txt", "latin-1"), kept)
+    tree.set_text("config/name_sources.txt", new_src, "latin-1")
+    new_led, ledger_rows = ledger_text(tree.text_or("config/name_reviewed.txt", "", "latin-1"), kept)
+    if ledger_rows:
+        tree.set_text("config/name_reviewed.txt", new_led, "latin-1")
+    return Built(tree, kept, mapping, skipped, counts, touched, config_changed, lines, ledger_rows, notes)
+
+
+def skip_report_text(skipped):
+    return json.dumps(skipped, indent=1)
+
+
+def gate_checks(touched, baseline, no_unit_check, root=REPO):
+    """The post-write checks of a run as [(name, callable -> (ok, detail))]: the unit check (verify.py per touched .c), then the three gates."""
+    checks = []
+    if not no_unit_check:
+        def units():
+            problems = check_units([p for p in touched if p.endswith(".c")], baseline)
+            return (not problems, "\n".join("CHECK FAILED: " + x for x in problems))
+        checks.append(("unit check", units))
+    for gate in GATES:
+        def run_gate(gate=gate):
+            result = run([sys.executable, *gate])
+            return (result.returncode == 0, result.stdout.strip()[-600:])
+        checks.append((gate[0], run_gate))
+    return checks
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("plan", help="PLAN.json (see the module docstring)")
     ap.add_argument("file", help="the defining file whose entries this run renames, e.g. src/comuTimerSequence.c")
-    ap.add_argument("--dry-run", action="store_true", help="print what would change and what is skipped; write nothing")
+    ap.add_argument("--dry-run", action="store_true", help="print what would change and what is skipped; write NOTHING (not even the skip report)")
     ap.add_argument("--commit", metavar="MESSAGE", help="commit the result; {n} and {stem} are filled in")
     ap.add_argument("--baseline", default=str(BASELINE), help="verify.py JSON report the rows are compared with")
     ap.add_argument("--exclude-file", default=str(EXCLUDE_FILE))
     ap.add_argument("--no-unit-check", action="store_true",
                     help="skip step 4 (the caller verifies the touched units on a build host)")
+    ap.add_argument("--allow", nargs="*", default=None, metavar="PATH",
+                    help="the paths this run may write (a `dir/` prefix allows a directory); default: exactly the files the run built. A built path "
+                         "outside an explicit list stops the run before the first write")
     args = ap.parse_args(argv)
 
     rel = Path(args.file).as_posix()
@@ -552,89 +702,43 @@ def main(argv=None):
 
     import name_dupes as D
 
-    texts = source_texts()
     registered = {(e.name, e.addr) for e in D.read_registry()}
-    kept, mapping, skipped, collisions = scan(plan, texts, exclude, registered)
-    if collisions:
-        print("rename: a new name is already in use:", sorted(set(collisions))[:10], file=sys.stderr)
+    tree = txn.Tree(REPO)
+    try:
+        built = build(plan, rel, tree, exclude, registered)
+    except (PlanError, ValueError, txn.EncodeError) as exc:
+        print(f"rename: {exc}", file=sys.stderr)
         return 2
-    for s in skipped:
+    for s in built.skipped:
         print(f"SKIPPED (referenced from a file a lane is editing): {s['addr']} {s['new']} {s['files']}")
-    SKIP_REPORT.parent.mkdir(exist_ok=True)
-    SKIP_REPORT.write_text(json.dumps(skipped, indent=1), encoding="utf-8")
-    for entry in kept:
-        if not any(n == entry["new"] for n in mapping.values()):
-            print(f"no placeholder or old spelling of {entry['addr']} in src/ or include/ ({entry['new']})")
-    if not kept:
-        print("everything skipped")
+    for note in built.notes:
+        print(note)
+    if not built.kept:
         return 0
-    fun_addrs = set().union(*(markers(t) for t in texts.values()))
-    for entry in kept:
-        entry["kind"] = entry_kind(entry, fun_addrs)
-        if entry["kind"] == "data" and not entry.get("old"):
-            print(f"rename: the data entry {entry['addr']} {entry['new']} has no \"old\" (the object's current name); "
-                  "a DAT_/D_ placeholder with no other name is tools/rename_data.py's", file=sys.stderr)
-            return 2
-    changed, counts = rewrite(texts, mapping)
-    olds_prov = provisional_olds(kept)
-    funcs = [p for p in kept if p["kind"] == "func"]
-    if any(p["source"] == PV.CLASS for p in funcs) or any(p.get("old") in olds_prov for p in funcs):
-        try:
-            tagged = apply_tags(changed.get(rel, texts.get(rel, "")), funcs, olds_prov)
-        except ValueError as exc:
-            print(f"rename: cannot place a provisional tag in {rel}: {exc}", file=sys.stderr)
-            return 2
-        if tagged != texts.get(rel):
-            changed[rel] = tagged
-    if any(p["kind"] == "data" for p in kept):
-        try:
-            changed = data_tag_edits(kept, texts, changed)
-        except ValueError as exc:
-            print(f"rename: cannot place a provisional data tag: {exc}", file=sys.stderr)
-            return 2
-    print(f"{len(mapping)} spellings -> {len({*mapping.values()})} names; {sum(counts.values())} occurrences in {len(changed)} files")
-    for path in changed:
+    print(f"{len(built.mapping)} spellings -> {len({*built.mapping.values()})} names; {sum(built.counts.values())} occurrences in {len(built.touched)} files")
+    for path in built.touched:
         print("  ", path)
+    for rel_cfg in built.config_changed:
+        print("  config", rel_cfg)
+    print(f"name_sources: +{len(built.lines)}")
+    if built.ledger_rows:
+        print(f"name_reviewed: +{len(built.ledger_rows)} provisional row(s)")
     if args.dry_run:
         return 0
-    for path, text in changed.items():
-        (REPO / path).write_bytes(text.encode("latin-1"))
-    touched = sorted(changed)
-    try:
-        problems = [] if args.no_unit_check else check_units([p for p in touched if p.endswith(".c")], args.baseline)
-    except Exception as exc:  # a crashed check must not leave a half-renamed tree
-        restore(touched)
-        print(f"rename: the unit check crashed ({exc!r}); files restored", file=sys.stderr)
-        return 1
-    if problems:
-        for line in problems:
-            print("CHECK FAILED:", line)
-        restore(touched)
+    tree.set_text("build/rename_skipped.json", skip_report_text(built.skipped), "latin-1")
+    allow = args.allow if args.allow is not None else built.allow()
+    ok, written, detail = txn.run_checked(tree, allow, gate_checks(built.touched, args.baseline, args.no_unit_check))
+    if not ok:
+        print(detail, file=sys.stderr)
         return 1
     if args.no_unit_check:
         print("unit check skipped (--no-unit-check)")
     else:
-        print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
-    config_changed = retarget_config(kept, mapping)
-    for rel_cfg, text in config_changed.items():
-        (REPO / rel_cfg).write_bytes(text.encode("latin-1"))
-        print("  config", rel_cfg)
-    lines = register(kept)
-    print(f"name_sources: +{len(lines)}")
-    ledger_rows = register_ledger(kept)
-    if ledger_rows:
-        print(f"name_reviewed: +{len(ledger_rows)} provisional row(s)")
-    for gate in GATES:
-        result = run([sys.executable, *gate])
-        print(gate[0], "rc", result.returncode)
-        if result.returncode:
-            print(result.stdout.strip()[-600:])
-            restore(touched)
-            return 1
+        print("rows unchanged in", len([p for p in built.touched if p.endswith('.c')]), "units")
     if args.commit:
-        message = args.commit.replace("{n}", str(len(kept))).replace("{stem}", Path(rel).stem)
-        run(["git", "add", "-A", *touched, "config/name_sources.txt", *config_changed, *(["config/name_reviewed.txt"] if ledger_rows else [])])
-        body = "\n".join(f"{p['addr']} {p['new']}" for p in kept[:80])
+        message = args.commit.replace("{n}", str(len(built.kept))).replace("{stem}", Path(rel).stem)
+        run(["git", "add", "-A", *built.touched, "config/name_sources.txt", *built.config_changed, *(["config/name_reviewed.txt"] if built.ledger_rows else [])])
+        body = "\n".join(f"{p['addr']} {p['new']}" for p in built.kept[:80])
         result = run(["git", "commit", "-q", "-m", message, "-m", body])
         print(result.stdout.strip(), result.stderr.strip())
         print(run(["git", "log", "--oneline", "-1"]).stdout.strip())

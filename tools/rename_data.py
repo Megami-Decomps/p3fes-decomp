@@ -25,7 +25,7 @@ tag `// Provisional name: <unsure>` on the line directly above ONE declaration o
 header's declaration, else the first extern; `"file"` chooses it). An object with no file-scope declaration in the files the run touches is
 a failed entry (nothing is written).
 
-What a run does, and where it stops (it restores only what it touched):
+What a run does, and where it stops (all outputs are built in memory first; `--dry-run` writes nothing; a failed check restores exactly the files this run wrote, from the bytes it read):
 
  1. every identifier that spells the address as `DAT_`/`D_` (any hex case) or as a gp placeholder
     (`fGpffff81f8`: `_gp` plus the offset, tools/symnames.py) becomes the new name in code, `#define`
@@ -50,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import rename as RN  # noqa: E402
+import txn  # noqa: E402
 import symnames as SN  # noqa: E402
 
 REPO = RN.REPO
@@ -87,9 +88,9 @@ def scan(plan, texts, exclude, registered):
     return kept, {o: n for o, n in spellings.items() if n in keep}, skipped, collisions
 
 
-def update_registry(kept):
-    """Drop the placeholder lines of the addresses and add the name lines. -> (lines removed, lines added)."""
-    raw = RECOVERED.read_bytes().decode("latin-1")
+def registry_text(raw, kept):
+    """config/symbols_recovered.txt TEXT after the plan: the placeholder `type:data` lines of the addresses go, the name lines come. Pure.
+    -> (new text, lines removed, lines added)."""
     eol = "\r\n" if "\r\n" in raw else "\n"
     addrs = {int(p["addr"], 16): p for p in kept}
     out, removed = [], 0
@@ -106,12 +107,51 @@ def update_registry(kept):
             continue
         size = f" size:0x{p['size']:x}" if p.get("size") else ""
         added.append(f"{p['new']} = 0x{int(p['addr'], 16):08x}; // type:data{size}")
-    RECOVERED.write_bytes((eol.join(out + added) + eol).encode("latin-1"))
-    return removed, len(added)
+    return eol.join(out + added) + eol, removed, len(added)
 
 
-def restore(files):
-    RN.run(["git", "checkout", "-q", "--", *files, "config/name_sources.txt", "config/symbols_recovered.txt", "config/name_reviewed.txt"])
+def update_registry(kept):
+    """Disk version of registry_text (kept for callers that have no tree). -> (lines removed, lines added)."""
+    new, removed, added = registry_text(RECOVERED.read_bytes().decode("latin-1"), kept)
+    RECOVERED.write_bytes(new.encode("latin-1"))
+    return removed, added
+
+
+def build(plan, tree, exclude, registered, texts=None):
+    """All outputs of one data run in `tree`'s overlay (nothing is written). -> (kept, mapping, skipped, counts, touched, registry (removed, added),
+    name_sources lines, ledger rows). Raises RN.PlanError, ValueError (a tag with no place), txn.EncodeError."""
+    if texts is None:
+        texts = RN.source_texts(tree.root)
+        for path, data in tree.overlay.items():
+            if path in texts and data is not None:
+                texts[path] = data.decode("latin-1")
+    kept, mapping, skipped, collisions = scan(plan, texts, exclude, registered)
+    if collisions:
+        raise RN.PlanError("a new name is already in use: %s" % sorted(set(collisions))[:10])
+    new_to_old = {}
+    for old, new in mapping.items():
+        new_to_old.setdefault(new, []).append(old)
+    kept = [p for p in kept if p["new"] in new_to_old]
+    if not kept:
+        return [], {}, skipped, {}, [], (0, 0), [], []
+    changed, counts = RN.rewrite(texts, mapping)
+    for p in kept:
+        p["kind"] = "data"
+    try:
+        changed = RN.data_tag_edits(kept, texts, changed)
+    except ValueError as exc:
+        raise ValueError("cannot place a provisional data tag: %s" % exc) from None
+    for path, text in changed.items():
+        tree.set_text(path, text, "latin-1")
+        texts[path] = text
+    reg, removed, added = registry_text(tree.text("config/symbols_recovered.txt", "latin-1"), kept)
+    tree.set_text("config/symbols_recovered.txt", reg, "latin-1")
+    src, lines = RN.register_text(tree.text("config/name_sources.txt", "latin-1"), kept)
+    tree.set_text("config/name_sources.txt", src, "latin-1")
+    led, rows = RN.ledger_text(tree.text_or("config/name_reviewed.txt", "", "latin-1"), kept)
+    if rows:
+        tree.set_text("config/name_reviewed.txt", led, "latin-1")
+    return kept, mapping, skipped, counts, sorted(changed), (removed, added), lines, rows
 
 
 def main(argv=None):
@@ -122,6 +162,8 @@ def main(argv=None):
     ap.add_argument("--baseline", default=str(RN.BASELINE))
     ap.add_argument("--exclude-file", default=str(RN.EXCLUDE_FILE))
     ap.add_argument("--only", help="comma-separated addresses: run just these entries")
+    ap.add_argument("--allow", nargs="*", default=None, metavar="PATH",
+                    help="the paths this run may write (default: exactly the files it built); a built path outside the list stops the run before the first write")
     args = ap.parse_args(argv)
     try:
         plan = RN.load_plan(args.plan)
@@ -133,64 +175,34 @@ def main(argv=None):
         plan = [p for p in plan if p["addr"] in only]
     import name_dupes as D
 
-    texts = RN.source_texts()
     registered = {(e.name, e.addr) for e in D.read_registry()}
     exclude = RN.read_exclude(args.exclude_file)
-    kept, mapping, skipped, collisions = scan(plan, texts, exclude, registered)
-    if collisions:
-        print("rename_data: a new name is already in use:", sorted(set(collisions))[:10], file=sys.stderr)
+    tree = txn.Tree(REPO)
+    try:
+        kept, mapping, skipped, counts, touched, (removed, added), lines, ledger_rows = build(plan, tree, exclude, registered)
+    except (RN.PlanError, ValueError, txn.EncodeError) as exc:
+        print(f"rename_data: {exc}", file=sys.stderr)
         return 2
     for s in skipped:
         print(f"SKIPPED (referenced from a file a lane is editing): {s['addr']} {s['new']} {s['files']}")
-    new_to_old = {}
-    for old, new in mapping.items():
-        new_to_old.setdefault(new, []).append(old)
-    kept = [p for p in kept if p["new"] in new_to_old]
     if not kept:
         print("nothing to rename")
         return 0
-    changed, counts = RN.rewrite(texts, mapping)
-    for p in kept:
-        p["kind"] = "data"
-    try:
-        changed = RN.data_tag_edits(kept, texts, changed)
-    except ValueError as exc:
-        print(f"rename_data: cannot place a provisional data tag: {exc}", file=sys.stderr)
-        return 2
-    print(f"{len(kept)} objects; {sum(counts.values())} occurrences in {len(changed)} files")
-    for path in changed:
+    print(f"{len(kept)} objects; {sum(counts.values())} occurrences in {len(touched)} files")
+    for path in touched:
         print("  ", path)
-    if args.dry_run:
-        return 0
-    for path, text in changed.items():
-        (REPO / path).write_bytes(text.encode("latin-1"))
-    touched = sorted(changed)
-    removed, added = update_registry(kept)
     print(f"symbols_recovered: -{removed} placeholder line(s), +{added}")
-    try:
-        problems = RN.check_units([p for p in touched if p.endswith(".c")], args.baseline)
-    except Exception as exc:
-        restore(touched)
-        print(f"rename_data: the unit check crashed ({exc!r}); files restored", file=sys.stderr)
-        return 1
-    if problems:
-        for line in problems:
-            print("CHECK FAILED:", line)
-        restore(touched)
-        return 1
-    print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
-    lines = RN.register(kept)
     print(f"name_sources: +{len(lines)}")
-    ledger_rows = RN.register_ledger(kept)
     if ledger_rows:
         print(f"name_reviewed: +{len(ledger_rows)} provisional row(s)")
-    for gate in RN.GATES:
-        result = RN.run([sys.executable, *gate])
-        print(gate[0], "rc", result.returncode)
-        if result.returncode:
-            print(result.stdout.strip()[-800:])
-            restore(touched)
-            return 1
+    if args.dry_run:
+        return 0           # nothing was written: the outputs only exist in the tree overlay
+    allow = args.allow if args.allow is not None else sorted(tree.changed())
+    ok, written, detail = txn.run_checked(tree, allow, RN.gate_checks(touched, args.baseline, False))
+    if not ok:
+        print(detail, file=sys.stderr)
+        return 1
+    print("rows unchanged in", len([p for p in touched if p.endswith('.c')]), "units")
     if args.commit:
         message = args.commit.replace("{n}", str(len(kept)))
         RN.run(["git", "add", "-A", *touched, "config/name_sources.txt", "config/symbols_recovered.txt",

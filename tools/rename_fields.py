@@ -39,7 +39,8 @@ What a run does, and where it stops (nothing is written on a failure of steps 1-
  3. `tools/name_audit.py --gate` must pass; with `--commit` the touched files and the registry are committed.
 
 This changes no code byte: verify the touched units (and every unit that includes a touched header) as a rename does.
-Exit status: 0 done, 1 a gate failed (the files are restored), 2 a bad plan or scan.
+Exit status: 0 done, 1 a gate failed (exactly the files this run wrote are restored from the bytes it read: no `git checkout`; unrelated edits of those
+files made before the run survive), 2 a bad plan or scan. `--dry-run` writes nothing.
 """
 from __future__ import annotations
 
@@ -54,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import field_scan as FS  # noqa: E402
 import provisional as PV  # noqa: E402
 import rename as RN  # noqa: E402
+import txn  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "config" / "field_sources.txt"
@@ -74,7 +76,11 @@ class FieldError(ValueError):
 
 def load_plan(path):
     """-> the plan entries, validated (`source` defaults to inferred; a provisional entry gets `reason`, `unsure`, `lane` and an int `offset`)."""
-    plan = json.loads(Path(path).read_text(encoding="utf-8"))
+    return load_plan_entries(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def load_plan_entries(plan):
+    """load_plan for entries already in memory (the manifest renderer). Raises FieldError."""
     olds, news = set(), set()
     for e in plan:
         for key in ("struct", "old", "new"):
@@ -369,6 +375,33 @@ def duplicate_members(texts, owners):
     return out
 
 
+def build(plan, scan_result, root=REPO, allow_decl_mismatch=False):
+    """The outputs of one field run, IN MEMORY (nothing is written): -> (texts {relative path: new latin-1 text}, new config/field_sources.txt text,
+    its old text, counts, decls, skipped, registered_old). Raises FieldError. `root` is the checkout the scan was made on (read, never written)."""
+    root = Path(root)
+    registry = root / "config" / "field_sources.txt"
+    files, decls, skipped, counts = apply_hits(plan, scan_result, root, True)
+    files, decls, resolved = macro_declarations(plan, decls, files, root)
+    unresolved = [s for s in skipped if (s[1], s[2]) not in resolved]
+    if unresolved and not allow_decl_mismatch:
+        raise FieldError("declaration hits that are not the old name and not a macro field list: "
+                         + ", ".join(f"{r} {o}.{n}" for r, o, n in unresolved[:6]) + " (--allow-decl-mismatch skips them)")
+    skipped = unresolved
+    check_plan_against_scan(plan, decls, scan_result.get("offsets"))
+    reg_raw = registry.read_bytes().decode("latin-1") if registry.is_file() else ""
+    old_registry = {(e.struct, e.name) for e in PV.read_field_registry(registry)[0]}
+    registered_old = {(e["struct"], e["old"]) for e in plan if (e["struct"], e["old"]) in old_registry}
+    texts = {}
+    for rel, data in files.items():
+        by_file = {k: [(r, ln) for r, ln in v if r == rel] for k, v in decls.items()}
+        texts[rel] = set_tags(data.decode("latin-1"), plan, {k: [ln for _r, ln in v] for k, v in by_file.items()}, registered_old)
+    dup = duplicate_members(texts, {e["struct"] for e in plan})
+    if dup:
+        raise FieldError("a new name is already a member of the struct: " + ", ".join(f"{o}.{m}" for o, m in sorted(set(dup))))
+    new_registry = registry_text(reg_raw, plan, registered_old) if (reg_raw or nprov_entries(plan)) else reg_raw
+    return texts, new_registry, reg_raw, counts, decls, skipped, registered_old
+
+
 def run_gate(cmd):
     return subprocess.run([sys.executable, *cmd], cwd=REPO, capture_output=True, text=True)
 
@@ -385,6 +418,8 @@ def main(argv=None):
                     help="also skip a declaration hit that is not the old name and that no macro field list explains (a declaration written in a macro "
                          "argument: edit it by hand). A member declared in a #define field list is found by itself")
     ap.add_argument("--commit", metavar="MESSAGE", help="commit the result; {n} is the number of entries")
+    ap.add_argument("--allow", nargs="*", default=None, metavar="PATH",
+                    help="the paths this run may write (default: exactly the files it built); a built path outside the list stops the run before the first write")
     args = ap.parse_args(argv)
     try:
         plan = load_plan(args.plan)
@@ -394,25 +429,7 @@ def main(argv=None):
         if scan_result.get("fail"):
             print(f"rename_fields: {len(scan_result['fail'])} unit(s) failed to parse, first: {scan_result['fail'][0]}", file=sys.stderr)
             return 2
-        files, decls, skipped, counts = apply_hits(plan, scan_result, REPO, True)
-        files, decls, resolved = macro_declarations(plan, decls, files, REPO)
-        unresolved = [s for s in skipped if (s[1], s[2]) not in resolved]
-        if unresolved and not args.allow_decl_mismatch:
-            raise FieldError("declaration hits that are not the old name and not a macro field list: "
-                             + ", ".join(f"{r} {o}.{n}" for r, o, n in unresolved[:6]) + " (--allow-decl-mismatch skips them)")
-        skipped = unresolved
-        check_plan_against_scan(plan, decls, scan_result.get("offsets"))
-        reg_raw = REGISTRY.read_bytes().decode("latin-1") if REGISTRY.is_file() else ""
-        old_registry = {(e.struct, e.name) for e in PV.read_field_registry(REGISTRY)[0]}
-        registered_old = {(e["struct"], e["old"]) for e in plan if (e["struct"], e["old"]) in old_registry}
-        texts = {}
-        for rel, data in files.items():
-            by_file = {k: [(r, ln) for r, ln in v if r == rel] for k, v in decls.items()}
-            texts[rel] = set_tags(data.decode("latin-1"), plan, {k: [ln for _r, ln in v] for k, v in by_file.items()}, registered_old)
-        dup = duplicate_members(texts, {e["struct"] for e in plan})
-        if dup:
-            raise FieldError("a new name is already a member of the struct: " + ", ".join(f"{o}.{m}" for o, m in sorted(set(dup))))
-        new_registry = registry_text(reg_raw, plan, registered_old) if (reg_raw or nprov_entries(plan)) else reg_raw
+        texts, new_registry, reg_raw, counts, decls, skipped, registered_old = build(plan, scan_result, REPO, args.allow_decl_mismatch)
     except (FieldError, OSError, ValueError) as exc:
         print(f"rename_fields: {exc}", file=sys.stderr)
         return 2
@@ -424,17 +441,26 @@ def main(argv=None):
     for rel, own, old in skipped:
         print(f"SKIPPED declaration (macro argument): {rel} {own}.{old}")
     if args.dry_run:
-        return 0
-    for rel, text in texts.items():
-        (REPO / rel).write_bytes(text.encode("latin-1"))
-    if new_registry.encode("latin-1") != reg_raw.encode("latin-1"):
-        REGISTRY.write_bytes(new_registry.encode("latin-1"))
+        return 0                       # every output is still text in `texts` / `new_registry`: nothing was written
+    tree = txn.Tree(REPO)
+    try:
+        for rel, text in texts.items():
+            tree.set_text(rel, text, "latin-1")
+        if new_registry.encode("latin-1") != reg_raw.encode("latin-1"):
+            tree.set_text("config/field_sources.txt", new_registry, "latin-1")
+    except txn.EncodeError as exc:
+        print(f"rename_fields: {exc}", file=sys.stderr)
+        return 2
     touched = sorted(texts)
-    result = run_gate(["tools/name_audit.py", "--gate"])
-    print("tools/name_audit.py rc", result.returncode)
-    if result.returncode:
-        print(result.stdout.strip()[-800:])
-        RN.run(["git", "checkout", "-q", "--", *touched, "config/field_sources.txt"])
+
+    def name_audit():
+        result = run_gate(["tools/name_audit.py", "--gate"])
+        return result.returncode == 0, result.stdout
+
+    allow = args.allow if args.allow is not None else sorted(tree.changed())
+    ok, _written, detail = txn.run_checked(tree, allow, [("tools/name_audit.py", name_audit)])
+    if not ok:
+        print(detail, file=sys.stderr)
         return 1
     if args.commit:
         RN.run(["git", "add", "-A", *touched, "config/field_sources.txt"])

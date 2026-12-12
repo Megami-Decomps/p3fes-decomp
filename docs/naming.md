@@ -865,3 +865,38 @@ the reviewer stay as in rounds 2 to 4. Whether a key's numbers need names at all
 `KEY | reason | reviewer` line per key, shipped empty; `python tools/readability.py --accepted`) moves the listed keys' sites from the ratcheted `magic_site` / `magic_key`
 to the informational `magic_accepted_site` / `magic_accepted_key` (docs/readability.md). The tier C keys are the candidates
 (`magic_dossier.py --list --tier C --accept-lines REASON --reviewer WHO` prints ready lines). Lane notes: `notes/recovery-inventory-79.md`.
+
+### The manifest: the reviewed artifact is executable (round 5 tooling, `tools/manifest*.py`)
+
+Every lane used to write its own TSV dialect plus header prose and rule patches, and every apply lane re-typed them into plan JSONs, registry lines, ledger rows,
+header edits and rule records. The MANIFEST (`*.manifest.jsonl`, one JSON row per line, versioned, sorted by id) is the reviewed artifact itself:
+
+* **Row** (`tools/manifest.py` docstring is the spec): a stable identity per kind (`fn:<addr>`, `data:<addr>`, `field:<Struct>+0x<off>.<member>[@view]`,
+  `enum:<family>|<key>|<value>|w<width>|<scope>`, `const:<header>#<NAME>`, `rule:` / `family:` / `accept:` / `verdict:`), `status`
+  (`approved` | `held` | `numeric-candidate` | `blocked-MATCH` | `manual` | `superseded`), `action`, `confidence`, `base`, `token` (what the tree spells now),
+  `final`, `evidence` (kind + location + text), `prov`, `why` / `unsure` / `missing`, `deps`, `sites` (the expected site set: count + SHA-256) and a `hold` reason for
+  every status but `approved` (no silent skips).
+* **Converters** (`tools/manifest_convert.py`): `r5erev-e1..e4.tsv` (four layouts), `R5-APPLY-e1/e2` (rule and family records copied verbatim from the rules
+  files), `R5-APPLY-e3/e4` and the rules files, `R5-APPLY-s`, `R4-APPLY-*`, `runev-1` + `runevrev`, and the plan JSONs of the renamers. An unknown layout is an
+  error naming its header. Every conversion prints a coverage line (each sheet row is the provenance of at least one manifest row). Ready manifests of the held
+  rows: <worktree> (`r5-all.manifest.jsonl` = e1..e4 + s; `r4-*`, `runev1`).
+* **Renderer** (`tools/manifest_render.py render M --root TREE [--census raw.json]`): builds in memory, from the FINAL `approved` rows, the header blocks (a new
+  enumerator before a `_COUNT` terminator is refused when it would move a value; every existing value is proved unchanged), the rule / family blocks of
+  `config/enum_rules.txt`, `magic_accepted.txt` and ledger lines, and the rename groups (one defining file per `rename.py` run, the data rows, one struct per
+  `rename_fields.py` plan, rendered by the renamers' own `build()` on the same overlay: registries, tags, ledger, config re-keys). Preflight: identifier / macro
+  collisions, duplicate owners, stale keys, orphan selectors, widths, encodings, changed site sets, missing evidence. The reconciliation proves `input rows =
+  applied + individually explained non-applied`; `--what-if-held` renders held MEDIUM rows as provisional approvals (either owner answer is supported; never written);
+  `--write --allow PATH...` writes everything in one transaction.
+* **Site sets** (`expect`, `verify-sites`): the reviewer approves the exact source sites of an enum row; after `enum_sites.py --apply` the census AFTER is compared
+  with the census BEFORE: exactly the approved sites changed from a literal to a name, nothing else. `check-rows` writes the normalized `enum_sites.py --check --rows` input.
+
+**Transactional renamers.** `rename.py`, `rename_data.py` and `rename_fields.py` build every output in memory (`tools/txn.py` overlay), `--dry-run` writes nothing (not
+even the skip report), characters a file's encoding cannot hold are refused before the first write, the write is one transaction limited to an explicit path
+allowlist, and a failed gate restores EXACTLY the files the run wrote from the bytes it read (no `git checkout`, no directory-wide restore: unrelated edits and the
+lane's uncommitted work survive). `config/proto_names_baseline.txt` is re-keyed in its function column and re-sorted by a rename.
+
+**Ratchet identity** (`tools/magic_owner.py`, `config/readability_identities.txt`, docs/readability.md): one key-owner rule shared by `readability.py` and
+`magic_dossier.py`, persisted, with per-object conversion credits. Lane notes: `notes/recovery-inventory-87.md`. A key never carries the path of the host that made it:
+the fields of a record with no tag are keyed `F:YUnitWork::(anonymous at include/Yajima/y_misc_internal.h:295:5).unitIndex` (repo-relative, forward slashes;
+`magic_owner.portable_spelling`), and a persisted identity that names a host fails `readability.py --gate` (`notes/recovery-inventory-88.md`).
+
