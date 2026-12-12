@@ -135,7 +135,7 @@ struct BtlAction
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24
     u8 oneMoreCount;         // 0x28
-    u8 rageTurnsLeft;               // 0x29 // Provisional name: whether the unit of the count is turns or actions and how it interacts with the One More counter is read from the code but never traced
+    u8 rageTurnsLeft;               // 0x29 // Provisional name: runev2 fa1-*: 0 in all ~270 logged samples while oneMoreCount (+0x28) moved 0 / 1 / 2 / 3: no unit was raged in any route
     s32 pad_002c;              // 0x2c
     BtlUnit* unit;           // 0x30
     u16 idleTurnCount;      // 0x34. Alternates the idle sidestep direction
@@ -150,7 +150,7 @@ struct BtlAction
     u16 hitKind;             // 0xce. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
     u32 targetSurvived;              // 0xd0. Nonzero while the action still has a live target // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
     s32 repelled;            // 0xd4. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
-    u32 unusableReason;              // 0xd8 // Provisional name: only 0 and 1 are stored by the writer, so 'reason' may be a plain unusable flag rather than a reason code
+    u32 unusableReason;              // 0xd8 // Provisional name: runev2 fa1-* and btlTargetCalcActionResults hooks: +0xd8 was 0 in every one of ~160 calls and watcher samples; no unusable skill was chosen in any route
     s16 messageId;           // 0xdc. Cast message id; low 12 bits of a 0x2000-class action command
     s16 voiceEventId;        // 0xde. BtlSoundEvent for the action, or -1
     BtlTargetResult results[32]; // 0xe0
@@ -165,16 +165,16 @@ struct BtlAction
         u32 passiveSkillsFlags; // 0x484. See 'PASSIVESKILL_FLAG_*'
         u16 commandTimer;       // 0x484. Frames left in the command state
     };
-    u32 stateStep;             // 0x488 // Provisional name: the word serves several states, so the generic 'step' may hide per-state meanings
+    u32 stateStep;             // 0x488 // Provisional name: the word serves four states (Command, Bad, EscapeMes, RoundUpMes); runev2 watched it over 6 routes: only 0 and 1 occur and 1 always follows 0 inside one state (UpdateBad 0 -> 1 at flips 1976 / 1977, UpdateRoundUpMes 0 -> 1 at 2838 / 2850), the Command state never reaches 1; the EscapeMes phases never ran (only UpdateEscape), so the generic 'step' may still hide per-state meanings
     union
     {
-        u32 roundUpPromptDone;         // 0x48c // Provisional name: the word shares its bytes with escapeTimer in a union, so the name is only right for the RoundUpMes states
+        u32 roundUpPromptDone;         // 0x48c
         s16 escapeTimer;     // 0x48c. Frames before the escape message advances, -1 once it fired
     };
     s16 roundUpTimer;        // 0x490
     u8 unkData4[0x02];
     BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
-    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: BtlAction.targetSurvived (itself provisional) is the live-target flag and the L variants of the all-out skills are not named in the game
+    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: runev2 fa1-*: 0 in all 4 all-out attacks (skill ids 0x141 in 3, 0x140 in 1; never the 0x14b+n 'L' variant that a 1 selects), InitRoundUp never ran in the relent run; BtlAction.targetSurvived (itself provisional) feeds it
     u16 stateAfterEvt;       // 0x49c
     u32 (*evtFunc)();        // 0x4a0
     BtlAction* next;         // 0x4a4

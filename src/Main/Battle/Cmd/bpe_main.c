@@ -265,7 +265,7 @@ u32 bpeIsFusionSpellMessagePending(u32 flag)
 }
 
 /* Removing this worsens sflEffIconBuild (nd110 -> nd136) - measured W161. */
-// Provisional name: 'Icon' is the tree's type word (BpeIconWork) for a 128-particle sprite cloud around the camera; the module word sfl_eff is a retail debug string ('sfl_eff: max %d'); the code sits in bpe_main.c's address range
+// Provisional name: runev2p-bab (FORCED reachability only): patched to ret all 29 shots are identical (called at 2507); the particles are not on screen in these frames
 // FUN_00249680
 void sflEffIconInit(void* work)
 {

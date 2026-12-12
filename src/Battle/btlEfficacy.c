@@ -635,7 +635,6 @@ BtlPacket* btlTargetCreateRecordPacket(BtlAction* action)
     return packet;
 }
 
-// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d80f0
 void btlTargetCommandCostPacketAddUnitRef(void* arg)
 {
@@ -718,7 +717,6 @@ u32 btlTargetUpdateCommandCostPacket(void* workData)
     return 1;
 }
 
-// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d8310
 void btlTargetCommandCostPacketReleaseUnitRef(void* arg)
 {
@@ -726,7 +724,6 @@ void btlTargetCommandCostPacketReleaseUnitRef(void* arg)
     work->action->unit->packetCount--;
 }
 
-// Provisional name: verdict rests on the packet/camera family stem and the skimmed body, not on an independent kind
 // FUN_002d8330
 
 BtlPacket* btlTargetCreateCommandCostPacket(BtlAction* action)
@@ -849,7 +846,6 @@ u32 btlEfficacyGetResultIndexOnAuto(void)
 }
 
 /* Residual: retail places the second==1 result block between the case 0 block and the default block; structured control flow puts it after the switch (nd 2, branch targets only). */
-// Provisional name: the only requester of event 2 (btlAction.c:6129) sits in btlActionUpdateStateEscape's `retreat != 0` branch, which is the FAILED-escape path (datCalcRollEscape rolled failure, not all enemies down, the party did not open the battle; the other party members then lose their turn); the selector returns record 0x5f for argument 0 and none otherwise, and what the record says is not decoded
 // FUN_002D8680
 int btlEfficacyGetResultIndexOnEscapeFailed(u32 first, int second)
 {
@@ -2285,7 +2281,7 @@ typedef struct BtlVoiceCandidate {
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick a random idle party remark when the command menu opens. */
-// Provisional name: 'CommandIdle': random idle remark when the command menu opens; the 244-line body was not re-read
+// Provisional name: runev2 (bt2-attack / visit, bt1-wheel): the selector of sound event 0x1d runs each time the hero's next command menu is about to open (4 observed draws) and returned -1 (no remark) every time, so the random pick among idle remarks is not witnessed
 // FUN_002D9D70
 s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
 {

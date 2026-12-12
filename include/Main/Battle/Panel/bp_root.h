@@ -37,17 +37,17 @@ typedef struct BpRootWork
     BpResWork resources;  // 0x1c08c. The panel resources: textures and message archives (bpResInit)
     u8 pad_1c114[0xc];          // 0x1c114
     u8 information[0xf500];    // 0x1c120
-    BpcWork targetCursor;      // 0x2b620 // Provisional name: the old name 'battleCommand' was wrong but 'target cursor' is read from the bpc function names
-    BpcPanelWork actionBanner;  // 0x32910. The action name banner (bpmInit stores it in sBpc324) // Provisional name: 'banner' is read from the bpm functions, not from a drawn frame
+    BpcWork targetCursor;      // 0x2b620
+    BpcPanelWork actionBanner;  // 0x32910. The action name banner (bpmInit stores it in sBpc324)
     BpeWork tutorialMessage;         // 0x32f20 // Provisional name: the window is the tutorial / fusion spell message window, which other names in the bpe module call differently
     BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
     u8 pad_32f38[8];            // 0x32f38
-    BaiEffectWork introEffect; // 0x32f40 // Provisional name: the old name 'resultResources' was wrong, the bai module's own name (intro versus result effect) is provisional
+    BaiEffectWork introEffect; // 0x32f40 // Provisional name: runev2p-bai: baiMainDraw patched to ret leaves all shots identical (intro shots +6 / +20 / +50 flips after the battle starts and all later): the intro effect is not visible there (it plays before them or baiMainDraw does not draw it)
     s32 introMode;              // 0x33310 // Provisional name: 'intro mode' follows the setter's name and the effect's use
     BpTutWork tutWork;          // 0x33314
     BpTutaWork tutaWork;        // 0x33328
-    BpoVoiceWork turnPopup; // 0x33340 // Provisional name: 'turn popup' is read from the bpo function names
-    BpdPanelWork downMarkers;     // 0x33650 // Provisional name: 'down markers' is read from the bpd functions' own descriptions
+    BpoVoiceWork turnPopup; // 0x33340 // Provisional name: runev2p-bto: bpoDraw patched to ret leaves all 9 shots identical (no popup at a unit's turn start appears in the base shots either)
+    BpdPanelWork downMarkers;     // 0x33650 // Provisional name: runev2p-btd: bpdDraw patched to ret changes none of 11 shots (9 Skill / attack shots, 2 All-Out prompt shots); but bpdDraw draws only while bpRootEnableDownMarkers is on (the command and target states re-enable it, confirm disables it: btlAction.c:1536 / 1688 / 1605 / 1795) and a unit is DOWN (bpd_main.c:154, bpdUpdate), which none of those shots had; the orange '!!' over the downed foe at the All-Out prompt is therefore not bpdDraw's output (it is drawn elsewhere) and the ablation did not test the name
     BpDialogWork dialog;       // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes)
     BpRushWork rush;          // 0x346e0. Work area of the rush panel (bpRushInit installs it in gBpRushWork)
     u8 persona[0x10];           // 0x34f00

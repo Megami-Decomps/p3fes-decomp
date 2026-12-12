@@ -326,7 +326,7 @@ void btlEffectFormatSkillBedPath(u16 value, char *destination)
     }
 }
 
-// Provisional name: module word 'btlEffect': empty stub named by file placement and call position only
+// Provisional name: runev2 noop1-*: called once per battle in the creation flip (1532) together with btlEffectInitNoop / btlPacketInitNoop (same arguments 15ff, 0, d70); none outside a battle; the module word 'btlEffect' still rests on file placement and call position
 // FUN_002bb760
 
 void btlEffectCreateNoop(void)
@@ -1571,7 +1571,7 @@ BtlPacket* btlEffectCreateFusionSpellMessagePacket(void)
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Collect and sort the actor's usable skill ids for the battle list menu. */
-// Provisional name: 'ListMenu': never witnessed; the whole list-menu family is read from code only (debug menu?)
+// Provisional name: called by btlEffectListMenuSkillOnInput (btlEffect.c:1827) and btlEffectListMenuSkillOnDraw (1876) to collect the actor's usable skills when BTL_FLAG2_LIST_MENU_OPEN is CLEAR; runev2 saw it NOT called, but only because the lane's forced bit (0x2000000) switches those two functions to the 'every skill id' list: the forced value produced the observation; whether the clear-bit path is reachable in retail play is not known
 // FUN_002BDE10
 u16 btlEffectListMenuCollectSkills(BtlAction* actor, u16* output)
 {
@@ -1621,7 +1621,7 @@ u16 btlEffectListMenuCollectSkills(BtlAction* actor, u16* output)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-// Provisional name: 'ListMenu': never witnessed; return codes 1 cancel / 2 confirm read from the callers' switch
+// Provisional name: runev2 lm1 (FORCED reachability only: gBtl->flags2 |= 0x2000000 opens the list menu): called from the root, Skill and Item inputs with their menu tables (696e10 / 696ed0 / 696f00) every flip; only returns of 0 were logged, so 1 (cancel) / 2 (confirm) are inferred from the root opening the Skill child right after a call (flip 1746) and from the callers' switch
 // FUN_002bdfb0
 static u32 btlEffectListMenuHandleInput(FormationMenuState* menu)
 {
@@ -1713,7 +1713,6 @@ void btlEffectListMenuRootOnOpen(void)
 {
 }
 
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002BE2F0
 u32 btlEffectListMenuRootOnInput(FormationMenuState* menu)
 {
@@ -1742,7 +1741,6 @@ u32 btlEffectListMenuRootOnInput(FormationMenuState* menu)
 /* W357 measured btlEffectListMenuRootOnDraw: opt_propagation off nd299/492B -> nd298/492B; window 496B. */
 #pragma opt_propagation off
 /* Draw the battle list menu's root menu (Attack / Skill / Item / Escape / Wait). */
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002be390
 void btlEffectListMenuRootOnDraw(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 {
@@ -1774,7 +1772,6 @@ void btlEffectListMenuRootOnDraw(FormationMenuState* menu, s16 offsetX, s16 offs
 }
 
 #pragma opt_propagation on
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002BE580
 u32 btlEffectListMenuAttackOnInput(u32 unused, BtlAction* action)
 {
@@ -1786,7 +1783,6 @@ u32 btlEffectListMenuAttackOnInput(u32 unused, BtlAction* action)
     return 4;
 }
 
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002BE5D0
 u32 btlEffectListMenuEscapeOnInput(u32 unused, BtlAction* action)
 {
@@ -1795,7 +1791,7 @@ u32 btlEffectListMenuEscapeOnInput(u32 unused, BtlAction* action)
     return 6;
 }
 
-// Provisional name: 'ListMenu': never witnessed (family)
+// Provisional name: runev2 lm1 (FORCED reachability only): the Wait entry (menu table 696ea0 by the 0x30 spacing) is in the picture's root list but no route pressed Cross on it, so no call; that it returns 6 with commandId 7 is code-only
 // FUN_002BE5F0
 u32 btlEffectListMenuWaitOnInput(u32 unused, BtlAction* action)
 {
@@ -1804,7 +1800,6 @@ u32 btlEffectListMenuWaitOnInput(u32 unused, BtlAction* action)
     return 6;
 }
 
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002BE610
 void btlEffectListMenuSkillOnOpen(FormationMenuState* menu)
 {
@@ -1812,7 +1807,6 @@ void btlEffectListMenuSkillOnOpen(FormationMenuState* menu)
 }
 
 /* Input of the Skill entry of the battle list menu: choose a skill (commandId 2). */
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002BE620
 u32 btlEffectListMenuSkillOnInput(FormationMenuState* menu, BtlAction* action)
 {
@@ -1851,7 +1845,6 @@ u32 btlEffectListMenuSkillOnInput(FormationMenuState* menu, BtlAction* action)
 /* measured: btlEffectListMenuSkillOnDraw nd 102 -> 0 with propagation off (width and height are evaluated before the position arguments). */
 #pragma opt_propagation off
 /* Draw the Skill entry of the battle list menu. */
-// Provisional name: 'ListMenu': never witnessed (family)
 // FUN_002be720
 void btlEffectListMenuSkillOnDraw(FormationMenuState* menu, s16 offsetX, s16 offsetY, BtlAction* action)
 {
@@ -1903,7 +1896,7 @@ void btlEffectListMenuItemOnOpen(void)
 }
 
 /* Input of the Item entry of the battle list menu: choose a consumable (commandId 3). */
-// Provisional name: 'ListMenu': never witnessed (family)
+// Provisional name: runev2 lm1-wheel (FORCED reachability only): runs while the Item child is open (flips 1742, 1809, return 0 = no choice yet); the Cross choice (commandId 3, item id 0xfa1 + entry) and the consumable list picture were not captured
 // FUN_002BE9E0
 u32 btlEffectListMenuItemOnInput(FormationMenuState* menu, BtlAction* action)
 {
@@ -1935,7 +1928,7 @@ u32 btlEffectListMenuItemOnInput(FormationMenuState* menu, BtlAction* action)
 #pragma push
 #pragma opt_propagation off
 /* Draw the Item entry of the battle list menu. */
-// Provisional name: 'ListMenu': never witnessed (family)
+// Provisional name: runev2 lm1-wheel (FORCED reachability only): called at flip 1741 when the Item child opens; no picture of the Item child was taken
 // FUN_002bea80
 void btlEffectListMenuItemOnDraw(FormationMenuState* menu, s16 offsetX, s16 offsetY)
 {
@@ -2015,7 +2008,7 @@ void btlEffectReturnToCommandInput(void)
 }
 
 /* Put the battle command task back into command input for a target-state caller. */
-// Provisional name: 'FromTarget': only caller btlActionUpdateStateTarget; behaviour equals btlEffectReturnToCommandInput gated by flags2 0x2000000
+// Provisional name: runev2 bt2-cancel / bt2-skill: a Circle in a target window calls the plain btlEffectReturnToCommandInput(0) (btlAction.c:1761) and never FromTarget; FromTarget is called at btlAction.c:1790 on a CROSS confirm of a target for command BTL_COMMAND_TACTICS (not on cancel); with the list-menu bit clear the body (btlEffect.c:2020-2058) does NOT behave like the plain function: it finds the 'battle_command_calc' task, calls bpRootCompleteSelection(targeted unit id) for TACTICS and sets the task state 2; only with flags2 0x2000000 set it moves state 3 -> 6; the tactics target confirm was not run
 // FUN_002BEDD0
 void btlEffectReturnToCommandInputFromTarget(BtlAction* action)
 {
@@ -2400,7 +2393,7 @@ void btlEffectShowBlockedMessageWait(void)
   return;
 }
 
-// Provisional name: module word 'btlEffect': empty stub named by file placement and call position only
+// Provisional name: runev2 noop1-*: called once per battle in the creation flip (1532) with the same arguments as btlEffectCreateNoop; none outside a battle; the module word 'btlEffect' still rests on file placement and call position
 // FUN_002bf970
 
 void btlEffectInitNoop(void)
@@ -2409,7 +2402,7 @@ void btlEffectInitNoop(void)
   return;
 }
 
-// Provisional name: module word 'btlEffect': empty stub named by file placement and call position only
+// Provisional name: runev2 noop1-*: called once per battle when the battle is destroyed (flips 3598 / 2879, arguments (da22d0, 80, ..)); the module word 'btlEffect' still rests on file placement and call position
 // FUN_002bf980
 
 void btlEffectDestroyNoop(void)
@@ -2418,7 +2411,7 @@ void btlEffectDestroyNoop(void)
   return;
 }
 
-// Provisional name: module word 'btlEffect': empty stub named by file placement and call position only
+// Provisional name: runev2 noop1-*: first called one flip after battle creation (1533) and per flip afterwards; the module word 'btlEffect' still rests on file placement and call position
 // FUN_002bf990
 
 void btlEffectUpdateNoop(void)
@@ -2427,7 +2420,7 @@ void btlEffectUpdateNoop(void)
   return;
 }
 
-// Provisional name: module word 'btlEffect': empty stub named by file placement and call position only
+// Provisional name: runev2 noop1-*: called at battle creation (flip 1532, arguments (3, ..)) in the draw-init list; the module word 'btlEffect' still rests on file placement and call position
 // FUN_002bf9a0
 
 void btlEffectDrawNoop(void)
@@ -2470,7 +2463,7 @@ void btlEffectDrawAllUnitHpGauges(void)
     }
 }
 
-// Provisional name: 'FinishEffect': slides the party panels back (bpRoot name is itself LOW); role read from the escape-state caller
+// Provisional name: runev2 bt1-wheel / bt2-wheel: after a failed Escape, 12 flips later (3129) btlEffectUpdateFinishEffectPacket runs once with no work words and returns 1 (finishes in its first update); one call in 2 runs; no party-panel slide function was hooked, so 'brings the party panels back' was not witnessed
 // FUN_002bfab0
 
 u32 btlEffectUpdateFinishEffectPacket(void* workData)

@@ -1778,7 +1778,7 @@ BtlActorGeometry* btlBossGetAnimRecordBounds(BtlUnit* unit)
 }
 
 /* Camera distance margin to keep around a boss unit (-1 when none). */
-// Provisional name: 'CameraMargin': per camera mode and target charId margins read from the body; 76 lines skimmed
+// Provisional name: runev2 forced boss runs (FORCED reachability only), eax read as float bits: mode-4 returns 306.0 (0x1a0), 220.0 (0x1a1), 240.0 (0x1a2), 325.0 (0x1a3), 240.0 (0x1a4; 305.0 in mode 0xb), 363.0 (0x1a5), 327.5 (0x1a6), which fit sphereRadius * scale + 100..200 of the body; 0 for the other encounters, where the body (btlBossElizabeth.c:1783-1858) returns -1.0f (a float result is not in eax, so the eax capture cannot show the -1.0f); the margin's use in the camera was not traced
 // FUN_002FC5D0
 f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode)
 {
@@ -1859,7 +1859,7 @@ f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode
 
 /* Recovered battle-misc harvest: 0x002FCAA0-0x002FED10 */
 /* Boss override: the formation records Takaya / Jin use for a skill. */
-// Provisional name: 'SkillFormationSlots': per-encounter slot sets (223 lines) head-read only
+// Provisional name: runev2 forced boss runs (FORCED reachability only): returns 1 in exactly 0x1a7 (TAKAYA_JIN), 0x1a9 (CHIDORI), 0x1aa (JIN), 0x1ab (TAKAYA) and 0x1ae (ELIZABETH) and 0 in the other forced Journey encounters; the body (btlBossElizabeth.c:1866) returns 1 with gBtl->bossSlots[0..2] only when the acting unit is the boss and also has cases for METIS and 1B0-1B3 (Answer, not reached); what the three slots hold was not logged
 // FUN_002FCAA0
 
 
@@ -2924,7 +2924,7 @@ typedef struct BtlBossCamera {
 /* measured: btlScreenFadeDrawQuad nd 39 -> 0 with opt_propagation off; retain the render-state callback address. */
 #pragma push
 #pragma opt_propagation off
-// Provisional name: that the quad is the battle's screen fade comes only from the names of the btlFade unit around it: its caller btlFadeUpdate was not re-read
+// Provisional name: runev2 forced boss runs (FORCED reachability only): 4 calls at flip 1526 in all 15 forced runs (the encounter's intro fade: arguments (1.0, 7cc970, 0x44) and (1.0333, ffffd558, 0x44)), not boss-specific; no picture, so 'full-screen quad versus circular fan' is not decided
 // FUN_002FE0B0
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter)
 {

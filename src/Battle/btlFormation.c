@@ -1318,7 +1318,7 @@ BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
 }
 
 /* Update of the formation re-placement packet. */
-// Provisional name: 'Reform': the packet (0xb04) re-runs btlFormationPlaceUnits and pushes party units away from the focus point; 'reform' is a gloss for the ChangeFormation state
+// Provisional name: runev2 (bt1-skill / attack / visit / wheel / fnight): the ChangeFormation state creates packet 0xb04 with flags 1 in 4 of 4 fights and the first update one flip later (work word 1) returns 1; flags 0 (RoundUpMes / Summon callers) never seen, no unit positions logged, so 'Reform' is still a gloss for the ChangeFormation state and bit 1 (push the party away from the camera) is code-only
 // FUN_002b8dc0
 u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
 {
@@ -1359,7 +1359,7 @@ u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
   return 1;
 }
 
-// Provisional name: 'Reform': same gloss as btlFormationUpdateReformPacket (packet 0xb04); only the callers' state names support it
+// Provisional name: runev2 (bt1-*): btlActionInitStateChangeFormation creates the packet in the same flip with flags 1 (flips 2614, 2950, 2103, 4791, 9965); flags 0 never seen; 'Reform' is a gloss for the ChangeFormation state
 // FUN_002b8f40
 BtlPacket* btlFormationCreateReformPacket(s32 flags)
 {
@@ -3077,7 +3077,6 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
 }
 
 #pragma opt_propagation reset
-// Provisional name: 'SelfEffect': the packet's formation work has source == target == the unit (btlFormationCreateWork(formation,0,unit,unit,flags)); the word is read from the work fields, no run decides it
 // FUN_002bb050
 void btlFormationInitSelfEffectPacket(void* workData)
 {
@@ -3090,7 +3089,6 @@ void btlFormationInitSelfEffectPacket(void* workData)
 }
 
 /* Update of the formation hold packet. */
-// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb0b0
 u32 btlFormationUpdateSelfEffectPacket(void* workData)
 {
@@ -3136,7 +3134,6 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
   return 0;
 }
 
-// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb290
 void btlFormationDestroySelfEffectPacket(void* workData)
 {
@@ -3147,7 +3144,6 @@ void btlFormationDestroySelfEffectPacket(void* workData)
   return;
 }
 
-// Provisional name: 'SelfEffect': see btlFormationInitSelfEffectPacket (packet 0x302, source == target == unit)
 // FUN_002bb2f0
 BtlPacket* btlFormationCreateSelfEffectPacket(BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags)
 {

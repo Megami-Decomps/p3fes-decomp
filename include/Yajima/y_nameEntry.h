@@ -50,8 +50,8 @@ typedef struct YNameEntryWork {
     NameTweenState cells[24];   /* 0x0340 four columns of six rows */
     NameTweenState rows[6];     /* 0x1180 */
     NameEntrySelectionTweens selection[6]; /* 0x1510 */
-    s32 idleFrames;               /* 0x1c30 */ // Provisional name: the 90-frame pulse restart is the only consumer; the name entry screen is not part of any traced route
-    s32 rowTransitionMode;               /* 0x1c34 */ // Provisional name: the two-rows-of-eight name box is read from the cursor thresholds; no picture of the screen
+    s32 idleFrames;               /* 0x1c30 */
+    s32 rowTransitionMode;               /* 0x1c34 */ // Provisional name: runev2 ne1-name: 0 until flip 10242, then 1 exactly on the 8th Cross of the route (the caret moves to the second row of the name box) and it stays 1; the value 2 (L1 back across the row boundary, y_timeLimit.c:1273) was never set and no picture of the row slide was taken
     YNameEntrySlot slot[6];     /* 0x1c38 */
     s32 selectionFlash[6];      /* 0x1c50 */
 } YNameEntryWork;

@@ -789,7 +789,6 @@ void opTitleDraw(void)
 /* Set up the title screen when its resources arrived: six main quads (atlas frames 0xe, 0xd, 0x25, 0x24, 0x25, 0x11),
  * nine sparkle slots (frame 0xf) cleared, three stars with delay 0 and a random start value (RpRandom & 7), then
  * start the intro mode (opTitleStartIntro). */
-// Provisional name: 'Setup' vs 'Init': builds the six title quads, nine sparkle slots, three stars and starts mode 0 once the title resources are in; the title scene's role (not a menu) is read from the caller opRootUpdateMode TITLE_LOAD
 // FUN_002692D0
 void opTitleSetup(void)
 {

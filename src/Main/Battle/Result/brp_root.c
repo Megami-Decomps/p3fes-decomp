@@ -160,7 +160,7 @@ void brpRootLoadResources(BrpResourceHeader* resource)
 /* Set up the persona-grow display for persona `personaId` under task `statusTask`: open the persona model, add the persona's
  * skills to the skill list, show the next unknown skill and the level it unlocks at, set the five stats (value,
  * number, gain 0) and build the parameter panel. */
-// Provisional name: opens the persona display for a persona id (model, skill texts, next unlockable skill, five stats); ran in vfuse/vspec only
+// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the panel body is absent and the run crashed after 17 of 29 shots, so the function is needed for the growth display, but the ablation is not clean (later calls use its state) and which of its parts (persona model, skill rows, next skill, stats) shows is not separated
 // FUN_002758e0
 void brpRootSetupPersonaDisplay(struct KwlnTask *statusTask, u16 personaId)
 {

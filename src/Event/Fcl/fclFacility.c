@@ -682,10 +682,10 @@ u32 fclShopBgAdvanceWeaponBadges(u32 unused, FclShopBgObject *object, const FclS
 u32 fclShopBgDrawWeaponBadges(u32 unused, FclShopBgObject *object);
 u32 fclShopBgAdvanceDrugstoreLayer(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 fclShopBgDrawDrugstoreLayer(u32 unused0, FclShopBgObject *object);
-u32 fclShopBgAdvanceSchoolStoreLayer1(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
-u32 fclShopBgDrawSchoolStoreLayer1(u32 unused0, FclShopBgObject *object);
-u32 fclShopBgAdvanceSchoolStoreKanji(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event);
+u32 fclShopBgAdvanceSchoolStoreKanji(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object);
+u32 fclShopBgAdvanceSchoolStoreSpinTiles(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event);
+u32 fclShopBgDrawSchoolStoreSpinTiles(u32 unused0, FclShopBgObject *object);
 u32 fclShopBgAdvanceAntiqueTitleGlyphs(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);
 u32 fclShopBgDrawAntiqueTitleGlyphs(u32 unused, FclShopBgObject *object);
 u32 fclShopBgAdvanceAntiqueSpin(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message);

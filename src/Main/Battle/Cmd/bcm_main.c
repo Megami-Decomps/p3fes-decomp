@@ -4624,7 +4624,7 @@ void bcmPlayRandomPartyVoice(void)
 /* Play the confirmation voice line of a party member.
  * Returns when the unit has a status of mask 0x80371 (datGetBadStatusNoDown), else per party id plays voice
  * btlVoicePlayActionVoice(id) choosing between two voice ids by btlSupportIsCharEventFlagSet. */
-// Provisional name: btlVoicePlayActionVoice plays a voice id on channel 4 (checked) but whether these are tactic-confirmation lines is read from the callers only
+// Provisional name: runev2 tactics route (sup-tactics-wn1n): inside a tactic confirmation bcmPlayPartyVoiceForUnit(5,0,5,2) calls btlVoicePlayActionVoice(0x1a1) and returns 0xf01, so the call site is witnessed; what voice line 0x1a1 says (a confirmation line) and the 18 other ids were not decoded
 // FUN_00208860
 void bcmPlayPartyVoiceForUnit(u32 unitId)
 {

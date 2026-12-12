@@ -3644,7 +3644,7 @@ void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
 
 /* Sets the date HUD to the current date and time without animation: state 2, FLG_CLND_ACTION_RUNNING cleared,
  * drawable when confirmed. */
-// Provisional name: what the 'day parts' strip is (the time-of-day transition state) and that 'SetCurrent' snaps it, ran at load only
+// Provisional name: runev2p-kjp ablation (clndDayPartsSetCurrent patched to ret): only the first three shots (flips 1256-1264, calendar widget 'Late Night 9/3 Th') differ in a ~1,100 px region at the top right: the sun / moon icon of the strip is drawn slightly differently; from the day-change black screen on base and ablated are identical; the function ran at flip 746 after load; snap versus transition is not told apart
 // FUN_00184C80
 void clndDayPartsSetCurrent(KwlnTask* task, u32 confirmed)
 {
@@ -4440,7 +4440,7 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
 #pragma opt_common_subs off
 /* W357 measured opt_propagation off: without nd24/object172, with nd0/object172; window 176; retained. */
 #pragma opt_propagation off
-// Provisional name: what the two pieces are (frames 0x2b at x and 0x2c at x + 449: the end caps or the edge fades of the week strip, the captured frames show only the strip itself)
+// Provisional name: runev2p-kjs: clndDrawDayChgStripFrame patched to ret leaves all 22 shots (flips 1256-1344) identical: the strip's first call is at flip 1263 and the screen is a black fade during the window
 // FUN_00186050
 void clndDrawDayChgStripFrame(void* resource, CalendarPackedPosition position, s16 alpha)
 {

@@ -474,7 +474,7 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
 }
 
 /* Removing this loses btlBossEnemyDead1A9 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
-// Provisional name: module word 'btlVoice': empty stub named by call position only
+// Provisional name: runev2 noop1-*: called at flip 1533, the first update after battle creation, returning 1; the module word 'btlVoice' still rests on call position only
 // FUN_002e2f20
 void btlVoiceUpdateNoop(void)
 
@@ -513,7 +513,7 @@ void btlVoiceFreePlaybackBuffers(void)
 }
 
 /* Removing this loses btlBossEnemyDead1AA (MATCH nd0 -> MISMATCH nd14) - measured W161. */
-// Provisional name: 'PlayChannel': wait-for-end flag 1 read from the body; never ran
+// Provisional name: runev2 forced boss run (FORCED reachability only): one update call in the Nyx encounter (0x1ad, flip 4824) returned 0 (still waiting); the finish was not seen
 // FUN_002e3010
 u32 btlVoiceUpdatePlayChannelPacket(void* workData)
 {
@@ -532,7 +532,7 @@ u32 btlVoiceUpdatePlayChannelPacket(void* workData)
   }
   return 1;
 }
-// Provisional name: 'PlayChannel': see the update
+// Provisional name: runev2 forced boss run (FORCED reachability only): created once in the Nyx encounter (0x1ad, flip 4690) with arguments (4, 2, 0x182); what the arguments mean (bank / cue / channel) is not decoded
 // FUN_002e30a0
 BtlPacket* btlVoiceCreatePlayChannelPacket(u16 bank, u16 channel, u16 voiceId, u16 flags)
 {
@@ -2012,7 +2012,7 @@ void btlBossCameraInitStateMoveTarget(BtlCamera *camera)
 }
 
 /* Boss attack camera: compute the actor and target focus points and their distance. */
-// Provisional name: 'AttackPoses': 205-line pose selector; the per-boss pose table role is skimmed
+// Provisional name: runev2 forced boss encounters (FORCED reachability only: the encounter id is substituted at the first field encounter, the boss camera code then runs unmodified): called in 13 of 15 forced encounters in camera state 0xa ATTACK_SHORT (sub-states 0 / 2), returning a float distance (134.0 at 0x1a0, 191.1 at 0x1a5); which pose-table entry the 205-line selector picks per boss and the key frames were not logged
 // FUN_002e6130
 f32 btlBossCameraGetAttackPoses(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos)
 {
@@ -2221,7 +2221,7 @@ f32 btlBossCameraGetAttackPoses(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* 
 }
 
 /* Frames the actor/target pair from the side; a zero duration snaps the camera there. */
-// Provisional name: 'AttackFrames': 167-line key-frame builder; skimmed
+// Provisional name: runev2 forced boss encounters (FORCED reachability only): called together with btlBossCameraGetAttackPoses in the same flips (13 encounters, camera state 0xa ATTACK_SHORT) and returned 5; the key frames it built were not dumped
 // FUN_002e6a20
 void btlBossCameraBuildAttackFrames(BtlCamera *camera, f32 duration)
 {

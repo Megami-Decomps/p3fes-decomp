@@ -335,7 +335,7 @@ const u8* Comu_GetGiftThresholds(void)
   return gComuTable.giftThresholds;
 
 }
-// Provisional name: never ran, that the u16 it returns (90) is the cancelled-plan penalty in days comes from its HanDenwa caller
+// Provisional name: runev2 forced live call (FORCED reachability only: gdb call on fixture gf-24308-Save0-1-31): returns 90 (0x5a), the u16 at data[0x89] of the live table; its use as the cancelled-plan penalty (HanDenwa case 24 -> datSubtractSocialLinkDaysToReverse) was not run
 // FUN_003BDBB0
 
 
@@ -539,7 +539,7 @@ u32 Comu_GetLinkEventKind(s32 socialLink)
   return COMU_EVENT_HANGOUT;
 }
 
-// Provisional name: never ran, the mail-reply byte (0 / 100) meaning is read from the table and its unused call site
+// Provisional name: runev2 forced live calls (FORCED reachability only) for links 1..23: 100 for links 1, 6, 7, 8, 10, 11, 12, 13, 14, 17, 18, 19, 23 and 0 for 2-5, 9, 15, 16, 20-22 (only 0 and 100 occur); that 100 means 'has a mail reply' in the reversed-link mail sequence is unwitnessed (comuTimerUpdateRevMailSeqTask state 6 not run)
 // FUN_003BDFC0
 
 

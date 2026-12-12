@@ -2024,7 +2024,6 @@ u32 datAddMoney(s32 amount)
     return finalMoney;
 }
 
-// Provisional name: never ran, the sign convention (1 = overflow, -1 = underflow) is read from the body only
 // FUN_0016ea40
 s32 datCheckMoneyAfterAdd(s32 amount)
 {

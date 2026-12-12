@@ -357,7 +357,7 @@ u32 btlTargetScriptEnqueueS32(void)
 }
 
 
-// Provisional name: 'Rush': bit 0x4000 of gBtl->flags is the Rush toggle only by the bpRush names; 'Enable' vs the proposer's 'Spinner'
+// Provisional name: runev2 (bt2-fnight / bt1-fnight, guardian boss script): btlScrCmdEnableRushToggle at flip 2874 set gBtl->flags bit 0x4000 (785877f -> 785c77f) and returned 1, after btlTargetCanToggleRush(0) -> 1; that bit 0x4000 is the Rush toggle rests on the bpRush names (the spinner on screen was not captured); the command's argument is unused
 // FUN_002d11d0
 
 u32 btlScrCmdEnableRushToggle(void)
@@ -372,7 +372,7 @@ u32 btlScrCmdEnableRushToggle(void)
   return 1;
 }
 
-// Provisional name: 'Rush': see btlScrCmdEnableRushToggle
+// Provisional name: runev2 (bt2-fnight / bt1-fnight, guardian boss script): btlScrCmdDisableRushToggle at flip 2837 cleared gBtl->flags bit 0x4000 (785c77f -> 785877f) and returned 1 after btlTargetCanToggleRush(0) -> 1; the 'Rush' meaning of bit 0x4000 rests on the bpRush names (spinner not captured)
 // FUN_002d1210
 
 u32 btlScrCmdDisableRushToggle(void)
@@ -1071,7 +1071,7 @@ s32 btlTargetNearSegment(const f32* a, const f32* b, const f32* point, f32 toler
 /* Measured nd 30 -> 0: hoist the loop-invariant geometry constants. */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: 'LinkBlocked': near-synonym of btlTargetIsCornerLinkBlocked; the two should be applied together
+// Provisional name: runev2 bt1-visit flip 3159: inside btlTargetFindRoute both link predicates are called with route-node pairs and results 0 and 1 both occur (40 distinct calls each); no obstacle geometry was logged against the results, so the distinction from btlTargetIsCornerLinkBlocked rests on the argument order
 // FUN_002D25C0
 s32 btlTargetIsLinkBlocked(const BtlTargetNode* first, const BtlTargetNode* second)
 {
@@ -1268,7 +1268,7 @@ static inline s32 btlTargetEdgesIntersect(const BtlTargetNode* edge, const BtlTa
     return 0;
 }
 
-// Provisional name: 'CornerLinkBlocked': distinguishes it from the other link test by the corner-first argument order only
+// Provisional name: runev2 bt1-visit flip 3159: called next to btlTargetIsLinkBlocked inside btlTargetFindRoute with (corner node, candidate) pairs, results 0 and 1 both occur; the distinction from the plain link test rests on the argument order only
 // FUN_002d2c10
 s32 btlTargetIsCornerLinkBlocked(const BtlTargetNode* first, const BtlTargetNode* second)
 {

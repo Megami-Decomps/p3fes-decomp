@@ -78,7 +78,6 @@ void brpParamShutdown(void)
 /* Create the parameter panel (quads, numbers) and lay it out.
  * Builds the panel from the maestro blob resources (res 1, 8, 10), the entries' number sprites (bpIFontSetNumber) and
  * runs brpParamLayout. */
-// Provisional name: 'Param' = the persona parameter panel (stats + skills); builds quads from three maestro blob resources and runs the layout
 // FUN_00276d90
 void brpParamCreate(void)
 {
@@ -191,7 +190,7 @@ static inline u8 brpParamLerpByte(f32 from, f32 to, f32 t)
 #pragma push
 #pragma opt_lifetimes on
 /* Draws the result parameter panel: the stat list, the label fade, the entry bars and the cursor. */
-// Provisional name: 'Param' reading; per-flip layout of list items and the five stat entries; the 294-line body also writes quads (layout pass)
+// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the same 73,048 px vanish as with brpParamCreate patched (first hit flip 2220, together with Create), so the layout part is not separated from Create; it runs per flip (628 flips in the older run) but placement versus per-stat-gain animation is not told apart
 // FUN_002771F0
 void brpParamLayout(void)
 {
@@ -662,7 +661,6 @@ void brpParamReleaseSkillTexts(void)
     work->fontCount = 0;
 }
 
-// Provisional name: appends a skill-name text line at list12[fontCount]
 // FUN_002791b0
 void brpParamAddSkillText(u32 id)
 {
@@ -699,7 +697,7 @@ void brpParamReleaseLabel(void)
     work->flags &= ~2u;
 }
 
-// Provisional name: creates the label text of one skill id and sets flag 2
+// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the right-hand label column (the NEXT (Lv n) tab and the upcoming skill name, 12,960 px, bbox 411,327,615,437) disappears; which labels exactly it creates is open because the message window covers half of the region
 // FUN_00279330
 void brpParamSetLabel(u32 id)
 {
@@ -771,7 +769,6 @@ void brpParamSetStatGain(s32 index, u32 value)
     work->entries[index].statGain = value;
 }
 
-// Provisional name: What the tip looks like is still unwitnessed
 // FUN_00279660
 void brpParamShowStatGains(void)
 {
@@ -844,7 +841,6 @@ void brpParamSetCursor(u32 column, u32 row)
     work->cursorRow = row;
 }
 
-// Provisional name: never ran; flag 0x40 makes the draw skip everything
 // FUN_002798f0
 void brpParamHide(void)
 {

@@ -563,7 +563,7 @@ u64 btlPacketRegister(BtlPacket* packet, u8 type)
 
     return packet->uid;
 }
-// Provisional name: module word 'btlPacket': empty stub named by call position only
+// Provisional name: runev2 noop1-attack / visit / days: the empty hooks run once per battle: creation hooks together in flip 1532 (btlEffectCreateNoop, btlEffectInitNoop, btlPacketInitNoop all with the arguments (15ff, 0, d70), btlEffectDrawNoop with (3, ..)), btlEffectUpdateNoop and btlVoiceUpdateNoop one flip later (1533), btlEffectDestroyNoop when the battle ends (3598 / 2879), none outside a battle (days-loop: no hit); which module owns this slot ('btlPacket') still rests on call position only
 // FUN_0027edf0
 void btlPacketInitNoop(void)
 {

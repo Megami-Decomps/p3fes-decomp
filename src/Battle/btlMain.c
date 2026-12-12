@@ -2076,7 +2076,7 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
 /* Update of the timing packet created by btlCreateTimingPacket: while gBtl->flags bit 2 is set it lerps the field
  * ambient and directional light colours (K_Scene_GetFldAmbLightColor / DirLightColor) from the packet's saved start
  * colours to the target over totalFrames, then ends. */
-// Provisional name: 'FieldLightBlend': the creator btlCreateTimingPacket is itself only MEDIUM; the light roles are from colour-getter names
+// Provisional name: runev2 bt4-attack / bt3-attack: btlCreateTimingPacket(0x10, ..) at flip 1820 creates the packet; the update runs one call per flip from 1908 with currentFrame 1 .. 0x10 and returns 1 at 0x10 (flip 1924): a 16-frame two-colour lerp; the work colours (0.246, 0.345, 0.155) / (0.314, 0.378, 0.205) are the getters' values at the packet's first update (btlMain.c:2112-2116 copies K_Scene_GetFldAmbLightColor / DirLightColor at currentFrame 0) and were not compared with the getters in the same flip: the getter hooks were capped off before the packet (raw log 'EVH 1800 K_Scene_GetFldAmbLightColor disabled after 8000 hits' in bt4-attack, 'EVH 1315 ... after 4000 hits' in bt3-attack), and the light colours differ per run and over time ((0.3, 0.5) at bt3-attack flip 781, (0.1, 0.3, 0.35) / (0.1, 0.4, 0.1) at bt4-attack flips 819-860)
 // FUN_0029F760
 u32 btlMainUpdateFieldLightBlendPacket(void* work)
 {

@@ -117,7 +117,7 @@ u32 btlOrderAppendAction2(BtlAction* action)
     *actions = action;
     return 1;
 }
-// Provisional name: 'SkipsStartHome' rests on its single caller (btlActionInitStateStartHome, where the homePos local confirms 'home'); the meaning of BtlAction.unk_29 and the Battle.flags 0x08 bit is open
+// Provisional name: runev2 bt2-mono: 6 calls in Monorail fights with oneMoreCount 0 / rageTurnsLeft 0, gBtl->flags bit 0x08 SET, action flags 0x411 / 0x401 / 0x1401 / 0x3401 (INTERRUPT clear): all returned 0 (the action walks home); none of the three skip reasons held
 // FUN_0029a3e0
 u32 btlOrderActionSkipsStartHome(BtlAction* action)
 {
@@ -528,7 +528,7 @@ void btlOrderFinishAction(BtlAction* action)
     btlOrderFinishActionBody(action);
 }
 
-// Provisional name: 'Interrupt': BtlAction.flags bit 4 is read as 'running from the queued-interrupt list (actions2)' from the order code only
+// Provisional name: runev2 (bt2-attack / fnight / mono): 22 calls with BtlAction.flags 0x401 .. 0x449 / 0x19 / 0x419, BTLACTION_FLAG_INTERRUPT (0x4) set in none, so only the else branch (order.flags |= READY, the action stays at the front) ran; every call had oneMoreCount (+0x28) = 1 or 2, i.e. it is the call of btlActionUpdateStateEnd for an actor that has an extra turn (btlAction.c:7065-7070: oneMoreCount / rageTurnsLeft non-zero); the interrupt branch is unwitnessed
 // FUN_0029ac70
 void btlOrderFinishInterruptAction(BtlAction* action)
 {

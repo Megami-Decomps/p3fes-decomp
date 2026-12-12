@@ -1708,9 +1708,9 @@ static FclShopBgTrack sFclShopBgTracksDrugstore[6] = // 006b09d0
 };
 static FclShopBgLayerDef sFclShopBgDefsCompany[8] = // 006b0ed0
 {
-    { fclShopBgAdvanceSchoolStoreKanji, fclShopBgDrawSchoolStoreKanji, 128, 0, 0, 3, 0 },
-    { fclShopBgAdvanceSchoolStoreKanji, fclShopBgDrawSchoolStoreKanji, 128, 0, 0, 3, 0 },
-    { fclShopBgAdvanceSchoolStoreLayer1, fclShopBgDrawSchoolStoreLayer1, 52, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSchoolStoreSpinTiles, fclShopBgDrawSchoolStoreSpinTiles, 128, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSchoolStoreSpinTiles, fclShopBgDrawSchoolStoreSpinTiles, 128, 0, 0, 3, 0 },
+    { fclShopBgAdvanceSchoolStoreKanji, fclShopBgDrawSchoolStoreKanji, 52, 0, 0, 3, 0 },
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },

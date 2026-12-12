@@ -1440,7 +1440,6 @@ void datPreviewPcSkillEffect(s16 player, s16 sourcePlayer, u16 skillId, int mode
     datCalcPreviewSkillEffect(skillId, left, right, mode, outPhys, outMagic, outSpecial);
 }
 
-// Provisional name: never ran, ids 0x1bf..0x1cf as the stat-boost skill cards come from a table, no item of that kind was used
 // FUN_0017BF70
 u32 datIsStatBoostSkill(u16 id)
 {
@@ -1454,7 +1453,7 @@ u32 datIsStatBoostSkill(u16 id)
 
 /* Amount that stat-boost skill 0x1bf..0x1cf adds to persona stat `field` (gDatEffectStatBonusRows); 0 for other ids;
  * asserts field < 5. */
-// Provisional name: never ran, which stat column each index selects
+// Provisional name: runev2 forced live calls (FORCED reachability only; the table is the loaded save's): non-zero on ids 0x1bf..0x1ce in column groups (0x1bf-0x1c2 col 0 = 1..4, 0x1c3-0x1c6 col 2, 0x1c7-0x1ca col 1, 0x1cb-0x1ce col 3, column 4 = 1 / 1 / 2 / 2 per tier), 0x1cf all zero, other ids 0; which persona stat each column index is (St / Ma / En / Ag / Lu order) is still not decided
 // FUN_0017bfa0
 u8 datGetStatBoostAmount(s32 id, s32 field)
 {

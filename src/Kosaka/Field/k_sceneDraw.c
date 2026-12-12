@@ -44,7 +44,7 @@ extern RwRGBA sKskWindowColor2A;
 extern RwRGBA sKskWindowColor2B;
 extern RwRGBA sKskWindowColor3A;
 extern RwRGBA sKskWindowColor3B;
-// Provisional name: the name follows the stored role (the cursor bar's base colour); the meaning of alpha 254 was not traced
+// Provisional name: the name follows the stored role (the cursor bar's base colour); the meaning of alpha 254 was not traced; runev2 poked the word to opaque green on the party-talk menu: identical, the message-window choice bar is not the KSK list box cursor bar; the poke of the judged object would not count as evidence
 extern RwRGBA sKskCursorBarColor;
 extern u32 sKskListL2HoldFrames;
 extern u32 sKskListR2HoldFrames;
@@ -55,7 +55,7 @@ extern void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task);
 extern void* K_SceneDraw_CreateScreenQuads(s32 count, u32 flags);
 extern void* func_00494be0(void);
 extern u32 func_00195790(void);
-// Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced
+// Provisional name: the name follows the stored role (the window quad colour); the meaning of alpha 254 was not traced; runev2 poked the colour word to opaque red and shot the Koromaru party-talk menu: identical, because that window is the message manager's, not the KSK window (no KSK window / list box notice was on screen); the poke of the judged object would not count as evidence either way
 extern RwRGBA sKskWindowQuadColor;
 /* One window quad = four consecutive RwV3d of the layout geometry's morph-target verts (a view of RpMorphTarget::verts, 4 per quad). */
 typedef struct KWindowQuad
@@ -1291,7 +1291,7 @@ u32 K_Scene_IsBossFloor(void)
     return false;
 }
 
-// Provisional name: 'HeroAlone': the set (Velvet Room, Tartarus first floor, Adamah minors 51..) is exact but the group is the earlier lane's gloss
+// Provisional name: runev2 wn1 (50 wide-net runs): returns 1 in f004_010 (Answer dorm), f008_003 (Velvet Room) and f032_002 (Tartarus entrance) and 0 in the 26 other visited fields, exactly the set of the body; the consumers (k_unit.c:1119 destroys the follower models gFldUnitsPcMdl[1..3] in these fields, k_unit.c:222 selects the hero's own model variant (type 9, id 0x104) in these fields) make the meaning 'no following party', but party members stand at the Tartarus pad in f032_002 (two fixtures) while it returns 1, so 'HeroAlone' is not 'no party member in the field'
 // FUN_001a0310
 u32 K_Scene_IsHeroAloneField()
 {

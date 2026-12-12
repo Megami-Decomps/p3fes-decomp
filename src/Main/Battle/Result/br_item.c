@@ -821,7 +821,7 @@ static inline f32 sflPselScaleAtlasChannel(u32 channel)
     return (f32)(u32)(u8)((u32)channel * 0xffu >> 7);
 }
 
-// Provisional name: the eight edge selectors (mode 0..7) are not named; ran in the persona status screens
+// Provisional name: runev2p-bab (FORCED reachability only: the forced birth reward brings the growth scene up): patched to ret the stat bars lose their fill length and the NEXT (Lv n) tab shrinks (12,863 px), so those quads take their edge from this function; the eight edge selectors (mode 0..7) are not separated: the growth scene calls it with mode 1 only (brp_param.c:99 / 109)
 // FUN_0025FC50
 void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode)
 {

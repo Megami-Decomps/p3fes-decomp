@@ -783,9 +783,9 @@ u32 fclShopBgDrawDrugstoreLayer(u32 unused0, FclShopBgObject *object)
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's four animated sprites. */
-// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
+// Provisional name: the Advance half was not ablated itself; layout 3 is the Journey school store only, The Answer shop 3 was not visited
 // FUN_00412610
-u32 fclShopBgAdvanceSchoolStoreLayer1(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
+u32 fclShopBgAdvanceSchoolStoreKanji(u32 unused, FclShopBgObject *object, const FclShopBgMessage *message)
 {
     FclShopBgKeyWork4 *work = object->work;
     FclShopBgSprite appear[2][4] = {
@@ -867,9 +867,9 @@ u32 fclShopBgAdvanceSchoolStoreLayer1(u32 unused, FclShopBgObject *object, const
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
+// Provisional name: layout 3 is the Journey school store only, The Answer shop 3 was not visited; the logo is 4 sprites for 3 glyphs, the fourth (shadow / outline) was not told apart
 // FUN_00412AF0
-u32 fclShopBgDrawSchoolStoreLayer1(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgSprite *work = object->work;
     s32 ids[4] = {38, 37, 36, 35};
@@ -909,13 +909,13 @@ typedef struct FclTitleSpinSet {
     u32 size;                   /* Bytes of the first group, four per sprite */
 } FclTitleSpinSet;
 
-/* measured: fclShopBgAdvanceSchoolStoreKanji edits 45 -> 38 with opt_loop_invariants on (the rotate loop's pi/2 and zero are hoisted as in retail); the pi/2 is the pooled literal in the loop (hoisted after the zero, as retail numbers them: 6 -> 0), not a copy of the global. */
+/* measured: fclShopBgAdvanceSchoolStoreSpinTiles edits 45 -> 38 with opt_loop_invariants on (the rotate loop's pi/2 and zero are hoisted as in retail); the pi/2 is the pooled literal in the loop (hoisted after the zero, as retail numbers them: 6 -> 0), not a copy of the global. */
 #pragma push
 #pragma opt_loop_invariants on
 /* BG layer step of the company shop's spinning emblems. */
-// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
+// Provisional name: the Advance half was not ablated itself (the tiles frozen); layout 3 is the Journey school store only, The Answer shop 3 was not visited
 // FUN_00412BC0
-u32 fclShopBgAdvanceSchoolStoreKanji(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
+u32 fclShopBgAdvanceSchoolStoreSpinTiles(FclShopBgManager *unused, FclShopBgLayer *row, const FclShopBgEvent *event)
 {
     FclTitleSpinWork *work = row->extra;
     FclTitleSpinKey keysA[40] = {
@@ -1030,9 +1030,8 @@ u32 fclShopBgAdvanceSchoolStoreKanji(FclShopBgManager *unused, FclShopBgLayer *r
 #pragma opt_propagation off
 /* W442: MATCH at 400/400 via the interleaved FUN_0040e3f0_i2f1i3f3 alias, the
  * gRadToDegFactor2 extern, and scalar staging of x/y/zero/color/z/one. */
-// Provisional name: layout 3 is the school store in the Journey only; The Answer shop 3 was not visited
 // FUN_00413010
-u32 fclShopBgDrawSchoolStoreKanji(u32 unused0, FclShopBgObject *object)
+u32 fclShopBgDrawSchoolStoreSpinTiles(u32 unused0, FclShopBgObject *object)
 {
     FclShopBgInfoWork *work = object->work;
     FclShopBgRect large[10] = {

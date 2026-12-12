@@ -56,7 +56,6 @@ void brLvpnlShutdown(void)
     gBrLvpnlWork = NULL;
 }
 
-// Provisional name: sets the six quads from brResGetIcon(0) frames and lays them out; 'Create' vs 'Setup' (the work area already exists); 'Lvpnl' = level panel word of br_lvpnl.c
 // FUN_00275a90
 void brLvpnlCreate(void)
 {

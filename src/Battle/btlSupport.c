@@ -1110,7 +1110,7 @@ BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
     return packet;
 }
 
-// Provisional name: 'StreamCue': callee H_Snd_StartMemoryStream is MEDIUM in the sys lane
+// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 1 encounter (0x1a6: 3 calls, flips 2430 / 2817) returning 1 (done); the cue kind / stream data meanings were not decoded (only floats / pointers captured)
 // FUN_002dd720
 u32 btlSoundUpdateStreamCuePacket(void* workData)
 {
@@ -1136,7 +1136,7 @@ BtlPacket* btlSoundCreateStreamCuePacket(u16 channel, void* streamData, u32 para
     return packet;
 }
 
-// Provisional name: 'UnitCue': callee mdlCueOwnerStartStream is MEDIUM; the btlSound prefix is the creator family's
+// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 2 encounters (0x1a4 flip 3334, 0x1a6 flips 1634 / 1702) returning 1; the model cue stream started was not decoded
 // FUN_002dd7d0
 u32 btlSoundUpdateUnitCuePacket(void* workData)
 {
@@ -1167,7 +1167,7 @@ BtlPacket* btlSoundCreateUnitCuePacket(BtlUnit* unit, u16 a, u16 b, u16 c)
     return packet;
 }
 
-// Provisional name: 'CueFlag20': bit 0x20 of the cue-owner flags is a literal; its meaning is open
+// Provisional name: runev2 forced boss runs (FORCED reachability only): the packet update ran in 8 encounters (0x1a0, 0x1a4, 0x1a7, 0x1a9, 0x1aa, 0x1ab, 0x1ad, 0x1ae), once each, returning 1; the meaning of bit 0x20 of the cue-owner flags is not decoded and the flags were not logged
 // FUN_002DD8B0 (retail callback; no standalone inventory marker)
 u32 btlSoundUpdateSetCueFlag20Packet(void* workData)
 {
@@ -1193,7 +1193,7 @@ BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit)
 
 
 
-// Provisional name: 'CueFlag20': see the set variant
+// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 5 encounters (0x1a7, 0x1a9, 0x1aa, 0x1ab, 0x1ae) once each returning 1, e.g. 0x1a7 flip 2175, 35 flips before the SetCueFlag20 packet of the same fight; the meaning of bit 0x20 is open
 // FUN_002DD930
 u32 btlSoundUpdateClearCueFlag20Packet(void* workData)
 {
@@ -1264,7 +1264,7 @@ void btlVoiceLoadAfs(void)
     gBtlVoiceAfsLoaded = 1;
 }
 
-// Provisional name: voicePlayback.bank is called the "action voice" bank only by the struct comment; all 19 callers (bcm_main.c:4627-4681) pass party ids but the helper itself is generic
+// Provisional name: runev2 tactics route: btlVoicePlayActionVoice(0x1a1) is called inside bcmPlayPartyVoiceForUnit(5,0,5,2) (a tactic confirmation) and returns 0xf01; 'action voice' for voicePlayback.bank is only the struct comment's word and the other 18 callers' ids were not seen
 // FUN_002ddba0
 void btlVoicePlayActionVoice(u32 id)
 {
@@ -1555,7 +1555,7 @@ u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
 }
 
 /* Voice line during the all-out attack. */
-// Provisional name: 'Go': the word 'Go' is a guess about the all-out-attack line
+// Provisional name: runev2 (bt1-attack 2942, bt1-fnight): the selector runs once per all-out attack, in the flip the all-out formation packet ends, and returned cue 0xb0 for the first member; 'Go' (what the line says) is a guess: the cue was not decoded and the selector was not run for a second member
 // FUN_002DE2A0
 
 

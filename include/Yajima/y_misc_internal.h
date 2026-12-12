@@ -178,14 +178,14 @@ typedef struct YStratumCfg {
     s8 slotFlag[6];             /* 0xa6 */
     s8 screenMode;                  /* 0xac */
     s8 slotCount;               /* 0xad */
-    s8 previousBlock;                  /* 0xae */ // Provisional name: the name word 'previousBlock' (role read from the uses; no retail or traced witness of the values)
-    s8 newBlockFlag;                  /* 0xaf */ // Provisional name: the name word 'newBlockFlag' (role read from the uses; no retail or traced witness of the values)
-    s32 leftBarDelay;                 /* 0xb0 */ // Provisional name: the name word 'leftBarDelay' (role read from the uses; no retail or traced witness of the values)
-    s32 rightBarDelay;                 /* 0xb4 */ // Provisional name: the name word 'rightBarDelay' (role read from the uses; no retail or traced witness of the values)
-    s32 listRowsDelay;                 /* 0xb8 */ // Provisional name: which sprite cell the delay was meant for is read from the loop it gates
-    s32 scrollBarDelay;                 /* 0xbc */ // Provisional name: the three cells are called a scroll bar from the listCount > 6 condition and scrollBarStep; no picture was taken
+    s8 previousBlock;                  /* 0xae */ // Provisional name: runev2p-tp1: the byte is 1 from flip 930 (written by the script command PREVIOUS_BLOCK) and equals the opened block (+0xa4 = 1); y_stparts.c:915-920 reads it only in the screenMode 0 branch (new-block unlock), which the floor-list screen (mode 1) of this route never reaches; the lane's poke of +0xae / +0xaf at flip 932 left all 32 shots identical (a poke of the judged field: not counted, and a null result anyway)
+    s8 newBlockFlag;                  /* 0xaf */ // Provisional name: runev2p-tp1: 0 at flips 926 and 930 (the script command wrote 0) and 0 in every opening; y_stparts.c:915 reads it only in the screenMode 0 branch to start state 0x20 (0x21 when previousBlock == 1); the lane's poke to 1 left all 32 shots identical because the floor-list screen never reads it (poke of the judged field: not counted)
+    s32 leftBarDelay;                 /* 0xb0 */
+    s32 rightBarDelay;                 /* 0xb4 */
+    s32 listRowsDelay;                 /* 0xb8 */
+    s32 scrollBarDelay;                 /* 0xbc */
     s32 tabDelayStep;                 /* 0xc0 per-slot delay step of the member screen */ // Provisional name: nothing ever writes a non-zero value (the cfg block starts zeroed), so every delay is 0 on this path; the name follows the multiplication only
-    s32 blockTabsDelay;                 /* 0xc4 */ // Provisional name: which tabs are meant is read from the loop it gates
+    s32 blockTabsDelay;                 /* 0xc4 */
 } YStratumCfg;
 
 /* One cell of the path search grid in YUnitWork. */

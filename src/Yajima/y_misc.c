@@ -687,7 +687,7 @@ u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_SELECTION(void)
     return 1;
 }
 
-// Provisional name: 'PreviousBlock': unk_ae is the tab the transition starts from; the header field is unnamed
+// Provisional name: runev2 (fol1-orders / fol1-blocks + the gYStratumCfg trace of probe-tp1): each Terminal Point opening calls NEW_BLOCK_FLAG then PREVIOUS_BLOCK once (both return 1) and the word at +0xac goes 0x00000101 (flip 926) -> 0x00010601 (930), i.e. +0xae = 1 and +0xaf = 0: the commands store those bytes; that +0xae is the tab the transition starts from is not witnessed: it equalled the opened block (+0xa4 = 1) and is read only in the screenMode 0 branch (y_stparts.c:915-920) which this route (screenMode 1) never reaches
 // FUN_00425270
 u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK(void)
 {
@@ -695,7 +695,7 @@ u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK(void)
     return 1;
 }
 
-// Provisional name: 'NewBlockFlag': unk_af == 1 starts the unlock sequence; no first-visit route traced
+// Provisional name: runev2 (fol1-orders / fol1-blocks + the gYStratumCfg trace of probe-tp1): called once per Terminal Point opening (returns 1) and +0xaf = 0 in every opening; '== 1 starts the unlock sequence' is not witnessed: forcing the byte to 1 changes none of 32 shots, because only the screenMode 0 screen reads it (y_stparts.c:915)
 // FUN_004252A0
 u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_NEW_BLOCK_FLAG(void)
 {

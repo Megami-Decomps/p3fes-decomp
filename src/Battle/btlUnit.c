@@ -666,7 +666,7 @@ void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* o
     outPosition->z = transformed.z + unit->pos.z;
 }
 
-// Provisional name: role of animation 9 (what its geometry sphere is) is unknown; name states only the geometry-9 centre toward a target
+// Provisional name: runev2 bt1: ran in 3 fights (bt1-attack 2734, the flip the ATTACK_DOWN_P camera starts; bt1-fnight 3236 / 3602) with (unit, target, out); the body's only caller in the tree is btlFormationUpdateMovePacket (btlFormation.c:720, the formation move packet); role of animation 9 (what its geometry sphere is) was not shown
 // FUN_00280390
 void btlUnitGetGeometry9CenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* out)
 {
@@ -2339,7 +2339,7 @@ s16 btlUnitGetAttackPartInterval(BtlUnit* unit, u16 id)
     return gBtlPartyActorRecords[charId].anim[category].second;
 }
 
-// Provisional name: 'PartHitFrames': table content never dumped; role read from one caller's use of hitTiming[part]
+// Provisional name: runev2 bt2-attack: the table at 0x6932e0 was dumped from the running game (8 bytes per animation; anims 4..6 = u16 {6, 18, 27, 27}, {11, 27, 31, 35}, {18, 18, 18, 18}: increasing hit frames per part); all 7 calls were with the hero / Shadows and returned NULL (charId != 4), so the non-NULL path and the caller's use of hitTiming[part] were not seen
 // FUN_00283FE0
 const void* btlUnitGetAttackPartHitFrames(BtlUnit* unit, u32 id)
 {
