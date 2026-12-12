@@ -236,16 +236,16 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sFieldScriptPhase = FLD_SCRIPT_PHASE_BEFORE_SCENE;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
-                if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
-                    (work->majorId >= 0x28 && work->majorId <= 0x30 && work->minorId >= 0x32))
+                if ((work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50) ||
+                    (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50))
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 0x32);
                 }
-                else if (work->majorId < 0x14 || (work->majorId > 0x1c && work->majorId < 0x28) ||
-                         work->majorId > 0x30)
+                else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
+                         work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 1);
                 }
             }
@@ -284,16 +284,16 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sFieldScriptPhase = FLD_SCRIPT_PHASE_SCENE_LOADED;
             if (sField.fieldBuffer != 0)
             {
-                if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
-                    (work->majorId >= 0x28 && work->majorId <= 0x30 && work->minorId >= 0x32))
+                if ((work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50) ||
+                    (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50))
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 0x32);
                 }
-                else if (work->majorId < 0x14 || (work->majorId > 0x1c && work->majorId < 0x28) ||
-                         work->majorId > 0x30)
+                else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
+                         work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 1);
                 }
             }
@@ -350,21 +350,21 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (work->sceneResource == 0 && sField.fieldBuffer != 0)
             {
-                if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
-                    (work->majorId >= 0x28 && work->majorId <= 0x30 && work->minorId >= 0x32))
+                if ((work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50) ||
+                    (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50))
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(10, sField.fieldBuffer, work->minorId - 0x32);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer, work->minorId - 0x32);
                 }
-                else if (work->majorId < 0x14 || (work->majorId > 0x1c && work->majorId < 0x28) ||
-                         work->majorId > 0x30)
+                else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
+                         work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(10, sField.fieldBuffer, work->minorId - 1);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer, work->minorId - 1);
                 }
                 else if (work->minorId == 0)
                 {
                     if (K_FldDungeon_GetScrMemory() != 0)
                     {
-                        work->loadRequest = scrCreateTaskFromScriptMemory(10, K_FldDungeon_GetScrMemory(),
+                        work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_FldDungeon_GetScrMemory(),
                                                                           K_FldDungeon_GetScrSize(), FLDDNG_PROC_FLOOR_INIT);
                     }
                     work->blockScriptRequest =
@@ -389,7 +389,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 sField.partyPanelTask = h_permixefcCreatePartyPanelDrawProcTask(fldRootTask);
                 h_permixefcSetPartyPanelVisible(sField.partyPanelTask, 0);
             }
-            if (work->majorId < 200)
+            if (work->majorId < FLD_MAJOR_BATTLE_FIELD_BASE)
             {
                 sField.areaPanelTask = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
                 K_Support_ShowAreaName(-1);
@@ -468,24 +468,24 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sFieldScriptPhase = FLD_SCRIPT_PHASE_STARTING;
             if (sField.fieldBuffer != 0)
             {
-                if ((work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId >= 0x32) ||
-                    (work->majorId >= 0x28 && work->majorId <= 0x30 && work->minorId >= 0x32))
+                if ((work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50) ||
+                    (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId >= FLD_MINOR_BLOCK_FIXED_50))
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 0x32);
                 }
-                else if (work->majorId >= 0x14 && work->majorId <= 0x1c && work->minorId == 0)
+                else if (work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(10, work->blockScriptRequest->fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->fileMemory, 0);
                 }
-                else if (work->majorId >= 0x28 && work->majorId <= 0x30 && work->minorId == 0)
+                else if (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(10, work->blockScriptRequest->fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->fileMemory, 0);
                 }
-                else if (work->majorId < 0x14 || (work->majorId > 0x1c && work->majorId < 0x28) ||
-                         work->majorId > 0x30)
+                else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
+                         work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)
                 {
-                    work->loadRequest = scrCreateTaskFromScriptMemory(10, sField.fieldBuffer,
+                    work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer,
                                                                       sField.fieldBufferSize, work->minorId - 1);
                 }
             }
@@ -554,7 +554,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 work->entryId = evtMainGetKeyfreeStartPos();
                 K_FldUnit_CreatePcUnits(work->entryId);
                 K_FldCamera_ApplySceneCameraResource();
-                if (work->majorId < 200)
+                if (work->majorId < FLD_MAJOR_BATTLE_FIELD_BASE)
                 {
                     sField.areaPanelTask = h_permixefcCreateAreaPanelDrawProcTask(fldRootTask);
                     K_Support_ShowAreaName(-1);
@@ -574,7 +574,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             sFieldScriptPhase = FLD_SCRIPT_PHASE_PARTY_READY;
             if (sField.fieldBuffer != 0)
             {
-                work->loadRequest = scrCreateTaskFromHeader(10, sField.fieldBuffer, work->minorId - 1);
+                work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, sField.fieldBuffer, work->minorId - 1);
             }
             work->state = 0x10;
             break;
@@ -626,7 +626,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     fclMiscPruneRequests();
     H_SndFieldTeardownNoop();
     H_Snd_StopChannelFade10(4, 0);
-    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == 10) ||
+    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == FLD_MINOR_ANSWER_DORM_LOUNGE) ||
         gDungeonSequenceFlag != 0)
     {
         K_FldUnit_ResetPcModelSlots();
@@ -647,7 +647,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     {
         MT_Scene_Destroy();
     }
-    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == 10) ||
+    if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == FLD_MINOR_ANSWER_DORM_LOUNGE) ||
         gDungeonSequenceFlag != 0)
     {
         MT_Scene_Destroy();
@@ -655,7 +655,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     }
     if (work->majorId >= 0x1e)
     {
-        if (work->majorId < 0x28 &&
+        if (work->majorId < FLD_MAJOR_BATTLE_EFFECT_END_EXCLUSIVE &&
             K_FldDungeon_GetCurrentFloor() == 0)
         {
             K_FldDungeon_DestroyBattleEffectTasks();

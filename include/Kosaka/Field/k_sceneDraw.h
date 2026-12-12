@@ -4,6 +4,8 @@
 #include "Utils.h"
 #include "rw/rwcore.h"
 
+#define KSK_LISTBOX_COLORS_2 2
+
 typedef struct KwlnTask KwlnTask;
 typedef struct KSceneListNode KSceneListNode;
 typedef struct RwRGBAReal RwRGBAReal;

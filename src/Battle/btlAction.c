@@ -1067,7 +1067,7 @@ void btlActionInitStateStart(BtlAction* action)
             packet->preUpdateDelay += 0x12;
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_2D);
-            animTime = btlUnitGetModelAnimFrameCount(action->unit, 0xc, 1.0f);
+            animTime = btlUnitGetModelAnimFrameCount(action->unit, BTLUNIT_ANIM_CAST_START, 1.0f);
             packet = btlVoiceCreateRequestPacket(action, BTLVOICE_SELECT_START_CAST, 0, 0, 0);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -3226,7 +3226,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
                 damageAnim = targetAction->results[resultIndex].reactionAnimId;
                 switch (damageAnim) {
                 case 8:
-                case 0x12:
+                case BTLUNIT_ANIM_DEAD:
                     if (hit != hitCount - 1 || part != partCount - 1) {
                         damageAnim = 2;
                     }
@@ -3889,7 +3889,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
             }
-            stepFrames = btlUnitGetModelAnimFrameCount(action->unit, 0xc, 1.0f) + 6;
+            stepFrames = btlUnitGetModelAnimFrameCount(action->unit, BTLUNIT_ANIM_CAST_START, 1.0f) + 6;
             if (actorKind == 0) {
                 cameraState = 0x10;
             } else {
@@ -4050,7 +4050,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             leadPacket->actionUID = actionUID;
             btlPacketRegister(leadPacket, BTLPACKET_TYPE_1);
             parentUID = leadPacket->uid;
-            work = btlUnitGetModelAnimFrameCount(action->unit, 0xc, 1.0f);
+            work = btlUnitGetModelAnimFrameCount(action->unit, BTLUNIT_ANIM_CAST_START, 1.0f);
             packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_SKILLRECITE_P);
             packet->waitType = 4;
             packet->parentUID = parentUID;

@@ -11,7 +11,7 @@ BtlPacket* btlEffectCreateCommandNameMessagePacket(BtlUnit* unit, u16 id);
 BtlPacket* btlFormationCreateSelfEffectPacket(struct BtlFormationState* formation, BtlUnit* unit, u32 duration, u64 waitUID, u16 flags);
 BtlPacket* btlEffectCreateLoadPacket(void);
 BtlPacket* btlEffectCreateBattlePanelLoadPacket(void);
-BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
+BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 alphaDuration, s16 rgbDuration, u8 mode, u8 flags);
 BtlPacket* btlSoundCreateBankLoadPacket(u16 resource);
 BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags);
 

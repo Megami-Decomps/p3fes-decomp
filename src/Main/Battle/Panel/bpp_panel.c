@@ -1025,7 +1025,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         bpTexSetQuadFrame(&layout->quads[0], bpTexGetFrame(table, 0xd));
         bpTexSetQuadFrame(&layout->quads[1], bpTexGetFrame(table, 0xe));
         bpTexSetQuadFrame(&layout->quads[2], bpTexGetFrame(table, 0xe));
-        layout->phase = RpRandom() % 20;
+        layout->shockFrame = RpRandom() % 20;
         break;
     }
     case BPP_BADSTATUS_LAYOUT_POISON:
@@ -1776,20 +1776,20 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
     {
         BppParamLayout6* layout = &work->parameter.layout6;
 
-        layout->phase++;
-        layout->phase = layout->phase % 20;
+        layout->shockFrame++;
+        layout->shockFrame = layout->shockFrame % 20;
         /* Quad 0 (frame 0xd): eases in from an offset, swinging about its lower left corner (cx, cy). */
         frame = bpTexGetFrame(table, 0xd);
         ox = 80.0f + posX;
         oy = 13.0f + posY;
-        if (layout->phase < 2)
+        if (layout->shockFrame < 2)
         {
             cx = bppPanelOffset(ox, 5.0f);
             y = bppPanelOffset(oy, -7.0f);
         }
-        else if (layout->phase < 12)
+        else if (layout->shockFrame < 12)
         {
-            u = 1.0f - (f32)(layout->phase - 2) / 10.0f;
+            u = 1.0f - (f32)(layout->shockFrame - 2) / 10.0f;
             cx = bppPanelOffset(ox, 5.0f * u);
             y = bppPanelOffset(oy, -7.0f * u);
         }
@@ -1812,14 +1812,14 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x -= cx;
             corner[k].y -= cy;
         }
-        if (layout->phase < 2)
+        if (layout->shockFrame < 2)
         {
             angle = 0.0f;
         }
-        else if (layout->phase < 12)
+        else if (layout->shockFrame < 12)
         {
-            u = 1.0f - (f32)(layout->phase - 2) / 10.0f;
-            angle = bppPanelTurns(0.04f * u * (f32)(layout->phase & 1)) - bppPanelTurns(0.01f * u);
+            u = 1.0f - (f32)(layout->shockFrame - 2) / 10.0f;
+            angle = bppPanelTurns(0.04f * u * (f32)(layout->shockFrame & 1)) - bppPanelTurns(0.01f * u);
         }
         else
         {
@@ -1835,21 +1835,21 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].y += cy;
         }
         bpTexSetQuadCorners(&layout->quads[0], &corner[0].x);
-        if (layout->phase < 2)
+        if (layout->shockFrame < 2)
         {
             factor = 0.0f;
         }
-        else if (layout->phase < 12)
+        else if (layout->shockFrame < 12)
         {
-            factor = (f32)(layout->phase - 2) / 10.0f;
+            factor = (f32)(layout->shockFrame - 2) / 10.0f;
         }
-        else if (layout->phase < 18)
+        else if (layout->shockFrame < 18)
         {
             factor = 1.0f;
         }
-        else if (layout->phase < 20)
+        else if (layout->shockFrame < 20)
         {
-            factor = 1.0f - (f32)(layout->phase - 18) / 2.0f;
+            factor = 1.0f - (f32)(layout->shockFrame - 18) / 2.0f;
         }
         else
         {
@@ -1864,14 +1864,14 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         frame = bpTexGetFrame(table, 0xe);
         ox = 100.0f + posX;
         oy = 30.0f + posY;
-        if (layout->phase < 6)
+        if (layout->shockFrame < 6)
         {
             cx = bppPanelOffset(ox, 5.0f);
             y = bppPanelOffset(oy, -4.0f);
         }
-        else if (layout->phase < 15)
+        else if (layout->shockFrame < 15)
         {
-            u = 1.0f - (f32)(layout->phase - 6) / 9.0f;
+            u = 1.0f - (f32)(layout->shockFrame - 6) / 9.0f;
             cx = bppPanelOffset(ox, 5.0f * u);
             y = bppPanelOffset(oy, -4.0f * u);
         }
@@ -1894,14 +1894,14 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x -= cx;
             corner[k].y -= cy;
         }
-        if (layout->phase < 6)
+        if (layout->shockFrame < 6)
         {
             angle = 0.0f;
         }
-        else if (layout->phase < 15)
+        else if (layout->shockFrame < 15)
         {
-            u = 1.0f - (f32)(layout->phase - 6) / 9.0f;
-            angle = bppPanelTurns(0.02f * u * (f32)(layout->phase & 1)) - bppPanelTurns(0.01f * u);
+            u = 1.0f - (f32)(layout->shockFrame - 6) / 9.0f;
+            angle = bppPanelTurns(0.02f * u * (f32)(layout->shockFrame & 1)) - bppPanelTurns(0.01f * u);
         }
         else
         {
@@ -1917,21 +1917,21 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].y += cy;
         }
         bpTexSetQuadCorners(&layout->quads[1], &corner[0].x);
-        if (layout->phase < 6)
+        if (layout->shockFrame < 6)
         {
             factor = 0.0f;
         }
-        else if (layout->phase < 15)
+        else if (layout->shockFrame < 15)
         {
-            factor = (f32)(layout->phase - 6) / 9.0f;
+            factor = (f32)(layout->shockFrame - 6) / 9.0f;
         }
-        else if (layout->phase < 18)
+        else if (layout->shockFrame < 18)
         {
             factor = 1.0f;
         }
         else
         {
-            factor = 1.0f - (f32)(layout->phase - 18) / 2.0f;
+            factor = 1.0f - (f32)(layout->shockFrame - 18) / 2.0f;
         }
         color.rgba[0] = 0xff;
         color.rgba[1] = 0xff;
@@ -1942,14 +1942,14 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         frame = bpTexGetFrame(table, 0xe);
         ox = 80.0f + posX;
         oy = 30.0f + posY;
-        if (layout->phase < 7)
+        if (layout->shockFrame < 7)
         {
             cx = bppPanelOffset(ox, -3.0f);
             y = bppPanelOffset(oy, -5.0f);
         }
-        else if (layout->phase < 16)
+        else if (layout->shockFrame < 16)
         {
-            u = 1.0f - (f32)(layout->phase - 7) / 9.0f;
+            u = 1.0f - (f32)(layout->shockFrame - 7) / 9.0f;
             cx = bppPanelOffset(ox, -3.0f * u);
             y = bppPanelOffset(oy, -5.0f * u);
         }
@@ -1972,14 +1972,14 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].x -= cx;
             corner[k].y -= cy;
         }
-        if (layout->phase < 7)
+        if (layout->shockFrame < 7)
         {
             angle = 0.0f;
         }
-        else if (layout->phase < 16)
+        else if (layout->shockFrame < 16)
         {
-            u = 1.0f - (f32)(layout->phase - 7) / 9.0f;
-            angle = bppPanelTurns(0.02f * u * (f32)(layout->phase & 1)) - bppPanelTurns(0.01f * u);
+            u = 1.0f - (f32)(layout->shockFrame - 7) / 9.0f;
+            angle = bppPanelTurns(0.02f * u * (f32)(layout->shockFrame & 1)) - bppPanelTurns(0.01f * u);
         }
         else
         {
@@ -1996,21 +1996,21 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
             corner[k].y += cy;
         }
         bpTexSetQuadCorners(&layout->quads[2], &corner[0].x);
-        if (layout->phase < 7)
+        if (layout->shockFrame < 7)
         {
             factor = 0.0f;
         }
-        else if (layout->phase < 16)
+        else if (layout->shockFrame < 16)
         {
-            factor = (f32)(layout->phase - 7) / 9.0f;
+            factor = (f32)(layout->shockFrame - 7) / 9.0f;
         }
-        else if (layout->phase < 18)
+        else if (layout->shockFrame < 18)
         {
             factor = 1.0f;
         }
         else
         {
-            factor = 1.0f - (f32)(layout->phase - 18) / 2.0f;
+            factor = 1.0f - (f32)(layout->shockFrame - 18) / 2.0f;
         }
         color.rgba[0] = 0xff;
         color.rgba[1] = 0xff;

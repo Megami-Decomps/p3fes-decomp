@@ -126,32 +126,32 @@ void brLvpnlDraw(void)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 0xb)));
     RwIm2DRenderTriangle(work->vertices[4], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[4], 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->vertices[5], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[5], 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 0)));
     RwIm2DRenderTriangle(work->vertices[0], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[0], 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 2)));
     RwIm2DRenderTriangle(work->vertices[1], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[1], 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 1)));
     RwIm2DRenderTriangle(work->vertices[2], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[2], 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(resource, 3)));
     RwIm2DRenderTriangle(work->vertices[3], 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->vertices[3], 4, 0, 2, 3);
@@ -177,7 +177,6 @@ void brLvpnlDraw(void)
 
 
 /* The level-up panel layout: the four sliding frames, the title strip and its mirrored half, with the fade ladders of the two animation modes. */
-// Provisional name: lays out the sliding frames and title strip with the two animation-mode fade ladders (note: one ladder has a dead timer < 6 test)
 // FUN_002760F0
 void brLvpnlLayout(void)
 {

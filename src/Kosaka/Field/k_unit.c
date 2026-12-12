@@ -632,7 +632,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                     }
                     else
                     {
-                        mdlAnimSet(gFldUnitsPc[i].mdl, 0, 0x15, 0, 0);
+                        mdlAnimSet(gFldUnitsPc[i].mdl, 0, FLD_ANIM_PC_KNOCKED_OUT, 0, 0);
                         mdlAnimSetFrame(gFldUnitsPc[i].mdl, 0, mdlAnimGetDurationInFrameById(gFldUnitsPc[i].mdl, 0, 0x15) - 10.0f);
                     }
                     switch (i)
@@ -1114,7 +1114,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
         unit->ownsModel = 0;
         unit->aiLevel = datPersonaGetLevelByPcId(PC_HERO);
         unit->lastLevel = datGetLevel(PC_HERO);
-        unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
+        unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11);
         unit->placement = marker;
     }
 
@@ -1155,7 +1155,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
                 if (id == 1)
                 {
                     unit->lastLevel = datGetLevel(id);
-                    unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106F);
+                    unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11);
                 }
                 else
                 {
@@ -1460,7 +1460,7 @@ void K_FldUnit_RestorePcUnits(s32 isDungeon)
             gFldUnitsPc[i].badstatTask = (KwlnTask*)K_FldUnit_CreateBadstatCtlTask(0, &gFldUnitsPc[i]);
             if (i == 0)
             {
-                gFldUnitsPc[i].iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, 0x106f);
+                gFldUnitsPc[i].iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11);
             }
         }
     }
@@ -1495,16 +1495,16 @@ void K_FldUnit_CreateEcModels(void)
             {
                 case FLDENEMY_KIND_THEBEL_BOSS_FIELD:
                 case FLDENEMY_KIND_NORMAL:
-                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 1, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 1, 0);
                     break;
                 case FLDENEMY_KIND_CRIMSON:
-                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 2, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 2, 0);
                     break;
                 case FLDENEMY_KIND_REAPER:
-                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 3, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 3, 0);
                     break;
                 case FLDENEMY_KIND_GOLD:
-                    unit->mdl = (Model*)mdlCreateAndResolvePath(8, 4, 0);
+                    unit->mdl = (Model*)mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, 4, 0);
                     break;
             }
         }

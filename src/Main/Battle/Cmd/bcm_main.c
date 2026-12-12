@@ -3575,7 +3575,6 @@ void bcmConfirmTactic(void)
 /* Finish 'Assign Target': store the tactic and the selected target in the tactic row(s).
  * Asserts the selected tactic id is 7 and stores it with selection = selectionResult (the target chosen through bse)
  * in the row (or all non-locked rows) then bcmReturnToOperationList. */
-// Provisional name: never ran; role rests on the assert that tactic 7 ('Assign Target') is selected and on selectionResult being stored in the rows
 // FUN_002065A0
 void bcmConfirmTacticTarget(void)
 {

@@ -1263,7 +1263,6 @@ u32 nmMesWindowSetCurrentTypeByMode(s32 mode)
     }
     return 0;
 }
-// Provisional name: role read from the body and callers (Returns non-zero when the current message window's flags 0x3300 are ...), never ran in the traced routes
 // FUN_003C83B0
 u32 nmMesWindowCurrentHasOpenFrame(void)
 {

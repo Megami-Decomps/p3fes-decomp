@@ -247,10 +247,10 @@ void sflCountDraw(void)
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
 
         for (i = 0; i < 3; i++) {
             resource = sflResGetBaseSecondaryRaster(i);

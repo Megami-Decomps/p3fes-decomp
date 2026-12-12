@@ -192,8 +192,8 @@ void bpRushDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         raster = bpTexGetFrameRaster(bpTexGetFrame(context, 1));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         for (i = 0; i < 7; i = i + 1) {
             quadVertices = rush->spinnerQuads[i].vertices;
             RwIm2DRenderTriangle(quadVertices, 4, 0, 1, 2);
@@ -201,8 +201,8 @@ void bpRushDraw(void)
         }
         raster = bpTexGetFrameRaster(bpTexGetFrame(context, 0));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(rush->mainQuad.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(rush->mainQuad.vertices, 4, 0, 2, 3);
     }

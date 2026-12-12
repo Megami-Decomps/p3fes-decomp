@@ -36,7 +36,6 @@ void brpResInit(BrpResWork* work)
 
 /* Free the brp resources.
  * Asserts gBrpResWork and frees the four archiveData blocks when loaded & 1. */
-// Provisional name: never ran; frees the archive blocks (loaded & 1), the message data (loaded & 2), unk_24
 // FUN_0024BA50
 void brpResShutdown(void)
 {
@@ -159,7 +158,6 @@ u32 brpResIsBirthArchiveLoading(void)
 }
 
 
-// Provisional name: never ran; returns archiveData[index] of the birth archive
 // FUN_0024bf20
 void* brpResGetArchiveData(s32 index)
 {

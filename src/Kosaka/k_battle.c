@@ -229,7 +229,7 @@ u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
     {
         work->pc[work->pcCount] = pc;
         work->pcCount += 1;
-        mdlAnimSet(pc->mdl, 0, 4, 0, 1);
+        mdlAnimSet(pc->mdl, 0, FLD_ANIM_PC_ATTACK, 0, 1);
         K_FldFrame_ClearMovePoints(pc->moverTask);
 
         delta.x = mdlGetMatrix(work->ec[0]->mdl)->pos.x -
@@ -274,7 +274,7 @@ u32 K_Encount_JoinBattleTask(KwlnTask* owner, FldUnit* pc, FldUnit* ec)
     {
         work->ec[work->ecCount] = ec;
         work->ecCount += 1;
-        mdlAnimSet(ec->mdl, 0, 3, 0, 1);
+        mdlAnimSet(ec->mdl, 0, FLD_ANIM_ENEMY_STRIKE, 0, 1);
         K_FldFrame_ClearMovePoints(ec->moverTask);
 
         delta.x = mdlGetMatrix(work->pc[0]->mdl)->pos.x -

@@ -6,6 +6,15 @@
 #include "Battle/btlTarget.h"
 #include "rw/rtquat.h"
 
+/* Follow-up animation IDs for modes 4 through 7. */
+#define BTLUNIT_ANIM_MODE4_FOLLOWUP 13
+#define BTLUNIT_ANIM_MODE5_FOLLOWUP 15
+#define BTLUNIT_ANIM_MODE6_FOLLOWUP 24
+#define BTLUNIT_ANIM_MODE7_FOLLOWUP 25
+
+/* Playback mode, not an animation ID. */
+#define BTLUNIT_ANIM_MODE_ONCE_NO_IDLE 2
+
 #define BTLUNIT_FLAG_FADE (1 << 0) // 0x01
 #define BTLUNIT_FLAG_CAMERA_FADE 0x2
 #define BTLUNIT_FLAG_OVERRIDE_FADE 0x4

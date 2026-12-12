@@ -189,7 +189,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 work->scriptBuffer = RwCalloc(1, (u16)work->scriptRequest->fileSize, rwMEMHINTDUR_GLOBAL);
                 work->scriptSize = work->scriptRequest->fileSize;
                 memcpy(work->scriptBuffer, work->scriptRequest->fileMemory, (u16)work->scriptRequest->fileSize);
-                work->scriptTask = scrCreateTaskFromScriptMemory(10, work->scriptBuffer, work->scriptSize, 0);
+                work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptBuffer, work->scriptSize, 0);
                 if (work->scriptRequest != NULL)
                 {
                     H_Cdvd_Destroy(work->scriptRequest);
@@ -270,7 +270,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             if (Y_Misc_IsLMapMenuPlaceChosen(work->menuTask) == 1)
             {
                 Y_Misc_ConfirmLmapModelProc(work->mapTask);
-                work->scriptTask = scrCreateTaskFromScriptMemory(10, work->scriptBuffer, work->scriptSize, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask) + 1);
+                work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptBuffer, work->scriptSize, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask) + 1);
                 Y_Misc_SetLmapModelProcRoute(work->mapTask, work->location, Y_Misc_GetLMapMenuSelectedPlace(work->menuTask));
                 work->state = 11;
             }

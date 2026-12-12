@@ -314,7 +314,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->phase = 0x16;
             break;
         case 2:
-            work->model = mdlCreateAndResolvePath(5, comuDataGetLinkResourceId(work->record.comuId), 0);
+            work->model = mdlCreateAndResolvePath(MODEL_TYPE_NPC, comuDataGetLinkResourceId(work->record.comuId), 0);
             work->phase = 5;
             break;
         }
@@ -1526,7 +1526,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         if (work->index < work->count) {
             datClearFlag(0xa18);
             work->link = work->links[work->index];
-            work->model = mdlCreateAndResolvePath(5, comuDataGetLinkResourceId(work->link), 0);
+            work->model = mdlCreateAndResolvePath(MODEL_TYPE_NPC, comuDataGetLinkResourceId(work->link), 0);
             work->index++;
             evtMessageWindowSetTextArg(window, 1, comuDataGetLinkPairEntry(work->secondLink, work->link));
             work->phase = 3;

@@ -194,7 +194,6 @@ void brPanelSetRewards(u32* params)
 
 /* Per-flip update of the reward panel (slide and entries).
  * When flags & 1 advances the slide animation by slideMode and calls brPanelUpdateLayout. */
-// Provisional name: per-flip slide step (slideMode 1/2, 10 frames) and entry animation; 'Rewards' wording
 // FUN_00235010
 void brPanelUpdate(void)
 {
@@ -256,40 +255,40 @@ void brPanelDraw(void)
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwIm2DRenderTriangle(work->wipeSlots[3].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->wipeSlots[3].vertices, 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwIm2DRenderTriangle(work->wipeSlots[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->wipeSlots[0].vertices, 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 4)));
     RwIm2DRenderTriangle(work->iconSlot.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->iconSlot.vertices, 4, 0, 2, 3);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(digitTexture, 0xd)));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     for (i = 0; i < 7; i++) {
         slot = &work->valueGlyphs[i];
         RwIm2DRenderTriangle(slot->vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(slot->vertices, 4, 0, 2, 3);
     }
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 2)));
     RwIm2DRenderTriangle(work->labelSlot.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->labelSlot.vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     for (j = 0; j < work->entryCount; j++) {
         entry = &work->entries[j];
         entryFrame = bpTexGetFrame(texture, 4);
@@ -297,19 +296,19 @@ void brPanelDraw(void)
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[0].vertices, 4, 0, 2, 3);
         frFontSetFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         frFontDrawListEx(entry->fontHandle, 1, 0);
         frFontClearFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 1)));
         RwIm2DRenderTriangle(entry->slots[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(entry->slots[1].vertices, 4, 0, 2, 3);
         frame = bpTexGetFrame(digitTexture, 0);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         for (k = 0; k < 2; k++) {
             digitSlot = &entry->slots[2] + k;
             RwIm2DRenderTriangle(digitSlot->vertices, 4, 0, 1, 2);
@@ -329,8 +328,8 @@ void brPanelDraw(void)
     }
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture, 0)));
     RwIm2DRenderTriangle(work->slots[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slots[0].vertices, 4, 0, 2, 3);
@@ -344,8 +343,8 @@ void brPanelDraw(void)
     frFontDrawListEx(work->panelHandle, 1, 0);
     frFontClearFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwIm2DRenderTriangle(work->levelGlyphs[0].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->levelGlyphs[0].vertices, 4, 0, 2, 3);
     RwIm2DRenderTriangle(work->levelGlyphs[1].vertices, 4, 0, 1, 2);

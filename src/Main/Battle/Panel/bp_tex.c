@@ -83,7 +83,6 @@ typedef struct BpTexSprFrame
 /* Build a sprite-sheet texture (frames + rasters) from SPR file data.
  * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData)
  * bytes, fills the frames and creates each raster (bpTexCreateTmxRaster). */
-// Provisional name: 'Spr' is the tree's own name for the sprite container (BpTexSprHeader); the file format is not named by a retail string
 // FUN_0021C9F0
 void* bpTexCreateFromSpr(void* sprMemory)
 {
@@ -159,7 +158,6 @@ void* bpTexCreateFromSpr(void* sprMemory)
 #pragma opt_common_subs on
 
 
-// Provisional name: never ran in the counter runs; frees the rasters and the BpTexTexture; the 'Spr' reading is as for Create
 // FUN_0021CC20
 void bpTexDestroy(void* textureData)
 {
@@ -630,7 +628,7 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             fourthColor = &frame->corners[2];
             break;
         case BP_QUAD_EDGE_BOTTOM:
-            bpTexGetFrameUvMode(frame, uv, 2);
+            bpTexGetFrameUvMode(frame, uv, BP_QUAD_EDGE_BOTTOM);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
@@ -644,7 +642,7 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             fourthColor = &frame->corners[3];
             break;
         case BP_QUAD_EDGE_TOP_RIGHT:
-            bpTexGetFrameUvMode(frame, uv, 4);
+            bpTexGetFrameUvMode(frame, uv, BP_QUAD_EDGE_TOP_RIGHT);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[1];

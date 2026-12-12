@@ -96,7 +96,6 @@ void brpPersonaOpen(struct KwlnTask *statusTask, u16 personaId)
     work->flags |= BRP_PERSONA_OPEN;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 0x10 while the birth scene ...), the function never ran in the traced routes
 // FUN_00276a80
 void brpPersonaSetStateBit10(void)
 {
@@ -108,7 +107,6 @@ void brpPersonaSetStateBit10(void)
     work->flags |= BRP_PERSONA_FADE_OUT_REQUESTED;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Sets the persona status window's state bit 8 (the normal preview ...), the function never ran in the traced routes
 // FUN_00276b10
 void brpPersonaSetStateBit8(void)
 {

@@ -39,7 +39,7 @@ typedef struct BpRootWork
     u8 information[0xf500];    // 0x1c120
     BpcWork targetCursor;      // 0x2b620
     BpcPanelWork actionBanner;  // 0x32910. The action name banner (bpmInit stores it in sBpc324)
-    BpeWork tutorialMessage;         // 0x32f20 // Provisional name: the window is the tutorial / fusion spell message window, which other names in the bpe module call differently
+    BpeWork tutorialMessage;         // 0x32f20
     BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
     u8 pad_32f38[8];            // 0x32f38
     BaiEffectWork introEffect; // 0x32f40 // Provisional name: runev2p-bai: baiMainDraw patched to ret leaves all shots identical (intro shots +6 / +20 / +50 flips after the battle starts and all later): the intro effect is not visible there (it plays before them or baiMainDraw does not draw it)

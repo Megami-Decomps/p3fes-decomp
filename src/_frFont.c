@@ -293,7 +293,6 @@ void frFontReleaseSlots(void)
 }
 #pragma opt_loop_invariants reset
 #undef frFontLoadClutStub
-// Provisional name: role read from the body and callers (Prints the 'load clut data for font' message (the palette upload ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003AFF50 MATCHING
 void frFontLoadClutStub(void)
 {
@@ -433,7 +432,6 @@ void frFontComputeGlyphMetrics(FrFontGlyphData* glyph, s32 glyphIndex)
 }
 #pragma pop
 #undef frFontAllocRasterRef
-// Provisional name: role read from the body and callers (Allocates the reference record for a glyph's cached raster), no retail string names it, never executed in the 96 traced runs
 // FUN_003B03A0
 FrFontRasterRef *frFontAllocRasterRef(u32 width, u32 height, void *data, u32 mode)
 {
@@ -1159,7 +1157,6 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
 #undef frFontListIsFinished
 /* Returns the glyph count of a list once its text and pending wait tags are finished, 0 while a wait or the voice
  * channel is still running. */
-// Provisional name: role read from the body and callers (Returns non-zero once the text and its pending wait commands are ...), no retail string names it
 // FUN_003B1710
 s32 frFontListIsFinished(FrFontLineLayout* line)
 {

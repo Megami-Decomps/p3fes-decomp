@@ -170,7 +170,6 @@ s32 fclBankManagerGetShownInfo(s32 wantAlt)
 /* Ask all busts to close and drop the queued requests.
  * For every used slot sets 0x400 (CLOSE) if shown or opening, 0x800 (END) if story flag 0x1419 is clear, then
  * releases every queued request node (the update task acts on these bits: 'CLOSE' / 'END' debug strings). */
-// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf440
 void fclBankManagerCloseAllAndFlush(void)
 {
@@ -224,7 +223,6 @@ void fclBankManagerCloseAll(void)
     }
 }
 
-// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf5d0
 void fclBankManagerEndHidden(void)
 {

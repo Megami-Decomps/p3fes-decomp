@@ -974,29 +974,29 @@ void bcmPanelDrawTexts(void)
     {
         frame = bpTexGetFrame(texture, 0x10);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0010.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0010.vertices, 4, 0, 2, 3);
 
         frame = bpTexGetFrame(texture, 0x1b);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0110.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0110.vertices, 4, 0, 2, 3);
 
         frame = bpTexGetFrame(texture, 0x1c);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0210.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0210.vertices, 4, 0, 2, 3);
 
         frame = bpTexGetFrame(texture, 0x22);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slot1430.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot1430.vertices, 4, 0, 2, 3);
     }
@@ -1062,16 +1062,16 @@ void bcmPanelDrawTexts(void)
     if ((mask & BCM_WHEEL_DRAW_SLOT_A) != 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(currentFrame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slotA.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slotA.vertices, 4, 0, 2, 3);
     }
     if ((mask & BCM_WHEEL_DRAW_SLOT_B) != 0)
     {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(previousFrame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slotB.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slotB.vertices, 4, 0, 2, 3);
     }
@@ -1079,14 +1079,14 @@ void bcmPanelDrawTexts(void)
     {
         frame = bpTexGetFrame(texture, 0x0e);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->slot0310.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->slot0310.vertices, 4, 0, 2, 3);
     }
 
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     {
         u32* destination;
         u32* itemFlag;
@@ -1116,8 +1116,8 @@ void bcmPanelDrawTexts(void)
         {
             frame = bpTexGetFrame(texture, (s32)(j + 0x14));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             destination = (u32*)(work->slotsG + j);
             RwIm2DRenderTriangle((RwIm2DVertex *)(destination), 4, 0, 1, 2);
             RwIm2DRenderTriangle((RwIm2DVertex *)(destination), 4, 0, 2, 3);
@@ -1281,7 +1281,6 @@ void bcmPanelMoveCursorUp(u32 sel)
     bpTexSetQuadFrame(&panel->slotB, frame);
 }
 
-// Provisional name: never ran in the hook runs; 'Reset' vs an animated jump of the cursor to entry 0 (mode 8)
 // FUN_00222870
 void bcmPanelResetCursor(void)
 {
@@ -2236,8 +2235,8 @@ void bcmPanelDrawPersonaTexts(void)
     table3 = bpResGetTexture(3);
     records = work->records.d;
 
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     resource = bpTexGetFrame(table0, 0x23);
     setState = &rwGlobals.device.setRenderState;
@@ -2254,8 +2253,8 @@ void bcmPanelDrawPersonaTexts(void)
 
         record = records + i;
         frFontDrawListEx(record->label, 1, 0);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         resource = bpTexGetFrame(table0, 0x44);
         setRecordState = &rwGlobals.device.setRenderState;
@@ -2267,8 +2266,8 @@ void bcmPanelDrawPersonaTexts(void)
 
         texture = bpIFontGetTexture(1);
         (*setRecordState)(rwRENDERSTATETEXTURERASTER, texture);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         for (j = 0; j < 2; ++j) {
             BcmPanelSlot *slot = &record->text + j;
@@ -2278,8 +2277,8 @@ void bcmPanelDrawPersonaTexts(void)
         }
     }
 
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     resource = bpTexGetFrame(table3, 0x13);
     setState = &rwGlobals.device.setRenderState;
@@ -2625,16 +2624,16 @@ void bcmPanelDrawOverlayTexts(void)
         resource = bpTexGetFrame(table0, 0x29);
         texture = bpTexGetFrameRaster(resource);
         (*setState)(rwRENDERSTATETEXTURERASTER, texture);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         RwIm2DRenderTriangle(overlayI->slot.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(overlayI->slot.vertices, 4, 0, 2, 3);
     }
 
     if (overlay0->count < overlay0->progress) {
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         resource = bpTexGetFrame(table0, 0x1d);
         texture = bpTexGetFrameRaster(resource);
@@ -2674,7 +2673,7 @@ void bcmPanelInitListFrameQuads(void)
         bpTexSetQuadFrameMode(&base->slots1530[5], bpTexGetFrame(table, 0x1f), 1);
         bpTexSetQuadFrameMode(&base->slots1530[6], bpTexGetFrame(table, 0x1f), 0);
         bpTexSetQuadFrameMode(&base->slots1530[7], bpTexGetFrame(table, 0x21), 0);
-        bpTexSetQuadFrameMode(&base->slots1530[8], bpTexGetFrame(table, 0x1f), 4);
+        bpTexSetQuadFrameMode(&base->slots1530[8], bpTexGetFrame(table, 0x1f), BP_QUAD_EDGE_TOP_RIGHT);
         break;
     }
     bpTexSetQuadFrame(&base->slot2130, bpTexGetFrame(table, 0x1d));
@@ -3041,8 +3040,8 @@ void bcmPanelDrawListFrameQuads(void)
     K_ASSERT(sBcmPanel != NULL, 0xe6);
     work = sBcmPanel;
     table0 = bpResGetTexture(0);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     for (i = 0; i < 9; i++) {
         switch (i) {
@@ -3433,8 +3432,8 @@ void bcmPanelDrawOverlayFrameQuads(void)
     table0 = bpResGetTexture(0);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (2));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     for (i = 0; i < 6; ++i) {
         if (i < 4) {
@@ -4429,8 +4428,8 @@ void bcmPanelDrawHintTexts(void)
     bpResGetTexture(0);
     table6 = bpResGetTexture(6);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (0));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
     for (i = 0; i < 3; i++) {
         record = work->slotsE + i;
@@ -4462,8 +4461,8 @@ void bcmPanelDrawHintTexts(void)
             resource = bpTexGetFrame(table6, work->skillIconIndex + 0x20);
             texture = bpTexGetFrameRaster(resource);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texture);
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(work->slot6900.vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->slot6900.vertices, 4, 0, 2, 3);
         }
@@ -4588,7 +4587,6 @@ void bcmPanelHideConfirmedSkill(void)
 #pragma opt_dead_assignments off
 /* Show the confirmed item's panel (single record, layout b).
  * The same for the confirmed item (single record, layout b with the item count). */
-// Provisional name: never ran; the item bar is read as the skill bar's mirror (layout b with owned count, unk_4644 = 4)
 // FUN_0022C0E0
 void bcmPanelShowConfirmedItem(void)
 {
@@ -4616,7 +4614,6 @@ void bcmPanelShowConfirmedItem(void)
 }
 #pragma pop
 
-// Provisional name: never ran; the body (unk_4644 = 0) is identical to the skill version, the item meaning comes only from the caller's state 2
 // FUN_0022C1D0
 void bcmPanelHideConfirmedItem(void)
 {
@@ -4712,8 +4709,8 @@ void bcmPanelDrawConfirmedPanel(void)
     base = (u8*)sBcmPanel;
     resource = bpTexGetFrame(bpResGetTexture(0), 0x42);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(resource));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(base + 0x6a00)), 4, 0, 1, 2);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(base + 0x6a00)), 4, 0, 2, 3);
     RwIm2DRenderTriangle((RwIm2DVertex *)((u32*)(base + 0x6b00)), 4, 0, 1, 2);

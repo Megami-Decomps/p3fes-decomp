@@ -3,6 +3,8 @@
 
 #include "Utils.h"
 
+#define BTL_FADE_QUAD_TEST 0x31801
+
 typedef struct KwlnTask KwlnTask;
 
 KwlnTask* btlFadeCreateTask(s32 fadeType);

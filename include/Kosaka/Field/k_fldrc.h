@@ -135,6 +135,10 @@ KwlnTask* K_Fldrc_CreateEverydayScriptTask(KwlnTask* parent);
 u32 K_Fldrc_ArePacksLoaded(void);
 
 
+/* Warning thresholds only; older layouts are still read. */
+#define HBN_HIT_OLD_VERSION_CUTOFF 0x10003
+#define FLDRC_ENV_OLD_VERSION_CUTOFF 0x10004
+
 /* The field's HBN effect table: a version word, then a count per record kind (the records follow in this order). */
 /* The record-size words exist only from the version that adds the count: pointExtendedRecordSize needs version >= 0x10001,
  * lightExtendedRecordSize >= 0x10002, pointLateRecordSize / pointFinalRecordSize >= 0x10003 (older headers are shorter). */

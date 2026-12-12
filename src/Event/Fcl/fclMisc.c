@@ -84,8 +84,8 @@ typedef struct FclMisc9850Work
     s32 facility;
     s32 active;
     u8 pad_08[4];
-    s16 width;
-    s16 height;
+    s16 fadeInFrames;
+    s16 fadeOutFrames;
     u8 pad_10[8];
     s32 status;
     u8 pad_1c[0xa8];
@@ -519,7 +519,6 @@ void fclMiscPruneRequests(void)
 
 }
 
-// Provisional name: what sound channel 2 carries (H_Snd_StopChannelNow(2, 0) is only read as a stop call)
 // FUN_003C8F70
 
 
@@ -568,7 +567,6 @@ void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 fram
     campD8SubmitSprite(sprite);
   }
 }
-// Provisional name: never executed: the role is read from the caller fclMiscUpdateMsgAssistTask only
 // FUN_003C91B0
 
 
@@ -746,7 +744,6 @@ void fclMiscApplyMessageLayout(s32 window)
     itfMesMngSetFramePosition(window,x << 4,y << 3,0,width << 4,height << 3);
   }
 }
-// Provisional name: whether the argument is a message index or a message id (callers pass ids)
 // FUN_003C9790
 
 
@@ -773,10 +770,10 @@ int psStatusUpdateNop(void)
 }
 
 /* Facility: 0 battle, 1 shuffle, 2 combine, 3 antique, 4 book. */
-/* For facility 0-4, return a Persona status task with low, high and Persona draw children. width and height are
- * fade-in and fade-out times in frames. Each is stored as s16, then raised to 1 if below 1. */
+/* For facility 0-4, return a Persona status task with low, high and Persona draw children.
+ * Store the fade times as signed frame counts, clamping each to at least one frame. */
 // FUN_003C9850
-KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 fadeInFrames, u16 fadeOutFrames)
 {
   K_ASSERT(facility >= 0 && facility < 5, 0x661);
   {
@@ -796,19 +793,19 @@ KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
     work->facility = facility;
     work->battlePackage = (u32)packages[facility];
     memcpy(work->initialData, callbacks[facility], sizeof(callbacks[0]));
-    work->width = width;
-    work->height = height;
-    if (work->width < 1) {
-      work->width = 1;
+    work->fadeInFrames = fadeInFrames;
+    work->fadeOutFrames = fadeOutFrames;
+    if (work->fadeInFrames < 1) {
+      work->fadeInFrames = 1;
     }
-    if (work->height < 1) {
-      work->height = 1;
+    if (work->fadeOutFrames < 1) {
+      work->fadeOutFrames = 1;
     }
     work->status = -1;
     task = FUN_00194b20(parent, "psStatus", 10, psStatusUpdateTask, psStatusDestroyTask, work);
     FUN_00194b20(task, "psStatusDrawLow", 0x1070, psStatusUpdateDrawLowTask, 0, work);
     FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, psStatusUpdateDrawHighTask, 0, work);
-    work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, 0x1488, 0.0f, 0, -1);
+    work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_2D_DRAW_PRE_END_PLUS_25, 0.0f, 0, -1);
     printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x67c);
     printf("psStatusStart\n");
     H_Dbprt_FmtLog("psStatusStart\n");
@@ -851,7 +848,6 @@ void psStatusSetPreviewPersona(KwlnTask* task, void* persona)
     memcpy(&work->preview.persona, persona, 0x34);
 }
 
-// Provisional name: the compendium path was not field-traced
 // FUN_003c9c10
 u32 psStatusSetComparePersonas(KwlnTask* task, const DatPersonaWork* current, const DatPersonaWork* alternate)
 {
@@ -1615,7 +1611,7 @@ KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind)
   work->personaId = 0;
   work->state = 1;
   FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
-  RwMatrixTranslate(&work->matrix40,&rotation,2);
+  RwMatrixTranslate(&work->matrix40,&rotation,rwCOMBINEPOSTCONCAT);
   work->color = color;
   datPsModelGetAmbientColor(0, (u16)work->personaId, &work->ambientColor);
   datPsModelGetDirectionalColor(0, (u16)work->personaId, &work->directionalColor);
@@ -1841,7 +1837,7 @@ s32 psModelUpdateTask(KwlnTask *task)
             work->state = 4;
             work->flags |= PS_MODEL_FLAG_READY;
         } else {
-            work->handle = mdlCreateAndResolvePath(0xb, (u16)work->personaId, 0);
+            work->handle = mdlCreateAndResolvePath(MODEL_TYPE_PERSONAFCL, (u16)work->personaId, 0);
             work->state = 3;
     case PS_MODEL_STATE_STREAM:
             if (mdlStreamRead(work->handle) != 0) {
@@ -1967,8 +1963,8 @@ s32 psModelRender(FclMiscEffectWork *work)
             RwRenderStateSet(6, 1);
             RwRenderStateSet(8, 1);
             RwRenderStateSet(0xe, 0);
-            RpSkyRenderStateSet(2, (void *)0x44);
-            RpSkyRenderStateSet(3, (void *)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717fb);
             mdlDraw(work->handle);
             RwCameraEndUpdate(kwlnGetMainCamera());
         } else {

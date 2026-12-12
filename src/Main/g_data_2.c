@@ -154,7 +154,6 @@ void datSaveWornEquipment(u32 pcId, int dstIndex, int srcIndex)
     memcpy(&pc->savedEquipments[dstIndex], &pc->equipments[srcIndex], sizeof(DatEquipment));
 }
  
-// Provisional name: Whether scripted or gift equipment changes also set bit 0 is not known; the slot argument means a stock index at the camp sites
 // FUN_00177C10
 void datMarkPartyEquipmentPlayerSupplied(int pcId, int slot)
 {
@@ -1569,7 +1568,6 @@ void datClearRequestSlots(void)
 
 #pragma pop
 
-// Provisional name: never ran as a named call (a qsort callback), the sort key fclShopGetRequestSortKey(requestId) is not decoded
 // FUN_0017c2f0
 int datCompareRequestSlots(const void* leftArg, const void* rightArg)
 {
@@ -2225,14 +2223,12 @@ u32 datGetScenarioMode(void)
 }
 
 
-// Provisional name: never ran in the base-game routes, 'scenario index' = chapter selector of The Answer is inferred from clndUpdateAigesCalendarTask
 // FUN_0017d810
 u32 datGetScenarioIndex(void)
 {
     return gGlobalWork.scenarioIndex;
 }
 
-// Provisional name: never ran, same 'scenario index' meaning
 // FUN_0017d820
 void datSetScenarioIndex(u32 value)
 {

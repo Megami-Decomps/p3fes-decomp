@@ -180,4 +180,9 @@ typedef enum FrFontRasterFlags
     FRFONT_RASTER_KEEP_WHILE_REFERENCED = 0x1
 } FrFontRasterFlags;
 
+#define FRFONT_SLOT_SYSTEM 8
+
+/* Palette 5 with the dimming factor applied. */
+#define FRFONT_PALETTE_5_DIM 10
+
 #endif

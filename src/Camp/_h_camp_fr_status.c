@@ -401,7 +401,7 @@ void* h_campFrStatusUpdatePartyStatusDrawTask(KwlnTask* task)
             list->entries[entry].ownedFlag = 0;
         }
         work->detailData = list;
-        h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, 4);
+        h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, CAMP_MEMBER_CMD_EQUIPMENT_TRADE);
         h_campBuildChangeEquipmentList(work->detailData, (s16)work->pcId, (s16)work->category);
         h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_CLOSE);
         {
@@ -843,7 +843,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         sCampKaniControlTask = campCreatePersonaKaniFor(task, datPersonaGetByPcId(work->members[work->memberIndex]),
                                                         work->members[work->memberIndex]);
         work->childKind = 0;
-        work->child = h_campFrStatusCreatePartyStatusDrawTask(task, 0x18be, work->members[work->memberIndex], 1, 0);
+        work->child = h_campFrStatusCreatePartyStatusDrawTask(task, KWLN_PRIO_ETC_DRAW_MINUS_1, work->members[work->memberIndex], 1, 0);
         work->state = 1;
         break;
     case 1:
@@ -868,7 +868,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
                 h_campFrStatusBeginPersonaClose(work->child);
                 break;
             }
-            h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, 3);
+            h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, CAMP_MEMBER_CMD_FADE_SOURCE);
             work->bannerVisible = 0;
             work->state = 5;
         } else if (status == CAMP_FRSTATUS_CMD_SWITCH_PAGE) {
@@ -910,7 +910,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
         case 1:
             h_campFrStatusBeginPersonaSlideOut(work->child);
             work->childKind = 0;
-            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, 0x18be, work->members[work->memberIndex], 1, 1);
+            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, KWLN_PRIO_ETC_DRAW_MINUS_1, work->members[work->memberIndex], 1, 1);
             break;
         }
         work->state = 2;
@@ -928,7 +928,7 @@ void* h_campFrStatusUpdatePartyStatusRootTask(KwlnTask* task)
             sCampKaniControlTask = campCreatePersonaKaniFor(task, datPersonaGetByPcId(work->members[work->memberIndex]),
                                                             work->members[work->memberIndex]);
             work->childKind = 0;
-            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, 0x18be, work->members[work->memberIndex], 1, 1);
+            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, KWLN_PRIO_ETC_DRAW_MINUS_1, work->members[work->memberIndex], 1, 1);
             work->delay = 30;
             work->state = 2;
         }
@@ -1118,8 +1118,8 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
     origin.x = origin.y = 0.0f;
     switch (work->state) {
     case 0:
-        h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, 2);
-        work->childTask = h_campPersonaCreateDispCtlDrawTask(task, 0x18bf, 100.0f, datGetPersonaId(work->personaIdx), -1);
+        h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, CAMP_MEMBER_CMD_PERSONA);
+        work->childTask = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_ETC_DRAW, 100.0f, datGetPersonaId(work->personaIdx), -1);
         work->state = 1;
         break;
     case 1:

@@ -273,8 +273,8 @@ void baiMainDraw(void)
         return;
     }
 
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
@@ -285,14 +285,14 @@ void baiMainDraw(void)
     RwIm2DRenderTriangle(work->slot3, 3, 0, 1, 2);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpResGetIntroRaster(work->mode));
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwIm2DRenderTriangle(work->slot1.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot1.vertices, 4, 0, 2, 3);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpResGetIntroRaster(work->mode));
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     RwIm2DRenderTriangle(work->slot2.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot2.vertices, 4, 0, 2, 3);
 }

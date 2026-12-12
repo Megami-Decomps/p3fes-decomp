@@ -881,7 +881,7 @@ u32 fclShopBgSetupMaestroRow(FclShopBgManager* work, FclShopBgLayer* row)
     group = row->extra;
     if (group->task == 0)
     {
-        group->task = H_Maestro_CreateTask(work->task, 0x18b4,
+        group->task = H_Maestro_CreateTask(work->task, KWLN_PRIO_ETC_DRAW_MINUS_11,
                                            row->def->maestroPath);
     }
     if (H_Maestro_FinishedInit(group->task) != 0) {

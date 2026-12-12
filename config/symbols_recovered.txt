@@ -3,7 +3,6 @@
 // only cross-file-consistent symbols are listed. Do not hand-edit.
 sMaestroSourceName = 0x007cb560; // type:data
 gUnitRadiusTable = 0x007ce290; // type:data
-gUnitSlotFlag = 0x007ce6e7; // type:data
 brRewardAnimateCurrentEntry = 0x001f6e80; // type:func
 acos = 0x0052e9a0; // type:func
 fptodp = 0x00530da0; // type:func

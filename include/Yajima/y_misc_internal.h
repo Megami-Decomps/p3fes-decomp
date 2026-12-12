@@ -306,7 +306,7 @@ typedef char YNpcThinkWorkSizeCheck[(sizeof(YNpcThinkWork) == 0x1264) ? 1 : -1];
 #undef Y_UNIT_WORK_FIELDS
 
 extern s8 gYFollowersDispersed; /* 007ce6bc. 1 while the field followers (gFldUnitsPc[1..3]) are dispersed, the field order menu's 'spread out' action (Y_Misc_DisperseFollowers sets it, Y_Misc_GatherFollowers clears it) */
-extern s8 gUnitSlotFlag[4]; // one mode per unit; the declared size keeps it gp-relative (small data) as retail addresses it
+extern s8 gYFollowerQueue[3]; // 007ce6e8. Follower slot 1..3 indexes slot - 1; formation place 1..3, or zero if unassigned.
 extern u8 gUnitCtlState[24]; // 0095c210
 extern RwTexture* gSmapBackdropTexture; // 007ce6e0
 extern s8 gYFollowerCombatOrder; /* default target check mode */
@@ -818,15 +818,15 @@ typedef struct YUnitData {
 
 /* Entry of DAT_006b4ab0 (0x1c bytes per party slot): effect ranges and the cue the party NPC task starts. */
 typedef struct YUnitFxConfig {
-    f32 circleRadius;                 /* 0x00 */ // Provisional name: the name word 'circleRadius' (role read from the uses; no retail or traced witness of the values)
+    f32 circleRadius;                 /* 0x00 */
     f32 sightDist;              /* 0x04 Sight distance: maxDist of FldEvent_HasLineOfSight and the radius of the sight cone K_Draw_SetCircleArc draws (rows hold 300 and 750) */
     f32 sightFov;               /* 0x08 Sight field of view in degrees: fov of FldEvent_HasLineOfSight and the angle of the cone K_Draw_SetCircleArc draws (rows hold 30 and 40) */
-    f32 catchDistance;                 /* 0x0c close radius */ // Provisional name: the name word 'catchDistance' (role read from the uses; no retail or traced witness of the values)
+    f32 catchDistance;                 /* 0x0c close radius */
     s16 cueDelayFrames;         /* 0x10 Frames to wait before the cue starts: the delay of Y_StParts_CreateWaitTask(task, cueDelayFrames, cue), the cue (script procedure) is its third argument (rows hold 30) */
     s16 noticeWaitFrames;       /* 0x12 Frames to wait after the hero entered the notice zone: Y_StParts_CreateWaitTask(task, noticeWaitFrames, 0) in Y_StParts_CheckKyotoNpcNotice (rows hold 60) */
-    s16 postIconWaitFrames;                 /* 0x14 */ // Provisional name: the sequence of the found-phases is read from the code; no picture of the scene
+    s16 postIconWaitFrames;                 /* 0x14 */
     s16 turnFrames;                 /* 0x16 */
-    s16 beatFrames;                 /* 0x18 */ // Provisional name: only the two waits name it; `beat` is a wording for a short pause
+    s16 beatFrames;                 /* 0x18 */
     s16 pad_001a;                 /* 0x1a */
 } YUnitFxConfig;
 
@@ -928,14 +928,14 @@ typedef struct YUnitFxWork {
     u8 pad_003;
     s16 counter;                /* 0x004 */
     s8 round;                  /* 0x006 */ // Provisional name: the name word 'round' (role read from the uses; no retail or traced witness of the values)
-    s8 phase;                   /* 0x007 0 patrols the waypoints; 1 to 8 are the phases after the NPC found the party (wait, walk to the party's last position, line up with the others, run the cue scripts); a patrolling peer is put into phase 8 (Y_KYOTO_NPC_PHASE_WAIT) when another NPC notices the party */
+    s8 phase;                   /* 0x007 0 patrol, 1 cue or script wait, 2-7 inspect and restore path, 8 wait for peers while checking sight */
     s8 paused;                  /* 0x008 1 while the NPC is paused: Y_StParts_PauseKyotoNpcs / Y_StParts_ResumeKyotoNpcs write it through Y_StParts_SetKyotoNpcPaused; Y_StParts_UpdateKyotoNpcThinkProcTask returns while it is 1 */
     u8 pad_009[3];
     KwlnTask* scriptTask;       /* 0x00c */
     KwlnTask* waitTask;         /* 0x010 Wait task: written only with Y_StParts_CreateWaitTask or NULL; kwlnTaskExists on it gates each step of Y_StParts_UpdateKyotoNpcThinkProcTask */
-    s8 waiting;                  /* 0x014 */ // Provisional name: the name word 'waiting' (role read from the uses; no retail or traced witness of the values)
+    s8 waiting;                  /* 0x014 */
     u8 pad_015;
-    s16 waitFrames;                 /* 0x016 */ // Provisional name: the name word 'waitFrames' (role read from the uses; no retail or traced witness of the values)
+    s16 waitFrames;                 /* 0x016 */
     s16 queuedPointCount;                 /* 0x018 */ // Provisional name: nothing consumes the count (read-modify-write only): under the project ruling for write-only fields this could be spelled unused0018; kept as a name because the increment is a read of the field and the value counts something real
     RwV3d anchor;               /* 0x01c */
     s16 stepCount;              /* 0x028 */

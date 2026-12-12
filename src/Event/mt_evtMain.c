@@ -4035,7 +4035,7 @@ s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     if (child->payload.h00364b10.operation == 1 && child->ownedPath == NULL) {
         evtChildEnsurePathBlock(child);
     }
-    if (menu->selectedField == EVT_DIRECT_MOVE_ROW_FOOTSTEP && menu->fields.i[0] != 2) {
+    if (menu->selectedField == EVT_DIRECT_MOVE_ROW_FOOTSTEP && menu->fields.i[0] != EVT_UNIT_POS_DIRECT) {
         menu->selectedField = 0;
         menu->fields.i[8] = child->payload.h00364b10.footstepEnable;
         menu->fields.i[9] = child->payload.h00364b10.footstepStream;

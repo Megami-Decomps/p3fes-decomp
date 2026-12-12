@@ -439,7 +439,6 @@ void* bpResGetActionMessage(void)
     return work->buffers[2];
 }
 
-// Provisional name: buffers[5] is only witnessed as the Analyze-row message window (flag 0x4000 branch); Request Help / Oracle messages also open it
 // FUN_0021c720
 void* bpResGetSupportMessage(void)
 {

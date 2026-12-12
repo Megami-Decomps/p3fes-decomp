@@ -29,7 +29,7 @@ typedef struct FclShopMain
     KwlnTask* statusTask;  // 0x84. psStatus task of the antique (facility 3) / compendium (facility 4) Persona pane
     u16 pad_88;        // 0x88
     s16 selectedRequestId;  // 0x8a. Id of the request record the player chose in the quest list
-    s16 skippedRequestIds[4];     // 0x8c // Provisional name: an earlier reading called it offered request ids and the shop only stores and tests ids so passed over is inferred from the state flow
+    s16 skippedRequestIds[4];     // 0x8c
     KwlnTask *rankUp;  // 0x94
     FclPanelStream* result; // 0x98
 } FclShopMain;

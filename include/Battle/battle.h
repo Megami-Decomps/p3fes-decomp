@@ -329,7 +329,7 @@ typedef struct Battle
     s16 formSelected;                              // 0xa38
     s16 formResult;                                // 0xa3a
     s32 formationOccupancy[9];                     // 0xa3c. Side windows start at 0 and 4.
-    BtlVoiceCharSlot enemySlots[12];               // 0xa60 // Provisional name: the table tracks the enemy types present for the party's affinity knowledge and no voice is played from it, but 'enemy slot' versus 'analysis slot' is a wording choice
+    BtlVoiceCharSlot enemySlots[12];               // 0xa60
     BtlSoundState sound;                           // 0xa90
     BtlVoicePlayback voicePlayback;                // 0xaf4
     void (*voiceInitFunc)(BtlAction* action);      // 0xb08. Pending voice scene, set by btlVoiceQueueScene: called once by btlVoiceStartActionEndEvent
@@ -386,11 +386,11 @@ typedef struct Battle
                 };
                 struct
                 {
-                    s32 encounter;                 // 0xb5c
+                    s32 erebusReciteSkillId;       // 0xb5c
                     s32 boss1A8NaviLinePlayed;                  // 0xb60
                 };
                 u16 voiceUses[11];                 // 0xb5c. 0x1b0 form picks by charId, not speech counts. btlBossOnActionCreate1B0 starts PC_HERO at 1; the picker increments the chosen PC.
-                u32 unk_b5cw; // 0xb5c. Word view of voiceTimer / encounter (two stores: voiceTimer = 0.0f in the 0x1a6 scene, encounter = -1 in btlBossCameraTryReciteFramesErebus)
+                u32 unk_b5cw; // 0xb5c. Word view of voiceTimer / erebusReciteSkillId (two stores: voiceTimer = 0.0f in the 0x1a6 scene, erebusReciteSkillId = -1 in btlBossCameraTryReciteFramesErebus)
             };
         };
         u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
@@ -497,12 +497,12 @@ typedef struct BtlPartyRecord
 {
     u8 flags;      // 0x00. Bit 0: guard
     u8 pad_0001[3];  // 0x01
-    RwV3d analyzeDefaultFirst;  // 0x04. Fallback pair // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
-    RwV3d analyzeDefaultSecond;  // 0x10 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
-    RwV3d analyzeIdleAnim3First;  // 0x1c. Pair used for motion states 3 and 0x11 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
-    RwV3d analyzeIdleAnim3Second;  // 0x28 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
-    RwV3d analyzeIdleAnim9First;  // 0x34. Pair used for motion state 9 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
-    RwV3d analyzeIdleAnim9Second;  // 0x40 // Provisional name: which of the pair is the eye and which is the look-at point is not traced, the argument order of btlCameraLookAtQuat is read but never run
+    RwV3d analyzeDefaultFirst;  // 0x04. Fallback pair
+    RwV3d analyzeDefaultSecond;  // 0x10
+    RwV3d analyzeIdleAnim3First;  // 0x1c. Pair used for motion states 3 and 0x11
+    RwV3d analyzeIdleAnim3Second;  // 0x28
+    RwV3d analyzeIdleAnim9First;  // 0x34. Pair used for motion state 9
+    RwV3d analyzeIdleAnim9Second;  // 0x40
 } BtlPartyRecord;
 
 typedef char BtlPartyRecordSizeCheck[(sizeof(BtlPartyRecord) == 0x4c) ? 1 : -1];

@@ -774,7 +774,7 @@ void brpSeqStartSkillLearn(void)
     work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
 
-// Provisional name: message 8 / choice 9 are only inferred to be the birth prompt from the state name BRPSEQ_STATE_BIRTH; no .bmd row text was read
+// Provisional name: The gift prompt is witnessed, but whether the same prompt starts a Persona shift is open.
 // FUN_00273c70
 void brpSeqStartBirthPrompt(void)
 {
@@ -1346,7 +1346,6 @@ u32 brpSeqGetUpcomingSkillLevel(void)
     return work->unlockedSkills[idx].requiredLevel;
 }
 
-// Provisional name: the birth / evolution step is read from the body and its callers (Returns how many upcoming skills follow the one currently shown), the function never ran in the traced routes
 // FUN_00274E90
 s32 brpSeqCountFurtherUpcomingSkills(void)
 {

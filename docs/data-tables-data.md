@@ -97,7 +97,7 @@ K_Data_LoadDngFloorsData [k_data.c:104-127](../src/Kosaka/k_data.c#L104); async 
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x0 | [`gCalendarScenarioTable`](../include/datCalendar.h#L224) `0x0083ab30` | 14 × 40<br>[`CalendarScenarioEntry[]`](../include/datCalendar.h#L212) | [`clndUpdateAigesCalendarTask`](../src/datCalendar.c#L2483) |
+| #0 · 0x0 | [`gCalendarScenarioTable`](../include/datCalendar.h#L226) `0x0083ab30` | 14 × 40<br>[`CalendarScenarioEntry[]`](../include/datCalendar.h#L214) | [`clndUpdateAigesCalendarTask`](../src/datCalendar.c#L2483) |
 
 <a id="bank-20"></a>
 
@@ -223,7 +223,7 @@ Version 1: read nonzero relative offset/size pairs at `4 + 8×ID` within the PAK
 | COMU #102 (0x66) · 0xb6d0 | [`gComuTable.outings.randomB`](../src/comuFunction.c#L133) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:437](../src/comuTimerSequence.c#L437) |
 | COMU #104 (0x68) · 0xb6e0 | [`gComuTable.blackouts`](../src/comuFunction.c#L135) `0x0095b070` | 819 × 5<br>[`ComuSasoiBlackout`](../include/comuSasoiData.h#L30) | [comuSasoi.c:81](../src/comuSasoi.c#L81) |
 | COMU #105 (0x69) · 0xc6e0 | [`gComuTable.unused0630`](../src/comuFunction.c#L137) **LOW** `0x0095b070` opaque | 1 × 3<br>`opaque[3]` | no downstream C reference found |
-| COMU #106 (0x6a) · 0xc6f0 | [`gComuTable.physicalConditions`](../src/comuFunction.c#L118) `0x0095b070` | 224 × 4<br>[`CalendarDateRecord`](../include/datCalendar.h#L38) | [datCalendar.c:1586](../src/datCalendar.c#L1586) |
+| COMU #106 (0x6a) · 0xc6f0 | [`gComuTable.physicalConditions`](../src/comuFunction.c#L118) `0x0095b070` | 224 × 4<br>[`CalendarDateRecord`](../include/datCalendar.h#L40) | [datCalendar.c:1586](../src/datCalendar.c#L1586) |
 | COMU #107 (0x6b) · 0xca70 | [`gComuTable.flagChanges`](../src/comuFunction.c#L122) `0x0095b070` | 352 × 6<br>[`CalendarFlagRecord`](../src/datCalendar.c#L159) | [datCalendar.c:1519](../src/datCalendar.c#L1519) |
 | COMU #112 (0x70) · 0xd2b0 | [`gComuTable.commands`](../src/comuFunction.c#L125) `0x0095b070` | 284 × 10<br>[`ComuCommandRow`](../include/comuTable.h#L53) | [comuFunction.c:287](../src/comuFunction.c#L287) |
 | COMU #114 (0x72) · 0xddd0 | [`gComuTable.sasoi.entries`](../src/comuFunction.c#L139) `0x0095b070` | 104 × 24<br>[`ComuSasoiEntry`](../include/comuSasoiData.h#L70) | [comuSasoi.c:58](../src/comuSasoi.c#L58) |

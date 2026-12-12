@@ -72,8 +72,8 @@ struct BtlUnitColorWork {
     BtlUnit* unit;
     u32 startColor;
     u32 targetColor;
-    s16 startFrame;
-    s16 duration;
+    s16 alphaDuration;
+    s16 rgbDuration;
     u8 mode;
     u8 flags;
     s16 counter;

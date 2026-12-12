@@ -212,7 +212,7 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicReaperIs(2))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEATH_COMING);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_DEATH_COMING);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->initialGate = 1;
                 work->state = 3;
@@ -223,14 +223,14 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicListDown(&work->records[slot]))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEAD);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_DEAD);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (PeriodicReaperIs(1))
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_DEATH_SIGN);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_DEATH_SIGN);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
@@ -239,21 +239,21 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPartyBelow30PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_30);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_30);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPoisonedPartyAbove30PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_BADSTATE);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_BADSTATE);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
             if (K_Encount_ListPartyBetween30And60PercentHp(&work->records[slot]) != 0)
             {
-                work->scriptTask[slot] = scrCreateTaskFromHeader(10, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_60);
+                work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_60);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
@@ -1103,7 +1103,7 @@ void K_Support_RefreshPartyPanel(void)
                         {
                             gFldUnitsPc[i].aiLevel = personaLevel;
                             SupportSetPcPanel(gFldUnitsPc[i].charId, PARTY_PANEL_LEVEL_UP);
-                            scrCreateTaskFromScriptMemory(10, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, Y_REPORT_PROC_LV_UP);
+                            scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldUnitsPc[i].scrMemory, gFldUnitsPc[i].scrSize, Y_REPORT_PROC_LV_UP);
                         }
                         else
                         {

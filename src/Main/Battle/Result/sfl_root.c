@@ -122,7 +122,6 @@ static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
 /* Build the card list (ranges, blanks, spans, rewards) for the Shuffle Time of this battle.
  * 535-line setup: reads the card tables (sflDataGetCardRanges, blank ranges, span weights, action rows, rank table, reward
  * rows) and builds the list of cards of this battle by level range, scenario and flags. */
-// Provisional name: 'CardList' = builds the Shuffle Time card entries from the range/blank/span/action/rank tables by enemy level and scenario (533 lines; tree note: keeps the card ranges whose min..max contain the enemy level)
 // FUN_001f3270
 void sflRootBuildCardList(KwlnTask* task)
 {
@@ -1103,9 +1102,9 @@ u32 sflRootHasHeroPersona(u16 personaId)
     return i < count;
 }
 
-// Provisional name: 'idle' may describe only resource readiness rather than completion of the whole card scene
+/* Ready for field prefetch once creation and outstanding card loads clear, even before the deal. */
 // FUN_001f5810
-u32 sflRootIsCardSceneIdle(KwlnTask* task)
+u32 sflRootAreCardLoadsIdle(KwlnTask* task)
 {
     BrCardWork* card;
     u32 result;

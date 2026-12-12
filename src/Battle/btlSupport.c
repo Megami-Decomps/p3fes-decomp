@@ -188,7 +188,6 @@ typedef struct BtlEncounterChoiceTable
     u16 fallbackFixed;           /* 0xbc */
 } BtlEncounterChoiceTable;
 
-// Provisional name: the line ids are in the voice-archive id space and not decoded to text: ids 179 to 202 are the support-request and cancel lines of BSV401, not analysis lines, and btlVoiceSelectAnalyzeLine also returns 0x209 and 0x3d4 (above the 517 BVP records), so the table meaning rests on the selection code whose own name is provisional
 extern BtlEncounterChoiceTable gBtlAnalyzeLinesMitsuru;
 // Provisional name: ids 246 to 273 decode (as BVP indices) to 'enemies left' lines of BSV402, so they are not BVP record indices, and the quoted example 'Huh!? You want to cancel Oracle?' is record 179, a support-cancel line and not an analysis line
 extern BtlEncounterChoiceTable gBtlAnalyzeLinesFuuka;

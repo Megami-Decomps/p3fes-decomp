@@ -32,6 +32,6 @@ s32 fclDrawNumberWithGlyphCallback(s32 x, s32 y, f32 depth, u32 color, s32 palet
 
 /* Draw a number or string field at a fixed width. */
 s32 fclDrawNumber(s32 x, s32 y, f32 depth, u8 color, s32 font, const void *text, s32 flags);
-s32 fclDrawNumberColor(s32 x, s32 y, f32 depth, s32 color, s32 font, const void *text, s32 width);
+s32 fclDrawNumberColor(s32 x, s32 y, f32 depth, s32 color, s32 font, const void *text, s32 flags);
 
 #endif

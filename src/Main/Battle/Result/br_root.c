@@ -362,8 +362,8 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
  * completedFlags), then run the state machine BrRootWork.state.
  * Observed in the r2 visit run (fade-out flag 0x2000 at flip 2641): 0 wait for the battle's fade-out flag and show
  * the reward panel or start the card scene's fade, 1 wait for the panel/fade, 2-3 wait for archives, 6 reward panel
- * shown (Cross slides it out), 7 experience / level-up / learned-skill states (7, 9, 8) then reward items (12), 13
- * finished (brRootDestroyBattleResult). */
+ * shown (Cross slides it out), 7 rewards, 9 Fuuka skills, 8 hero level-up, 12 Persona level-ups,
+ * 13 finished (brRootDestroyBattleResult). */
 // FUN_001EF7F0
 void* brRootUpdateBattleResultTask(KwlnTask* task)
 {
@@ -990,8 +990,8 @@ void* brRootUpdateBattleResultDraw0Task(KwlnTask* task)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         drawQuad = &rwGlobals.device.fpIm2DRenderTriangle;
         channel = work->drawQuad;
@@ -1170,7 +1170,7 @@ void brRootAddRewardItems(KwlnTask *task)
 
 /* State dispatcher after the experience: level-up screens, learned skills, then the reward items.
  * Loop over states 7 -> 9 -> 8 -> 12: each step runs only when its flag is set (flag 4: Fuuka has skills to learn, 8: hero
- * level-up, 0x20: persona learned skills), else falls through; state 12 runs brRootAddRewardItems. */
+ * level-up, 0x20: Personas ready to level up), else falls through. After state 12 it adds the reward items. */
 // FUN_001f0d70
 void brRootDispatchPostExp(KwlnTask *task)
 {
@@ -1197,7 +1197,7 @@ void brRootDispatchPostExp(KwlnTask *task)
             break;
         case BR_ROOT_STATE_HERO_LEVEL_UP:
             if ((work->flags & BR_ROOT_FLAG_PERSONA_LEVEL_UP) != 0) {
-                brRootStartLearnedSkillMessage(task);
+                brRootStartPersonaLevelUpMessage(task);
                 return;
             }
             state = 12;
@@ -1212,7 +1212,7 @@ void brRootDispatchPostExp(KwlnTask *task)
     }
 }
 
-// Provisional name: The role of the cleared bit 0x400000 beyond "Fuuka skills pending" is not verified; never ran
+// Provisional name: The cleared bit may cover more than pending Fuuka skills.
 // FUN_001f0eb0
 void brRootApplyFuukaLearnedSkills(KwlnTask *task)
 {
@@ -1226,7 +1226,6 @@ void brRootApplyFuukaLearnedSkills(KwlnTask *task)
     work->flags &= ~0x400000u;
 }
 
-// Provisional name: Neither branch (archive missing / already loaded) has a runtime witness
 // FUN_001f0f40
 void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task)
 {
@@ -1242,7 +1241,6 @@ void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task)
     work->state = 8;
 }
 
-// Provisional name: Forwarder with an ignored task argument; the lifecycle role beyond brHeroRelease is unproven
 // FUN_001f0fd0
 void brRootReleaseHeroPanel(KwlnTask *task)
 {
@@ -1267,7 +1265,6 @@ void brRootStartHeroLevelUp(void)
     work->phase = 1;
 }
 
-// Provisional name: requests message 3 of the open message window and sets phase 2; 'level-up message' is the step's place in the state machine (wave-1 run only)
 // FUN_001f10b0
 void brRootAdvanceLevelUpMessage(void)
 {
@@ -1276,7 +1273,6 @@ void brRootAdvanceLevelUpMessage(void)
     work->phase = 2;
 }
 
-// Provisional name: fades out and sets phase 4; 'after the level-up display' is the state machine position (wave-1 run only)
 // FUN_001f10f0
 void brRootFadeOutLevelUp(void)
 {
@@ -1288,9 +1284,9 @@ void brRootFadeOutLevelUp(void)
 
 #pragma push
 #pragma opt_propagation off
-// Provisional name: 'LearnedSkill' = persona learned-skill message state (flag 0x20); seen in a wave-1 run
+/* Start the queued Persona level-ups. Record 1 announces a change; the skill notices come later in brpSeq. */
 // FUN_001f1140
-void brRootStartLearnedSkillMessage(KwlnTask *task)
+void brRootStartPersonaLevelUpMessage(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     if ((~work->completedFlags & 4) != 0) {
@@ -1308,9 +1304,7 @@ void brRootStartLearnedSkillMessage(KwlnTask *task)
 }
 #pragma pop
 
-/* Retail 0x1f13f0-0x1f1a64: level-up propagation, hero/party EXP, and
- * newly learned-skill collection. */
-// Provisional name: The returned value (nmMesWindowCloseCurrent result) is unused by both callers
+/* Dismiss the display after the last Persona in the level-up queue. */
 // FUN_001f1210
 void *brRootClosePersonaLevelUpDisplay(KwlnTask *task)
 {
@@ -1366,10 +1360,8 @@ static inline s32 brRootFindSkill(const u16* skills, s32 count, u16 skillId)
 #pragma push
 /* measured: brRootApplyHeroExperience nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
 #pragma opt_loop_invariants on
-/* Apply the battle's experience to the hero, detect the level-up and collect learned skills.
- * oldLevel = datGetLevel(PC_HERO), datAddExpAndCheckLevelUp(PC_HERO, adjustedExperience),
- * datSetLevel(datLevelFromExp(datGetExp)), sets flag 8 on a level change, then collects learned skills of the
- * hero persona and Fuuka's (flags 0x40000 / sixthPersonaSkills). */
+/* Apply experience and detect a hero level change. Queue each Persona that can level up,
+ * even if it learns no skill. Fuuka's new skills are collected separately. */
 // FUN_001f13b0
 void brRootApplyHeroExperience(KwlnTask* task)
 {
@@ -1428,16 +1420,16 @@ void brRootApplyHeroExperience(KwlnTask* task)
             skills = datPersonaGetSkills(persona);
             skillCount = datPersonaCountValidSkills(persona);
             if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_3) < skillCount) {
-                datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, 0x22b,
+                datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, SKILL_GROWTH_3,
                                                         work->rewardCategory, work->expScaleMode));
             } else {
                 if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_2) < skillCount) {
-                    datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, 0x22a,
+                    datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, SKILL_GROWTH_2,
                                                             work->rewardCategory, work->expScaleMode));
                 } else {
                     if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_1) < skillCount) {
                         datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount,
-                                                                0x229, work->rewardCategory, work->expScaleMode));
+                                                                SKILL_GROWTH_1, work->rewardCategory, work->expScaleMode));
                     }
                 }
             }
@@ -1498,7 +1490,6 @@ void brRootApplyHeroExperience(KwlnTask* task)
 }
 #pragma pop
 
-// Provisional name: 'ShuffleResult' = the card ids picked (sflResult001f9800) plus the exp percent from brRewardGetExpPercent
 // FUN_001f1aa0
 void brRootReadShuffleResult(KwlnTask *task)
 {
@@ -1638,7 +1629,6 @@ void brRootGetPartyIds(u16* outIds, s32* count)
     *count = root->partyIdCount + 1;
 }
 
-// Provisional name: The archive is shared with the hero path; only the request site is Fuuka-specific (the dispatcher reaches it for flag 4)
 // FUN_001f1e90
 void brRootRequestFuukaLevelArchive(KwlnTask *task)
 {
@@ -1652,7 +1642,7 @@ void brRootRequestFuukaLevelArchive(KwlnTask *task)
     work->state = 9;
 }
 
-// Provisional name: Named by its only caller; the predicate itself is "card task finished, or exp applied (0x20000) with no pending hero/Fuuka/learn steps (0x2c)"
+// Provisional name: Prefetch is the only known use, not necessarily the full scope of the readiness check.
 // FUN_001F1F40
 u32 brRootCanPrefetchFieldArchives(void)
 {
@@ -1679,7 +1669,7 @@ u32 brRootCanPrefetchFieldArchives(void)
         } else if (root->cardTask == NULL) {
             result = 1;
         } else {
-            result = sflRootIsCardSceneIdle(root->cardTask);
+            result = sflRootAreCardLoadsIdle(root->cardTask);
         }
         return result == 1;
     }

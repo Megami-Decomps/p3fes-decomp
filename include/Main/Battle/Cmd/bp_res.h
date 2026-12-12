@@ -6,6 +6,13 @@
 
 typedef struct RwRaster RwRaster;
 
+/* Indices into BpResWork.textures, not member indices in the BP_ALL archives. */
+#define BP_RES_TEX_I_BATTLE03      2
+#define BP_RES_TEX_I_MEMBER01      3
+#define BP_RES_TEX_I_B_BAD01       4
+#define BP_RES_TEX_PRIMARY_FACE    5
+#define BP_RES_TEX_I_BATTLE_ICON01 6
+
 // 0x88 bytes
 typedef struct BpResWork
 {

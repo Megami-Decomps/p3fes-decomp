@@ -5,6 +5,11 @@
 #include "rw/rtquat.h"
 #include "Graphics/Model/mdlCueTypes.h"
 
+/* Field object file IDs (FOBJ000 through FOBJ002). */
+#define FLD_MDL_FOBJ002 0xfffd
+#define FLD_MDL_FOBJ001 0xfffe
+#define FLD_MDL_FOBJ000 0xffff
+
 typedef struct RwFrame RwFrame;
 typedef struct RpClump RpClump;
 typedef struct RpHAnimHierarchy RpHAnimHierarchy;

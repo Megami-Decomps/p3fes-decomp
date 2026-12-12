@@ -643,7 +643,6 @@ void brfEvolvePartyPersona(s32 pcId, s32 personaId)
     brfAddFriendExperience(pcId, skill);
 }
 
-// Provisional name: Other callers / character ids are not demonstrated (the register quirk of datPersonaGetByPcId is a real arg)
 // FUN_001FB1B0
 s32 brfGetPersonaLearnedSkillOrder(u32 source, u16 skillId)
 {

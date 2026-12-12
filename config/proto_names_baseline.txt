@@ -114,7 +114,7 @@ Y_Misc_SetLmapModelProcRoute 2 destination/unk
 Y_Misc_SetStaireDispPosition 1 position/screenPosition
 Y_StParts_AreOtherKyotoNpcsWaiting 0 npcSlot/slot
 Y_StParts_CheckKyotoNpcNotice 1 npcSlot/slot
-Y_StParts_CheckKyotoNpcSightWhileHiding 1 npcSlot/slot
+Y_StParts_CheckKyotoNpcSightWhileWaiting 1 npcSlot/slot
 Y_StParts_DrawBlockTabFadeIn 1 blockSlot/slot
 Y_StParts_DrawFloorListRow 1 index/rowIndex
 Y_StParts_DrawFloorListRow 2 position/rowPosition

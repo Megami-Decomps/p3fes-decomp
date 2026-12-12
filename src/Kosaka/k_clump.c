@@ -826,8 +826,8 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     item = state->lists[0];
     while (item != NULL)
     {
@@ -887,8 +887,8 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     item = state->lists[4];
     while (item != NULL)
     {
@@ -916,8 +916,8 @@ void K_Clump_DrawPrimaryPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x715fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x715fb);
     item = state->lists[5];
     while (item != NULL)
     {
@@ -961,8 +961,8 @@ void K_Clump_DrawSecondaryPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     item = state->lists[6];
     while (item != NULL)
     {
@@ -1019,8 +1019,8 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x715fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x715fb);
     item = state->lists[1];
     while (item != NULL)
     {
@@ -1045,13 +1045,13 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
     }
     if (gFldShadowRenderActive == 1)
     {
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x707fd);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x707fd);
     }
     else
     {
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x735fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x735fb);
     }
     item = state->lists[2];
     while (item != NULL)
@@ -1080,8 +1080,8 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     }
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     item = state->lists[3];
     while (item != NULL)
     {
@@ -1118,8 +1118,8 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     }
-    RpSkyRenderStateSet(2, (void*)0x42);
-    RpSkyRenderStateSet(3, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x42);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
     item = state->lists[8];
     while (item != NULL)
     {
@@ -1149,8 +1149,8 @@ void K_Clump_DrawBlendPass(KClumpFreeState* state, u32 mode)
         }
         item = item->next;
     }
-    RpSkyRenderStateSet(2, (void*)0x48);
-    RpSkyRenderStateSet(3, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
     item = state->lists[7];
     while (item != NULL)
     {

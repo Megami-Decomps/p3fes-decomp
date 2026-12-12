@@ -188,9 +188,9 @@ rule r5e1-skill-campc
 rule r5e1-skill-bossselect
   kind: cmp
   family: skill
-  names: param
+  names: skillId
   func: btlBossSelectActionPacket
-  evidence: L:btlBossSelectActionPacket:param: CODE[btlBossSelectActionPacket(skillId) is called from btlAction.c:4414 with the action's skillId; 0x125..0x128 are Nyx's Primal Darkness / Dark Embrace] | RETAIL[SkillId names]
+  evidence: L:btlBossSelectActionPacket:skillId: CODE[btlBossSelectActionPacket(skillId) is called from btlAction.c:4443 with the action's skillId; 0x125..0x128 are Erebus's Primal Darkness / Dark Embrace] | RETAIL[SkillId names]
 
 rule r5e1-skill-bossanim
   kind: cmp
@@ -1512,7 +1512,7 @@ rule r5e3-msg-brlevel
   family: r5e3-brlevelmsg
   calls: nmMesWindowRequestCurrentMessage:0
   files: Result/br_root\.c$
-  func: brRootStartHeroLevelUp|brRootAdvanceLevelUpMessage|brRootStartLearnedSkillMessage|brRootUpdateBattleResultTask
+  func: brRootStartHeroLevelUp|brRootAdvanceLevelUpMessage|brRootStartPersonaLevelUpMessage|brRootUpdateBattleResultTask
   evidence: the hero level-up and persona-change windows of br_root.c use the 8-row bank at br_level.bin +0x100 (BR_PERSONA_LVUP0, BR_PLAYER_LVUP, BR_PLAYER_BUFFADD0 / 1)
 
 family r5e3-brfukamsg
@@ -6223,7 +6223,7 @@ rule a6f-ykyoto-npc-slot-y-stparts-checkkyotonpcsightwhilehiding-cmp
   names: npcSlot
   recv: ^$
   files: ^src/Yajima/y_stparts\.c$
-  func: Y_StParts_CheckKyotoNpcSightWhileHiding
+  func: Y_StParts_CheckKyotoNpcSightWhileWaiting
   evidence: Patrol slots, not PcIds.
 
 # manifest rule:a6f-ykyoto-npc-slot-yunitfxwork-cmp (a6field)
@@ -7804,7 +7804,7 @@ rule a6b-375-BrRootResource
   kind: flagbits
   family: a6b-372-BrRootResource
   files: ^(?:src/Main/Battle/Result/br_root\.c)$
-  func: (?:brRootCreateBattleResultTask|brRootRequestArchiveOrStartHeroLevelUp|brRootRequestFuukaLevelArchive|brRootStartLearnedSkillMessage|brRootUpdateBattleResultTask)
+  func: (?:brRootCreateBattleResultTask|brRootRequestArchiveOrStartHeroLevelUp|brRootRequestFuukaLevelArchive|brRootStartPersonaLevelUpMessage|brRootUpdateBattleResultTask)
   member: requestFlags
   recv: ^work->$
   positive_only: yes

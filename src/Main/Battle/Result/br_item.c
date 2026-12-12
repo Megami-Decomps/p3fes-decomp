@@ -35,7 +35,6 @@ void brItemStartStockOverBgIntro();
 /* Set up the quads of the item stock overflow overlay from its sprite blob.
  * Stores the sprite blob, sets the item, text, number and icon quads from blob frames 0x34, 0x35, 0x36, 0x3a
  * (maestroBlobSetQuad) with draw depths, the triangle depth, starts the intro (brItemStartStockOverBgIntro) and flags |= 1. */
-// Provisional name: never ran; 'stock overflow overlay' reading of the br_item unit (callers: the camp trade discard task and the item stock code)
 // FUN_0025d8a0
 void brItemSetupQuads(MaestroBlobNode* sprite)
 {
@@ -66,7 +65,6 @@ void brItemSetupQuads(MaestroBlobNode* sprite)
     work->flags |= 1;
 }
 
-// Provisional name: The visual entrance is unwitnessed
 // FUN_0025d9e0
 void brItemStartStockOverBgIntro(void)
 {
@@ -87,7 +85,6 @@ void brItemStartStockOverBgIntro(void)
  * is a named asm operand, which colours after the quotient `t` as retail does (the libm sqrtf gives the reverse, 5 edits). */
 #pragma push
 #pragma opt_lifetimes on
-// Provisional name: The wedge/quad composition has not been seen
 // FUN_0025DA30
 void brItemUpdateStockOverBg(void)
 {
@@ -435,7 +432,6 @@ void brItemUpdateStockOverBg(void)
 }
 #pragma pop
 
-// Provisional name: The exact visible composition is unwitnessed
 // FUN_0025ED40
 void brItemDrawStockOverBg(void)
 {
@@ -623,7 +619,6 @@ void brItemDestroyStockOverBgTask(KwlnTask* task)
 
 /* Start the overlay's outro state (1).
  * Timer = 0, state = 1, flags |= 2. */
-// Provisional name: The visual exit endpoint is unwitnessed
 // FUN_0025f570
 void brItemStartStockOverBgOutro(void)
 {
@@ -735,7 +730,6 @@ void maestroBlobSetQuad(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 fra
 
 /* UV rectangle of one output record of a Maestro sprite blob: (left, right) over the raster width and (top, bottom)
  * over the raster height of resources[entry->resourceIndex]. */
-// Provisional name: never ran in the hook runs (the caller's branch using it is not taken); 'blob' as above
 // FUN_0025FB60
 void maestroBlobGetEntryUvRect(MaestroBlobNode* sprite, s32 entryIndex, f32* uv)
 {

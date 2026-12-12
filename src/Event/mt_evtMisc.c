@@ -310,8 +310,8 @@ void evtDrawRect2D(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
   RwRenderStateSet(8, 1);
   RwRenderStateSet(10, 5);
   RwRenderStateSet(0xb, 6);
-  RpSkyRenderStateSet(2,(void*)0x44);
-  RpSkyRenderStateSet(3,(void*)0x717fb);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1,(void*)0x44);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1,(void*)0x717fb);
   RwIm2DRenderPrimitive(3,vertices,6);
 }
 
@@ -410,8 +410,8 @@ void evtDrawTexturedQuad2D(RwV2d* corners, RwV2d* uv, RwTexture* texture, RwRGBA
     RwRenderStateSet(8, 1);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     RwIm2DRenderPrimitive(3, vertices, 6);
 }
 
@@ -550,12 +550,12 @@ void evtDrawTexturedRect2D(f32* position, f32* size, f32* uv0, f32* uv1, u32* te
     RwRenderStateSet(8, 1);
     switch (blendMode) {
     case 0:
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         break;
     case 1:
-        RpSkyRenderStateSet(2, (void*)0x48);
-        RpSkyRenderStateSet(3, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         break;
     }
     RwIm2DRenderPrimitive(3, vertices, 6);
@@ -606,8 +606,8 @@ void evtDrawLine2D(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
   RwRenderStateSet(0xc, 1);
   RwRenderStateSet(10, 3);
   RwRenderStateSet(0xb, 6);
-  RpSkyRenderStateSet(2,(void*)0x44);
-  RpSkyRenderStateSet(3,(void*)0x717fb);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1,(void*)0x44);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1,(void*)0x717fb);
   RwIm2DRenderPrimitive(1,vertices,2);
 }
 

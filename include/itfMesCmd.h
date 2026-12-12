@@ -9,8 +9,8 @@ struct FrFontLineLayout;
  * and the tag readers' view of it in frTagTable.c: the three share one vocabulary. */
 typedef struct ItfMesCmdCtx
 {
-    s32 x;       // 0x00 the font layout's running text column // Provisional name: the handlers never read it directly so the column role comes only from the layout builders
-    s32 y; // 0x04 the font layout's running text row // Provisional name: the unit is eighth pixels so y is the coordinate but the old name hid that and the unit is read from one function only
+    s32 x;       // 0x00 the font layout's running text column
+    s32 y; // 0x04 the font layout's running text row
     u8 pad_08[4];
     u8 fontSlot;       // 0x0c font slot of the following glyphs (tag 0x06)
     u8 palette;        // 0x0d palette of the following glyphs (tag 0x02)

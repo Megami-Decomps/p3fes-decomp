@@ -1269,7 +1269,9 @@ void btlCameraUpdateStateOwn(BtlCamera* camera)
         unit = action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
         btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
-            unit->sphereRadius * unit->scale * 0.5f, 0x31);
+            unit->sphereRadius * unit->scale * 0.5f,
+            (BTLCAMERA_GEOMETRY_REVEAL_ACTOR |
+             BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
     }
 }
 
@@ -1516,7 +1518,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         break;
     }
     RwMatrixRotate(&rotation, &gBtlAxisX, angle, 0);
-    RwMatrixRotate(&rotation, &gBtlAxisY, radius, 2);
+    RwMatrixRotate(&rotation, &gBtlAxisY, radius, rwCOMBINEPOSTCONCAT);
     RwV3dTransformVector(&forward, &rotated, &rotation);
     distance = nearAngle / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
     forward.x *= distance;
@@ -1582,7 +1584,9 @@ void btlCameraUpdateStateSkillReciteP(BtlCamera* camera)
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
         btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
-            unit->sphereRadius * unit->scale * 0.25f, 0x31);
+            unit->sphereRadius * unit->scale * 0.25f,
+            (BTLCAMERA_GEOMETRY_REVEAL_ACTOR |
+             BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
     }
 }
 
@@ -1743,7 +1747,9 @@ void btlCameraUpdateStateSkillReciteE(BtlCamera* camera)
         unit = camera->action->unit;
         btlUnitGetSphereWorldCenter(unit, &center);
         btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
-            unit->sphereRadius * unit->scale * 0.25f, 0x33);
+            unit->sphereRadius * unit->scale * 0.25f,
+            (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+             BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
     }
 }
 
@@ -2088,14 +2094,15 @@ void btlCameraInitStateMoveTargetA(BtlCamera* camera)
     btlCameraKeyFrameCopy2(&camera->pose, &out2);
     btlCameraInitStateAttackShort(camera);
     btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &camera->focus.position,
-        0.5f * (radius2 + (len + radius1)), 3);
+        0.5f * (radius2 + (len + radius1)), (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     if (radius1 > radius2) {
         radius = radius1;
     } else {
         radius = radius2;
     }
     action = camera->action;
-    btlCameraSetupActionGeometry(action, &center1, &center2, radius, 3);
+    btlCameraSetupActionGeometry(action, &center1, &center2, radius,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
 }
 
 // FUN_002a7380
@@ -3168,7 +3175,8 @@ void btlCameraFrameActionResult(BtlCamera* camera, int notify, int distinctPoses
         frames[0].pos = frames[1].pos;
         frames[0].rot = frames[1].rot;
     }
-    btlCameraSetupActionGeometry(camera->action, &unit->pos, &frames[0].pos, 50.0f, 3);
+    btlCameraSetupActionGeometry(camera->action, &unit->pos, &frames[0].pos, 50.0f,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     btlCameraSetCurveDuration(camera, extentScale);
     if (notify != 0) {
@@ -3604,7 +3612,8 @@ void btlCameraSkillExecPcUpdateAnim(BtlCamera* camera)
   action = camera->action;
   if ((action != NULL) && ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
     if (camera->framesUntilUpdate == 0) {
-      btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 3);
+      btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f,
+          (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     }
     if (btlCameraUnitAnimFinished(camera,camera->animUnit) != 0) {
       btlUnitSetPersonaDrawFlag(camera->animUnit,camera->animId);
@@ -3989,7 +3998,8 @@ void btlCameraSkillExecPcBuildFramesAlt(BtlCamera* camera, int notify, int disti
         frames[0].pos = frames[1].pos;
         frames[0].rot = frames[1].rot;
     }
-    btlCameraSetupActionGeometry(camera->action, &selectedUnit->pos, &frames[0].pos, 50.0f, 3);
+    btlCameraSetupActionGeometry(camera->action, &selectedUnit->pos, &frames[0].pos, 50.0f,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     btlMainCurveSetPoses(&camera->curve, &frames[0], &frames[1], 1);
     btlCameraSetCurveDuration(camera, duration);
     if (notify != 0) {
@@ -4080,7 +4090,8 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         {
             if (camera->framesUntilUpdate == 0)
             {
-                btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 3);
+                btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f,
+                    (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
             }
             if (btlCameraUnitAnimFinished(camera, camera->animUnit) != 0)
             {
@@ -4102,7 +4113,9 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
                     btlUnitSetPersonaDrawFlag(camera->animUnit, camera->animId);
                 }
                 btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, (const RwV3d*)camera->unkData7,
-                    10.0f, 0x33);
+                    10.0f,
+                    (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+                     BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
             }
         }
         else
@@ -4553,7 +4566,9 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
       unit = action->unit;
       btlUnitGetSphereWorldCenter(unit, &center);
       btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
-          unit->sphereRadius * unit->scale * 0.5f, 0x31);
+          unit->sphereRadius * unit->scale * 0.5f,
+          (BTLCAMERA_GEOMETRY_REVEAL_ACTOR |
+           BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
     }
     break;
   case BTLCAMERA_SKILL_TARGETING:
@@ -4798,7 +4813,7 @@ void btlCameraInitStateCommand(BtlCamera* camera)
   }
   if (btlCameraBuildCommandFramePair(camera, flag, &poses[0], &poses[1]) != 0) {
     mdlEffectStartCrossfade(8);
-    btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+    btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     btlMainCurveReset(&camera->curve, &poses[1]);
   }
   else {
@@ -5641,7 +5656,9 @@ void btlCameraUpdateStateAttackShort(int cameraAddress)
       (camera->attackShortTarget == action->target.targetedActions[0]) &&
       ((action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
     btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
-        camera->focus.radius, 0x33);
+        camera->focus.radius,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+         BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
   }
   return;
 }
@@ -5894,11 +5911,14 @@ void btlCameraAttackLongBuildFrames(BtlCamera* camera, float angleLimit, s32 rev
             btlCameraSetCurveDuration(camera, 1.15f);
         }
         actorRadius = actorRadius > targetRadius ? actorRadius : targetRadius;
-        btlCameraSetupActionGeometry(camera->action, &otherUnit->pos, &frames[1].pos, actorRadius, 3);
+        btlCameraSetupActionGeometry(camera->action, &otherUnit->pos, &frames[1].pos, actorRadius,
+            (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
         return;
     }
     actorRadius = actorRadius > targetRadius ? actorRadius : targetRadius;
-    btlCameraSetupActionGeometry(camera->action, &otherUnit->pos, &frames[1].pos, actorRadius, 0x33);
+    btlCameraSetupActionGeometry(camera->action, &otherUnit->pos, &frames[1].pos, actorRadius,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+         BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
     if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
     if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
     difference = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
@@ -6245,14 +6265,18 @@ void btlCameraUpdateStateAttackComb(BtlCamera* camera)
         case 0:
           if ((action != NULL) && ((flags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
             btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
-                camera->focus.radius, 0x33);
+                camera->focus.radius,
+                (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+                 BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
           }
           break;
         case 1:
         default:
           if ((action != NULL) && ((flags & BTLACTION_ACTIVE_HAS_UNIT) != 0)) {
             btlCameraSetupActionGeometry(action, &camera->pose.pos, &camera->focus.position,
-                camera->focus.radius, 0x33);
+                camera->focus.radius,
+                (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS |
+                 BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
           }
           break;
         }
@@ -6322,11 +6346,12 @@ void btlCameraInitStateAttackDownP(BtlCamera* camera)
     if (record != NULL) {
       if (record->targetMode == 1) {
         btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 8);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS);
         camera->subStateWord = 1;
       }
       else {
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0xa);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f,
+            (BTLCAMERA_GEOMETRY_REVEAL_TARGETS | BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS));
         camera->subStateWord = 0;
       }
     }
@@ -6356,7 +6381,8 @@ void btlCameraUpdateStateAttackDownP(BtlCamera* camera)
     if (record != NULL) {
       if (record->targetMode == 1) {
         if (camera->stationaryCast != 0) {
-          btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x81);
+          btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f,
+              (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_CLEAR_HIDDEN_OVERRIDE));
         }
         camera->subStateWord = 1;
       }
@@ -6734,7 +6760,7 @@ void btlCameraInitStateAttackSlip(BtlCamera* camera)
         scratch.pose.pos.y = 25.0f;
     }
     btlCameraSetupActionGeometry(camera->action, &scratch.pose.pos, &scratch.center,
-        400.0f, 3);
+        400.0f, (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     btlMainCurveReset(&camera->curve, &scratch.pose);
 }
 
@@ -6948,7 +6974,7 @@ void btlCameraInitStateReset(BtlCamera* camera)
     scratch.pose.pos.y = scratch.diff.y + scratch.target.y;
     scratch.pose.pos.z = scratch.diff.z + scratch.target.z;
     btlCameraClampOffsetToLimit(&scratch.pose, &scratch.pose.pos);
-    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
+    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     btlMainCurveReset(&camera->curve, &scratch.pose);
     btlCameraKeyFrameCopy2(&camera->pose, &scratch.pose);
 }
@@ -7431,7 +7457,9 @@ void btlCameraUpdateStateReinforce(int cameraAddress)
     unit = action->unit;
     btlUnitGetSphereWorldCenter(unit,&center);
     btlCameraSetupActionGeometry(camera->action, &camera->pose.pos, &center,
-        unit->sphereRadius * unit->scale * 0.5f, 0x31);
+        unit->sphereRadius * unit->scale * 0.5f,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR |
+         BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA | BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA));
   }
   return;
 }
@@ -7575,7 +7603,7 @@ void btlCameraRoundupUpdateFrame(BtlCamera* camera, f32 scaleFactor)
   scale = (float)btlUnitGetGroupBounds(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0,&scratch.focus,0,0,1);
   scratch.focus.y = 0.0f;
   RwMatrixRotate(&scratch.matrix,&gBtlAxisX,-17.5f,0);
-  RwMatrixRotate(&scratch.matrix,&gBtlAxisY,camera->focus.position.x,2);
+  RwMatrixRotate(&scratch.matrix,&gBtlAxisY,camera->focus.position.x,rwCOMBINEPOSTCONCAT);
   RwV3dTransformVector(&scratch.direction, &gBtlAxisZ, &scratch.matrix);
   tanHalf = tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
   tanHalf = (scale * scaleFactor) / tanHalf;
@@ -7599,7 +7627,7 @@ void btlCameraInitStateRoundup(int cameraAddress)
   BtlCamera* camera;
   camera = (BtlCamera*)cameraAddress;
   camera->focus.position.x = (float)datCalcRand(0x168);
-  btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+  btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
 }
 
 // FUN_002b4fd0
@@ -7736,7 +7764,8 @@ void btlCameraInitStateEscapeMes(BtlCamera* camera)
         pose.pos.y = 25.0f;
     }
     btlMainCurveReset(&camera->curve, &pose);
-    btlCameraSetupActionGeometry(camera->action, &actorCenter, &targetCenter, 50.0f, 5);
+    btlCameraSetupActionGeometry(camera->action, &actorCenter, &targetCenter, 50.0f,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_LIST_HEAD));
 }
 
 // FUN_002b55d0
@@ -7767,7 +7796,7 @@ void btlCameraInitStateNyxFeather(int cameraAddress)
   BtlCamera* camera;
   camera = (BtlCamera*)cameraAddress;
   camera->focus.position.x = (float)datCalcRand(0x168);
-  btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+  btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
 }
 
 /* Camera NYX FEATHER update: rotates the offset around the unit and sets the action geometry for the feather effect. */
@@ -7882,7 +7911,7 @@ void btlCameraInitStateAll(BtlCamera* camera)
     poses[0].position.x = work.center.x + work.delta.x;
     poses[0].position.y = work.center.y + work.delta.y;
     poses[0].position.z = work.center.z + work.delta.z;
-    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
+    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     btlCameraClampOffsetToLimit((BtlCameraKeyFrame *)&poses[0].position.x, (RwV3d *)&poses[0].position.x);
     btlCameraClampOffsetToLimit((BtlCameraKeyFrame *)&poses[1].position.x, (RwV3d *)&poses[1].position.x);
     btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&poses[0], (BtlCameraKeyFrame *)&poses[1], 1);
@@ -8020,7 +8049,7 @@ void btlCameraInitStateEnemyAll(BtlCamera* camera)
     sp40 = temp_f6 + temp_f3_2;
     sp44 = temp_e4 + temp_f2_2;
     sp48 = temp_f5 + temp_f0_2;
-    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
+    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     btlMainCurveSetPoses(&camera->curve, (BtlCameraKeyFrame *)&sp40, (BtlCameraKeyFrame *)&sp5C, 1);
     btlCameraSetCurveDuration(camera, 3.5f);
 }

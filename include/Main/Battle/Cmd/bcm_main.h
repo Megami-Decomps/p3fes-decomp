@@ -68,17 +68,17 @@ typedef struct BcmWork
     struct FrFontLineLayout* personaHandles[4]; // 0x02C8
     s32 personaShown;              // 0x02D8
     s32 personaCount;              // 0x02DC
-    BcmActionEntry operationRows[6];     // 0x02E0 // Provisional name: the rows are the Tactics member list, but 'operation' follows the debug strings and the in-game menu says Tactics
+    BcmActionEntry operationRows[6];     // 0x02E0
     BcmHandlePair operationLabels[6];  // 0x0370 // Provisional name: the label pair per row is read from one creator and one destroyer
     u8 pad_03a0[8];                // 0x03A0
     s32 operationTotal;               // 0x03A8 // Provisional name: the Total / Shown family and 'operation' are the reading, the list is the Tactics member list
     s32 operationShown;           // 0x03AC // Provisional name: the family name follows operationTotal, the visible-row limit of 7 is read from one function
     u32 tacticIds[10];             // 0x03B0. Tactic ids 1..10 of the Tactics list, one per row (bcmCreateTacticsList); the id minus 1 indexes sBcmTacticNames
-    struct FrFontLineLayout* tacticLabels[10]; // 0x03D8 // Provisional name: the old name said item labels but the lines are the tactic names, the replacement is from one refresh function
+    struct FrFontLineLayout* tacticLabels[10]; // 0x03D8
     s32 tacticsShown;              // 0x0400. Tactics rows shown, min(tacticsTotal, 4) (bcmCreateTacticsList; tacticsList.shown)
     s32 tacticsTotal;              // 0x0404. Tactics in total (bcmCreateTacticsList; tacticsList.total)
     s32 supportTypes[3];            // 0x0408. Row types of the Support list: 0 Analyze, 1 Request Help, 2 Oracle (bcmCreateSupportList)
-    struct FrFontLineLayout* supportLabels[3];  // 0x0414 // Provisional name: the old name said action labels but the rows are the Support commands of the navigator
+    struct FrFontLineLayout* supportLabels[3];  // 0x0414
     s32 targetTotal;               // 0x0420. Targets in total (bcmCreateSupportList; supportList.total)
     s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (supportList.shown)
     u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); bcmConfirmTacticTarget copies it into BcmActionEntry.selection
@@ -89,9 +89,9 @@ typedef struct BcmWork
     BpListWork rowList;           // 0x7658
     BpListWork itemList;           // 0x768C
     BpListWork personaList;           // 0x76C0
-    BpListWork operationList;           // 0x76F4 // Provisional name: 'operation' is the debug-string spelling of the Tactics member list
+    BpListWork operationList;           // 0x76F4
     BpListWork tacticsList;           // 0x7728
-    BpListWork supportList;           // 0x775C // Provisional name: 'support' is the reading of the three row kinds
+    BpListWork supportList;           // 0x775C
     s32 commandArchive;                // 0x7790
     s32 tacticsArchive;             // 0x7794. Message archive handle of bpResGetTacticsMessage (itfMesMngInitialize); its only use is the tactic description text in bcmRefreshTacticsRowTexts
     s32 actionArchive;                  // 0x7798

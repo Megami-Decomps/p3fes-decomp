@@ -466,7 +466,6 @@ u32 brDataRollGiftItem(s16 personaId)
 
 /* Count the {minVal, maxVal, data} range-table entries (table at gBrGiftItemPool, terminated by an all-zero record)
  * whose range contains the given level; prints each match ('%d <= %d < %d'). */
-// Provisional name: never ran; 'pool' wording: counts the {minVal,maxVal,data} entries whose level range contains the persona level and prints '%d <= %d < %d'; the caller prints it as 'item num %d'
 // FUN_001fbca0
 s32 brDataCountGiftItemPool(u16 id)
 {
@@ -497,7 +496,6 @@ s32 brDataCountGiftItemPool(u16 id)
 
 
 /* Return the index-th range-table entry whose range contains the given level (asserts when there are fewer). */
-// Provisional name: never ran; returns the index-th range entry whose level range holds the persona level (the data field is the gift item id)
 // FUN_001fbd50
 BrDataArcanaRangeEntry* brDataGetGiftItemPoolEntry(u16 id, s32 index)
 {
@@ -588,7 +586,6 @@ s32 brDataAdjustExperience(s32 start, s32 end, s32 amount, s32 category, s32 sca
 /* Level-adjusted experience of the battle for a persona, boosted by Growth skills.
  * Like brDataAdjustExperience for a persona level with the growth skills (enum GROWTH_1..3 = 0x229..0x22b) boosting
  * the rate. */
-// Provisional name: never ran; 'Adjust' = the 68-line level/growth-skill scaling (sibling of brDataAdjustExperience)
 // FUN_001FBFA0
 s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, u16 growthSkill, s32 category, s32 scaleMode)
 {

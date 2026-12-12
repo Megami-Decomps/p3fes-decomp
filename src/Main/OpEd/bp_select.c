@@ -170,8 +170,8 @@ void bpSelectDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         descriptor = bpTexGetFrameRaster(bpTexGetFrame(texture, 0x3a));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, descriptor);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(work->quad.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quad.vertices, 4, 0, 2, 3);
     }

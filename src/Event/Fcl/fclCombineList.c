@@ -225,16 +225,16 @@ FclList* fclCombineListCreateIngredientList(FclCombineSlot* stock, s32 spread, s
     memcpy(work->slots, stock, sizeof(work->slots));
     work->panels = fclPanelStreamCreate(work);
     fclCombineListBuildIngredientRows(work);
-    fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ROW_FRAME, FCL_PANEL_ENTER);
     fclCombineListPlayPanelGroup(work, 0, FCL_PANEL_ENTER);
     fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_ENTER);
-    fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_ENTER);
     return work;
 }
 
@@ -399,7 +399,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         if ((work->flags & FCL_LIST_CONFIRMED) != 0) {
             return 1;
         }
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_EXIT);
         return 2;
     }
     if (nmCmdListGetMovedDown(list) != 0 || nmCmdListGetMovedUp(list) != 0) {
@@ -416,7 +416,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
 
     case FCL_PICKER_SELECT: {
         FclTaskLink *selected;
-        fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_EXIT);
+        fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ROW_FRAME, FCL_PANEL_EXIT);
         selected = (FclTaskLink *)nmCmdListGetConfirmed(list);
         if (selected != NULL) {
             FclNodeData *data = selected->payload->data.node_data;
@@ -449,12 +449,12 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                     work->state = 4;
                     nmCmdListRequestClose(list);
                     memcpy(&work->fusion, &data->fusion, sizeof(work->fusion));
-                    fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x17, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x1c, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_PREVIOUS_PICK, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ALL_PICKED_CARDS, FCL_PANEL_EXIT);
                 } else {
                     if (used + 1 >= capacity) {
                         if ((work->flags & FCL_LIST_PREVIEWED) == 0) {
@@ -464,16 +464,16 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                         work->flags |= FCL_LIST_LAST_OPEN;
                         work->flags |= FCL_LIST_PREVIEWED;
                         fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_EXIT);
-                        fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_EXIT);
-                        fclCombineListPlayPanelGroup(work, 3, FCL_PANEL_ENTER);
-                        fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_ENTER);
+                        fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_EXIT);
+                        fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RESULT, FCL_PANEL_ENTER);
+                        fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_ENTER);
                     } else if (work->spread == FCL_SPREAD_TRIANGLE && used + 2 == capacity) {
                         fclCombineListSetPartnerMasks(work);
-                        fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_EXIT);
+                        fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_EXIT);
                     }
-                    fclCombineListPlayPanelGroup(work, 0x17, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-                    fclCombineListPlayPanelGroup(work, 0x19, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_PREVIOUS_PICK, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ADD_PICKED_CARD, FCL_PANEL_ENTER);
                 }
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
@@ -487,16 +487,16 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 if ((work->flags & FCL_LIST_LAST_OPEN) != 0) {
                     work->flags &= ~FCL_LIST_LAST_OPEN;
                     fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_ENTER);
-                    fclCombineListPlayPanelGroup(work, 3, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_ENTER);
-                    fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-                    fclCombineListPlayPanelGroup(work, 0x18, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x1b, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RESULT, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_NEXT_PICK, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_NEXT_CARD, FCL_PANEL_EXIT);
                 } else {
-                    fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-                    fclCombineListPlayPanelGroup(work, 0x18, FCL_PANEL_EXIT);
-                    fclCombineListPlayPanelGroup(work, 0x1b, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_NEXT_PICK, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_NEXT_CARD, FCL_PANEL_EXIT);
                 }
                 if (work->pickedCount < work->ingredientCount - 1) {
                     work->flags &= ~FCL_LIST_PREVIEWED;
@@ -506,19 +506,19 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                     for (row = (FclTaskLink *)work->list->list.head; row != NULL; row = row->next) {
                         row->payload->data.node_data->partnerMask = 0;
                     }
-                    fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_ENTER);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_ENTER);
                 }
             } else {
                 nmCmdListRequestCloseAndFinish(list);
                 work->state = 2;
                 fclCombineListPlayPanelGroup(work, 0, FCL_PANEL_EXIT);
                 fclCombineListPlayPanelGroup(work, 1, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_EXIT);
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE) != 0 ||
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
@@ -531,18 +531,18 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 work->state = 6;
                 nmCmdListRequestClose(list);
                 nmCmdListLockInput(list);
-                fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_EXIT);
                 if ((work->flags & FCL_LIST_LAST_OPEN) != 0) {
-                    fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_EXIT);
                 } else {
-                    fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_EXIT);
                 }
-                fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
-                fclCombineListPlayPanelGroup(work, 0x1c, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_EXIT);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ALL_PICKED_CARDS, FCL_PANEL_EXIT);
                 if (work->pickedCount == 0) {
-                    fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_EXIT);
+                    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_EXIT);
                 }
             }
         }
@@ -552,15 +552,15 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         if (fclPanelStreamIsSettled(work->panels) == 0) {
             break;
         }
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_EXIT);
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_ENTER);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_ENTER);
         work->state = 5;
         fclCombineConfirmInit(work, &work->confirm);
         /* fall through */
     case FCL_PICKER_CONFIRM:
         switch (fclCombineConfirmUpdate(&work->confirm)) {
         case 1:
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_EXIT);
             /* The constructors only admit modes 0 and 1 (003DB0D4-003DB0F8). */
             if (work->spread == FCL_SPREAD_NORMAL) {
                 accidentMode = 0;
@@ -594,19 +594,19 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
             work->flags |= FCL_LIST_CONFIRMED;
             break;
         case 2:
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_ENTER);
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_ENTER);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_EXIT);
             work->state = 3;
             K_ASSERT(work != NULL, 0x408);
             work->pickedCount--;
             work->picked[work->pickedCount] = NULL;
             nmCmdListRequestOpen(list);
-            fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0x1c, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ALL_PICKED_CARDS, FCL_PANEL_ENTER);
             break;
         }
         break;
@@ -616,29 +616,29 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         }
         work->state = 7;
         fclCombineListShowDetail(work);
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_EXIT);
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 8, FCL_PANEL_ENTER);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_DETAIL, FCL_PANEL_ENTER);
         /* fall through */
     case FCL_PICKER_DETAIL:
         if (fclCombineListPollDetailClose(work) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
             work->state = 3;
             nmCmdListRequestOpen(list);
-            fclCombineListPlayPanelGroup(work, 4, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_ENTER);
             if ((work->flags & FCL_LIST_LAST_OPEN) != 0) {
-                fclCombineListPlayPanelGroup(work, 6, FCL_PANEL_ENTER);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_ENTER);
             } else {
-                fclCombineListPlayPanelGroup(work, 5, FCL_PANEL_ENTER);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_ROW_COUNT, FCL_PANEL_ENTER);
             }
-            fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0x1c, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ALL_PICKED_CARDS, FCL_PANEL_ENTER);
             if (work->pickedCount == 0) {
-                fclCombineListPlayPanelGroup(work, 0xd, FCL_PANEL_ENTER);
+                fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_CAPACITY, FCL_PANEL_ENTER);
             }
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 5, FCL_PANEL_ENTER);
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 8, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_ENTER);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_DETAIL, FCL_PANEL_EXIT);
             nmCmdListUnlockInput(list);
         }
         break;
@@ -1721,15 +1721,15 @@ FclList* fclCombineListCreateRecipeList(FclCombineSlot* stock, s32 spread, s32 r
     memcpy(work->slots, stock, sizeof(work->slots));
     work->panels = fclPanelStreamCreate(work);
     fclCombineListBuildRecipeRows(work);
-    fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 9, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xa, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_ENTER);
-    fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
-    fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ROW_FRAME, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_RESULT, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_INGREDIENTS, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_RESULT_FRAME, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_ENTER);
+    fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_RECIPES, FCL_PANEL_ENTER);
     return work;
 }
 
@@ -1747,7 +1747,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
 
     if (nmCmdListUpdate(task) == NMCMD_UPDATE_CLOSED_FINISHED) {
         if ((work->flags & FCL_LIST_CONFIRMED) != 0) return 1;
-        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_RECIPES, FCL_PANEL_EXIT);
         return 2;
     }
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0)
@@ -1760,7 +1760,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         break;
 
     case FCL_PICKER_SELECT:
-        fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_EXIT);
+        fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ROW_FRAME, FCL_PANEL_EXIT);
         selection = (FclResourceNode*)nmCmdListGetConfirmed(task);
         if (selection != 0) {
             resource_data = selection->meta->data;
@@ -1775,31 +1775,31 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             fclCombineListCopyRecipeIngredients(work);
             fclCombineBuildResult(&work->fusion, work->spread,
                          work->picked);
-            fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 9, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xa, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_RESULT, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_INGREDIENTS, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_RESULT_FRAME, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_EXIT);
         } else if (nmCmdListIsCancelled(task) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             nmCmdListRequestCloseAndFinish(task);
             work->state = 2;
-            fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 9, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xa, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_EXIT);
-            fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_RESULT, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_INGREDIENTS, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_RESULT_FRAME, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_EXIT);
         }
         break;
 
     case FCL_PICKER_ENTER_CONFIRM:
         if (fclPanelStreamIsSettled(work->panels) != 0) {
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_EXIT);
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_ENTER);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_RECIPES, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_ENTER);
             work->state = 5;
             fclCombineConfirmInit(work, &work->confirm);
         } else {
@@ -1809,7 +1809,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         selection_state = fclCombineConfirmUpdate(&work->confirm);
         switch (selection_state) {
         case 1:
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_EXIT);
             if (fclCombineRollAccident(2) != 0) {
                 memset(selected_values, 0, sizeof(selected_values));
                 for (i = 0; i < work->ingredientCount; i++) {
@@ -1829,21 +1829,21 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             break;
 
         case 2:
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 6, FCL_PANEL_ENTER);
-            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), 9, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_RECIPES, FCL_PANEL_ENTER);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_CONFIRM, FCL_PANEL_EXIT);
             work->state = 3;
             K_ASSERT(work != 0, 0x408);
             work->pickedCount--;
             work->picked[work->pickedCount] = 0;
             nmCmdListRequestOpen(task);
-            fclCombineListPlayPanelGroup(work, 0xb, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 7, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 8, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 9, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xa, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xc, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0xf, FCL_PANEL_ENTER);
-            fclCombineListPlayPanelGroup(work, 0x16, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_ROW_FRAME, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_RESULT, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_INGREDIENTS, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_RESULT_FRAME, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RECIPE_MATERIAL_FRAME, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_HERO_LEVEL, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_ENTER);
+            fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_ENTER);
         }
         break;
     }

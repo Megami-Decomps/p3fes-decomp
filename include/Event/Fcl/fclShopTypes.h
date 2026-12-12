@@ -233,7 +233,7 @@ typedef struct FclShopReward {
 /* What a slot needs before it can be bought (0x10 bytes). */
 typedef struct FclShopRequirement {
     u32 flags;              /* 0x00. 2: needs a compendium persona */
-    u16 acceptedFlagId;            /* 0x04 */ // Provisional name: it was read from the code only and no run showed the flag during an accepted request
+    u16 acceptedFlagId;            /* 0x04 */
     u16 flagIdB;            /* 0x06 */
     u16 bits;               /* 0x08. 8 level check, 0x10 skill check */
     u8 kind;                /* 0x0a. 0 items owned/consumed, 1 defeat an enemy (value.item.id = char id), 2 Persona, 3 money, 4 story flag */
@@ -531,7 +531,7 @@ typedef struct FclShopItemIds8 {
 /* Row data of the slot list: purchase state of one slot. */
 typedef struct FclShopSlotNode {
     u32 flags;      /* 0x00. 0x10 state known, 0x100 not yet seen */
-    s16 requestId;       /* 0x04 */ // Provisional name: the index of the slot table is taken as the request id because the slots are keyed by request
+    s16 requestId;       /* 0x04 */
     s16 state;      /* 0x06. 0 locked, 1 can buy, 2 not offered, 3 owned */
 } FclShopSlotNode;
 

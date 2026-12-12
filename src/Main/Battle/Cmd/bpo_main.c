@@ -127,8 +127,8 @@ void bpoDraw(void)
             break;
         }
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 2, 3);
         RwIm2DRenderTriangle(work->quads[1], 4, 0, 1, 2);

@@ -508,7 +508,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
                 btlUnitUpdateIdleAnimFromStatus(unit, 0);
                 btlPacketRegister(btlSoundCreateClearCueFlag20Packet(unit), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_DEAD, 0, 1.0f, 2), BTLPACKET_TYPE_1);
-                btlPacketRegister(btlUnitCreateSetAnimFramePacket(unit, btlUnitGetModelAnimFrameCount(unit, 0x12, 1.0f)), BTLPACKET_TYPE_1);
+                btlPacketRegister(btlUnitCreateSetAnimFramePacket(unit, btlUnitGetModelAnimFrameCount(unit, BTLUNIT_ANIM_DEAD, 1.0f)), BTLPACKET_TYPE_1);
                 btlPacketRegister(btlSoundCreateSetCueFlag20Packet(unit), BTLPACKET_TYPE_1);
             } else if (gBtl->partyCount > 1 && (gBtl->scriptFlags & BTL_SCRIPT_FLAG_BOSS_START) == 0) {
                 btlUnitGetHomeAndFocus(unit, &gridPos, NULL, &targetPos);
@@ -1090,7 +1090,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     }
 
     work->winPacketFrame = 0x18;
-    work->winAnimFrame = btlUnitGetModelAnimFrameCount(winner->unit, 0x14, 1.0f);
+    work->winAnimFrame = btlUnitGetModelAnimFrameCount(winner->unit, BTLUNIT_ANIM_WIN, 1.0f);
     work->winInputSeen = 0;
     work->winWaitFrames = winner == gBtl->actionList.head ? 0x30 : 0x18;
 
@@ -1696,8 +1696,8 @@ void btlMainDrawColorOverlay(void)
     {
         return;
     }
-    RpSkyRenderStateSet(2, (void*)0x48);
-    RpSkyRenderStateSet(3, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
     {
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(0xe, 0);

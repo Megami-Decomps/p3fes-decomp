@@ -1530,8 +1530,8 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     RwMatrix directionalMatrix;
     u32 i;
 
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     ambientColor = kwlnGetAmbientLight()->color;
     directionalColor = kwlnGetDirectionalLight()->color;
     directionalMatrix = ((RwFrame*)kwlnGetDirectionalLight()->object.object.parent)->modelling;
@@ -2539,7 +2539,7 @@ void* K_Fldrc_UpdateEverydayScriptTask(KwlnTask* task)
     case 0:
         if (H_Cdvd_IsFileLoaded(work->request) != 0)
         {
-            work->scrTask = (KwlnTask*)scrCreateTaskFromHeader(10, work->request->fileMemory, 0);
+            work->scrTask = (KwlnTask*)scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->request->fileMemory, 0);
             work->state++;
         }
         break;

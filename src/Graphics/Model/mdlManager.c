@@ -4413,7 +4413,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                 position = stream->rws->source.memory.position;
                 section.start = stream->rmd.memory + position;
                 section.length = stream->rmd.size - position;
-                stream->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE_DICTIONARY, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, NULL, NULL, __FILE__, 0x13d9);
+                stream->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE_DICTIONARY, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, NULL, NULL, __FILE__, 0x13d9);
                 RwStreamSkip(stream->rws, chunk.length);
             }
             break;
@@ -4445,7 +4445,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->blendRequest = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
+                    stream->blendRequest = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
                 } else {
                     if (stream->trackRequests == NULL) {
                         stream->trackRequests = RwMalloc(capacity * sizeof(void*), rwMEMHINTDUR_GLOBAL);
@@ -4454,7 +4454,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->trackRequests[stream->index] = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(3, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
+                    stream->trackRequests[stream->index] = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
                 }
                 RwStreamSkip(stream->rws, chunk.length);
             }
@@ -4469,7 +4469,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->clumpSource = RwStreamOpen(3, 1, &section);
+                    stream->clumpSource = RwStreamOpen(rwSTREAMMEMORY, 1, &section);
                 }
                 RwStreamSkip(stream->rws, chunk.length);
             }
@@ -4568,7 +4568,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                 section.length = stream->rmd.size - position;
                 material->kind = chunk.type;
                 material->slot = stream->index;
-                material->stream = RwStreamOpen(3, 1, &section);
+                material->stream = RwStreamOpen(rwSTREAMMEMORY, 1, &section);
                 RwStreamSkip(stream->rws, chunk.length);
                 material->next = stream->materials;
                 stream->materials = material;
@@ -4867,7 +4867,7 @@ u32 mdlStreamAdvance(Model* mdl)
                 stream->state = 2;
             }
             if (stream->rws == NULL) {
-                stream->rws = (RwStream*)RwStreamOpen(3, 1, &stream->rmd);
+                stream->rws = (RwStream*)RwStreamOpen(rwSTREAMMEMORY, 1, &stream->rmd);
                 stream->state = 2;
             }
             /* fall through */

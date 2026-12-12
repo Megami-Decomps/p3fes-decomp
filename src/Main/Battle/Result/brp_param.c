@@ -120,7 +120,7 @@ void brpParamCreate(void)
         maestroBlobSetQuad(work->list14[i], res8, 0x14);
 
     bpIFontSetNumber(work->draw, 2, work->unlockedSkillLevel, 2);
-    work->state = 0;
+    work->statGainFadeFrame = 0;
     work->frame = 0;
     brpParamLayout();
     work->flags &= ~0x40u;
@@ -132,7 +132,6 @@ void brpParamCreate(void)
 
 
 
-// Provisional name: same 'Param' reading; releases the skill texts and the label
 // FUN_00277070
 void brpParamReleaseTexts(void)
 {
@@ -160,8 +159,8 @@ void brpParamUpdate(void)
         return;
     if ((flags & 4) != 0)
     {
-        if (work->state < 0x14)
-            work->state++;
+        if (work->statGainFadeFrame < 0x14)
+            work->statGainFadeFrame++;
         else
         {
             work->flags &= ~8u;
@@ -431,10 +430,10 @@ void brpParamLayout(void)
         color[3] = 0xff;
         bpTexSetQuadColor(entry->panel18, color);
         if ((work->flags & BRP_PARAM_FLAG_STAT_GAIN_FADE) != 0) {
-            if (work->state < 10) {
+            if (work->statGainFadeFrame < 10) {
                 alpha = 1.0f;
-            } else if (work->state < 20) {
-                alpha = 1.0f - ((f32)(work->state - 10) / 10.0f);
+            } else if (work->statGainFadeFrame < 20) {
+                alpha = 1.0f - ((f32)(work->statGainFadeFrame - 10) / 10.0f);
             }
         } else {
             alpha = 1.0f;
@@ -537,16 +536,16 @@ void brpParamDraw(void)
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
             bpTexSetQuadRect(quad, rect);
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
             RwIm2DRenderTriangle(quad, 4, 0, 1, 2);
             RwIm2DRenderTriangle(quad, 4, 0, 2, 3);
         }
         for (i = 0; i < 8; i++) {
             item = work->list12[7 - i].quad;
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x12));
             RwIm2DRenderTriangle(item, 4, 0, 1, 2);
             RwIm2DRenderTriangle(item, 4, 0, 2, 3);
@@ -557,8 +556,8 @@ void brpParamDraw(void)
             frFontDrawListEx(listItem->fontHandle, 1, 0);
         }
         if ((work->flags & BRP_PARAM_FLAG_HAS_LABEL) != 0) {
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             raster = maestroBlobGetEntryRaster(res8, 0x15);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             RwIm2DRenderTriangle(work->panel15, 4, 0, 1, 2);
@@ -568,8 +567,8 @@ void brpParamDraw(void)
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x17));
             RwIm2DRenderTriangle(work->panel17, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel17, 4, 0, 2, 3);
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x13));
             RwIm2DRenderTriangle(work->panel13, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel13, 4, 0, 2, 3);
@@ -581,15 +580,15 @@ void brpParamDraw(void)
             RwIm2DRenderTriangle(work->texture0, 4, 0, 2, 3);
             frFontDrawListEx(work->labelFontHandle, 1, 0);
             for (i = 0; i < work->unlockedSkillIndex; i++) {
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x14));
                 item = work->list14[i];
                 RwIm2DRenderTriangle(item, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(item, 4, 0, 2, 3);
             }
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
             for (i = 0; i < 2; i++) {
                 RwIm2DRenderTriangle(work->draw[i], 4, 0, 1, 2);
@@ -598,8 +597,8 @@ void brpParamDraw(void)
         }
         for (i = 0; i < 5; i++) {
             entry = &work->entries[i];
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             raster = maestroBlobGetEntryRaster(res10, 0x14);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             RwIm2DRenderTriangle(entry->panel14, 4, 0, 1, 2);
@@ -609,22 +608,22 @@ void brpParamDraw(void)
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x15));
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 2, 3);
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
             for (j = 0; j < 2; j++) {
                 item = entry->draw[j];
                 RwIm2DRenderTriangle(item, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(item, 4, 0, 2, 3);
             }
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x18));
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 2, 3);
             if ((work->flags & BRP_PARAM_FLAG_SHOW_STAT_GAINS) != 0) {
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x1b));
                 RwIm2DRenderTriangle(entry->panel1b, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->panel1b, 4, 0, 2, 3);
@@ -636,8 +635,8 @@ void brpParamDraw(void)
                 nmHelpMessageDraw(0x13c, 0x100, 0.0f, -1, 1, 6, NM_HELP_SKILL, skill);
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 0)));
-            RpSkyRenderStateSet(3, (void*)0x71801);
-            RpSkyRenderStateSet(2, (void*)0x48);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
             RwIm2DRenderTriangle(work->texture0Alt, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->texture0Alt, 4, 0, 2, 3);
         }
@@ -646,7 +645,6 @@ void brpParamDraw(void)
 #pragma opt_lifetimes reset
 #pragma pop
 
-// Provisional name: 'SkillText' = the font lists of list12 (the skill rows)
 // FUN_00279120
 void brpParamReleaseSkillTexts(void)
 {
@@ -684,7 +682,6 @@ void brpParamAddSkillText(u32 id)
     root->fontCount++;
 }
 
-// Provisional name: 'Label' = labelFontHandle (flag 2): a skill-name text line created by brpParamSetLabel
 // FUN_002792c0
 void brpParamReleaseLabel(void)
 {
@@ -698,7 +695,6 @@ void brpParamReleaseLabel(void)
     work->flags &= ~2u;
 }
 
-// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the right-hand label column (the NEXT (Lv n) tab and the upcoming skill name, 12,960 px, bbox 411,327,615,437) disappears; which labels exactly it creates is open because the message window covers half of the region
 // FUN_00279330
 void brpParamSetLabel(u32 id)
 {
@@ -784,7 +780,7 @@ void brpParamStartStatGainFade(void)
 
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     work = gBrpParamWork;
-    work->state = 0;
+    work->statGainFadeFrame = 0;
     work->flags |= BRP_PARAM_FLAG_STAT_GAIN_FADE;
 }
 
@@ -794,7 +790,6 @@ u32 brpParamIsStatGainFadeActive(void)
     K_ASSERT(gBrpParamWork != NULL, 0x61);
     return gBrpParamWork->flags & BRP_PARAM_FLAG_STAT_GAIN_FADE;
 }
-// Provisional name: the 30-flip timer of flag 0x10 blends the entries (timer < 5 / < 10 ramps); 'skill timer' reading from its two callers (skill-learn start/finish)
 // FUN_00279750
 void brpParamStartSkillTimer(void)
 {
@@ -806,7 +801,6 @@ void brpParamStartSkillTimer(void)
     work->flags |= BRP_PARAM_FLAG_SKILL_TIMER;
 }
 
-// Provisional name: polls flag 0x10 of the 30-flip timer from brpSeqUpdate
 // FUN_002797a0
 u32 brpParamIsSkillTimerRunning(void)
 {
@@ -814,7 +808,6 @@ u32 brpParamIsSkillTimerRunning(void)
     return gBrpParamWork->flags & BRP_PARAM_FLAG_SKILL_TIMER;
 }
 
-// Provisional name: flag 0x20 makes the draw show the skill cursor quad and the skill help text; seen in vfuse/vspec only
 // FUN_002797f0
 void brpParamEnableSkillCursor(void)
 {
@@ -822,7 +815,6 @@ void brpParamEnableSkillCursor(void)
     gBrpParamWork->flags |= BRP_PARAM_FLAG_SKILL_CURSOR;
 }
 
-// Provisional name: inverse of the Enable row
 // FUN_00279840
 void brpParamDisableSkillCursor(void)
 {

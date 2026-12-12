@@ -340,8 +340,8 @@ void bpDialogDraw(void)
         frame = bpTexGetFrame(tex0, dialog->bgLeftFrameId);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         RwIm2DRenderTriangle(dialog->bgSlots[0].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->bgSlots[0].vertices, 4, 0, 2, 3);
@@ -353,8 +353,8 @@ void bpDialogDraw(void)
         RwIm2DRenderTriangle(dialog->bgSlots[2].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(dialog->bgSlots[2].vertices, 4, 0, 2, 3);
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
         frame = bpTexGetFrame(tex0, 0x59);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));

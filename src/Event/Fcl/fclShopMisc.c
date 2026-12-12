@@ -4352,7 +4352,7 @@ void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context)
         s32 barX;
         f32 scale;
         s32 position;
-        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, 2, owner, pose);
+        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, FCL_ANTIQUE_FRAME_FUSION_BASE, owner, pose);
         {
             s32 styles[5][3] = {
                 { 209, 113, 104 }, { 209, 113, 104 }, { 112, 113, 158 },
@@ -4386,7 +4386,7 @@ void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context)
         s32 barX;
         f32 scale;
         s32 position;
-        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, 3, owner, pose);
+        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, FCL_ANTIQUE_FRAME_FUSION_PERSONAS, owner, pose);
         {
             s32 styles[5][3] = {
                 { 209, 113, 104 }, { 209, 113, 104 }, { 112, 113, 158 },
@@ -4417,7 +4417,7 @@ void fclShopListDrawPanelAntique(s32 x, s32 y, u32 alpha, void* context)
         s32 barX;
         f32 scale;
         s32 position;
-        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, 4, owner, pose);
+        fclShopDrawAntiquePanelFrame(x, y, panelAlpha, FCL_ANTIQUE_FRAME_DEFAULT, owner, pose);
         {
             s32 styles[5][3] = {
                 { 209, 113, 104 }, { 209, 113, 104 }, { 112, 113, 158 },
@@ -5096,7 +5096,7 @@ void fclShopListDrawRowFadeIn(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, 
         fclDrawPackSprite(x, y, 0.0f, fade, 0x23, 0);
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 3);
+            fclShopDrawListRow(x, y, alpha, owner, link, (FCL_LIST_ROW_HIDE_PRICE_COLUMN | FCL_LIST_ROW_SELECTED));
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 3);
         } else {
@@ -5105,7 +5105,7 @@ void fclShopListDrawRowFadeIn(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, 
     } else {
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 2);
+            fclShopDrawListRow(x, y, alpha, owner, link, FCL_LIST_ROW_HIDE_PRICE_COLUMN);
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 2);
         } else {
@@ -5129,7 +5129,7 @@ void fclShopListDrawRowFadeOut(s32 x, s32 y, u32 alpha, FclShopListOwner *owner,
         fclDrawPackSprite(x, y, 0, alpha, 0x23, 0);
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 3);
+            fclShopDrawListRow(x, y, alpha, owner, link, (FCL_LIST_ROW_HIDE_PRICE_COLUMN | FCL_LIST_ROW_SELECTED));
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 3);
         } else {
@@ -5138,7 +5138,7 @@ void fclShopListDrawRowFadeOut(s32 x, s32 y, u32 alpha, FclShopListOwner *owner,
     } else {
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 2);
+            fclShopDrawListRow(x, y, alpha, owner, link, FCL_LIST_ROW_HIDE_PRICE_COLUMN);
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 2);
         } else {
@@ -5176,7 +5176,7 @@ void fclShopListDrawRowShown(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, F
         }
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 3);
+            fclShopDrawListRow(x, y, alpha, owner, link, (FCL_LIST_ROW_HIDE_PRICE_COLUMN | FCL_LIST_ROW_SELECTED));
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 3);
         } else {
@@ -5199,7 +5199,7 @@ void fclShopListDrawRowShown(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, F
         }
         mode = work->listKind;
         if (mode == FCL_SPECIAL_LIST_TRADE_DEFAULT || mode == FCL_SPECIAL_LIST_TRADE_ALTERNATE) {
-            fclShopDrawListRow(x, y, alpha, owner, link, 2);
+            fclShopDrawListRow(x, y, alpha, owner, link, FCL_LIST_ROW_HIDE_PRICE_COLUMN);
         } else if (mode == FCL_SPECIAL_LIST_FUSION_PERSONAS) {
             fclShopDrawFusionPersonaRow(x, y, alpha, owner, link, 2);
         } else {
@@ -6871,7 +6871,6 @@ void fclShopEquipListDrawPanelWeapon(s32 unusedX, s32 unusedY, u32 alpha, void* 
 /* Draws the frame of one row of the weapon-mode party equipment list (highlight, slot icon, category parts).
  * Row frame of the weapon-mode equipment list: cursor highlight 0x5f, row sprites 0x59/0x5a and the category icon
  * 0x55+category with category-specific sprites 0x5b-0x5e */
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FCBE0
 void fclShopEquipListDrawRowFrameWeapon(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link)
 {
@@ -6956,7 +6955,6 @@ static inline void fclShopDrawEquipmentStats(s32 x, s32 y, u32 alpha, FclShopLis
 /* measured: 003FCDC0 nd 215 -> 0; retain the staged name and the case-zero font slot. */
 #pragma push
 #pragma opt_propagation off
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FCDC0
 void fclShopEquipListDrawRowStatsWeapon(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link)
 {
@@ -6967,7 +6965,6 @@ void fclShopEquipListDrawRowStatsWeapon(s32 x, s32 y, u32 alpha, FclShopListOwne
 #pragma pop
 #pragma opt_propagation reset
 
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FD010
 void fclShopEquipListDrawRowWeapon(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
@@ -6997,7 +6994,6 @@ void fclShopEquipListDrawPanelAccessory(s32 unusedX, s32 unusedY, u32 alpha, voi
 
 /* Draws the frame of one row of the accessory-mode party equipment list.
  * Accessory-mode twin of the weapon row frame (sprites 0x53 highlight, 0x4d/0x4e, 0x49+category, 0x4f-0x52) */
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FD140
 void fclShopEquipListDrawRowFrameAccessory(s32 x, s32 y, u32 alpha, FclShopListOwner *owner, FclShopListLink *link)
 {
@@ -7038,7 +7034,6 @@ void fclShopEquipListDrawRowFrameAccessory(s32 x, s32 y, u32 alpha, FclShopListO
 /* measured: 003FD320 nd 215 -> 0; retain the staged name and the case-zero font slot. */
 #pragma push
 #pragma opt_propagation off
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FD320
 void fclShopEquipListDrawRowAccessory(s32 x, s32 y, u32 alpha, void* context, void* node)
 {
@@ -7157,7 +7152,6 @@ void fclShopPartyListDestroy(FclShopPartyList *handles)
     nmListDestroyContext(handles->owner);
 }
 
-// Provisional name: whether the function shows or opens the screen: it requests the highlighted member list open, starts two panel motions and plays cue 3; never ran
 // FUN_003FD8E0
 void fclShopPartyListShow(FclShopPartyList *handles)
 {
@@ -7244,7 +7238,6 @@ u32 fclShopPartyListUpdate(FclShopPartyList *party)
 /* Panel visitor of the party equipment list screen: draws the mode badge, the member's name and the equipment rows.
  * Panel-stream visitor of the party list: switch on the draw mode (0 badge sprite {96,84}[party mode], 1 member given
  * name, 3 the equipment rows with the row frame draws); sole CALLER fclShopPartyListDraw (fclPanelStreamForEach) */
-// Provisional name: roles read from the code and its callers only: the party equipment list was seen with the hero as the only member
 // FUN_003FDCC0
 void fclShopPartyListDrawPanel(FclPanelStream* stream, void* payload, void* context)
 {
@@ -9124,7 +9117,6 @@ u32 fclShopEquipSlotMatches(s32 packedItem, s32 equipType, u32 flags, s32 slot)
 /* Skip item-category IDs. Return 0 if the equipment copies exceed free hero slots. Before generating each copy,
  * mode flag 1 consumes an extra roll if flag 2 is set or item bits 24-27 are nonzero. Add each copy with effect
  * bits 16-23 unless flag 4 keeps the generated effect. Return 1. */
-// Provisional name: the role is read from the code and its callers only (no route ran it)
 // FUN_004026B0
 u32 fclShopGiveEquipmentReward(int item,int quantity,u32 mode)
 {
@@ -9246,7 +9238,6 @@ void fclShopSetRequestMessageVariables(s16 slot)
 #pragma opt_propagation off
 /* Set the message window arguments (item names, counts, dates) of a request text.
  * The same formatting but into the message window arguments (nmMesWindowSetCurrentString x8 / nmMesWindowSetCurrentValue x4). */
-// Provisional name: the role is read from the code and its callers only (no route ran it)
 // FUN_00402C80
 void fclShopSetRequestCurrentMessageVariables(s16 slot)
 {
@@ -9461,7 +9452,6 @@ static inline s16 fclShopSlotSortKey(s16 slot)
     return gFclShopSlots[slot].reward.stat[5];
 }
 
-// Provisional name: the panel and motion kinds the function starts are unnamed ids
 // FUN_00403740
 s16 fclShopGetRequestSortKey(s16 requestId)
 {
@@ -10242,14 +10232,14 @@ NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode)
     nmCmdListSetPosition(task, 0, 0);
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
-    fclShopRequestListStartPanels(task, 6, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_BACKGROUND, 0);
     fclShopRequestListStartPanels(task, 1, 0);
     fclShopRequestListStartPanels(task, 0, 0);
-    fclShopRequestListStartPanels(task, 2, 0);
-    fclShopRequestListStartPanels(task, 5, 0);
-    fclShopRequestListStartPanels(task, 4, 0);
-    fclShopRequestListStartPanels(task, 3, 0);
-    fclShopRequestListStartPanels(task, 7, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_LIST_HEADER, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_LIST_VARIANT, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_CALENDAR, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_DETAIL, 0);
+    fclShopRequestListStartPanels(task, FCL_REQUEST_PANEL_SCROLLBAR, 0);
     return task;
 }
 
@@ -10466,11 +10456,11 @@ void fclShopDrawRequestDetail(s32 x, s32 y, s32 alpha, FclShopListOwner *owner, 
             width = x + frFontDrawTextWidthScaled(x + 0x9a, y + 0x182, 0.0f, alpha | 0xffffff00, 6, 1, text, 0x11, 0x78);
             fclDrawPackSprite(width + 0xa4, y, 0.0f, alpha, 0x54, 0);
             sprintf(text, sFclStockCountFormat, reward->count);
-            fclDrawNumberColor(width + 0xc7, y + 0x184, 0.0f, alpha | 0xffffff00, 3, text, 2);
+            fclDrawNumberColor(width + 0xc7, y + 0x184, 0.0f, alpha | 0xffffff00, 3, text, FCL_NUMBER_ALIGN_CENTER);
             break;
         case FCL_REWARD_MONEY:
             fclShopFormatSlotName(text, reward->kind, &reward->value);
-            width = fclDrawNumberColor(x + 0x7b, y + 0x184, 0.0f, alpha | 0xffffff00, 3, text, 8);
+            width = fclDrawNumberColor(x + 0x7b, y + 0x184, 0.0f, alpha | 0xffffff00, 3, text, FCL_NUMBER_GROUP_THOUSANDS);
             fclDrawPackSprite(x + 0x85 + width, y, 0.0f, alpha, 0x58, 0);
             break;
         }
@@ -10567,7 +10557,7 @@ void fclShopDrawCalendarHeader(int x,int y,u32 alpha)
 
   drawX = baseX + 0x212;
   drawY = baseY + 0x1b;
-  fclDrawNumberColor(drawX, drawY, 0.0f, drawAlpha, 3, text, 2);
+  fclDrawNumberColor(drawX, drawY, 0.0f, drawAlpha, 3, text, FCL_NUMBER_ALIGN_CENTER);
 
   drawX = baseX + 0x60;
   fclDrawPackSprite(drawX, y, 0.0f, alpha, 0xe, 0);
@@ -10578,7 +10568,7 @@ void fclShopDrawCalendarHeader(int x,int y,u32 alpha)
 
   drawX = baseX + 0x23c;
   drawY = baseY + 0x1b;
-  fclDrawNumberColor(drawX, drawY, 0.0f, drawAlpha, 3, text, 2);
+  fclDrawNumberColor(drawX, drawY, 0.0f, drawAlpha, 3, text, FCL_NUMBER_ALIGN_CENTER);
 
   weekDay = (int)clndGetCurrentWeekDay();
 
@@ -10801,7 +10791,7 @@ void fclShopBookListStartPanels(NmContext *owner, s32 row, s32 side)
 
   case FCL_BOOK_GROUP_BROWSE_CONTROLS:
     if (side == 0) {
-      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 2, 0);
+      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_MONEY, 0);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 16, out6);
       FCL_SHOP_MISC_BUILD(result, 4, 5, 8, out7);
       FCL_SHOP_MISC_BUILD(result, 5, 5, 10, out8);
@@ -10809,7 +10799,7 @@ void fclShopBookListStartPanels(NmContext *owner, s32 row, s32 side)
       FCL_SHOP_MISC_BUILD(result, 7, 0, 14, out10);
       FCL_SHOP_MISC_BUILD(result, 3, 10, 6, out11);
     } else if (side == 1) {
-      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 2, 2);
+      fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_MONEY, 2);
       FCL_SHOP_MISC_BUILD(result, 8, 0, 17, out12);
       FCL_SHOP_MISC_BUILD(result, 4, 0, 9, out13);
       FCL_SHOP_MISC_BUILD(result, 5, 0, 11, out14);
@@ -10981,16 +10971,16 @@ NmContext *fclShopCreateBookList(s32 shopMode, s32 mode)
   nmContextManager(list)->fadeInFrames = 10;
   nmContextManager(list)->fadeOutFrames = 5;
   if (mode == 0) {
-    fclShopBookListStartPanels(list,2,0);
-    fclShopBookListStartPanels(list,0xe,0);
-    fclShopBookListStartPanels(list,0xf,0);
-    fclShopBookListStartPanels(list,0xd,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_ROW_CURSOR,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_LIST_CONTENT,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_BROWSE_CONTROLS,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_SCROLL,0);
   }
   else {
-    fclShopBookListStartPanels(list,2,0);
-    fclShopBookListStartPanels(list,0xe,0);
-    fclShopBookListStartPanels(list,0x10,0);
-    fclShopBookListStartPanels(list,0xd,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_ROW_CURSOR,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_LIST_CONTENT,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_REGISTER_CONTROLS,0);
+    fclShopBookListStartPanels(list,FCL_BOOK_GROUP_SCROLL,0);
   }
   return list;
 }
@@ -11007,7 +10997,6 @@ void fclShopBookListDestroy(FclShopListOwner *owner)
     nmCmdListDestroy(owner);
 }
 
-// Provisional name: the body is clear but its game meaning is unconfirmed (it never ran)
 // FUN_0040A260
 void fclShopBookRegistListCommit(FclShopListOwner *owner)
 {
@@ -11051,17 +11040,17 @@ u32 fclShopBookListUpdate(FclShopListOwner *owner)
   if ((pad != 0) || ((pad = nmCmdListWasPagedUp(owner)) != 0)) {
     sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,NMUI_SOUND_PAGE);
   }
-  fclShopBookListStartPanels(owner,2,1);
+  fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_ROW_CURSOR,1);
   if (isDone != 0) {
     if (work->mode == FCL_BOOK_MODE_SUMMON) {
-      fclShopBookListStartPanels(owner,0xe,1);
-      fclShopBookListStartPanels(owner,0xf,1);
-      fclShopBookListStartPanels(owner,0xd,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_LIST_CONTENT,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_BROWSE_CONTROLS,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_SCROLL,1);
     }
     else {
-      fclShopBookListStartPanels(owner,0xe,1);
-      fclShopBookListStartPanels(owner,0x10,1);
-      fclShopBookListStartPanels(owner,0xd,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_LIST_CONTENT,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_REGISTER_CONTROLS,1);
+      fclShopBookListStartPanels(owner,FCL_BOOK_GROUP_SCROLL,1);
     }
   }
   return isDone;
@@ -11086,7 +11075,7 @@ u32 fclShopBookRegistListUpdate(FclShopListOwner *owner)
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
-    fclShopBookListStartPanels(owner, 2, 1);
+    fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_ROW_CURSOR, 1);
     return finished;
 }
 
@@ -11516,7 +11505,7 @@ void fclShopBookListOpenDetail(FclShopListOwner *owner)
     psStatusSetLabelMode(work->personaPanel, 3);
     psStatusSetTabs(work->personaPanel, 2, work->cursorLocked ^ 1);
     mainWork = (void *)nmSeqGetExtra(fclShopGetContext());
-    fclShopPlayScreenPanel(mainWork, 0xd, 0);
+    fclShopPlayScreenPanel(mainWork, FCL_PANEL_BOOK_MODEL, 0);
 }
 
 static char sFclCompendiumPurchaseName[4] = "%s";
@@ -11583,7 +11572,7 @@ u32 fclShopBookListUpdateDetail(NmContext *ctx)
                     nmMesWindowQueueCurrentChoice(0);
                     nmMesWindowSetCurrentDefaultChoice(1);
                     work->panelState = 6;
-                    fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 0);
+                    fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_SUMMON_MONEY, 0);
                 }
             }
         }
@@ -11596,10 +11585,10 @@ u32 fclShopBookListUpdateDetail(NmContext *ctx)
                 datAddMoney(-entry->price);
                 datPersonaAddHeroPersonaCopy(entry->persona);
                 work->panelState = 8;
-                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_SUMMON_MONEY, 1);
             } else {
                 work->panelState = 1;
-                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 3, 2);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_SUMMON_MONEY, 2);
             }
         }
         break;
@@ -11655,25 +11644,25 @@ u32 fclShopBookListUpdateDetail(NmContext *ctx)
                 (virtualPressed & HPAD_BTN_R1) != 0) && work->cursorLocked == 1) {
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         work->cursorLocked = 0;
-        fclShopBookListStartPanels(owner, 11, 1);
-        fclShopBookListStartPanels(owner, 12, 1);
+        fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_DESCRIPTION_FRAME, 1);
+        fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_ARCANA_AND_NAME, 1);
         psModelSetPersona(work->effect, entry->persona->id);
         psModelClearFlags(work->effect, 1);
         psStatusSetTabIndex(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, 0);
-        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, refresh);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_MODEL, 0);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_INFO, refresh);
     } else if (((pressed & HPAD_BTN_L1) != 0 ||
                 (virtualPressed & HPAD_BTN_L1) != 0) && work->cursorLocked == 0) {
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         work->cursorLocked = 1;
-        fclShopBookListStartPanels(owner, 11, 0);
-        fclShopBookListStartPanels(owner, 12, 0);
+        fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_DESCRIPTION_FRAME, 0);
+        fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_ARCANA_AND_NAME, 0);
         psModelAddFlags(work->effect, 1);
         psStatusSetTabIndex(work->personaPanel, work->cursorLocked ^ 1);
         refresh = 1;
-        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, refresh);
-        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, 0);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_MODEL, refresh);
+        fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_INFO, 0);
     } else if ((pressed & HPAD_BTN_CIRCLE) != 0 ||
                (virtualPressed & HPAD_BTN_CIRCLE) != 0) {
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
@@ -11681,11 +11670,11 @@ u32 fclShopBookListUpdateDetail(NmContext *ctx)
         {
             s32 locked = work->cursorLocked;
             if (locked == 1) {
-                fclShopBookListStartPanels(owner, 11, 1);
-                fclShopBookListStartPanels(owner, 12, 1);
-                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 14, 1);
+                fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_DESCRIPTION_FRAME, 1);
+                fclShopBookListStartPanels(owner, FCL_BOOK_GROUP_ARCANA_AND_NAME, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_INFO, 1);
             } else {
-                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), 13, 1);
+                fclShopPlayScreenPanel(nmSeqGetExtra(fclShopGetContext()), FCL_PANEL_BOOK_MODEL, 1);
             }
         }
     }
@@ -11840,34 +11829,34 @@ void fclRowMenuNodeExit(u32 unused0, FclShopListLink *link)
 // FUN_0040C490
 void fclRowMenuPlayEnterPanels(FclRowMenu *work)
 {
-    fclRowMenuPlayPanel(work, 4, 0);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_MENU_BACKDROP, 0);
     fclRowMenuPlayPanel(work, 0, 0);
     fclRowMenuPlayPanel(work, 1, 0);
-    fclRowMenuPlayPanel(work, 5, 0);
-    fclRowMenuPlayPanel(work, 6, 0);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_VELVET_ROOM_TITLE, 0);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_CALENDAR, 0);
 }
 
 // Provisional name: the panel ids 0..7 the function starts are unnamed numbers
 // FUN_0040C520
 void fclRowMenuPlayLeavePanels(FclRowMenu *work)
 {
-    fclRowMenuPlayPanel(work, 4, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_MENU_BACKDROP, 1);
     fclRowMenuPlayPanel(work, 0, 1);
     fclRowMenuPlayPanel(work, 1, 1);
-    fclRowMenuPlayPanel(work, 5, 1);
-    fclRowMenuPlayPanel(work, 6, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_VELVET_ROOM_TITLE, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_CALENDAR, 1);
 }
 
 // Provisional name: the panel ids 0..7 the function starts are unnamed numbers
 // FUN_0040C5B0
 void fclRowMenuPlayHelpLeavePanels(FclRowMenu *work)
 {
-    fclRowMenuPlayPanel(work, 4, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_MENU_BACKDROP, 1);
     fclRowMenuPlayPanel(work, 0, 1);
     fclRowMenuPlayPanel(work, 1, 1);
-    fclRowMenuPlayPanel(work, 2, 1);
-    fclRowMenuPlayPanel(work, 3, 1);
-    fclRowMenuPlayPanel(work, 7, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_TOPIC_FRAME, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_TOPIC_TITLE, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_SCROLLBAR, 1);
 }
 
 // Provisional name: the panel ids 0..7 the function starts are unnamed numbers
@@ -11875,7 +11864,7 @@ void fclRowMenuPlayHelpLeavePanels(FclRowMenu *work)
 void fclRowMenuPlayTopicSelectedPanels(FclRowMenu *work)
 {
     fclRowMenuPlayPanel(work, 0, 3);
-    fclRowMenuPlayPanel(work, 7, 1);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_SCROLLBAR, 1);
 }
 
 // Provisional name: the panel ids 0..7 the function starts are unnamed numbers
@@ -11883,7 +11872,7 @@ void fclRowMenuPlayTopicSelectedPanels(FclRowMenu *work)
 void fclRowMenuPlayTopicDonePanels(FclRowMenu *work)
 {
     fclRowMenuPlayPanel(work, 0, 0);
-    fclRowMenuPlayPanel(work, 7, 0);
+    fclRowMenuPlayPanel(work, FCL_ROW_PANEL_SCROLLBAR, 0);
 }
 
 // W212: absolute u32 alias for DAT_006af930 measured nd290 -> nd295 (588 -> 592 bytes); rejected.
@@ -11919,18 +11908,18 @@ FclRowMenu *fclRowMenuCreate(s32 mode)
     nmContextManager(owner)->fadeInFrames = 10;
     nmContextManager(owner)->fadeOutFrames = 10;
     if (mode == FCL_ROW_MENU_ELIZABETH_MENU) {
-        fclRowMenuPlayPanel(work, 4, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_MENU_BACKDROP, 0);
         fclRowMenuPlayPanel(work, 0, 0);
         fclRowMenuPlayPanel(work, 1, 0);
-        fclRowMenuPlayPanel(work, 5, 0);
-        fclRowMenuPlayPanel(work, 6, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_VELVET_ROOM_TITLE, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_CALENDAR, 0);
     } else {
-        fclRowMenuPlayPanel(work, 4, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_MENU_BACKDROP, 0);
         fclRowMenuPlayPanel(work, 0, 0);
         fclRowMenuPlayPanel(work, 1, 0);
-        fclRowMenuPlayPanel(work, 2, 0);
-        fclRowMenuPlayPanel(work, 3, 0);
-        fclRowMenuPlayPanel(work, 7, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_TOPIC_FRAME, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_TOPIC_TITLE, 0);
+        fclRowMenuPlayPanel(work, FCL_ROW_PANEL_SCROLLBAR, 0);
     }
     return work;
 }
@@ -11949,12 +11938,12 @@ u32 fclRowMenuUpdate(FclRowMenu *owner)
     u32 state;
 
     if ((state = nmCmdListUpdate(owner->task)) == NMCMD_UPDATE_CLOSED) {
-        fclRowMenuPlayPanel(owner, 4, 1);
+        fclRowMenuPlayPanel(owner, FCL_ROW_PANEL_MENU_BACKDROP, 1);
         fclRowMenuPlayPanel(owner, 0, 1);
         fclRowMenuPlayPanel(owner, 1, 1);
-        fclRowMenuPlayPanel(owner, 2, 1);
-        fclRowMenuPlayPanel(owner, 3, 1);
-        fclRowMenuPlayPanel(owner, 7, 1);
+        fclRowMenuPlayPanel(owner, FCL_ROW_PANEL_TOPIC_FRAME, 1);
+        fclRowMenuPlayPanel(owner, FCL_ROW_PANEL_TOPIC_TITLE, 1);
+        fclRowMenuPlayPanel(owner, FCL_ROW_PANEL_SCROLLBAR, 1);
     }
     return state;
 }
@@ -12406,8 +12395,8 @@ void fclDrawQuad(int x, int y, float depth, int width, int height, u32 color, s3
     f32 recipZ;
 
     if (mode == 0) {
-        RpSkyRenderStateSet(2, (void *)0x44);
-        RpSkyRenderStateSet(3, (void *)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717fb);
         RwRenderStateSet(6, 1);
         RwRenderStateSet(8, 1);
         RwRenderStateSet(7, 2);
@@ -12786,11 +12775,11 @@ s32 fclDrawNumber(s32 x, s32 y, f32 depth, u8 color, s32 font, const void *text,
 }
 
 // FUN_0040EBC0
-s32 fclDrawNumberColor(s32 x, s32 y, f32 depth, s32 color, s32 font, const void *text, s32 width)
+s32 fclDrawNumberColor(s32 x, s32 y, f32 depth, s32 color, s32 font, const void *text, s32 flags)
 {
     u32 digitSpacing[5] = { 16, 13, 13, 15, 15 };
 
-    return fclDrawNumberWithGlyphCallback(x, y, depth, color, font, text, width, digitSpacing[font], fclDrawSpriteDrawNumberGlyph);
+    return fclDrawNumberWithGlyphCallback(x, y, depth, color, font, text, flags, digitSpacing[font], fclDrawSpriteDrawNumberGlyph);
 }
 
 // FUN_0040EC20

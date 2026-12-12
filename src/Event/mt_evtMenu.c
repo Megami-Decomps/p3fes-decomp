@@ -869,7 +869,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             menu->editedPage--;
         }
     } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) {
-        if (menu->editedPage == 0xb) {
+        if (menu->editedPage == EVT_MOTION_ROW_SECOND_SPEED) {
             menu->editedPage = 0;
         } else {
             menu->editedPage++;
@@ -939,7 +939,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             }
         }
         break;
-    case 2:
+    case EVT_MOTION_ROW_MOTION_NO:
         if (type == 0) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
                 if (edited.bytes[1] < count - 1) {
@@ -970,13 +970,13 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             }
         }
         break;
-    case 3:
+    case EVT_MOTION_ROW_LOOP:
         if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
             (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT)) {
             edited.bytes[2] = edited.bytes[2] == 0;
         }
         break;
-    case 4:
+    case EVT_MOTION_ROW_HOKAN:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             if (edited.bytes[3] < 100) {
                 edited.bytes[3]++;
@@ -992,7 +992,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             }
         }
         break;
-    case 5:
+    case EVT_MOTION_ROW_OFFSET:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             menu->fields.i[0]++;
         } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) {
@@ -1006,7 +1006,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             menu->fields.i[0] = 0;
         }
         break;
-    case 6:
+    case EVT_MOTION_ROW_SPEED:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             step = 1;
         } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
@@ -1024,13 +1024,13 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             menu->fields.i[6] = 10;
         }
         break;
-    case 7:
+    case EVT_MOTION_ROW_USE_SECOND:
         if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
             (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT)) {
             menu->fields.i[2] = menu->fields.i[2] == 0;
         }
         break;
-    case 8:
+    case EVT_MOTION_ROW_SECOND_MOTION_NO:
         if (type == 0) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
                 if (menu->fields.i[3] < count - 1) {
@@ -1061,13 +1061,13 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             }
         }
         break;
-    case 9:
+    case EVT_MOTION_ROW_SECOND_LOOP:
         if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
             (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT)) {
             menu->fields.i[4] = menu->fields.i[4] == 0;
         }
         break;
-    case 10:
+    case EVT_MOTION_ROW_SECOND_HOKAN:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             step = 1;
         } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
@@ -1081,7 +1081,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
             menu->fields.i[5] = 0;
         }
         break;
-    case 11:
+    case EVT_MOTION_ROW_SECOND_SPEED:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             step = 1;
         } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
@@ -1675,7 +1675,7 @@ s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu)
             menu->clipboardArea.key = max;
         }
         break;
-    case 2:
+    case EVT_CONDITION_ROW_COMPARE_VALUE:
         switch (menu->clipboardArea.source) {
         case 0:
             max = 10;
@@ -1708,7 +1708,7 @@ s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu)
             menu->clipboardArea.expected = max;
         }
         break;
-    case 3:
+    case EVT_CONDITION_ROW_GLOBAL_FLAG_TYPE:
         if (menu->clipboardArea.source == EVT_COND_SOURCE_GLOBAL_FLAG) {
             s32 bank;
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
@@ -1734,7 +1734,7 @@ s32 evtMenuConditionPage(s32 column, s32 row, EvtEventWork* menu)
             menu->conditionPageField--;
         }
     } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) {
-        if (menu->conditionPageField >= 3) {
+        if (menu->conditionPageField >= EVT_CONDITION_ROW_GLOBAL_FLAG_TYPE) {
             menu->conditionPageField = 0;
         } else {
             menu->conditionPageField++;
@@ -5160,7 +5160,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
 
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "MOVETYPE   ");
-        if (menu->fields.i[0] == 2) {
+        if (menu->fields.i[0] == EVT_UNIT_POS_DIRECT) {
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
@@ -5174,7 +5174,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
 
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, "SPEED     ");
-        if (menu->fields.i[0] == 2) {
+        if (menu->fields.i[0] == EVT_UNIT_POS_DIRECT) {
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
@@ -5197,7 +5197,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
         if (menu->fields.i[3] > 1) {
             menu->fields.i[3] = 0;
         }
-        if (menu->fields.i[0] == 2) {
+        if (menu->fields.i[0] == EVT_UNIT_POS_DIRECT) {
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
@@ -5214,7 +5214,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
         if (menu->fields.i[4] > 1) {
             menu->fields.i[4] = 0;
         }
-        if (menu->fields.i[0] == 2) {
+        if (menu->fields.i[0] == EVT_UNIT_POS_DIRECT) {
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sMovementUnavailable);
         } else {
@@ -5246,7 +5246,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
 
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText(column * 12, y, depth, 0, sFootstepLabel);
-        if (menu->fields.i[0] == 2) {
+        if (menu->fields.i[0] == EVT_UNIT_POS_DIRECT) {
             depth = evtMenuLayerDepth(menu->layer);
             evtMenuDrawText((column + 12) * 12, y, depth, style, sFootstepDisabled);
         } else {
@@ -5300,7 +5300,7 @@ s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
     switch (menu->selectedField) {
     case 0:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
-            if (menu->fields.i[0] < 2) {
+            if (menu->fields.i[0] < EVT_UNIT_POS_DIRECT) {
                 menu->fields.i[0]++;
             } else {
                 menu->fields.i[0] = 0;
@@ -5314,7 +5314,7 @@ s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
         }
         break;
     case 1:
-        if (menu->fields.i[0] != 2) {
+        if (menu->fields.i[0] != EVT_UNIT_POS_DIRECT) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
                 if (menu->fields.i[1] <= 0) {
                     menu->fields.i[1]++;
@@ -5333,7 +5333,7 @@ s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
         }
         break;
     case EVT_DIRECT_MOVE_ROW_SPEED:
-        if (menu->fields.i[0] != 2) {
+        if (menu->fields.i[0] != EVT_UNIT_POS_DIRECT) {
             if (menu->fields.i[1] == 0) {
                 if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
                     if (menu->fields.i[2] < 99) {
@@ -5361,14 +5361,14 @@ s32 evtMenuDirectMovePage(s32 column, s32 row, EvtEventWork* menu)
         }
         /* fall through */
     case EVT_DIRECT_MOVE_ROW_LOOP:
-        if (menu->fields.i[0] != 2 &&
+        if (menu->fields.i[0] != EVT_UNIT_POS_DIRECT &&
             ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
              (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT))) {
             menu->fields.i[3] = menu->fields.i[3] == 0;
         }
         break;
     case EVT_DIRECT_MOVE_ROW_MUSI_STOP:
-        if (menu->fields.i[0] != 2 &&
+        if (menu->fields.i[0] != EVT_UNIT_POS_DIRECT &&
             ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
              (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT))) {
             menu->fields.i[4] = menu->fields.i[4] == 0;

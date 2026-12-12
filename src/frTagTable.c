@@ -840,7 +840,6 @@ u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
 /* With flag 0x185 set, mark a pending command changed, store the wait tag and decoded frame delay (negative
  * becomes zero), and set FRFONT_STATE_AUTO_ADVANCE_VOICE. Otherwise leave the layout and flags alone. Return 0 in
  * both cases. */
-// Provisional name: tag 0x47 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (with the auto-advance option on, the page advances when the ...) is read from the body, not seen
 // FUN_003AF660
 u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
 {

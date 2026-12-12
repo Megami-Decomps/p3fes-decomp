@@ -44,7 +44,7 @@ typedef struct BrpParamWork
     s32 unlockedSkillIndex;         // 0x3730
     u32 unlockedSkillLevel;         // 0x3734
     s32 fontCount;                  // 0x3738
-    s32 state;                      // 0x373c
+    s32 statGainFadeFrame;          // 0x373c
     s32 frame;                      // 0x3740
     s32 timer;                      // 0x3744
     u8 pad_3748[0x08];              // 0x3748

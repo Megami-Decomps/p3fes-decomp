@@ -192,6 +192,9 @@ typedef enum FclMenuRowFlags
     FCL_MENU_ROW_UNAVAILABLE = 0x1
 } FclMenuRowFlags;
 
+#define FCL_MONEY_CMD_FADE_IN_SECOND  2
+#define FCL_MONEY_CMD_FADE_OUT_SECOND 3
+
 typedef enum FclMoneyFadeFlags
 {
     FCL_MONEY_FADE_IN_FIRST   = 0x1,
@@ -248,6 +251,14 @@ typedef enum FclRequestMessageSlot
     FCL_REQUEST_SLOT_REWARD_ITEM_ID       = 7,
     FCL_REQUEST_SLOT_REWARD_NAME_COLUMN   = 8
 } FclRequestMessageSlot;
+
+/* Additional FclRequestMessageSlot indices. */
+#define FCL_REQUEST_SLOT_REWARD_NAME  5
+#define FCL_REQUEST_SLOT_REWARD_COUNT 6
+#define FCL_REQUEST_SLOT_FEE_BASE     9
+#define FCL_REQUEST_SLOT_END_MONTH    10
+#define FCL_REQUEST_SLOT_END_DAY      11
+#define FCL_REQUEST_SLOT_SORT_KEY     12
 
 typedef enum FclRequestPanel
 {

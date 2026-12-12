@@ -351,8 +351,8 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
             {
                 RwRenderStateSet(6, 1);
                 RwRenderStateSet(8, 1);
-                RpSkyRenderStateSet(2, (void*)0x44);
-                RpSkyRenderStateSet(3, (void*)0x72001);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x72001);
                 if (item->kind == K_CLUMP_MAT_DUAL_PASS)
                 {
                     ((FldFrameRenderable*)item->object)->renderCallBack(item->object);
@@ -363,20 +363,20 @@ void K_FldFrame_DrawSortedTransNodes(KClumpNodeList* list)
                 {
                 case K_CLUMP_MAT_DUAL_PASS:
                 {
-                    RpSkyRenderStateSet(2, (void*)0x44);
-                    RpSkyRenderStateSet(3, (void*)0x717fb);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 }
                     break;
                 case K_CLUMP_MAT_ALPHA42:
                 {
-                    RpSkyRenderStateSet(2, (void*)0x42);
-                    RpSkyRenderStateSet(3, (void*)0x71801);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x42);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
                 }
                     break;
                 case K_CLUMP_MAT_ALPHA48:
                 {
-                    RpSkyRenderStateSet(2, (void*)0x48);
-                    RpSkyRenderStateSet(3, (void*)0x71801);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
                 }
                     break;
                 }

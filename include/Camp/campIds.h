@@ -335,4 +335,9 @@ typedef enum CampSystemMessage
     CAMP_SYSTEM_MSG_RETURN_TO_TITLE                 = 7
 } CampSystemMessage;
 
+#define CAMP_STATUS_RENDER_STEADY 2
+
+/* Hero equipment slots, excluding overflow. */
+#define CAMP_EQUIPMENT_SLOT_CAPACITY 0x12c
+
 #endif

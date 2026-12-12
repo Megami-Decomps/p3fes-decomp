@@ -167,7 +167,7 @@ typedef struct BcmPanel
     u32 curTab;            // 0x463c
     u32 prevTab;           // 0x4640
     u32 overlayKind;       // 0x4644. Kind of the extra panel drawn over the list: 0 none (or the overlay closing), 1 overlay list (tactics / support), 3 confirmed skill bar, 4 confirmed item bar; the value 2 is only compared, never stored; it is also the tag of the BcmPanelSingle union.
-    u32 overlayCloseState;          // 0x4648 // Provisional name: only -1 and 1 are ever stored while 2 is tested but never stored, so 'close state' is a reading of the tests
+    u32 overlayCloseState;          // 0x4648
     u32 cursorFrame;       // 0x464c. Frame of the selection cursor move (modes 1, 2 and 8): bcmPanelDraw counts it up to 4, the cursor moves (bcmPanelMoveCursorDown / 002227b0 / 00222870) reset it to 0; motion = frame / 4
     u32 transitionFrame;   // 0x4650. Frame of a tab/panel transition (mode 3): bcmPanelDraw counts it up to 3, every transition start (bcmPanelOpenItemList / 00222a60 / 00222ed0 / 00222fa0 / 00224660) resets it to 0; fade = frame / 3
     u32 pad_4654;          // 0x4654

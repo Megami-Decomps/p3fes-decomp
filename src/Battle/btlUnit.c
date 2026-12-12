@@ -218,8 +218,8 @@ typedef struct BtlUnitPacketColorFade
     BtlUnit* unit; // 0x00
     u32 startCol;  // 0x04
     u32 targetCol; // 0x08
-    s16 startFrame;     // 0x0c
-    s16 duration;     // 0x0e
+    s16 alphaDuration; // 0x0c
+    s16 rgbDuration;   // 0x0e
     u8 mode;       // 0x10
     u8 flags;      // 0x11
     s16 counter;   // 0x12
@@ -3406,24 +3406,24 @@ u32 btlUnitUpdateColorFadePacket(void* work)
        registers unchanged for other mode values. */
     switch (packet->mode) {
     case 1:
-        alphaDuration = packet->startFrame;
+        alphaDuration = packet->alphaDuration;
         alphaStart = 0;
-        rgbDuration = packet->duration;
+        rgbDuration = packet->rgbDuration;
         rgbStart = alphaDuration + 1;
         end = rgbDuration + alphaDuration;
         break;
     case BTLUNIT_COLORFADE_RGB_THEN_ALPHA:
-        rgbDuration = packet->duration;
+        rgbDuration = packet->rgbDuration;
         rgbStart = 0;
-        alphaDuration = packet->startFrame;
+        alphaDuration = packet->alphaDuration;
         alphaStart = rgbDuration + 1;
         end = rgbDuration + alphaDuration;
         break;
     case 3:
     case 4:
-        alphaDuration = packet->startFrame;
+        alphaDuration = packet->alphaDuration;
         alphaStart = 0;
-        rgbDuration = packet->duration;
+        rgbDuration = packet->rgbDuration;
         rgbStart = 0;
         if (rgbDuration < alphaDuration) {
             end = alphaDuration;
@@ -3495,7 +3495,7 @@ void btlUnitDestroyColorFadePacket(void* work)
 }
 
 // FUN_00285D30
-BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags)
+BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 alphaDuration, s16 rgbDuration, u8 mode, u8 flags)
 {
     BtlPacket* packet;
     BtlUnitColorWork* work;
@@ -3507,8 +3507,8 @@ BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 star
     work = (BtlUnitColorWork*)packet->workData;
     work->unit = unit;
     work->targetColor = targetColor;
-    work->startFrame = startFrame;
-    work->duration = duration;
+    work->alphaDuration = alphaDuration;
+    work->rgbDuration = rgbDuration;
     work->mode = mode;
     work->flags = flags;
 
@@ -5308,8 +5308,8 @@ void btlUnitDrawFrontModels(void)
             {
                 if (first)
                 {
-                    RpSkyRenderStateSet(2, (void*)0x44);
-                    RpSkyRenderStateSet(3, (void*)0x717fb);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                     RwRenderStateSet(7, 2);
                     RwRenderStateSet(0xe, 0);
                     RwRenderStateSet(6, 0);

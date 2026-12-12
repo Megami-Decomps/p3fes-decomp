@@ -2116,7 +2116,7 @@ void K_BuildRotatedXzQuad(RwV3d* vertices, const RwV3d* translation,
     matrix->pos.x = 0.0f;
     matrix->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
 
-    RwMatrixRotate(matrix, (&axis), angle, 2);
+    RwMatrixRotate(matrix, (&axis), angle, rwCOMBINEPOSTCONCAT);
     RwV3dTransformPoints(vertices, vertices, 4, matrix);
     RwMatrixDestroy(matrix);
     for (i = 0; i < 4; i++)
@@ -2291,7 +2291,7 @@ void K_VPad_CreateHbnResources(HbnHeader* header)
                 }
             }
         }
-        if (header->version < 0x10003)
+        if (header->version < HBN_HIT_OLD_VERSION_CUTOFF)
         {
             K_SceneDraw_ShowDebugText(0, 0, 0x184, "CAUTION!! READ OLD VER HIT DATA");
         }
@@ -2990,8 +2990,8 @@ void AfPackDraw(RuntimeListNode* pack)
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     for (i = 0; i < pack->input->sectionCount; i++)
     {
-        RpSkyRenderStateSet(2, (void*)0x48);
-        RpSkyRenderStateSet(3, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         frame = pack->renderObjects[i].atomic->object.object.parent;
         if ((pack->resets[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
         {

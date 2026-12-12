@@ -596,7 +596,6 @@ void fmGslContMessageBandDrawNoop(u32 mode, u32 a, u32 b)
   return;
 
 }
-// Provisional name: role read from the body and callers (Boot initialisation of the message and font systems: current message ...), no retail string names it
 // FUN_003B4EE0
 void fmGslContBootInitMessageSystems(void)
 {

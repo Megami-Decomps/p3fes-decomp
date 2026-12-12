@@ -23,7 +23,7 @@ s16 btlBossGetEnemySkillLeadBlendFrames(BtlUnit* unit);
 u32 btlBossFlagPairOk(BtlUnit* first, BtlUnit* second);
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter);
 void btlScreenFadeDrawFan(f32 scale, const RwRGBA* centerColor, const RwRGBA* edgeColor, s32 blendMode, s32 testMode);
-BtlPacketUpdateFunc btlBossSelectActionPacket(s16 param);
+BtlPacketUpdateFunc btlBossSelectActionPacket(s16 skillId);
 u32 btlBossPlaceUnits(void);
 
 u32 btlBossRunEnemyDeadHook(void);

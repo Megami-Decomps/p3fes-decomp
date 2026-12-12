@@ -2159,7 +2159,7 @@ u32 K_Cmd_WAIT_TIME_LIMIT_GAME_OVER()
             return false;
         }
 
-        scrCreateTaskFromScriptMemory(10, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
+        scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
         scrSetIntReturnVal(2);
         return true;
     }

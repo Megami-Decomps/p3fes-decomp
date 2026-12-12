@@ -1110,7 +1110,7 @@ u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     position.y += datPsModelGetOffsetY(0, fusionId);
     position.z += datPsModelGetOffsetZ(0, fusionId);
     RwMatrixRotate(&matrix, &axis, 180.0f, 0);
-    RwMatrixTranslate(&matrix, &position, 2);
+    RwMatrixTranslate(&matrix, &position, rwCOMBINEPOSTCONCAT);
     RwMatrixMultiply(&matrix, &matrix, cameraMatrix);
     mdlTransform(item->object, &matrix, 0);
     mdlScale(item->object, &scale, 1);
@@ -1594,9 +1594,9 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
     if (work->pool->frame == 0) {
         H_Snd_PlayFile(HSND_CHANNEL_EVENT_ADX, "SOUND2/EVENT/EVE_177.ADX");
         K_Scene_SetFieldResVisible(1, 1);
-        SceneDraw_SetResVisible(0xc00, 1);
-        SceneDraw_SetResVisible(0xc01, 1);
-        SceneDraw_SetResVisible(0xc02, 1);
+        SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELNPC), 1);
+        SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(1, RESRC_TYPE_MODELNPC), 1);
+        SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(2, RESRC_TYPE_MODELNPC), 1);
         printf(gFclFieldVisibleFormat, gFclFieldVisibleFile, 0x22);
         printf(gFclFieldVisibleText);
         H_Dbprt_FmtLog(gFclFieldVisibleLog);
@@ -2053,8 +2053,8 @@ void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(1, mesh->texture->raster);
-    RpSkyRenderStateSet(2, (void *)0x48);
-    RpSkyRenderStateSet(3, (void *)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x71801);
     if ((mesh->flags & 1) != 0) {
         cameraMatrix = &((RwFrame *)kwlnGetMainCamera()->object.object.parent)->modelling;
         RwMatrixMultiply(&matrix, mesh->matrix, cameraMatrix);

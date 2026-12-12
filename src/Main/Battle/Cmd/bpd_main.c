@@ -168,8 +168,8 @@ void bpdDraw(void)
         frame = bpTexGetFrame(texture, 0x4c);
         raster = bpTexGetFrameRaster(frame);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         for (index = 0; index < work->count; index++)
         {
             entry = &work->entries[index];
@@ -179,7 +179,6 @@ void bpdDraw(void)
     }
 }
 
-// Provisional name: 'slots' = the ten down-marker quads (atlas 1 frame 0x4c): sets them once the panel archive is loaded; the word 'Load' is the call site's (after the archive finished)
 // FUN_00253410
 void bpdLoadSlots(void)
 {

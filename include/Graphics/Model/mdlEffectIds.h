@@ -123,8 +123,10 @@ typedef enum BtlEplFadePhase
 #define TLP_FLAG_LOOP        0x1 /* the frame time wraps (frame % total), else it clamps to the last frame */
 #define TLP_FLAG_DOUBLE_SIZE 0x4 /* Provisional name: the P4 "Tlp" prefix cannot be checked in P3 (no TLP0 magic test); the effect (scale 2.0 instead of 1.0) is read. result->scale = 2.0f, else 1.0f */
 
-/* The index of gEffectTextures (effect/be_%04d.tmx = index + 1, 22 textures loaded by mdlEffectInit) that the effect creators fetch with mdlEffectGetTexture. Both carry a `Provisional name` tag; the other
- * indices (0x12 / 0x13 / 1 ...) have no proposal. */
+/* gEffectTextures holds 22 textures loaded by mdlEffectInit.
+ * The filename is effect/be_%04d.tmx with the slot index plus one. */
+#define MDL_EFFECT_TEX_BE_0019 18
+#define MDL_EFFECT_TEX_BE_0020 19
 #define MDL_EFFECT_TEX_WIND_DEFAULT 0x14 /* Provisional name: texture 0x14 is the fallback of three wind creators: "wind" and "default" rest on those callers. the strip texture the funnel / falling funnel / spiral wind creators use when the source supplies none */
 #define MDL_EFFECT_TEX_DISTORT      0x15 /* Provisional name: one reader (DistortParticleProjectRecords): "distort" is that function's family. the distortion quad texture of DistortParticleProjectRecords */
 
@@ -171,6 +173,10 @@ typedef enum RingKind
 
 /* RpGeometry.lockedSinceLastInst: the mesh index data changed. */
 #define EFF_GEOMETRY_LOCK_MESH 0x1
+
+/* RpGeometryLock components. */
+#define MDL_EFFECT_LOCK_VERTICES 2
+#define MDL_EFFECT_LOCK_PRELIGHT 8
 
 /* PTank access, data streams and instance update bits are separate words. */
 #define EFF_PTANK_LOCK_WRITE 0x40000000

@@ -266,7 +266,6 @@ void itfPnlSetColor(ItfMesFrameTask* frame, s32 r, s32 g, s32 b, s32 a)
     }
 }
 
-// Provisional name: role read from the body and callers (Draws a frame (its kind's draw hook)), no retail string names it
 // FUN_003A9080
 void itfPnlDraw(ItfMesFrameTask* frame, s32 unused)
 {
@@ -2209,7 +2208,6 @@ s32 itfMesCmdInsertItemByCategory(u32 value, ItfMesCmdCtx* ctx)
 #pragma push
 /* Removing this loses itfMesCmdRequestBust (MATCH nd0 -> MISMATCH nd227) - measured. */
 #pragma opt_common_subs off
-// Provisional name: tag 0x1f is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (requests a character bust display (type, entry, layer, mode)) is read from the body, not seen
 // FUN_003ADB80
 u32 itfMesCmdRequestBust(u32 unused, ItfMesCmdCtx* ctx)
 {

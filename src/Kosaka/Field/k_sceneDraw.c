@@ -2177,8 +2177,8 @@ void* K_SceneDraw_UpdateKskWindowTask(KwlnTask* task)
     {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         ((KWindowRenderData*)work->renderData)->renderHook(((KWindowRenderData*)work->renderData));
     }
     return KWLNTASK_CONTINUE;
@@ -2665,8 +2665,8 @@ void* K_SceneDraw_UpdateKskListBoxTask(KwlnTask* task)
                 RpGeometryUnlock(((KWindowRenderData*)manager->renderData)->layout);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
-                RpSkyRenderStateSet(2, (void*)0x44);
-                RpSkyRenderStateSet(3, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 ((KWindowRenderData*)manager->renderData)->renderHook((KWindowRenderData*)manager->renderData);
             }
             K_SceneDraw_DrawKskListBoxEntries(task);

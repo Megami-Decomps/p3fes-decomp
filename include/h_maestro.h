@@ -199,6 +199,9 @@ void H_Maestro_DrawCutInFrame(KwlnTask* task);
 void H_Maestro_Rewind(KwlnTask* task);
 void H_Maestro_SetRewindAtEnd(KwlnTask* task, u32 value);
 void H_Maestro_SetNoDeltaTime(KwlnTask* task, u32 noDeltaTime);
+
+#define CAMP_FONT_I_FONT02B 2
+
 void H_Maestro_LoadCampFontSprites(void);
 void* H_Maestro_GetCampFontSpritePack(s32 font);
 void H_Maestro_DrawTexturedRect(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height,

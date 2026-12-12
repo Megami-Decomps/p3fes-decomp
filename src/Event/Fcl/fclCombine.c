@@ -309,8 +309,8 @@ NmNode* fclCombineRootNodeStart(FclCombineMain* owner)
     if (owner != 0) {
         owner->nodes[FCL_NODE_ROOT - 1] = node;
     }
-    fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 4, FCL_PANEL_ENTER);
-    fclCombinePlayScreenPanel(owner, 10, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_ROOT, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(owner, FCL_FUSION_PRESET_ROOT_PAIR, FCL_PANEL_ENTER);
     return node;
 }
 
@@ -325,7 +325,7 @@ s32 fclCombineRootNodeTakeResult(FclCombineMain* owner)
         return -1;
     }
     if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
-        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 4, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_ROOT, FCL_PANEL_EXIT);
         work = (s32*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_ROOT - 1] = 0;
         return *work;
@@ -370,10 +370,10 @@ NmCallback fclCombineRootNodeUpdate(NmContext* ctx, NmNode* node)
     if (temp != -1) {
         work->result = temp - 1;
         fclCombineRootListClose(work->list);
-        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 10, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_ROOT_PAIR, FCL_PANEL_EXIT);
     } else if (fclCombineRootListPollCancel(work->list) != 0) {
         work->result = 6;
-        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 10, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_ROOT_PAIR, FCL_PANEL_EXIT);
     }
     return 0;
 }
@@ -816,9 +816,9 @@ s32 fclCombineSpreadNodeDestroy(NmContext* ctx, NmNode* node)
 static inline void fclCombineSetFieldVisible(u32 visible)
 {
     K_Scene_SetFieldResVisible(visible, 1);
-    SceneDraw_SetResVisible(0xc00, visible);
-    SceneDraw_SetResVisible(0xc01, visible);
-    SceneDraw_SetResVisible(0xc02, visible);
+    SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(0, RESRC_TYPE_MODELNPC), visible);
+    SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(1, RESRC_TYPE_MODELNPC), visible);
+    SceneDraw_SetResVisible(RESRC_MAKE_TYPEID(2, RESRC_TYPE_MODELNPC), visible);
 }
 
 /* These diagnostics use separate text and log objects in retail. */
@@ -1288,7 +1288,7 @@ NmNode* fclCombineHelpNodeStart(FclCombineMain* owner)
     if (owner != 0) {
         owner->nodes[FCL_NODE_HELP - 1] = node;
     }
-    fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_ENTER);
+    fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_ENTER);
     return node;
 }
 
@@ -1305,7 +1305,7 @@ s32 fclCombineHelpNodeTakeResult(FclCombineMain* owner)
     if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
         work = (s32*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_HELP - 1] = 0;
-        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_EXIT);
+        fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_EXIT);
         return *work;
     }
     return -1;
@@ -1385,7 +1385,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
-            fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_EXIT);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_EXIT);
             fclRowMenuPlayTopicSelectedPanels(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
             sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
@@ -1408,7 +1408,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             work->flags = 3;
-            fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 7, FCL_PANEL_ENTER);
+            fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_ENTER);
             fclRowMenuPlayTopicDonePanels(work->task);
         }
         break;

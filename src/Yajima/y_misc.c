@@ -111,7 +111,6 @@ extern u32 K_Support_FieldHasMinimap(void);
 extern void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask* task);
 extern RwTexture *gSmapTexture[9];
 
-extern s8 gYFollowerQueue[3];
 KwlnTask* gYTimerTask;
 extern Model* gLmapModelsA[];
 extern Model* gLmapModelsB[];
@@ -1245,8 +1244,8 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(1, work->texture->raster);
         RwRenderStateSet(2, 3);
-        RpSkyRenderStateSet(2, (void *)0x44);
-        RpSkyRenderStateSet(3, (void *)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717fb);
     } else if (work->renderMode == 1) {
         RwRenderStateSet(6, 1);
         RwRenderStateSet(7, 2);
@@ -1257,8 +1256,8 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(1, work->texture->raster);
         RwRenderStateSet(2, 3);
-        RpSkyRenderStateSet(2, (void *)0x44);
-        RpSkyRenderStateSet(3, (void *)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717fb);
     } else if (work->renderMode == 2) {
         RwRenderStateSet(6, 1);
         RwRenderStateSet(7, 2);
@@ -1269,8 +1268,8 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(1, work->texture->raster);
         RwRenderStateSet(2, 3);
-        RpSkyRenderStateSet(2, (void *)0x48);
-        RpSkyRenderStateSet(3, (void *)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x71801);
     }
     if (work->hidden == 1) {
         return KWLNTASK_CONTINUE;
@@ -1758,8 +1757,8 @@ void Y_Misc_DrawTmxQuad(float depth, u32 packedRgba, float x, float y, int width
   RwRenderStateSet(0xb, 6);
   RwRenderStateSet(10, 5);
   RwRenderStateSet(2, 4);
-  RpSkyRenderStateSet(2, (void *)0x48);
-  RpSkyRenderStateSet(3, (void *)0x71801);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x71801);
 
   positions[0][0] = x;
   positions[0][1] = y;
@@ -3888,7 +3887,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
 // FUN_00431630
 void Y_Misc_DestroyNpcThinkProcTask(KwlnTask *task)
 {
-    gUnitSlotFlag[((YUnitWork *)task->workData)->unitIndex] = 0;
+    gYFollowerQueue[((YUnitWork *)task->workData)->unitIndex - 1] = 0;
     RwFree(task->workData);
 }
 
@@ -3932,7 +3931,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     work->unused0107 = 0;
     work->unused0108 = 0;
     work->dispersed = 0;
-    gUnitSlotFlag[work->unitIndex] = 0;
+    gYFollowerQueue[work->unitIndex - 1] = 0;
     work->paused = 0;
     work->combatOrder = gYFollowerCombatOrder;
     work->scriptRequested = 0;
@@ -4795,7 +4794,7 @@ void Y_Misc_BuildFollowerRoute(KwlnTask *task)
 /* The sole retail caller (0x434824) prepares a0-a3 before f12. */
 /* Point a follower should walk to to stand `distance` units from the target, offset sideways by its formation
  * slot. From the point `from`, steps towards `to` until `distance` away, then adds a sideways offset (cross
- * product with the up axis) by the formation slot gUnitSlotFlag[unitIndex]: 1 -> +20, 2 -> -40, 3 -> +60 units. */
+ * product with the up axis) by the formation slot gYFollowerQueue[unitIndex - 1]: 1 -> +20, 2 -> -40, 3 -> +60 units. */
 // Provisional name: run (c4-blk 16 calls, c4-pty / c4-ord 2 + 2): output = to + unit(from - to) * distance (125.0; from-to lengths 213.7..5411.8) plus a sideways offset of exactly +20.0 world units and 0 along the line in every call (formation slot 1 only), as the body reads; the -40 and +60 offsets of slots 2 / 3 were not seen, so 'Formation' (slot-dependent offsets) is witnessed for one slot
 // FUN_004344F0
 void Y_Misc_ComputeFollowerFormationPoint(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 distance)
@@ -4831,7 +4830,7 @@ void Y_Misc_ComputeFollowerFormationPoint(YVec3f* output, KwlnTask* task, YVec3f
         delta.x = radial.y * axis.z - radial.z * axis.y;
         delta.y = radial.z * axis.x - radial.x * axis.z;
         delta.z = radial.x * axis.y - radial.y * axis.x;
-        formationSlot = gUnitSlotFlag[work->unitIndex];
+        formationSlot = gYFollowerQueue[work->unitIndex - 1];
         switch (formationSlot) {
         case 1:
             radial.x = delta.x * 20.0f;
@@ -4930,7 +4929,7 @@ u32 Y_Misc_MoveFollowerToFormation(KwlnTask *task, const YVec3f *heroPosition, f
         delta.z = work->goal.z - position.z;
         length = RwV3dNormalize(&delta, &delta);
         if (!(length < catchUpRadius)) {
-            switch (gUnitSlotFlag[work->unitIndex]) {
+            switch (gYFollowerQueue[work->unitIndex - 1]) {
             case 1:
                 radial.x = 150.0f * delta.x;
                 radial.y = 150.0f * delta.y;
@@ -5577,7 +5576,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         RwV3d heroPos;
         RwV3d otherPos;
 
-        gUnitSlotFlag[work->unitIndex] = 0;
+        gYFollowerQueue[work->unitIndex - 1] = 0;
         body = work->body;
         heroPos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
         otherPos = mdlGetMatrix(gFldUnitsPc[1].mdl)->pos;
@@ -5588,7 +5587,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         withinHero = K_FldEvent_IsUnitWithinDistOfHero(body, 800.0f) != 0;
         if (withinHero == 1) {
             K_FldFrame_SetMovePathMode(work->body->moverTask, 0);
-            gUnitSlotFlag[work->unitIndex] = work->unitIndex;
+            gYFollowerQueue[work->unitIndex - 1] = work->unitIndex;
             K_FldFrame_ClearMovePoints(work->body->moverTask);
             work->goal = mdlGetMatrix(work->mainModel->mdl)->pos;
             work->followState = 8;
@@ -5662,7 +5661,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         RwV3d heroPos;
         RwV3d otherPos;
 
-        gUnitSlotFlag[work->unitIndex] = 0;
+        gYFollowerQueue[work->unitIndex - 1] = 0;
         body = work->body;
         heroPos = mdlGetMatrix(gFldUnitsPc[0].mdl)->pos;
         otherPos = mdlGetMatrix(gFldUnitsPc[1].mdl)->pos;
@@ -5684,7 +5683,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         break;
     }
     case Y_FOLLOW_FILE_CHECK:
-        switch (gUnitSlotFlag[work->unitIndex]) {
+        switch (gYFollowerQueue[work->unitIndex - 1]) {
         case 1: {
             RwV3d delta;
             RwV3d heroPos;
@@ -5749,7 +5748,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         }
         break;
     case Y_FOLLOW_FILE_MOVE:
-        switch (gUnitSlotFlag[work->unitIndex]) {
+        switch (gYFollowerQueue[work->unitIndex - 1]) {
         case 1: {
             RwV3d *selfPos;
             RwV3d heroPos;
@@ -6798,7 +6797,7 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
                     if (work->scriptTask != 0) {
                         work->scriptTask = 0;
                     }
-                    work->scriptTask = scrCreateTaskFromHeader(0xA, gFldUnitsPc[work->unitIndex].scrMemory, work->scriptProcIndex);
+                    work->scriptTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldUnitsPc[work->unitIndex].scrMemory, work->scriptProcIndex);
                     scrSetUserData(work->scriptTask, &gFldUnitsPc[work->unitIndex]);
                     K_FldFrame_SetMoverUpdateMode(work->body->moverTask, 1);
                     if ((s16)mdlAnimGetId(work->mainModel->mdl, 0) == K_Support_GetRunAnimId(gFldUnitsPc[work->unitIndex].charId)) {
@@ -6833,7 +6832,7 @@ void Y_Misc_UpdateFollowerReport(KwlnTask *task)
                     break;
                 }
             } else {
-                script = scrCreateTaskFromScriptMemory(0xA, gFldUnitsPc[work->unitIndex].scrMemory, gFldUnitsPc[work->unitIndex].scrSize, work->scriptProcIndex);
+                script = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldUnitsPc[work->unitIndex].scrMemory, gFldUnitsPc[work->unitIndex].scrSize, work->scriptProcIndex);
                 scrSetUserData(script, &gFldUnitsPc[work->unitIndex]);
                 work->scriptRequested = 0;
                 return;

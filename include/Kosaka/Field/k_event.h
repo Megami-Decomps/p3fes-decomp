@@ -7,6 +7,8 @@
 #include "Battle/btlStartInfo.h"
 #include "Kosaka/Field/k_fldCamera.h"
 
+#define FLD_DORM_TALK_BASE_ANIM_LIMIT 4
+
 typedef struct KwlnTask KwlnTask;
 typedef struct ResrcModelChar ResrcModelChar;
 typedef struct ResrcModelNpc ResrcModelNpc;

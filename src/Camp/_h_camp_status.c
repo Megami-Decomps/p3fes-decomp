@@ -1552,7 +1552,7 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
     switch (work->state) {
     case 0:
         if (h_campRequestRootMenuTransition(sCampMenuTask, CAMP_PAGE_STATUS_PERSONA) != 0) {
-            work->child = h_campPersonaCreateDispCtlDrawTask(task, 0x18bf, 100.0f, datGetPersonaId(PC_HERO), -1);
+            work->child = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_ETC_DRAW, 100.0f, datGetPersonaId(PC_HERO), -1);
             work->state = 1;
         }
         break;
@@ -4348,7 +4348,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             work->resources[0] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_SHEET, &fileSize));
             work->resources[1] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_PANEL, &fileSize));
             work->resources[2] = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd, CAMP_PAGE_PAK_HELP, &fileSize));
-            work->child = h_campPersonaCreateDispCtlDrawTask(task, 0x18bf, 100.0f, work->personaIds[0], -1);
+            work->child = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_ETC_DRAW, 100.0f, work->personaIds[0], -1);
             work->state = CAMP_PERSONA_LIST_WAIT_SPRITES;
         }
         break;

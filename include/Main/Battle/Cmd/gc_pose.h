@@ -247,7 +247,7 @@ void gcPoseUnregister(void* node);
 void gcPoseMarkDirty(void* node);
 void gcPoseUpdate(void* camera);
 void gcPoseStopTranslation(GcPosePositionController* pose);
-void gcPoseStartLinearTranslation(GcPosePositionController* pose, RwV3d* acceleration, int frames);
+void gcPoseStartLinearTranslation(GcPosePositionController* pose, RwV3d* target, int frames);
 u32 gcPoseIsTranslating(GcPosePositionController* pose);
 
 void gcPoseStopMotion(GcPoseController *pose);

@@ -9,7 +9,7 @@ u32 sflRootIsCardLoading(KwlnTask *task);
 void sflRootBeginCardFadeOut(KwlnTask *task);
 u32 sflRootIsCardFadeOutPending(KwlnTask *task);
 void sflRootShowCardWarning(void);
-u32 sflRootIsCardSceneIdle(KwlnTask* task);
+u32 sflRootAreCardLoadsIdle(KwlnTask* task);
 void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params);
 void sflRootShowPickedCardMessage(KwlnTask *task);
 void sflRootBuildCardList(KwlnTask *task);

@@ -1522,7 +1522,6 @@ BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 
 /* Update of packet 0x50b, created for the Persona command: when a fusion spell is available whose unlock flag is not set
  * yet it suspends Rush, opens the fusion spell message window and waits until the window is gone, then resumes Rush and
  * ends. */
-// Provisional name: 'FusionSpellMessage': the message window itself was never witnessed from this packet, the word comes from the recipe row and the unlock flag the pending check and the opener take
 // FUN_002BDCD0 MATCHING
 u32 btlEffectUpdateFusionSpellMessagePacket(void* workData)
 {
@@ -1560,7 +1559,6 @@ u32 btlEffectUpdateFusionSpellMessagePacket(void* workData)
 }
 
 /* Creates packet 0x50b (state word 0), the Persona command's fusion spell message packet. */
-// Provisional name: 'FusionSpellMessage': see btlEffectUpdateFusionSpellMessagePacket (the packet shows the fusion spell message after a persona change, never traced in a run)
 // FUN_002BDDD0
 BtlPacket* btlEffectCreateFusionSpellMessagePacket(void)
 {

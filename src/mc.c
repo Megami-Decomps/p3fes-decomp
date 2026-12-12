@@ -800,22 +800,22 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
         case MC_PHASE_BEGIN_CARD_CHECK:
             work->phase = 3;
             mcStartOperation(work, MC_OP_CHECK_CARD);
-            mcPlayWindowPanelMotion(work, 5, 0);
+            mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 0);
         case MC_PHASE_STEP_CARD_CHECK:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
                     work->phase = 4;
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     break;
                 case MC_OP_RESULT_RECHECK:
                     work->phase = 2;
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     break;
                 case MC_OP_RESULT_ERROR:
                     work->phase = 1;
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     break;
             }
             break;
@@ -827,8 +827,8 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             work->phase = 6;
             H_Memcard_SetAbort();
             nmCmdListUnlockInput(work->list);
-            mcPlayWindowPanelMotion(work, 6, 0);
-            mcPlayWindowPanelMotion(work, 4, 0);
+            mcPlayWindowPanelMotion(work, MC_MOTION_LIST_GROUP, 0);
+            mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 0);
         case MC_PHASE_SELECT_SLOT:
             if (nmCmdListGetConfirmed(work->list) != 0)
             {
@@ -851,8 +851,8 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
             }
             else if (nmCmdListIsCancelled(work->list) != 0)
             {
-                mcPlayWindowPanelMotion(work, 6, 1);
-                mcPlayWindowPanelMotion(work, 4, 1);
+                mcPlayWindowPanelMotion(work, MC_MOTION_LIST_GROUP, 1);
+                mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
                 work->phase = 1;
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 break;
@@ -869,15 +869,15 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 case H_MEMCARD_RESULT_CARD_ERROR:
                     work->phase = 2;
                     nmCmdListLockInput(work->list);
-                    mcPlayWindowPanelMotion(work, 4, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
                     break;
             }
             break;
         case MC_PHASE_BEGIN_PREPARE_SLOT:
             work->phase = 8;
-            mcPlayWindowPanelMotion(work, 6, 1);
-            mcPlayWindowPanelMotion(work, 4, 1);
-            mcPlayWindowPanelMotion(work, 5, 0);
+            mcPlayWindowPanelMotion(work, MC_MOTION_LIST_GROUP, 1);
+            mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
+            mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 0);
             mcStartOperation(work, MC_OP_PREPARE_SLOT);
         case MC_PHASE_STEP_PREPARE_SLOT:
             result = mcStepOperation(work);
@@ -887,7 +887,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->phase = 9;
                     break;
                 case MC_OP_RESULT_ERROR:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 2;
                     break;
             }
@@ -904,35 +904,35 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     work->flags |= MC_WIN_SAVED;
                     break;
                 case MC_OP_RESULT_DECLINED:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 5;
                     break;
                 case MC_OP_RESULT_ERROR:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 2;
                     break;
             }
             break;
         case MC_PHASE_BEGIN_LOAD:
             work->phase = 13;
-            mcPlayWindowPanelMotion(work, 6, 1);
-            mcPlayWindowPanelMotion(work, 4, 1);
-            mcPlayWindowPanelMotion(work, 5, 0);
+            mcPlayWindowPanelMotion(work, MC_MOTION_LIST_GROUP, 1);
+            mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
+            mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 0);
             mcStartOperation(work, MC_OP_LOAD);
         case MC_PHASE_STEP_LOAD:
             result = mcStepOperation(work);
             switch (result)
             {
                 case 1:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 1;
                     break;
                 case MC_OP_RESULT_DECLINED:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 5;
                     break;
                 case MC_OP_RESULT_ERROR:
-                    mcPlayWindowPanelMotion(work, 5, 1);
+                    mcPlayWindowPanelMotion(work, MC_MOTION_ROTATED_DATA_LABEL, 1);
                     work->phase = 2;
                     break;
             }

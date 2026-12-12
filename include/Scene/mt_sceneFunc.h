@@ -4,6 +4,10 @@
 #include "Utils.h"
 #include "Scene/resrcManager.h"
 
+#define MT_ICON_EPL_03 2
+#define MT_ICON_EPL_08 7
+#define MT_ICON_EPL_18 17
+
 typedef struct KwlnTask KwlnTask;
 
 // Work data of the delayed effect release task.

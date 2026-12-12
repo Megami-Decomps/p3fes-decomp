@@ -2646,7 +2646,7 @@ void GeometryMatrixBuild(RwMatrix *matrix, void *translation, const f32 *basis, 
         vector.x = ((RwV3d *)translation)->x;
         vector.y = ((RwV3d *)translation)->y;
         vector.z = ((RwV3d *)translation)->z;
-        RwMatrixTranslate(matrix, &vector, 2);
+        RwMatrixTranslate(matrix, &vector, rwCOMBINEPOSTCONCAT);
     }
 }
 
@@ -2690,7 +2690,7 @@ void GeometryMatrixBuildCombined(RwMatrix *matrix, void *translation, const f32 
         vector.x = ((RwV3d *)translation)->x;
         vector.y = ((RwV3d *)translation)->y;
         vector.z = ((RwV3d *)translation)->z;
-        RwMatrixTranslate(matrix, &vector, 2);
+        RwMatrixTranslate(matrix, &vector, rwCOMBINEPOSTCONCAT);
     }
 }
 
@@ -11495,8 +11495,8 @@ void mdlEffectAdvanceRibbon(EffTrackRibbons *ribbons, u16 index, const RwV3d *po
 void mdlEffectCopyOriginAndLockGeometry(EffTrackRibbons *ribbons)
 {
     mdlEffectCopyCameraAt(&ribbons->origin);
-    RpGeometryLock(ribbons->ribbon->atomic->geometry, 0xA);
-    RpGeometryLock(ribbons->cap->atomic->geometry, 0xA);
+    RpGeometryLock(ribbons->ribbon->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
+    RpGeometryLock(ribbons->cap->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
 }
 
 
@@ -14263,7 +14263,7 @@ void FlashRotatingEmitQuads(u8 *effect)
         firstFrame = 0;
         births = config->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 0xa);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     direction.lane[1] = 0.0f;
@@ -14648,7 +14648,7 @@ void FlashRadialEmitQuads(FlashEffect *effect)
         firstFrame = 0;
         births = config->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 0xa);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex *)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -15031,7 +15031,7 @@ void FlashEvolvingRadialEmitQuads(FlashEffect *effect)
         firstFrame = 0;
         births = config->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 0xa);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex *)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -15484,7 +15484,7 @@ void FlashDirectionalEmitQuads(u8 *effect)
         firstFrame = 0;
         births = ((FlashParameters *)config)->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -15909,7 +15909,7 @@ void FlashTexturedEmitDirectionalQuads(u8 *effect)
         firstFrame = 0;
         births = ((FlashParameters *)config)->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -16319,7 +16319,7 @@ void FlashCenteredStripEmitQuads(u8 *effect)
         firstFrame = 0;
         births = ((FlashParameters *)config)->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -16673,7 +16673,7 @@ void FlashBoxEmitQuads(u8 *effect)
         firstFrame = 0;
         births = ((FlashParameters *)config)->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -17181,7 +17181,7 @@ void FlashAgedBoxEmitQuads(u8 *effect)
         firstFrame = 0;
         births = config->births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = (FlashVertex*)geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32*)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -17725,7 +17725,7 @@ void FlashTexturedStripEmitQuads(FlashEffect *effect)
         firstFrame = 0;
         births = config->flash.births;
     }
-    RpGeometryLock(geometryBlock->atomic->geometry, 10);
+    RpGeometryLock(geometryBlock->atomic->geometry, (MDL_EFFECT_LOCK_VERTICES | MDL_EFFECT_LOCK_PRELIGHT));
     vertices = geometryBlock->atomic->geometry->morphTarget->verts;
     colors = (u32 *)geometryBlock->atomic->geometry->preLitLum;
     zero = 0.0f;
@@ -27577,7 +27577,7 @@ void btlEplStepCameraModel(BtlEplEffect* effect)
         if (frame == 0) {
             if (params->preservePose == 0) {
                 btlCameraSetState(BTLCAMERA_STATE_NOP, NULL, 1);
-                btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
+                btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
             } else {
                 btlCameraSetState(BTLCAMERA_STATE_NOP, NULL, 0);
             }
@@ -27686,7 +27686,7 @@ void btlEplStepDarkEffect(MdlEffectDarkEffect *effect)
   parameters = effect->parameters;
   if (effect->age == 0) {
     btlCameraSetState(BTLCAMERA_STATE_NOP, NULL, 1);
-    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, 0x40);
+    btlCameraSetupActionGeometry(NULL, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     style = parameters->style;
     switch (style) {
     case 0:

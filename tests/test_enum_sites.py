@@ -584,9 +584,11 @@ class Replacer(unittest.TestCase):
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
         self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [
             5, 10, 14, 15, 16, 20, 100, 110, 1034, 2068, 2069, 2071, 2081, 2083, 2084, 2095, 2097, 2098, 2109, 3133,
-            4167, 4168, 4169, 4170, 4171, 4172, 4173, 4174, 4182, 4183, 4185, 4186, 4196, 4197, 4207, 5231, 5241, 5242,
+            4167, 4168, 4169, 4170, 4171, 4172, 4173, 4174, 4182, 4183, 4184, 4185, 4186, 4196, 4197, 4207, 5231, 5241, 5242,
             5243, 5245, 5256, 5266, 5276, 6310, 6311, 6315, 6320, 6321, 6322, 6323, 6324, 6325, 6326, 6327, 6334, 6335,
-            6336, 6337, 7359, 7364, 7369, 7379, 7380, 7381, 7382, 7383, 7384, 7396, 7407])
+            6336, 6337, 7359, 7364, 7369, 7378, 7379, 7380, 7381, 7382, 7383, 7384, 7396, 7407])
+        self.assertEqual(E.FAMILIES["kwlnprio"].name_of(4184), "KWLN_PRIO_FIELD_ICON_MODE_1")  # K_Support_CreateFieldIconDrawTask:2
+        self.assertEqual(E.FAMILIES["kwlnprio"].name_of(7378), "KWLN_PRIO_ETC_DRAW_END_MINUS_1")  # H_Maestro_CreateTask:1
         self.assertEqual(E.parse_defines("include/Kernel/Kwln/kwln.h", "KWLN_FLAG_")["KWLN_FLAG_HOLD_DRAW_TASKS"], 0x80000000)
         self.assertEqual(E.FAMILIES["kwlnflag"].name_of(0x80000000), "KWLN_FLAG_HOLD_DRAW_TASKS")
         self.assertEqual(sorted(E.parse_enum("include/h_pad.h", "HPadMainMode").values()), [0, 1, 2, 3])

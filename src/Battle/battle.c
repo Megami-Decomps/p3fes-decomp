@@ -566,7 +566,7 @@ u32 btlScrCmd_CHK_HERO_DIED_TARTAROS()
                 Y_TimeLimit_Stop();
 
                 scrSize = gFldScrSize;
-                scrCreateTaskFromScriptMemory(10, gFldScrMemory, scrSize, FLDSCR_DIED_IN_TARTAROS);
+                scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, scrSize, FLDSCR_DIED_IN_TARTAROS);
                 K_Misc_CreateScrShutdownTask(scrGetCurrent()->task);
 
                 sIsDead = true;

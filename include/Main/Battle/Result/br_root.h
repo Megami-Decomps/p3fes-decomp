@@ -62,9 +62,9 @@ typedef struct BrRootWork
     s32 expAmount;                // 0x00b8
     s32 oldLevel;                 // 0x00bc
     s32 newLevel;                 // 0x00c0
-    s32 learnedSkillIdx;          // 0x00c4
+    s32 learnedSkillIdx;          // 0x00c4 cursor into the Persona level-up queue below
     u8 pad_00c8[0x0c];            // 0x00c8
-    u16 learnedPersonaIds[12];    // 0x00d4
+    u16 learnedPersonaIds[12];    // 0x00d4 Personas passing datPersonaCanLevelUp
     s32 learnedPersonaCount;      // 0x00ec
     u16 resultIds[12];            // 0x00f0
     s32 resultCount;              // 0x0108
@@ -130,7 +130,7 @@ u32 brRootIsCardActive(KwlnTask* task);
 void brRootGetPartyIds(u16* outIds, s32* count);
 void brRootShutdownSubsystems(KwlnTask *task);
 void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task);
-void brRootStartLearnedSkillMessage(KwlnTask *task);
+void brRootStartPersonaLevelUpMessage(KwlnTask *task);
 BrRootWork* brRootGetWork(void);
 void brRootRequestFuukaLevelArchive(KwlnTask *task);
 void* brRootUpdateShuffleRootDraw0Task(KwlnTask *task);

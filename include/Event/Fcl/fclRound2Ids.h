@@ -204,4 +204,9 @@ typedef enum FclRewardKind
     FCL_REWARD_MONEY   = 3
 } FclRewardKind;
 
+/* Alternate digit sets use the second glyph range. */
+#define FCL_DIGITS_02B     2
+#define FCL_DIGITS_02A_ALT 3
+#define FCL_DIGITS_02B_ALT 4
+
 #endif

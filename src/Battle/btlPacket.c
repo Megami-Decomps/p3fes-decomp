@@ -123,8 +123,8 @@ typedef struct BtlUnitPacketColorFade
     BtlUnit* unit; // 0x00
     u32 startCol;  // 0x04
     u32 targetCol; // 0x08
-    s16 startFrame;     // 0x0c
-    s16 duration;     // 0x0e
+    s16 alphaDuration; // 0x0c
+    s16 rgbDuration;   // 0x0e
     u8 mode;       // 0x10
     u8 flags;      // 0x11
     s16 counter;   // 0x12

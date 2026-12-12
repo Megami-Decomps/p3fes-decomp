@@ -1521,7 +1521,7 @@ void btlBossCameraInitStateOwn(BtlCamera* camera)
     case BTLCAMERA_STATE_OWN:
         if (gBtl->bossCameraOwnActionId == action->id) {
             if (gBtl->bossCameraOwnGeometryApplied != 0) {
-                btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 8);
+                btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS);
             }
             return;
         }
@@ -1579,7 +1579,7 @@ void btlBossCameraInitStateOwn(BtlCamera* camera)
         } else {
             btlCameraInitStateTargetOnly(camera);
         }
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 8);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS);
         gBtl->bossCameraOwnGeometryApplied = 1;
         return;
     }
@@ -2561,7 +2561,8 @@ void btlBossCameraInitStateAttackDownP(BtlCamera* camera)
             btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
             camera->subStateWord = 1;
         } else {
-            btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 3);
+            btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f,
+                (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
             camera->subStateWord = 0;
         }
     }
@@ -2706,7 +2707,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
         if (action->target.targetedActions[0]->unit->genus != UNIT_GENUS_PC) {
             break;
         }
-        btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 8);
+        btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS);
         break;
     case 3:
     case 5:
@@ -2720,7 +2721,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
         duration = (f32)key->duration / 30.0f;
         btlMainCurveSetPoses(&gBtl->camera.curve, &selected.first, &selected.second, 1);
         btlCameraSetCurveDuration(&gBtl->camera, duration);
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
         break;
     case BTLCAMERA_SKILL_TARGETING:
         action = camera->action;
@@ -2747,7 +2748,7 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
             btlMainCurveSetPoses(&gBtl->camera.curve, &other.first, &other.second, 1);
             btlCameraSetCurveDuration(&gBtl->camera, duration);
         }
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
         break;
     default:
         break;
@@ -2879,7 +2880,8 @@ void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
     if (poses.second.pos.y < 25.0f) {
         poses.second.pos.y = 25.0f;
     }
-    btlCameraSetupActionGeometry(camera->action, &actor->pos, &target->pos, 50.0f, 3);
+    btlCameraSetupActionGeometry(camera->action, &actor->pos, &target->pos, 50.0f,
+        (BTLCAMERA_GEOMETRY_REVEAL_ACTOR | BTLCAMERA_GEOMETRY_REVEAL_TARGETS));
     btlMainCurveSetPoses(&camera->curve, &poses.first, &poses.second, 1);
     btlCameraSetCurveDuration(camera, 2.0f);
 }
@@ -2960,7 +2962,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
       btlVoicePlayCameraVoice(voiceData, playbackA.startTransform,
                               playbackA.endTransform, &playbackA.startPosition,
                               &playbackA.endPosition);
-      btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, 0x40);
+      btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
       break;
     }
   case BTLCAMERA_SKILL_TARGETING:
@@ -2987,7 +2989,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
                                 &playbackC.startPosition,
                                 &playbackC.endPosition);
       }
-      btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, 0x40);
+      btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     }
     break;
   }
@@ -3064,7 +3066,7 @@ void btlBossCameraInitStateCommand(BtlCamera *camera)
 
     if (useCurrentPosition) {
         mdlEffectStartCrossfade(BTL_CROSSFADE_SLOT);
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
         btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
@@ -3118,7 +3120,7 @@ void btlBossCameraInitStateTarget(BtlCamera* camera)
     }
 
     if (useCurrentPosition) {
-        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+        btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
         btlMainCurveReset(&camera->curve, &work.pose);
     } else {
         btlMainCurveSetPoses(&camera->curve, &work.start, &work.pose, 1);
@@ -9094,7 +9096,7 @@ u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera)
                 &work.second, 1);
   btlCameraSetCurveDuration(camera, 5.0f);
   btlCameraSetupActionGeometry(camera->action, NULL, NULL,
-                0.0f, 8);
+                0.0f, BTLCAMERA_GEOMETRY_REVEAL_SAME_GENUS);
   gBtl->bossCameraOwnGeometryApplied = 1;
   return 1;
 }
@@ -9107,15 +9109,15 @@ u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera)
     BtlCameraKeyFrame first;
     BtlCameraKeyFrame second;
   } work;
-  s32 encounter = gBtl->encounter;
+  s32 reciteSkillId = gBtl->erebusReciteSkillId;
   float distance;
   u32 result;
   u32 special;
 
-  switch (encounter) {
-  case 0x125:
-  case 0x127:
-  case 0x128:
+  switch (reciteSkillId) {
+  case SKILL_PRIMAL_DARKNESS:
+  case SKILL_PRIMAL_DARKNESS_127:
+  case SKILL_PRIMAL_DARKNESS_128:
     btlCameraLookAtQuat(&work.first.rot, &sBtlVoiceBossCamStart,
                  &sBtlVoiceBossCamStartAt, &gBtlAxisY);
     work.first.pos = sBtlVoiceBossCamStart;
@@ -9126,7 +9128,7 @@ u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera)
     special = 1;
     result = special;
     break;
-  case 0x126:
+  case SKILL_DARK_EMBRACE:
     btlCameraLookAtQuat(&work.first.rot, &sBtlVoiceBoss126CamStart,
                  &sBtlVoiceBoss126CamStartAt, &gBtlAxisY);
     work.first.pos = sBtlVoiceBoss126CamStart;
@@ -9168,7 +9170,7 @@ u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera)
                  &work.first, &work.second, 1);
     btlCameraSetCurveDuration(&gBtl->camera, distance);
     if (special) {
-      btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 0x40);
+      btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     } else {
       btlCameraSetupActionGeometry(camera->action, NULL, NULL, 0.0f, 1);
     }

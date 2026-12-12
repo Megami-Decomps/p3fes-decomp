@@ -667,7 +667,6 @@ static void gcPose0024f410(GcPoseController* pose)
     poseData->anchor = value;
 }
 
-// Provisional name: only a flag clear is witnessed; 'Init'
 // FUN_0024F780
 static void gcPoseInitTranslationPosition(GcPoseController* pose)
 {
@@ -984,13 +983,12 @@ void gcPoseStopTranslation(GcPosePositionController *pose)
     pose->data.translation.flags &= ~(u32)GC_TRANSLATION_RUNNING;
 }
 
-// Provisional name: mode 3 'active 0' is a straight lerp from the current value to the point passed in the (mis-named) acceleration parameter over frames<<16; siblings gcPoseStartEaseOut/EaseIn/DirectedTranslation are the other kinds
 // FUN_00250500
-void gcPoseStartLinearTranslation(GcPosePositionController *pose, RwV3d *acceleration, int frames)
+void gcPoseStartLinearTranslation(GcPosePositionController *pose, RwV3d *target, int frames)
 {
     K_ASSERT(pose->mode == 3, 0x471);
     pose->data.translation.active = 0;
-    pose->data.translation.acceleration = *acceleration;
+    pose->data.translation.acceleration = *target;
     pose->data.translation.direction = pose->value;
     pose->field_0x10 = 0;
     pose->data.translation.duration = frames << 0x10;

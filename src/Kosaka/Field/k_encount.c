@@ -348,9 +348,9 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
             RwMatrixRotate(matrix, &axis, angle, 1);
             K_FldFrame_CtlUpdateMdlMat(work->ec[0]->resrc->collisCtlTask, matrix);
             RwMatrixDestroy(matrix);
-            mdlAnimSet(work->pc[0]->mdl, 0, 4, 0, 1);
+            mdlAnimSet(work->pc[0]->mdl, 0, FLD_ANIM_PC_ATTACK, 0, 1);
             mdlAnimSetSpeed(work->pc[0]->mdl, 0, 1.0f);
-            mdlAnimSet(work->ec[0]->mdl, 0, 3, 0, 1);
+            mdlAnimSet(work->ec[0]->mdl, 0, FLD_ANIM_ENEMY_STRIKE, 0, 1);
             mdlAnimSetSpeed(work->ec[0]->mdl, 0, 1.0f);
             K_FldFrame_ClearMovePoints(work->pc[0]->moverTask);
             K_FldFrame_ClearMovePoints(work->ec[0]->moverTask);
@@ -419,7 +419,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 if (K_Field_Get()->partyPanelTask != NULL)
                                 {
                                     h_permixefcSetPartyPanelMode(K_Field_Get()->partyPanelTask, unit->charId, PARTY_PANEL_LEVEL_UP);
-                                    scrCreateTaskFromScriptMemory(10, unit->scrMemory, unit->scrSize, Y_REPORT_PROC_LV_UP);
+                                    scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, unit->scrMemory, unit->scrSize, Y_REPORT_PROC_LV_UP);
                                 }
                             }
                         }
@@ -454,7 +454,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                         }
                         if (mdlAnimGetId((*pcSlot)->mdl, 0) != 0x15)
                         {
-                            mdlAnimSet((*pcSlot)->mdl, 0, 0x15, 2, 0);
+                            mdlAnimSet((*pcSlot)->mdl, 0, FLD_ANIM_PC_KNOCKED_OUT, 2, 0);
                         }
                     }
                 }

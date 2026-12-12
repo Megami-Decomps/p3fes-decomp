@@ -356,7 +356,6 @@ NmNode* nmCmdListCursorDown(NmContext* ctx)
 }
 /* Pages forward by one window: advances the window top and the cursor by up to visibleRows nodes (stops at the
  * tail); returns the last cursor node. */
-// Provisional name: role read from the body and callers (Pages a command list's cursor and window forward by one window of ...), never ran in the traced routes
 // FUN_003C5C50
 NmNode* nmCmdListPageDown(NmContext* ctx)
 {

@@ -10,6 +10,7 @@
 #include "Kosaka/k_support.h"
 #include "Kosaka/k_draw.h"
 #include "Graphics/Model/mdlFile.h"
+#include "Graphics/Model/mdlFldCharIds.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "temporary.h"
 #include "Yajima/y_misc_internal.h"
@@ -496,7 +497,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->scriptMemory = RwCalloc(1, (s32)work->file->fileSize, rwMEMHINTDUR_GLOBAL);
             work->scriptSize = work->file->fileSize;
             memcpy(work->scriptMemory, work->file->fileMemory, (s32)work->file->fileSize);
-            work->scriptTask = scrCreateTaskFromScriptMemory(0xa, work->scriptMemory, work->scriptSize, 0);
+            work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptMemory, work->scriptSize, 0);
             if (work->file != NULL)
             {
                 H_Cdvd_Destroy(work->file);
@@ -2825,7 +2826,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             if (work->scriptTask != NULL) {
                 work->scriptTask = NULL;
             }
-            work->scriptTask = scrCreateTaskFromScriptMemory(0xa, work->scriptMemory, work->scriptSize,
+            work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, work->scriptMemory, work->scriptSize,
                                                              Y_StParts_GetEntryScriptIndex(task, work->cursor + work->scroll) + 1);
             work->state = 0x30;
             break;
@@ -3716,8 +3717,8 @@ void Y_StParts_DrawWaveBackground(YMapMemberWork *work, RwTexture *backgroundTex
     RwRenderStateSet(0xb, 6);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(2, 4);
-    RpSkyRenderStateSet(2, (void*)0x44);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     RwRenderStateSet(1, backgroundTexture->raster);
     opTitleDrawMesh(work->effect);
     callback.callback = (code *)&Y_StParts_WaveVertexCallback;
@@ -6702,7 +6703,7 @@ void Y_StParts_UpdateIconVertices(KwlnTask *task, float angle)
     } else {
         angle = angle + 180.0f;
     }
-    RwMatrixRotate(matrix, &axis, angle + work->rotation, 2);
+    RwMatrixRotate(matrix, &axis, angle + work->rotation, rwCOMBINEPOSTCONCAT);
     for (j = 0; j < 4; j++) {
         RwV3dTransformPoint(&output[j], &source[j], matrix);
         work->vertex[j].u.els.scrVertex.x = work->x + output[j].x;
@@ -7119,7 +7120,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_YUKARI);
             row->genusBase = &pcData->base;
-            model = mdlCreateAndResolvePath(9, 0x201, 0);
+            model = mdlCreateAndResolvePath(MODEL_TYPE_FLDCHAR, MDL_FLDCHAR_PACKID(2, 1), 0);
             mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 2;
@@ -7141,7 +7142,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_MITSURU);
             row->genusBase = &pcData->base;
-            model = mdlCreateAndResolvePath(9, 0x400, 0);
+            model = mdlCreateAndResolvePath(MODEL_TYPE_FLDCHAR, MDL_FLDCHAR_PACKID(4, 0), 0);
             mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 4;
@@ -7163,7 +7164,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_FUUKA);
             row->genusBase = &pcData->base;
-            model = mdlCreateAndResolvePath(9, 0x600, 0);
+            model = mdlCreateAndResolvePath(MODEL_TYPE_FLDCHAR, MDL_FLDCHAR_PACKID(6, 0), 0);
             mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 6;
@@ -7185,7 +7186,7 @@ void* Y_StParts_UpdateKyotoNpcModeReadProcTask(KwlnTask* task)
         if (row != NULL) {
             pcData = datUnitCreatePc(PC_AIGIS);
             row->genusBase = &pcData->base;
-            model = mdlCreateAndResolvePath(9, 0x300, 0);
+            model = mdlCreateAndResolvePath(MODEL_TYPE_FLDCHAR, MDL_FLDCHAR_PACKID(3, 0), 0);
             mdlFileAttachBtlCharWeapons(model);
             row->mdl = model;
             row->charId = 3;
@@ -7232,13 +7233,9 @@ KwlnTask *Y_StParts_CreateKyotoNpcModeReadProcTask(KwlnTask *parent)
     return task;
 }
 
-/* Party NPC walk-to-player task (created by Y_StParts_CreateKyotoNpcThinkProcTask). `state` runs the approach/talk script; `phase` is the
- * scripted-walk phase that precedes it.  Y_StParts_CheckKyotoNpcNotice takes the task, the slot and a mode (a0 and a1 stay live from the
- * function entry), Y_StParts_CheckKyotoNpcSightWhileHiding the task and the slot. */
-/* Update callback of the 'Kyoto_NpcThink proc' task of one hot spring party NPC: returns while paused; in the
- * found phases (phase 1..8) waits, walks to the party's last position, lines up with the others and runs the cue
- * scripts; otherwise patrols the waypoint resources (states 0-6) and, every round, hands over to the field script
- * that starts the next search stage. */
+/* Kyoto hot spring patrol. Phase 0 follows the waypoint and round script states. On a possible sighting,
+ * phases 2-7 turn to inspect the last position and restore the path; waiting peers keep watch in phase 8.
+ * Phase 1 waits for the cue or round script. A paused task skips all of these checks. */
 // FUN_00457A40
 void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
 {
@@ -7347,7 +7344,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
             for (i = 0; i < 4; i++) {
                 row = &gFldUnitRows86e6a0[i];
                 K_FldFrame_SetMoverUpdateMode(row->moverTask, 0);
-                Y_StParts_EndKyotoNpcFoundSequence(row->thinkTask);
+                Y_StParts_RestoreKyotoNpcPatrolPhase(row->thinkTask);
             }
         } else {
             work->phase = Y_KYOTO_NPC_PHASE_WAIT;
@@ -7355,7 +7352,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
     }
     return NULL;
     }     else if (work->phase == Y_KYOTO_NPC_PHASE_WAIT) {
-    Y_StParts_CheckKyotoNpcSightWhileHiding(task, work->slot);
+    Y_StParts_CheckKyotoNpcSightWhileWaiting(task, work->slot);
     return NULL;
     } else {
         if (work->scriptTask == NULL && Y_StParts_CheckKyotoNpcNotice(task, work->slot, 1) == 1) {
@@ -7448,7 +7445,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                             Y_StParts_SetKyotoNpcPaused(row->thinkTask, 1);
                         }
                     }
-                    work->scriptTask = scrCreateTaskFromHeader(10, K_Field_Get()->fieldBuffer, work->round + 0x11);
+                    work->scriptTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, K_Field_Get()->fieldBuffer, work->round + 0x11);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     K_FldUnit_SetEnemyPopHalted(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 1);
@@ -7463,7 +7460,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                     if (work->scriptTask != NULL) {
                         work->scriptTask = NULL;
                     }
-                    work->scriptTask = scrCreateTaskFromScriptMemory(10, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, work->round + 0x11);
+                    work->scriptTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, work->round + 0x11);
                     K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 1);
                     K_FldUnit_SetEnemyPopHalted(K_Field_Get()->reaperTask, 1);
                     K_FldEvent_SetInteractionLocked(K_Field_Get()->eventTask, 1);
@@ -7567,7 +7564,7 @@ void Y_StParts_StartKyotoNpcPatrol(KwlnTask *task)
     ((YUnitFxWork *)task->workData)->state = 1;
 }
 
-// Provisional name: 'FoundSequence': phase 1 is the first of the phases after the NPC found the party (field comment: 1..8); never ran
+// Provisional name: FoundSequence may instead be a hold while the final round script runs.
 // FUN_00458870
 void Y_StParts_BeginKyotoNpcFoundSequence(KwlnTask *task)
 {
@@ -7589,9 +7586,9 @@ void Y_StParts_PauseKyotoNpcs(void)
     }
 }
 
-// Provisional name: 'EndFoundSequence': phase 0 = patrols the waypoints (field comment); never ran
+/* Return one observer to patrol when the group finishes an inspection without a catch. */
 // FUN_00458920
-void Y_StParts_EndKyotoNpcFoundSequence(KwlnTask *task)
+void Y_StParts_RestoreKyotoNpcPatrolPhase(KwlnTask *task)
 {
     ((YUnitFxWork *)task->workData)->phase = 0;
 }
@@ -7637,7 +7634,7 @@ u32 Y_StParts_AreKyotoNpcsIdle(void)
     return 1;
 }
 
-// Provisional name: 'PauseWaypoint': a membership test in sAcceptedValueLists[row] (values 15,31 / 0 / 4..15,29 / 0); what the list members mean was not logged | runev1 run, still open: what the list members (15,31 / 0 / 4..15,29 / 0) mean
+// Provisional name: The waypoint wait is witnessed for slot 2 but not the other patrol or later rounds.
 // FUN_00458A80
 #pragma push
 #pragma opt_loop_invariants on
@@ -7899,17 +7896,14 @@ u32 Y_StParts_CheckKyotoNpcNotice(KwlnTask *task, char npcSlot, char mode)
 }
 #pragma pop
 
-/* measured: Y_StParts_CheckKyotoNpcSightWhileHiding nd 106 -> 0 with dont_inline on: retail calls Y_StParts_IsWithinDistance here (the expanded copies are in the earlier chase functions).  The unit-active test is the Y_UnitRow_IsActive macro, which expands here as it does everywhere else. */
+/* measured: Y_StParts_CheckKyotoNpcSightWhileWaiting nd 106 -> 0 with dont_inline on: retail calls Y_StParts_IsWithinDistance here (the expanded copies are in the earlier chase functions).  The unit-active test is the Y_UnitRow_IsActive macro, which expands here as it does everywhere else. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma dont_inline on
-/* Kyoto NPC check used while the party is hiding: catch when close or when it sees the party. The second variant
- * of Y_StParts_CheckKyotoNpcNotice (called in phase 8, after the others gathered): the same close-distance catch with the cue
- * 0xd..0x10 (by slot) and, within the sight distance, a line-of-sight test with the NPC's sight fov before the
- * party counts as seen. */
-// Provisional name: 'WhileHiding': the second variant of the notice test called in phase 8 (the two header comments differ: 'while hiding' vs 'phase 8 after the others gathered')
+/* Phase 8: the observer waits for its peers, not for the party to hide. A close party member or one
+ * in sight triggers the slot's catch cue (0xd..0x10). */
 // FUN_00459790
-u32 Y_StParts_CheckKyotoNpcSightWhileHiding(KwlnTask *parent, char npcSlot)
+u32 Y_StParts_CheckKyotoNpcSightWhileWaiting(KwlnTask *parent, char npcSlot)
 {
     s32 i;
     char cueProcedure;
@@ -8067,7 +8061,7 @@ void* Y_StParts_UpdateWaitTask(KwlnTask* task)
             }
             field = K_Field_Get();
             scriptSize = K_Field_Get()->fieldBufferSize;
-            work->handle = (u32)scrCreateTaskFromScriptMemory(10, field->fieldBuffer, scriptSize, work->arg);
+            work->handle = (u32)scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, field->fieldBuffer, scriptSize, work->arg);
         }
         return KWLNTASK_STOP;
     }

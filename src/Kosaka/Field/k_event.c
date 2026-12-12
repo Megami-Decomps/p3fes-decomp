@@ -1525,7 +1525,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) && K_FldEvent_AreOrdersAllowed() == 1) {
                 sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
-                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, FLDSCR_ORDER_PARTY);
+                work->objScrTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, FLDSCR_ORDER_PARTY);
                 scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                 K_Encount_SetPaused(1);
@@ -1605,7 +1605,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_UPSTAIR);
+                        work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_UPSTAIR);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1631,7 +1631,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_ESCAPE);
+                        work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_FldDungeon_GetScrMemory(), K_FldDungeon_GetScrSize(), FLDDNG_PROC_ESCAPE);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1661,7 +1661,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         }
                         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                             object->triggered = 1;
-                            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_TBOX_GET);
+                            work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_TBOX_GET);
                             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                             K_Encount_SetPaused(1);
                             K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1726,7 +1726,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             } else {
                                 scriptIndex = talkA->scriptIndex;
                                 if (scriptIndex != -1) {
-                                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_Field_Get()->nsScript, K_Field_Get()->nsScriptSize, scriptIndex);
+                                    work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_Field_Get()->nsScript, K_Field_Get()->nsScriptSize, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     work->npcAnimId = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -1792,7 +1792,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             } else {
                                 scriptIndex = talkB->scriptIndex;
                                 if (scriptIndex != -1) {
-                                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldObjScrMemory, gFldObjScrSize, scriptIndex);
+                                    work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldObjScrMemory, gFldObjScrSize, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                                     anim = mdlAnimGetId(work->interactableNpc->mdl, 0);
@@ -1927,7 +1927,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         }
                     } else if (K_Field_Get()->tableData[hitIndex].showPrompt == 0 || (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)) {
-                        work->objScrTask = scrCreateTaskFromScriptMemory(0xa, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, K_Field_Get()->tableData[hitIndex].scriptIndex);
+                        work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_Field_Get()->fieldBuffer, K_Field_Get()->fieldBufferSize, K_Field_Get()->tableData[hitIndex].scriptIndex);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -1959,7 +1959,7 @@ noFldHit:
                         work->promptShown = 1;
                     }
                     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                        work->objScrTask = scrCreateTaskFromHeader(0xa, partyUnit->scrMemory, 9);
+                        work->objScrTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, partyUnit->scrMemory, 9);
                         K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                         K_Encount_SetPaused(1);
                         K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -2410,7 +2410,7 @@ swing:
                     Y_TimeLimit_Stop();
                     K_Fldrc_DestroyFldPac();
                     K_Fldrc_DestroyFldFpc();
-                    work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
+                    work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
                     datSetFlag(FLG_HERO_DIED, 1);
                     work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
                 } else {
@@ -2643,7 +2643,7 @@ swing:
         if (kwlnTaskExists(work->campTask) != 1) {
             if (datGetFlag(FLG_CAMP_PORTAL_ITEM_USED) == 1) {
                 datSetFlag(FLG_CAMP_PORTAL_ITEM_USED, 0);
-                work->objScrTask = scrCreateTaskFromHeader(0xa, gFldScrMemory, FLDSCR_RETURN_TO_ENTRANCE);
+                work->objScrTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, FLDSCR_RETURN_TO_ENTRANCE);
                 work->eventType = FLDEVENT_TYPE_CAMP_PORTAL_SCRIPT;
             } else {
                 weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
@@ -2741,7 +2741,7 @@ swing:
     case FLDEVENT_TYPE_HERO_DIED_FADE:
         if (H_Fade_IsFadeOutDone() != 0) {
             Y_TimeLimit_Stop();
-            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
+            work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
             work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
         }
         break;
@@ -2750,7 +2750,7 @@ swing:
             Y_TimeLimit_Stop();
             sFldEventGameOverTimer = sFldEventGameOverTimer + 1;
         } else {
-            work->objScrTask = scrCreateTaskFromScriptMemory(0xa, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
+            work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
             work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
         }
         break;

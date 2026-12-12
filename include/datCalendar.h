@@ -7,6 +7,8 @@
 #include "Main/Battle/Data/datEquipment.h"
 #include "Main/datCalendarWork.h"
 
+#define CLND_START_OVERRIDE_DAY_OFFSET 2
+
 typedef struct KwlnTask KwlnTask;
 
 // 8 bytes. Packed pair of calendar drawing coordinates.

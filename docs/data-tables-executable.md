@@ -20,7 +20,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006975e0 · 0x597660 | [`gBtlAiPickTable`](../include/Battle/btlAIPickTable.h#L17) | 37 × 8<br>[`BtlAiPickEntry[]`](../include/Battle/btlAIPickTable.h#L10) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L757) |
 | 0x00696fa0 · 0x597020 | [`gBtlAiCandidateRankWeights`](../src/Battle/btlAICommand.c#L104) | 16 × 1<br>`u8[]` | [`btlAICommandPickAi`](../src/Battle/btlAICommand.c#L836) |
 | 0x00696fb0 · 0x597030 | [`gBtlAiInjuryRankWeights`](../src/Battle/btlAIScript.c#L87) | 5 × 4<br>`s32[]` | [`btlAICommandPickTargetByInjury`](../src/Battle/btlAIScript.c#L467) |
-| 0x007cc740 · 0x6cc7c0 | [`gBtlAiDefaultCommand`](../src/Battle/btlAIScript.c#L89) | 1 × 8<br>Weight 100; attack `0x8000`; packed target `0` at `+4`.<br>[`BtlAiWeightedCommand`](../include/Battle/btlAction.h#L221) | [`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L660) |
+| 0x007cc740 · 0x6cc7c0 | [`gBtlAiDefaultCommand`](../src/Battle/btlAIScript.c#L89) | 1 × 8<br>Weight 100; attack `0x8000`; packed target `0` at `+4`.<br>[`BtlAiWeightedCommand`](../include/Battle/btlAction.h#L225) | [`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L660) |
 | 0x00697730 · 0x5977b0 | [`sBtlCharmChoices`](../src/Battle/btlTarget.c#L560) | 4 × 40<br>[`const BtlStatusChoice[4][5]`](../src/Battle/btlTarget.c#L555) | [`btlTargetPickBadStatusCommand`](../src/Battle/btlTarget.c#L598) |
 | 0x006977d0 · 0x597850 | [`sBtlFearChoices`](../src/Battle/btlTarget.c#L561) | 2 × 40<br>[`const BtlStatusChoice[2][5]`](../src/Battle/btlTarget.c#L555) | [`btlTargetPickBadStatusCommand`](../src/Battle/btlTarget.c#L608) |
 | 0x007cc528 · 0x6cc5a8 | [`gBtlDefaultAttackTimings`](../src/Battle/btlAction.c#L2841) | 2 × 4<br>[`BtlAttackTiming[2]`](../include/Battle/btlAction.h#L32) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2975) |
@@ -29,7 +29,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x005e3c20 · 0x4e3ca0 | [`gPcDefaultItemSlots`](../src/datCalendar.c#L182) | 9 × 48<br>[`const DatPcEquipPair[9][12]`](../include/Main/g_data.h#L91) | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#L1477) |
 | 0x005e3b60 · 0x4e3be0 | [`gNumOfDaysInMonths`](../src/datCalendar.c#L82) | 12 × 2<br>`s16[12]` | [`h_campSystemUpdateMenuDrawTask`](../src/Camp/_h_camp_system.c#L1119) |
 | 0x006a3340 · 0x5a33c0 | [`gComuNeglectDays`](../src/comuEventExec.c#L48) | 30 × 1<br>`const s8[]` | [`comuEventExecStep`](../src/comuEventExec.c#L74) |
-| 0x006a5390 · 0x5a5410 | [`sFclRowMenuLists`](../src/Event/Fcl/fclShopMisc.c#L1894) | 3 × 8<br>[`FclShopGatedList[3]`](../include/Event/Fcl/fclShopTypes.h#L625) | [`fclRowMenuCreate`](../src/Event/Fcl/fclShopMisc.c#L11908) |
+| 0x006a5390 · 0x5a5410 | [`sFclRowMenuLists`](../src/Event/Fcl/fclShopMisc.c#L1894) | 3 × 8<br>[`FclShopGatedList[3]`](../include/Event/Fcl/fclShopTypes.h#L625) | [`fclRowMenuCreate`](../src/Event/Fcl/fclShopMisc.c#L11897) |
 
 ## State engine and UI
 
@@ -46,8 +46,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cd76c · 0x6cd7ec | [`sFclFusionExpFormat`](../src/Event/Fcl/fclCombine.c#L55) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1036) |
 | 0x007cd750 · 0x6cd7d0 | [`sFclFusionNameFormat`](../src/Event/Fcl/fclCombine.c#L56) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1222) |
 | 0x007cd768 · 0x6cd7e8 | [`sFclLevelUpShade`](../src/Event/Fcl/fclCombine.c#L57) | 1 × 4 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1107) |
-| 0x006a4250 · 0x5a42d0 | [`sFclMiscAssistAxis`](../src/Event/Fcl/fclMisc.c#L133) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1933) |
-| 0x006a4260 · 0x5a42e0 | [`sFclMiscUnitScale`](../src/Event/Fcl/fclMisc.c#L134) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1936) |
+| 0x006a4250 · 0x5a42d0 | [`sFclMiscAssistAxis`](../src/Event/Fcl/fclMisc.c#L133) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1929) |
+| 0x006a4260 · 0x5a42e0 | [`sFclMiscUnitScale`](../src/Event/Fcl/fclMisc.c#L134) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1932) |
 | 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26606) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26703) |
 | 0x007cadd4 · 0x6cae54 | [`gFrameDuration`](../src/Graphics/Model/mdlManager.c#L31) | 1 × 4 | [`mdlAnimSlotLoopCallback`](../src/Graphics/Model/mdlManager.c#L1059) |
 | 0x0069ab88 · 0x59ac08 | [`sMdlShadowLightAxis`](../src/Graphics/Model/mdlManager.c#L1984) | 1 × 12 | [`mdlDrawPlanarShadow`](../src/Graphics/Model/mdlManager.c#L2127) |
@@ -88,8 +88,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006844e8 · 0x584568 | [`sQuadTriangleIndices`](../src/Kosaka/k_vpad.c#L153) | 6 × 2 | [`K_SceneDraw_CreateScreenQuads`](../src/Kosaka/k_vpad.c#L2579) |
 | 0x00684120 · 0x5841a0 | [`sVpadNpcCreateDescriptors`](../src/Kosaka/k_vpad.c#L1437) | 8 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1506) |
 | 0x00684220 · 0x5842a0 | [`sVpadPosCreateDescriptors`](../src/Kosaka/k_vpad.c#L1448) | 2 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1513) |
-| 0x0068e908 · 0x58e988 | [`sBrpBirthCameraAxis`](../src/Main/Battle/Result/brp_birth.c#L42) | 1 × 12 | [`brpBirthStartScene`](../src/Main/Battle/Result/brp_birth.c#L80) |
-| 0x0068e918 · 0x58e998 | [`sBrpBirthTiltAxis`](../src/Main/Battle/Result/brp_birth.c#L43) | 1 × 12 | [`brpBirthUpdate`](../src/Main/Battle/Result/brp_birth.c#L253) |
+| 0x0068e908 · 0x58e988 | [`sBrpBirthCameraAxis`](../src/Main/Battle/Result/brp_birth.c#L42) | 1 × 12 | [`brpBirthStartScene`](../src/Main/Battle/Result/brp_birth.c#L79) |
+| 0x0068e918 · 0x58e998 | [`sBrpBirthTiltAxis`](../src/Main/Battle/Result/brp_birth.c#L43) | 1 × 12 | [`brpBirthUpdate`](../src/Main/Battle/Result/brp_birth.c#L247) |
 | 0x0068e0c8 · 0x58e148 | [`sGcModelLightAxis`](../src/Main/Social/gc_model.c#L58) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L875) |
 | 0x0068e0d8 · 0x58e158 | [`sGcModelModelNormal`](../src/Main/Social/gc_model.c#L59) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L878) |
 | 0x0068e0e8 · 0x58e168 | [`sGcModelFlipAxis`](../src/Main/Social/gc_model.c#L60) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L879) |
@@ -180,7 +180,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006a8f00 · 0x5a8f80 | [`sFclShopSpriteEntriesCombine`](../src/Event/Fcl/fclShop.c#L1130) | 97 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1420) |
 | 0x006a7c00 · 0x5a7c80 | [`sFclShopSpriteNamesElevatorGirl`](../src/Event/Fcl/fclShop.c#L1230) | 8 × 4 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1421) |
 | 0x006a9210 · 0x5a9290 | [`sFclShopSpriteEntriesElevatorGirl`](../src/Event/Fcl/fclShop.c#L1241) | 167 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1421) |
-| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1411) | 9 × 16 | [`fclShopGetSpritePackFile`](../src/Event/Fcl/fclShop.c#L7234) |
+| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1411) | 9 × 16 | [`fclShopGetSpritePackFile`](../src/Event/Fcl/fclShop.c#L7233) |
 | 0x007cd7c8 · 0x6cd848 | [`sFclShopDateNumber`](../src/Event/Fcl/fclShop.c#L2476) | 4 × 1 | [`fclShopUpdateSequence`](../src/Event/Fcl/fclShop.c#L3207) |
 | 0x007cda50 · 0x6cdad0 | [`sFclShopBgNumberFormat`](../src/Event/Fcl/fclShopBGManager.c#L2091) | 4 × 1 | [`fclShopBgDrawComparisonPersona`](../src/Event/Fcl/fclShopBGManager.c#L2112) |
 
@@ -437,13 +437,13 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
 | 0x00684f00 · 0x584f80 | [`sBcmTacticNames`](../src/Main/Battle/Cmd/bcm_main.c#L46) | 10 × 4 | [`bcmCreateOperationRowTexts`](../src/Main/Battle/Cmd/bcm_main.c#L2726) |
-| 0x007cc418 · 0x6cc498 | [`sBcmLabelRequestHelp`](../src/Main/Battle/Cmd/bcm_main.c#L67) | 1 × 4 | [`bcmCreateSupportList`](../src/Main/Battle/Cmd/bcm_main.c#L3758) |
+| 0x007cc418 · 0x6cc498 | [`sBcmLabelRequestHelp`](../src/Main/Battle/Cmd/bcm_main.c#L67) | 1 × 4 | [`bcmCreateSupportList`](../src/Main/Battle/Cmd/bcm_main.c#L3757) |
 | 0x007cc414 · 0x6cc494 | [`sBcmLabelAllMembers`](../src/Main/Battle/Cmd/bcm_main.c#L68) | 1 × 4 | [`bcmCreateOperationRowTexts`](../src/Main/Battle/Cmd/bcm_main.c#L2706) |
 | 0x007cc410 · 0x6cc490 | [`sBcmLabelSupport`](../src/Main/Battle/Cmd/bcm_main.c#L69) | 1 × 4 | [`bcmCreateOperationRowTexts`](../src/Main/Battle/Cmd/bcm_main.c#L2759) |
 | 0x005e35e0 · 0x4e3660 | [`sDatPcFullNames`](../src/Main/Battle/Data/datPersona.c#L1907) | 104 × 4 | [`datPersonaGetFullName`](../src/Main/Battle/Data/datPersona.c#L2033) |
 | 0x005e3790 · 0x4e3810 | [`sDatPcFamilyNames`](../src/Main/Battle/Data/datPersona.c#L2054) | 12 × 4 | [`datPersonaGetFamilyName`](../src/Main/Battle/Data/datPersona.c#L2087) |
 | 0x005e37d0 · 0x4e3850 | [`sDatPcGivenNames`](../src/Main/Battle/Data/datPersona.c#L2120) | 12 × 4 | [`datPersonaGetGivenName`](../src/Main/Battle/Data/datPersona.c#L2153) |
-| 0x00684610 · 0x584690 | [`sSflSuitNames`](../src/Main/Battle/Result/sfl_root.c#L69) | 4 × 4 | [`sflRootShowPickedCardMessage`](../src/Main/Battle/Result/sfl_root.c#L727) |
+| 0x00684610 · 0x584690 | [`sSflSuitNames`](../src/Main/Battle/Result/sfl_root.c#L69) | 4 × 4 | [`sflRootShowPickedCardMessage`](../src/Main/Battle/Result/sfl_root.c#L726) |
 | 0x00684a10 · 0x584a90 | [`sSflStatNames`](../src/Main/Social/sfl_result.c#L31) | 6 × 4 | [`brRewardUpdate`](../src/Main/Social/sfl_result.c#L330) |
 | 0x005dddc0 · 0x4dde40 | [`sDatWeaponNames`](../src/Main/g_data.c#L73) | 257 × 20 | [`datGetItemName`](../src/Main/g_data.c#L3888) |
 | 0x005dfa10 · 0x4dfa90 | [`sDatArmorNames`](../src/Main/g_data.c#L3127) | 129 × 20 | [`datGetItemName`](../src/Main/g_data.c#L3892) |
@@ -483,4 +483,4 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x005e3078 · 0x4e30f8 | [`charmLevelThreshold`](../src/Main/g_data.c#L53) | 6 × 2 | [`datGetCharmLevel`](../src/Main/Battle/Data/datPersona.c#L1816) |
 | 0x005e3088 · 0x4e3108 | [`courageLevelThreshold`](../src/Main/g_data.c#L54) | 6 × 2 | [`datGetCourageLevel`](../src/Main/Battle/Data/datPersona.c#L1830) |
 | 0x005e3220 · 0x4e32a0 | [`gDatSocialLinkArcana`](../src/Main/g_data.c#L65) | 30 × 1 | [`h_campComuUpdateDrawTask`](../src/Camp/_h_camp_comu.c#L525) |
-| 0x005e3840 · 0x4e38c0 | [`sDatPcSkillFlagIndices`](../src/Main/g_data_2.c#L68) | 11 × 8 | [`datGetPcSkillUsability`](../src/Main/g_data_2.c#L1319) |
+| 0x005e3840 · 0x4e38c0 | [`sDatPcSkillFlagIndices`](../src/Main/g_data_2.c#L68) | 11 × 8 | [`datGetPcSkillUsability`](../src/Main/g_data_2.c#L1318) |

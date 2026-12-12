@@ -61,7 +61,6 @@ extern void brpResShutdown(void);
 /* Start the persona birth scene when its archive is loaded: camera near 100 / far 1000, rotated 180 degrees about the
  * camera axis, mode 0 builds the layout panel with the date and mode 1 the frame panel of a suit card, panel at (0,
  * 100, 0) scaled 10, fade in, ground, the effect object from the birth archive in white, flags |= 1, state 1. */
-// Provisional name: ran once in the forced birth run (flip 11236, 11 flips after the archive finished at 11225, with brpBirthIsTransitioning = 1 from 11237), matching brp_seq.c:514-518 (birthStep 3 waits for IsLoading == 0 and the fade, then starts the scene); mode 0 (persona card) only, the gift mode 1 and the first on-screen moment are unwitnessed
 // FUN_0024A870
 void brpBirthStartScene(void)
 {
@@ -129,7 +128,6 @@ void brpBirthStartScene(void)
     work->state = 1;
 }
 
-// Provisional name: The fade handoff to the outer sequence is unverified (the body calls FadeOut, SetType, FadeIn in a row)
 // FUN_0024aa90
 void brpBirthBeginExit(void)
 {
@@ -162,7 +160,6 @@ void brpBirthStartPersona(s32 date)
     work->flags |= BRP_BIRTH_FLAG_LOADING;
 }
 
-// Provisional name: never ran; named after its callee gcResRequestSuitCardTexture(0, 0xe) and mode = 1 (the gift branch of brpSeqUpdate calls it)
 // FUN_0024abd0
 void brpBirthStartSuitCard(void)
 {
@@ -176,7 +173,6 @@ void brpBirthStartSuitCard(void)
     work->flags |= BRP_BIRTH_FLAG_LOADING;
 }
 
-// Provisional name: ran in the forced run: returns 2 at flips 11221-11225 (flags & 2 set by the starters) and 0 from 11226, one flip after brpResIsBirthArchiveLoading() returned 0 at 11225, so the loading meaning is witnessed; the unit's 'birth' reading is the same open point as brpBirthCreate
 // FUN_0024ac40
 u32 brpBirthIsLoading(void)
 {
@@ -187,7 +183,6 @@ u32 brpBirthIsLoading(void)
 /* Shut down the persona birth scene.
  * Asserts the loading flag is clear, shuts down the ground and sfl resources (sflGround, sflResShutdown), the brp
  * resources, the objects (mdlEffectDestroy when flags & 0x10) and the message task. */
-// Provisional name: never ran; shuts down ground, sfl and brp resources, objects and the message task
 // FUN_0024AC90
 void brpBirthDestroy(void)
 {
@@ -234,7 +229,6 @@ extern u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 fla
 extern void psModelAddFlags(KwlnTask* task, s32 flags);
 extern void brpResRequestCombineMessages(void);
 
-// Provisional name: ran in the forced run every flip from 11220 (300 logged calls): returns 1 for the first six calls (11220-11224, archive loading) then 0; what the caller does with the value was not read; unit word as brpBirthCreate
 // FUN_0024ADF0
 void brpBirthUpdate(void)
 {
@@ -491,7 +485,6 @@ void brpBirthUpdate(void)
 /* Draw the persona birth scene.
  * When state != 0 draws the sfl ground (sflGroundDraw) and, with flag 8, the frame models (sflDataUpdatePanelModel
  * sflDataUpdatePanelModel, pscModelDraw). */
-// Provisional name: never ran; draws the sfl ground and, with flag 8, the frame models: pure description
 // FUN_0024B8A0
 void brpBirthDraw(void)
 {
@@ -531,7 +524,6 @@ void brpBirthDraw(void)
     }
 }
 
-// Provisional name: ran in the forced run: returns 1 in all 300 polls from flip 11237 on (the forced scene stays in its transition for 20,000 flips, so the clearing at state 7 / the message wait was never seen); bit 0 of flags also covers the evolution message wait
 // FUN_0024b9e0
 u32 brpBirthIsTransitioning(void)
 {

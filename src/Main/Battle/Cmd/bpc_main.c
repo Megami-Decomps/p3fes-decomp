@@ -307,8 +307,8 @@ void bpcDrawEntries(void)
             }
             if ((entry->flags & BPC_ENTRY_REFLECT_BADGE) != 0) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x2c)));
-                RpSkyRenderStateSet(3, (void*)0x71801);
-                RpSkyRenderStateSet(2, (void*)0x48);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
                 {
                     RwIm2DRenderTriangle(entry->sprites[5].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(entry->sprites[5].vertices, 4, 0, 2, 3);
@@ -316,8 +316,8 @@ void bpcDrawEntries(void)
             }
             frame = bpTexGetFrame(statusAtlas, 2);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             {
                 RwIm2DRenderTriangle(entry->sprites[2].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[2].vertices, 4, 0, 2, 3);
@@ -332,8 +332,8 @@ void bpcDrawEntries(void)
                 break;
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            RpSkyRenderStateSet(3, (void*)0x71801);
-            RpSkyRenderStateSet(2, (void*)0x48);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
             {
                 RwIm2DRenderTriangle(entry->sprites[1].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[1].vertices, 4, 0, 2, 3);
@@ -341,8 +341,8 @@ void bpcDrawEntries(void)
             switch (work->mode) {
             case BPC_MODE_ANALYZE:
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 8)));
-                RpSkyRenderStateSet(3, (void*)0x71801);
-                RpSkyRenderStateSet(2, (void*)0x48);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
                 {
                     RwIm2DRenderTriangle(entry->targetSprites[1].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(entry->targetSprites[1].vertices, 4, 0, 2, 3);
@@ -350,16 +350,16 @@ void bpcDrawEntries(void)
                 break;
             }
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 3)));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             {
                 RwIm2DRenderTriangle(entry->sprites[0].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[0].vertices, 4, 0, 2, 3);
             }
             if ((entry->flags & BPC_ENTRY_THIRD_EYE_DEFENSE) != 0) {
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x45)));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 {
                     RwIm2DRenderTriangle(entry->sprites[6].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(entry->sprites[6].vertices, 4, 0, 2, 3);
@@ -370,26 +370,26 @@ void bpcDrawEntries(void)
             case 1:
                 frame = bpTexGetFrame(statusAtlas, 1);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(entry->sprites[4].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[4].vertices, 4, 0, 2, 3);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(cursorAtlas, 4)));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->sprites[3].vertices, 4, 0, 2, 3);
                 break;
             case BPC_MODE_ANALYZE:
                 frame = bpTexGetFrame(orderAtlas, 0x3d);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(entry->targetSprites[0].vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->targetSprites[0].vertices, 4, 0, 2, 3);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(orderAtlas, 0x39)));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(entry->selectionSprite.vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->selectionSprite.vertices, 4, 0, 2, 3);
                 break;
@@ -398,13 +398,13 @@ void bpcDrawEntries(void)
         if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0 && (~work->flags & 0x80) != 0) {
             frame = bpTexGetFrame(statusAtlas, 0);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[3].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[3].vertices, 4, 0, 2, 3);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statusAtlas, 0x43)));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[0].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[0].vertices, 4, 0, 2, 3);
             RwIm2DRenderTriangle(work->descriptionSprites[1].vertices, 4, 0, 1, 2);
@@ -414,8 +414,8 @@ void bpcDrawEntries(void)
             frFontDrawListEx(work->descriptionLine, 1, 0);
             frame = bpTexGetFrame(statusAtlas, 0x42);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            RpSkyRenderStateSet(3, (void*)0x717fb);
-            RpSkyRenderStateSet(2, (void*)0x44);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             RwIm2DRenderTriangle(work->descriptionSprites[4].vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->descriptionSprites[4].vertices, 4, 0, 2, 3);
             RwIm2DRenderTriangle(work->descriptionSprites[5].vertices, 4, 0, 1, 2);
@@ -431,8 +431,8 @@ void bpcDrawEntries(void)
                     break;
                 }
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 {
                     RwIm2DRenderTriangle(work->affinitySprites[0].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(work->affinitySprites[0].vertices, 4, 0, 2, 3);
@@ -447,8 +447,8 @@ void bpcDrawEntries(void)
                     break;
                 }
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 {
                     RwIm2DRenderTriangle(work->affinitySprites[1].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(work->affinitySprites[1].vertices, 4, 0, 2, 3);
@@ -463,8 +463,8 @@ void bpcDrawEntries(void)
                     break;
                 }
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 {
                     RwIm2DRenderTriangle(work->affinitySprites[2].vertices, 4, 0, 1, 2);
                     RwIm2DRenderTriangle(work->affinitySprites[2].vertices, 4, 0, 2, 3);
@@ -483,8 +483,8 @@ void bpcDrawEntries(void)
                         break;
                     }
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                    RpSkyRenderStateSet(3, (void*)0x717fb);
-                    RpSkyRenderStateSet(2, (void*)0x44);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                     {
                         BcmPanelSlot* sprite = &work->modifierSprites[i];
                         RwIm2DRenderTriangle(sprite->vertices, 4, 0, 1, 2);

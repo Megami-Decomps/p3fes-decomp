@@ -345,4 +345,9 @@ typedef enum FclPickerRow
     FCL_PICKER_ROW_RECIPE_INGREDIENTS = 8
 } FclPickerRow;
 
+#define FCL_CMB_SCRIPT_ACCIDENT 2
+#define FCL_CMB_SCRIPT_LINK     3
+#define FCL_CMB_SCRIPT_REVEAL   4
+#define FCL_CMB_SCRIPT_END      5
+
 #endif

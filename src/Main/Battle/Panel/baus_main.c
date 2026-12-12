@@ -910,18 +910,18 @@ void bausDraw(void)
 
                 frame = bpTexGetFrame(texture1, 1);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(row->quadB.vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(row->quadB.vertices, 4, 0, 2, 3);
                 RwRenderStateSet(
                     rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(texture5, 4)));
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(row->quadA.vertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(row->quadA.vertices, 4, 0, 2, 3);
-                RpSkyRenderStateSet(3, (void*)0x717fb);
-                RpSkyRenderStateSet(2, (void*)0x44);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
             }
             for (j = 0; j < row->count; j++) {
                 s32* valueSlot = &row->values[j];

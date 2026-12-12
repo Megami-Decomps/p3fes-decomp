@@ -3520,8 +3520,8 @@ void clndDrawDayParts(KwlnTask* task,
                 RwRenderStateSet(0xa, 5);
                 RwRenderStateSet(2, 4);
                 RwRenderStateSet(0xe, 0);
-                RpSkyRenderStateSet(2, (void*)0x48);
-                RpSkyRenderStateSet(3, (void*)0x71801);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
                 campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset / 10 + 0x23, sClndDayPartsOffsetX + 554.0f, 67.0f, 0, red, green, blue, 50.0f);
                 campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
                 return;
@@ -3536,8 +3536,8 @@ void clndDrawDayParts(KwlnTask* task,
             RwRenderStateSet(0xa, 5);
             RwRenderStateSet(2, 4);
             RwRenderStateSet(0xe, 0);
-            RpSkyRenderStateSet(2, (void*)0x48);
-            RpSkyRenderStateSet(3, (void*)0x71801);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
             campD8DrawSpriteTintedKeepStates((u32)unused, work->resource, moonOffset % 10 + 0x23, sClndDayPartsOffsetX + 571.0f, 67.0f, 0, red, green, blue, 50.0f);
         }
     }

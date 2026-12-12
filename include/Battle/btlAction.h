@@ -101,6 +101,10 @@ typedef enum
     BTLACTION_STATE_TEST
 } BtlActionState;
 
+/* Bits in the turn timer mask, not BtlActionState values. */
+#define BTL_TURN_TIMER_ASSIST  2
+#define BTL_TURN_TIMER_ANALYZE 4
+
 typedef struct BtlAction BtlAction;
 struct KwlnTask;
 

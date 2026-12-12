@@ -174,8 +174,8 @@ void* kwlnRootUpdate2DDrawBeginTask(KwlnTask* drawBegin2dTask)
         kwlnSetFlags(KWLN_FLAG_2DDRAW, true);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, true);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, true);
-        RpSkyRenderStateSet(2, (void*)0x44);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, false);
         campD8UpdateSpritePacks();
         campD8DrawLiveSprites();

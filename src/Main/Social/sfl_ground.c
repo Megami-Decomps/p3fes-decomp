@@ -798,8 +798,8 @@ void sflGroundDraw(void)
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
     case SFL_GROUND_MODE_BACKDROP:
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetGroundRaster(0));
         RwIm2DRenderTriangle(work->background.vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->background.vertex, 4, 0, 2, 3);
@@ -832,12 +832,12 @@ void sflGroundDraw(void)
                 switch (particle->kind) {
                 case 0:
                 case 2:
-                    RpSkyRenderStateSet(3, (void*)0x717fb);
-                    RpSkyRenderStateSet(2, (void*)0x44);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                     break;
                 case 1:
-                    RpSkyRenderStateSet(3, (void*)0x71801);
-                    RpSkyRenderStateSet(2, (void*)0x48);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
                     break;
                 }
                 RwIm2DRenderTriangle(particle->quad.vertex, 4, 0, 1, 2);
@@ -850,8 +850,8 @@ void sflGroundDraw(void)
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(4));
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         for (i = 0; i < 7; i++) {
             ribbon = &work->ribbon[i];
             for (j = 0; j < 4; j++) {
@@ -867,8 +867,8 @@ void sflGroundDraw(void)
     case SFL_GROUND_MODE_FLASH:
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetBaseRaster(3));
         RwIm2DRenderTriangle(work->flashA.vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->flashA.vertex, 4, 0, 2, 3);
@@ -877,8 +877,8 @@ void sflGroundDraw(void)
     switch (work->mode) {
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(5));
         RwIm2DRenderTriangle(work->flashB.vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->flashB.vertex, 4, 0, 2, 3);
@@ -887,8 +887,8 @@ void sflGroundDraw(void)
     switch (work->mode) {
     case SFL_GROUND_MODE_DOUBLE_UP_RIBBONS:
     case SFL_GROUND_MODE_LAST_CHANCE_RIBBONS:
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflResGetEffectRaster(3));
         RwIm2DRenderTriangle(work->strip[0].vertex, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->strip[0].vertex, 4, 0, 2, 3);
@@ -1077,8 +1077,8 @@ void sflGroundDrawBanner(SflGroundBanner* banner)
     (*setState)(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
     (*setState)(rwRENDERSTATEZWRITEENABLE, NULL);
     (*setState)(rwRENDERSTATEZTESTENABLE, NULL);
-    RpSkyRenderStateSet(3, (void*)0x71801);
-    RpSkyRenderStateSet(2, (void*)0x48);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
     (*setState)(rwRENDERSTATETEXTURERASTER, sflResGetGroundRaster(1));
     drawTable = DAT_0096009c;
     ((SflGroundRenderQuadCallback)(void*)drawTable[0])(&banner->quad[0], 4, 0, 1, 2);

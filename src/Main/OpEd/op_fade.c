@@ -176,8 +176,8 @@ void opFadeDraw(void)
     RwRenderStateSet(8, 0);
     RwRenderStateSet(6, 0);
     RwRenderStateSet(9, 2);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwRenderStateSet(1, 0);
     RwIm2DRenderTriangle(&work->vertices[0], 4, 0, 1, 2);
     RwIm2DRenderTriangle(&work->vertices[0], 4, 0, 2, 3);

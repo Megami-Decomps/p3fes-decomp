@@ -735,48 +735,48 @@ void opTitleDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xe));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[0], 4, 0, 2, 3);
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xd));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[1], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[1], 4, 0, 2, 3);
 
-        RpSkyRenderStateSet(2, (void*)0x48);
-        RpSkyRenderStateSet(3, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
         raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x25));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[3], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[3], 4, 0, 2, 3);
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x24));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->quads[4], 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->quads[4], 4, 0, 2, 3);
 
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         for (i = 0; i < 9; i++)
         {
             slot = &work->slots[i];
             if ((~slot->flag & 1) == 0)
             {
-                RpSkyRenderStateSet(2, (void*)0x6a);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x6a);
                 raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0x11));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 RwIm2DRenderTriangle(work->quads[2], 4, 0, 1, 2);
                 RwIm2DRenderTriangle(work->quads[2], 4, 0, 2, 3);
 
-                RpSkyRenderStateSet(2, (void*)0x58);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x58);
                 raster = bpTexGetFrameRaster(bpTexGetFrame(resource, 0xf));
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
                 RwIm2DRenderTriangle(slot->quad, 4, 0, 1, 2);

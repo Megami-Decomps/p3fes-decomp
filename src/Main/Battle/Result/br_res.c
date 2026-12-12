@@ -135,7 +135,6 @@ u32 brResIsLvhArchiveLoading(void)
 }
 
 
-// Provisional name: 'panel' = the sprite sheets the hero status panel (brHero*) draws from (asserts readyMask & 0x10); the array's role is read from its callers
 // FUN_00233d70
 void* brResGetPanelTexture(s32 index)
 {
@@ -148,7 +147,6 @@ void* brResGetPanelTexture(s32 index)
 }
 
 
-// Provisional name: 'panel' = the sprite sheets of the hero status panel (asserts readyMask & 0x10); the array's role is read from its callers
 // FUN_00233df0
 RwRaster* brResGetPanelRaster(s32 index)
 {
@@ -343,7 +341,6 @@ void* brResGetTexture(s32 index)
     return sBrRes->texture[index];
 }
 
-// Provisional name: 'level archive buffer by index' read from its single caller
 // FUN_002345d0
 void* brResGetBuffer(s32 index)
 {
@@ -358,7 +355,6 @@ void* brResGetIcon(s32 index)
     return sBrRes->icon[index];
 }
 
-// Provisional name: never ran; stores a sprite-sheet texture built by bpTexCreateFromSpr in icon[index] (readyMask 0x40)
 // FUN_00234690
 void brResSetIconTexture(s32 index, void* data)
 {
@@ -372,7 +368,6 @@ void brResSetIconTexture(s32 index, void* data)
     work->readyMask |= BR_RES_READY_LEVEL_ICONS;
 }
 
-// Provisional name: keeps a heap copy of a data block (readyMask 0x20); what the block is (persona birth data) is read from the getter's callers
 // FUN_00234710
 void brResCopyData(void* data, u32 size)
 {
@@ -388,7 +383,6 @@ void brResCopyData(void* data, u32 size)
     work->readyMask |= BR_RES_READY_LEVEL_DATA;
 }
 
-// Provisional name: returns the copy made by brResCopyData; callers are the persona birth sequence
 // FUN_002347e0
 u32 brResGetData(void)
 {

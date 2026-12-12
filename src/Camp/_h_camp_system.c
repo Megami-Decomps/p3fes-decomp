@@ -5044,7 +5044,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
         sCampPanelTransitionTask = campCreatePanelTransitionFor(task, work->pcId);
         sCampKaniControlTask = campCreatePersonaKaniFor(task, datPersonaGetByPcId(work->pcId), work->pcId);
         work->childKind = 0;
-        work->child = h_campFrStatusCreatePartyStatusDrawTask(task, 0x18be, work->pcId, 0, 0);
+        work->child = h_campFrStatusCreatePartyStatusDrawTask(task, KWLN_PRIO_ETC_DRAW_MINUS_1, work->pcId, 0, 0);
         work->bannerX = 320.0f;
         work->bannerY = 0.0f;
         work->state = 1;
@@ -5071,7 +5071,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
                 h_campFrStatusBeginPersonaClose(work->child);
                 break;
             }
-            h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, 3);
+            h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, CAMP_MEMBER_CMD_FADE_SOURCE);
             work->bannerVisible = 0;
             work->state = 5;
         } else if (status == 1) {
@@ -5092,7 +5092,7 @@ void* h_campSystemUpdateFrStatusRootTask(KwlnTask* task)
         case 1:
             h_campFrStatusBeginPersonaSlideOut(work->child);
             work->childKind = 0;
-            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, 0x18be, work->pcId, 0, 1);
+            work->child = h_campFrStatusCreatePartyStatusDrawTask(task, KWLN_PRIO_ETC_DRAW_MINUS_1, work->pcId, 0, 1);
             break;
         }
         work->state = 2;

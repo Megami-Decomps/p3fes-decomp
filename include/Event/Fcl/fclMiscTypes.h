@@ -14,7 +14,7 @@ typedef struct Model Model;
 void psStatusSetPreview(KwlnTask* task, struct DatPersonaWork* persona, struct FclCombineResult* preview);
 u32 psStatusSetComparePersonas(KwlnTask* task, const struct DatPersonaWork* current, const struct DatPersonaWork* alternate);
 void psStatusSetPersonaTint(KwlnTask* task, u32 tint);
-KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 fadeInFrames, u16 fadeOutFrames);
 u32 psStatusIsLoaded(KwlnTask* task);
 void psStatusSetStateON(KwlnTask* task, u32 flags);
 void psStatusSetLabelMode(KwlnTask* task, u16 labelMode);
@@ -153,7 +153,7 @@ void psStatusSetPersonaTint(KwlnTask* task, u32 tint);
 
 u32 psStatusIsLoaded(KwlnTask* task);
 
-KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height);
+KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 fadeInFrames, u16 fadeOutFrames);
 
 void psStatusSetPreview(KwlnTask* task, struct DatPersonaWork* persona, struct FclCombineResult* preview);
 

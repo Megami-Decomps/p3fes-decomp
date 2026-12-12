@@ -242,6 +242,12 @@ typedef enum BtlCameraGeometryMode
     BTLCAMERA_GEOMETRY_REVEAL_ALL = 0x40
 } BtlCameraGeometryMode;
 
+/* Additional BtlCameraGeometryMode bits. */
+#define BTLCAMERA_GEOMETRY_REVEAL_LIST_HEAD      4
+#define BTLCAMERA_GEOMETRY_KEEP_REVEALED_ALPHA   16
+#define BTLCAMERA_GEOMETRY_KEEP_HIDDEN_ALPHA     32
+#define BTLCAMERA_GEOMETRY_CLEAR_HIDDEN_OVERRIDE 128
+
 #define BTLCAMERA_SKILL_TARGETING 6
 
 /* Samples the camera key ring at its current time into a position and a rotation (btlMain.c). */

@@ -123,7 +123,7 @@ typedef struct BppParamLayout5
 typedef struct BppParamLayout6
 {
     BppGaugeQuad quads[3];
-    s32 phase;                   /* 0x300 */
+    s32 shockFrame;              /* 0x300 */
 } BppParamLayout6;
 
 typedef struct BppParamLayout7

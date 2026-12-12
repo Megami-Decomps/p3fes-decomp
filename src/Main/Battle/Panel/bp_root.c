@@ -299,7 +299,6 @@ void bpRootCreatePartyPanels(void)
 }
 
 
-// Provisional name: forwards to bppMain0020f570; the callers (dead / exit / summon / turn timers) show party composition and status changes, 'Rebuild' = destroy + create + restore detail comes from the callee
 // FUN_001fdd40
 void bpRootRebuildPartyPanels(void)
 {
@@ -779,7 +778,6 @@ u32 bpRootIsFusionSpellMessagePending(void)
 }
 
 
-// Provisional name: never ran; same body as bcmStartFusionSpellMessage (a fusion-spell recipe row passed to the bpe message) plus flag 0x1000; the packet 0x002bdcd0 around it is not traced
 // FUN_001FEAB0
 void bpRootStartFusionSpellMessage(void)
 {
@@ -794,7 +792,6 @@ void bpRootStartFusionSpellMessage(void)
 }
 
 
-// Provisional name: never ran; the flag 0x1000 is cleared when the message window closes (read from its writer) and polled by the packet 0x002bdcd0
 // FUN_001feb30
 u32 bpRootIsFusionSpellMessageActive(void)
 {
@@ -1240,7 +1237,6 @@ void bpRootShowRushSpinner()
     bpRushShowSpinner();
 }
 
-// Provisional name: never ran; mirror of the HIGH ShowRushSpinner (bpRushHideSpinner)
 // FUN_001ff330
 void bpRootHideRushSpinner()
 {

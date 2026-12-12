@@ -2540,7 +2540,6 @@ void h_campBuildEquipmentList(CampEquipmentWork* work)
 #pragma push
 #pragma opt_loop_invariants on
 /* Build the list of a member's equipped pieces grouped by category for the equipment swap screen. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Build the list of a member's equipped pieces grouped by category for ...), never executed (the screen is not reached by any route)
 // FUN_0013cf80
 void h_campBuildEquippedList(u32 pcId, CampEquipmentWork* work)
 {
@@ -4559,7 +4558,6 @@ void h_campItemMoveTargetHighlight(CampEquipmentPanelWork* work, s32 targetSlot)
 #pragma push
 #pragma opt_pulloutconstants off
 /* Open the Persona target list of the Item page (for items that raise a Persona's stats). */
-// Provisional name: 'Open' follows the item state CAMP_ITEM_OPEN_PERSONA_TARGETS at whose end it runs: the body only starts the slide-in transitions of the target rows and tabs, it opens nothing itself
 // FUN_00143ee0
 void h_campItemOpenPersonaTargetList(CampEquipmentPanelWork* work)
 {
@@ -4708,7 +4706,6 @@ void h_campItemOpenPersonaTargetList(CampEquipmentPanelWork* work)
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 /* Close the Persona target list of the Item page. */
-// Provisional name: 'Close' follows CAMP_ITEM_CLOSE_PERSONA_TARGETS at whose end it runs: the body starts the slide-out / fade records of the target page, it does not close the list itself
 // FUN_00144910
 void h_campItemClosePersonaTargetList(CampEquipmentPanelWork* work)
 {
@@ -4860,7 +4857,6 @@ void h_campItemClosePersonaTargetList(CampEquipmentPanelWork* work)
  * the two current-position loads together before the two stores (nd0, 452B). */
 #pragma opt_propagation off
 /* Move the highlight of the Persona target list of the Item page. */
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Move the highlight of the Persona target list of the Item page), never executed (the screen is not reached by any route)
 // FUN_00145350
 void h_campItemMovePersonaTargetHighlight(CampEquipmentPanelWork* work, s32 hoverSlot)
 {

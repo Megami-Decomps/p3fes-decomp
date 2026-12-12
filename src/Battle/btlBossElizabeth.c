@@ -2777,7 +2777,7 @@ u32 btlBossGetMovePosition(BtlAction* action, f32* position)
 
 // Provisional name: 'SelectActionPacket': Erebus form -> packet update function; the packets themselves not identified | runev1 run, still open: which param/encounter returns a function
 // FUN_002FDED0
-BtlPacketUpdateFunc btlBossSelectActionPacket(s16 param)
+BtlPacketUpdateFunc btlBossSelectActionPacket(s16 skillId)
 {
     BtlPacketUpdateFunc result;
     BtlPacketUpdateFunc caseResult;
@@ -2788,19 +2788,19 @@ BtlPacketUpdateFunc btlBossSelectActionPacket(s16 param)
     {
     case BTLENCOUNT_EREBUS:
         /* Source case order is intentional: MWCC emits the retail reverse order. */
-        switch (param)
+        switch (skillId)
         {
         case SKILL_PRIMAL_DARKNESS:
         case SKILL_PRIMAL_DARKNESS_127:
         case SKILL_PRIMAL_DARKNESS_128:
         case SKILL_DARK_EMBRACE:
-            gBtl->encounter = param;
+            gBtl->erebusReciteSkillId = skillId;
             break;
         default:
-            gBtl->encounter = -1;
+            gBtl->erebusReciteSkillId = -1;
             break;
         }
-        switch (param)
+        switch (skillId)
         {
         case SKILL_PRIMAL_DARKNESS:
         case SKILL_PRIMAL_DARKNESS_127:
@@ -2978,8 +2978,8 @@ void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 
   RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, textureFilter);
   RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
   RwRenderStateSet(rwRENDERSTATETEXTURERASTER, disp);
-  RpSkyRenderStateSet(2, (void*)blendMode);
-  RpSkyRenderStateSet(3, (void*)testMode);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)blendMode);
+  RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)testMode);
   z = RwIm2DGetFarScreenZ();
   inv = 1.0f / ((BtlBossCamera*)cam)->farPlane;
   work.vertices[0].u.els.scrVertex.x = x0;

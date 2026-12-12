@@ -73,6 +73,7 @@ typedef enum KwlnTaskScope
 #define KWLN_PRIO_FIELD_TRANS_SORT               4183 /* 'draw trans field(sort)' */
 #define KWLN_PRIO_EFFECT_CROSSFADE               4185 /* 'effect_crossfade' */
 #define KWLN_PRIO_EFFECT_CUSTOM                  4186 /* 'effect_custom' */
+#define KWLN_PRIO_FIELD_ICON_MODE_1           0x1058
 #define KWLN_PRIO_2D_DRAW_BEGIN       4196 /* '2D Draw Begin' */
 #define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_1           4197
 #define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11 4207 /* 0x106f: not a retail task name, KWLN_PRIO_2D_DRAW_BEGIN + 11; the base priority of the calendar, y_smap / y_boxfill / y_TimeLimit draw, cut-in and file setup tasks */
@@ -105,6 +106,7 @@ typedef enum KwlnTaskScope
 #define KWLN_PRIO_BATTLE_ENCOUNT_FADE            7359 /* 'battle_encount_fade' */
 #define KWLN_PRIO_MC_PROC_DRAW                   7364 /* 'mcProcDraw' */
 #define KWLN_PRIO_MC_WND_PROC_DRAW               7369 /* 'mcWNDProcDraw' */
+#define KWLN_PRIO_ETC_DRAW_END_MINUS_1        0x1cd2
 #define KWLN_PRIO_ETC_DRAW_END        7379 /* 'etc Draw End' */
 #define KWLN_PRIO_EFFECT_FADE                    7380 /* 'effect_fade' */
 #define KWLN_PRIO_DAY_PARTS                      7381 /* 'H_DayPartsDraw' */

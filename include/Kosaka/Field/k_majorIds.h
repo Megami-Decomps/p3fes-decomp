@@ -70,4 +70,10 @@ typedef enum
 #define FLD_MAJOR_BATTLE_FIELD_BASE 200
 #define FLD_MAJOR_NONE (-1)
 
+/* Script and battle effect ranges use distinct boundaries at major 40. */
+#define FLD_MAJOR_JOURNEY_BLOCK_SCRIPT_MIN    20
+#define FLD_MAJOR_BATTLE_EFFECT_MIN           30
+#define FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN     40
+#define FLD_MAJOR_BATTLE_EFFECT_END_EXCLUSIVE 40
+
 #endif

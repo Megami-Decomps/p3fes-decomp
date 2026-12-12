@@ -121,16 +121,16 @@ void H_Fade_Anim()
             switch (sFadeType)
             {
                 case HFADE_ANMLR:
-                    sMaestroOutTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_lr_0a.anm");
+                    sMaestroOutTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_lr_0a.anm");
                     break;
                 case HFADE_ANMTIME:
-                    sMaestroOutTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_time_1a.anm");
+                    sMaestroOutTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_time_1a.anm");
                     break;
                 case HFADE_ANMAREA:
-                    sMaestroOutTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_area_2a.anm");
+                    sMaestroOutTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_area_2a.anm");
                     break;
                 case HFADE_ANMMOVE:
-                    sMaestroOutTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_move_4a.anm");
+                    sMaestroOutTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_move_4a.anm");
                     break;
             }
             H_Maestro_SetHoldAtEnd(sMaestroOutTask, 1);
@@ -161,16 +161,16 @@ void H_Fade_Anim()
             switch (sFadeType)
             {
                 case HFADE_ANMLR:
-                    sMaestroInTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_lr_0b.anm");
+                    sMaestroInTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_lr_0b.anm");
                     break;
                 case HFADE_ANMTIME:
-                    sMaestroInTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_time_1b.anm");
+                    sMaestroInTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_time_1b.anm");
                     break;
                 case HFADE_ANMAREA:
-                    sMaestroInTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_area_2b.anm");
+                    sMaestroInTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_area_2b.anm");
                     break;
                 case HFADE_ANMMOVE:
-                    sMaestroInTask = H_Maestro_CreateTask(NULL, 0x18b5, "camp/fade/if_move_4b.anm");
+                    sMaestroInTask = H_Maestro_CreateTask(NULL, KWLN_PRIO_ETC_DRAW_MINUS_10, "camp/fade/if_move_4b.anm");
                     break;
             }
             H_Maestro_SetShouldLoop(sMaestroInTask, 0);

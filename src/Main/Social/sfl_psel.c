@@ -458,8 +458,8 @@ void sflPselDraw(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         for (i = 0; i < work->visibleCount; i++) {
             u32 listIndex = i + work->cursor.scroll;
             u32* orderSlot = &work->orderIndices[listIndex];
@@ -467,8 +467,8 @@ void sflPselDraw(void)
 
             sflPselDrawPanel(&work->panels[i], &work->entries[entryIndex], (u32)work->cursor.selected == listIndex);
         }
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         frame = bpTexGetFrame(sprite, 0x31);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->header[0].vertices, 4, 0, 1, 2);
@@ -477,8 +477,8 @@ void sflPselDraw(void)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->header[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->header[1].vertices, 4, 0, 2, 3);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         frame = bpTexGetFrame(sprite, 0x38);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->footer[0].vertices, 4, 0, 1, 2);
@@ -487,14 +487,14 @@ void sflPselDraw(void)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->footer[1].vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->footer[1].vertices, 4, 0, 2, 3);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         frame = bpTexGetFrame(sprite, 0x33);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->countFrame.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->countFrame.vertices, 4, 0, 2, 3);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         frame = bpTexGetFrame(sprite, 0x27);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         for (j = 0; j < 2; j++) {
@@ -515,8 +515,8 @@ void sflPselDraw(void)
         }
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         frame = bpTexGetFrame(sprite, 0x1e);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->scrollBarTop.vertices, 4, 0, 1, 2);
@@ -527,8 +527,8 @@ void sflPselDraw(void)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(work->scrollBarBottom.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->scrollBarBottom.vertices, 4, 0, 2, 3);
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         if (work->activeCount > 8) {
             frame = bpTexGetFrame(sprite, 0x1d);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
@@ -1236,21 +1236,21 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     if (selected != 0) {
-        RpSkyRenderStateSet(3, (void*)0x717fb);
-        RpSkyRenderStateSet(2, (void*)0x44);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         frameId = 0x1b;
         labelFrame = 0x1c;
     } else if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         frameId = 0x23;
         labelFrame = 0x24;
     } else {
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         frameId = 0x21;
         labelFrame = 0x22;
     }
@@ -1264,8 +1264,8 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->bg[2].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->bg[2].vertices, 4, 0, 2, 3);
-    RpSkyRenderStateSet(3, (void*)0x717fb);
-    RpSkyRenderStateSet(2, (void*)0x44);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
+    RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     if (selected != 0) {
         if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
             frameId = 0x3b;
@@ -1299,8 +1299,8 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
         RwIm2DRenderTriangle(digit->vertices, 4, 0, 2, 3);
     }
     if ((entry->flags & SFL_PSEL_ENTRY_INCOMING) != 0) {
-        RpSkyRenderStateSet(3, (void*)0x71801);
-        RpSkyRenderStateSet(2, (void*)0x48);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         frame = bpTexGetFrame(sprite, 0x25);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         RwIm2DRenderTriangle(panel->equipIcon.vertices, 4, 0, 1, 2);
