@@ -42,8 +42,8 @@ typedef struct BiSlot
     u32 secondLength;           /* 0xd34 */
     u8 pad_d38[8];
     BiGlyph effects[2];         /* 0xd40 */
-    s32 rightValue;             /* 0xf40 */
-    s32 leftValue;              /* 0xf44 */
+    s32 resultCount;             /* 0xf40 */
+    s32 resultIndex;              /* 0xf44 */
     u8 pad_f48[8];
 } BiSlot;
 
@@ -59,12 +59,12 @@ enum
 {
     BI_SLOT_ACTIVE = 1,
     BI_SLOT_INITIALIZED = 2,
-    BI_SLOT_GLYPH_OVERLAY = 4, /* Provisional name: the overlay role is read from the two extra glyph quads drawn for modes 0 and 1; atlas frames 0x0a/0x12 are not identified */
+    BI_SLOT_GLYPH_BURST = 4,
     BI_SLOT_HIDDEN = 8,
-    BI_SLOT_READY = 0x10,
-    BI_SLOT_RANGE = 0x20,
-    BI_SLOT_TEXT_0 = 0x40,
-    BI_SLOT_TEXT_1 = 0x80,
+    BI_SLOT_HAS_MODE_GLYPHS = 0x10,
+    BI_SLOT_MULTI_HIT_TIMING = 0x20,
+    BI_SLOT_FIRST_NEGATIVE = 0x40,
+    BI_SLOT_SECOND_NEGATIVE = 0x80,
     BI_SLOT_NUMERIC_0 = 0x100,
     BI_SLOT_NUMERIC_1 = 0x200
 };
@@ -213,7 +213,7 @@ void biMainUpdate(void)
             geometry[2] = 200.0f;
             geometry[3] = 2.0f;
             bpTexSetQuadRect(slot->effects[1].vertices, geometry);
-            if (slot->flags & BI_SLOT_READY) {
+            if (slot->flags & BI_SLOT_HAS_MODE_GLYPHS) {
                 switch (slot->mode) {
                 case 0:
                     glyphs = slot->glyphs;
@@ -241,7 +241,7 @@ void biMainUpdate(void)
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
                     bpTexSetQuadColor(glyphs->vertices, color);
-                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
+                    if (slot->flags & BI_SLOT_GLYPH_BURST) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
@@ -314,7 +314,7 @@ void biMainUpdate(void)
                         color[3] = (u8)(255.0f * alpha);
                         bpTexSetQuadColor(glyphs[1].vertices, color);
                     }
-                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
+                    if (slot->flags & BI_SLOT_GLYPH_BURST) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale0 = 1.0f;
@@ -414,7 +414,7 @@ void biMainUpdate(void)
                     color[2] = 0xFF;
                     color[3] = (u8)(255.0f * alpha);
                     bpTexSetQuadColor(glyphs->vertices, color);
-                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
+                    if (slot->flags & BI_SLOT_GLYPH_BURST) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
@@ -487,7 +487,7 @@ void biMainUpdate(void)
                         color[3] = (u8)(255.0f * alpha);
                         bpTexSetQuadColor(glyphs[1].vertices, color);
                     }
-                    if (slot->flags & BI_SLOT_GLYPH_OVERLAY) {
+                    if (slot->flags & BI_SLOT_GLYPH_BURST) {
                         frame = bpTexGetFrame(atlas, 0xA);
                         if (slot->age < 0) {
                             scale1 = 1.0f;
@@ -720,7 +720,7 @@ void biMainUpdate(void)
                 frame = bpTexGetFrame(atlas, 0x2E);
                 x = screen.x - (biGetNumberWidth((s32) slot->firstValue) / 2.0f);
                 y = screen.y - (f32) (frame->height / 2);
-                if ((slot->flags & BI_SLOT_RANGE) && (slot->leftValue < (slot->rightValue - 1))) {
+                if ((slot->flags & BI_SLOT_MULTI_HIT_TIMING) && (slot->resultIndex < (slot->resultCount - 1))) {
                     holdEnd = 0xE;
                     fadeEnd = 0x12;
                 } else {
@@ -747,14 +747,14 @@ void biMainUpdate(void)
                             digitAlpha = 0.0f;
                         }
                     }
-                    if (slot->flags & BI_SLOT_RANGE) {
-                        if (slot->leftValue == (slot->rightValue - 1)) {
+                    if (slot->flags & BI_SLOT_MULTI_HIT_TIMING) {
+                        if (slot->resultIndex == (slot->resultCount - 1)) {
                             yShift = 0.0f;
                         } else if (slot->age < 7) {
                             yShift = 0.0f;
                         } else if (slot->age < 0xD) {
                             yShift = -28.0f * ((f32) (slot->age - 7) / 6.0f);
-                        } else if ((slot->rightValue - slot->leftValue) >= 3) {
+                        } else if ((slot->resultCount - slot->resultIndex) >= 3) {
                             if (slot->age < 0xE) {
                                 yShift = -28.0f;
                             } else if (slot->age < 0x14) {
@@ -777,7 +777,7 @@ void biMainUpdate(void)
                     geometry[3] = (f32) frame->height;
                     firstGlyph = &slot->firstDigits[digit];
                     bpTexSetQuadRect(firstGlyph->vertices, geometry);
-                    if (slot->flags & BI_SLOT_TEXT_0) {
+                    if (slot->flags & BI_SLOT_FIRST_NEGATIVE) {
                         color[0] = 0xFF;
                         color[1] = 0xFF;
                         color[2] = 0xFF;
@@ -829,7 +829,7 @@ void biMainUpdate(void)
                     geometry[3] = (f32) frame->height;
                     secondGlyph = &slot->secondDigits[digit];
                     bpTexSetQuadRect(secondGlyph->vertices, geometry);
-                    if (slot->flags & BI_SLOT_TEXT_1) {
+                    if (slot->flags & BI_SLOT_SECOND_NEGATIVE) {
                         color[0] = 0xF0;
                         color[1] = 0xAA;
                         color[2] = 0xFF;
@@ -879,7 +879,7 @@ void biMainDraw(void)
 
         if ((~flags & BI_SLOT_ACTIVE) != 0 ||
             (flags & BI_SLOT_HIDDEN) != 0 ||
-            (flags & BI_SLOT_READY) == 0) {
+            (flags & BI_SLOT_HAS_MODE_GLYPHS) == 0) {
             continue;
         }
 
@@ -889,7 +889,7 @@ void biMainDraw(void)
 
             frame = bpTexGetFrame(atlas, 0xa);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            if ((slot->flags & BI_SLOT_GLYPH_OVERLAY) != 0) {
+            if ((slot->flags & BI_SLOT_GLYPH_BURST) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 1, 2);
@@ -913,7 +913,7 @@ void biMainDraw(void)
 
             frame = bpTexGetFrame(atlas, 0x12);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
-            if ((slot->flags & BI_SLOT_GLYPH_OVERLAY) != 0) {
+            if ((slot->flags & BI_SLOT_GLYPH_BURST) != 0) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwIm2DRenderTriangle(panel[1].vertices, 4, 0, 1, 2);
@@ -1095,13 +1095,12 @@ void biSlotSetMode(BiSlot* slot, s32 mode)
     }
     }
     slot->mode = mode;
-    slot->flags |= BI_SLOT_READY;
+    slot->flags |= BI_SLOT_HAS_MODE_GLYPHS;
 }
 
 /* Removing this loses biSlotFinishInit (MATCH nd0 -> MISMATCH nd131), newly over-window 184/192 -> 200/192 - measured W161. */
 #pragma optimization_level 1
 /* Initialises the two effect quads (red) of a battle info slot. */
-// Provisional name: The two red bar quads are laid out in the update but no draw code in bi_main submits slot->effects (possibly debug geometry); the INITIALIZED flag has no reader
 // FUN_00242540
 void biSlotFinishInit(BiSlot* slot)
 {
@@ -1146,7 +1145,7 @@ void biSlotSetFirstValue(BiSlot* slot, u32 rawValue)
     if (value >= 0) {
         magnitude = value;
     } else {
-        slot->flags |= BI_SLOT_TEXT_0;
+        slot->flags |= BI_SLOT_FIRST_NEGATIVE;
         magnitude = -value;
     }
     K_ASSERT(magnitude >= 0, 0x603);
@@ -1168,7 +1167,6 @@ void biSlotSetFirstValue(BiSlot* slot, u32 rawValue)
 }
 
 /* Sets the second number shown by a battle info slot. */
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_00242720
 void biSlotSetSecondValue(BiSlot* slot, u32 rawValue)
 {
@@ -1184,7 +1182,7 @@ void biSlotSetSecondValue(BiSlot* slot, u32 rawValue)
         magnitude = value;
     } else {
         magnitude = -value;
-        slot->flags |= BI_SLOT_TEXT_1;
+        slot->flags |= BI_SLOT_SECOND_NEGATIVE;
     }
     K_ASSERT(magnitude >= 0, 0x628);
     if (magnitude < 100000) {
@@ -1243,11 +1241,10 @@ f32 biGetNumberWidth(s32 value)
     return (f32)glyphResource->width + 28.0f * (f32)(length - 1);
 }
 
-// Provisional name: The glyph-overlay role is read from the two extra glyph quads drawn for modes 0 and 1; the atlas frames 0x0a/0x12 are not identified (the flag is renamed with the function)
 // FUN_00242A30
-void biSlotEnableGlyphOverlay(BiSlot* slot)
+void biSlotEnableExtraGlyphQuads(BiSlot* slot)
 {
-    slot->flags |= BI_SLOT_GLYPH_OVERLAY;
+    slot->flags |= BI_SLOT_GLYPH_BURST;
 }
 
 // FUN_00242A50
@@ -1329,9 +1326,9 @@ u32 biGetUnitScreenPos(u16 unitId, RwV2d* screenPosition)
 // FUN_00242C20
 void biSlotSetMultiHitTiming(BiSlot* slot, u32 leftValue, u32 rightValue)
 {
-    slot->flags |= BI_SLOT_RANGE;
-    slot->leftValue = leftValue;
-    slot->rightValue = rightValue;
+    slot->flags |= BI_SLOT_MULTI_HIT_TIMING;
+    slot->resultIndex = leftValue;
+    slot->resultCount = rightValue;
 }
 
 

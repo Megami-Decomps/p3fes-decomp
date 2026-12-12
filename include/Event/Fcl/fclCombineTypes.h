@@ -130,7 +130,6 @@ NmNode *fclCombineHelpNodeStart(FclCombineMain *owner);
 s32 fclCombineHelpNodeTakeResult(FclCombineMain *owner);
 s32 fclCombineFillStockSlots(FclCombineSlot *slots);
 s16 datFindSocialLinkByArcana(s16 arcana);
-s8 FUN_0016dba0(s16 socialLink);
 s32 fclCombineCalcSocialLinkBonusExp(s32 socialLink, s32 level);
 u8* fclCombineGetSocialLinkName(s32 socialLink);
 u32 fclCombineGetTrianglePartnerMask(FclCombineSlot *slots, s32 indexB, s32 indexC);
@@ -227,7 +226,7 @@ typedef struct FclCombineItemWork {
      * preview at +0x10. Shared offsets do not make the entire node views interchangeable. */
     void* persona;     /* 0x08 */
     u8 pad_0c[4];     /* 0x0c */
-    DatPersonaWork resultPreview; /* 0x10. Filled by fclCombineFuse */ // Provisional name: it overlaps the persona of the fusion node data so it may be a plain copy of that record and not a separate preview object
+    DatPersonaWork recipeResultPersona; /* 0x10. Filled by fclCombineFuse */
     u8 pad_44[0x1c];  /* 0x44 */
     FclPanelStream *panels; /* 0x60 */
     FclCombineMatch match; /* 0x64 */
@@ -297,10 +296,10 @@ struct FclList {
     s32 ingredientCount;                      /* 0x00c */
     s32 pickedCount;                          /* 0x010 */
     NmContext* list;                    /* 0x014 */
-    DatPersonaWork** picked;             /* 0x018 */ // Provisional name: picked is the plural of a pointer array so it names the content and the pointer may also hold the embedded values
+    DatPersonaWork** picked;             /* 0x018 */
     FclCombineResult fusion;               /* 0x01c */
     KwlnTask* statusPanel;                        /* 0x070 */
-    FclSelection confirm;               /* 0x074 */ // Provisional name: the name depends on the FclSelection type being the confirm sub screen and not a generic selection
+    FclSelection confirm;               /* 0x074 */
     FclCombineSlot slots[12];                /* 0x11c */
     FclPanelStream* panels;              /* 0x1ac */
     DatPersonaWork* embedded_values[1];  /* 0x1b0 */

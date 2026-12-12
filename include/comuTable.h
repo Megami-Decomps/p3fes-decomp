@@ -84,7 +84,7 @@ typedef struct ComuTableEntry
     u8 id;                  // 0x00
     u8 pad_01;              // 0x01. Padding (0 in the single record)
     ComuSasoiPrompt prompt; // 0x02. Copied into the candidate by Comu_BuildEventCandidate (kind 2)
-    u16 flags[9];           // 0x08. Flag ids; Comu_RankRecordPending reads them by field number 2..10
+    u16 flags[9];           // 0x08. Flag ids; Comu_IsRankRecordFlagClear reads them by field number 2..10
 } ComuTableEntry;
 typedef char ComuTableEntry_sizeof[(sizeof(ComuTableEntry) == 0x1a) ? 1 : -1];
 

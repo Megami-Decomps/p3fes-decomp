@@ -105,7 +105,10 @@ typedef enum EvtCustomEventKind {
 } EvtCustomEventKind;
 
 /* The mode byte of an ADX_BGM node (EvtChildPayload kindAdxBgm.half00): it indexes the retail editor labels PLAY FADEIN FADEOUT TRANS VOLDOWN VOLUP ALLSTOP
- * (sAdxBgmCommandNames, ELF strings) and evtMainPlayInstantChild calls the matching sound function per mode. */
+ * (sAdxBgmCommandNames, ELF strings) and evtMainPlayInstantChild calls the matching sound function per mode.
+ * FADEIN, TRANS, VOLDOWN and VOLUP are retail editor labels only, not implemented fades, transitions or volume changes:
+ * modes 1 and 3 call zero-return / no-op stubs in mt_misc.c, modes 4 and 5 break out without doing anything (mode 3's
+ * editor lower bound is -1). */
 typedef enum EvtAdxBgmMode {
     EVT_ADXBGM_PLAY    = 0,
     EVT_ADXBGM_FADEIN  = 1,
@@ -295,7 +298,7 @@ typedef enum EvtFlagBank
     EVT_FLAG_BANK_COUNT = 0x3
 } EvtFlagBank;
 
-/* mtMiscPlayEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role. */
+/* mtMiscPlayOrStopEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role. */
 enum EvtAdxSeChannel {
     EVT_ADXSE_CHANNEL_SECH1 = 4,
 };

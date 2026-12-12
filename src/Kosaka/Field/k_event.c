@@ -50,6 +50,7 @@
 #include "pcId.h"
 #include "GameIds/encountIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "Event/Fcl/fclMisc.h"
 #include "hsndIds.h"
 #include "Battle/btlStartInfo.h"
 #include "Graphics/Model/mdlEffectIds.h"
@@ -806,7 +807,7 @@ ResrcModelNpc* K_FldEvent_FindInteractableNpc()
             }
             else
             {
-                mdlLookAtDisableTarget(npc->mdl);
+                mdlLookAtRequestReturnToPose(npc->mdl);
 
                 if (gMtScene->fldMajorId == FLD_MAJOR_DORM)
                 {
@@ -823,7 +824,7 @@ ResrcModelNpc* K_FldEvent_FindInteractableNpc()
         }
         else
         {
-            mdlLookAtDisableTarget(npc->mdl);
+            mdlLookAtRequestReturnToPose(npc->mdl);
 
             if (gMtScene->fldMajorId == FLD_MAJOR_DORM)
             {
@@ -1279,15 +1280,13 @@ void K_FldEvent_PlaceExtraPartyInHeroCell(BtlStartInfo* startInfo)
 #pragma pop
 
 extern u32 gFldEventInputLocked;
-// Provisional name: the debug purpose is inferred from the unreachable branch (nothing sets it); extern in k_event.c only, so a static (sFld...) is possible
-extern s32 gFldDebugInstantKill;
+extern s32 gFldDestroyEnemyOnStrike;
 extern void* gFldObjScrMemory;
 extern s32 gFldObjScrSize;
 static s32 sFldEventGameOverTimer; // 007ce27c. Postbattle timeout only: state 15 clears it at zero seconds; state 30 counts to 90 before the death script
 static const RwV3d sFldEventSwingAxis = { 0.0f, 1.0f, 0.0f }; // 00683740
 extern void mtMiscEndKoma(s32 arg);
 extern void fclMiscCancelActiveMessage(void);
-extern void func_003c8f20(void);
 extern void K_Field_RequestTransition(KwlnTask* rootTask, u16 majorId, u16 minorId, u16 entryId);
 extern HCdvd* K_VPad_RequestFieldScript(u16 majorId);
 extern s32 K_VPad_InstallFieldScript(HCdvd* request, u16 majorId);
@@ -1305,9 +1304,6 @@ extern s32 K_FldUnit_SetupPcUnits(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 K_Fldrc_IsFpcLoaded(void);
 extern s32 K_Data_SelectNpcTalkMessage(void* record, void* conditions, s32 byteSize);
-extern void func_003c72d0(void* script);
-extern void func_003c7700(void);
-extern s32 func_003c7850(void);
 extern void nmMesWindowUpdateCurrentAndRelease(void);
 /* kept old-style: Y_Misc_IsSmapDrawReady returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
    and moves K_FldEvent_UpdateFldEventTask nd 7752 -> 7897 */
@@ -1463,22 +1459,22 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
     work = (FldEvent*)fldEventTask->workData;
     attackPending = 0;
     K_FldEvent_SetInputLocked(K_Field_Get()->eventTask, gFldEventInputLocked);
-    if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->heroDeathHandled == 0) {
+    if (work->eventType > 0 && work->battleTask == NULL && Y_TimeLimit_GetSeconds() == 0 && work->heroDeathFadeStarted == 0) {
         H_Snd_StopChannelNow(HSND_CHANNEL_EVENT_ADX, 0);
-        mtMiscPlayEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
+        mtMiscPlayOrStopEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
         H_Fade_FadeOut();
         H_Fade_SetDuration(0x5a);
         H_Fade_SetType(HFADE_WHITE);
         H_Snd_StopBgmFade(0x5a);
         mtMiscEndKoma(0);
         fclMiscCancelActiveMessage();
-        func_003c8f20();
+        fclMiscSetDoneFlag();
         if (work->objScrTask != NULL) {
             kwlnTaskDestroyWithHierarchy(work->objScrTask);
         }
         datSetFlag(FLG_HERO_DIED, 1);
         work->eventType = FLDEVENT_TYPE_HERO_DIED_FADE;
-        work->heroDeathHandled = 1;
+        work->heroDeathFadeStarted = 1;
     }
     if (work->resumeTimer == 0) {
         Y_StParts_SetEnemiesDetectDisabled(0);
@@ -1521,7 +1517,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     work->eventType = FLDEVENT_TYPE_ENEMY_STRIKE;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_SQUARE) && K_FldEvent_AreOrdersAllowed() == 1) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 work->objScrTask = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, FLDSCR_ORDER_PARTY);
                 scrSetUserData(work->objScrTask, 0);
                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -1570,7 +1566,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                     K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI]);
                 }
                 fclMiscCancelActiveMessage();
-                func_003c8f20();
+                fclMiscSetDoneFlag();
                 if (K_Field_Get()->unitTasksPc[0] != NULL) {
                     s32 taskIndex;
                     s32 subIndex;
@@ -1690,7 +1686,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         if (talkKind == 1) {
                             talkA = work->interactableNpc->talkA;
                             if (talkA->msgId != -1) {
-                                func_003c72d0(K_Field_Get()->nmScript);
+                                nmMesWindowOpenCurrent(K_Field_Get()->nmScript);
                                 nmMesWindowRequestCurrentMessage(work->interactableNpc->talkA->msgId);
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                 K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);
@@ -1757,7 +1753,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                         } else if (talkKind == 2) {
                             talkB = work->interactableNpc->talkB;
                             if (talkB->msgId != -1) {
-                                func_003c72d0(work->interactableNpc->heap208);
+                                nmMesWindowOpenCurrent(work->interactableNpc->heap208);
                                 npc = work->interactableNpc;
                                 nmMesWindowRequestCurrentMessage(K_Data_SelectNpcTalkMessage(npc->talkB, npc->heap200, npc->heap200Size));
                                 K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
@@ -1919,7 +1915,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                                 work->fldHitModel = NULL;
                             }
                             if (K_Field_Get()->tableData[hitIndex].soundId != -1) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 6, 2, (s16)K_Field_Get()->tableData[hitIndex].soundId);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 6, 2, (s16)K_Field_Get()->tableData[hitIndex].soundId);
                             }
                             work->promptShown = 0;
                             work->fldHitId = hitId;
@@ -1993,7 +1989,7 @@ swing:
                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                     if (datGetScenarioMode() == 1) {
                         mdlAnimSetSpeed(gFldUnitsPc[0].mdl, 0, 2.0f);
-                        work->swingEffectStarted = 0;
+                        work->swingEffectTriggered = 0;
                     }
                     mdlAnimSet(gFldUnitsPc[0].mdl, 0, 4, 0, 0x20);
                     work->weaponType = datCalcGetHeldWeaponType(gFldUnitsPc[0].genusBase->unit) & 0xff;
@@ -2001,26 +1997,26 @@ swing:
                     mdlAnimSetFrame(gFldUnitsPc[0].mdl, 0, work->weaponTiming->startFrame);
                     switch (work->weaponType) {
                     case WEAPON_TYPE_1H_SWORD:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_1H_SWORD);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_1H_SWORD);
                         break;
                     case WEAPON_TYPE_2H_SWORD:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_2H_SWORD);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_2H_SWORD);
                         break;
                     case WEAPON_TYPE_AXE:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_AXE);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_AXE);
                         break;
                     case WEAPON_TYPE_FIST:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_FIST);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_FIST);
                         break;
                     case WEAPON_TYPE_SPEAR:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_SPEAR);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_SPEAR);
                         break;
                     case WEAPON_TYPE_KNIFE:
                     case WEAPON_TYPE_BOW:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 1, HSND_BSE_FIELD_SWING_KNIFE_OR_BOW);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 1, HSND_BSE_FIELD_SWING_KNIFE_OR_BOW);
                         break;
                     case WEAPON_TYPE_GUN:
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 4, HSND_BSE_FIELD_SWING_GUN);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 4, HSND_BSE_FIELD_SWING_GUN);
                         break;
                     }
                     work->retreatFrames = work->weaponTiming->retreatEnd - work->weaponTiming->startFrame;
@@ -2083,11 +2079,11 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &hitEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, MDL_EFFECT_LAYER_FRONT);
             H_Pad_StartRumblePattern(3, 0xff, 3, 0);
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
             mdlAnimSet(gFldUnitsPc[Y_StParts_GetEngagingTargetPc()].mdl, 0, 2, 0, 0);
             Y_TimeLimit_SetFrozen(1);
             fclMiscCancelActiveMessage();
-            func_003c8f20();
+            fclMiscSetDoneFlag();
             work->eventType = FLDEVENT_TYPE_ENEMY_STRIKE_EFFECT;
         }
         break;
@@ -2121,11 +2117,11 @@ swing:
             effectHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], &battleEffectPos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_ENCONT_N], effectHandle, MDL_EFFECT_LAYER_FRONT);
         }
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 7, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
         mdlAnimSet(work->target->mdl, 0, 2, 0, 0);
         Y_TimeLimit_SetFrozen(1);
         fclMiscCancelActiveMessage();
-        func_003c8f20();
+        fclMiscSetDoneFlag();
         work->eventType = FLDEVENT_TYPE_HERO_STRIKE_EFFECT;
         break;
     case FLDEVENT_TYPE_HERO_STRIKE_EFFECT:
@@ -2162,10 +2158,10 @@ swing:
             swingAt.z *= work->lungeStep;
             mdlTranslate(gFldUnitsPc[0].mdl, &swingAt, rwCOMBINEPOSTCONCAT);
         }
-        if (datGetScenarioMode() == 1 && work->swingEffectStarted == 0) {
+        if (datGetScenarioMode() == 1 && work->swingEffectTriggered == 0) {
             if ((f32)frame > 20.0f) {
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 9, 2, HSND_BSE_AEGIS_SWING_EFFECT);
-                work->swingEffectStarted = 1;
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 9, 2, HSND_BSE_AEGIS_SWING_EFFECT);
+                work->swingEffectTriggered = 1;
                 if (mdlGetHelperMatrix(gFldUnitsPc[0].mdl->attachedWpns[0].wpnMdl, 0x12c, &weaponMatrix) != 0) {
                     hitHandle = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ], &weaponMatrix.pos);
                     K_FldFrame_SetEplSlotMatrix(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_AEGIS_MAZ], hitHandle, &weaponMatrix);
@@ -2194,7 +2190,7 @@ swing:
             }
             work->target = unit;
             if (unit != NULL) {
-                if (gFldDebugInstantKill == 0) {
+                if (gFldDestroyEnemyOnStrike == 0) {
                     K_FldUnit_SetEnemyPopPaused(K_Field_Get()->reaperTask, 1);
                     Y_StParts_SetEnemiesPaused(1);
                     Y_Misc_SetFollowersPausedExcept(0, 1);
@@ -2226,7 +2222,7 @@ swing:
                 } else {
                     killEffectPos = mdlGetMatrix(unit->mdl)->pos;
                     killEffectPos.y += 50.0f;
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, HSND_BSE_FIELD_ENEMY_DEFEAT);
+                    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 2, HSND_BSE_FIELD_ENEMY_DEFEAT);
                     K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &killEffectPos);
                     K_FldUnit_Destroy(work->target);
                     if (work->weaponType == WEAPON_TYPE_BOW) {
@@ -2390,7 +2386,7 @@ swing:
                 K_Fldrc_DestroyFldPac();
                 K_Fldrc_DestroyFldFpc();
                 H_Snd_StopChannelNow(HSND_CHANNEL_EVENT_ADX, 0);
-                mtMiscPlayEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
+                mtMiscPlayOrStopEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
                 sFldEventGameOverTimer = 0;
                 if (work->objScrTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->objScrTask);
@@ -2508,14 +2504,14 @@ swing:
             /* On return from battle, wait for the map and the sound/v490001.afs load (AFS partition 2,
              * default buffer). The finished check destroys the task. K_FldFrame_StartFieldBgm chooses the
              * music separately. Boot loads the same file into partition 6 with its own work buffer. */
-            K_Field_Get()->voiceAfsLoadTask = H_Snd_CreateStreamTask(fldEventTask, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, HSND_AFS_MAJOR_FIELD, 1);
+            K_Field_Get()->voiceAfsLoadTask = H_Snd_CreateAfsLoadTask(fldEventTask, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, HSND_AFS_MAJOR_FIELD, 1);
             work->eventType = FLDEVENT_TYPE_BATTLE_RESTORE_2;
         }
         break;
     case FLDEVENT_TYPE_BATTLE_RESTORE_2:
         if (K_Field_Get()->mapTask == NULL || Y_Misc_IsSmapDrawReady() != 0) {
             if (K_Field_Get()->voiceAfsLoadTask != NULL) {
-                if (H_Snd_StreamTaskIsFinished(K_Field_Get()->voiceAfsLoadTask) == 0) {
+                if (H_Snd_PollAndDestroyCompletedAfsLoad(K_Field_Get()->voiceAfsLoadTask) == 0) {
                     break;
                 }
                 K_Field_Get()->voiceAfsLoadTask = NULL;
@@ -2530,9 +2526,9 @@ swing:
             K_FldFrame_StartFieldBgm();
             if (gMtScene->fldMajorId == FLD_MAJOR_MONORAIL) {
                 if (datGetFlag(FLG_MONORAIL_EVE147_CUE) != 0) {
-                    mtMiscPlayEventAdx(0, 0x2cf, HSND_CHANNEL_EVENT_ADX);
+                    mtMiscPlayOrStopEventAdx(0, 0x2cf, HSND_CHANNEL_EVENT_ADX);
                 } else {
-                    mtMiscPlayEventAdx(0, 0x2d0, HSND_CHANNEL_EVENT_ADX);
+                    mtMiscPlayOrStopEventAdx(0, 0x2d0, HSND_CHANNEL_EVENT_ADX);
                 }
             }
             K_FldDungeon_StartEffectEpl();
@@ -2560,8 +2556,8 @@ swing:
                 }
             }
         }
-        if (func_003c7850() == 0) {
-            func_003c7700();
+        if (nmMesWindowCurrentOpenState() == 0) {
+            nmMesWindowReleaseCurrent();
             fclDestroyMessage();
             if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
                 (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
@@ -2674,7 +2670,7 @@ swing:
         modelReady = 1;
         if (mdlStreamRead(gFldUnitsPc[0].mdl) != 0) {
             for (k = 0; k < 5; k++) {
-                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[0].mdl, k) == 0) {
+                if (mdlPollAttachedWpnReady(gFldUnitsPc[0].mdl, k) == 0) {
                     modelReady = 0;
                     break;
                 }
@@ -2689,7 +2685,7 @@ swing:
                 if ((gMtScene->fldMajorId == FLD_MAJOR_DUNGEON && gMtScene->fldMinorId == FLD_MINOR_DUNGEON_FIRST_FLOOR) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
                     (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03)) {
-                    datCalcInitializeCharacters();
+                    datCalcRestoreAllPcVitals();
                 }
                 work->eventType = FLDEVENT_TYPE_CAMP_RESTORE_UNITS;
             }

@@ -84,7 +84,7 @@ int frFontDrawText(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fontSlot,cons
     y = y - height;
   }
   else {
-    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_UP_30_PERCENT_HEIGHT) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
@@ -174,7 +174,7 @@ int frFontDrawTextSpaced(s32 x, s32 y, f32 depth, u32 color, u32 palette, u32 fo
     y = y - height;
   }
   else {
-    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_UP_30_PERCENT_HEIGHT) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }
@@ -255,7 +255,7 @@ int frFontDrawTextWidthScaled(s32 x,s32 y,f32 depth,u32 color,u32 palette,u32 fo
     y = y - height;
   }
   else {
-    if ((alignFlags & FRFONT_ALIGN_MIDDLE) != 0) {
+    if ((alignFlags & FRFONT_ALIGN_UP_30_PERCENT_HEIGHT) != 0) {
       y = (int)(((float)y + 0.0f) - 0.3f * (float)frFontGetHeight(fontSlot));
     }
   }

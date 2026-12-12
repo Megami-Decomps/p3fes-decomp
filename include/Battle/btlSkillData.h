@@ -5,8 +5,8 @@
 
 typedef enum BtlSkillKind
 {
-    BTL_SKILL_KIND_ALL_OF_SIDE = 0x1, // Provisional name: The target filters may restrict the side; kind 2 dispatches through the same cases.
-    BTL_SKILL_KIND_ALL_CANDIDATES_2 = 0x2, // Provisional name: Kind 2 is dispatched with kind 1, but their target sets may differ.
+    BTL_SKILL_KIND_ALL_CANDIDATES_1 = 0x1,
+    BTL_SKILL_KIND_ALL_CANDIDATES_2 = 0x2,
 } BtlSkillKind;
 
 /* BtlSkillData::costType (retail skill table: the physical skills cost HP, the spells SP). */
@@ -61,11 +61,11 @@ typedef enum
 /* BtlSkillData::flags */
 typedef enum
 {
-    BTL_SKILL_FLAG_NO_HP_CHECK = 0x1,    /* An HP-cost skill stays usable at or below its cost (Last Resort, Sacrifice, Great Seal): datCalcGetSkillUsability */
+    BTL_SKILL_FLAG_USER_HP_SACRIFICE = 0x1,    /* An HP-cost skill stays usable when the user's HP equals its cost (datCalcGetSkillUsability allows the equality, not an underpayment); the queued self result then reduces a PC to 1 HP and otherwise marks the user DEAD. Skill IDs 0x28, 0x5f, 0xec, 0x135, 0x157 carry it; only 0x157 costs HP */
     BTL_SKILL_FLAG_WEAPON = 0x2,         /* Physical: the user swings its weapon and moves to the target (datCalcIsWeaponSkill); 16 of 464 rows */
-    BTL_SKILL_FLAG_COST_IS_PERCENT = 0x10, /* costRate is a percent of the maximum (datCalcGetSkillCost), else a flat amount */
-    BTL_SKILL_FLAG_CHECK_USEFUL = 0x8, // Provisional name: Usability versus voice or menu-specific availability check not isolated.
-    BTL_SKILL_FLAG_SUPPRESS_RESULT_MARKER = 0x20, // Provisional name: Suppressed glyph for descriptor bit 4 unconfirmed.
+    BTL_SKILL_FLAG_SP_COST_IS_PERCENT = 0x10, /* SP cost only: costRate is a percent of the maximum SP when set, else a flat amount; an HP cost always uses costRate as a percent (datCalcGetSkillCost) */
+    BTL_SKILL_FLAG_CHECK_USEFUL = 0x8,
+    BTL_SKILL_FLAG_SUPPRESS_MISS_GLYPH = 0x20,
 } BtlSkillFlag;
 
 /* BtlSkillData::targetKind: the sides btlTargetSelectionCollectUnits collects (a bit mask; 1 = own side, 2 = opposing side, 3 = both, 4 = persona units). */
@@ -76,7 +76,7 @@ typedef enum
     BTL_TARGET_SIDE_PERSONA = 0x4
 } BtlTargetSide;
 
-/* BtlSkillData::targetRange: the filter bits of btlTargetSelectionCollectUnits (a bit mask). */
+/* BtlSkillData::targetFilterFlags: the filter bits of btlTargetSelectionCollectUnits (a bit mask). */
 typedef enum
 {
     BTL_TARGET_FILTER_SELF_ONLY = 0x1,     /* only the actor itself (Power Charge, Mind Charge, Dark Embrace, Paradigm Shift) */
@@ -93,11 +93,11 @@ typedef struct BtlSkillData
     u8 flags2;      // 0x01
     u8 damageClass; // 0x02. 1: a movement command (btlCommandIsMovement)
     u8 costType;    // 0x03. 1 = costs HP, 2 = costs SP
-    u16 costRate;   // 0x04 percent of max HP/SP, or the flat cost when bit 4 of flags is clear
+    u16 costRate;   // 0x04 percent of max HP, or of max SP when BTL_SKILL_FLAG_SP_COST_IS_PERCENT is set; the flat SP cost when it is clear
     u16 costBase;   // 0x06 flat amount added to the percentage
     u8 kind;        // 0x08
     u8 targetKind;  // 0x09. Bit mask of BtlTargetSide
-    u8 targetRange; // 0x0a. Bit mask of BtlTargetFilter
+    u8 targetFilterFlags; // 0x0a. Bit mask of BtlTargetFilter
     u8 pad_000b;
     /* Passed as statusMask to btlTargetSelectionCollectUnits. Except for SELF_ONLY, Persona-side collection and
      * DOWNED_ONLY, a nonzero mask requires a bad status other than DOWN and excludes units with any masked bit.
@@ -119,7 +119,7 @@ typedef struct BtlSkillData
     u32 buffMask; // 0x20. The buff mask of the skill: DAT_BUFFMASK_* bits (up / down pairs per stat, the special buffs, clear buffs / debuffs; Main/Battle/Data/datBuffIds.h), tested by datCalcAddBuffLevelsByMask / datCalcHasBuffStates
     u8 specialRule; // 0x24. Special rule selector the damage / voice / action code switches on (disc decode: 1 Ghastly Wail, 2 Getsu-ei, 3 Zan-ei, 4 Vorpal Blade family, 5 Weary Thrust family, 6 Trafuri, 7 Heartbreaker, 8 Cruel Attack / Vile Assault, 9 Giga Spark, 10 Great Seal; 0 = none)
     u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
-    u8 formulaConstant;      // 0x26. Damage term 21 reads it // Provisional name: what the damage formulas do with term 21 is not known, a per-skill constant is only the reading of '5 on most skills'
+    u8 formulaTerm21;      // 0x26. Damage term 21 reads it
     u8 pad_0027;    // 0x27. 0 in all 464 rows of SKILL.TBL and SKILL_F.TBL
     u16 damageFloor; // 0x28. Lower bound of the damage work value in datCalcCalcDamage
     u8 pad_002a[2];

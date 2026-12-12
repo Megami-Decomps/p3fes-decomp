@@ -19,7 +19,7 @@ typedef struct EffTrackRecord {
  * this 0x1C-byte header followed by one s16 per slot (sizeof is 0x20: the origin is 16-byte aligned). */
 struct EffMultipartBlock;
 typedef struct EffTrackRibbons {
-    EffectVuVector origin; /* +0x00 */
+    EffectVuVector cameraAt; /* +0x00 */
     struct EffMultipartBlock *ribbon; /* +0x10 */
     struct EffMultipartBlock *cap; /* +0x14 */
     s16 *slots; /* +0x18: live row count of each slot, -1 when the slot is free */

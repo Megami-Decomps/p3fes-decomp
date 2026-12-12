@@ -672,7 +672,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
                     work->dimensions[3] == cue->dimensions[3]) {
                     const s32 bank = cue->bank;
                     const s32 cueNumber = cue->cue;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 1, bank, cueNumber);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 1, bank, cueNumber);
                 }
             }
             child = work->resourceTask->workData;
@@ -2071,7 +2071,6 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
 /* W420 mixed int/float parameter order: nd434,obj808/window848 (rate 0.537129) -> nd424,obj808/window848 (rate 0.524752); retained. */
 
 /* Draw a solid RGBA rectangle with immediate-mode 2D. */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a solid RGBA rectangle with immediate-mode 2D)
 // FUN_00113A30
 void H_Maestro_DrawFilledRect(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height)
 {
@@ -2225,7 +2224,6 @@ void H_Maestro_DrawFilledRectAdditive(f32 depth, u32 color, f32 x, f32 y, s32 wi
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
 /* Draw a texture on a rectangle, modulated by an RGBA colour. */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a texture on a rectangle, modulated by an RGBA colour)
 // FUN_001140D0
 void H_Maestro_DrawTexturedRect(f32 depth,
                    u32 color,
@@ -2313,7 +2311,6 @@ void H_Maestro_DrawTexturedRect(f32 depth,
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 /* Draw a texture as a 640-pixel-wide band split in two halves, with a second alpha at the left edge. */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a texture as a 640-pixel-wide band split in two halves, with a ...)
 // FUN_00114450
 void H_Maestro_DrawWideTexturedBand(f32 depth,
                    u32 color,
@@ -2457,7 +2454,6 @@ void H_Maestro_DrawWideTexturedBand(f32 depth,
 /* Scoped loop-invariant pragma measured W330: without nd342, with nd22 (obj 884/896). */
 #pragma opt_loop_invariants on
 /* Draw a textured rectangle whose texture raster is read through a pointer. */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a textured rectangle whose texture raster is read through a ...)
 // FUN_00114AF0
 void H_Maestro_DrawTexturedRectWithRaster(f32 depth,
                    u32 color,
@@ -2542,7 +2538,6 @@ void H_Maestro_DrawTexturedRectWithRaster(f32 depth,
 /* measured: H_Maestro_DrawTexturedRectOriented nd 589 -> 0; keep vertex loop invariants outside the color loop. */
 #pragma opt_loop_invariants on
 /* Draw a rectangle of a texture with one of four UV orientations (the arcana card and link portrait draws). */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a rectangle of a texture with one of four UV orientations (the ...)
 // FUN_00114E70
 void H_Maestro_DrawTexturedRectOriented(s32 orientation,
                    f32 depth,
@@ -2670,12 +2665,11 @@ void H_Maestro_DrawTexturedRectOriented(s32 orientation,
 #pragma opt_loop_invariants off
 
 #pragma push
-/* measured: H_Maestro_DrawGradientQuad nd 782 -> 0; lift the depth and color preparation out of the quad loop. */
+/* measured: H_Maestro_DrawAlphaGradientQuad nd 782 -> 0; lift the depth and color preparation out of the quad loop. */
 #pragma opt_loop_invariants on
 /* Draw a solid-colour quad from four corner points with a per-corner alpha. */
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Draw a solid-colour quad from four corner points with a per-corner ...)
 // FUN_00115350
-void H_Maestro_DrawGradientQuad(f32 depth,
+void H_Maestro_DrawAlphaGradientQuad(f32 depth,
                    u32 color,
                    RwV2d point0,
                    RwV2d point1,
@@ -3170,7 +3164,6 @@ void H_Maestro_RequestEndPerEfect0(KwlnTask* task)
     ((MaestroSceneWork*)task->workData)->requestEnd = 1;
 }
 
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Frame number (0x33 for stage 0, otherwise the stored slot) the ...)
 // FUN_001167C0
 u32 H_Maestro_GetPerEfect0EndFrame(KwlnTask* task, u32 index)
 {
@@ -3390,7 +3383,6 @@ void H_Maestro_StartPerEfect1(KwlnTask* task)
 {
     ((MaestroPartWork*)task->workData)->state = MAESTRO_SCENE_START;
 }
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (Constant frame number (0x3f) the PerEfect1 end packet waits for)
 // FUN_00116F10
 
 
@@ -3456,7 +3448,6 @@ u32 H_Maestro_GetPerEfect1Frame(KwlnTask* task)
 
 #pragma opt_common_subs reset
 
-// Provisional name: the verb / noun is the lane's reading of the body and the task callers (True once the PerEfect1 frame counter is past 0x31)
 // FUN_00116F30
 u32 H_Maestro_IsPerEfect1PlayDone(KwlnTask* task)
 {
@@ -3578,7 +3569,7 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->y = transition->position.y;
             node->pivotX = 16;
             node->pivotY = 96;
-            node->alphaCutoff = transition->fade;
+            node->alphaCutoff = transition->fadeAmount;
             campD8SetSprite(node, 1);
             campD8SubmitSprite(node);
         }

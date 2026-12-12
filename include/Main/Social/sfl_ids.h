@@ -270,8 +270,8 @@ typedef enum SflPselState
 typedef enum SflPselSubstate
 {
     SFL_PSEL_SUB_WAIT_PERSONA_EXIT = 2,
-    SFL_PSEL_SUB_RETURN_DELAY = 0x3, // Provisional name: The cancel path was not observed in a trace
-    SFL_PSEL_SUB_RETURN_RESET = 0x4, // Provisional name: The cancel path was not observed in a trace
+    SFL_PSEL_SUB_RETURN_DELAY = 0x3,
+    SFL_PSEL_SUB_RETURN_RESET = 0x4,
 } SflPselSubstate;
 
 typedef enum SflRequestFlags
@@ -352,7 +352,7 @@ typedef enum SflScriptOpcode
     SFL_SCRIPT_OPEN             = 4,
     SFL_SCRIPT_WAIT_FOR_ACTIONS = 5,
     SFL_SCRIPT_START_ACTIONS    = 6,
-    SFL_SCRIPT_SET_CARD_VALUE   = 7,
+    SFL_SCRIPT_SET_MOVE_FRAMES   = 7,
     SFL_SCRIPT_SHUFFLE          = 8
 } SflScriptOpcode;
 

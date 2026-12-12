@@ -508,7 +508,7 @@ void sflPanelStartOpening(void)
     work->flags |= SFL_PANEL_FLAG_ANIMATING;
     work->slot = selection;
     sflPanelUpdateQuads();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 0);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, 0);
 }
 
 /* Starts the panel's glow animation, variant A (mode 1). */
@@ -644,17 +644,15 @@ u32 sflPanelIsAnimating(void)
     return gSflPanelWork->flags & SFL_PANEL_FLAG_ANIMATING;
 }
 
-// Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick phase begins' bracket is known
 // FUN_0023F3E0
-void sflPanelSetFlag8(void)
+void sflPanelSetAwaitingPick(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     gSflPanelWork->flags |= SFL_PANEL_FLAG_AWAITING_PICK;
 }
 
-// Provisional name: the role of panel flag 8: read by no function of the decomp, only the 'pick confirmed' clear is known
 // FUN_0023F430
-void sflPanelClearFlag8(void)
+void sflPanelClearAwaitingPick(void)
 {
     K_ASSERT(gSflPanelWork != NULL, 0x7f);
     gSflPanelWork->flags &= ~(u32)SFL_PANEL_FLAG_AWAITING_PICK;

@@ -64,14 +64,10 @@ static MaestroBlobNode* sTimeLimitMaestro;
 static KwlnTask* sTimeLimitTask;
 static char sNameEntryRow0[18];
 static char sNameEntryRow1[18];
-// Provisional name: the original purpose (a removed selection / row flag) is unknown; `Unused` is exact for the retail code
-extern u32 sNameEntryUnused;
-// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
-extern u32 sNameEntryUnused2A[];
-// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
-extern u32 sNameEntryUnused2B[];
-// Provisional name: the three words could be one u32[3] or a char[12] buffer cleared word-wise; the tree declares three one-element arrays
-extern u32 sNameEntryUnused2C[];
+extern u32 sNameEntryResetWord;
+extern u32 sNameEntryResetWordA[];
+extern u32 sNameEntryResetWordB[];
+extern u32 sNameEntryResetWordC[];
 typedef struct YPositionWork {
   u8 pad_000[4];
   u32 resource;
@@ -1048,7 +1044,7 @@ void yTimeLimitMoveGridCursor(KwlnTask *task)
         work->changedColumn = work->previousColumn;
         work->changedRow = work->previousRow;
         work->changedCellIndex = work->previousCellIndex;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
 }
 #pragma pop
@@ -1145,7 +1141,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         operation > 0) {
         work->state = 3;
         work->selectionFlash[5] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return;
     }
     work->slot[3].status = 0;
@@ -1240,7 +1236,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         }
         if (operation > 0) {
             work->selectionFlash[0] = 1;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             return;
         }
     }
@@ -1254,7 +1250,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     if (nameEntryFirstPress(HPAD_BTN_CROSS) && canInsert > 0) {
         memcpy(character, gNameEntryRowText[work->cursorRow] + work->cursorColumn * 2, 2);
         yTimeLimitInsertGlyph(task, character);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return;
     }
     slot = &work->slot[2];
@@ -1272,7 +1268,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition(task, 2);
         }
         work->selectionFlash[2] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     slot = &work->slot[4];
     slot->status = 0;
@@ -1289,7 +1285,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
             yTimeLimitStartRowTransition(task, 1);
         }
         work->selectionFlash[4] = 1;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     yTimeLimitMoveGridCursor(task);
 }
@@ -2056,9 +2052,9 @@ void yTimeLimitReset(void)
 {
     s32 i;
 
-    sNameEntryUnused2A[0] = 0;
-    sNameEntryUnused2B[0] = 0;
-    sNameEntryUnused2C[0] = 0;
+    sNameEntryResetWordA[0] = 0;
+    sNameEntryResetWordB[0] = 0;
+    sNameEntryResetWordC[0] = 0;
     sTimeLimitMaestro = NULL;
     memset(sNameEntryRow0, 0, 0x12);
     memset(sNameEntryRow1, 0, 0x12);
@@ -2070,7 +2066,7 @@ void yTimeLimitReset(void)
     }
     sNameEntryPage = 0;
     sNameEntryCursor = 0;
-    sNameEntryUnused = 0;
+    sNameEntryResetWord = 0;
 }
 
 
@@ -2088,7 +2084,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
     case 0:
         yTimeLimitReset();
         work->phase = 1;
-        hsndQueueSound(HSND_BGM_MISTIC, 0x1e);
+        H_Snd_RequestBgm(HSND_BGM_MISTIC, 0x1e);
         break;
     case 1:
         work->maestro = campD8LoadSpritePack("camp/i_nameent01.spr");
@@ -2110,7 +2106,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
             work->phase = 3;
         }
         break;
-    case Y_NAME_LAUNCH_CLEAR_UNUSED:
+    case Y_NAME_LAUNCH_ENTER_SCREEN_WAIT:
         work->unused000c = 0;
         work->phase = 5;
         break;

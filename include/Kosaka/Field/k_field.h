@@ -182,8 +182,8 @@ typedef struct Field
     FldModelDescriptor* modelMeta;              // 0x10c8
     HCdvd* dungeonDataRequest;                 // 0x10cc. .MAP, reused for .HBN
     u8 pad_10d0[4];
-    KwlnTask* unitTasksPc[4];                      // 0x10d4 // Provisional name: no writer anywhere in the tree and never non-zero in the 159 field-trace runs the proposer logged, so which task kind is stored per unit is unknown; the PC / EC split is inferred from the array sizes 4 / 24
-    KwlnTask* unitTasksEc[0x18];                   // 0x10e4 // Provisional name: as unitTasksPc: the task kind and the per-enemy indexing are inferred from the array sizes only
+    KwlnTask* unitTasksPc[4];                      // 0x10d4 // Provisional name: count alone cannot identify the tasks as PC-owned
+    KwlnTask* unitTasksEc[0x18];                   // 0x10e4 // Provisional name: same capacity does not prove association with EC units
     s32 tableCount;                             // 0x1144. Number of 0x2c-byte records in 'tableData'
     FldHitRecord* tableData;                    // 0x1148. "field/table/hXXX_YYY.bin"
     void* nsScript;                             // 0x114c. "field/script/nsXXX_YYY.bf"
@@ -257,7 +257,7 @@ enum DungeonCellPattern {
 
 /* Field.flags38: include the FPC pack in the field resource queue. */
 #define FIELD_FLAG_QUEUE_FPC 0x80000000u
-#define FIELD_FLAG_SKIP_ROOM_MARGIN 0x1 // Provisional name: Single arrangement gate; writer meaning unresolved.
+#define FIELD_FLAG_SKIP_ROOM_MARGIN 0x1
 
 /* Field.rcLoadState. */
 enum FldrcLoadState {
@@ -280,8 +280,8 @@ enum FldrcLoadState {
 
 /* FldRootWork.state. */
 enum FldRootState {
-    FLDROOT_STATE_READ_EVENT_FIELD = 0, // Provisional name: This names the first operation, not a confirmed label for the entire step.
-    FLDROOT_STATE_WAIT_SOUND_AND_EFFECTS = 1, // Provisional name: The name summarizes several waits in a fall-through chain.
+    FLDROOT_STATE_READ_EVENT_FIELD = 0,
+    FLDROOT_STATE_WAIT_SOUND_AND_EFFECTS = 1,
     FLDROOT_STATE_WAIT_FIELD_PACK = 2,
     FLDROOT_STATE_INSTALL_FIELD_SCRIPT = 3,
     FLDROOT_STATE_LOAD_SCENE = 4,
@@ -293,7 +293,7 @@ enum FldRootState {
     FLDROOT_STATE_WAIT_READY_FADE_IN = 10,
     FLDROOT_STATE_START_FIELD_SCRIPT = 11,
     FLDROOT_STATE_START_CONTROL = 12,
-    FLDROOT_STATE_RUNNING = 13, // Provisional name: State 13 polls shutdown but ordinary sustained player control in this state has not been shown.
+    FLDROOT_STATE_WAIT_SHUTDOWN = 13,
     FLDROOT_STATE_WAIT_EVENT_SCENE = 14,
     FLDROOT_STATE_SETUP_PC_AFTER_EVENT = 15,
     FLDROOT_STATE_WAIT_SCRIPT_AFTER_EVENT = 16,

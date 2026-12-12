@@ -65,7 +65,7 @@ void frFontInitLine(FrFontLineLayout *line);
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
 int frFontKerningOffset(FrFontGlyphData *glyph);
 void frFontSetListMode(FrFontLineLayout* line, u8 revealSpeed);
-void frFontSetListRevealStep(FrFontLineLayout* line, u16 nodeId);
+void frFontSetListRevealThreshold(FrFontLineLayout* line, u16 nodeId);
 void frFontEnableList(FrFontLineLayout *node);
 void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
 int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
@@ -98,7 +98,6 @@ int frFontNodeWidth(FrFontLineLayout *node);
 /* measured: itfMesCmdSetFarewellVariant nd 149 -> 0 with opt_common_subs off; the second argument re-reads the command cursor. */
 #pragma push
 #pragma opt_common_subs off
-// Provisional name: tag 0x2d is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE420
 u32 itfMesCmdSetFarewellVariant(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -196,12 +195,11 @@ u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
  * and propagation to keep the decoded-byte widths (nd 57 -> 0 with both). */
 #pragma push
 #pragma opt_propagation off
-/* Removing this loses itfMesCmdAddItem (MATCH nd0 -> MISMATCH nd90) - measured. */
+/* Removing this loses itfMesCmdAddItemCount (MATCH nd0 -> MISMATCH nd90) - measured. */
 #pragma opt_common_subs off
 /* Message tag 0x30: gives the hero N of an item. */
-// Provisional name: tag 0x30 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE750
-u32 itfMesCmdAddItem(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdAddItemCount(u32 arg, ItfMesCmdCtx* ctx)
 {
     u8* data;
     u8 low;
@@ -283,9 +281,8 @@ u32 itfMesCmdInsertCurrentDay(u32 arg, ItfMesCmdCtx* ctx)
     return 0;
 }
 
-// Provisional name: tag 0x39 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AE930
-u32 itfMesCmdSetLinkReversed(void)
+u32 itfMesCmdSetActiveLinkReversed(void)
 {
     s16 id;
 
@@ -294,9 +291,8 @@ u32 itfMesCmdSetLinkReversed(void)
     return 0;
 }
 
-// Provisional name: tag 0x3a is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (clears the reversed state of the active social link) is read from the body, not seen
 // FUN_003AE970
-u32 itfMesCmdClearLinkReversed(void)
+u32 itfMesCmdClearActiveLinkReversed(void)
 {
     s16 id;
 
@@ -392,9 +388,8 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 
 /* Message tag 0x3d: inserts the two-byte element icon glyph of a skill, chosen from the skill's attribute through
  * a 19-entry table. */
-// Provisional name: tag 0x3d is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AEC20
-u32 itfMesCmdInsertSkillElementIcon(u32 unused, ItfMesCmdCtx* ctx)
+u32 itfMesCmdInsertSkillAttributeGlyph(u32 unused, ItfMesCmdCtx* ctx)
 {
     const u8* command;
     u8 low;
@@ -444,7 +439,7 @@ u32 itfMesCmdInsertLinkTitle(u32 arg, ItfMesCmdCtx* ctx)
 u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
 {
     ctx->revealSpeed = 0x14;
-    ctx->revealStep = 0x20;
+    ctx->revealThreshold = 0x20;
     return 0;
 }
 
@@ -782,9 +777,8 @@ u32 frTagTableReadArguments23(u32 unused, ItfMesCmdCtx* ctx)
 }
 
 
-// Provisional name: tag 0x44 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AF520
-u32 itfMesCmdSetLinkBroken(void)
+u32 itfMesCmdSetActiveLinkBroken(void)
 {
     s16 id;
 
@@ -793,9 +787,8 @@ u32 itfMesCmdSetLinkBroken(void)
     return 0;
 }
 
-// Provisional name: tag 0x45 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), no message of the disc carries it (the lane's scan found 0 rows), so the in-game effect is not witnessed
 // FUN_003AF560
-u32 itfMesCmdClearLinkBroken(void)
+u32 itfMesCmdClearActiveLinkBroken(void)
 {
     s16 id;
 
@@ -805,7 +798,6 @@ u32 itfMesCmdClearLinkBroken(void)
 }
 /* Message tag 0x46: records a timed wait (line command 0xf246, frames from the argument, clamped to >= 0) and sets
  * text state bit 0x80, which makes the page ignore buttons and advance by itself. */
-// Provisional name: tag 0x46 is named from its handler body and its slot in gFrFontTagHandlers (0x6a2370, read again by me), the in-game effect (the page advances by itself after N frames (buttons ignored)) is read from the body, not seen
 // FUN_003AF5A0
 u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
 {
@@ -825,13 +817,13 @@ u32 itfMesCmdAutoAdvanceFrames(u32 tagValue,ItfMesCmdCtx* ctx)
     highByte = (highByte - 1) & 0xff;
   }
   tagValue16 = (short)(((u16)highByte << 8) | (lowByte & 0xff));
-  if (ctx->layout->commandPending != 0) {
-    ctx->layout->commandChanged = 1;
+  if (ctx->lineLayout->commandPending != 0) {
+    ctx->lineLayout->commandChanged = 1;
   }
-  ctx->layout->waitTag = tagValue;
-  ctx->layout->waitFrames = tagValue16;
-  if (ctx->layout->waitFrames < 0) {
-    ctx->layout->waitFrames = 0;
+  ctx->lineLayout->waitTag = tagValue;
+  ctx->lineLayout->waitFrames = tagValue16;
+  if (ctx->lineLayout->waitFrames < 0) {
+    ctx->lineLayout->waitFrames = 0;
   }
   gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_AUTO_ADVANCE_TIMED;
   return 0;
@@ -864,13 +856,13 @@ u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
   if (resource == 0) {
     return 0;
   }
-  if (ctx->layout->commandPending != 0) {
-    ctx->layout->commandChanged = 1;
+  if (ctx->lineLayout->commandPending != 0) {
+    ctx->lineLayout->commandChanged = 1;
   }
-  ctx->layout->waitTag = tagValue;
-  ctx->layout->waitFrames = tagValue16;
-  if (ctx->layout->waitFrames < 0) {
-    ctx->layout->waitFrames = 0;
+  ctx->lineLayout->waitTag = tagValue;
+  ctx->lineLayout->waitFrames = tagValue16;
+  if (ctx->lineLayout->waitFrames < 0) {
+    ctx->lineLayout->waitFrames = 0;
   }
   gFrFontStateFlags |= FRFONT_STATE_AUTO_ADVANCE_VOICE;
   return 0;

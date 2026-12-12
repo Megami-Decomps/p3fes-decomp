@@ -68,7 +68,7 @@ void bpoStartTurnPopup(s32 mode)
     bpTexSetQuadFrame(work->quads[0], frame);
     bpTexSetQuadFrame(work->quads[1], frame);
     bpTexSetQuadFrame(work->quads[2], frame);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, 2, HSND_BSE_TURN_POPUP);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0xf, 2, HSND_BSE_TURN_POPUP);
     work->timer = 0;
     flags = work->flags | 1;
     work->flags = flags;

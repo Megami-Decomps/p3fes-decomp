@@ -32,10 +32,10 @@ typedef enum ItfPnlKind
     ITF_PNL_QUAD_EDGES    = 3, /* ItfMesFrameQuadEdges (0x60) */
     ITF_PNL_QUAD          = 4, /* ItfMesFrameQuad (0x30) */
     ITF_PNL_BAND          = 5, /* ItfMesFrameBand (0x50) */
-    ITF_PNL_WINDOW        = 6, /* medium: default message window frame (types 0-3): itfPnlDrawWindow */
+    ITF_PNL_WINDOW        = 6, /* medium: default message window frame (types 0-3): itfPnlDrawWindowFrame */
     ITF_PNL_LABEL         = 7, /* medium: speaker label frame: itfMesUpdateLabelFrame registers it; itfMesDrawFrames never draws frame[0] */
     ITF_PNL_TEXTURED      = 8, /* medium: ItfMesFrameTextured (0x64): texture id + strips + colours; never registered */
-    ITF_PNL_CHOICE_SHADE  = 9, /* medium: itfMesCreateChoiceFrameType3 registers it behind a type-3 choice list */
+    ITF_PNL_CHOICE_SHADE  = 9, /* medium: itfMesCreateCenteredChoiceFrame registers it behind a type-3 choice list */
     ITF_PNL_DIALOG        = 10, /* window type 4: itfPnlDrawDialog (8 sprites), reset / open / close steps */
     ITF_PNL_DIALOG_CHOICE = 11, /* itfMesCreateChoiceFrameType4: itfPnlDrawDialogChoice */
     ITF_PNL_ASSIST        = 12, /* window type 5: itfPnlDrawAssist, open / close steps */
@@ -55,7 +55,7 @@ typedef enum ItfMesFramePhase
     ITF_MES_FRAME_CLOSING = 0x300
 } ItfMesFramePhase;
 
-/* ItfMes::flags & ITF_MES_CHOICE_FRAME_PHASE_MASK: the frame behind a choice list (itfMesCreateChoiceFrameType3 / Type4 set OPENING; itfMesUpdateFrames moves it to OPEN together with row phase 3; CLOSING
+/* ItfMes::flags & ITF_MES_CHOICE_FRAME_PHASE_MASK: the frame behind a choice list (itfMesCreateCenteredChoiceFrame / Type4 set OPENING; itfMesUpdateFrames moves it to OPEN together with row phase 3; CLOSING
  * runs the close step and releases frame[2]; itfMesUpdateChoice waits for the phase to leave OPENING). */
 #define ITF_MES_CHOICE_FRAME_PHASE_MASK 0xc00
 typedef enum ItfMesChoiceFramePhase
@@ -114,7 +114,7 @@ typedef enum ItfMesChoicePhase
 #define ITF_MES_JUST_REQUESTED    0x01000000 /* medium: set by itfMesMngRequestMessage and cleared by itfMesUpdateRow on the next frame: while it is set the button that confirmed the previous message cannot show this text at once */
 #define ITF_MES_NO_BUST_WAIT      0x02000000 /* medium: itfMesUpdateFrames waits for fclBankManagerIsBusy() == 0 before opening the frame unless it is set; set by the type 5 / 7 presets, cleared by 4 / 6 */
 #define ITF_MES_NO_BUTTON_ADVANCE 0x04000000 /* medium: itfMesUpdateRow ignores Cross / Circle / Triangle for page advance and skip while it is set; copied from text state bit 0x80 (tag 0x46) by itfMesBuildPageText and set by the type 5 preset */
-#define ITF_MES_AUTO_ADVANCE      0x08000000 /* medium: itfMesUpdateRow advances the page when frFontListIsFinished reports the text and its waits done; copied from text state bits 0x40 / 0x80 (tags 0x46 / 0x47) by itfMesBuildPageText */
+#define ITF_MES_AUTO_ADVANCE      0x08000000 /* medium: itfMesUpdateRow advances the page when frFontPollFinishedGlyphCount reports the text and its waits done; copied from text state bits 0x40 / 0x80 (tags 0x46 / 0x47) by itfMesBuildPageText */
 
 /* ItfMesRow::state (itfMesMngGetRowState). The proposal spelled these ITF_MES_ROW_*, which collides with ItfMesRowPhase's ITF_MES_ROW_IDLE: ITF_MES_ROWSTATE_*. */
 typedef enum ItfMesRowState
@@ -143,10 +143,10 @@ typedef enum ItfMesVariableFormat
     ITF_MES_VAR_ITEM_NAME        = 3, /* datGetItemName((s16)value, 2) */
     ITF_MES_VAR_DECORATED_NUMBER = 4, /* low: signed decimal glyph codes with a suffix glyph (0xa680), values above 0x3e8 become a single glyph (0xb280); built by itfMesFormatDigits */
     ITF_MES_VAR_SKILL_NAME       = 5, /* gSkillNameTable[value] */
-    ITF_MES_VAR_NAME_TABLE_6     = 6, /* low: gItfMesNameTable6[value] (0x20-byte names, filled at run time by code outside the unit) */
-    ITF_MES_VAR_NAME_TABLE_7     = 7, /* low: gItfMesNameTable7[value] */
+    ITF_MES_VAR_NAME_TABLE_6     = 6, /* low: gItfMesFormat6TextTable[value] (0x20-byte names, filled at run time by code outside the unit) */
+    ITF_MES_VAR_NAME_TABLE_7     = 7, /* low: gItfMesFormat7TextTable[value] */
     ITF_MES_VAR_ARCANA_NAME      = 8, /* gDatArcanaNames[value] */
-    ITF_MES_VAR_BYTE_TABLE       = 9, /* low: the sign-extended byte gItfMesByteTable9[value] stored as a text pointer (looks mistyped) */
+    ITF_MES_VAR_BYTE_TABLE       = 9, /* low: the sign-extended byte gItfMesFormat9SignedBytes[value] stored as a text pointer (looks mistyped) */
     ITF_MES_VAR_CHARACTER_NAME   = 16, /* gDatCharNames[value] */
     ITF_MES_VAR_RAW_VALUE        = 17 /* medium: itfMesMngSetVariableValue: the 4-byte value itself (read by tags 0x1a through *slot) */
 } ItfMesVariableFormat;

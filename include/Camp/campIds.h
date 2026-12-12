@@ -216,7 +216,7 @@ typedef enum CampPersonaPanelState
 typedef enum CampPersonaTextureState
 {
     CAMP_PERSONA_TEXTURE_WAIT_PARSE = 2,
-    CAMP_PERSONA_TEXTURE_READY      = 3
+    CAMP_PERSONA_TEXTURE_FINISHED      = 3
 } CampPersonaTextureState;
 
 typedef enum CampRootCommand
@@ -320,7 +320,7 @@ typedef enum CampBlendPhase
 typedef enum CampConfigRow
 {
     CAMP_CONFIG_ROW_AUTO_ADVANCE = 2,
-    CAMP_CONFIG_ROW_MENU_REVERSE = 5,
+    CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION = 5,
     CAMP_CONFIG_ROW_CONFIRM      = 7
 } CampConfigRow;
 

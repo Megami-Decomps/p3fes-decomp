@@ -21,7 +21,7 @@ typedef enum MdlEffectLayer
     MDL_EFFECT_LAYER_2D = 5,        /* 'effect_2d' (0x1492): the first layer that draws the blur filters (the blur queue functions clamp the layer to >= 5) */
     MDL_EFFECT_LAYER_BUSTUP = 6,    /* 'effect_bustup' (0x18b1) */
     MDL_EFFECT_LAYER_FADE = 7,      /* 'effect_fade' (0x1cd4): the last one */
-    MDL_EFFECT_LAYER_IMMEDIATE = 8  /* Provisional name: no task draws layer 8: "immediate" is read from mdlDraw's flush right after the model draw. no task: mdlDraw flushes it right after drawing a model whose effect layer is 8 (mdlEffectDrawImmediateLayer); btlUnit and fclMisc's model task pass 8 to mdlSetEffectLayer */
+    MDL_EFFECT_LAYER_IMMEDIATE = 8
 } MdlEffectLayer;
 
 #define MDL_EFFECT_LAYER_COUNT  9 /* the heads[9] rows of MdlEffectPool (one per layer); mdlEffectInit clears all of them */
@@ -34,11 +34,11 @@ typedef enum MdlEffectPrimitiveKind
 {
     MDL_EFFECT_KIND_NONE = 0,                /* the default callbacks */
     MDL_EFFECT_KIND_PARTICLE = 1,            /* constructor ParticleCreateFromSource, destroy ParticleFree, clone ParticleCreateFromParent */
-    MDL_EFFECT_KIND_TRACK = 2,               /* Provisional name: named from the constructor family (TrackLoadRecord / TrackFreeInstance), no retail string. slot 0 is 0x332370 (the Track family: TrackLoadRecord / TrackFreeInstance) */
+    MDL_EFFECT_KIND_TRACK = 2,
     MDL_EFFECT_KIND_BLUR_FILTER_COPIED = 4,  /* constructor effBlurFilterCopiedInstantiate; (both blur constructors memcpy the parameters, Copied passes the copy to the kind's create hook, Direct the source) */
     MDL_EFFECT_KIND_BLUR_FILTER_DIRECT = 5,  /* constructor effBlurFilterDirectInstantiate; draws through the secondary filter pool */
     MDL_EFFECT_KIND_SPRITE = 7,              /* constructor mdlEffectCreateInstance, EffSprite* setters */
-    MDL_EFFECT_KIND_FLARE = 9,               /* Provisional name: "flare" is read from mdlEffectRenderFlares' lens-flare grid, no retail string. constructor mdlEffectCreateGridForObject, drawn by mdlEffectRenderFlares (the lens flare grid) */
+    MDL_EFFECT_KIND_FLARE = 9,
     MDL_EFFECT_KIND_FLASH_QUAD = 10,         /* constructor 0x341fd0 (the FlashQuad family) */
     MDL_EFFECT_KIND_RING = 12,               /* RingInstanceDestroy / Stop / Advance / UpdateIfActive */
     MDL_EFFECT_KIND_THUNDER = 13,            /* ThunderInstanceDestroy / Stop / Advance */
@@ -59,9 +59,9 @@ typedef enum MdlEffectPrimitiveKind
  *   0 / 5   CREATE builds the kind's payload from a spawn record (callbacks[0](record)), CLONE builds one from another payload (callbacks[5](source->payload)): the two names that
  *           say what the dispatcher does with the result (w6-eff's CREATE_FROM_SCRIPT / CREATE_FROM_RECORD name the argument instead);
  *   2 / 3   ADVANCE and UPDATE: the rows' own functions are exactly `advance(instance); age += 1` (ThunderInstanceAdvance, RingInstanceAdvance, LineNovaInstanceAdvance, the wind
- *           and blur rows) and `if (age > 0) update(instance)` (the *UpdateIfActive functions); the tree walkers' Commit / Flush names (mdlEffectCommitChild / FlushChild) are the
+ *           and blur rows) and `if (age > 0) update(instance)` (the *UpdateIfActive functions); the tree walkers' Commit / Flush names (mdlEffectAdvanceChild / FlushChild) are the
  *           dispatchers' own spelling of the same two calls and keep their names;
- *   7       RESET, not STOP (both lanes' proposal, wrong): the row functions (ThunderInstanceStop, RingInstanceStop, LineNovaInstanceStop) run the kind's setup hook and set
+ *   7       RESET, not STOP (both lanes' proposal, wrong): the row functions (ThunderInstanceReset, RingInstanceReset, LineNovaInstanceReset) run the kind's setup hook and set
  *           age = 0, the blur rows zero the counter, the particle rows restart the emitter ticks: the instance is re-armed, nothing stops. The public start API reaches it
  *           (the tree walkers call it from the effect start and on every animation loop restart);
  *   8 / 9   SET_POSITION / SET_ORIENTATION: the walker passes the child's world offset vector to callbacks[8] and the child's orientation quaternion to callbacks[9]
@@ -69,22 +69,22 @@ typedef enum MdlEffectPrimitiveKind
  *           rotation) and stay as the names of the kind-specific store functions (ThunderSetFirstQuad, RingSetSecondQuad, ...): a function says where it stores, the slot says what
  *           the dispatcher hands over;
  *   10 .. 12 the three named fields of MdlDispatch13 (setScalarScale, setVectorScale, setColor).
- * Slot 1 (ADVANCE_AND_UPDATE, the combined 2 + 3: WindInstanceAdvanceAndUpdate, the blur rows' AdvanceAndSync, EffModelRollAndUpdate) is never dispatched by any C call site of the tree,
+ * Slot 1 (ADVANCE_AND_UPDATE, the combined 2 + 3: WindInstanceAdvanceAndUpdate, the blur rows' AdvanceAndSync, EffModelAdvanceAndQueue) is never dispatched by any C call site of the tree,
  * only through the table. Slot 6 (COPY_REFERENCES) is table only as well (the sprite row's mdlEffectCopyReferences, the particle row's ParticleCopyModeFromSource). */
 typedef enum MdlEffectPrimitiveSlot
 {
     MDL_EFFECT_SLOT_CREATE = 0,
-    MDL_EFFECT_SLOT_ADVANCE_AND_UPDATE = 1, /* Provisional name: slot 1 is never dispatched from C: "advance and update" rests on the rows' function names (AdvanceAndUpdate / AdvanceAndSync / RollAndUpdate). not dispatched from C */
+    MDL_EFFECT_SLOT_ADVANCE_AND_UPDATE = 1,
     MDL_EFFECT_SLOT_ADVANCE = 2,
     MDL_EFFECT_SLOT_UPDATE = 3,
     MDL_EFFECT_SLOT_DESTROY = 4,
     MDL_EFFECT_SLOT_CLONE = 5,
-    MDL_EFFECT_SLOT_COPY_REFERENCES = 6,    /* Provisional name: slot 6 is never dispatched from C: "copy references" rests on two rows' functions (the sprite and particle rows). not dispatched from C */
+    MDL_EFFECT_SLOT_REBIND_RESOURCES = 6,
     MDL_EFFECT_SLOT_RESET = 7,
     MDL_EFFECT_SLOT_SET_POSITION = 8,
     MDL_EFFECT_SLOT_SET_ORIENTATION = 9,
     MDL_EFFECT_SLOT_SET_SCALE = 10,         /* MdlDispatch13::setScalarScale */
-    MDL_EFFECT_SLOT_SET_VECTOR_SCALE = 11,  /* Provisional name: filled for the wind, flash and ring rows only; "vector scale" is the field name setVectorScale. MdlDispatch13::setVectorScale; filled for the wind, flash and ring rows only */
+    MDL_EFFECT_SLOT_SET_VECTOR_SCALE = 11,
     MDL_EFFECT_SLOT_SET_COLOR = 12          /* MdlDispatch13::setColor */
 } MdlEffectPrimitiveSlot;
 
@@ -103,11 +103,11 @@ typedef enum BtlEplKind
     BTL_EPL_KIND_COLOR_VALUE_TARGET_FADE = 4,   /* step btlEplStepColorValueTargetFade */
     BTL_EPL_KIND_COLOR_FADE = 5,                /* step btlEplStepColorFade: fades the scene field tint */
     BTL_EPL_KIND_LIGHT_FADE = 6,                /* step btlEplStepLightFadeInOut */
-    BTL_EPL_KIND_UNIT_MOTION = 7,               /* Provisional name: a row with only a step (0x3569e0); "motion" is read from that body. only a step, 0x3569e0: plays a motion on the selected, living units */
+    BTL_EPL_KIND_UNIT_MOTION = 7,
     BTL_EPL_KIND_UNIT_PLACEMENT = 8,            /* step 0x356c70: poses the effect model, takes its helper 0 matrix and puts every selected living unit there (params type BtlEplUnitPlacement) */
     BTL_EPL_KIND_CAMERA_MODEL = 9,              /* step 0x3571c0: poses the effect model and reads two of its helper matrices (joint, joint + 1) as camera position and look-at (BtlEplCameraModel / BtlEplCameraParameters) */
     BTL_EPL_KIND_CAMERA_FOV = 10,               /* reset 0x357450, step 0x357470: write BtlCamera::fovRad (default 40 degrees, interpolated in degrees) */
-    BTL_EPL_KIND_DARK_EFFECT = 11,              /* Provisional name: "dark" is the tree's type name MdlEffectDarkEffect; the step is the first-frame camera set-up by style, which does not show a darkening. step 0x357550: first-frame camera set-up by style and re-placing the living units (MdlEffectDarkEffect) */
+    BTL_EPL_KIND_CAMERA_AND_UNIT_SETUP = 11,
     BTL_EPL_KIND_RUMBLE = 12                    /* release 0x357710 (H_Pad_StopRumble), step mdlEffectStartRumble */
 } BtlEplKind;
 
@@ -121,43 +121,43 @@ typedef enum BtlEplFadePhase
 
 /* MdlEffectFrameAnim::flags (TlpSelectFrame). The 'Tlp' vocabulary is P4's effTLP.c module (its retail assert literal 'effTLP.c' is in the P4 executable, where TlpCreate and its three siblings use it, same series order as the P3 functions); the P3 body lacks the TLP0 magic check, so the flag names stay close to what TlpSelectFrame does. */
 #define TLP_FLAG_LOOP        0x1 /* the frame time wraps (frame % total), else it clamps to the last frame */
-#define TLP_FLAG_DOUBLE_SIZE 0x4 /* Provisional name: the P4 "Tlp" prefix cannot be checked in P3 (no TLP0 magic test); the effect (scale 2.0 instead of 1.0) is read. result->scale = 2.0f, else 1.0f */
+#define TLP_FLAG_DOUBLE_HEIGHT 0x4
 
 /* gEffectTextures holds 22 textures loaded by mdlEffectInit.
  * The filename is effect/be_%04d.tmx with the slot index plus one. */
 #define MDL_EFFECT_TEX_BE_0019 18
 #define MDL_EFFECT_TEX_BE_0020 19
-#define MDL_EFFECT_TEX_WIND_DEFAULT 0x14 /* Provisional name: texture 0x14 is the fallback of three wind creators: "wind" and "default" rest on those callers. the strip texture the funnel / falling funnel / spiral wind creators use when the source supplies none */
-#define MDL_EFFECT_TEX_DISTORT      0x15 /* Provisional name: one reader (DistortParticleProjectRecords): "distort" is that function's family. the distortion quad texture of DistortParticleProjectRecords */
+#define MDL_EFFECT_TEX_WIND_DEFAULT 0x14
+#define MDL_EFFECT_TEX_DISTORT      0x15
 
 /* The row index of the kind tables of three effect families: the `kind` of their instances (MdlEffectVectorInstance::kind, EffThunderInstance::kind) indexes gEffFlashQuadKinds (0x69c850),
  * gEffThunderKinds (0x69c5d0) and gEffRingKinds (0x69c650). All carry a `Provisional name` tag: the stem of each name is the state type of the row's own create function (FlashRotatingState ..
  * FlashCenteredStripState, the ThunderBolt* / ThunderOrbitBolt* / ThunderPaired* and Ring* function families). The tree has no literal use of these kinds yet. */
 typedef enum FlashQuadKind
 {
-    FLASH_KIND_ROTATING = 1, /* Provisional name: named from the state type of the row's create function (FlashRotatingState); no code names the kind. */
-    FLASH_KIND_RADIAL = 2, /* Provisional name: named from the row's create function state type; no code names the kind. */
-    FLASH_KIND_EVOLVING_RADIAL = 3, /* Provisional name: named from the row's create function state type; no code names the kind. */
-    FLASH_KIND_DIRECTIONAL = 4,    /* Provisional name: named from the row's create function state type; no code names the kind. kind 5's advance keeps its existing name FlashTexturedEmitDirectionalQuads: that function belongs to the textured kind */
-    FLASH_KIND_TEXTURED = 5, /* Provisional name: named from the row's create function state type; no code names the kind. */
-    FLASH_KIND_CENTERED_STRIP = 6, /* Provisional name: named from the row's create function state type (FlashCenteredStripState); no code names the kind. */
-    FLASH_KIND_BOX = 7, /* Provisional name: named from the row's create function state type; no code names the kind. */
-    FLASH_KIND_AGED_BOX = 8, /* Provisional name: named from the row's create function state type; no code names the kind. */
-    FLASH_KIND_TEXTURED_STRIP = 9 /* Provisional name: named from the row's create function state type; no code names the kind. */
+    FLASH_KIND_ROTATING = 1,
+    FLASH_KIND_RADIAL = 2,
+    FLASH_KIND_EVOLVING_RADIAL = 3,
+    FLASH_KIND_TEXTURED_ROTATING = 4,
+    FLASH_KIND_TEXTURED_RADIAL = 5,
+    FLASH_KIND_CENTERED_STRIP = 6,
+    FLASH_KIND_DUAL_WIDTH_STRIP = 7,
+    FLASH_KIND_TEXTURED_INCLINED_QUAD = 8,
+    FLASH_KIND_TEXTURED_STRIP = 9
 } FlashQuadKind;
 
 typedef enum ThunderKind /* rows 0 and 2 are empty */
 {
-    THUNDER_KIND_BOLT = 1, /* Provisional name: named from the ThunderBolt* function family of the row; no code names the kind. */
-    THUNDER_KIND_ORBIT_BOLT = 3, /* Provisional name: named from the ThunderOrbitBolt* function family of the row; no code names the kind. */
-    THUNDER_KIND_PAIRED = 4 /* Provisional name: named from the ThunderPaired* function family of the row; no code names the kind. */
+    THUNDER_KIND_BOLT = 1,
+    THUNDER_KIND_ORBIT_BOLT = 3,
+    THUNDER_KIND_PAIRED = 4
 } ThunderKind;
 
 typedef enum RingKind
 {
-    RING_KIND_CIRCLE = 1,        /* Provisional name: named from RingRebuildCircle / RingWriteLineColour of the row; no code names the kind. RingRebuildCircle / RingWriteLineColour */
-    RING_KIND_LINE = 2,          /* Provisional name: named from RingUpdateLineSegment of the row; no code names the kind. RingUpdateLineSegment */
-    RING_KIND_SCALED_CIRCLE = 3  /* Provisional name: named from RingRebuildCircleScaled of the row; no code names the kind. RingRebuildCircleScaled */
+    RING_KIND_CIRCLE = 1,
+    RING_KIND_LINE = 2,
+    RING_KIND_CENTER_ANCHORED_CIRCLE = 3
 } RingKind;
 
 /* Capacity caps the particle creators enforce. */
@@ -187,10 +187,10 @@ typedef enum RingKind
 #define EFF_PTANK_DATA_UV_PAIR  0x80
 
 #define EFF_PTANK_UPDATE_CONSTANT_UV 0x80000
-#define EFF_PTANK_UPDATE_ACTIVE_COUNT 0x800000 // Provisional name: The PTank callback may refresh more than the active count.
-#define EFF_PTANK_UPDATE_BLEND 0x10000000 // Provisional name: Which blend fields the callback refreshes is unknown.
-#define EFF_PTANK_UPDATE_CONSTANT_COLOR 0x40000 // Provisional name: The color association is inferred from adjacent writes.
-#define EFF_PTANK_UPDATE_CONSTANT_SIZE 0x4000 // Provisional name: The size association is inferred from adjacent writes.
+#define EFF_PTANK_UPDATE_ACTIVE_COUNT 0x800000
+#define EFF_PTANK_UPDATE_BLEND 0x10000000
+#define EFF_PTANK_UPDATE_CONSTANT_COLOR 0x40000
+#define EFF_PTANK_UPDATE_CONSTANT_SIZE 0x4000
 
 /* Track interpretation of MdlEffectEmitter.flags (apply the path transform on draw). */
 #define EFF_TRACK_APPLY_PATH_TRANSFORM 0x1
@@ -229,7 +229,7 @@ typedef enum MdlEffectBinding
 /* Sequential track controls. The output mode is a selector, not a blend operation. */
 #define MDL_TRACK_HAS_FRAME_VALUES      0x1
 #define MDL_TRACK_SELECT_OUTPUT_MODE_2  0x2
-#define MDL_TRACK_SELECT_OUTPUT_MODE_3 0x4 // Provisional name: No scanned track used this bit and the mode reader is unidentified.
+#define MDL_TRACK_SELECT_OUTPUT_MODE_3 0x4 // Provisional name: No active track or mode reader confirming what output mode 3 represents.
 #define MDL_TRACK_CLAMP_AND_STOP_AT_END 0x10
 
 #define MDL_TRACK_GROUP 0x10000000

@@ -111,7 +111,7 @@ void pscModelDraw(PscModel* model)
             f = 255.0f * modeZeroModel->u.m01.pulse;
             tint.a = (u8)f;
             pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, &tint);
-            if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
+            if (modeZeroModel->u.m01.cardMajorIdOrFlags & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
                 tint.r = 0;
@@ -123,7 +123,7 @@ void pscModelDraw(PscModel* model)
             {
                 pscPanelWriteVertexColors(modeZeroModel->u.m01.b5, &model->color);
             }
-            if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
+            if (modeZeroModel->u.m01.cardMajorIdOrFlags & PSC_PERSONA_LEVEL_LOCKED)
             {
                 tint = model->color;
                 tint.a = 0;
@@ -164,7 +164,7 @@ void pscModelDraw(PscModel* model)
         tint.a = (u8)f;
         pscPanelWriteVertexColors(modeZeroModel->u.m01.b4, &tint);
         tint = model->color;
-        if (modeZeroModel->u.m01.arcanaGroup & PSC_PERSONA_LEVEL_LOCKED)
+        if (modeZeroModel->u.m01.cardMajorIdOrFlags & PSC_PERSONA_LEVEL_LOCKED)
         {
             tint.a = 0;
         }
@@ -184,7 +184,7 @@ void pscModelDraw(PscModel* model)
     case 1:
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x317F3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.arcanaGroup, model->u.m01.card.arcanaIndex));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gcResGetSuitCardRaster(model->u.m01.cardMajorIdOrFlags, model->u.m01.card.arcanaIndex));
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         func_004f1ed0(model->u.m01.b0, 4, matrix, (rwIM3D_VERTEXUV | rwIM3D_ALLOPAQUE));
         func_004f1fd0(rwPRIMTYPETRILIST, sGcModelQuadIndices, 6);
@@ -252,7 +252,7 @@ void pscModelDraw(PscModel* model)
         func_004f1f80();
         break;
     }
-    if ((model->flags & PSC_MODEL_TRANSITION) != 0)
+    if ((model->flags & PSC_MODEL_EXTRA_QUAD_PASS) != 0)
     {
         switch (model->transitionKind)
         {
@@ -385,7 +385,7 @@ void pscModelSetPersonaSpriteId(PscModel* work, s32 value)
 void pscModelSetSuitSpriteId(PscModel* work, u32 a, u32 b)
 {
     K_ASSERT(work->mode == 1, 0x492);
-    work->u.m01.arcanaGroup = a;
+    work->u.m01.cardMajorIdOrFlags = a;
     work->u.m01.card.arcanaIndex = b;
 }
 
@@ -1011,15 +1011,14 @@ void pscModelSetSpriteRotation(PscModel* work, const RtQuat* value)
 void pscModelSetPersonaSpriteLocked(PscModel* work)
 {
     K_ASSERT(work->mode == 0, 0x677);
-    work->u.m01.arcanaGroup |= PSC_PERSONA_LEVEL_LOCKED;
+    work->u.m01.cardMajorIdOrFlags |= PSC_PERSONA_LEVEL_LOCKED;
 }
 
-// Provisional name: What the two bits (value |= 2, flags |= 2) change visually on the marked card
 // FUN_0020d710
-void pscModelSetPersonaSpriteRange(PscModel* work)
+void pscModelMarkPersonaSpriteRangeCard(PscModel* work)
 {
     K_ASSERT(work->mode == 0, 0x67e);
-    work->u.m01.arcanaGroup |= 2;
+    work->u.m01.cardMajorIdOrFlags |= 2;
     work->flags |= PSC_MODEL_ROTATING_OVERLAY;
 }
 /* W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */

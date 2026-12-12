@@ -102,7 +102,7 @@ void sflCardShutdown(void);
 u32 sflCardIsLevelLocked(const SflCardNode *node);
 u32 sflCardIsCursed(const SflCardNode *node);
 void sflCardStartExit(void);
-u32 sflCardIsShuffleSpinning(void);
+u32 sflCardIsLastChanceSpinning(void);
 SflCardNode *sflCardAddSuitNode(u32 suit, u32 rank);
 SflCardNode *sflCardAddPersonaNode(u16 personaId);
 void sflCardAddBlankNode(void);

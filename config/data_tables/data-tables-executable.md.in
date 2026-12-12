@@ -74,8 +74,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cc148 · 0x6cc1c8 | [`sFldShadowIntcHandler`](../src/Kosaka/Field/k_shadow.c#sFldShadowIntcHandler+static) | 1 × 4 | [`FldShadow_InstallIntcHandler`](../src/Kosaka/Field/k_shadow.c#sFldShadowIntcHandler+handle) |
 | 0x00683910 · 0x583990 | [`sFldUnitAxis`](../src/Kosaka/Field/k_unit.c#sFldUnitAxis+static) | 1 × 12 | [`K_FldUnit_SetupPcUnits`](../src/Kosaka/Field/k_unit.c#001ce960:sFldUnitAxis) |
 | 0x00683920 · 0x5839a0 | [`sFldUnitSpawnPos`](../src/Kosaka/Field/k_unit.c#sFldUnitSpawnPos+static) | 1 × 12 | [`K_FldUnit_SetupPcUnits`](../src/Kosaka/Field/k_unit.c#001ce960:sFldUnitSpawnPos) |
-| 0x00683b78 · 0x583bf8 | [`sKBattleAxis`](../src/Kosaka/k_battle.c#sKBattleAxis+static) | 1 × 12 | [`K_Encount_JoinBattleTask`](../src/Kosaka/k_battle.c#001d8e60:sKBattleAxis) |
-| 0x00683b88 · 0x583c08 | [`sKBattleForward`](../src/Kosaka/k_battle.c#sKBattleForward+static) | 1 × 12 | [`K_Encount_JoinBattleTask`](../src/Kosaka/k_battle.c#001d8e60:sKBattleForward) |
+| 0x00683b78 · 0x583bf8 | [`sKBattleAxis`](../src/Kosaka/k_battle.c#sKBattleAxis+static) | 1 × 12 | [`K_Encount_AddBattleParticipants`](../src/Kosaka/k_battle.c#001d8e60:sKBattleAxis) |
+| 0x00683b88 · 0x583c08 | [`sKBattleForward`](../src/Kosaka/k_battle.c#sKBattleForward+static) | 1 × 12 | [`K_Encount_AddBattleParticipants`](../src/Kosaka/k_battle.c#001d8e60:sKBattleForward) |
 | 0x00683670 · 0x5836f0 | [`sKCommandAxis`](../src/Kosaka/k_command.c#sKCommandAxis+static) | 1 × 12 | [`K_Cmd_PLACE_RESRC_AT_MARKER`](../src/Kosaka/k_command.c#001c4120:sKCommandAxis) |
 | 0x0067f040 · 0x57f0c0 | [`sFldEnvSoundFiles`](../src/Kosaka/k_command.c#sFldEnvSoundFiles+static) | 14 × 64 | [`K_Cmd_PLAY_ENV_SOUND`](../src/Kosaka/k_command.c#001c55b0:sFldEnvSoundFiles) |
 | 0x007cc1b8 · 0x6cc238 | [`sCylinderColor`](../src/Kosaka/k_draw.c#sCylinderColor+static) | 1 × 4 | [`K_Draw_UpdateCylinderTask`](../src/Kosaka/k_draw.c#primCylinderLine3D) |
@@ -154,7 +154,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006b1e50 · 0x5b1ed0 | [`sFclShopBgEventsAntiqueTrack17`](../src/Event/Fcl/fclCombine.c#sFclShopBgEventsAntiqueTrack17+static) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#sFclShopBgEventsAntiqueTrack17+{) |
 | 0x006b1e70 · 0x5b1ef0 | [`sFclShopBgEventsAntiqueTrack18`](../src/Event/Fcl/fclCombine.c#sFclShopBgEventsAntiqueTrack18+static) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#sFclShopBgEventsAntiqueTrack18+{) |
 | 0x006b1e90 · 0x5b1f10 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#sFclShopBgTracksAntique+static) | 19 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#sFclShopBgTracksAntique+sFclShopBgDefsAntique) |
-| 0x006b1f30 · 0x5b1fb0 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#FclShopBgLayout) | 9 × 16 | [`fclCombineStartTitleLoad`](../src/Event/Fcl/fclCombine.c#fclShopMiscBgManagerSetLayout) |
+| 0x006b1f30 · 0x5b1fb0 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#FclShopBgLayout) | 9 × 16 | [`fclCombineSetTitleBgLayout`](../src/Event/Fcl/fclCombine.c#fclShopMiscBgManagerSetLayout) |
 | 0x006a67d0 · 0x5a6850 | [`sFclShopStepsWeapon`](../src/Event/Fcl/fclShop.c#sFclShopStepsWeapon+static) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#sFclShopStepsWeapon+{) |
 | 0x006a6840 · 0x5a68c0 | [`sFclShopStepsAccessory`](../src/Event/Fcl/fclShop.c#sFclShopStepsAccessory+static) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#sFclShopStepsAccessory+{) |
 | 0x006a68b0 · 0x5a6930 | [`sFclShopStepsDrugstore`](../src/Event/Fcl/fclShop.c#sFclShopStepsDrugstore+static) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#sFclShopStepsDrugstore+{) |
@@ -178,7 +178,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006a8f00 · 0x5a8f80 | [`sFclShopSpriteEntriesCombine`](../src/Event/Fcl/fclShop.c#sFclShopSpriteEntriesCombine+static) | 97 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#sFclShopSpriteEntriesCombine+sFclShopSpriteNamesCombine) |
 | 0x006a7c00 · 0x5a7c80 | [`sFclShopSpriteNamesElevatorGirl`](../src/Event/Fcl/fclShop.c#sFclShopSpriteNamesElevatorGirl+static) | 8 × 4 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#sFclShopSpriteEntriesElevatorGirl+sFclShopSpriteNamesElevatorGirl) |
 | 0x006a9210 · 0x5a9290 | [`sFclShopSpriteEntriesElevatorGirl`](../src/Event/Fcl/fclShop.c#sFclShopSpriteEntriesElevatorGirl+static) | 167 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#sFclShopSpriteEntriesElevatorGirl+sFclShopSpriteNamesElevatorGirl) |
-| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#sFclShopSpritePackFiles+static) | 9 × 16 | [`fclShopGetSpritePackFile`](../src/Event/Fcl/fclShop.c#003efed0:sFclShopSpritePackFiles) |
+| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#sFclShopSpritePackFiles+static) | 9 × 16 | [`fclGetSpritePackFile`](../src/Event/Fcl/fclShop.c#003efed0:sFclShopSpritePackFiles) |
 | 0x007cd7c8 · 0x6cd848 | [`sFclShopDateNumber`](../src/Event/Fcl/fclShop.c#003e6e20:sFclShopDateNumber) | 4 × 1 | [`fclShopUpdateSequence`](../src/Event/Fcl/fclShop.c#month) |
 | 0x007cda50 · 0x6cdad0 | [`sFclShopBgNumberFormat`](../src/Event/Fcl/fclShopBGManager.c#00416240:sFclShopBgNumberFormat) | 4 × 1 | [`fclShopBgDrawComparisonPersona`](../src/Event/Fcl/fclShopBGManager.c#004163f0:sFclShopBgNumberFormat) |
 
@@ -193,7 +193,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006ac9d0 · 0x5aca50 | [`sFclShopEntries`](../src/Event/Fcl/fclShopMisc.c#sFclShopEntries+static) | 18 × 36 | [`fclShopGetEntry`](../src/Event/Fcl/fclShopMisc.c#sFclShopEntries+shopIndex~1/2) |
 | 0x006acc60 · 0x5acce0 | [`sFclShopSubtypeFlagIds`](../src/Event/Fcl/fclShopMisc.c#sFclShopSubtypeFlagIds+static) | 8 × 2 | [`fclShopGetOfferFlags`](../src/Event/Fcl/fclShopMisc.c#003f2320:sFclShopSubtypeFlagIds~1/2) |
 | 0x006acc70 · 0x5accf0 | [`sFclShopFirstVisitRows`](../src/Event/Fcl/fclShopMisc.c#sFclShopFirstVisitRows+static) | 9 × 4 | [`fclShopGetFirstVisitMessageId`](../src/Event/Fcl/fclShopMisc.c#003f0090:sFclShopFirstVisitRows) |
-| 0x006acca0 · 0x5acd20 | [`sFclShopHiddenIdRanges`](../src/Event/Fcl/fclShopMisc.c#sFclShopHiddenIdRanges+static) | 16 × 4 | [`fclShopIsIdSellable`](../src/Event/Fcl/fclShopMisc.c#003f98f0:sFclShopHiddenIdRanges) |
+| 0x006acca0 · 0x5acd20 | [`sFclShopHiddenIdRanges`](../src/Event/Fcl/fclShopMisc.c#sFclShopHiddenIdRanges+static) | 16 × 4 | [`fclShopPassesSellIdFilter`](../src/Event/Fcl/fclShopMisc.c#003f98f0:sFclShopHiddenIdRanges) |
 
 ### Shop Weapon
 
@@ -457,22 +457,22 @@ Elizabeth requests are separate from these price tiers. SLUS pointer [`gFclShopS
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x006850c0 · 0x585140 | [`sSflRewardEquipmentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardEquipmentRowsJourney+static) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#00209c40:sSflRewardEquipmentRowsJourney) |
-| 0x006871c0 · 0x587240 | [`sSflRewardEquipmentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardEquipmentRowsAnswer+static) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#00209c40:sSflRewardEquipmentRowsJourney) |
-| 0x0068c440 · 0x58c4c0 | [`sSflRewardStatRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardStatRowsJourney+static) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#00209cc0:sSflRewardStatRowsJourney) |
-| 0x0068c760 · 0x58c7e0 | [`sSflRewardStatRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardStatRowsAnswer+static) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#00209cc0:sSflRewardStatRowsJourney) |
-| 0x0068ca80 · 0x58cb00 | [`sSflRewardConditionRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardConditionRowsJourney+static) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#00209d00:sSflRewardConditionRowsJourney) |
-| 0x0068cde0 · 0x58ce60 | [`sSflRewardConditionRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardConditionRowsAnswer+static) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#00209d00:sSflRewardConditionRowsJourney) |
+| 0x006850c0 · 0x585140 | [`sSflRewardEquipmentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardEquipmentRowsJourney+static) | 33 × 256 | [`sflRewardGetSwordEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#00209c40:sSflRewardEquipmentRowsJourney) |
+| 0x006871c0 · 0x587240 | [`sSflRewardEquipmentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardEquipmentRowsAnswer+static) | 33 × 256 | [`sflRewardGetSwordEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#00209c40:sSflRewardEquipmentRowsJourney) |
+| 0x0068c440 · 0x58c4c0 | [`sSflRewardStatRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardStatRowsJourney+static) | 33 × 24 | [`sflRewardGetWandRows`](../src/Main/Battle/Panel/baus_main.c#00209cc0:sSflRewardStatRowsJourney) |
+| 0x0068c760 · 0x58c7e0 | [`sSflRewardStatRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardStatRowsAnswer+static) | 33 × 24 | [`sflRewardGetWandRows`](../src/Main/Battle/Panel/baus_main.c#00209cc0:sSflRewardStatRowsJourney) |
+| 0x0068ca80 · 0x58cb00 | [`sSflRewardConditionRowsJourney`](../src/Main/Battle/Panel/baus_main.c#sSflRewardConditionRowsJourney+static) | 33 × 26 | [`sflRewardGetCupConditionRows`](../src/Main/Battle/Panel/baus_main.c#00209d00:sSflRewardConditionRowsJourney) |
+| 0x0068cde0 · 0x58ce60 | [`sSflRewardConditionRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#sSflRewardConditionRowsAnswer+static) | 33 × 26 | [`sflRewardGetCupConditionRows`](../src/Main/Battle/Panel/baus_main.c#00209d00:sSflRewardConditionRowsJourney) |
 | 0x0068d140 · 0x58d1c0 | [`sSflCardRankRows`](../src/Main/Battle/Panel/sfl_data.c#sSflCardRankRows+static) | 196 × 10 | [`sflDataGetCardRankRows`](../src/Main/Battle/Panel/sfl_data.c#00209dc0:sSflCardRankRows) |
 | 0x0068d8f0 · 0x58d970 | [`sSflCardRangesJourney`](../src/Main/Battle/Panel/sfl_data.c#sSflCardRangesJourney+static) | 8 × 4 | [`sflDataGetCardRanges`](../src/Main/Battle/Panel/sfl_data.c#00209dd0:sSflCardRangesJourney) |
 | 0x0068d910 · 0x58d990 | [`sSflCardRangesAnswer`](../src/Main/Battle/Panel/sfl_data.c#sSflCardRangesAnswer+static) | 8 × 4 | [`sflDataGetCardRanges`](../src/Main/Battle/Panel/sfl_data.c#00209dd0:sSflCardRangesJourney) |
 | 0x0068d930 · 0x58d9b0 | [`sSflRewardRows`](../src/Main/Battle/Panel/sfl_data.c#sSflRewardRows+static) | 50 × 20 | [`sflDataGetRewardRows`](../src/Main/Battle/Panel/sfl_data.c#00209e10:sSflRewardRows) |
-| 0x0068de20 · 0x58dea0 | [`sSflBlankRangesAnswer`](../src/Main/Battle/Panel/sfl_data.c#sSflBlankRangesAnswer+static) | 32 × 8 | [`sflDataGetBlankRanges`](../src/Main/Battle/Panel/sfl_data.c#00209e20:sSflBlankRangesJourney) |
+| 0x0068de20 · 0x58dea0 | [`sSflBlankRangesAnswer`](../src/Main/Battle/Panel/sfl_data.c#sSflBlankRangesAnswer+static) | 32 × 8 | [`sflDataGetSuitRankRanges`](../src/Main/Battle/Panel/sfl_data.c#00209e20:sSflBlankRangesJourney) |
 | 0x0068df20 · 0x58dfa0 | [`sSflSpanWeights`](../src/Main/Battle/Panel/sfl_data.c#sSflSpanWeights+static) | 4 × 4 | [`sflDataGetSpanWeights`](../src/Main/Battle/Panel/sfl_data.c#00209e60:sSflSpanWeights) |
-| 0x0068df30 · 0x58dfb0 | [`sSflActionRows`](../src/Main/Battle/Panel/sfl_data.c#sSflActionRows+static) | 4 × 10 | [`sflDataGetActionRows`](../src/Main/Battle/Panel/sfl_data.c#00209e70:sSflActionRows) |
+| 0x0068df30 · 0x58dfb0 | [`sSflActionRows`](../src/Main/Battle/Panel/sfl_data.c#sSflActionRows+static) | 4 × 10 | [`sflDataGetRewardActionRows`](../src/Main/Battle/Panel/sfl_data.c#00209e70:sSflActionRows) |
 | 0x0068df60 · 0x58dfe0 | [`sSflShuffleRates`](../src/Main/Battle/Panel/sfl_data.c#sSflShuffleRates+static) | 32 × 6 | [`sflDataGetShuffleRates`](../src/Main/Battle/Panel/sfl_data.c#00209e80:sSflShuffleRates) |
-| 0x0068e020 · 0x58e0a0 | [`sSflShuffleSpeeds`](../src/Main/Battle/Panel/sfl_data.c#sSflShuffleSpeeds+static) | 37 × 3 | [`sflDataGetShuffleSpeeds`](../src/Main/Battle/Panel/sfl_data.c#00209e90:sSflShuffleSpeeds) |
-| 0x0068dd20 · 0x58dda0 | [`sSflBlankRangesJourney`](../src/Main/Battle/Panel/sfl_data.c#sSflBlankRangesJourney+static) | 32 × 8 | [`sflDataGetBlankRanges`](../src/Main/Battle/Panel/sfl_data.c#00209e20:sSflBlankRangesJourney) |
+| 0x0068e020 · 0x58e0a0 | [`sSflShuffleSpeeds`](../src/Main/Battle/Panel/sfl_data.c#sSflShuffleSpeeds+static) | 37 × 3 | [`sflDataGetShuffleActionProfiles`](../src/Main/Battle/Panel/sfl_data.c#00209e90:sSflShuffleSpeeds) |
+| 0x0068dd20 · 0x58dda0 | [`sSflBlankRangesJourney`](../src/Main/Battle/Panel/sfl_data.c#sSflBlankRangesJourney+static) | 32 × 8 | [`sflDataGetSuitRankRanges`](../src/Main/Battle/Panel/sfl_data.c#00209e20:sSflBlankRangesJourney) |
 | 0x00684d70 · 0x584df0 | [`sPbLevelDiffRates`](../src/Main/Social/pb_main.c#sPbLevelDiffRates+static) | 21 × 4 | [`pbAddFriendExpFromEnemy`](../src/Main/Social/pb_main.c#001fc870:sPbLevelDiffRates) |
 
 ## Progression

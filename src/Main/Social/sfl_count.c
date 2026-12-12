@@ -203,7 +203,7 @@ void sflCountUpdate(void)
             } else {
                 elapsed = work->lifeFrames - startFrame;
                 if (elapsed == 0) {
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 1, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_COUNT_START);
+                    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 1, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_COUNT_START);
                 }
                 if (elapsed < 0xa) {
                     alpha = (f32)elapsed / 10.0f;

@@ -200,9 +200,8 @@ void fclBankManagerCloseAllAndFlush(void)
     }
 }
 
-// Provisional name: whether bit 0x800 (END) is conditional on FLG_EVENT_PLAYING as the name implies and what "hidden" covers (not shown vs still loading)
 // FUN_003cf520
-void fclBankManagerCloseAll(void)
+void fclBankManagerRequestCloseAll(void)
 {
     s32 i;
     FclBankSlot* slot;
@@ -609,26 +608,27 @@ void fclCombineCreateTasks(void)
     KwlnTask *child;
 
     work = fclCombineCreateContext();
-    child = FUN_00194b20(0, "fclCombine", KWLN_PRIO_GAME_ROOT_BASE, fclCombineUpdateTask, 0, 0);
+    child = kwlnTaskCreate(0, "fclCombine", KWLN_PRIO_GAME_ROOT_BASE, fclCombineUpdateTask, 0, 0);
     work->mainTask = child;
-    child = FUN_00194b20(child, "fclCombineDraw", KWLN_PRIO_ETC_DRAW_MINUS_9, fclCombineUpdateDrawTask, 0, 0);
-    FUN_00194b20(child, "fclCombineDraw2", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, fclCombineUpdateDraw2Task, 0, 0);
+    child = kwlnTaskCreate(child, "fclCombineDraw", KWLN_PRIO_ETC_DRAW_MINUS_9, fclCombineUpdateDrawTask, 0, 0);
+    kwlnTaskCreate(child, "fclCombineDraw2", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, fclCombineUpdateDraw2Task, 0, 0);
 }
 
-/* Removing this loses fclCombineUpdateTask (MATCH nd0 -> MISMATCH nd19) - measured W161. */
+/* Removing this loses fclCombineUpdateTask (MATCH nd0 -> MISMATCH nd19) - measured W161.
+ * The scheduler's task argument is unused and stays unprototyped: a named formal grows the -O0 frame from 0x10 to 0x20 (measured nd2). */
 #pragma optimization_level 0
 // FUN_003d03c0
-s32 fclCombineUpdateTask(void)
+void* fclCombineUpdateTask()
 {
     if (fclCombineUpdateContext() != 0) {
-        return -1;
+        return KWLNTASK_STOP;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma optimization_level 2
 
 // FUN_003d0400
-s32 fclCombineUpdateDrawTask(void)
+void* fclCombineUpdateDrawTask(KwlnTask* task)
 {
     FclCombineMain *work;
 
@@ -637,20 +637,19 @@ s32 fclCombineUpdateDrawTask(void)
     work->flags |= FCL_COMBINE_MAIN_DRAW_FRONT;
     fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
     work->flags &= ~FCL_COMBINE_MAIN_DRAW_FRONT;
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
 // FUN_003D0470
-s32 fclCombineUpdateDraw2Task(void)
+void* fclCombineUpdateDraw2Task(KwlnTask* task)
 {
     FclCombineMain* work;
 
     work = nmSeqGetExtra(gFclCombineContext);
     fclPanelStreamForEach(work->panelStream, fclCombineDrawScreenPanel, 0);
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 
-// Provisional name: which retail script command calls it is not isolated
 // FUN_003d04b0
 s32 fclCombineScriptWaitCheck(void)
 {

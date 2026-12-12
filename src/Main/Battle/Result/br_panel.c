@@ -17,7 +17,7 @@ extern const char* datGetItemName(s16 id, s16 rank);
 /* Keep the result panel's signed level declaration; bpIFontSetNumber formats it with %d. */
 extern void bpIFontSetNumber(RwIm2DVertex (*quads)[4], s32 capacity, s32 value, s32 style);
 extern void bpIFontLayoutNumber(RwIm2DVertex (*quads)[4], s32 capacity, s32 value, s32 font, const float* origin);
-extern void* bpIFontGetTexture(s32 font);
+extern void* bpIFontGetAtlasRaster(s32 font);
 extern int sprintf(char* buffer, const char* format, ...);
 extern u32 strlen(const char* string);
 extern f32 sqrtf(f32 value);
@@ -82,9 +82,8 @@ void brPanelShutdown(void)
 /* Fill the reward panel entries from the reward packet.
  * Takes the reward packet (flags, {type, id, value} triples, count, experience), creates per entry a quad and name
  * text and the number sprites (bpIFontSetNumber / brPanelSetNumber). */
-// Provisional name: 'Rewards' = the result entries (EXP, money, items) of the reward panel from the {type,id,value} triples | runev1 run, still open: which element it draws (the ablation breaks the sequence)
 // FUN_00234A00
-void brPanelSetRewards(u32* params)
+void brPanelSetExperienceAndItems(u32* params)
 {
     s32 copyIndex;
     s32 animIndex;
@@ -340,7 +339,7 @@ void brPanelDraw(void)
     frFontSetFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
     frFontDrawListEx(work->panelHandle, 1, 0);
     frFontClearFlagBits(FRFONT_GLYPH_KEEP_RENDER_STATE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(1));
     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
     RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
     RwIm2DRenderTriangle(work->levelGlyphs[0].vertices, 4, 0, 1, 2);
@@ -454,7 +453,6 @@ void brPanelLayoutNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style
     }
 }
 
-// Provisional name: static helper of brPanelSetNumber (frame digit + 0xd or digit by style) | runev1 run, still open: both digit styles were not in the shots
 // FUN_002361d0
 static void brPanelSetDigitFrame(void* glyph, s32 digit, s32 style)
 {
@@ -497,7 +495,6 @@ void brPanelStartSlideOut(void)
     work->flags |= BR_PANEL_FLAG_SLIDING;
 }
 
-// Provisional name: returns flags & 2, set by both slide starters and cleared when the 10-frame slide ends
 // FUN_00236340
 u32 brPanelIsSliding(void)
 {

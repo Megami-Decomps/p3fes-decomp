@@ -143,15 +143,15 @@ void sflCursorUpdate(void)
                     entry->alpha = 0;
             }
             if (i == work->active) {
-                if (entry->overlayAlpha < maxAlpha)
-                    entry->overlayAlpha += 64;
-                if (entry->overlayAlpha > maxAlpha)
-                    entry->overlayAlpha = maxAlpha;
+                if (entry->cardTintStrength < maxAlpha)
+                    entry->cardTintStrength += 64;
+                if (entry->cardTintStrength > maxAlpha)
+                    entry->cardTintStrength = maxAlpha;
             } else {
-                if (entry->overlayAlpha != 0)
-                    entry->overlayAlpha -= 12;
-                if (entry->overlayAlpha < 0)
-                    entry->overlayAlpha = 0;
+                if (entry->cardTintStrength != 0)
+                    entry->cardTintStrength -= 12;
+                if (entry->cardTintStrength < 0)
+                    entry->cardTintStrength = 0;
             }
         }
         sflCursorLayout();
@@ -260,7 +260,7 @@ void sflCursorStart(void)
     for (i = 0; i < 6; i++) {
         SflCursorEntry* entry = &work->entries[i];
         entry->alpha = 0;
-        entry->overlayAlpha = 0;
+        entry->cardTintStrength = 0;
         {
             SflCursorTexture* tex = sflResGetBaseRaster(SFL_BASE_RASTER_CURSOR_HIGHLIGHT);
             width = (f32)tex->width;
@@ -460,9 +460,9 @@ void sflCursorLayout(void)
             color[3] = (u8)(255.0f * (f32)entry->alpha / 256.0f * alpha);
             bpTexSetQuadColor(entry->overlay, color);
         }
-        if (entry->overlayAlpha != 0) {
-            cardNode = sflCardFindNodeById(i);
-            sflCardApplyGlobalAlpha((f32)entry->overlayAlpha / 256.0f * alpha, cardNode);
+        if (entry->cardTintStrength != 0) {
+            cardNode = sflCardFindRootByIndex(i);
+            sflCardTintLeafPanelsPink((f32)entry->cardTintStrength / 256.0f * alpha, cardNode);
         }
     }
 }

@@ -88,18 +88,18 @@ typedef enum HsndChannelState
 {
     HSND_CHANNEL_INACTIVE,
     HSND_CHANNEL_STARTING,
-    HSND_CHANNEL_PLAYING,
-    HSND_CHANNEL_RELEASING,
+    HSND_CHANNEL_STOP_ON_UPDATE,
+    HSND_CHANNEL_START_ON_UPDATE,
 } HsndChannelState;
 
 typedef enum HsndStartMode
 {
-    HSND_START_BGM,
+    HSND_START_FILE,
     HSND_START_SE,
     HSND_START_SE_WITH_PARAM,
     HSND_START_STREAM,
-    HSND_START_STREAM_FADE,
-    HSND_START_CDVD,
+    HSND_START_MEM_VOICE_COUNT_2,
+    HSND_START_AFS_TRACK,
     HSND_START_NAMED_STREAM,
 } HsndStartMode;
 
@@ -128,7 +128,7 @@ typedef struct HsndChannel
     u32 active;              /* 0x00 */
     u32 gate;                /* 0x04 */
     s16 id;                  /* 0x08 */
-    s16 previousId;          /* 0x0A */
+    s16 initZero0A;          /* 0x0A */
     s16 state;               /* 0x0C */
     s16 startMode;           /* 0x0E */
     void* handle;            /* 0x10: ACSSND handle */
@@ -138,8 +138,8 @@ typedef struct HsndChannel
     s32 modeArg;             /* 0x11C. The stream parameter of a stream request, the archive bank of a CDVD request (handed to ACSSND_StartAfs) */
     void* modeData2;         /* 0x120 */
     u8 pad124[0xC];          /* 0x124 */
-    s16 resetId;             /* 0x130 */
-    s16 restartCountdown;    /* 0x132. Frames until the BGM channel is restarted */
+    s16 priorRawBgmId;             /* 0x130 */
+    s16 pauseCountdown;    /* 0x132. Frames until the BGM channel is restarted */
 } HsndChannel;
 
 /* Retail D_007E5770: deferred sound-bank load request of one bank slot, consumed by hsndSlotUpdate: the bank file by index (fromMemory 0)
@@ -181,9 +181,9 @@ void hsndSlotUpdate(HsndSlotWork* slot);
 int H_Snd_GetCurrentBgmId(void);
 void H_Snd_StopBgm(void);
 void H_Snd_StopBgmFade(s16 fadeDuration);
-u8 hsndQueueSound(s16 id, s16 unused);
+u8 H_Snd_RequestBgm(s16 id, s16 unused);
 u8 H_Snd_StopChannel(s32 channel);
-u8 H_SndFieldTeardownNoop(void);
+u8 H_SndFieldTeardownReturnFalse(void);
 u8 H_Snd_StartChannel(s32 channel);
 s16 H_Snd_GetCurrentBgm(void);
 u8 H_Snd_PlayBgm(s16 id, s32 unused);
@@ -201,12 +201,12 @@ u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name);
 /* Starts a cue in an SPU sound-effect bank, not ADX playback. The event editor's SPU_SE type selects the
  * bank (0 BSE -> bank 1, 1 COMSE -> bank 0); child bytes +0x11..+0x13 supply CHNO, SET NUMBER and SEQ
  * NUMBER. */
-void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
-s32 H_Snd_IsChannelPlaying(s16 channel);
-void* H_Snd_StreamTaskUpdate(KwlnTask* task);
-void H_Snd_StreamTaskDestroy(KwlnTask* task);
-u32 H_Snd_StreamTaskIsFinished(KwlnTask* task);
-KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, s32 partitionId, void* partitionInfo,
+void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+s32 H_Snd_IsAuxStreamActive(s16 channel);
+void* H_Snd_AfsLoadTaskUpdate(KwlnTask* task);
+void H_Snd_AfsLoadTaskDestroy(KwlnTask* task);
+u32 H_Snd_PollAndDestroyCompletedAfsLoad(KwlnTask* task);
+KwlnTask* H_Snd_CreateAfsLoadTask(KwlnTask* parent, s32 partitionId, void* partitionInfo,
                                  u32 arg0, s32 namePart0, s32 namePart1);
 
 /* 1 while battle voice playback is set up: attenuates BGM channel 0 by -0x32 instead of -0x1E (set and cleared by btlVoice, cleared by the channel reset) */

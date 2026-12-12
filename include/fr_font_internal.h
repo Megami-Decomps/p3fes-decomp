@@ -58,7 +58,7 @@ typedef struct FrFontGlyphData {
   u8 height;       /* 0x19 glyph bitmap height */
   u8 pad1a[2];
   FrFontRasterRef *raster; /* 0x1c */
-  u32 skipRasterRelease;       /* 0x20 */ // Provisional name: the word is always zero in the shipped code so the polarity (non-zero = skip the raster release) is inferred from the single reader
+  u32 skipRasterRelease;       /* 0x20 */
   struct FrFontGlyphData *previous; /* 0x24 */
   struct FrFontGlyphData *next;     /* 0x28 */
 } FrFontGlyphData;
@@ -83,7 +83,7 @@ typedef struct FrFontGlyphLayout {
  * frFontAppendList links destination->next (0x28) to the newer head and head->prev (0x24) to
  * the older tail, so a setter called with the newest line follows `prev` back to the head. */
 typedef struct FrFontLineLayout {
-  u16 revealStep;                      /* 0x00 */ // Provisional name: whether 32 is the threshold or a step; only one value occurred
+  u16 revealThreshold;                      /* 0x00 */
   u8 revealSpeed;                 /* 0x02 reveal speed: a glyph fades in by (speed << 5) / (advance + spacing) alpha per frame, 255 = at once
                                      (frFontStepNodeIntensity; frFontSetListMode stores it) */
   s8 spacing;                     /* 0x03 per-glyph spacing (FrFontNode called it line_height) */
@@ -104,7 +104,7 @@ typedef struct FrFontLineLayout {
   struct FrFontLineLayout *prev;  /* 0x24 */
   struct FrFontLineLayout *next;  /* 0x28 */
   struct FrFontLineLayout *line;  /* 0x2c */
-  u32 waitTag;               /* 0x30 caller that issued the text command */ // Provisional name: the old name said it is the caller that issued the command but every reader switches on the wait token so the name follows the readers | runev1 run, still open: other tokens than the four wait tags
+  u32 waitTag;               /* 0x30 caller that issued the text command */
   s32 commandPending;             /* 0x34 pending text command */
   s32 commandChanged;             /* 0x38 a pending command was overridden */
   s32 waitFrames;               /* 0x3c value supplied by the text command */
@@ -133,7 +133,7 @@ typedef struct FrFontSlot {
   void *block0;     /* 0x10 */
   void *block1;     /* 0x14 */
   u32 unused18; // 0x18. Only frFontSlotLoad stores the glyph offset table address here and frFontReleaseSlots zeroes it, nothing reads it
-  void *glyphData;     /* 0x1c */ // Provisional name: the object is only known as the compressed bitmap data a decoder takes so glyph data is the role and not the file format
+  void *glyphData;     /* 0x1c */
 } FrFontSlot;
 
 /* Global font manager state: 9 font slots, the glyph cache counters and pools, and allocations. */
@@ -173,7 +173,7 @@ typedef struct FrFontDrawParams {
   u32 cursor;     /* 0x18 read position in text */
   u8 newLinePending;      /* 0x1c the next glyph starts a new font line (set by every tag that ran and by a line feed) */
   u8 newPositionPending;  /* 0x1d the next new line takes its x / y from this record (set by a line feed) */
-  u16 revealStep;      /* 0x1e */ // Provisional name: the word is also a flag-like u16 in the draw parameters and step names a threshold more than a step size
+  u16 revealThreshold;      /* 0x1e */
 } FrFontDrawParams;
 
 extern const void* gFrFontTextSlots[32]; /* Text-command slots hold encoded text or a word token. */

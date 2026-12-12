@@ -41,7 +41,7 @@ struct BtlFormationDescriptor {
     u8 pad00[4];
     u16 flags;
     u16 options;
-    s32 targetSurvived; // Provisional name: alias of BtlAction.resolution.targetSurvived, whose own name is provisional (r2rev-btla), so the descriptor field cannot be HIGH
+    s32 lethalResult;
     s32 repelled;
 };
 typedef struct BtlFormationDescriptor BtlFormationDescriptor;
@@ -57,7 +57,7 @@ struct BtlMotionRate {
     s16 frameCount;
     s16 rate;
     s16 holdFrames;
-    s16 reachOffset; // Provisional name: the name is inherited from BtlUnitAnimInfo.reachOffset, which has one reader and is itself MEDIUM
+    s16 reachOffset; // Provisional name: the correspondence to BtlUnitAnimInfo.reachOffset is by layout position only, not an actual use of BtlMotionRate
     s16 blendFrames;
 };
 typedef struct BtlMotionRate BtlMotionRate;

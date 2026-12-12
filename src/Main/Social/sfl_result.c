@@ -59,7 +59,7 @@ extern void mdlEffectFlushInLayer(void* effect, u32 layer);
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void brLvpnlShutdown(void);
+extern void brLvpnlClearWork(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
@@ -139,11 +139,11 @@ void brRewardStart(void)
             entry = &work->entries[i];
             switch (entry->header.type) {
             case SFL_CARD_PERSONA:
-                gcResRequestPersonaCardTexture(entry->header.data.card.id);
+                gcResRequestPersonaCardTexture(entry->header.data.personaCard.id);
                 break;
             case SFL_CARD_SUIT:
-                gcResRequestSuitCardTexture(entry->header.data.blank.majorId,
-                              entry->header.data.blank.minorId);
+                gcResRequestSuitCardTexture(entry->header.data.suitCard.suit,
+                              entry->header.data.suitCard.rank);
                 break;
             }
         }
@@ -356,7 +356,7 @@ void brRewardUpdate(void)
         }
         break;
     case SFL_REWARD_STATE_REWARD_SCRIPT:
-        switch (scrForceTraceCode(work->script)) {
+        switch (scrExecuteDirect(work->script)) {
         case 0:
             K_ASSERT(0, 0x1da);
             break;
@@ -481,7 +481,7 @@ void brRewardPrepareEntries(void)
 
             K_ASSERT(work->personaCount <= 8, 0x272);
             for (slot = 0; slot < work->personaCount; slot++) {
-                work->obtainedIds[slot] = work->entries[work->personaIndices[slot]].header.data.card.id;
+                work->obtainedIds[slot] = work->entries[work->personaIndices[slot]].header.data.personaCard.id;
             }
             work->obtainedCount = work->personaCount;
         }
@@ -496,11 +496,11 @@ void brRewardPrepareEntries(void)
             switch (entry->header.type) {
             case SFL_CARD_PERSONA:
                 sflDataSetupLayoutPanel(&entry->panel);
-                pscModelSetPersonaSpriteId(&entry->panel, entry->header.data.card.id);
+                pscModelSetPersonaSpriteId(&entry->panel, entry->header.data.personaCard.id);
                 break;
             case SFL_CARD_SUIT:
                 sflDataSetupFramePanel(&entry->panel);
-                pscModelSetSuitSpriteId(&entry->panel, entry->header.data.blank.majorId, entry->header.data.blank.minorId);
+                pscModelSetSuitSpriteId(&entry->panel, entry->header.data.suitCard.suit, entry->header.data.suitCard.rank);
                 break;
             }
             scale.x = 10.0f;
@@ -600,7 +600,7 @@ void brRewardAdvanceState(void)
             for (i = 0; i < work->rewardEquipmentCount; i++) {
                 datSetEquipmentRecord(-1, i, &work->rewardEquipment[i]);
             }
-            switch (scrForceTraceCode(work->script)) {
+            switch (scrExecuteDirect(work->script)) {
             case 0:
                 K_ASSERT(0, 0x32d);
                 break;
@@ -691,12 +691,12 @@ void brRewardAnimateCurrentEntry(void)
         }
     }
     idx = work->personaIndices[work->personaCursor];
-    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.card.id));
+    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.personaCard.id));
     nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARDPERSONA);
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= SFL_RESULT_FLAG_LAST_ENTRY_REACHED;
     }
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_PERSONA_CARD_REWARD);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_PERSONA_CARD_REWARD);
 }
 
 // FUN_001f7030
@@ -838,7 +838,7 @@ void brRewardOpenPersonaList(void)
     for (i = 0; i < work->personaCount; i++) {
         u32* indexPtr = &work->personaIndices[i];
         /* Retail forms the entry address base first (E.5). */
-        u16* id = &work->entries[*indexPtr].header.data.card.id;
+        u16* id = &work->entries[*indexPtr].header.data.personaCard.id;
 
         sflPselAddIncomingPersona(*id);
     }
@@ -879,10 +879,10 @@ void brRewardApplySuitCard(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     changedLevel = 0;
-    card = &work->entries[work->nonPersonaIndices[work->nonPersonaCursor]].header.data.blank;
+    card = &work->entries[work->nonPersonaIndices[work->nonPersonaCursor]].header.data.suitCard;
     selectedKind = 0;
     /* Select an award from the table for this card rank. */
-    switch (card->majorId) {
+    switch (card->suit) {
     case SFL_SUIT_SWORD: {
         const SflRewardEquipmentRow* table;
         const SflRewardEquipmentOption* options;
@@ -894,10 +894,10 @@ void brRewardApplySuitCard(void)
         s32 option;
 
         printf("sword\n");
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_SWORD);
-        table = sflRewardGetEquipmentRows();
-        printf("rank %d\n", card->minorId);
-        options = table[card->minorId].options;
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_SWORD);
+        table = sflRewardGetSwordEquipmentRows();
+        printf("rank %d\n", card->rank);
+        options = table[card->rank].options;
         for (optionCount = 0; optionCount < 32; optionCount++) {
             if (options[optionCount].id == -1)
                 break;
@@ -929,10 +929,10 @@ void brRewardApplySuitCard(void)
         u32 draw;
 
         printf("coin\n");
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_COIN);
-        table = sflRewardGetPaymentRows();
-        printf("rank %d\n", card->minorId);
-        options = table[card->minorId].options;
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_COIN);
+        table = sflRewardGetCoinRows();
+        printf("rank %d\n", card->rank);
+        options = table[card->rank].options;
         for (optionCount = 0; optionCount < 16; optionCount++) {
             if (sflDataDecodeCoinOptionKind(&options[optionCount].kind) == 2)
                 break;
@@ -971,10 +971,10 @@ void brRewardApplySuitCard(void)
         s32 draw;
 
         printf("wand\n");
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_WAND);
-        table = sflRewardGetStatRows();
-        printf("rank %d\n", card->minorId);
-        options = table[card->minorId].options;
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_WAND);
+        table = sflRewardGetWandRows();
+        printf("rank %d\n", card->rank);
+        options = table[card->rank].options;
         draw = (s32)RpRandom() % 100;
         accumulated = 0;
         for (option = 0; option < 6; option++) {
@@ -1037,10 +1037,10 @@ void brRewardApplySuitCard(void)
         s32 option;
 
         printf("cup\n");
-        table = sflRewardGetConditionRows();
-        printf("rank %d\n", card->minorId);
-        options = table[card->minorId].options;
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_CUP);
+        table = sflRewardGetCupConditionRows();
+        printf("rank %d\n", card->rank);
+        options = table[card->rank].options;
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_REWARD_CUP);
         work->activeEffect = mdlEffectCreateFromResource(sflResGetBaseDataFile(1));
         work->flags |= SFL_RESULT_FLAG_CUP_EFFECT;
         total = 0;
@@ -1056,7 +1056,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case 1: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (hpMember = 0; hpMember < memberCount; hpMember++) {
                     if (datGetHp(members[hpMember]) < datGetMaxHp(members[hpMember]))
                         break;
@@ -1075,7 +1075,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case SFL_CUP_PARTY_SP: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (spMember = 0; spMember < memberCount; spMember++) {
                     if (datGetSp(members[spMember]) < datGetMaxSp(members[spMember]))
                         break;
@@ -1094,7 +1094,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case SFL_CUP_CURE_PARTY_POISON: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (poisonMember = 0; poisonMember < memberCount; poisonMember++) {
                     if ((datGetBadStatusNoDown(members[poisonMember]) & UNIT_BADSTATUS_POISON) != 0)
                         break;
@@ -1113,7 +1113,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case SFL_CUP_PARTY_NORMAL: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (weakMember = 0; weakMember < memberCount; weakMember++) {
                     u16 condition = datGetPhysicalCondition(members[weakMember]);
                     if (condition == PHYSICAL_CONDITION_TIRED || condition == PHYSICAL_CONDITION_SLIGHTLY_SICK || condition == PHYSICAL_CONDITION_SICK)
@@ -1134,7 +1134,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case SFL_CUP_PARTY_GOOD: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (poorMember = 0; poorMember < memberCount; poorMember++) {
                     u16 condition = datGetPhysicalCondition(members[poorMember]);
                     if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT)
@@ -1154,7 +1154,7 @@ void brRewardApplySuitCard(void)
                 break;
             }
             case SFL_CUP_PARTY_GREAT: {
-                brRootGetPartyIds(members, &memberCount);
+                brRootGetHeroAndSurvivingAllyIds(members, &memberCount);
                 for (sickMember = 0; sickMember < memberCount; sickMember++) {
                     if (datGetPhysicalCondition(members[sickMember]) != PHYSICAL_CONDITION_GREAT)
                         break;
@@ -1640,7 +1640,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
     s32 i;
     s16 members[6];
     s32 memberCount;
-    options = sflRewardGetConditionRows()[rank].options;
+    options = sflRewardGetCupConditionRows()[rank].options;
     i = 0;
     for (; i < 0xd; i++) {
         if (options[i].weight == 0) {
@@ -1653,7 +1653,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             }
             break;
         case 1:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetHp(members[j]) < datGetMaxHp(members[j])) {
                     break;
@@ -1669,7 +1669,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             }
             break;
         case SFL_CUP_PARTY_SP:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetSp(members[j]) < datGetMaxSp(members[j])) {
                     break;
@@ -1685,7 +1685,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             }
             break;
         case SFL_CUP_CURE_PARTY_POISON:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if ((datGetBadStatusNoDown(members[j]) & UNIT_BADSTATUS_POISON) != 0) {
                     break;
@@ -1705,7 +1705,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             break;
         }
         case SFL_CUP_PARTY_NORMAL:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
                 if (condition == PHYSICAL_CONDITION_TIRED || condition == PHYSICAL_CONDITION_SLIGHTLY_SICK || condition == PHYSICAL_CONDITION_SICK) {
@@ -1724,7 +1724,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             break;
         }
         case SFL_CUP_PARTY_GOOD:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 u16 condition = datGetPhysicalCondition(members[j]);
                 if (condition != PHYSICAL_CONDITION_GOOD && condition != PHYSICAL_CONDITION_GREAT) {
@@ -1741,7 +1741,7 @@ u32 brRewardCupCardIsUseful(u32 rank)
             }
             break;
         case SFL_CUP_PARTY_GREAT:
-            brRootGetPartyIds((u16*)members, &memberCount);
+            brRootGetHeroAndSurvivingAllyIds((u16*)members, &memberCount);
             for (j = 0; j < memberCount; j++) {
                 if (datGetPhysicalCondition(members[j]) != PHYSICAL_CONDITION_GREAT) {
                     break;
@@ -1757,9 +1757,8 @@ u32 brRewardCupCardIsUseful(u32 rank)
 }
 #pragma opt_lifetimes reset
 #pragma pop
-// Provisional name: what 'pending' stands for: it empties the persona / non-persona entry index lists, not verified as a queue
 // FUN_001f9630
-void brRewardDiscardPending(void)
+void sflResultClearRewardCounts(void)
 {
     SflResultWork* result;
 
@@ -1774,7 +1773,7 @@ void brRewardDiscardPending(void)
 /* Return 1 for a matching reward of the same type: equal Persona ID for type 0, or either equal suit or equal rank
  * for type 1. Other types never match. */
 // FUN_001f9680
-u32 brRewardHasEntry(const SflResultEntryHeader* request)
+u32 brRewardMatchesPersonaOrSuitOrRank(const SflResultEntryHeader* request)
 {
     SflResultWork* work;
     SflResultEntry* entry;
@@ -1797,12 +1796,12 @@ u32 brRewardHasEntry(const SflResultEntryHeader* request)
             switch (req->type)
             {
             case 0:
-                if (entry->header.data.card.id == req->data.card.id)
+                if (entry->header.data.personaCard.id == req->data.personaCard.id)
                     return result;
                 break;
             case 1:
-                if (entry->header.data.blank.majorId == req->data.blank.majorId ||
-                    entry->header.data.blank.minorId == req->data.blank.minorId)
+                if (entry->header.data.suitCard.suit == req->data.suitCard.suit ||
+                    entry->header.data.suitCard.rank == req->data.suitCard.rank)
                     return result;
                 break;
             }
@@ -1867,11 +1866,11 @@ void brRewardReleaseResources(void)
                 SflResultEntry* entry = &work->entries[i];
                 switch (entry->header.type) {
                 case SFL_CARD_PERSONA:
-                    gcResReleasePersonaCardTexture(entry->header.data.card.id);
+                    gcResReleasePersonaCardTexture(entry->header.data.personaCard.id);
                     break;
                 case SFL_CARD_SUIT:
-                    gcResReleaseSuitCardTexture(entry->header.data.blank.majorId,
-                                  entry->header.data.blank.minorId);
+                    gcResReleaseSuitCardTexture(entry->header.data.suitCard.suit,
+                                  entry->header.data.suitCard.rank);
                     break;
                 }
             }
@@ -1886,7 +1885,6 @@ void brRewardReleaseResources(void)
     }
 }
 
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_001f99f0
 void brRewardStartPersonaEntries(void)
 {

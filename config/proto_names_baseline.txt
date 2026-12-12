@@ -50,10 +50,10 @@ K_Support_IsSupporterReady 0 supporterTask/task
 K_VPad_FreeAllFieldResourceNodes 0 enabled/releaseResources
 K_VPad_FreeAllFieldTaskNodes 0 enabled/releaseResources
 MT_Scene_BeginResPathAnimById 0 resId/resTypeId
+MT_Scene_ComputeCameraResPosition 0 outPosition/outVec
 MT_Scene_CreateResType06 2 mode/param
 MT_Scene_DrawEffectsSorted 0 head/resListHead
-MT_Scene_GetCameraResPosition 0 outPosition/outVec
-MT_Scene_GetCurveLengthLimited 0 curve/path
+MT_Scene_GetCurvePrefixLength 0 curve/path
 MT_Scene_GetPathLastSegmentIndex 0 curve/path
 MT_Scene_LinkCameraRes 0 cameraResId/resId
 MT_Scene_LinkCameraRes 1 targetResId/value
@@ -76,8 +76,8 @@ Y_Misc_ChooseFollowerHealSkill 1 target/targetSlot
 Y_Misc_DrawTmxQuad 1 color/packedRgba
 Y_Misc_EaseValue 0 mode/type
 Y_Misc_FindNearestStairsPos 0 outPosition/output
-Y_Misc_GetCenteredOffset 3 boxWidth/c
-Y_Misc_GetCenteredOffset 4 boxHeight/d
+Y_Misc_GetCenteringOffset 3 boxWidth/c
+Y_Misc_GetCenteringOffset 4 boxHeight/d
 Y_Misc_GetSmapEnemyCellOffsetZ 1 enemySlot/slot
 Y_Misc_GetSmapPartyCellOffsetX 1 partySlot/slot
 Y_Misc_GetSmapPartyCellOffsetZ 0 cellSize/size
@@ -107,7 +107,6 @@ Y_Misc_SetStaireDispPosition 1 position/screenPosition
 Y_StParts_AreOtherKyotoNpcsWaiting 0 npcSlot/slot
 Y_StParts_CheckKyotoNpcNotice 1 npcSlot/slot
 Y_StParts_CheckKyotoNpcSightWhileWaiting 1 npcSlot/slot
-Y_StParts_DrawBlockTabFadeIn 1 blockSlot/slot
 Y_StParts_DrawFloorListRow 1 index/rowIndex
 Y_StParts_DrawFloorListRow 2 position/rowPosition
 Y_StParts_DrawFloorListRow 3 block/id
@@ -118,8 +117,9 @@ Y_StParts_DrawFloorListRowFading 2 position/rowPosition
 Y_StParts_DrawFloorListRowFading 4 floor/value
 Y_StParts_DrawFloorListRowFading 5 flag/markersEnabled
 Y_StParts_DrawFloorListRowFading 6 fade/fadeAlpha
+Y_StParts_DrawStratumSlotFadeIn 1 blockSlot/slot
 Y_StParts_DrawWaveBackground 1 backgroundTexture/texture
-Y_StParts_FindEneChasePath 0 enemyRow/slot
+Y_StParts_FindEneChaseCell 0 enemyRow/slot
 Y_StParts_GetEntryCursorPos 1 entryIndex/slot
 Y_StParts_GetFollowerAidKind 0 followerSlot/slot
 Y_StParts_GetFollowerAidTarget 0 followerSlot/slot
@@ -128,7 +128,6 @@ Y_StParts_IsWithinRadiusOfSpawn 2 candidatePoint/position
 Y_StParts_MoveEneToSpawnRadiusEdgeTowardTarget 0 enemyRow/slot
 Y_StParts_RequestEneEngageFollower 0 enemyRow/row
 Y_StParts_RequestEneEngageFollower 1 followerSlot/value
-Y_StParts_RetargetNearerPartyMember 0 enemyRow/slot
 Y_StParts_SetEnemiesDetectDisabled 0 detectDisabled/value
 Y_StParts_SetEngagingEnemyRow 0 enemyRow/value
 Y_StParts_SetKyotoNpcPaused 1 paused/value
@@ -146,7 +145,8 @@ Y_StParts_StartFollowerAid 1 aidKind/value
 Y_StParts_StartFollowerAid 2 targetSlot/unk
 Y_StParts_StepEneAroundTarget 0 enemyRow/slot
 Y_StParts_StepEneAroundTarget 1 target/targetSlot
-Y_StParts_SwitchRouteChaseTarget 1 enemyRow/slot
+Y_StParts_TryRetargetNearestPc 0 enemyRow/slot
+Y_StParts_TrySwitchRouteChaseTarget 1 enemyRow/slot
 Y_StParts_UpdateEneChaseStatesAlt 0 enemyRow/slot
 Y_StParts_WaveVertexCallback 0 arg/particleArg
 acosf 0 value/x
@@ -183,10 +183,10 @@ btlUnitCreateAnimBlendPacket 2 second/speed
 btlUnitCreateAnimBlendPacket 3 mode/speed
 btlUnitGetAnimHoldFrames 2 scale/speed
 btlUnitGetAttackPartCount 1 animation/id
-btlUnitGetAttackPartHitFrames 1 animation/id
 btlUnitGetAttackPartInterval 1 animation/id
 btlUnitGetGridSphereCenter 1 dst/out
 btlUnitGetHudAnchor 1 outPosition/position
+btlUnitGetMitsuruAttackHitFrames 1 animation/id
 btlUnitGetModelAnimFrameCount 1 animation/id
 btlUnitGetModelAnimFrameCount 2 scale/speed
 btlUnitUpdateBackstepPacket 0 work/workData
@@ -203,8 +203,8 @@ datAddSocialLinkExp 1 amount/value
 datApplyPcSkill 2 id/skillId
 datCalcGetUnitAffinity 1 element/elementIndex
 datCanPcSkillTakeEffect 2 id/skillId
-datClearSavedEquipment 0 pcId/value
-datClearSavedEquipment 1 index/slot
+datClearSavedEquipmentSlot 0 pcId/value
+datClearSavedEquipmentSlot 1 index/slot
 datCreateEquipmentRolled 0 id/itemId
 datCreateEquipmentRolled 1 equipment/itemData/out
 datGetAccessoryRecord 0 accessoryId/itemId
@@ -213,7 +213,7 @@ datGetEquipmentAccuracy 1 equipmentIdx/slot
 datGetEquipmentAttack 1 equipmentIdx/slot
 datGetEquipmentEvasion 1 equipmentIdx/slot
 datGetSecondComuEvent 0 outComuId/outValue
-datGetSkillAttrKind 0 id/skillId
+datGetSkillUseClass 0 id/skillId
 datGetWeaponRecord 0 itemId/weaponId
 datPersonaGetFullName 0 id/pcId
 datPersonaInit 0 dst/persona
@@ -237,10 +237,10 @@ evtDrawTexturedRect2D 5 color/colorValue
 evtLightBurstApply 0 burst/list
 evtLightBurstSaveRow 1 res/resource
 evtMenuControlCameraCommit 1 arg/prevPageId
-evtMenuDebugCommit 1 arg/prevPageId
+evtMenuDebugPagePop 1 arg/prevPageId
 evtMenuGetUnitPickState 1 outCount/outFirst
 evtMenuPlacePanel 5 depth/z
-evtMenuSpriteCommit 1 arg/prevPageId
+evtMenuSpritePagePop 1 arg/prevPageId
 evtMessageWindowGetRecordKind 1 arg/recordIndex
 evtPMCreateDefaultPm1 0 outBlock/outTable
 evtPMCreateDefaultPm2 0 outBlock/outTable
@@ -287,7 +287,7 @@ fclShopBookListOpenDetail 0 ctx/owner
 fclShopBookListSetSortMode 0 ctx/owner
 fclShopBookListUpdate 0 ctx/owner
 fclShopBuyListStep 0 ctx/task
-fclShopCreateBuyList 1 flags/options
+fclShopCreateBuyListOrCheckNewRows 1 flags/options
 fclShopCreateTasks 0 mode/value
 fclShopDrawMaterialRows 4 node/selected
 fclShopFillStockSnapshot 1 history/out
@@ -310,13 +310,13 @@ fmGslContScaleColors 3 b/scaleB
 fmGslContScaleColors 5 src/table
 frFontAppendList 0 firstList/tail
 frFontAppendList 1 list/secondList
-frFontListIsFinished 0 line/list
 frFontListRowPosition 0 out/outPosition
 frFontListRowPosition 2 line/list
 frFontListRowWidth 1 line/list
+frFontPollFinishedGlyphCount 0 line/list
 frFontRasterDrawGlyph 1 y/yFixed
 frFontSetListMode 0 line/list
-frFontSetListRevealStep 0 line/list
+frFontSetListRevealThreshold 0 line/list
 frFontSetListSlot 0 line/list
 func_00464020 0 collision/world
 func_00464020 3 data/param
@@ -373,7 +373,7 @@ mdlDraw 0 mdl/model
 mdlEffectApplyPackedColor 1 color/packedColor
 mdlEffectBuildFromResource 0 data/resource
 mdlEffectDrawModelChildren 0 effect/instance
-mdlEffectListCopy 0 list/source
+mdlEffectListCopyReversedShared 0 list/source
 mdlEffectSamplePackedColor 0 colorData/colors
 mdlEffectSamplePackedColor 1 opacityData/opacityKeys
 mdlEffectSetChildScales 1 scale/value
@@ -387,7 +387,6 @@ nmListAllocContext 0 payloadSize/workSize
 nmListAllocContext 1 onCreate/onInsert
 nmListAppendNewNode 2 payloadSize/workSize
 nmMesWindowCloseCurrent 0 close/mode/release
-nmMesWindowOpenCurrent 0 message/resource
 opTitleCosf 0 angle/value
 primCircleLine3D 2 color/colors
 primCircleLine3D 3 mat/sourceMatrix

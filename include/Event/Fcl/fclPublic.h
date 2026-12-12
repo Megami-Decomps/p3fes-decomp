@@ -43,6 +43,6 @@ void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames);
 
 s16 fclBankManagerRequestBust(s32 id, s32 mask);
 
-void fclBankManagerCloseAll(void);
+void fclBankManagerRequestCloseAll(void);
 
 #endif

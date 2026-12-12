@@ -405,10 +405,10 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         return 2;
     }
     if (nmCmdListGetMovedDown(list) != 0 || nmCmdListGetMovedUp(list) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(list) != 0 || nmCmdListWasPagedUp(list) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->state) {
     case 0:
@@ -436,11 +436,11 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 allowed = 1;
             }
             if (allowed == 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
             } else {
                 s32 used;
                 s32 capacity;
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 nmListCursorToHead(list, &list->list);
                 persona = data->persona;
                 K_ASSERT(work != NULL, 0x3ff);
@@ -480,7 +480,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 }
             }
         } else if (nmCmdListIsCancelled(list) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (work->pickedCount != 0 || work->pickedCount == work->ingredientCount - 1) {
                 nmListSelectNodeByIndex(work->list, &work->list->list,
                              fclCombineListFindLastMaterialRow(work));
@@ -527,7 +527,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                    (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_TRIANGLE) != 0) {
             FclTaskLink *row;
             FclNodeData *data;
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
             row = (FclTaskLink *)list->list.cursor;
             data = row->payload->data.node_data;
             if (data != NULL && data->persona != NULL) {
@@ -624,7 +624,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         /* fall through */
     case FCL_PICKER_DETAIL:
         if (fclCombineListPollDetailClose(work) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
             work->state = 3;
             nmCmdListRequestOpen(list);
             fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_ENTER);
@@ -650,7 +650,6 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
 }
 
 #pragma pop
-// Provisional name: the name covers the draw only; the function also refreshes the detail panel and the confirm screen
 // FUN_003db580
 s32 fclCombineListDraw(FclList* work)
 {
@@ -783,7 +782,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x11, 0);
         fclDrawPackSprite(x, y, 0.0f, alpha, 0x12, 0);
         frFontDrawTextWidthScaled(x + 0x197, y + 0x33, 0.0f, alpha | 0xffffff00U,
-                             6, 1, datPersonaGetGivenName(PC_HERO), FRFONT_ALIGN_MIDDLE, 0x74);
+                             6, 1, datPersonaGetGivenName(PC_HERO), FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x74);
         fclDrawPackSprite(x + 3, y, 0.0f, alpha, 0x13, 0);
         sprintf(heroLevelText, sFclFusionLevelFormat, (s32)datGetLevel(PC_HERO));
         fclDrawNumber(x + 0x26b, y + 0x35, 0.0f, alpha, 3, heroLevelText, 1);
@@ -880,7 +879,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x18,
                      (u8)((gPersonaTable[(u16)personaId].arcana - 1) * 2));
         frFontDrawTextWidthScaled(x + 0x8a, y + 0x35, 0.0f, (u8)cardAlpha | 0xffffff00U,
-                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
         fclDrawPackSprite(x, y, 0.0f, cardAlpha, 0x14, 0);
         sprintf(firstLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
         fclDrawNumber(x + 0x157, y + 0x34, 0.0f, cardAlpha, 3, firstLevelText, 1);
@@ -912,7 +911,7 @@ void fclCombineListDrawPanel(FclPanelStream* stream, void* payload, void* contex
         fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x18,
                      (gPersonaTable[(u16)personaId].arcana - 1) * 2);
         frFontDrawTextWidthScaled(x + 0x8a, y + 0x4f, 0.0f, (u8)cardAlpha | 0xffffff00U,
-                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                             6, 3, gDatPersonaNames[nameId].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
         fclDrawPackSprite(x, y + 0x1a, 0.0f, cardAlpha, 0x14, 0);
         sprintf(secondLevelText, sFclFusionLevelFormat, (s32)textData->decimal_value);
         fclDrawNumber(x + 0x157, y + 0x4e, 0.0f, cardAlpha, 3, secondLevelText, 1);
@@ -968,7 +967,7 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 f32 depth = 0.0f;
                 u32 color = (u8)alpha | 0xffffff00;
                 s8 font = nameFonts[selected];
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
             }
             fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
@@ -984,12 +983,12 @@ void fclCombineListDrawStockRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclTa
                 f32 depth = 0.0f;
                 u32 color = (u8)alpha | 0xffffff00;
                 s8 font = nameFonts[selected];
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, gDatPersonaNames[id].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
             } else {
                 f32 dimmed = gFloat0p7 * (f32)alpha;
                 u32 color = (u8)(s32)dimmed | 0xffffff00;
-                frFontDrawTextWidthScaled(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                frFontDrawTextWidthScaled(x + 0x76, y + 0x7e, 0.0f, color, (s8)nameFonts[0], 1, gDatPersonaNames[id].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
                 fclDrawNumber(x + 0x145, y + 0x7f, 0.0f, (u8)dimmed, numberFonts[0], text, 1);
             }
         }
@@ -1058,7 +1057,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 s8 font = *nameFont;
                 const char *name = gDatPersonaNames[personaId].text;
-                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, name, FRFONT_ALIGN_MIDDLE, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, color, font, 1, name, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
             }
             fclDrawNumber(x + 0x145, rowY + 0x7f, 0.0f, alpha, *numberFont, text, 1);
             {
@@ -1086,7 +1085,7 @@ void fclCombineListDrawRecipeRow(s32 x, s32 y, s32 alpha, NmContext *owner, FclT
                 f32 depth = 0.0f;
                 s8 font = *nameFont;
                 const char *name = gDatPersonaNames[personaId].text;
-                frFontDrawTextWidthScaled(textX, textY, depth, mutedColor, font, 1, name, FRFONT_ALIGN_MIDDLE, 0x6e);
+                frFontDrawTextWidthScaled(textX, textY, depth, mutedColor, font, 1, name, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
             }
             {
                 f32 depth = 0.0f;
@@ -1168,7 +1167,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
             fclDrawPackSprite(x, y, depth, opacity, 0x39, sprite);
         }
         frFontDrawTextWidthScaled(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
-                             gDatPersonaNames[displayId].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                             gDatPersonaNames[displayId].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
         sprintf(text, sFclFusionLevelFormat, result->level);
         fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         return;
@@ -1194,7 +1193,7 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
         flags = data->preview.flags;
         if ((flags & 2) != 0 || (flags & 1) == 0) {
             frFontDrawTextWidthScaled(x + 0x19c, y + 0x7e, 0.0f, (u8)alpha | 0xffffff00, (s8)nameFonts[selected], 1,
-                                 gDatPersonaNames[id].text, FRFONT_ALIGN_MIDDLE, 0x6e);
+                                 gDatPersonaNames[id].text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x6e);
             sprintf(text, sFclFusionLevelFormat, persona->level);
             fclDrawNumber(x + 0x260, y + 0x7f, 0.0f, alpha, numberFonts[selected], text, 1);
         } else {
@@ -1215,9 +1214,8 @@ void fclCombineListDrawResult(s32 x, s32 y, s32 alpha, NmContext *unused, FclTas
 #pragma push
 #pragma opt_propagation off
 /* Draws the decorative footer frame of the highlighted/other row. */
-// Provisional name: the sprite roles (frame vs footer) of frames 0x2f..0x53 are not identified; the name says frame because the sprites sit under the row | runev1 run, still open: whether the sprites are 'frame' or 'footer'
 // FUN_003DCFB0
-void fclCombineListDrawRowFrame(FclPanelStream *stream, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
+void fclCombineListDrawRowPanelSprites(FclPanelStream *stream, FclDrawResult *result, FclDrawCallbackRecord *record, s32 selected)
 {
     s32 x = record->x + result->x_offset;
     s32 y = record->y + result->y_offset;
@@ -1299,7 +1297,7 @@ void fclCombineListDrawRowPanel(FclPanelStream* stream, void* payload, void* con
         switch (result->mode) {
         case FCL_PICKER_PANEL_ROW_FRAME:
             if ((record->work->flags & FCL_LIST_DRAW_FRONT) == 0) {
-                fclCombineListDrawRowFrame(stream, result, record, highlighted);
+                fclCombineListDrawRowPanelSprites(stream, result, record, highlighted);
             }
             break;
 
@@ -1620,26 +1618,26 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         /* Read the repeat mask only if the fresh press has not already selected L1. */
         if ((pressed & HPAD_BTN_L1) != 0 ||
             ((repeated = gPads[HPAD_PORT_1].virtualBtn.justPressed) & HPAD_BTN_L1) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
             selection->current_choice_index--;
             if (selection->current_choice_index < 0) {
                 selection->current_choice_index = selection->result_choice_index;
             }
         } else if ((pressed & HPAD_BTN_R1) != 0 || (repeated & HPAD_BTN_R1) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
             selection->current_choice_index++;
             if (selection->current_choice_index > selection->result_choice_index) {
                 selection->current_choice_index = 0;
             }
         } else if ((pressed & HPAD_BTN_CROSS) != 0 || (repeated & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             if (selection->current_choice_index != selection->result_choice_index) {
                 selection->current_choice_index = selection->result_choice_index;
             } else {
                 selection->state = 5;
             }
         } else if ((pressed & HPAD_BTN_CIRCLE) != 0 || (repeated & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (selection->current_choice_index != selection->result_choice_index) {
                 selection->current_choice_index = selection->result_choice_index;
             } else {
@@ -1754,9 +1752,9 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         return 2;
     }
     if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0)
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0)
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
 
     switch (work->state) {
     case FCL_PICKER_CLOSING:
@@ -1768,10 +1766,10 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         if (selection != 0) {
             resource_data = selection->meta->data;
             if ((resource_data->mode_flags & 1) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 break;
             }
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->state = 4;
             nmCmdListRequestClose(task);
             memcpy(&work->fusion, resource_data->input, sizeof(work->fusion));
@@ -1786,7 +1784,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
             fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_SPREAD, FCL_PANEL_EXIT);
             fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_CURRENT_PICK, FCL_PANEL_EXIT);
         } else if (nmCmdListIsCancelled(task) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             nmCmdListRequestCloseAndFinish(task);
             work->state = 2;
             fclCombineListPlayPanelGroup(work, FCL_PICKER_GROUP_RECIPE_RESULT, FCL_PANEL_EXIT);

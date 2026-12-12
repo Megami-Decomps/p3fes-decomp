@@ -111,7 +111,7 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
+    void* world;
     void* resultE;
     void* resultF;
     void* resultG;
@@ -127,10 +127,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
+    void* uvAnimDictionary;
     void* result3;
     void* textureDictionary;
-    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
+    s16 workerWaitFrames;
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -1045,7 +1045,6 @@ void uttmxSetCutInColorOffset(KwlnTask* resourceTask, s16 slot, s16 redOffset, s
 #pragma opt_pulloutconstants off
 /* Maps the UV rectangle of one cut-in resource onto the texture of another (texture projection between two
  * resources). */
-// Provisional name: role read from the body and the packet callers (Maps the UV rectangle of one cut-in resource onto the texture of ...)
 // FUN_00110650
 void uttmxFitUvToBounds(MaestroResourceWork* work, s32 from, s32 to)
 {

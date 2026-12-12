@@ -192,10 +192,10 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
         unit->hp = gBtlEnemyDataTable[id].hp;
         unit->sp = gBtlEnemyDataTable[id].sp;
         unit->bad = 0;
-        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_KNOCKDOWN) unit->flags |= UNIT_FLAG_NO_KNOCKDOWN;
-        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_STUMBLE) unit->flags |= UNIT_FLAG_NO_STUMBLE;
-        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_ALWAYS_HIT) unit->flags |= UNIT_FLAG_ALWAYS_HIT;
-        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_CRITICAL) unit->flags |= UNIT_FLAG_NO_CRITICAL;
+        if (gBtlEnemyDataTable[id].flags & BTLENEMY_FLAG_NO_KNOCKDOWN) unit->flags |= UNIT_FLAG_NO_KNOCKDOWN;
+        if (gBtlEnemyDataTable[id].flags & BTLENEMY_FLAG_NO_STUMBLE) unit->flags |= UNIT_FLAG_NO_STUMBLE;
+        if (gBtlEnemyDataTable[id].flags & BTLENEMY_FLAG_ALWAYS_HIT) unit->flags |= UNIT_FLAG_ALWAYS_HIT;
+        if (gBtlEnemyDataTable[id].flags & BTLENEMY_FLAG_NO_CRITICAL) unit->flags |= UNIT_FLAG_NO_CRITICAL;
         for (i = 0; i < 8; i++)
         {
             u16 skill = gBtlEnemyDataTable[id].skills[i];

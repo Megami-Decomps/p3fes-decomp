@@ -269,13 +269,13 @@ void sflScriptQueueStartActionsCommand(void)
 }
 
 // FUN_00259c60
-void sflScriptQueueSetCardValueCommand(s32 value)
+void sflScriptQueueSetMoveFramesCommand(s32 value)
 {
     u16 arg;
 
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     arg = value;
-    sflScriptAppendCommand(SFL_SCRIPT_SET_CARD_VALUE, &arg);
+    sflScriptAppendCommand(SFL_SCRIPT_SET_MOVE_FRAMES, &arg);
 }
 
 // FUN_00259cc0
@@ -338,7 +338,7 @@ u32 sflScriptHandleStartActionsCommand(void)
 }
 
 // FUN_00259EA0
-u32 sflScriptHandleSetCardValueCommand(u16 *mode)
+u32 sflScriptHandleSetMoveFramesCommand(u16 *mode)
 {
     sflCardSetSpeed(*mode);
     return 1;

@@ -77,16 +77,19 @@ typedef enum KwlnTaskScope
 #define KWLN_PRIO_2D_DRAW_BEGIN       4196 /* '2D Draw Begin' */
 #define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_1           4197
 #define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11 4207 /* 0x106f: not a retail task name, KWLN_PRIO_2D_DRAW_BEGIN + 11; the base priority of the calendar, y_smap / y_boxfill / y_TimeLimit draw, cut-in and file setup tasks */
+#define KWLN_PRIO_2D_DRAW_BEGIN_PLUS_12 4208 /* 0x1070: not a retail task name, KWLN_PRIO_2D_DRAW_BEGIN + 12 */
 #define KWLN_PRIO_2D_DRAW_PRE_END     5231 /* '2D Draw Pre End' */
 #define KWLN_PRIO_2D_DRAW_END         5241 /* '2D Draw End' */
 #define KWLN_PRIO_FCL_COMBINE_DRAW_SP            5242 /* 'fclCmbEffDrawSP' */
 #define KWLN_PRIO_3D_ON_2D_ZCLEAR     5243 /* '3D on 2D Zclear' */
+#define KWLN_PRIO_3D_ON_2D_DRAW_BEGIN_MINUS_1 5244 /* 0x147c: not a retail task name, KWLN_PRIO_3D_ON_2D_DRAW_BEGIN - 1 */
 #define KWLN_PRIO_3D_ON_2D_DRAW_BEGIN 5245 /* '3D on 2D Draw Begin' */
 #define KWLN_PRIO_2D_DRAW_PRE_END_PLUS_25        5256
 #define KWLN_PRIO_EFFECT_2D                      5266 /* 'effect_2d' */
 #define KWLN_PRIO_DRAW_BUSTUP         5276 /* 'drawBustupProc' */
 #define KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_10     6310
 #define KWLN_PRIO_3D_ON_2D_DRAW_END_MINUS_9      6311
+#define KWLN_PRIO_ETC_DRAW_MINUS_21              6314
 #define KWLN_PRIO_ETC_DRAW_MINUS_20              6315
 #define KWLN_PRIO_3D_ON_2D_DRAW_END   6320 /* '3D on 2D Draw End' */
 #define KWLN_PRIO_EFFECT_BUSTUP                  6321 /* 'effect_bustup' */
@@ -118,8 +121,8 @@ typedef enum KwlnTaskScope
 
 /* kwlnTaskUpdate's skip ranges (half open). The band kwlnTaskUpdate skips while KWLN_FLAG_HOLD_DRAW_TASKS or KWLN_FLAG_ERR is set: from k_sceneDraw.c's first task
  * ('draw opac field', 0x816 = 2070) to just past '<<< show raster >>>' (7396), with the UI and loader tasks scheduled between them. */
-#define KWLN_PRIO_DRAW_FIRST 0x816 // Provisional name: the band ends are read from two task priorities (k_sceneDraw.c's first task, just past "<<< show raster >>>"); "draw / UI band" is the description.
-#define KWLN_PRIO_DRAW_END   0x1CE6 // Provisional name: see DRAW_FIRST: the exclusive end is 2 past the last named task.
+#define KWLN_PRIO_DRAW_FIRST 0x816
+#define KWLN_PRIO_DRAW_END   0x1CE6
 /* kwlnTaskUpdate skips the corresponding priority range while a gate is set. Range A is unmapped.
  * Range B covers the draw tasks from '2D Draw Begin' (4196) up to 'etc Draw End' (7379); k_vpad.c
  * closes gate B for the kwlnTaskMain call during screenshot capture, then reopens it. */
@@ -149,7 +152,7 @@ struct KwlnTask
     void* workData;               // 0x3c. Pointer to data specific to the current task
     KwlnTask* next;               // 0x40
     KwlnTask* prev;               // 0x44
-    KwlnTask* prevCopy;             // 0x48 // Provisional name: the exact intent (re-walk after a task destroyed itself) is inferred; the name says only that it is a stale copy of prev
+    KwlnTask* prevCopy;             // 0x48
     KwlnTask* parent;             // 0x4c
     KwlnTask* child;              // 0x50. First child of the task
     KwlnTask* sibling;            // 0x54. Next task sharing the same parent

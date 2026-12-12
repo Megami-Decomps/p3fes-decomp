@@ -34,7 +34,7 @@ typedef struct BrRootPersonaEntry
 typedef struct BrCardSetupParams
 {
     u32 flags;                       // 0x00. Bit 0 set when the setup asked for the editor flow
-    u32 requestCode;                 // 0x04. 0x1d4 or 0x1d5, selects the card variant
+    u32 encountId;                 // 0x04. 0x1d4 or 0x1d5, selects the card variant
     u32 killCount;                   // 0x08. Enemies defeated in the battle: brRootInitFromBattleResult copies the setup block's killCount (BtlResult.killCount); never read in the decomp
     u32 level;                       // 0x0c
     u32 enemyLevel;                  // 0x10
@@ -62,29 +62,29 @@ typedef struct BrRootWork
     s32 expAmount;                // 0x00b8
     s32 oldLevel;                 // 0x00bc
     s32 newLevel;                 // 0x00c0
-    s32 learnedSkillIdx;          // 0x00c4 cursor into the Persona level-up queue below
+    s32 levelUpPersonaIndex;          // 0x00c4 cursor into the Persona level-up queue below
     u8 pad_00c8[0x0c];            // 0x00c8
-    u16 learnedPersonaIds[12];    // 0x00d4 Personas passing datPersonaCanLevelUp
-    s32 learnedPersonaCount;      // 0x00ec
+    u16 levelUpPersonaIds[12];    // 0x00d4 Personas passing datPersonaCanLevelUp
+    s32 levelUpPersonaCount;      // 0x00ec
     u16 resultIds[12];            // 0x00f0
     s32 resultCount;              // 0x0108
     u16 partyIds[4];              // 0x010c
     s32 partyIdCount;             // 0x0114
-    u32 partyCount;               // 0x0118
-    s32 expScaleMode;             // 0x011c
+    u32 alivePartyCount;               // 0x0118
+    s32 expUnitCount;             // 0x011c
     BrCardSetupParams cardParams; // 0x0120
     u8 pad_0134[0x0c];            // 0x0134
-    u16 sixthPersonaSkills[8];    // 0x0140
-    s32 sixthPersonaSkillCount;   // 0x0150
-    s32 sixthPersonaSkillIdx;     // 0x0154
-    DatPersonaLevelUpResult sixthPersonaBonus; // 0x0158
+    u16 fuukaSkills[8];    // 0x0140
+    s32 fuukaSkillCount;   // 0x0150
+    s32 fuukaSkillIdx;     // 0x0154
+    DatPersonaLevelUpResult fuukaLevelUps; // 0x0158
     BrpSeqWork seq;               // 0x0180 (brpSeqInit)
     u8 pad_038c[4];               // 0x038c
     BrRes res;                    // 0x0390 (brResInit)
     BrPanelResultWork panel;      // 0x03e0 (brPanelInit)
     u32 adjustedExperience;       // 0x2a50
     s32 rewardEnemyLevel;         // 0x2a54
-    s32 rewardCategory;           // 0x2a58
+    s32 encountId;           // 0x2a58
     s32 expRewardPercent;         // 0x2a5c
     BrHeroWork hero;              // 0x2a60 (brHeroInit)
     BrPersonaWork persona;        // 0x63d0 (brPersonaInit)
@@ -118,7 +118,7 @@ void* brRootUpdateBattleResultDraw2Task(KwlnTask* task);
 void* brRootUpdateBattleResultDraw3Task(KwlnTask *task);
 void brRootShowRewardPanel(KwlnTask* task);
 void brRootReadShuffleResult(KwlnTask* task);
-void brRootDestroyCardTask(KwlnTask* task);
+void brRootDestroyShuffleRootTaskHierarchy(KwlnTask* task);
 void brRootStartRewardPhase(KwlnTask* task);
 void brRootDispatchPostExp(KwlnTask* task);
 void brRootReleaseHeroPanel(KwlnTask* task);
@@ -127,7 +127,7 @@ void* brRootClosePersonaLevelUpDisplay(KwlnTask* task);
 void brRootDestroyBattleResultTask(KwlnTask* task);
 void brRootStartHeroLevelUp(void);
 u32 brRootIsCardActive(KwlnTask* task);
-void brRootGetPartyIds(u16* outIds, s32* count);
+void brRootGetHeroAndSurvivingAllyIds(u16* outIds, s32* count);
 void brRootShutdownSubsystems(KwlnTask *task);
 void brRootRequestArchiveOrStartHeroLevelUp(KwlnTask *task);
 void brRootStartPersonaLevelUpMessage(KwlnTask *task);

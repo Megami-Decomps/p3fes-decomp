@@ -31,15 +31,15 @@ struct PscModel {
     f32 elapsed;
     RwRGBA color;
     s32 transitionTime; /* 0x44: 16.16 frame counter */
-    s32 transitionKind; // Provisional name: only kinds 0 and 1 are handled and 'transition kind' is the reading of that switch
-    PscLight transitionQuad[4];  /* Transition quad, uploaded with a 0x24-byte stride. */ // Provisional name: sfl_data fills it with shadow corner vectors, so 'transition quad' versus 'shadow quad' is open
-    struct PanelTileMesh *tileMesh; // Provisional name: PanelTileMesh is declared in the header but defined by other units, so the pointer's type is not confirmed from this struct's own code
+    s32 transitionKind;
+    PscLight transitionQuad[4];  /* Transition quad, uploaded with a 0x24-byte stride. */
+    struct PanelTileMesh *tileMesh;
     PscLight e0[4];
     union /* tagged: mode */
     {
         struct
         {
-            s32 arcanaGroup; // Provisional name: mode 0 reads it as portrait flags (PSC_PERSONA_LEVEL_LOCKED) and mode 1 as the suit lookup key, so 'arcana group' names only the mode 1 reading
+            s32 cardMajorIdOrFlags;
             union /* tagged: mode */
             {
                 s32 arcanaIndex; /* mode 1: card index within the arcana group arcanaGroup */

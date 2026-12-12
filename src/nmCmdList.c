@@ -7,6 +7,7 @@
 #include "h_pad.h"
 #include "h_dbprt.h"
 #include "itfMesRecords.h"
+#include "itfMesHandle.h"
 #include "Main/g_data.h"
 #include "Kosaka/k_assert.h"
 #include "fr_font_internal.h"
@@ -174,7 +175,7 @@ u32 nmCmdListDrawItem(void* context, void* nodeArg)
     }
     if (item->text != 0) {
         color = item->alpha | 0xffffff00;
-        frFontDrawText(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, FRFONT_ALIGN_MIDDLE, 0);
+        frFontDrawText(item->x, item->y, 0.0f, color, (u32)(node == ctx->list.cursor), 4, item->text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
     }
     mgr->itemCallback(item->x, item->y, item->alpha, ctx, node);
     return 0;
@@ -605,7 +606,6 @@ void nmCmdListRequestClose(NmContext* ctx)
         nmContextManager(ctx)->flags = flags | NMCMD_REQUEST_CLOSE;
     }
 }
-// Provisional name: run: called at list closes (9 calls: the Velvet Room lists and the police shop list at Circle), at flip 1257 in the same flip as fclCombineRootListClose; the function is void (the logged 'returns' are leftover eax); that the FINISH flag makes the update report 3 instead of 2 was not read
 // FUN_003C6F50
 void nmCmdListRequestCloseAndFinish(NmContext* ctx)
 {
@@ -954,7 +954,7 @@ u32 fclDestroyMessage(void)
         result = 0;
     } else {
         if (win->handle >= 0) {
-            FUN_003a3060(win->handle);
+            itfMesMngDestroyHandle(win->handle);
             win->handle = -1;
             win->openState = NMMESWIN_CLOSED;
             win->paused = 0;
@@ -1129,7 +1129,7 @@ void nmMesWindowReleaseHandle(int index)
 
   handle = sNmItemMessageHandles[index];
   if (handle >= 0) {
-    FUN_003a3060(handle);
+    itfMesMngDestroyHandle(handle);
     sNmItemMessageHandles[index] = -1;
   }
 }
@@ -1237,9 +1237,8 @@ u32 nmMesWindowSetTypeByMode(s32* handle, s32 mode)
     }
     return 0;
 }
-// Provisional name: role read from the body and callers (Applies the current message window's preset from a mode 0..3 (4 ...), never ran in the traced routes
 // FUN_003C82E0
-u32 nmMesWindowSetCurrentTypeByMode(s32 mode)
+u32 nmMesWindowApplyCurrentPresetByMode(s32 mode)
 {
     NmMesWindow* win;
 

@@ -27,26 +27,26 @@ typedef u32 int3;
 
 typedef enum RevMailSeqState
 {
-    REVMAIL_STATE_COLLECT_LINKS = 0x0, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_REQUEST_FILE = 0x1, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_FILE = 0x2, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_INIT_INDEX = 0x3, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_REQUEST_INTRO_MESSAGE = 0x4, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_INTRO_MESSAGE = 0x5, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_NEXT_MAIL = 0x6, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_START_MAIL_ANIMATION = 0x7, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_MAIL_SOUND = 0x8, // Provisional name: The timer may belong to the animation rather than the sound
-    REVMAIL_STATE_SHOW_LINK_NAMES = 0x9, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_LINK_NAMES = 0xa, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_REQUEST_LINK_TEXT = 0xb, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_LINK_TEXT_CHECK_REVERSAL = 0xc, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_REQUEST_REVERSAL_MESSAGE = 0xd, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_REVERSAL_MESSAGE = 0xe, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_START_CARD_EFFECT = 0xf, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_CARD_EFFECT = 0x10, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_START_PAUSE = 0x13, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_WAIT_PAUSE = 0x14, // Provisional name: The mail phase is inferred from the task, not a play trace
-    REVMAIL_STATE_DONE = 0x15, // Provisional name: The mail phase is inferred from the task, not a play trace
+    REVMAIL_STATE_COLLECT_LINKS = 0x0,
+    REVMAIL_STATE_REQUEST_FILE = 0x1,
+    REVMAIL_STATE_WAIT_FILE = 0x2,
+    REVMAIL_STATE_INIT_INDEX = 0x3,
+    REVMAIL_STATE_REQUEST_INTRO_MESSAGE = 0x4,
+    REVMAIL_STATE_WAIT_INTRO_MESSAGE = 0x5,
+    REVMAIL_STATE_NEXT_MAIL = 0x6,
+    REVMAIL_STATE_START_MAIL_ALERT = 0x7,
+    REVMAIL_STATE_WAIT_MAIL_ALERT_DELAY = 0x8,
+    REVMAIL_STATE_SHOW_LINK_NAMES = 0x9,
+    REVMAIL_STATE_WAIT_LINK_NAMES = 0xa,
+    REVMAIL_STATE_REQUEST_LINK_TEXT = 0xb,
+    REVMAIL_STATE_WAIT_LINK_TEXT_CHECK_REVERSAL = 0xc,
+    REVMAIL_STATE_REQUEST_REVERSAL_MESSAGE = 0xd,
+    REVMAIL_STATE_WAIT_REVERSAL_MESSAGE = 0xe,
+    REVMAIL_STATE_START_CARD_EFFECT = 0xf,
+    REVMAIL_STATE_WAIT_CARD_EFFECT = 0x10,
+    REVMAIL_STATE_START_PAUSE = 0x13,
+    REVMAIL_STATE_WAIT_PAUSE = 0x14,
+    REVMAIL_STATE_DONE = 0x15,
 } RevMailSeqState;
 
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
@@ -54,8 +54,7 @@ typedef enum RevMailSeqState
 extern u32 gComuTimerCancelLinkId;
 extern s32 gComuTimerInvitingLinkId;
 extern ComuSasoiCandidate gComuTimerPendingEvent;
-// Provisional name: the tree code of that state sets state 3 when the gate is zero and then overwrites it so what the gate suppresses is not certain
-extern u32 gComuTimerSchoolMorningSceneGate;
+extern u32 gComuTimerSchoolMorningSceneFlag;
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -82,14 +81,14 @@ void* comuTimerStepHiruSasoi(KwlnTask* task);
 void* comuTimerStepHiruyasumiEntry(KwlnTask* task);
 void* comuTimerStepEnterClassroom2F(KwlnTask* task);
 void* comuTimerStepHoukagoNoEvent(KwlnTask* task);
-void* comuTimerStepHoukagoLinkEvent(KwlnTask* task);
+void* comuTimerStepHoukagoLinkLeadIn(KwlnTask* task);
 void* comuTimerStepHoukago(KwlnTask* task);
 void* comuTimerStepYoruEnterDorm(KwlnTask* task);
 void comuTimerDestroyProcessTask(KwlnTask* task);
 void* comuTimerUpdateRevMailSeqTask(KwlnTask* task);
 void comuTimerDestroyRevMailSeqTask(KwlnTask* task);
 
-s32 datCollectLinksMetToday(s32* outSocialLinks);
+s32 datCollectLinksCancelledToday(s32* outSocialLinks);
 u32 MT_Scene_ChangeResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u8* comuGetLinkShortName(s32 socialLink);
 s16 datGetSocialLinkDaysToReverse(s32 socialLink);
@@ -299,7 +298,7 @@ void* comuTimerStepAppointmentCancelEvent(KwlnTask* task)
         break;
     case COMU_TIMER_PHASE_WAIT_SEQUENCE:
         if (ComuAdminiSeqDone() == 1) {
-            datCancelScheduledComuEvent();
+            datCancelSecondComuEvent();
             work->state = 3;
         }
         break;
@@ -321,7 +320,7 @@ void* comuTimerStepCheckAppointment(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     if (datGetSecondComuEvent(&linkId) != 0) {
-        kind = FUN_0016dba0(linkId);
+        kind = datGetSocialLinkLevel(linkId);
         if (kind == 10) {
             gComuTimerCancelLinkId = linkId + 0x1e;
             ComuTimerWork_Reset(work);
@@ -396,7 +395,7 @@ u32 comuTimerFindSchoolSceneEvent(u32* eventId, u32* argument1, u32* argument2)
     const ComuRandomOuting* randomB;
     s32 randomBCount;
 
-    agenda = Comu_GetOutingAgenda();
+    agenda = Comu_GetSchoolMorningSceneAgenda();
     found = 0;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
@@ -499,7 +498,7 @@ void* comuTimerStepAsaStoryEvent(KwlnTask* task)
     work = kwlnTaskGetWorkData(task);
     switch (work->state) {
     case COMU_TIMER_PHASE_START:
-        if (gComuTimerSchoolMorningSceneGate == 0) {
+        if (gComuTimerSchoolMorningSceneFlag == 0) {
             work->state = 3;
         }
         work->timer = 0;
@@ -550,7 +549,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
             day = clndGetCurrentDay();
             if (month == CALENDAR_MONTH_APRIL && day == 0x15) {
                 datSetFlagOn(FLG_EVENT_APR_21_STARTED);
-                gComuTimerSchoolMorningSceneGate = 0;
+                gComuTimerSchoolMorningSceneFlag = 0;
                 memset(&reqApr21, 0, sizeof(reqApr21));
                 reqApr21.eventId = 0x8d;
                 reqApr21.variantId = 1;
@@ -559,7 +558,7 @@ void* comuTimerStepAsaAprilAssemblies(KwlnTask* task)
                 work->state = 2;
             } else if (month == CALENDAR_MONTH_APRIL && day == 0x1b) {
                 datSetFlagOn(FLG_EVENT_APR_27_STARTED);
-                gComuTimerSchoolMorningSceneGate = 0;
+                gComuTimerSchoolMorningSceneFlag = 0;
                 memset(&reqApr27, 0, sizeof(reqApr27));
                 reqApr27.eventId = 0x6f;
                 reqApr27.variantId = 2;
@@ -610,7 +609,7 @@ void* comuTimerStepAsaSchoolScene(KwlnTask* task)
             if (comuTimerFindSchoolSceneEvent(&eventId, &variantId, &subVariantId) == 0) {
                 work->state = 3;
             } else {
-                gComuTimerSchoolMorningSceneGate = 0;
+                gComuTimerSchoolMorningSceneFlag = 0;
                 reqParam2 = subVariantId;
                 reqParam1 = variantId;
                 reqEventId = eventId;
@@ -651,7 +650,7 @@ void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task)
         break;
     case COMU_TIMER_PHASE_DELAY:
         if (ComuTimerWork_Tick(work)) {
-            gComuTimerSchoolMorningSceneGate = 0;
+            gComuTimerSchoolMorningSceneFlag = 0;
             memset(&req, 0, sizeof(req));
             req.eventId = COMU_EVENT_NO_SCHOOL_HIDUKE_MESSAGE;
             req.variantId = 1;
@@ -672,7 +671,6 @@ void* comuTimerStepAsaSchoolHidukeMessage(KwlnTask* task)
     }
     return KWLNTASK_CONTINUE;
 }
-// Provisional name: what the flag FLG_CLND_MORNING_EVENT_321_DUE means (the name follows the two next steps, 'Hiduke' = date message) | runev1 run, still open: what the flag means (it was never set)
 // FUN_003C0B30
 void* comuTimerStepAsaCheckHidukeDue(KwlnTask* task)
 {
@@ -697,7 +695,7 @@ void* comuTimerStepAsaSchoolDay(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     Comu_AdvanceReverseCountdowns();
-    gComuTimerSchoolMorningSceneGate = 1;
+    gComuTimerSchoolMorningSceneFlag = 1;
     ComuTimerWork_Reset(work);
     return comuTimerStepAsaCheckHidukeDue;
 }
@@ -928,7 +926,6 @@ void* comuTimerStepEnterClassroom2F(KwlnTask* task)
     }
     return KWLNTASK_CONTINUE;
 }
-// Provisional name: that the record it returns is owned by the 'comu timer sequence' (named from its only caller mt_evtLoadSave)
 // FUN_003C1430
 
 
@@ -976,9 +973,8 @@ void* comuTimerStepHoukagoNoEvent(KwlnTask* task)
 }
 /* Step: After School with a pending social event: plays the lead-in event 0x334 (link types 0 / 2) or 0x335 (type 1)
  * for its link, then runs the pending event. */
-// Provisional name: never ran in a social-link After School: the lead-in events 0x334 / 0x335 are read from the body and E820_001
 // FUN_003C15D0
-void* comuTimerStepHoukagoLinkEvent(KwlnTask* task)
+void* comuTimerStepHoukagoLinkLeadIn(KwlnTask* task)
 {
     ComuTimerWork* work;
     ComuTimerSeqReq reqA;
@@ -1041,7 +1037,7 @@ void* comuTimerStepHoukago(KwlnTask* task)
     case 0:
         if (datHasPendingComuEvent() == 1) {
             ComuTimerWork_Reset(work);
-            next = (void*)comuTimerStepHoukagoLinkEvent;
+            next = (void*)comuTimerStepHoukagoLinkLeadIn;
         } else {
             ComuTimerWork_Reset(work);
             next = (void*)comuTimerStepHoukagoNoEvent;
@@ -1187,7 +1183,7 @@ static inline s32 RevMailSeqWait(RevMailSeqWork* work)
     return 0;
 }
 
-/* Update of the 'RevMailSeq' task: loads event/sys/revmail.pak / .bmd, then for every link in the list datCollectLinksMetToday
+/* Update of the 'RevMailSeq' task: loads event/sys/revmail.pak / .bmd, then for every link in the list datCollectLinksCancelledToday
  * returned shows the mail window with the link and arcana names; a link whose days-to-reverse countdown has run out
  * and that is neither reversed nor broken gets the reversal flag after the follow-up task, then the task closes.
  * 21 numbered states; 19 / 20 are the 30 frame pause between mails. */
@@ -1201,7 +1197,7 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
     window = &work->msgWindow;
     switch (work->state) {
     case REVMAIL_STATE_COLLECT_LINKS: {
-        s32 count = datCollectLinksMetToday(work->socialLinks);
+        s32 count = datCollectLinksCancelledToday(work->socialLinks);
         work->mailCount = count;
         if (count == 0) {
             work->state = 21;
@@ -1239,18 +1235,18 @@ void* comuTimerUpdateRevMailSeqTask(KwlnTask* task)
         if (work->mailIdx >= work->mailCount) {
             work->state = 21;
         } else {
-            Comu_GetLinkRevMailFlag(work->socialLinks[work->mailIdx]);
+            Comu_GetLinkTable7EValue(work->socialLinks[work->mailIdx]);
             work->state = 7;
         }
         break;
-    case REVMAIL_STATE_START_MAIL_ANIMATION:
+    case REVMAIL_STATE_START_MAIL_ALERT:
         MT_Scene_SetModelIconById(work->sceneResourceId, 0x11);
-        mtMiscPlayEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
+        mtMiscPlayOrStopEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
         work->timer = 0;
         work->timerMax = 50;
         work->state = 8;
         break;
-    case REVMAIL_STATE_WAIT_MAIL_SOUND:
+    case REVMAIL_STATE_WAIT_MAIL_ALERT_DELAY:
         if (RevMailSeqWait(work)) {
             MT_Scene_ChangeResMotionById(work->sceneResourceId, 0, 0x13, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->sceneResourceId, 0, 0x14, 0, 1, 0, 1.0f);

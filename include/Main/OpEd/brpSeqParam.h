@@ -10,6 +10,6 @@ typedef struct BrpSeqParam {
 } BrpSeqParam;
 
 void brpSeqStart(const BrpSeqParam *param);
-void brpRootStart(const BrpSeqParam *param);
+void brpRootStartPersonaGrowth(const BrpSeqParam *param);
 
 #endif

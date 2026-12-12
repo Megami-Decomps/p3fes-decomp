@@ -51,14 +51,14 @@ extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 
 
 
-extern EvtChildNode gEvtEaseClipboard; // the child copied by evtEaseClipboardCopy
+extern EvtChildNode gEvtEaseClipboard; // the child copied by evtCopyChildToClipboard
 extern EvtRecordTable gEvtChildTemplateTable[];
 extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *outPcId,int *outVariant);
 extern u32 MT_Scene_SetResActive(int res,int enabled);
 extern u32 sEvtLightBurstRowCount;
 extern u32 gEvtEaseClipboardKind;
 
-f32 evtCommandParamF32(s32 param);
+f32 evtDecodeMoveSpeed(s32 param);
 u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
 void evtLightBurstRelease(EvtLightBurst *burst);
   // Residual: this body is the goto structure rewritten as if/else, with the aliases
@@ -68,7 +68,7 @@ void evtLightBurstRelease(EvtLightBurst *burst);
 struct EvtMiscWork;
 struct Resrc;
 void evtApplyLightSlotToResource(struct EvtMiscWork *work, struct Resrc *resource, struct Resrc *sourceResource);
-int mtMiscQueuedSoundNoop();
+int mtMiscQueuedSoundReturnZero();
 s32 mdlFileDecodePcModelId(u16 type, u16 id, u32 *outPcId, s32 *outVariant);
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern SceneLightSlot gSceneLightSlots[];
@@ -198,9 +198,8 @@ void evtSetMinorNo(EvtEventWork* work, u32 minorNo)
 }
 
 
-// Provisional name: 'ResourceAxes': which resources list 8 holds; debug draw called every frame from mtMiscUpdateEventDraw3DTask but gated by a debug flag | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00386E50
-void evtDrawResourceAxes(void)
+void evtDrawType08ResourceAxes(void)
 {
   ResrcManager* manager;
   Resrc* res;
@@ -1025,7 +1024,6 @@ void evtChildTemplateFree(void)
 }
 
 
-// Provisional name: 'GetCameraMode': unk_65c is 0/1 selecting which of the two camera resources (0x1e58 / 0x1e59) is active; the field is unnamed | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0038a0b0
 u32 evtGetCameraMode(EvtEventWork* work)
 {
@@ -1050,9 +1048,8 @@ void evtSetCameraMode(EvtEventWork* work, s32 mode)
 }
 
 
-// Provisional name: The CTL CAM clipboard is confirmed, but Ease may misdescribe a full camera payload including mode, position and FOV.
 // FUN_0038A140
-void evtEaseClipboardCopy(u32 kind, const EvtChildNode* child)
+void evtCopyChildToClipboard(u32 kind, const EvtChildNode* child)
 {
     gEvtEaseClipboardKind = kind;
     gEvtEaseClipboard = *child;
@@ -1062,12 +1059,11 @@ void evtEaseClipboardCopy(u32 kind, const EvtChildNode* child)
 /* The paste half of the easing clipboard: copies the clipboard back into the child when it was taken from a node of the same kind, and only for
  * kind 0x21 (a one-case switch, retail's `beq; nop; b`). The four bound loads stay in the loop behind their own hoisted `lui`s because the clipboard
  * is one object read through a struct copy of the bounds and a union word copy of the values.
- * measured: evtEaseClipboardPaste nd 28 -> 0 with the word type the kind-tagged float/word union (4 -> 0: the element copy of an aggregate forms both addresses before the load) and opt_loop_invariants on. */
+ * measured: evtPasteControlCameraClipboard nd 28 -> 0 with the word type the kind-tagged float/word union (4 -> 0: the element copy of an aggregate forms both addresses before the load) and opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: The CTL CAM clipboard is confirmed, but Ease may misdescribe a full camera payload including mode, position and FOV.
 // FUN_0038A180
-void evtEaseClipboardPaste(s32 kind, EvtChildNode* child)
+void evtPasteControlCameraClipboard(s32 kind, EvtChildNode* child)
 {
     s32 i;
 
@@ -1249,7 +1245,6 @@ void evtCameraEnterEditor(EvtEventWork* work)
 }
 
 
-// Provisional name: run (forced editor): 2 calls in the LOAD PROJ session (menu work, 1 ...) -> 0 then -> 1 and one at the first menu update, made when the menu selection changes; the function sets the active camera resource from resourceSel (0 -> 0x1e58, 1 -> 0x1e59) and cameraMode, but no shot shows the view changing
 // FUN_0038A730
 void evtCameraApplySelection(EvtEventWork* work)
 {
@@ -1302,7 +1297,7 @@ void evtGetCameraFlatAxes(RwV3d* atOut, RwV3d* rightOut)
 
 
 // FUN_0038A900
-f32 evtCommandParamF32(s32 param) {
+f32 evtDecodeMoveSpeed(s32 param) {
     return (f32)param + 2.0f;
 }
 
@@ -1761,7 +1756,6 @@ static inline void shiftChildEndFrame(s16* endFrame, const EvtEventWork* work, s
 #pragma push
 #pragma opt_loop_invariants on
 /* Editor: lengthens or shortens the event's timeline and shifts the later children. */
-// Provisional name: run (forced editor, MOVE ALLFRAME dialog commit, flip 1676): called as (work, delta 0, firstFrame 10) -> 1 together with evtEditInsertFrames(work, 10, 0) -> 33 and evtEditShiftJumpFrames(work, 10, 0) -> -5: the delta argument was 0 in all three calls (the value in the dialog was never changed), so no resize happened and the effect on the timeline was not seen
 // FUN_0038B6E0
 void evtEditResizeTimeline(EvtEventWork* work, s32 delta, s32 firstFrame)
 {
@@ -1841,9 +1835,8 @@ static inline void clampShiftedEndFrame(s16* end, s16 delta)
 }
 
 /* Editor: extends the durations of the children that cross a frame. */
-// Provisional name: run (forced editor, MOVE ALLFRAME commit): called as (work, frame 10, delta 0) -> 33 in the same step as the other two, with delta 0, so no duration was extended; what is shifted (children crossing a frame) rests on the body
 // FUN_0038B960
-void evtEditInsertFrames(EvtEventWork* work, s32 frame, s32 delta)
+void evtEditAdjustCrossingSpans(EvtEventWork* work, s32 frame, s32 delta)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -1931,9 +1924,8 @@ static inline void shiftAuxiliaryFrame(EvtEventWork* work, s16* frame, s32 from,
 #pragma push
 #pragma opt_loop_invariants on
 /* Editor: adjusts the jump target frames after the timeline was edited. */
-// Provisional name: run (forced editor, MOVE ALLFRAME commit): called as (work, from 10, delta 0) -> -5, delta 0, so no jump target moved; 'jump frame' (the jump node kinds' target frames) rests on the body
 // FUN_0038BC70
-void evtEditShiftJumpFrames(EvtEventWork* work, s32 from, s32 delta)
+void evtEditShiftAuxiliaryFrames(EvtEventWork* work, s32 from, s32 delta)
 {
     EvtNode* node;
     EvtChildNode* child;
@@ -2033,7 +2025,6 @@ void evtNodeFindChildrenAround(EvtNode *node, s32 frame, EvtChildNode **outCurre
 #pragma opt_loop_invariants on
 /* Samples a SLIGHT (scene light) node's blended light block and two values at a frame (the starting state of a new
  * light child). */
-// Provisional name: 'SlightSampleAtFrame': samples the blended light block and two values of a SLIGHT node at a frame as the starting state of a new child; ran 64 times, the sample's role is read from the caller evtNodeCreateChild
 // FUN_0038C540
 void evtSlightSampleAtFrame(EvtEventWork* work, EvtNode* node, s32 frame, EvtMotionMatrix* out,
                   f32* outPrimary, f32* outSecondary)
@@ -2551,16 +2542,15 @@ u32 evtGetCutFlag(s32 index)
 }
 
 
-// Provisional name: The per-item hook's intended action is unknown (it is the constant-0 mtMiscQueuedSoundNoop)
 // FUN_0038D720
-void evtClearQueuedSounds(EvtEventWork *work)
+void evtResetQueuedSoundCount(EvtEventWork *work)
 {
   s32 i;
   u32 *handle;
 
   for (i = 0; i < work->queuedSoundCount; i++) {
     handle = &work->queuedSounds[i];
-    mtMiscQueuedSoundNoop(((EvtCustomSoundData *)work->customData)->table[0], *handle);
+    mtMiscQueuedSoundReturnZero(((EvtCustomSoundData *)work->customData)->table[0], *handle);
   }
   work->queuedSoundCount = 0;
   return;

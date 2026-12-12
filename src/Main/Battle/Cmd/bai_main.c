@@ -26,7 +26,6 @@ typedef struct
 
 static BaiMainWork* sBaiMain; // DAT_007ce338
 
-// Provisional name: the module word 'bai' (the unit's effect is read as the battle intro effect; the header calls BaiEffectWork a result-effect panel)
 // FUN_0024C100
 void baiMainInit(BaiEffectWork* work)
 {
@@ -72,7 +71,7 @@ void baiMainUpdate(void)
         return;
     }
     if (work->timer == 0xE) {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 7, HSND_BSE_BAI_PANEL_ENTRANCE);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 7, HSND_BSE_BAI_PANEL_ENTRANCE);
     }
 
     switch (work->mode) {
@@ -299,9 +298,8 @@ void baiMainDraw(void)
 
 /* Begin the battle intro effect for a mode.
  * Sets up the effect quads for mode 0 (417x250 raster layout) or 1 (428x256) from bpResGetIntroRaster(mode). */
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_0024CF00
-void baiMainBegin(s32 mode)
+void baiMainBeginIntroEffect(s32 mode)
 {
     BaiEffectWork* work;
     RwRaster* metrics;

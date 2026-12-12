@@ -9,7 +9,7 @@ typedef enum
 {
     BPP_BADSTATUS_LAYOUT_CHARM = 0,
     BPP_BADSTATUS_LAYOUT_DISTRESS = 1,
-    BPP_BADSTATUS_LAYOUT_DIZZY = 2,
+    BPP_BADSTATUS_LAYOUT_PANIC = 2,
     BPP_BADSTATUS_LAYOUT_FEAR = 3,
     BPP_BADSTATUS_LAYOUT_RAGE = 4,
     BPP_BADSTATUS_LAYOUT_FREEZE = 5,
@@ -137,7 +137,7 @@ typedef struct BppParamLayout9
     BppGaugeQuad quads[1];
 } BppParamLayout9;
 
-/* The variant is selected by BppPanelWork.badStatusLayout, the field bppPanelDrawParameterLayout and bppPanelBuildParameterLayout switch on (0..10; 10 shares the layout 4 variant). */
+/* The variant is selected by BppPanelWork.badStatusLayout, the field bppPanelDrawParameterLayout and bppPanelBuildBadStatusLayout switch on (0..10; 10 shares the layout 4 variant). */
 typedef union BppParameterLayout /* tagged: BppPanelWork.badStatusLayout */
 {
     BppParamLayout0 layout0;
@@ -168,7 +168,7 @@ typedef struct BppPanelWork {
     BppGaugeQuad conditionQuad;      /* 0x530. The condition icon */
     BppGaugeQuad meterQuad;        /* 0x630 */
     BppGaugeQuad meterShadeQuad;   /* 0x730 */
-    s32 badStatusLayout;                    /* 0x830. Parameter layout variant, see `parameter` */ // Provisional name: 'bad status layout' is the reading of the setter and one reader
+    s32 badStatusLayout;                    /* 0x830. Parameter layout variant, see `parameter` */
     s32 hp;                        /* 0x834. HP shown (bppPanelSetHp) */
     s32 maxHp;                     /* 0x838. Maximum HP, the gauge scale */
     s32 sp;                        /* 0x83c. SP shown (bppPanelSetSp) */

@@ -50,11 +50,10 @@ void dds3SetProcessWorkData(KwlnTask* task, void* workData)
 #include "Script/scrTraceCode.h"
 #include "Kosaka/k_assert.h"
 
-// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 1 of 4))
 // FUN_0035AE50
 
 
-void dds3NoopHook1(void)
+void dds3EventReleaseNoop1(void)
 
 
 
@@ -64,11 +63,10 @@ void dds3NoopHook1(void)
 
 }
 
-// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 2 of 4))
 // FUN_0035AE60
 
 
-void dds3NoopHook2(void)
+void dds3EventReleaseNoop2(void)
 
 
 
@@ -78,11 +76,10 @@ void dds3NoopHook2(void)
 
 }
 
-// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 3 of 4))
 // FUN_0035AE70
 
 
-void dds3NoopHook3(void)
+void dds3EventReleaseNoop3(void)
 
 
 
@@ -92,11 +89,10 @@ void dds3NoopHook3(void)
 
 }
 
-// Provisional name: role read from the body and callers (Empty function called in the event release sequence (hook 4 of 4))
 // FUN_0035AE80
 
 
-void dds3NoopHook4(void)
+void dds3EventReleaseNoop4(void)
 
 
 
@@ -106,11 +102,10 @@ void dds3NoopHook4(void)
 
 }
 
-// Provisional name: The condition meant to keep the mark pending is unknown (the live helper always returns 0)
 // FUN_0035AE90
 
 
-u32 dds3ShouldKeepPendingFontMark(void)
+u32 dds3ShouldKeepPendingFontMarkStub(void)
 
 
 
@@ -120,11 +115,10 @@ u32 dds3ShouldKeepPendingFontMark(void)
 
 }
 
-// Provisional name: What list 0 versus list 1 stands for is unknown
 // FUN_0035AEA0
 
 
-u32 dds3GetFontReleaseListIndex(void)
+u32 dds3GetFontReleaseListIndexStub(void)
 
 
 

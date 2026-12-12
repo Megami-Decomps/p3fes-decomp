@@ -174,13 +174,13 @@ void bpDialogUpdate(void)
                 {
                     dialog->selection = 0;
                     dialog->flags |= BP_DIALOG_FLAG_ANSWERED;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0)
                 {
                     dialog->selection = 1;
                     dialog->flags |= BP_DIALOG_FLAG_ANSWERED;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 }
             }
         }

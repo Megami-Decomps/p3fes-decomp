@@ -60,30 +60,30 @@ typedef enum
 // Action-voice selector indices at 0x00697c10, used by btlVoiceCreateRequestPacket.
 typedef enum
 {
-    BTLVOICE_SELECT_ESCAPE_PROMPT = 1, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
-    BTLVOICE_SELECT_ESCAPE = 2, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ESCAPE_PROMPT = 1,
+    BTLVOICE_SELECT_ESCAPE = 2,
     BTLVOICE_SELECT_ESCAPE_CANCEL = 3,
-    BTLVOICE_SELECT_ROUNDUP_PROMPT = 4, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
-    BTLVOICE_SELECT_ROUNDUP_GO = 5, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ROUNDUP_PROMPT = 4,
+    BTLVOICE_SELECT_ROUNDUP_GO = 5,
     BTLVOICE_SELECT_ROUNDUP_CANCEL = 6,
     BTLVOICE_SELECT_WIN = 7,
     BTLVOICE_SELECT_BAD_STATUS = 8,
-    BTLVOICE_SELECT_ONE_MORE = 9, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ONE_MORE = 9,
     BTLVOICE_SELECT_ATTACK_START = 10,
-    BTLVOICE_SELECT_TACTIC_LOST = 11, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_TACTIC_LOST = 11,
     BTLVOICE_SELECT_PERSONA_SUMMON = 12,
-    BTLVOICE_SELECT_ENEMIES_LEFT = 13, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
-    BTLVOICE_SELECT_HIT_LANDED = 14, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
-    BTLVOICE_SELECT_HIT_BLOCKED = 15, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ENEMIES_LEFT = 13,
+    BTLVOICE_SELECT_HIT_LANDED = 14,
+    BTLVOICE_SELECT_HIT_BLOCKED = 15,
     BTLVOICE_SELECT_HEAL_OTHER = 16,
     BTLVOICE_SELECT_HEALED = 17,
-    BTLVOICE_SELECT_CONDITION_SICK = 18, // Provisional name: Also selected for PHYSICAL_CONDITION_SLIGHTLY_SICK; the shared line is not decoded.
-    BTLVOICE_SELECT_CONDITION_TIRED = 19, // Provisional name: The tired condition requests it; the selected voice lines are not decoded.
+    BTLVOICE_SELECT_CONDITION_SICK = 18,
+    BTLVOICE_SELECT_CONDITION_TIRED = 19,
     BTLVOICE_SELECT_REINFORCE = 20,
-    BTLVOICE_SELECT_START_CAST = 21, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
-    BTLVOICE_SELECT_BAD_OVERHEAT = 22, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_START_CAST = 21,
+    BTLVOICE_SELECT_BAD_OVERHEAT = 22,
     BTLVOICE_SELECT_CHANGE_FORMATION = 23,
-    BTLVOICE_SELECT_ATTACK_MISS = 24, // Provisional name: The request site identifies the situation, but the selected voice lines are not decoded.
+    BTLVOICE_SELECT_ATTACK_MISS = 24,
     BTLVOICE_SELECT_PERSONA_CHANGE = 25,
     BTLVOICE_SELECT_WAIT = 26,
 } BtlVoiceSelector;
@@ -112,8 +112,8 @@ extern const BtlVoiceBossForm gBtlVoiceBossForms[];
 
 u32 btlSkillGetUnusableReasonTargets(BtlAction* action, u32 skillId, u32 mode);
 u32 btlAnalyzeIsElementKnown(BtlAction* action, s16 element);
-void btlBoss1A8QueueSummonSceneA(BtlAction* action);
-void btlBoss1A8QueueSummonSceneB(BtlAction* action);
+void btlBossQueueSummonSceneA(BtlAction* action);
+void btlBossQueueSummonSceneB(BtlAction* action);
 BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 selectorArg0, s32 selectorArg1, s32 unused);
 BtlPacket* btlVoiceCreatePerEfect2EndPacket(void);
 BtlPacket* btlVoiceCreateIdPacket(u16 voiceId);
@@ -155,7 +155,7 @@ u32 btlBossVoiceScene1ACNoFormUpdate(BtlAction* action);
 void btlBossVoiceScene1B1To1B3Init(BtlAction* action);
 u32 btlBossVoiceScene1B1To1B3Update(BtlAction* action);
 void btlBossVoiceScene1B4Init(BtlAction* action);
-u32 btlBossUpdateResetFadePacket1B4(void* workData);
+u32 btlBossUpdateErebusFadeResetPacket(void* workData);
 s32 btlBossGetAnimRecordIndex(u16 charId);
 void btlBossOnActionCreate1A7(BtlAction* action);
 void btlBossOnUnitLoad1A8(void);
@@ -231,8 +231,8 @@ void btlBossUpdateUnit1A6(BtlUnit* unit);
 void btlBossUpdateUnit1B4(BtlUnit* unit);
 
 #endif
-u32 btlSkillGetUnusableReasonSelfBuffed(BtlAction* action, s32 skillId, u32 value);
-u32 btlSkillGetUnusableReasonTargetsBuffed(BtlAction* action, s32 skillId, u32 options);
+u32 btlSkillGetTargetBuffReason(BtlAction* action, s32 skillId, u32 value);
+u32 btlSkillGetAllTargetsBuffReason(BtlAction* action, s32 skillId, u32 options);
 void btlBoss1ACQueueSceneA(BtlAction* action);
 void btlBoss1ACQueueSceneB(BtlAction* action);
 void btlBoss1A4QueueChar115Scene(void);

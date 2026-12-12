@@ -70,25 +70,22 @@ void bpResRequestPanelArchive(void)
 }
 #pragma pop
 
-// Provisional name: requestFlags bit 1 = which archive request is pending ('panel archive') is read from the caller only
 // FUN_0021bab0
-u32 bpResIsLoading(void)
+u32 bpResIsPanelLoading(void)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     return gBpResWork->requestFlags & BP_RES_REQUEST_PANEL;
 }
 
-// Provisional name: what the stored word means: the caller (itself provisional) passes the battle intro mode, but no reader of the member exists so the name only says which member is written
 // FUN_0021bb00
-void bpResSetUnused006c(u32 value)
+void bpResStoreIntroModeCopy(u32 value)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     (gBpResWork)->unused006c = value;
 }
 
-// Provisional name: what the removed check polled: the body is a constant, so the name states only the result
 // FUN_0021bb50
-u32 bpResReturn0(void)
+u32 bpResReturnZeroStub(void)
 {
     return 0;
 }
@@ -355,7 +352,6 @@ void* bpResGetTexture(s32 index)
 
 /* Portrait texture of a party member for the party panels.
  * textures[5] for party id 1 (hero) else the texture of the party slot whose partyIds[] entry equals the id. */
-// Provisional name: 'portrait' texture reading of textures[5] / partyTextures[i] (frames 0 and 1 are used as frame and portrait by the party panel)
 // FUN_0021c450
 void* bpResGetPartyTexture(u32 partyId)
 {
@@ -392,7 +388,6 @@ void* bpResGetPartyTexture(u32 partyId)
     }
     return result;
 }
-// Provisional name: message text of buffers[3]/[4] not read: both callers (bpeUpdate, bpeStartFusionSpellMessage) are the fusion-spell message unit, whose windows take actor/target persona names and the result skill name
 // FUN_0021c550
 void* bpResGetFusionSpellMessage(s32 index)
 {
@@ -415,9 +410,8 @@ void* bpResGetTacticsMessage(void)
     return work->buffers[1];
 }
 
-// Provisional name: rests on one use (the wheel help text, BcmWork.commandArchive)
 // FUN_0021c640
-void* bpResGetCommandMessage(void)
+void* bpResGetCommandMessageArchive(void)
 {
     BpResWork* work;
 
@@ -427,9 +421,8 @@ void* bpResGetCommandMessage(void)
     return work->buffers[0];
 }
 
-// Provisional name: rests on one use (BcmWork.actionArchive: support row descriptions)
 // FUN_0021c6b0
-void* bpResGetActionMessage(void)
+void* bpResGetActionMessageArchive(void)
 {
     BpResWork* work;
 
@@ -450,7 +443,6 @@ void* bpResGetSupportMessage(void)
     return work->buffers[5];
 }
 
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_0021c790
 RwRaster* bpResGetIntroRaster(u32 id)
 {
@@ -458,7 +450,6 @@ RwRaster* bpResGetIntroRaster(u32 id)
     return bsRootGetRaster(id);
 }
 
-// Provisional name: only that the body is empty
 // FUN_0021c7e0
 void bpResNoOp(void)
 {

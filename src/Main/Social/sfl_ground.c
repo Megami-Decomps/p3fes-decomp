@@ -1271,7 +1271,6 @@ u32 sflGroundIsFlashActive(void)
     return sSflGround->flags & SFL_GROUND_FLAG_FLASH;
 }
 
-// Provisional name: runev2p-bab (FORCED reachability only): patched to ret all 29 shots are identical (called at flip 2523 when the room appears)
 // FUN_0023D240
 void sflGroundStartBackdrop(void)
 {

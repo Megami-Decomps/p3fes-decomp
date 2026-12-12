@@ -34,17 +34,14 @@ typedef u32 int3;
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-// Provisional name: the array length is unknown and the debug outline use is inferred from the callee drawing nothing
-extern ItfMesEntry* gItfMesDebugOutlineEntry[];
+// Provisional name: 003a8128 verifies a read but no debug outline or array length is shown
+extern ItfMesEntry* gItfMesFrameCornerEntry[];
 
 
 typedef char ItfMesName[0x20];
-// Provisional name: what the names are (filled by code outside the unit)
-extern ItfMesName gItfMesNameTable6[];
-// Provisional name: what the names are (filled by code outside the unit)
-extern ItfMesName gItfMesNameTable7[];
-// Provisional name: the byte is used as a text pointer (looks mistyped)
-extern s8 gItfMesByteTable9[];
+extern ItfMesName gItfMesFormat6TextTable[];
+extern ItfMesName gItfMesFormat7TextTable[];
+extern s8 gItfMesFormat9SignedBytes[];
 
 #define ITFMES_HANDLE_STRIDE            0x34
 #define ITFMES_HANDLE_ACTIVE_MES_OFFSET 0x2c
@@ -73,7 +70,6 @@ typedef struct ItfMesChoiceWork
 
 static ItfMesHandleSystem sItfMesHandleSystem;
 
-// Provisional name: whether it is a debug toggle or a leftover is not shown since only the reading side exists
 extern u32 gItfMesTriangleSkipBlocked;
 
 
@@ -146,7 +142,6 @@ u32 itfMesCmdWindowShowMessage(void)
 /* Script command 38 handler: shows one message in the type-6 box (window preset 6, flag 0x200000; the row's font
  * list gets font slot 0, palette 0 and reveal speed 0x20), then closes the window itself (row state -1 -> close,
  * -2 -> wait until closed) and restores the type-4 preset. */
-// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A2260
 u32 itfMesCmdWindowShowPopup(void)
 {
@@ -193,7 +188,6 @@ u32 itfMesCmdWindowShowPopup(void)
 /* Script command 39 handler: like the type-6 popup command (script command 38) but for window type 7, whose frame
  * (kind 14) draws nothing; the row's font list gets font slot 1, palette 5 and reveal speed 0x20, and the window
  * is not closed afterwards. */
-// Provisional name: command 39 -> this handler is confirmed in gScrCmdTable (0x7b92b0, my own read), the window kind and the message behaviour are read from the body (shows a message in the frameless type-7 window)
 // FUN_003A2440
 u32 itfMesCmdWindowShowFramelessMessage(void)
 {
@@ -411,7 +405,6 @@ u32 itfMesCmdWindowBindChoiceButton(void)
   return 1;
 }
 /* Makes one of an entry's four message slots the active message object, keeping the previous flags and box. */
-// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A2C90
 ItfMesSlot* itfMesMngActivateSlot(ItfMesEntry* entry, s32 slotIndex)
 {
@@ -659,9 +652,8 @@ void itfMesReleaseRowText(ItfMes* object, s32 releaseLabel)
 }
 /* Builds the frame behind a type-3 choice list: centres the list, measures the widest row, registers a kind-9
  * frame around it and starts the choice-frame opening phase. */
-// Provisional name: role read from the body and callers (Builds the frame behind a type-3 choice list (frame kind 9)), no retail string names it, never executed in the 96 traced runs
 // FUN_003A3530
-void itfMesCreateChoiceFrameType3(ItfMes* object)
+void itfMesCreateCenteredChoiceFrame(ItfMes* object)
 {
     ItfMesBox* box;
     ItfMesSelection* selection;
@@ -794,7 +786,7 @@ void itfMesMngOpenChoice(s32 windowIndex, u32 recordIndex)
     object->flags |= ITF_MES_CHOICE_REQUESTED;
     switch (object->type) {
     case ITF_MES_WINDOW_CHOICE_CENTERED:
-        itfMesCreateChoiceFrameType3(object);
+        itfMesCreateCenteredChoiceFrame(object);
         break;
     case ITF_MES_WINDOW_DIALOG:
         itfMesCreateChoiceFrameType4(object);
@@ -1016,13 +1008,13 @@ void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format)
         itfMesMngSetVariableText(windowIndex, slot, gSkillNameTable[value]);
         break;
     case ITF_MES_VAR_NAME_TABLE_6:
-        itfMesMngSetVariableText(windowIndex, slot, gItfMesNameTable6[value]);
+        itfMesMngSetVariableText(windowIndex, slot, gItfMesFormat6TextTable[value]);
         break;
     case ITF_MES_VAR_NAME_TABLE_7:
-        itfMesMngSetVariableText(windowIndex, slot, gItfMesNameTable7[value]);
+        itfMesMngSetVariableText(windowIndex, slot, gItfMesFormat7TextTable[value]);
         break;
     case ITF_MES_VAR_BYTE_TABLE:
-        flag = gItfMesByteTable9[value];
+        flag = gItfMesFormat9SignedBytes[value];
         itfMesMngSetVariableText(windowIndex, slot, (const void*)flag);
         break;
     case 1:
@@ -1368,7 +1360,7 @@ u32 itfMesMngGetRecordCount(s32 windowIndex)
     return object->bmd->entryCount;
 }
 #undef frFontSetListMode
-#undef frFontSetListRevealStep
+#undef frFontSetListRevealThreshold
 #undef frFontSetListSlot
 #undef frFontSetListPalette
 // FUN_003A5210
@@ -1378,11 +1370,10 @@ void itfMesMngStyleRowText(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
 
     list = gItfMesManager.entries[index].object->row.list;
     frFontSetListMode(list, flags & 0xff);
-    frFontSetListRevealStep(list, nodeId);
+    frFontSetListRevealThreshold(list, nodeId);
     frFontSetListSlot(list, slot);
     frFontSetListPalette(list, effect & 0xff);
 }
-// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A52C0
 FrFontLineLayout* itfMesMngBuildRecordTextWithSlots(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
@@ -1425,13 +1416,11 @@ FrFontLineLayout* itfMesMngBuildRecordText(s32 x, s32 y, f32 scale, u32 color, s
     frFontSetListColor(list, color);
     return list;
 }
-// Provisional name: role read from the body and callers (Builds the font list for a record's text with default flags), no retail string names it | runev1 run, still open: a stall does not show what it builds
 // FUN_003A5540
 FrFontLineLayout* itfMesMngBuildRecordTextSimple(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, s32 handle, s32 recordIndex)
 {
     return itfMesMngBuildRecordText(x, y, scale, color, style, effect, 0, handle, recordIndex);
 }
-// Provisional name: the function may serve only other message kinds (the shots have the Fuuka support line, the wheel and the banner)
 // FUN_003A5570
 FrFontLineLayout* itfMesMngDrawRecordText(s32 x, s32 y, f32 scale, u32 color, s32 style, s32 effect, u32 flags, s32 handle, s32 recordIndex)
 {
@@ -1756,7 +1745,6 @@ void itfMesListMove(FrFontLineLayout* line, s32 dx, s32 dy)
   }
 }
 
-// Provisional name: the callers pass values named color / object->value, while the field it writes is the union member depthBits (the integer view of the line depth that frFontSetListDepth stores as float), whether the callers hand in depth bit patterns is not witnessed
 // FUN_003A6350 itfMesListSetDepthBits
 void itfMesListSetDepthBits(FrFontLineLayout* line, u32 color)
 {
@@ -2000,7 +1988,7 @@ void itfMesChoiceReset(ItfMesSelection* selection)
     selection->count = 0;
     selection->unused1c = 0;
     selection->widestRowWidth = 0;
-    selection->confirmFade = 0;
+    selection->confirmCountdown = 0;
     selection->bindingCount = 0;
 }
 // FUN_003A69D0
@@ -2084,7 +2072,6 @@ void itfMesFreeSlots(ItfMesAllocationSlots* slots)
 #pragma push
 /* Removing this loses itfMesFormatDigits (MATCH nd0 -> MISMATCH nd1) - measured W161. */
 #pragma opt_loop_invariants on
-// Provisional name: role read from the body and callers (Converts a number to message glyph codes), no retail string names it, never executed in the 96 traced runs
 // FUN_003A6C10
 u16* itfMesFormatDigits(s32 value, u16* out)
 {
@@ -2309,7 +2296,7 @@ void itfMesUpdateRow(ItfMes* object)
               (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && object->placement.pageWaitFrames > 4 &&
                !(gItfMesTriangleSkipBlocked & 1)))) ||
             row->endBits == 0 ||
-            ((object->flags & ITF_MES_AUTO_ADVANCE) && frFontListIsFinished(row->list) != 0)) {
+            ((object->flags & ITF_MES_AUTO_ADVANCE) && frFontPollFinishedGlyphCount(row->list) != 0)) {
             printf("push kai page button!!\n");
             memcpy(&saved, &object->placement, sizeof(ItfMesPlacement));
             object->placement.drawMask = 0;
@@ -2336,7 +2323,7 @@ void itfMesUpdateRow(ItfMes* object)
             if (object->type == ITF_MES_WINDOW_POPUP) {
                 list = object->row.list;
                 frFontSetListMode(list, 0x20);
-                frFontSetListRevealStep(list, 0);
+                frFontSetListRevealThreshold(list, 0);
                 frFontSetListSlot(list, 0);
                 frFontSetListPalette(list, 0);
                 object->placement.x = saved.x;
@@ -2470,14 +2457,14 @@ void itfMesUpdateChoice(ItfMes* object)
             object->placement.slideOffset = 0;
             object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
             object->flags |= ITF_MES_CHOICE_CONFIRMED;
-            selection->confirmFade = 0x80;
+            selection->confirmCountdown = 0x80;
             selection->state = ITF_MES_CHOICE_CONFIRM_FADE;
         }
         break;
     case ITF_MES_CHOICE_CONFIRM_FADE:
-        selection->confirmFade -= 0x10;
-        if ((s16)selection->confirmFade <= 0) {
-            selection->confirmFade = 0;
+        selection->confirmCountdown -= 0x10;
+        if ((s16)selection->confirmCountdown <= 0) {
+            selection->confirmCountdown = 0;
             selection->state = ITF_MES_CHOICE_SCROLL_BACK;
             object->placement.drawMask = 0;
             object->placement.slideState = 0;
@@ -2571,7 +2558,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
         u32 hidden;
         s32 i;
 
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         printf("ok button push\n");
         hidden = selection->hiddenMask;
         visibleIndex = selection->cursor;
@@ -2589,7 +2576,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
     if (selection->bindingCount > 0) {
         s32 index = itfMesFindBoundChoice(selection);
         if (index >= 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             if (index != selection->cursor) {
                 itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 0);
                 itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
@@ -2629,7 +2616,7 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
   }
   selection->cursor = next;
   selection->selected = next;
-  sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+  H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
 }
 #pragma push
 /* Removing this loses itfMesFindBoundChoice (MATCH nd0 -> MISMATCH nd21) - measured W161. */
@@ -2759,9 +2746,9 @@ void itfMesDrawFrames(ItfMes* object)
         itfPnlDraw(box->frame[2], 0);
       }
     }
-    if ((gItfMesDebugOutlineEntry[0] != NULL) &&
-        ((gItfMesDebugOutlineEntry[0])->object == object) && (box != NULL)) {
-      itfMesBuildFrameCorners(box->frame[1]);
+    if ((gItfMesFrameCornerEntry[0] != NULL) &&
+        ((gItfMesFrameCornerEntry[0])->object == object) && (box != NULL)) {
+      itfMesBuildAndDiscardFrameCorners(box->frame[1]);
     }
   }
 }
@@ -2790,7 +2777,6 @@ void itfMesDrawChoiceCursor(ItfMes* object)
         itfMesDrawWindowSprite(0x231, row, 0.0f, 0xff, 0x13);
     }
 }
-// Provisional name: The selected-row position computed last is discarded; the retail debug string "drawCursolVist" suggests a removed draw
 // FUN_003A8260
 void itfMesMeasureCenteredChoiceRows(ItfMes* object)
 {
@@ -2879,9 +2865,8 @@ void itfMesMngShutdown(KwlnTask* task)
     gItfMesManager.frameBase = 0;
 }
 
-// Provisional name: the result is discarded, so the purpose (a debug rectangle outline) is only the caller context
 // FUN_003A8590
-void itfMesBuildFrameCorners(ItfMesFrameTask* frame)
+void itfMesBuildAndDiscardFrameCorners(ItfMesFrameTask* frame)
 {
     ItfMesPoint corner[4] = {0};
 

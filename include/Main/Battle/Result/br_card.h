@@ -29,19 +29,19 @@ typedef struct BrCardWork
     u32 state;                       // 0x0008
     KwlnTask* groundTask;            // 0x000c
     KwlnTask* drawTask;              // 0x0010
-    s32 selectionStartDelay;                      // 0x0014 // Provisional name: nothing ever stores a negative value, so the delay is dormant and may not be a delay in retail
+    s32 selectionStartCounter;                      // 0x0014
     u32 unused0018; // 0x0018. written only by sflRootBuildCardList (zeroed once)
     u8 pad_001c[0x38];                 // 0x001c
     s32 enemyLevel;                  // 0x0054. Average enemy level for the 0x2000 test (levelSum / killCount for positive killCount).
     u32 level;                       // 0x0058. Maximum killed enemy level for the ordinary Persona window.
     u8 pad_005c[0x04];                 // 0x005c
     SflResourceManager resources;    // 0x0060
-    s32 reservedEntryCount;                      // 0x00e4. Number of reserved (non-random) entries // Provisional name: 'reserved' comes from the header comment and one clamp, the code never says what a reserved entry is
+    s32 reshuffleCount;                      // 0x00e4. Number of reserved (non-random) entries
     u8 pad_00e8[0xf0 - 0xe8];           // 0x00e8
     SflGroundWork groundMemory;    // 0x00f0..0x8e8f; +0x2a50 and +0x2a5c in BrCardWork lie in particle[23].quad
     SflPanelWork groundWork;        // 0x8e90 (sflPanelInit)
     u8 pad_95a0[0x730 - sizeof(SflPanelWork)];
-    GcResWork gcResWork;             // 0x95c0 (gcResInit) // Provisional name: the region size 0x2730 is inferred from the next member's offset and not from gcResInit itself
+    GcResWork gcResWork;             // 0x95c0 (gcResInit)
     u8 pad_bccc[0x2730 - sizeof(GcResWork)];
     u8 cameraWork[0x14];              // 0xbcf0 (sflCameraInit: SflCameraWork)
     GcPoseManager poseManager;            // 0xbd04 (gcPoseInit: GcPoseManager)
@@ -49,7 +49,7 @@ typedef struct BrCardWork
     u8 cameraState[0x10c];             // 0xbf28
     GcPosePositionController cameraFrom; // 0xc034
     GcPosePositionController cameraTo;   // 0xc098
-    u32 requestCode;                 // 0xc0fc
+    u32 encountId;                 // 0xc0fc
     SflCardWork card;                // 0xc100
     SflCursorWork cursorWork;       // 0x1ed90 (sflCursorInit)
     u8 pad_1fd40[0xfc0 - sizeof(SflCursorWork)];

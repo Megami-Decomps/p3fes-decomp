@@ -19,11 +19,11 @@ typedef struct ItfMesCmdCtx
     s32 text;          // 0x10 the message text (an address). The roles are text + cursor, but the declared types are the swapped pair
                        // (s32 here, u8* below): MWCC loads the pointer-typed operand of the sum first, and retail loads 0x18 first
                        // (measured: u8* text / s32 cursor mismatches 37 handlers on the addu operand order; see itfMesCmdData)
-    struct FrFontLineLayout* layout; // 0x14 line list built so far // Provisional name: the three type names FrFontDrawParams ItfMesCmdCtx and FrTagState view one object so the role claim depends on that unification
+    struct FrFontLineLayout* lineLayout; // 0x14 line list built so far
     u8* cursor;        // 0x18 read position in the text: the byte offset of the running tag (typed as a pointer, see text)
     s8 newLinePending;   // 0x1c the next glyph starts a new font line (set by every tag that ran and by a line feed)
     s8 newPositionPending; // 0x1d the next new line takes its position from text_x / text_position
-    u16 revealStep;         // 0x1e // Provisional name: step names a threshold the previous glyph alpha must reach more than a step size and the view calls it extra
+    u16 revealThreshold;         // 0x1e
 } ItfMesCmdCtx;
 
 /* Command arguments are two bytes biased by one; 0xff in the high byte means zero. */

@@ -38,7 +38,7 @@ void brPersonaLoad(u32 personaId)
 
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
-    work->personaId = (u16)personaId;
+    work->initialPersonaId = (u16)personaId;
     resource = datPersonaGetHeroPersonaById(personaId);
     task = psStatusStart(0, 0, 0, 0);
     work->task = task;
@@ -56,7 +56,7 @@ void brPersonaSetPersona(u32 personaId)
 
     K_ASSERT(sBrPersona != NULL, 0x27);
     work = sBrPersona;
-    K_ASSERT(work->personaId != (u16)personaId, 0x59);
+    K_ASSERT(work->initialPersonaId != (u16)personaId, 0x59);
     resource = datPersonaGetHeroPersonaById(personaId);
     psStatusSetPreview(work->task, resource, NULL);
 }
@@ -73,7 +73,7 @@ void brPersonaDestroy(void)
 }
 
 // FUN_00264ff0
-KwlnTask* brPersonaGetResource(void)
+KwlnTask* brPersonaGetStatusTask(void)
 {
     K_ASSERT(sBrPersona != NULL, 0x27);
     return sBrPersona->task;

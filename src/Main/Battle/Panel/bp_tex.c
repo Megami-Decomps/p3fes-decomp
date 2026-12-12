@@ -240,9 +240,8 @@ void bpTexGetFrameUv(BpTexFrameData* frame, f32* uv)
 
 /* UV rectangle of a frame for a draw mode.
  * Like bpTexGetFrameUv with a mode argument that flips/swaps the rectangle. */
-// Provisional name: the 8 modes (flip/rotate selectors) are not named
 // FUN_0021cec0
-void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
+void bpTexGetFrameUvForMode(BpTexFrameData* frame, f32* uv, u32 mode)
 {
     BpTexTexture* texture;
     RwRaster* raster;
@@ -582,8 +581,7 @@ void bpTexSetQuadRotated(RwIm2DVertex* quad,
 #pragma pop
 
 /* Initialise a quad from a frame with a flip/orientation mode.
- * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via bpTexGetFrameUvMode). */
-// Provisional name: ablation: only banner-a changes (x 200-423, y 104-113, 1,933 px): the thin dark bar joining the two diamond end caps under the 'Strike Attack' banner vanishes and the right cap sits elsewhere; the function has 37 callers and the 0..7 mode values (mirrored UV / colour orders) are not named or read per caller
+ * Like bpTexSetQuadFrame with a mode that selects flipped UV orders and colours (via bpTexGetFrameUvForMode). */
 // FUN_0021e380
 void bpTexSetQuadFrameMode(RwIm2DVertex* quad, BpTexFrameData* frame, u32 mode)
 {
@@ -600,56 +598,56 @@ void bpTexSetQuadFrameMode(RwIm2DVertex* quad, BpTexFrameData* frame, u32 mode)
     switch (mode)
     {
         case 0:
-            bpTexGetFrameUvMode(frame, uv, 0);
+            bpTexGetFrameUvForMode(frame, uv, 0);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[1];
             fourthColor = &frame->corners[0];
             break;
         case 1:
-            bpTexGetFrameUvMode(frame, uv, 1);
+            bpTexGetFrameUvForMode(frame, uv, 1);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
         case BP_QUAD_EDGE_BOTTOM:
-            bpTexGetFrameUvMode(frame, uv, BP_QUAD_EDGE_BOTTOM);
+            bpTexGetFrameUvForMode(frame, uv, BP_QUAD_EDGE_BOTTOM);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[3];
             break;
         case BP_QUAD_EDGE_LEFT:
-            bpTexGetFrameUvMode(frame, uv, 3);
+            bpTexGetFrameUvForMode(frame, uv, 3);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
         case BP_QUAD_EDGE_TOP_RIGHT:
-            bpTexGetFrameUvMode(frame, uv, BP_QUAD_EDGE_TOP_RIGHT);
+            bpTexGetFrameUvForMode(frame, uv, BP_QUAD_EDGE_TOP_RIGHT);
             firstColor = &frame->corners[1];
             secondColor = &frame->corners[1];
             thirdColor = &frame->corners[1];
             fourthColor = &frame->corners[1];
             break;
         case BP_QUAD_EDGE_BOTTOM_RIGHT:
-            bpTexGetFrameUvMode(frame, uv, 5);
+            bpTexGetFrameUvForMode(frame, uv, 5);
             firstColor = &frame->corners[2];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
         case BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV:
-            bpTexGetFrameUvMode(frame, uv, 6);
+            bpTexGetFrameUvForMode(frame, uv, 6);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[3];
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
         case BP_QUAD_EDGE_TOP_LEFT:
-            bpTexGetFrameUvMode(frame, uv, 7);
+            bpTexGetFrameUvForMode(frame, uv, 7);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];
             thirdColor = &frame->corners[0];
@@ -690,7 +688,6 @@ void bpTexSetQuadFrameMode(RwIm2DVertex* quad, BpTexFrameData* frame, u32 mode)
     quad[3].u.els.color.a = (f32)fourthColor->alpha;
 }
 
-// Provisional name: maps a draw-order integer (0..65535) to a depth between the main camera's near and far planes; 'Depth' vs 'Order depth'
 // FUN_0021ea00
 f32 bpTexGetDepth(s32 duration)
 {
@@ -723,7 +720,6 @@ void bpTexSetQuadDepth(RwIm2DVertex* quad, f32 value)
     quad[3].u.els.scrVertex.z = value;
 }
 
-// Provisional name: argument is (u0, v0, u1, v1): 'Corners' vs 'Rect' wording
 // FUN_0021EAE0
 void bpTexSetQuadUvCorners(RwIm2DVertex* quad, const f32* rect)
 {
@@ -748,7 +744,6 @@ void bpTexSetQuadUvCorners(RwIm2DVertex* quad, const f32* rect)
 
 /* Set the UV rectangle (u, v, w, h) of a quad.
  * u/v of the four vertices from rect = (u, v, width, height) plus reciprocalDepth. */
-// Provisional name: argument is (u, v, w, h)
 // FUN_0021EB80
 void bpTexSetQuadUvRect(RwIm2DVertex* quad, const f32* rect)
 {

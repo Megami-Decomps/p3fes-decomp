@@ -155,7 +155,7 @@ void bpListUpdate(BpListWork* state)
 }
 
 /* Play the cursor sound of a list.
- * Plays sounds[mode] through sdkSndStartStream (bank 0/1) when BPLIST_FLAG_SOUND is set. */
+ * Plays sounds[mode] through H_Snd_PlaySeCue (bank 0/1) when BPLIST_FLAG_SOUND is set. */
 // FUN_0024A630
 void bpListPlaySound(BpListWork* state, s32 mode)
 {
@@ -170,10 +170,10 @@ void bpListPlaySound(BpListWork* state, s32 mode)
     switch (sound->bank)
     {
     case 0:
-        sdkSndStartStream(HSND_BANK_COMMON_SE, sound->cue, sound->variant, sound->pan);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, sound->cue, sound->variant, sound->pan);
         return;
     case 1:
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, sound->cue, sound->variant, sound->pan);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, sound->cue, sound->variant, sound->pan);
         break;
     }
 }

@@ -105,7 +105,7 @@ typedef struct MdlEffectSpriteInstance {
     s32 duration; /* +0x90 */
     f32 animationSpeed; /* +0x94 */
     struct MdlEffectRoot **children; /* +0x98, one tree root per matrix index */
-    s32 drawable;
+    s32 childListAlloc;
     Model *model;
     u8 padA4[0x24];
     EffGeometryBlock *geometry;

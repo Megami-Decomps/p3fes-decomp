@@ -66,8 +66,8 @@ extern void scrSetFloatReturnVal(float retVal);
 
 
 
-// Provisional name: it is never set in this build so current script is the meaning of the reader and not an observed value
-static ScrData* sDatScriptCurrent; // never set: no writer in the whole retail binary, only datScriptIsCurrent reads it
+// Provisional name: only one pointer comparison and no normal writer, so it is not established as the actively executing script
+static ScrData* sDatScriptReleaseCheckPtr; // never set: no writer in the whole retail binary, only datScriptIsCurrent reads it
 
 /* Set the formula context and invoke the handler in the 17-entry Normal, Easy or Hard table chosen by the difficulty flags.
  * The handler must publish a result. Hard is checked after Easy.
@@ -245,7 +245,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         break;
     case DATSCRIPT_TERM_SKILL_RAW_COLUMN:
         K_ASSERT(gDatScriptCtx.skillId < SKILL_ACTIVE_COUNT, 0x145);
-        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].formulaConstant;
+        result = (f32)(u32)gBtlSkillTable[gDatScriptCtx.skillId].formulaTerm21;
         break;
     case DATSCRIPT_TERM_CONSTANT_31000:
         result = 31000.0f;
@@ -293,7 +293,7 @@ f32 datScriptEvalTerm(u32 term, s32 parameter)
         result = gDatScriptDamageStepScale[step + 6];
         break;
     }
-    case DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER: {
+    case DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND: {
         s16 tier;
         K_ASSERT(gDatScriptCtx.source != NULL, 0x185);
         tier = (s16)(datCalcGetTotalStat(gDatScriptCtx.source, 1) & 0xFF) / 10;
@@ -1023,7 +1023,6 @@ u32 datScriptIsSourcePc(void)
 
 
 
-// Provisional name: that flag bit 2 of the skill table row is the 'weapon' (physical) bit, ran in 133 flips as the formulas' test, never compared with a displayed skill
 // FUN_00311250
 u32 datScriptIsWeaponSkill(void)
 {
@@ -1039,7 +1038,7 @@ u32 datScriptIsWeaponSkill(void)
 // FUN_003112c0
 u8 datScriptIsCurrent(ScrData* scr)
 {
-    return sDatScriptCurrent == scr;
+    return sDatScriptReleaseCheckPtr == scr;
 }
 
 // Recovered sibling: datScriptEvalTerm's Ghidra window ran to 0x00311190, but its own
@@ -1051,6 +1050,6 @@ u8 datScriptIsCurrent(ScrData* scr)
 u32 datScriptRestorePartyCommand(void)
 
 {
-  datCalcInitializeCharacters();
+  datCalcRestoreAllPcVitals();
   return 1;
 }

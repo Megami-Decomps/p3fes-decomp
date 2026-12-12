@@ -417,7 +417,6 @@ u16 MT_Scene_CreateResType07(u16 resId)
     ((ResrcType07*)res)->fov = 35.0f;
     return resTypeId;
 }
-// Provisional name: 'Default': shadowParam 0 is one of the values callers pass (adult / 1 / 0 in k_unit.c); the wrapper is what the battle uses
 // FUN_003b6000
 u16 MT_Scene_CreateResModelCharDefault(u16 resId, Model* mdl)
 {

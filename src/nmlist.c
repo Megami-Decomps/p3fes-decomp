@@ -363,7 +363,6 @@ u32 nmListSetCursor(NmContext* ctx, NmList* list, NmNode* cursor)
     list->cursor = cursor;
     return 0;
 }
-// Provisional name: run (f6-vcm, Velvet Room): 2 calls with index -1 -> the list tail (0x125bf50, 0x13b0f20); the index >= 0 branch (cursor move) was not seen; the body is literal
 // FUN_003C4DF0
 NmNode* nmListSelectNodeByIndex(NmContext* ctx, NmList* list, s32 index)
 {

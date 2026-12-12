@@ -220,7 +220,6 @@ void btlCameraUpdate(BtlCamera* camera)
     btlCameraSampleKeyframes(&gBtl->camera.curve, &gBtl->camera.pose.pos, &gBtl->camera.pose.rot);
 }
 
-// Provisional name: runev2 forced boss runs (FORCED reachability only): called at the start of boss skill casts (camera state 0x15, sub-states 0 and 4) in 13 encounters, 2-11 calls each, all returning 0; the positive cases (poisoned actor, repelling target, Erebus single-target physical) did not occur
 // FUN_002A32F0
 u32 btlCameraHasSkillFramingException(BtlCamera* camera)
 {
@@ -228,14 +227,13 @@ u32 btlCameraHasSkillFramingException(BtlCamera* camera)
     action = camera->action;
     if (action == NULL)
         return 0;
-    if (btlBossIsErebusSingleTargetSpecial(camera) != 0)
+    if (btlBossIsErebusPhysicalTargetException(camera) != 0)
         return 1;
     if (datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_POISON) != 0)
         return 1;
     return btlActionAnyTargetRepelled(action) != 0;
 }
 
-// Provisional name: runev2 (bt1-fnight, bt1-visit): returned 1 at flip 5939 and 0 at 7078 in camera state 0x15 SKILLEXEC_PC (sub-states 4 / 2), so both results occur; the two record bits (BtlCharRecord.flags bit 1, BtlCommandRecord.flags 0x10) were not logged, so the 1 / 0 split is not tied to a flag
 // FUN_002A3380
 u32 btlCameraAllowsSkillSideView(BtlCamera* camera)
 {
@@ -252,7 +250,7 @@ u32 btlCameraAllowsSkillSideView(BtlCamera* camera)
       return 0;
     }
   }
-  if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW) != 0) {
+  if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_BLOCK_OPTIONAL_SIDE_OR_RAISED_VIEW) != 0) {
     return 0;
   }
   return 1;
@@ -261,7 +259,6 @@ u32 btlCameraAllowsSkillSideView(BtlCamera* camera)
 
 /* Camera gate: true in boss battles (flags 0x200000), otherwise whether the command record of the action's skill has
  * flag 0x20 and neither the persona character record flag 1 nor the command record flag 0x10 is set. */
-// Provisional name: runev2 forced boss runs (FORCED reachability only): 3 calls in 2 boss fights (0x1a0 flip 3473, 0x1a4 flips 2647 / 3797) all returned 1, in camera state 0x15 SKILLEXEC_PC sub-state 2; the command-record flags 0x20 / 0x10 behind the answer were not read and no 0 was seen
 // FUN_002A3420
 u32 btlCameraPrefersSkillSideView(BtlCamera* camera)
 {
@@ -278,7 +275,7 @@ u32 btlCameraPrefersSkillSideView(BtlCamera* camera)
   if ((persona != NULL) && ((gBtlCharRecords[persona->charId].flags & 1) != 0)) {
     flag = 0;
   }
-  else if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW) != 0) {
+  else if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_BLOCK_OPTIONAL_SIDE_OR_RAISED_VIEW) != 0) {
     flag = 0;
   }
   else {
@@ -788,7 +785,6 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
 }
 #pragma pop
 
-// Provisional name: runev2 (bt2-attack / skill / fnight): called at every camera state change (0x1f RESET, 0x1d TARGET, 0x10 SKILLRECITE_P, 0x07 ESCAPE ..) on both unit lists with mask 7; BtlUnit.flags before the clear: 0 at battle start, 4 on attacker and target after the first attack, 1 once, 2 once, all 0 after: bits 0, 1 and 2 were each seen set; only bit 0 is BTLUNIT_FLAG_FADE, bits 1 (0x2) and 2 (0x4) are unnamed, so 'FadeFlags' claims more than bit 0
 // FUN_002A42A0
 void btlCameraClearUnitFadeFlags(void)
 {
@@ -1061,7 +1057,6 @@ extern u32 btlTargetGetGenusMask(BtlTarget* target);
 /* `half` is the 0.5 of the field of view: retail loads it per arm (`lui 0x3F00; mtc1 $f21` at 0x002A4D18 for the extent < 180 arm and 0x002A4D84 for the other
  * arm) and keeps it in a callee-saved register past the join, where the reach and the sideways offset scale by it, so it is one variable with two
  * reaching definitions. Those two products are two-step in-place updates (`reach *= half`, `side *= 0.21875f`) as in the sibling framings. */
-// Provisional name: runev2 (bt1-attack 1977, bt3-visit 3512 / 3771 / 4321): called by the OWN camera state (0x9) at sub-states 0 and 2 with (45.0, 200.0) and building a four-frame key ring; the SKILL_EXEC_EC mode-1 caller was not reached; whether the shot is in front of or behind the actor (forward-axis sign) needs the unit rotation and the first key position logged together
 // FUN_002A4C70
 void btlCameraBuildActorFacingFrames(BtlCamera* camera, f32 turnDegrees, f32 abortDegrees)
 {
@@ -1466,7 +1461,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         btlCameraSetCurveDuration(camera, radius);
         return;
     } while (0);
-    hasNoTargetClass = btlActionHasNoTargetClass(camera->action);
+    hasNoTargetClass = btlActionUsesSingleTargetKind(camera->action);
     btlUnitGetSphereWorldCenter(unit, &candidate);
     candidate.y += 0.25f * (unit->height * unit->scale);
     if (camera->action->target.targetedCount == 1 &&
@@ -2233,7 +2228,7 @@ u32 btlCameraSelectMode(BtlCamera* camera)
     u16 targetMask;
 
     commandId = (s16)camera->action->target.specificId;
-    if (btlActionHasNoTargetClass(camera->action) != 0)
+    if (btlActionUsesSingleTargetKind(camera->action) != 0)
     {
         if (camera->action->target.targetedActions[0] == camera->action)
         {
@@ -3201,12 +3196,9 @@ extern void btlMainCurveSetFourPoses(BtlCamera* camera, BtlCameraKeyFrame* first
 /* Broad K&R declarations preserve this function's retail call ABI; typed callers below narrow them locally. */
 /* RtQuatTransformVectors is declared by rtquat.h */
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptYukari[];
-// Provisional name: 'A' stands for variant 1 of the weapon attack variant selector, whose meaning (a held-weapon type of the unit) is not named
-extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisA[];
-// Provisional name: 'B' stands for variant 2 of the weapon attack variant selector, whose meaning is not named
-extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisB[];
-// Provisional name: 'C' stands for variant 3 of the weapon attack variant selector, whose meaning is not named
-extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisC[];
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisVariant1[];
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisVariant2[];
+extern BtlCameraSeqTable gBtlAttackDownCameraScriptAigisVariant3[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptMitsuru[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptJunpei[];
 extern BtlCameraSeqTable gBtlAttackDownCameraScriptAkihiko[];
@@ -3268,9 +3260,8 @@ typedef u8 u8;
 
 
 /* Build the start and end key frames of the SKILL_EXEC_PC camera. */
-// Provisional name: which of the SKILL_EXEC_PC shots this builder frames (sub-states 3/5) is read from the call site only; never ran
 // FUN_002aa2b0
-void btlCameraSkillExecPcBuildFrames(BtlCamera* camera, int notify, int distinctPoses)
+void btlCameraSkillExecPcBuildGroupFrames(BtlCamera* camera, int notify, int distinctPoses)
 {
     f32 top;
     f32 px;
@@ -3603,9 +3594,8 @@ void btlCameraSkillExecPcBuildFrames(BtlCamera* camera, int notify, int distinct
 
 
 /* Residual: retail loads the animation unit argument one instruction later, after copying the camera pointer into the first argument register; the typed field load is scheduled one slot earlier (nd 8, single instruction placement). */
-// Provisional name: 'UpdateAnim': advancing the framed unit's animation is read from callee names; never ran as a function
 // FUN_002AB2A0
-void btlCameraSkillExecPcUpdateAnim(BtlCamera* camera)
+void btlCameraSkillExecPcUpdateReveal(BtlCamera* camera)
 {
   BtlAction* action;
   action = camera->action;
@@ -3627,9 +3617,8 @@ void btlCameraSkillExecPcUpdateAnim(BtlCamera* camera)
  * constant-first, so this one use keeps the slot as a variable. */
 extern f32 gBtlCameraResRadiusScale;
 /* Alternative key frame builder of the SKILL_EXEC_PC camera. */
-// Provisional name: runev2 (bt1-skill / visit / wheel / fnight): called 6 of 6 times at camera state 0x15 SKILLEXEC_PC sub-state 4 and returning a four-frame key ring; the plain builder (sub-states 3 / 5) never ran, so what makes this one the alternative is not decided
 // FUN_002ab330
-void btlCameraSkillExecPcBuildFramesAlt(BtlCamera* camera, int notify, int distinctPoses)
+void btlCameraSkillExecPcBuildPhysicalFocusFrames(BtlCamera* camera, int notify, int distinctPoses)
 {
     RwV3d actorCenter;
     RwV3d targetCenter;
@@ -4007,8 +3996,8 @@ void btlCameraSkillExecPcBuildFramesAlt(BtlCamera* camera, int notify, int disti
 }
 
 
-/* Camera SKILL_EXEC_PC init: chooses between the result / persona framing and the key frame builders btlCameraSkillExecPcBuildFrames /
- * btlCameraSkillExecPcBuildFramesAlt according to the action and the boss rule. */
+/* Camera SKILL_EXEC_PC init: chooses between the result / persona framing and the key frame builders btlCameraSkillExecPcBuildGroupFrames /
+ * btlCameraSkillExecPcBuildPhysicalFocusFrames according to the action and the boss rule. */
 // FUN_002AC540
 void btlCameraInitStateSkillExecPc(BtlCamera* camera)
 {
@@ -4038,18 +4027,18 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
     btlCameraFrameActionResult(camera, flag1, flag2);
     break;
   case BTLCAMERA_SKILL_GROUP:
-    btlCameraSkillExecPcBuildFrames(camera,flag1,flag2);
+    btlCameraSkillExecPcBuildGroupFrames(camera,flag1,flag2);
     break;
   case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
     if (camera->stationaryCast == 0) {
-      btlCameraSkillExecPcBuildFramesAlt(camera,flag1,flag2);
+      btlCameraSkillExecPcBuildPhysicalFocusFrames(camera,flag1,flag2);
     }
     else {
       btlCameraFrameActionResult(camera, flag1, flag2);
     }
     break;
   case BTLCAMERA_SKILL_GROUP_PHYSICAL:
-    btlCameraSkillExecPcBuildFrames(camera,flag1,flag2);
+    btlCameraSkillExecPcBuildGroupFrames(camera,flag1,flag2);
     break;
   case BTLCAMERA_SKILL_TARGETING:
     btlCameraFrameActionTargeting(camera, 1);
@@ -4130,7 +4119,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
         }
         break;
     case BTLCAMERA_SKILL_GROUP_PHYSICAL:
-        btlCameraSkillExecPcUpdateAnim(camera);
+        btlCameraSkillExecPcUpdateReveal(camera);
         break;
     case BTLCAMERA_SKILL_TARGETING:
         action = camera->action;
@@ -4343,12 +4332,11 @@ void btlCameraSkillExecEcBuildFrames(BtlCamera* camera, s32 unused)
 /* W331: removing the immediately overwritten local store and disabling dead-assignment folding measured 1780B/nd889 baseline; 1772B/nd965 without the pragma; 1768B/nd551 with it (window 1776B). */
 #pragma opt_dead_assignments off
 #pragma opt_propagation reset
-/* measured: btlCameraSkillExecEcBuildFramesAlt MATCH only with opt_loop_invariants on (MISMATCH nd 1 without). */
+/* measured: btlCameraSkillExecEcBuildGroupFrames MATCH only with opt_loop_invariants on (MISMATCH nd 1 without). */
 #pragma opt_loop_invariants on
 /* Alternative key frame builder of the SKILL_EXEC_EC camera. */
-// Provisional name: runev2 bt3-reaper: one call at camera state 0x16 SKILLEXEC_EC sub-state 3 (flip 12628); the plain builder runs at sub-state 2 in 14 of 14 calls; what makes this one the alternative (which shot differs) is not decided: only one call, no key positions compared
 // FUN_002ACF90
-void btlCameraSkillExecEcBuildFramesAlt(BtlCamera* camera, s32 unused)
+void btlCameraSkillExecEcBuildGroupFrames(BtlCamera* camera, s32 unused)
 {
     f32 top;
     RwV3d groupCenter;
@@ -4531,13 +4519,13 @@ void btlCameraInitStateSkillExecEc(BtlCamera* camera)
     btlCameraSkillExecEcBuildFrames(camera,1);
     break;
   case BTLCAMERA_SKILL_GROUP:
-    btlCameraSkillExecEcBuildFramesAlt(camera,1);
+    btlCameraSkillExecEcBuildGroupFrames(camera,1);
     break;
   case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
     btlCameraSkillExecEcBuildFrames(camera,1);
     break;
   case BTLCAMERA_SKILL_GROUP_PHYSICAL:
-    btlCameraSkillExecEcBuildFramesAlt(camera,1);
+    btlCameraSkillExecEcBuildGroupFrames(camera,1);
     break;
   case BTLCAMERA_SKILL_TARGETING:
     btlCameraFrameActionTargeting(camera, 1);
@@ -4974,9 +4962,8 @@ void btlCameraUpdateStateOverlimit(void)
  * beside the camera line, or, when the track already follows another unit, blends 85 percent of
  * that pose with 15 percent of the new one. SNAPTOTARGET restarts the curve at the end pose
  * instead of travelling to it. */
-// Provisional name: runev2 bt3-skill / fnight: the TARGET camera (state 0x1d) picks the builder by camera->track.mode = btlEffectCollectGenusMask(selection): all 11 A calls had mode 1 and all 17 B calls mode 2 (28 of 28; btlCamera.c:5390-5424 switch); the A calls were one skill-list window and ten boss-fight windows, so a party-target window (Dia on a member) was not separated from other mode-1 cases and 'A' is still only 'mode 1'
 // FUN_002AE740
-void btlCameraTargetBuildFramesA(BtlCamera* camera, int snapToTarget)
+void btlCameraTargetBuildDefaultFrames(BtlCamera* camera, int snapToTarget)
 {
     f32 top;
     f32 bottom;
@@ -5172,9 +5159,8 @@ void btlCameraTargetBuildFramesA(BtlCamera* camera, int snapToTarget)
 /* Frames the tracked action's unit from the side of the unit the track switches to: both end poses look at the grid center of the unit
  * (raised to its body top), the camera backs off to a distance that fits the group, and a track that already follows another unit blends
  * 82.5 percent of the first pose with 17.5 percent of the second. SNAPTOTARGET restarts the curve at the end pose instead of travelling to it. */
-// Provisional name: runev2 bt3-attack / visit / reaper / skill: all 17 B calls (every Attack target window) had track.mode 2 (enemy-side selection by the genus mask), A calls mode 1 (28 of 28); the poses of A and B were not compared
 // FUN_002AEF80
-void btlCameraTargetBuildFramesB(BtlCamera* camera, int snapToTarget)
+void btlCameraTargetBuildEnemyMaskFrames(BtlCamera* camera, int snapToTarget)
 {
     f32 top;
     f32 bottom;
@@ -5390,7 +5376,7 @@ void btlCameraInitStateTarget(BtlCamera* camera)
   return;
 }
 
-/* Camera TARGET update: re-frames with btlCameraTargetBuildFramesA or btlCameraTargetBuildFramesB for the current selection entry. */
+/* Camera TARGET update: re-frames with btlCameraTargetBuildDefaultFrames or btlCameraTargetBuildEnemyMaskFrames for the current selection entry. */
 // FUN_002AF850
 void btlCameraUpdateStateTarget(BtlCamera* camera)
 {
@@ -5420,11 +5406,11 @@ void btlCameraUpdateStateTarget(BtlCamera* camera)
   camera->track.action = found;
   switch (camera->track.mode) {
   case 2:
-    btlCameraTargetBuildFramesB(camera, armed);
+    btlCameraTargetBuildEnemyMaskFrames(camera, armed);
     break;
   case 1:
   default:
-    btlCameraTargetBuildFramesA(camera, armed);
+    btlCameraTargetBuildDefaultFrames(camera, armed);
     break;
   }
 }
@@ -6311,13 +6297,13 @@ void btlCameraInitStateAttackDownP(BtlCamera* camera)
     case PC_AIGIS:
       switch (datCalcGetWeaponAttackVariant(unit->datUnit)) {
       case 1:
-        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisA;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisVariant1;
         break;
       case 2:
-        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisB;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisVariant2;
         break;
       case 3:
-        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisC;
+        script = (B64CameraScript*)gBtlAttackDownCameraScriptAigisVariant3;
         break;
       }
       break;
@@ -8165,7 +8151,6 @@ void btlCameraRestoreSeqTable(void)
  * `next` starts as the current index and is stepped to the following preset (compared with the count, then the subscript). `unitScale` is read once
  * per target arm before the reach radius (retail loads the scale first and multiplies radius * scale); measured: reusing `length` for the
  * scale swaps the mul operands (2 words). */
-// Provisional name: runev2 (bt1-attack 2734, bt1-fnight 3602 / 3694 / 6207): ApplyEntry returns 1 each flip while the B64 work's elapsedFrames and frame advance by 1 per call (script 693d10 for the hero, 6944b0 in the guardian fight, camera state 0xc ATTACK_DOWN_P); the entry format (preset index, reach, curve duration) is code-only (poses not logged) and the numbering 'B64' is unexplained
 // FUN_002B64D0
 u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
 {
@@ -8349,7 +8334,6 @@ u32 btlCameraIsEnabled(B64CameraWork* work)
 }
 
 /* Start a B64 camera script (hero weapon camera) for an action pair. */
-// Provisional name: runev2 (bt1-attack 2734, bt1-fnight): InitWork(camera + 0xec, firstAction, secondAction, script, 3) at the start of the ATTACK_DOWN_P camera stores both actions, elapsed 0, index -1, flags 5 (script 693d10 hero, 6944b0 guardian fight); 'B64' (the numbering of the camera script tables) is still unexplained
 // FUN_002b6bf0
 void btlCameraB64InitWork(B64CameraWork *seq,BtlAction *owner,BtlAction *target,B64CameraScript *script,u16 mask)
 {
@@ -8376,7 +8360,6 @@ void btlCameraB64InitWork(B64CameraWork *seq,BtlAction *owner,BtlAction *target,
   return;
 }
 
-// Provisional name: runev2 (bt1-attack, bt1-fnight): returns script + 4 (entries[0], e.g. 693d14) on every flip of the ATTACK_DOWN_P camera in the 40 logged calls; the NULL-at-the-end case was never reached and 'B64' is unexplained
 // FUN_002b6cd0
 u8* btlCameraB64GetCurrentEntry(B64CameraWork* work)
 {

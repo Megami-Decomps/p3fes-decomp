@@ -30,7 +30,7 @@ extern void K_Support_SetFieldIconModel(KwlnTask* task, Model* model);
 extern void K_Support_SetFieldIconVisible(KwlnTask* task, u32 visible);
 extern u32 datGetFlag(s32 bit);
 /* Header of a field NPC placement file (.FBN): `recordSize`-byte records, shaped like FieldRuntimeResourceNode, follow
- * it. Files up to version 0x10000 have no shadow byte in the record. K_VPad_SaveFieldEditorNodes (k_vpad.c, RuntimeSerializedHeader)
+ * it. Files up to version 0x10000 have no shadow byte in the record. K_VPad_SerializeAndDiscardFieldEditorNodes (k_vpad.c, RuntimeSerializedHeader)
  * writes the same 24-byte header: magic 0x12345678, version 0x10001, firstCount / firstSize, secondCount / secondSize. */
 typedef struct FieldNpcFileHeader
 {

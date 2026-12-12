@@ -6,6 +6,7 @@
 #include "Event/mt_misc.h"
 #include "Kosaka/Field/k_fldFrame.h"
 #include "Scene/mt_sceneFunc.h"
+#include "nmMesWindowCurrent.h"
 
 /* True prototypes of engine routines y_misc.c calls. */
 
@@ -15,12 +16,9 @@
 /* Sets or clears a script event flag. */
 
 /* Message window routines of nmCmdList.c. */
-struct BmdHeader;
-u8 nmMesWindowOpenCurrent(struct BmdHeader* message);
 u32 nmMesWindowQueueCurrentChoice(s32 string);
 void nmMesWindowSetCurrentDefaultChoice(u8 flag);
 u32 nmMesWindowGetCurrentCursor(void);
-s32 nmMesWindowCurrentOpenState(void);
 u32 fclDestroyMessage(void);
 u32 nmMesWindowLatchChoice(void);
 void nmMesWindowUpdateCurrentAndRelease(void);
@@ -52,7 +50,7 @@ s8 Y_Misc_IsLmapModelProcBusy(KwlnTask* task);
 KwlnTask** Y_Misc_GetLmapMoveTaskSlot(void);
 
 /* Screen mapping offset of a pair of halfword extents (mode 0 half of the first pair, 1 centre between the pairs, 2 difference of the halves). */
-YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 c, s16 d);
+YajimaVec2 Y_Misc_GetCenteringOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 c, s16 d);
 
 /* Eases `from` towards `to` after `time` of `duration` frames (mode 0 linear, 1 sine, 2 cosine); the callee narrows the
  * mode. Retail's callers evaluate the mode before the position operands, i.e. it is the first parameter. */
@@ -60,7 +58,7 @@ f32 fclEaseInterpolate(char mode, f32 from, f32 to, f32 time, f32 duration);
 
 /* Distance test of two positions against a radius (retail evaluates the radius last), and the effect cue task of a party unit. */
 s16 Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB);
-void Y_StParts_UpdateEneChaseStates(char enemyRow);
+void Y_StParts_UpdateEneDirectChase(char enemyRow);
 void Y_StParts_UpdateEneChaseStatesAlt(char slot);
 u32 Y_StParts_ReplanRouteChase(char enemyRow, char partySlot);
 void Y_StParts_StepEneAroundTarget(char slot, char target);
@@ -69,14 +67,14 @@ void Y_StParts_StepEneAroundTarget(char slot, char target);
 void K_VPad_SetControlFlags(KwlnTask *task, s32 controlFlags);
 
 /* Chase trigger helpers of the field unit control tasks (y_misc.c, y_stparts.c). */
-u32 Y_Misc_GetFieldUnitHp(char slot);
+u32 Y_Misc_GetFieldUnitHpOrHeroMax(char slot);
 
 /* Map cell helpers (y_misc.c): the dungeon cell anchor index of a cell, and the tile sprite of a party slot. */
 void Y_Misc_RevealSmapCells(KwlnTask *task, s32 slot, s8 column, s8 row);
 
-/* Encounter start between a player unit and an enemy row (K_Battle_CreateBattleTask creates the task, K_Encount_JoinBattleTask joins an existing one). */
+/* Encounter start between a player unit and an enemy row (K_Battle_CreateBattleTask creates the task, K_Encount_AddBattleParticipants joins an existing one). */
 KwlnTask *K_Battle_CreateBattleTask(KwlnTask *parent, struct FldUnit *pc, struct FldUnit *ec);
-u32 K_Encount_JoinBattleTask(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
+u32 K_Encount_AddBattleParticipants(KwlnTask *owner, struct FldUnit *pc, struct FldUnit *ec);
 
 /* Field unit work (defined in y_misc.c and y_stparts.c). The slot is a K&R `char` parameter in the definitions, so
  * callers pass it as an int; Y_StParts_RequestEneEngageFollower stores its value byte signed. */
@@ -92,9 +90,9 @@ void Y_StParts_RequestReportCatchCold(int slot);
 /* Screen sprite tasks (y_misc.c, fclCombineEffect.c players). */
 KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 variant, s8 flag, f32 u, f32 v);
 KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
-                       YSpriteRect *size, YSpriteRect *rect, s32 blend);
+                       YSpriteRect *size, YSpriteRect *rect, s32 geometryMode);
 KwlnTask *Y_Misc_CreateTmxDispExProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
-                       YSpriteRect *size, YSpriteRect *rect, s32 blend);
+                       YSpriteRect *size, YSpriteRect *rect, s32 geometryMode);
 KwlnTask *Y_Misc_CreateTmxDispExSizedProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth, f32 width,
                        f32 height, f32 u1, f32 v1, YSpriteRect *rect);
 void Y_Misc_SetTmxDispPosition(KwlnTask *task, YajimaVec2 position);

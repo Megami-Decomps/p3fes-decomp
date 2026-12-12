@@ -12,7 +12,7 @@ void bcmPanelDrawOverlayTexts(void);
 void bcmPanelDrawListFrameQuads(void);
 void bcmPanelInitOverlayFrameQuads(void);
 void bcmPanelDrawOverlayFrameQuads(void);
-void bcmPanelDrawHintTexts(void);
+void bcmPanelDrawHintsAndDescription(void);
 void bcmPanelInitConfirmedQuads(void);
 void bcmPanelDrawConfirmedPanel(void);
 void bcmPanelOpenSkillList(void);
@@ -34,8 +34,8 @@ void bcmPanelDrawSkillList(void);
 void bcmPanelDrawSkillTexts(void);
 void bcmPanelDrawItemList(void);
 void bcmPanelDrawItemTexts(void);
-void bcmPanelInitHintIconQuads(void);
-void bcmPanelDrawHints(void);
+void bcmPanelInitFooterQuads(void);
+void bcmPanelLayoutFooter(void);
 
 void bcmPanelOpenOperationList(void);
 

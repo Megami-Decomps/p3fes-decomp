@@ -43,7 +43,7 @@ enum FldFrameMoverState {
 typedef void* (*KFldFrameRwCallocFunc)(u32 elemCount, u32 elemSize, u32 hint);
 
 
-#define FLDFRAME_MOVER_FLAG_DRAW_POINTS 0x80000000u // Provisional name: The debug visualization is identifiable; no positive flag writer has been located.
+#define FLDFRAME_MOVER_FLAG_DRAW_POINTS 0x80000000u
 
 #define COLLISCTL_SUBSTEPS 3
 
@@ -100,9 +100,9 @@ typedef enum FldFrameMovePointKind
     FLDFRAME_MOVEPOINT_WALK = 0, /* K_FldFrame_AddMovePoint (pathMode 0) and the pending-point copy: the mover walks to the point */
     FLDFRAME_MOVEPOINT_WAIT = 1, /* K_FldFrame_AddWaitPoint; state 5: idle animation for `duration` frames (the enemy wander code queues it with waitMin..waitMax) */
     FLDFRAME_MOVEPOINT_TURN = 2,  /* medium: K_FldFrame_AddTurnPoint (position, duration): states 6 / 7 aim at it over `duration` frames; used to look at the hero / a target */
-    FLDFRAME_MOVEPOINT_PUSH = 3, // Provisional name: A push point survives a queue clear, but its gameplay purpose is uncertain.
-    FLDFRAME_MOVEPOINT_PRESERVED_WAIT = 4, // Provisional name: This shares the wait path and survives a queue clear; no producer is known.
-    FLDFRAME_MOVEPOINT_SKIP_MOVE_SETUP = 5, // Provisional name: This bypasses movement setup, but no producer identifies the intended action.
+    FLDFRAME_MOVEPOINT_PUSH = 3,
+    FLDFRAME_MOVEPOINT_PRESERVED_WAIT = 4,
+    FLDFRAME_MOVEPOINT_SKIP_INITIAL_MOVE_SETUP = 5,
 } FldFrameMovePointKind;
 typedef struct FldFrameMovePoint
 {
@@ -542,7 +542,7 @@ s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, const RwV3d* position)
     }
     else
     {
-        mdlEffectStart(work->stream);
+        mdlEffectReset(work->stream);
         mdlEffectSetChildPositionVec(work->stream, &position->x);
         work->current = 0;
         work->mode = 1;
@@ -691,7 +691,7 @@ void* K_FldFrame_UpdateEplDelayTask(KwlnTask* task)
             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[work->values[0]], &work->positions[0]);
             if ((s32)work->sounds[0] > -1)
             {
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)work->sounds[0], (s16)work->flags[0]);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, (s16)work->sounds[0], (s16)work->flags[0]);
             }
             work->count--;
             for (i = 1; i < 8; i++)
@@ -1164,7 +1164,7 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_RUNNING);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_RUNNING);
             work->timer = 0;
         }
     }
@@ -1172,13 +1172,13 @@ void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
     {
         if (work->timer > 0x96)
         {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_NEAR);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_NEAR);
             work->timer = 0;
         }
     }
     else if (work->timer > 0xb4)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_FAR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 5, 1, HSND_COMSE_REAPER_FAR);
         work->timer = 0;
     }
     work->timer++;
@@ -3126,7 +3126,7 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
                 work->frameCount = (s32)work->points[0].duration;
                 work->state = 6;
             }
-            else if (work->points[0].kind != FLDFRAME_MOVEPOINT_SKIP_MOVE_SETUP)
+            else if (work->points[0].kind != FLDFRAME_MOVEPOINT_SKIP_INITIAL_MOVE_SETUP)
             {
                 if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
                 {
@@ -3341,14 +3341,14 @@ void* K_FldFrame_UpdateCollisMoverTask(KwlnTask* task)
         if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
         {
             pitch = 180.0f * fabsf(sinf((6.2831855f * (f32)work->frameCount) / work->points[0].duration)) - 90.0f;
-            mdlLookAtSetTargetPosXY(work->resource->mdl, 0.0f, pitch);
+            mdlLookAtSetAnglesXY(work->resource->mdl, 0.0f, pitch);
         }
         if (--work->frameCount < 0)
         {
             if (RESRC_GET_ID(work->resource->base.resTypeId) < 100)
             {
                 mdlLookAtSetBlendRotFactor(work->resource->mdl, 0.2f);
-                mdlLookAtDisableTarget(work->resource->mdl);
+                mdlLookAtRequestReturnToPose(work->resource->mdl);
             }
             K_FldFrame_PopMovePoint(task);
             work->state = 1;
@@ -3536,7 +3536,6 @@ u32 K_FldFrame_AddMovePoint(KwlnTask* task, const RwV3d* position, f32 duration)
 
 /* Appends a kind-3 point at the ground below `position` (raycast from 600 / 200 units above); kind 3 points survive
  * K_FldFrame_ClearMovePoints. */
-// Provisional name: 'Push': one caller's purpose; the kind-3 point is only known to survive K_FldFrame_ClearMovePoints
 // FUN_001AFD40
 u32 K_FldFrame_AddPushPoint(KwlnTask* task, const RwV3d* position, f32 duration)
 {
@@ -3654,7 +3653,7 @@ void K_FldFrame_ClearMovePoints(KwlnTask* task)
     }
     if (work->pointCount != 0)
     {
-        mdlLookAtDisableTarget(work->resource->mdl);
+        mdlLookAtRequestReturnToPose(work->resource->mdl);
     }
     memset(work->points, 0, sizeof(work->points));
     work->pointCount = 0;

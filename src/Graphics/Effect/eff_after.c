@@ -54,7 +54,6 @@ typedef union RuntimeDurationWord { /* packed: lw 0x4c($sp) at 0x1ebbd8; sh .hal
 extern void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section);
 /* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
  * rowCount, colour 0xffffffff and flags 3. */
-// Provisional name: 'PathWork' is the noun of the tree's own struct RuntimePathWork (a Runtime* placeholder-grade name): the body allocates the sampled-path storage of one trail (three vector arrays and a matrix in one block) for effAfterInitTrail
 // FUN_001E7CE0
 RuntimePathWork* effAfterCreatePathWork(u32 columns, u32 rows)
 {
@@ -94,7 +93,6 @@ RuntimePathWork* effAfterCreatePathWork(u32 columns, u32 rows)
     return work;
 }
 
-// Provisional name: 'PathWork' follows the struct RuntimePathWork (see effAfterCreatePathWork): the body destroys the work's matrix and frees the block
 // FUN_001E7DE0
 void effAfterDestroyPathWork(RuntimePathWork* work)
 {
@@ -334,7 +332,7 @@ void effAfterSideAxis(const RuntimeInterpolation* queue, s32 section, s32 side, 
             firstIndex += queue->count;
         }
 
-        effAfterFrameNormal(queue, section, &frameNormal);
+        effAfterSectionReferenceAxis(queue, section, &frameNormal);
         points[0][0] = &queue->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &queue->vectors[selected][secondIndex];
@@ -397,7 +395,7 @@ void effAfterSideAxis(const RuntimeInterpolation* queue, s32 section, s32 side, 
             firstIndex += queue->count;
         }
 
-        effAfterFrameNormal(queue, section, &frameNormal);
+        effAfterSectionReferenceAxis(queue, section, &frameNormal);
         points[0][0] = &queue->vectors[(other = side & 1)][secondIndex];
         selected = (side + 1) & 1;
         points[0][1] = &queue->vectors[selected][secondIndex];
@@ -451,9 +449,8 @@ void effAfterSideAxis(const RuntimeInterpolation* queue, s32 section, s32 side, 
  * (second ring minus first ring) of the section's two newest samples, then the newest edge vector crossed with N, in
  * one order or the other depending on which edge ring moved further (a direction in the ribbon surface, perpendicular
  * to the edge); asserts on fewer than two samples. Used by the side-axis code as a sign reference. */
-// Provisional name: role read from the body and callers (Surface normal of one section of the after-image ribbon)
 // FUN_001E88F0
-void effAfterFrameNormal(const RuntimeInterpolation* queue, s32 section, RwV3d* output)
+void effAfterSectionReferenceAxis(const RuntimeInterpolation* queue, s32 section, RwV3d* output)
 {
     RwV3d* firstLeading;
     RwV3d* firstTrailing;
@@ -1850,7 +1847,7 @@ void effAfterRunCommands(RuntimeResetEntry* work, u32* unused)
             }
             cursor++;
             break;
-        case AFTER_CMD_SET_FADE_DELAY:
+        case AFTER_CMD_SET_FADE_GATE:
             work->delay = (s16)cursor[1];
             cursor += 2;
             break;
@@ -1868,7 +1865,7 @@ void effAfterRunCommands(RuntimeResetEntry* work, u32* unused)
             work->duration = duration.value;
             cursor += 3;
             break;
-        case AFTER_CMD_MODEL_SPACE:
+        case AFTER_CMD_DIRECT_ENDPOINTS:
             work->flags |= AFTER_COMMAND_DIRECT_ENDPOINTS;
             cursor++;
             break;

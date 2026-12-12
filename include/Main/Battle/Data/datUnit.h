@@ -8,7 +8,7 @@
 
 #define UNIT_BADSTATUS_CHARM    (1 << 0)  // 0x01
 #define UNIT_BADSTATUS_DISTRESS (1 << 1)  // 0x02
-#define UNIT_BADSTATUS_DIZZY    (1 << 2)  // 0x04
+#define UNIT_BADSTATUS_PANIC    (1 << 2)  // 0x04
 #define UNIT_BADSTATUS_FEAR     (1 << 3)  // 0x08
 #define UNIT_BADSTATUS_RAGE     (1 << 4)  // 0x10
 #define UNIT_BADSTATUS_FREEZE   (1 << 5)  // 0x20
@@ -28,7 +28,7 @@
 #define UNIT_BADSTATUS_ALL         0x00ffffff
 /* The statuses btlCond_MYABLESKIL (the AI condition "my unit has a usable skill") and its FR/EN siblings refuse: dead, overheated, shocked,
  * frozen, enraged or panicking (read from retail's condition code, not from a table). */
-#define UNIT_BADSTATUS_NO_SKILLS   (UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_DIZZY)
+#define UNIT_BADSTATUS_NO_SKILLS   (UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_PANIC)
 
 typedef enum
 {
@@ -45,12 +45,19 @@ typedef enum
 #define UNIT_GENUS_MASK_EC (1 << UNIT_GENUS_EC) // 0x02
 #define UNIT_GENUS_MASK_PS (1 << UNIT_GENUS_PS) // 0x04
 
-/* BtlEnemyData.flags (UNIT.TBL +0x00). ATTACK_SCALE_75 makes datCalcCalcDamage multiply the physical or magic attack
+/* BtlEnemyData.flags (UNIT.TBL +0x00; the table rows of all 336 enemies were joined with the enemy names). ATTACK_SCALE_75 makes datCalcCalcDamage multiply the physical or magic attack
  * term of an enemy attacker by 0.75f; it is not a weakness hit, not a base-stat edit and not 75% of the final damage.
  * The poison bits select fixed amounts per tick in btlActionGetPoisonDamage instead of maxHp / 333. */
 typedef enum
 {
+    BTLENEMY_FLAG_FREE_SP_COST = 0x2,
+    BTLENEMY_FLAG_BOSS_CAMERA = 0x4,
+    BTLENEMY_FLAG_NO_KNOCKDOWN = 0x8,
+    BTLENEMY_FLAG_NO_STUMBLE = 0x10,
     BTLENEMY_FLAG_ATTACK_SCALE_75 = 0x20, // attack term * 0.75f (UNIT.TBL rows 0xe0 and 0xee, UNIT_F.TBL row 0xe0)
+    BTLENEMY_FLAG_TREASURE = 0x40,
+    BTLENEMY_FLAG_ALWAYS_HIT = 0x100,
+    BTLENEMY_FLAG_NO_CRITICAL = 0x200,
     BTLENEMY_FLAG_POISON_50 = 0x400,   // 50 HP per tick (El Dorado Beast)
     BTLENEMY_FLAG_POISON_100 = 0x800,  // 100 HP per tick (Hell Knight, Stasis Giant)
     BTLENEMY_FLAG_POISON_150 = 0x1000, // 150 HP per tick
@@ -163,18 +170,9 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 #define UNIT_FLAG_NO_KNOCKDOWN 0x10
 #define UNIT_FLAG_NO_STUMBLE 0x20
 #define UNIT_FLAG_FORCE_ENDURE_RESULT 0x40 /* The guard returns zero, which still sets ENDURE. */
-#define UNIT_FLAG_ALWAYS_HIT 0x80 // Provisional name: Only target-side hit logic establishes this role
-#define UNIT_FLAG_NO_CRITICAL 0x100 // Provisional name: Only target-side hit logic establishes this role
+#define UNIT_FLAG_ALWAYS_HIT 0x80
+#define UNIT_FLAG_NO_CRITICAL 0x100
 #define UNIT_FLAG_HAS_COUNTER 0x200
 #define UNIT_FLAG_ENDURING_SOUL_USED 0x400
-
-/* BtlEnemyData.flags bits (UNIT.TBL +0x00; the table rows of all 336 enemies were joined with the enemy names) */
-#define BTL_ENEMY_FLAG_FREE_SP_COST 0x2 // Provisional name: The free cost is inferred only for SP skills
-#define BTL_ENEMY_FLAG_STORY_BOSS 0x4 // Provisional name: The table and scene checks suggest bosses, not a proven classification
-#define BTL_ENEMY_FLAG_NO_KNOCKDOWN 0x8
-#define BTL_ENEMY_FLAG_NO_STUMBLE 0x10
-#define BTL_ENEMY_FLAG_TREASURE 0x40
-#define BTL_ENEMY_FLAG_ALWAYS_HIT 0x100 // Provisional name: The target-side effect is inferred from the copied unit flag
-#define BTL_ENEMY_FLAG_NO_CRITICAL 0x200 // Provisional name: The target-side effect is inferred from the copied unit flag
 
 #endif

@@ -98,7 +98,7 @@ typedef enum FclCombineNodeKind {
     FCL_NODE_ROOT = 1,   /* the menu */
     FCL_NODE_SPREAD = 2, /* one fusion session */
     FCL_NODE_HELP = 4,   /* the TALK topics */
-    FCL_NODE_TITLE = 5,  /* medium: never created by the fusion screen (fclCombineStartTitleLoad reads nodes[4]) */
+    FCL_NODE_TITLE = 5,  /* medium: never created by the fusion screen (fclCombineSetTitleBgLayout reads nodes[4]) */
     FCL_NODE_LOAD = 6    /* loads the screen's files */
 } FclCombineNodeKind;
 
@@ -242,7 +242,7 @@ typedef enum FclConfirmState
     FCL_CONFIRM_STATE_FINISH       = 2,
     FCL_CONFIRM_STATE_INPUT        = 4,
     FCL_CONFIRM_STATE_START_PROMPT = 5,
-    FCL_CONFIRM_STATE_WAIT_PRIOR_MESSAGE = 6, // Provisional name: No predecessor was found for this wait
+    FCL_CONFIRM_STATE_WAIT_PRIOR_MESSAGE = 6,
     FCL_CONFIRM_STATE_PROMPT       = 7,
     FCL_CONFIRM_STATE_WAIT_PROMPT  = 8
 } FclConfirmState;

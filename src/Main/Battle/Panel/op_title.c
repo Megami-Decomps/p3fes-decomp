@@ -1104,7 +1104,6 @@ void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
     }
 }
 
-// Provisional name: a 4-line sinf wrapper whose callers are shuffle/persona code too: the 'opTitle' prefix is only the unit's address family, not a title-screen role
 // FUN_00269C80
 f32 opTitleSinf(f32 angle)
 {
@@ -1112,7 +1111,6 @@ f32 opTitleSinf(f32 angle)
 }
 
 
-// Provisional name: a 4-line cosf wrapper whose callers are shuffle/persona code too: the opTitle prefix is only the unit's address family
 // FUN_00269CA0
 f32 opTitleCosf(f32 value)
 {

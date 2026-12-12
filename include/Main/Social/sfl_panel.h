@@ -25,11 +25,11 @@ typedef struct SflPanelWork
 
 void sflPanelInit(SflPanelWork* work);
 
-void sflPanelClearFlag8(void);
+void sflPanelClearAwaitingPick(void);
 void sflPanelShutdown(void);
 void sflPanelDeactivate(void);
 void sflPanelDraw(void);
-void sflPanelSetFlag8(void);
+void sflPanelSetAwaitingPick(void);
 void sflPanelActivate(void);
 void sflPanelUpdate(void);
 void sflPanelStartOpening(void);

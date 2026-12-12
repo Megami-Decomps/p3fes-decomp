@@ -15,6 +15,6 @@ void scrReleaseScript(ScrData* scr);
 void scrAllReleaseScript(void);
 s32 scrFindPrcdIdxByName(ScrHeader* header, const char* name);
 void scrSetUserData(KwlnTask* task, void* userData);
-u32 scrForceTraceCode(ScrData* scr);
+u32 scrExecuteDirect(ScrData* scr);
 
 #endif

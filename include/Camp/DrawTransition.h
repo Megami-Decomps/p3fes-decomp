@@ -29,7 +29,7 @@ typedef enum GsTransitionPositionMode
     GS_TRANSITION_POS_HOLD = 0,        /* the position is the end point for the whole window */
     GS_TRANSITION_POS_LINEAR = 1,      /* start + (end - start) * elapsed / total */
     GS_TRANSITION_POS_EASE_OUT = 2,    /* start + (end - start) * sin(90 degrees * elapsed / total): fast at first, settling at the end (the camp menus' slide-in) */
-    GS_TRANSITION_POS_EASE_COSINE = 3  /* Provisional name: cosine curve on the reflected start (starts at 2 * end - start), used by no traced route: "ease" is a guess. end - (start - end) * cos(90 degrees * elapsed / total), the start point when elapsed == total: odd retail math (it starts at 2 * end - start), used by no traced route */
+    GS_TRANSITION_POS_REFLECTED_COSINE = 3
 } GsTransitionPositionMode;
 
 /* The fade amount is 0 fully visible .. 0xff invisible: IN counts it down, OUT up. */

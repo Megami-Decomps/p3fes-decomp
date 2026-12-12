@@ -230,7 +230,7 @@ static FldUnit* K_Encount_GetCombatantFldUnit(KwlnTask* task, s32 flatIndex)
 
 #pragma pop
 #pragma opt_loop_invariants reset
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+extern void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 extern u32 pbTryAutoHeal(DatUnit* unit);
 extern u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target);
 
@@ -393,14 +393,14 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU], &position);
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 1);
+                                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 1);
                             }
                         }
                         else
                         {
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
+                                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
                             }
                             encounter = (EncounterWork*)task->workData;
                             do
@@ -426,7 +426,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                 {
                     if (K_FldEvent_IsUnitWithinDistOfHero(work->ec[0], 2400.0f) == 1)
                     {
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
                     }
                     encounter = (EncounterWork*)task->workData;
                     do
@@ -487,7 +487,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                                 selectedSlot = &work->pc[work->selectedFlatIndex];
                                 if (K_FldEvent_IsUnitWithinDistOfHero(*selectedSlot, 2400.0f) == 1)
                                 {
-                                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 2, HSND_BSE_FIELD_ENEMY_DEFEAT);
+                                    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, 2, HSND_BSE_FIELD_ENEMY_DEFEAT);
                                 }
                                 K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_SIBOU], &ecPosition);
                                 K_FldUnit_Destroy(*encounterEnemySlot(work, ecIndex));

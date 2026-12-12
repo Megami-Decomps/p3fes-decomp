@@ -50,9 +50,9 @@ enum FldFootstepVariant {
 
 enum FldSpecialFloor {
     FLD_SPECIAL_FLOOR_THEBEL_2F = 400,
-    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_DIRECT = 401, // Provisional name: No distinguishable Arqa floor label.
-    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW72 = 402, // Provisional name: Row 72 repeats Arqa ???F.
-    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW73 = 403, // Provisional name: Row 73 repeats Arqa ???F.
+    FLD_SPECIAL_FLOOR_ARQA_FUUKA_SEARCH_START = 401,
+    FLD_SPECIAL_FLOOR_ARQA_FUUKA_SEARCH_CONTINUE = 402,
+    FLD_SPECIAL_FLOOR_ARQA_FUUKA_REUNION = 403,
 };
 
 typedef struct
@@ -98,7 +98,7 @@ extern u16 datUnitUpdatePcFatigue(DatUnitGenusBase* genusBase);
 
 
 extern s32 K_Support_GetWalkAnimId(s32 charId);
-extern void sdkSndStartStream(s32 bank, s16 cueSlot, s32 setNumber, s16 sequenceNumber);
+extern void H_Snd_PlaySeCue(s32 bank, s16 cueSlot, s32 setNumber, s16 sequenceNumber);
 static const RwV3d sKFootstepDir = { 0.0f, 1.0f, 0.0f }; // 00683bb8
 void K_Support_ProjectFieldIcon(KwlnTask* task, const RwV3d* worldPos);
 static u32 sFootstepCounters[RESRC_ID_MASK + 1]; // 00875a50: per resource id, the footstep sound variant counter
@@ -120,7 +120,7 @@ static inline void K_Footstep_Play(u16 resTypeId, s32 material, s32 variant)
     u32* counter = &sFootstepCounters[index];
     s32 count;
 
-    sdkSndStartStream(HSND_BANK_COMMON_SE, index + 1, variant, (material << 2) + *counter);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, index + 1, variant, (material << 2) + *counter);
     count = *counter + 1;
     *counter = count;
     if (count >= 4) {
@@ -311,7 +311,6 @@ KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent)
     return kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, "supporter proc",
                                           K_Support_UpdateSupporterProcTask, K_Support_DestroySupporterProcTask, work);
 }
-// Provisional name: 'Supporter' / 'Ready': PeriodicWork.state > 0 = the task has run its first update; true when the task is NULL
 // FUN_001d9fd0
 u32 K_Support_IsSupporterReady(KwlnTask* supporterTask)
 {
@@ -1141,11 +1140,11 @@ const char* K_Support_GetCurrentAreaName(void)
     {
     case FLD_SPECIAL_FLOOR_THEBEL_2F:
         return "Thebel 2F";
-    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_DIRECT:
+    case FLD_SPECIAL_FLOOR_ARQA_FUUKA_SEARCH_START:
         return "Arqa ???F";
-    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW72:
+    case FLD_SPECIAL_FLOOR_ARQA_FUUKA_SEARCH_CONTINUE:
         return gFldAreaNames[72];
-    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW73:
+    case FLD_SPECIAL_FLOOR_ARQA_FUUKA_REUNION:
         return gFldAreaNames[73];
     default:
         if (datGetScenarioMode() == 0)
@@ -1181,9 +1180,8 @@ void K_Support_ShowAreaName(s32 areaIndex)
 
 // Reconstructed controller input, camera diagnostics, and frame transforms from retail.
 // Remaining differences are compiler scheduling/register allocation in the large state-1 path.
-// Provisional name: 'Minimap': the field set is the dark-hour test (K_Scene_IsDarkHourField) minus five fields; the one caller allocates the mini map after it
 // FUN_001ddd30
-u32 K_Support_FieldHasMinimap(void)
+u32 K_Support_FieldAllowsMinimap(void)
 {
     u32 result = 0;
     MtScene* scene;

@@ -8,10 +8,10 @@
 // 12 bytes. Descriptor the script object points at (0x11c)
 typedef struct FldObjectWork
 {
-    u8 pad_0000[0x02]; // +0 weight in the EncounterGroupEntry view.
+    u8 selectionWeightBytes[0x02]; // +0 selection weight (u16 weight in the EncounterGroupEntry view).
     u16 type;      // 0x02. 4021: special, < 4000: equipment id, 4000-4999: item id, >= 5000: other
     u8 pad_0004;
-    u8 variant;    // 0x05. Equipment variant (0: none)
+    u8 equipmentEffectOverride;    // 0x05. Equipment effect override (0: none, an effect is rolled instead)
     u8 count;      // 0x06. Quantity added to the inventory
     u8 flags;      // +7 bit 0 selects the model and affects the roll; FldObject.active is separate.
     u32 param;     // 0x08. Only meaningful for type 4021

@@ -6,7 +6,7 @@
 void brfAddFriendExperience(s32 pcId, s32 exp);
 void brfEvolvePartyPersona(s32 pcId, s32 personaId);
 void brfUpdateFriendEquip(void);
-void brfInitFriendEquipment(void);
+void brfInitPartyMemberEquipment(void);
 void brfApplyEquipmentPresets(u32 pcId);
 u32 brfEvolvePartyPersonaCommand(void);
 

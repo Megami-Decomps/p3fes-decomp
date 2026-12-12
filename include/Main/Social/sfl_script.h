@@ -37,7 +37,7 @@ void sflScriptQueueWaitCommand(u16 frames);
 void sflScriptQueueOpenCommand(u16 index);
 void sflScriptQueueWaitForActionsCommand(void);
 void sflScriptQueueStartActionsCommand(void);
-void sflScriptQueueSetCardValueCommand(s32 value);
+void sflScriptQueueSetMoveFramesCommand(s32 value);
 void sflScriptQueueShuffleCommand(void);
 void sflCursorShutdown(void);
 

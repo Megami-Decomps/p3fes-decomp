@@ -4,9 +4,9 @@
 #include "type.h"
 
 /* Voice cue allocated (0x20 bytes, zeroed) by mdlCueOwnerRequestFile; `channel` holds the cache slot picked by
- * mdlFileSelectCacheSlot or the stream handle. */
+ * mdlCueSelectBankSlot or the stream handle. */
 typedef struct MdlCue {
-    s32 channel; /* mode 1: copy of the loaded file; mode 2: the cache slot, whose low half is the sound slot */
+    s32 fileDataOrBankSlot; /* mode 1: copy of the loaded file; mode 2: the cache slot, whose low half is the sound slot */
     s32 references; /* +0x04 */
     u16 type; /* +0x08 */
     u16 id; /* +0x0A */
@@ -16,23 +16,23 @@ typedef struct MdlCue {
     u8 pad14[0xC];
 } MdlCue;
 
-/* Independent delays for memory stream and SPU requests. The ramp fields supply sdkSndStartStream(bank, cue
+/* Independent delays for memory stream and SPU requests. The ramp fields supply H_Snd_PlaySeCue(bank, cue
  * slot, set, sequence); rampActive records the bank to stop. */
 typedef struct MdlCueOwner {
     MdlCue *cue; /* +0x00 */
-    s16 slot; /* +0x04. Slot of the last cue request */
+    s16 lastCueAnimId; /* +0x04. Slot of the last cue request */
     u16 flags; /* +0x06 */
-    s16 startType; /* +0x08 */
+    s16 streamChannel; /* +0x08 */
     s16 startId; /* +0x0A */
     s16 startDelay; /* +0x0C, -1 = idle */
     u8 pad0e[2];
     void *startData; /* +0x10 */
-    s16 rampFrom; /* +0x14 */
-    s16 rampTo; /* +0x16 */
-    s16 rampTime; /* +0x18 */
-    s16 rampFlags; /* +0x1A */
-    s16 rampDelay; /* +0x1C, -1 = idle, -2 = cancel */
-    s16 rampActive; /* +0x1E */
+    s16 seBankSlot; /* +0x14 */
+    s16 seCueSlot; /* +0x16 */
+    s16 seSetNumber; /* +0x18 */
+    s16 seSequenceNumber; /* +0x1A */
+    s16 seCueDelay; /* +0x1C, -1 = idle, -2 = cancel */
+    s16 lastSeBankSlot; /* +0x1E */
 } MdlCueOwner;
 
 /* Animation stream IDs and delayed SPU requests are independent. Flags -1 schedule cancellation. Otherwise
@@ -43,8 +43,8 @@ typedef struct MdlCueRow
 {
     s8 ids[3];     // 0x00
     s8 delay;      // 0x03
-    s32 flags;     // 0x04
-    s8 rampDelay;  // 0x08
+    s32 packedSeCue;     // 0x04
+    s8 seCueDelay;  // 0x08
     u8 pad09[3];
 } MdlCueRow;
 extern MdlCueRow gMdlWeaponCueRows[][26]; /* per held weapon type */
@@ -74,7 +74,7 @@ typedef enum MdlCueOwnerFlag
 } MdlCueOwnerFlag;
 
 #define MDL_CUE_ROW_USE_CACHED_BANK 0x2000
-#define MDL_CUE_ROW_USE_BATTLE_BANK 0x40000000 // Provisional name: Battle is inferred from bank 1; no enemy override row was seen.
-#define MDL_CUE_ROW_USE_COMMON_BANK 0x20000000 // Provisional name: Common is inferred from bank 0; no enemy override row was seen.
+#define MDL_CUE_ROW_USE_SPU_BSE_BANK 0x40000000
+#define MDL_CUE_ROW_USE_COMMON_BANK 0x20000000
 
 #endif

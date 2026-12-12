@@ -20,7 +20,7 @@ void bppPanelLayoutDigits(BppDigit* digits, u32 value, const f32* origin);
 
 
 extern s32 sprintf(char* buffer, const char* format, ...);
-void bppPanelBuildParameterLayout(BppPanelWork* work);
+void bppPanelBuildBadStatusLayout(BppPanelWork* work);
 
 
 
@@ -820,7 +820,7 @@ void bppPanelSetGaugeFill(BppGaugeQuad* quad, BpTexFrameData* frame, f32 scale)
 
 /* Show the bad-status layout (ailment icons) of a party panel.
  * Maps the bad-status word to a parameter layout (layout = 8 for bit 0x80000, else by the low 20 bits) and rebuilds
- * it with bppPanelBuildParameterLayout. */
+ * it with bppPanelBuildBadStatusLayout. */
 // FUN_0022F1C0
 void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
 {
@@ -845,7 +845,7 @@ void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
             work->badStatusLayout = 1;
             work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
-        case UNIT_BADSTATUS_DIZZY:
+        case UNIT_BADSTATUS_PANIC:
             work->badStatusLayout = 2;
             work->flags |= BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT;
             break;
@@ -876,17 +876,16 @@ void bppPanelSetBadStatus(BppPanelWork* work, u32 event)
         }
     }
     if ((work->flags & BPP_PANEL_FLAG_DRAW_PARAMETER_LAYOUT) != 0) {
-        bppPanelBuildParameterLayout(work);
+        bppPanelBuildBadStatusLayout(work);
     }
 }
 
-/* measured: opt_loop_invariants on + opt_lifetimes on take bppPanelBuildParameterLayout from 153 to 74 edits against retail (neither alone). */
+/* measured: opt_loop_invariants on + opt_lifetimes on take bppPanelBuildBadStatusLayout from 153 to 74 edits against retail (neither alone). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-// Provisional name: 'parameter layout' = the bad-status overlay's 10 layouts (kinds not named); the tree already uses the 'ParameterLayout' word in bppPanelDrawParameterLayout
 // FUN_0022F3B0
-void bppPanelBuildParameterLayout(BppPanelWork* work)
+void bppPanelBuildBadStatusLayout(BppPanelWork* work)
 {
     void* frame;
     void* table;
@@ -922,7 +921,7 @@ void bppPanelBuildParameterLayout(BppPanelWork* work)
         layout->timer = 0;
         break;
     }
-    case BPP_BADSTATUS_LAYOUT_DIZZY:
+    case BPP_BADSTATUS_LAYOUT_PANIC:
     {
         BppParamLayout2* layout = &work->parameter.layout2;
 
@@ -1163,7 +1162,7 @@ static inline f32 bppPanelBezier(const f32* p0, const f32* p1, const f32* p2, co
     return *p0 * u * u * u + 3.0f * *p1 * t * u * u + 3.0f * *p2 * t * t * u + *p3 * t * t * t;
 }
 
-/* Animates the parameter overlay of the panel (the counterpart of bppPanelBuildParameterLayout and bppPanelDrawParameterLayout): steps
+/* Animates the parameter overlay of the panel (the counterpart of bppPanelBuildBadStatusLayout and bppPanelDrawParameterLayout): steps
  * the layout's timers, re-rolls the sprites whose cycle ended and places and fades every quad around the panel position. */
 /* measured: bppPanelAnimateParameterLayout is 1,064 edits against retail without opt_lifetimes on and 932 without opt_loop_invariants on,
  * 0 with both. opt_lifetimes gives every live range of a local its own register (retail's loop counters and coordinates
@@ -1370,7 +1369,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
         }
         break;
     }
-    case BPP_BADSTATUS_LAYOUT_DIZZY:
+    case BPP_BADSTATUS_LAYOUT_PANIC:
     {
         BppParamLayout2* layout = &work->parameter.layout2;
 
@@ -2128,7 +2127,7 @@ void bppPanelAnimateParameterLayout(BppPanelWork* work)
 
 /* Render the party panel's parameter overlay for work->layout 0..10: set the overlay atlas (4) and per-layout render
  * states, then draw the quads of that layout (three spark quads for layout 0).
- * Counterpart of bppPanelAnimateParameterLayout (the animation) and bppPanelBuildParameterLayout (the build). */
+ * Counterpart of bppPanelAnimateParameterLayout (the animation) and bppPanelBuildBadStatusLayout (the build). */
 // FUN_00232EA0
 void bppPanelDrawParameterLayout(BppPanelWork* work)
 {
@@ -2164,7 +2163,7 @@ void bppPanelDrawParameterLayout(BppPanelWork* work)
             RwIm2DRenderTriangle(quad->vertex, 4, 0, 2, 3);
         }
         break;
-    case BPP_BADSTATUS_LAYOUT_DIZZY:
+    case BPP_BADSTATUS_LAYOUT_PANIC:
         quads = work->parameter.layout2.quads;
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(table, 3)));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801);

@@ -10,13 +10,13 @@ typedef enum AfterImageCommand
 {
     AFTER_CMD_END = 0,              /* stops the interpreter for this frame */
     AFTER_CMD_WAIT = 1,             /* operand u32 frames: waits that many frames (elapsed counter), then moves on */
-    AFTER_CMD_TRAIL_ON = 0x100,     /* Provisional name: entry flag 2 is read as the trail switch (AfPackUpdate pushes samples only while it is set). sets entry flag 2; AfPackUpdate pushes a trail sample each frame only while it is set */
-    AFTER_CMD_TRAIL_OFF = 0x101,    /* Provisional name: the clear of entry flag 2; see TRAIL_ON. clears entry flag 2 */
+    AFTER_CMD_TRAIL_ON = 0x100,
+    AFTER_CMD_TRAIL_OFF = 0x101,
     AFTER_CMD_CLEAR_TRAIL = 0x102,  /* target->count = 0 and target->writeIndex = 0 (the same fields as effAfterResetTrail: empties the history) */
     AFTER_CMD_FADE_START = 0x200,   /* when the fade delay is 0 and a duration is set: effAfterStartFade(duration / 30.0, target) */
-    AFTER_CMD_SET_FADE_DELAY = 0x201, /* Provisional name: the u16 operand is stored in the entry's delay: "fade" is assumed from AFTER_CMD_FADE_START's test of it. operand u16 stored in the entry's delay */
+    AFTER_CMD_SET_FADE_GATE = 0x201,
     AFTER_CMD_SET_FADE_DURATION = 0x202, /* operand u32 stored in the entry's duration (frames; / 30 = seconds at the fade start) */
-    AFTER_CMD_MODEL_SPACE = 0x400   /* Provisional name: entry flag 8 is read as "endpoints are already in model space" from one reader (AfPackUpdate). sets entry flag 8: AfPackUpdate then pushes the stored endpoint pair as is; without it each pair is transformed by the model matrix */
+    AFTER_CMD_DIRECT_ENDPOINTS = 0x400
 } AfterImageCommand;
 
 /* AfPackHeader::kind: the layout of the resource's section records. */
@@ -29,8 +29,8 @@ typedef enum AfPackKind
 /* EffAfterQueue::mode (the ribbon layout) and AfPackSection::mode. */
 typedef enum AfterRibbonLayout
 {
-    AFTER_RIBBON_STRIP = 0,    /* Provisional name: "strip" describes the 2n + 1 vertex count (a two-edge strip), not a retail name. sections * 2 + 1 vertices (a two-edge strip) */
-    AFTER_RIBBON_TRIPLE = 1,   /* Provisional name: "triple" describes the 3n + 6 vertex count (three edges), not a retail name. sections * 3 + 6 vertices with the third edge */
+    AFTER_RIBBON_STRIP = 0,
+    AFTER_RIBBON_TRIPLE = 1,
     AFTER_RIBBON_LAYOUT_2 = 2  /* Neutral name, the proposed AFTER_RIBBON_TRIPLE_B is low and not applied: it would be medium with the difference of layout 2 from layout 1 in effAfterCreateRibbon / RebuildTrailMesh (the vertex counts are equal). the same vertex count as TRIPLE; the difference is not read */
 } AfterRibbonLayout;
 

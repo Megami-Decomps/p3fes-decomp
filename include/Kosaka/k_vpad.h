@@ -65,7 +65,7 @@ void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
 
 /* Project a screen-space quad into the camera and convert a depth-buffer value. */
-void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 depth);
+void K_SceneDraw_ScreenQuadToView(RwV3d* vertices, f32 depth);
 f32 K_SceneDraw_DepthToViewZ(u32 depth);
 f32 K_VPad_GetMoveSpeed(void);
 
@@ -74,8 +74,7 @@ HCdvd* K_FldFBN_RequestFbn(u16 majorId, u16 minorId, s16 variant);
 u32 K_FldFBN_StartNpcModels(HCdvd* request, void** outFile, u16 majorId, u16 minorId, s16 variant);
 struct FieldNpcFileHeader;
 s32 K_FldFBN_PlaceNpcModels(HCdvd* request, struct FieldNpcFileHeader* file);
-/* Set while the talk tables supplied a model (K_FldFBN_StartNpcModels sets it; K_VPad_SaveFieldEditorNodes reads it). */
-// Provisional name: the name word 'gFldTalkModelSupplied' (role read from the writers / readers; an earlier proposal read it as 'talk model loaded'); the meaning of the editor's refusal is unknown
+/* Set while the talk tables supplied a model (K_FldFBN_StartNpcModels sets it; K_VPad_SerializeAndDiscardFieldEditorNodes reads it). */
 extern s32 gFldTalkModelSupplied;
 HCdvd* K_VPad_RequestHbn(u16 majorId, u16 minorId);
 HCdvd* K_VPad_RequestMap(u16 majorId, u16 minorId);
@@ -96,7 +95,7 @@ struct RpAtomic* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags);
 void K_SceneDraw_DestroyScreenQuads(struct RpAtomic* renderData);
 void K_SceneDraw_SetScreenQuadMaterial(struct RpAtomic* atomic, s32 quadIndex, struct RpMaterial* data);
 s32 effAfterHistoryIndex(const RuntimeInterpolation* work, s32 index);
-void effAfterFrameNormal(const RuntimeInterpolation* queue, s32 section, RwV3d* output);
+void effAfterSectionReferenceAxis(const RuntimeInterpolation* queue, s32 section, RwV3d* output);
 void* effAfterCreateRibbon(RuntimeInterpolation* work, void* ribbonMaterial);
 void effAfterDestroyTrail(RuntimeInterpolation* queue);
 f32 effAfterSideSegmentLength(const RuntimeInterpolation* history, s32 section, s32 side);

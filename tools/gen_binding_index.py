@@ -243,7 +243,7 @@ def executable(image, base, add):
             sizes.append((i, hex(va), *get(va + offset, f'{width}I')))
         add(name, 'row va ' + ('work_bytes copy_bytes' if width == 2 else 'bytes'), sizes)
     add('panel-sizes', 'kind va bytes', ((i, hex(0x6a1d10 + 4*i), n) for i, n in enumerate(get(0x6a1d10, '15I'))))
-    corners = base('sItfPnlChoiceFrameCorners')
+    corners = base('sItfPnlChoiceFrameSpriteOrigins')
     add('corners', 'row va x y', ((i, hex(corners + 4*i), *get(corners + 4*i, 'hh')) for i in range(8)))
     pairs = []
     for suffix in ('Normal', 'ThreeWayFirst', 'ThreeWaySecond'):
@@ -260,10 +260,10 @@ def executable(image, base, add):
             ('channels', None, 43, 8, 'B', 'record'),
             ('hit-cues', 'gBtlWeaponHitCues', 255, 2, 'h', 'sequence'),
             ('voice-gates', 'gMdlVoiceUnlockFlags', 11, 4, 'i', 'flag'),
-            ('swizzle', 'sFrFontRasterSwizzleTable', 128, 2, 'H', 'offset')):
+            ('swizzle', 'sFrFontRasterNibbleSwizzle', 128, 2, 'H', 'offset')):
         origin = base(table) if table else 0x5d4585
         add(name, 'row va ' + header, ((i, hex(origin + size*i), *get(origin + size*i, fmt)) for i in range(count)))
-    ids = get(base('gMdlNpcModelIds'), '190H')
+    ids = get(base('gMdlSeasonalNpcModelIds'), '190H')
     require(list(ids) == sorted(set(ids)), 'unsorted seasonal model IDs')
     add('seasonal', 'slot model day56 day57 day178 day179',
         ((i, model, *(f'n{model:05d}{"a" if 57 <= day <= 178 else "b"}.RMD' for day in (56, 57, 178, 179)))
@@ -276,7 +276,7 @@ def executable(image, base, add):
     flare = base('gEffectFlareEntries')
     add('flares', 'preset slot va factor_bits size_bits texture color',
         ((i // 13, i % 13, hex(flare + 16*i), *map(hex, get(flare + 16*i, '4I'))) for i in range(26)))
-    check_swizzle(get(base('sFrFontRasterSwizzleTable'), '128H'))
+    check_swizzle(get(base('sFrFontRasterNibbleSwizzle'), '128H'))
     palettes = base('sFrFontRasterPalettes')
     require(palettes + 9 * 64 == base('gFrFontTagHandlers'), 'palette extent')
     add('palettes', 'palette word va le32 b0 b1 b2 b3',

@@ -8,7 +8,7 @@
 
 See [AICALC #15](data-tables-battle.md#bank-12) (Journey) and [AICALC_F #15](data-tables-battle.md#bank-13) (Answer). Each holds 336 records. For an EC, the record starts at file offset `0x534 + 0xa4 × charId`; read the procedure at record `+2`. At file `0x5da` row 1 has procedure 0 in Journey, 197 in Answer. Zero selects the condition and weight tables. A positive procedure starts #17 by index, but the script can re-enter table selection through [COMM 117](#comm-100-199) ([:](../src/Battle/btlTarget.c#btlTargetAIPickAction..002d13c0:return)). For a PC, the script path uses #16 and looks up a name by character and tactic ([:](../src/Battle/btlAIScript.c#002c6f50:UNIT_GENUS_PC+genus..scrCreateTaskFromHeader)).
 
-**Example.** For 197 in Answer #17, directory row `0x25264` gives instruction index `0xc596`, so the first instruction is at `0x3fda4 + 4×0xc596 = 0x713fc`. First COMM at `0x71404` is [COMM 307](#comm-300-399) → `0x7b9c48` → `0x2d1490` (arity 1). Neither the presence of another instruction nor the static binding proves execution. See [:](../src/Script/scrTraceCode.c#0035ebf0:scrTraceCode) and [:](../src/Battle/btlAIScript.c#btlAICommandSetUnitAction).
+**Example.** For 197 in Answer #17, directory row `0x25264` gives instruction index `0xc596`, so the first instruction is at `0x3fda4 + 4×0xc596 = 0x713fc`. First COMM at `0x71404` is [COMM 307](#comm-300-399) → `0x7b9c48` → `0x2d1490` (arity 1). Neither the presence of another instruction nor the static binding proves execution. See [:](../src/Script/scrTraceCode.c#0035ebf0:scrExecuteUntilYieldOrStop) and [:](../src/Battle/btlAIScript.c#btlAICommandSetUnitAction).
 
 For PC Heal/Support, [follow CALL before searching COMM sites](modder-joins.md#heal-support).
 
@@ -289,13 +289,13 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 178 | 1 | 002ca340 | [`btlAICommandSideIdQueryMyGroup`](../src/Battle/btlAIScript.c#@002ca340) |
 | COMM 179 | 1 | 002ca3e0 | [`btlAICommandSideIdQueryMyHrec`](../src/Battle/btlAIScript.c#@002ca3e0) |
 | COMM 180 | 0 | 002cd4e0 | [`btlAICommandScriptPickAppointFromHead`](../src/Battle/btlAIScript.c#@002cd4e0) |
-| COMM 181 | 0 | 0035f7a0 | [`scrComuEndActiveLink`](../src/Script/scrComuCommand.c#@0035f7a0) |
+| COMM 181 | 0 | 0035f7a0 | [`scrComuRunScheduledSchoolScene`](../src/Script/scrComuCommand.c#@0035f7a0) |
 | COMM 182 | 7 | 003971a0 | [`evtCutinPlayKomaCommand`](../src/Event/mt_evtCutin.c#@003971a0) |
 | COMM 183 | 1 | 003973e0 | [`evtCutinEndKomaCommand`](../src/Event/mt_evtCutin.c#@003973e0) |
 | COMM 184 | 1 | 0038d980 | [`evtGetCutFlagCommand`](../src/Event/mt_evtMisc.c#@0038d980) |
 | COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#@003bd230) |
-| COMM 186 | 0 | 0035f210 | [`scrComuFindBestReverseLink`](../src/Script/scrComuCommand.c#@0035f210) |
-| COMM 187 | 0 | 0035f360 | [`scrComuFindBestForwardLink`](../src/Script/scrComuCommand.c#@0035f360) |
+| COMM 186 | 0 | 0035f210 | [`scrComuFindBestRomanceLinkSlot`](../src/Script/scrComuCommand.c#@0035f210) |
+| COMM 187 | 0 | 0035f360 | [`scrComuFindBestSeesGirlLinkSlot`](../src/Script/scrComuCommand.c#@0035f360) |
 | COMM 188 | 1 | 00424370 | [`Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE`](../src/Yajima/y_misc.c#@00424370) |
 | COMM 189 | 6 | 004243d0 | [`Y_Misc_ScrCmd_LMAP_SET_AVAILABLE_PLACES`](../src/Yajima/y_misc.c#@004243d0) |
 | COMM 190 | 0 | 00424470 | [`Y_Misc_ScrCmd_LMAP_REQUEST_QUIT`](../src/Yajima/y_misc.c#@00424470) |
@@ -336,16 +336,16 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 220 | 1 | 003603d0 | [`scrComuIsLinkBroken`](../src/Script/scrComuCommand.c#@003603d0) |
 | COMM 221 | 1 | 0035f680 | [`scrComuPrepareLinkEvent`](../src/Script/scrComuCommand.c#@0035f680) |
 | COMM 222 | 0 | 0035f730 | [`scrComuContinueEventSequence`](../src/Script/scrComuCommand.c#@0035f730) |
-| COMM 223 | 0 | 0035fdb0 | [`scrComuStartDayEventForLink`](../src/Script/scrComuCommand.c#@0035fdb0) |
+| COMM 223 | 0 | 0035fdb0 | [`scrComuPrepareTodayShoppingOffer`](../src/Script/scrComuCommand.c#@0035fdb0) |
 | COMM 224 | 1 | 0035ff80 | [`scrComuGetDayEventValue`](../src/Script/scrComuCommand.c#@0035ff80) |
-| COMM 225 | 1 | 00360020 | [`scrComuSetDayEventValue`](../src/Script/scrComuCommand.c#@00360020) |
+| COMM 225 | 1 | 00360020 | [`scrComuRegisterShoppingOrder`](../src/Script/scrComuCommand.c#@00360020) |
 | COMM 226 | 0 | 001c3880 | [`K_Cmd_GET_FIELD_OBJECT_ID`](../src/Kosaka/k_command.c#@001c3880) |
 | COMM 227 | 0 | 001c38b0 | [`K_Cmd_GET_FIELD_OBJECT_KIND`](../src/Kosaka/k_command.c#@001c38b0) |
 | COMM 228 | 0 | 001c39e0 | [`K_Cmd_GET_FIELD_OBJECT_TYPE`](../src/Kosaka/k_command.c#@001c39e0) |
 | COMM 229 | 0 | 001c3a70 | [`K_Cmd_GET_FIELD_OBJECT_TYPE_COPY`](../src/Kosaka/k_command.c#@001c3a70) |
 | COMM 230 | 0 | 001c3aa0 | [`K_Cmd_GET_FIELD_OBJECT_COUNT`](../src/Kosaka/k_command.c#@001c3aa0) |
-| COMM 231 | 0 | 001c3ad0 | [`K_Cmd_RESET_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3ad0) |
-| COMM 232 | 0 | 001c3b00 | [`K_Cmd_ADD_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3b00) |
+| COMM 231 | 0 | 001c3ad0 | [`K_Cmd_DESTROY_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3ad0) |
+| COMM 232 | 0 | 001c3b00 | [`K_Cmd_COLLECT_FIELD_OBJECT`](../src/Kosaka/k_command.c#@001c3b00) |
 | COMM 233 | 1 | 001c2b80 | [`K_Cmd_RESRC_MDL_ANIM_SYNC`](../src/Kosaka/k_command.c#@001c2b80) |
 | COMM 234 | 2 | 003604a0 | [`scrComuAddSocialLinkExp`](../src/Script/scrComuCommand.c#@003604a0) |
 | COMM 235 | 1 | 002c73e0 | [`btlAICommandScriptSetItemAction`](../src/Battle/btlAIScript.c#@002c73e0) |
@@ -367,7 +367,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 251 | 2 | 002ce170 | [`btlAICommandScriptHasSkillOfElement`](../src/Battle/btlAIScript.c#@002ce170) |
 | COMM 252 | 2 | 002ce210 | [`btlAICommandScriptHasCommandOfType`](../src/Battle/btlAIScript.c#@002ce210) |
 | COMM 253 | 1 | 002ce380 | [`btlAICommandSetTarget`](../src/Battle/btlAIScript.c#@002ce380) |
-| COMM 254 | 2 | 002ce440 | [`btlAICommandScriptGetUnitIdBySide`](../src/Battle/btlAIScript.c#@002ce440) |
+| COMM 254 | 2 | 002ce440 | [`btlAICommandScriptGetActionIdBySideAndCharId`](../src/Battle/btlAIScript.c#@002ce440) |
 | COMM 255 | 0 | 002ce4e0 | [`btlAICommandScriptPickLowestHpEc`](../src/Battle/btlAIScript.c#@002ce4e0) |
 | COMM 256 | 1 | 002ce5c0 | [`btlAICommandScriptFindWeakUnitId`](../src/Battle/btlAIScript.c#@002ce5c0) |
 | COMM 257 | 1 | 002ce6c0 | [`btlAICommandPickWeakCandidateGated`](../src/Battle/btlAIScript.c#@002ce6c0) |
@@ -381,7 +381,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 265 | 3 | 002cf7e0 | [`btlAICommandScriptFindSkillOfElement`](../src/Battle/btlAIScript.c#@002cf7e0) |
 | COMM 266 | 3 | 002cf890 | [`btlAICommandScriptFindItemOfElement`](../src/Battle/btlAIScript.c#@002cf890) |
 | COMM 267 | 3 | 002cf940 | [`btlAICommandScriptCollectSkills`](../src/Battle/btlAIScript.c#@002cf940) |
-| COMM 268 | 0 | 002cfeb0 | [`btlAICommandScriptFindSelectedOrRandomEcUnitId`](../src/Battle/btlAIScript.c#@002cfeb0) |
+| COMM 268 | 0 | 002cfeb0 | [`btlAICommandScriptFindSelectedOrRandomEcActionId`](../src/Battle/btlAIScript.c#@002cfeb0) |
 | COMM 269 | 1 | 002cffc0 | [`btlAICommandScriptFindElementTargetIsWeakTo`](../src/Battle/btlAIScript.c#@002cffc0) |
 | COMM 270 | 0 | 002d0150 | [`btlAICommandScriptFindHeadSelectedOrRandomEcUnitId`](../src/Battle/btlAIScript.c#@002d0150) |
 | COMM 271 | 0 | 002d0270 | [`btlAICommandScriptFindLowestHpEcWithAttackUnitId`](../src/Battle/btlAIScript.c#@002d0270) |
@@ -391,7 +391,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 275 | 0 | 002cf9f0 | [`btlAICommandScriptGetWeaponElement`](../src/Battle/btlAIScript.c#@002cf9f0) |
 | COMM 276 | 1 | 001c3c40 | [`K_Cmd_GET_AUX_DATA`](../src/Kosaka/k_command.c#@001c3c40) |
 | COMM 277 | 2 | 001c3c80 | [`K_Cmd_SET_AUX_DATA`](../src/Kosaka/k_command.c#@001c3c80) |
-| COMM 278 | 0 | 001c3a10 | [`K_Cmd_GET_FIELD_OBJECT_VARIANT`](../src/Kosaka/k_command.c#@001c3a10) |
+| COMM 278 | 0 | 001c3a10 | [`K_Cmd_GET_FIELD_OBJECT_EQUIPMENT_RANK`](../src/Kosaka/k_command.c#@001c3a10) |
 | COMM 279 | 2 | 001c2ff0 | [`K_Cmd_SET_HP`](../src/Kosaka/k_command.c#@001c2ff0) |
 | COMM 280 | 2 | 001c30f0 | [`K_Cmd_SET_SP`](../src/Kosaka/k_command.c#@001c30f0) |
 | COMM 281 | 1 | 001c2f20 | [`K_Cmd_REVIVE_FROM_DOWN`](../src/Kosaka/k_command.c#@001c2f20) |
@@ -405,7 +405,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 289 | 2 | 00360640 | [`scrComuSetLinkReversed`](../src/Script/scrComuCommand.c#@00360640) |
 | COMM 290 | 2 | 003606f0 | [`scrComuSetLinkBroken`](../src/Script/scrComuCommand.c#@003606f0) |
 | COMM 291 | 1 | 001c3df0 | [`K_Cmd_SET_MINIMAP_VISIBLE`](../src/Kosaka/k_command.c#@001c3df0) |
-| COMM 292 | 1 | 003607a0 | [`scrComuGetLinkArcana`](../src/Script/scrComuCommand.c#@003607a0) |
+| COMM 292 | 1 | 003607a0 | [`scrComuSetLinkSummaryMessageVars`](../src/Script/scrComuCommand.c#@003607a0) |
 | COMM 293 | 1 | 003608e0 | [`scrComuGetLinkEventKind`](../src/Script/scrComuCommand.c#@003608e0) |
 | COMM 294 | 2 | 00360990 | [`scrComuAdvanceRankUpSequence`](../src/Script/scrComuCommand.c#@00360990) |
 | COMM 295 | 1 | 00181c20 | [`clndScrCmd_SKIP_TIME_SLOTS`](../src/datCalendar.c#@00181c20) |
@@ -420,8 +420,8 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 |---|---|---|---|
 | COMM 300 | 0 | 002cba50 | [`btlAICommandScriptQueryDown`](../src/Battle/btlAIScript.c#@002cba50) |
 | COMM 301 | 0 | 002cbaa0 | [`btlAICommandScriptQuerySlip`](../src/Battle/btlAIScript.c#@002cbaa0) |
-| COMM 302 | 1 | 002cd8c0 | [`btlAICommandScriptSetUnitFlag10`](../src/Battle/btlAIScript.c#@002cd8c0) |
-| COMM 303 | 1 | 002cd940 | [`btlAICommandScriptSetUnitFlag20`](../src/Battle/btlAIScript.c#@002cd940) |
+| COMM 302 | 1 | 002cd8c0 | [`btlAICommandScriptSetKnockdownAllowed`](../src/Battle/btlAIScript.c#@002cd8c0) |
+| COMM 303 | 1 | 002cd940 | [`btlAICommandScriptSetStumbleAllowed`](../src/Battle/btlAIScript.c#@002cd940) |
 | COMM 304 | 0 | 001c3f60 | [`K_Cmd_GET_SUPPORT_MEMBER_COUNT`](../src/Kosaka/k_command.c#@001c3f60) |
 | COMM 305 | 1 | 001c3f90 | [`K_Cmd_GET_SUPPORT_MEMBER_ID`](../src/Kosaka/k_command.c#@001c3f90) |
 | COMM 306 | 1 | 001c3fe0 | [`K_Cmd_HAS_SUPPORT_MEMBER`](../src/Kosaka/k_command.c#@001c3fe0) |
@@ -436,7 +436,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 315 | 2 | 001c3d60 | [`K_Cmd_REPORT_MESSAGE_DONE`](../src/Kosaka/k_command.c#@001c3d60) |
 | COMM 316 | 1 | 001c4c50 | [`K_Cmd_PLAY_TRAEST_EFFECT_AND_WAIT`](../src/Kosaka/k_command.c#@001c4c50) |
 | COMM 317 | 1 | 002cd570 | [`btlAICommandScriptPickNotId`](../src/Battle/btlAIScript.c#@002cd570) |
-| COMM 318 | 0 | 002cda10 | [`btlAICommandScriptGetAffinityId`](../src/Battle/btlAIScript.c#@002cda10) |
+| COMM 318 | 0 | 002cda10 | [`btlAICommandScriptGetAffinityRowId`](../src/Battle/btlAIScript.c#@002cda10) |
 | COMM 319 | 0 | 002cd620 | [`btlAICommandScriptPickRnd`](../src/Battle/btlAIScript.c#@002cd620) |
 | COMM 320 | 0 | 002cfa40 | [`btlAICommandScriptPickLowestHpPc`](../src/Battle/btlAIScript.c#@002cfa40) |
 | COMM 321 | 1 | 00169330 | [`h_campTradeScrCmd_START_EQUIPMENT_SWAP`](../src/Camp/_h_camp_fr_status.c#@00169330) |
@@ -447,12 +447,12 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 326 | 0 | 0016eb80 | [`datScrCmd_SAVE_PARTY`](../src/Main/g_data.c#@0016eb80) |
 | COMM 327 | 0 | 0016ebe0 | [`datScrCmd_RESTORE_PARTY`](../src/Main/g_data.c#@0016ebe0) |
 | COMM 328 | 2 | 002ce2b0 | [`btlAICommandActorQueryMyNomal`](../src/Battle/btlAIScript.c#@002ce2b0) |
-| COMM 329 | 0 | 002d06e0 | [`btlAICommandScriptQueueBoss1A4Char115Scene`](../src/Battle/btlAIScript.c#@002d06e0) |
+| COMM 329 | 0 | 002d06e0 | [`btlAICommandScriptQueueBoss1A4Char115SceneAndWait`](../src/Battle/btlAIScript.c#@002d06e0) |
 | COMM 330 | 0 | 002d0720 | [`btlAICommandScriptQueueBoss1A4SceneB`](../src/Battle/btlAIScript.c#@002d0720) |
 | COMM 331 | 0 | 00360090 | [`scrComuFindDueDayEvent`](../src/Script/scrComuCommand.c#@00360090) |
-| COMM 332 | 0 | 00360110 | [`scrComuGetLinkProgressCount`](../src/Script/scrComuCommand.c#@00360110) |
-| COMM 333 | 0 | 00360250 | [`scrComuRestartLinkEvent`](../src/Script/scrComuCommand.c#@00360250) |
-| COMM 334 | 1 | 004244e0 | [`Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ITEMS`](../src/Yajima/y_misc.c#@004244e0) |
+| COMM 332 | 0 | 00360110 | [`scrComuFormatShoppingDeliveryItems`](../src/Script/scrComuCommand.c#@00360110) |
+| COMM 333 | 0 | 00360250 | [`scrComuClaimShoppingDelivery`](../src/Script/scrComuCommand.c#@00360250) |
+| COMM 334 | 1 | 004244e0 | [`Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ENTRIES`](../src/Yajima/y_misc.c#@004244e0) |
 | COMM 335 | 2 | 004245c0 | [`Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_ID`](../src/Yajima/y_misc.c#@004245c0) |
 | COMM 336 | 2 | 00424730 | [`Y_Misc_ScrCmd_GET_MEMBER_COLLECTED_ITEM_COUNT`](../src/Yajima/y_misc.c#@00424730) |
 | COMM 337 | 1 | 004249b0 | [`Y_Misc_ScrCmd_CLEAR_MEMBER_COLLECTED_ITEMS`](../src/Yajima/y_misc.c#@004249b0) |
@@ -461,7 +461,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 340 | 2 | 001c4d90 | [`K_Cmd_GET_SAVED_EQUIPMENT_RANK`](../src/Kosaka/k_command.c#@001c4d90) |
 | COMM 341 | 2 | 001c4df0 | [`K_Cmd_GET_SAVED_EQUIPMENT_ID`](../src/Kosaka/k_command.c#@001c4df0) |
 | COMM 342 | 1 | 001c4e50 | [`K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK`](../src/Kosaka/k_command.c#@001c4e50) |
-| COMM 343 | 3 | 002d03e0 | [`btlAICommandScriptFindLowestHpPcInRangeUnitId`](../src/Battle/btlAIScript.c#@002d03e0) |
+| COMM 343 | 3 | 002d03e0 | [`btlAICommandScriptFindLowestHpPcInRangeActionId`](../src/Battle/btlAIScript.c#@002d03e0) |
 | COMM 344 | 2 | 002ca480 | [`btlAICommandOppSideIdQueryMyHp`](../src/Battle/btlAIScript.c#@002ca480) |
 | COMM 345 | 2 | 002ca590 | [`btlAICommandOppSideIdQueryMyMp`](../src/Battle/btlAIScript.c#@002ca590) |
 | COMM 346 | 2 | 002ca6a0 | [`btlAICommandOppSideIdQueryMyLvO`](../src/Battle/btlAIScript.c#@002ca6a0) |
@@ -479,16 +479,16 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 358 | 2 | 001c4700 | [`K_Cmd_CREATE_FLD_MDL_SYNC`](../src/Kosaka/k_command.c#@001c4700) |
 | COMM 359 | 2 | 001c4990 | [`K_Cmd_SET_FLD_MDL_OVERLAY`](../src/Kosaka/k_command.c#@001c4990) |
 | COMM 360 | 2 | 001c5340 | [`K_Cmd_PLAY_COMMON_SE`](../src/Kosaka/k_command.c#@001c5340) |
-| COMM 361 | 0 | 001c3950 | [`K_Cmd_GET_FIELD_OBJECT_ACTIVE`](../src/Kosaka/k_command.c#@001c3950) |
+| COMM 361 | 0 | 001c3950 | [`K_Cmd_GET_FIELD_OBJECT_MODEL_INDEX`](../src/Kosaka/k_command.c#@001c3950) |
 | COMM 362 | 0 | 00425020 | [`Y_Misc_ScrCmd_START_STRATUM_PARTS`](../src/Yajima/y_misc.c#@00425020) |
 | COMM 363 | 0 | 00425070 | [`Y_Misc_ScrCmd_WAIT_STRATUM_PARTS`](../src/Yajima/y_misc.c#@00425070) |
 | COMM 364 | 1 | 004250b0 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT_COUNT`](../src/Yajima/y_misc.c#@004250b0) |
 | COMM 365 | 3 | 004250e0 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SLOT`](../src/Yajima/y_misc.c#@004250e0) |
 | COMM 366 | 2 | 00425190 | [`Y_Misc_ScrCmd_STRATUM_CFG_ADD_ENTRY`](../src/Yajima/y_misc.c#@00425190) |
 | COMM 367 | 2 | 00425220 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_SELECTION`](../src/Yajima/y_misc.c#@00425220) |
-| COMM 368 | 1 | 00425270 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK`](../src/Yajima/y_misc.c#@00425270) |
+| COMM 368 | 1 | 00425270 | [`Y_Misc_ScrCmd_STRATUM_CFG_SET_TRANSITION_TARGET_BLOCK`](../src/Yajima/y_misc.c#@00425270) |
 | COMM 369 | 1 | 001faea0 | [`brfEvolvePartyPersonaCommand`](../src/Main/Battle/Result/br_friend.c#@001faea0) |
-| COMM 370 | 0 | 00360ab0 | [`scrComuReadNameResult`](../src/Script/scrComuCommand.c#@00360ab0) |
+| COMM 370 | 0 | 00360ab0 | [`scrComuHasInvitationCandidates`](../src/Script/scrComuCommand.c#@00360ab0) |
 | COMM 371 | 1 | 001c5600 | [`K_Cmd_IS_FOLLOWER_IN_BATTLE`](../src/Kosaka/k_command.c#@001c5600) |
 | COMM 372 | 0 | 001c5670 | [`K_Cmd_GET_ENCOUNTER_RESULT`](../src/Kosaka/k_command.c#@001c5670) |
 | COMM 373 | 1 | 002d0760 | [`btlAICommandScriptSetBossSpecialAction`](../src/Battle/btlAIScript.c#@002d0760) |
@@ -537,7 +537,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 411 | 1 | 002cec30 | [`btlAICommandScriptFindOppWithoutHojoUnitId`](../src/Battle/btlAIScript.c#@002cec30) |
 | COMM 412 | 0 | 002ced60 | [`btlAICommandScriptFindHighestLevelOppUnitId`](../src/Battle/btlAIScript.c#@002ced60) |
 | COMM 413 | 0 | 002d0cb0 | [`btlScrCmdGetEncounterFlag20`](../src/Battle/btlTarget.c#@002d0cb0) |
-| COMM 414 | 3 | 00360c50 | [`scrComuPlayCue`](../src/Script/scrComuCommand.c#@00360c50) |
+| COMM 414 | 3 | 00360c50 | [`scrComuControlEventAdx`](../src/Script/scrComuCommand.c#@00360c50) |
 | COMM 415 | 4 | 004253d0 | [`Y_Misc_ScrCmd_SET_SMAP_MARKER`](../src/Yajima/y_misc.c#@004253d0) |
 | COMM 416 | 0 | 001c3990 | [`K_Cmd_GET_FIELD_OBJECT_PARAM`](../src/Kosaka/k_command.c#@001c3990) |
 | COMM 417 | 0 | 00424f10 | [`Y_Misc_ScrCmd_GET_OPENED_BOX_KIND`](../src/Yajima/y_misc.c#@00424f10) |
@@ -548,7 +548,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 422 | 1 | 004255d0 | [`Y_Misc_ScrCmd_FREEZE_TIME_LIMIT`](../src/Yajima/y_misc.c#@004255d0) |
 | COMM 423 | 0 | 00425640 | [`Y_Misc_ScrCmd_GET_TIME_LIMIT_SECONDS`](../src/Yajima/y_misc.c#@00425640) |
 | COMM 424 | 1 | 00360cf0 | [`scrComuStartEntryList`](../src/Script/scrComuCommand.c#@00360cf0) |
-| COMM 425 | 0 | 00360d40 | [`scrComuGetPersonaSkills`](../src/Script/scrComuCommand.c#@00360d40) |
+| COMM 425 | 0 | 00360d40 | [`scrComuFormatNextPersonaAndInnateSkills`](../src/Script/scrComuCommand.c#@00360d40) |
 | COMM 426 | 1 | 0010be60 | [`H_SfdPlayCmd_CALL_MOVIE`](../src/h_sfdply.c#@0010be60) |
 | COMM 427 | 0 | 0010bf40 | [`H_SfdPlayCmd_MOVIE_SYNC`](../src/h_sfdply.c#@0010bf40) |
 | COMM 428 | 2 | 001c4b30 | [`K_Cmd_RESRC_MDL_SET_COLLIS_RADIUS`](../src/Kosaka/k_command.c#@001c4b30) |
@@ -568,7 +568,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 442 | 0 | 002d12a0 | [`btlScrCmdHidePartyPanels`](../src/Battle/btlTarget.c#@002d12a0) |
 | COMM 443 | 1 | 002cd690 | [`btlAICommandScriptPickHojo`](../src/Battle/btlAIScript.c#@002cd690) |
 | COMM 444 | 1 | 002cd740 | [`btlAICommandScriptPickNotHojo`](../src/Battle/btlAIScript.c#@002cd740) |
-| COMM 445 | 2 | 002d12e0 | [`btlScrCmdIsPlayingActionUnit`](../src/Battle/btlTarget.c#@002d12e0) |
+| COMM 445 | 2 | 002d12e0 | [`btlScrCmdPlayingActorMatchesCharId`](../src/Battle/btlTarget.c#@002d12e0) |
 | COMM 446 | 2 | 002cbfd0 | [`btlAICommandSideSwitchQueryAnalyze`](../src/Battle/btlAIScript.c#@002cbfd0) |
 | COMM 447 | 0 | 0045eaf0 | [`Y_TimeLimit_CreateMNameEntryTask`](../src/Yajima/y_timeLimit.c#@0045eaf0) |
 | COMM 448 | 0 | 0045eba0 | [`Y_TimeLimit_IsMNameEntryDone`](../src/Yajima/y_timeLimit.c#@0045eba0) |
@@ -582,7 +582,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 456 | 1 | 002cdda0 | [`btlAICommandScriptCountOwnHp`](../src/Battle/btlAIScript.c#@002cdda0) |
 | COMM 457 | 0 | 002cde10 | [`btlAICommandScriptAverageOwnLevel`](../src/Battle/btlAIScript.c#@002cde10) |
 | COMM 458 | 0 | 002cde60 | [`btlAICommandScriptAverageOppLevel`](../src/Battle/btlAIScript.c#@002cde60) |
-| COMM 459 | 1 | 002cded0 | [`btlAICommandScriptGetSkillElement`](../src/Battle/btlAIScript.c#@002cded0) |
+| COMM 459 | 1 | 002cded0 | [`btlAICommandScriptGetEffectiveSkillElement`](../src/Battle/btlAIScript.c#@002cded0) |
 | COMM 460 | 1 | 002cef10 | [`btlAICommandScriptFindHighestLevelNomalUnitId`](../src/Battle/btlAIScript.c#@002cef10) |
 | COMM 461 | 1 | 002cf070 | [`btlAICommandScriptFindRandomHealthyNomalUnitId`](../src/Battle/btlAIScript.c#@002cf070) |
 | COMM 462 | 1 | 002cf1d0 | [`btlAICommandScriptFindHighestLevelImmuneUnitId`](../src/Battle/btlAIScript.c#@002cf1d0) |
@@ -616,7 +616,7 @@ BF supplies instructions. At [:](../src/Script/scrTraceCode.c#savedPc+scr~1/2..0
 | COMM 490 | 1 | 001c48f0 | [`Cmd_CreateModelResource`](../src/Kosaka/k_command.c#@001c48f0) |
 | COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#@00188510) |
 | COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossPersonaId`](../src/Battle/btlAIScript.c#@002d0970) |
-| COMM 493 | 2 | 002cd9c0 | [`btlAICommandScriptSetCommandOverride`](../src/Battle/btlAIScript.c#@002cd9c0) |
+| COMM 493 | 2 | 002cd9c0 | [`btlAICommandScriptSetItemDropOverride`](../src/Battle/btlAIScript.c#@002cd9c0) |
 | COMM 494 | 0 | 0017fd30 | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#@0017fd30) |
 | COMM 495 | 1 | 0035fd00 | [`scrComuGetEquippedPersonaStat`](../src/Script/scrComuCommand.c#@0035fd00) |
 | COMM 496 | 0 | 0035fd80 | [`scrComuGetEquippedPersonaId`](../src/Script/scrComuCommand.c#@0035fd80) |

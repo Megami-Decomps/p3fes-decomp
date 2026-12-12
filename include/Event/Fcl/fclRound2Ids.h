@@ -7,7 +7,7 @@ typedef enum FclCmbEffItemKind {
     FCLCMBEFF_ITEM_MESH          = 2,
     FCLCMBEFF_ITEM_MODEL         = 3,
     FCLCMBEFF_ITEM_PANEL_SET     = 4,
-    FCLCMBEFF_ITEM_CARD_RESOURCE = 5, // Provisional name: the object participates in gcResInit, but its exact resource ownership is unclear
+    FCLCMBEFF_ITEM_CARD_RESOURCE = 5,
     FCLCMBEFF_ITEM_PANEL         = 6,
     FCLCMBEFF_ITEM_SCENE         = 0x40
 } FclCmbEffItemKind;
@@ -15,21 +15,21 @@ typedef enum FclCmbEffItemKind {
 /* Fusion script handler indices in the dispatch table of fclCmbEffRunScript. */
 typedef enum FclCmbEffCmdId {
     FCLCMBEFF_CMD_SET_ITEM_FLAGS      = 1,
-    FCLCMBEFF_CMD_START_ITEM          = 2, // Provisional name: the same handler starts effects, fades meshes and controls psModel visibility
+    FCLCMBEFF_CMD_UPDATE_ITEM_STATE          = 2,
     FCLCMBEFF_CMD_SET_POSITION        = 3,
     FCLCMBEFF_CMD_SET_ROTATION        = 4,
     FCLCMBEFF_CMD_SET_FOV             = 5,
     FCLCMBEFF_CMD_MOVE                = 6,
     FCLCMBEFF_CMD_ROTATE              = 7,
     FCLCMBEFF_CMD_PLAY_ANIMATION      = 8,
-    FCLCMBEFF_CMD_SET_MODEL_ICON      = 9, // Provisional name: only the accident script uses this handler, and the icon was not observed
-    FCLCMBEFF_CMD_PLACE_RESULT_MODEL  = 10, // Provisional name: unused by retail scripts; placement is inferred from the transforms
-    FCLCMBEFF_CMD_PLAY_RESULT_ANIM    = 11, // Provisional name: the result model animation is read from code but was not observed
+    FCLCMBEFF_CMD_SET_MODEL_ICON      = 9,
+    FCLCMBEFF_CMD_PLACE_MODEL_FROM_RESULT_PARAMS  = 10,
+    FCLCMBEFF_CMD_PLAY_RESULT_ANIM    = 11,
     FCLCMBEFF_CMD_PLAY_SOUND          = 12,
     FCLCMBEFF_CMD_FADE                = 13,
-    FCLCMBEFF_CMD_ABORT               = 14, // Provisional name: unused by retail scripts; the abort behavior is inferred from the pool flag
+    FCLCMBEFF_CMD_CLEAR_ACTIVE_COMMANDS               = 14,
     FCLCMBEFF_CMD_FINISH              = 15,
-    FCLCMBEFF_CMD_FINISH_WHEN_IDLE    = 16, // Provisional name: inferred waiting behavior, not observed at runtime
+    FCLCMBEFF_CMD_FINISH_WHEN_IDLE    = 16,
     FCLCMBEFF_CMD_LOAD_SCENE_CAMERA   = 17,
     FCLCMBEFF_CMD_FADE_PSMODEL        = 18,
     FCLCMBEFF_CMD_TILT_PANEL_RING     = 19,
@@ -70,9 +70,9 @@ typedef enum FclShopMode {
     FCL_SHOP_PHARMACY     = 2,
     FCL_SHOP_SCHOOL_STORE = 3,
     FCL_SHOP_ANTIQUES     = 4,
-    FCL_SHOP_SOUVENIR     = 5, // Provisional name: pack label only; the shop was not visited in the probe routes
-    FCL_SHOP_LOT          = 6, // Provisional name: pack label only; the shop was not visited in the probe routes
-    FCL_SHOP_VELVET_ROOM  = 7, // Provisional name: this script mode delegates to the fusion sequence; the broader facility scope is unverified
+    FCL_SHOP_SOUVENIR     = 5,
+    FCL_SHOP_LOT          = 6,
+    FCL_SHOP_VELVET_ROOM  = 7,
     FCL_SHOP_ELIZABETH    = 8
 } FclShopMode;
 
@@ -105,29 +105,29 @@ typedef enum FclShopItemCategory {
 } FclShopItemCategory;
 
 /* Packed FclShopItem.attrs, built by fclShopPackItemAttrs. */
-#define FCL_SHOP_ATTR_KIND_MASK     0x00ff // Provisional name: the low byte is used as an icon and a sort key; its full subtype mapping is unknown
-#define FCL_SHOP_ATTR_CATEGORY_MASK 0x0f00 // Provisional name: equipment categories are mapped; the non-equipment subtypes are not fully decoded
-#define FCL_SHOP_ATTR_EQUIPMENT     0x1000 // Provisional name: the threshold includes equipment-like records; not all category-mask bits are decoded
-#define FCL_SHOP_ATTR_UPPER_KIND    0x2000 // Provisional name: set for database bits 8..15; the use of this marker is unclear
-#define FCL_SHOP_ATTR_NON_EQUIPMENT 0x4000 // Provisional name: set outside the equipment-like threshold; not all represented record types are known
+#define FCL_SHOP_ATTR_KIND_MASK     0x00ff
+#define FCL_SHOP_ATTR_CATEGORY_MASK 0x0f00
+#define FCL_SHOP_ATTR_EQUIPMENT     0x1000
+#define FCL_SHOP_ATTR_UPPER_KIND    0x2000
+#define FCL_SHOP_ATTR_NON_EQUIPMENT 0x4000
 
 /* FclShopListNode.flags. The similar FclShopSlotNode flag 0x100 is not part of this word's naming. */
-#define FCL_SHOP_ROW_HIGHLIGHT     0x01 // Provisional name: enables the alternate drawing style; not all uses are selection highlights
-#define FCL_SHOP_ROW_ON_SALE       0x02 // Provisional name: denotes sale styling; behavior outside the buy list was not observed
-#define FCL_SHOP_ROW_SALE_30       0x04 // Provisional name: rate read from the pricing logic; sale tag not independently observed
-#define FCL_SHOP_ROW_SALE_50       0x08 // Provisional name: rate read from the pricing logic; sale tag not independently observed
-#define FCL_SHOP_ROW_DIM           0x10 // Provisional name: indicates dim rendering and can gate eligibility; exact scope varies by list
-#define FCL_SHOP_ROW_LIMIT_REACHED 0x20 // Provisional name: set on a stock limit path; all causes of the marker are not confirmed
-#define FCL_SHOP_ROW_CURRENT       0x40 // Provisional name: marks a current equipment row; not all setters were observed
+#define FCL_SHOP_ROW_HIGHLIGHT     0x01
+#define FCL_SHOP_ROW_ON_SALE       0x02
+#define FCL_SHOP_ROW_SALE_30       0x04
+#define FCL_SHOP_ROW_SALE_50       0x08
+#define FCL_SHOP_ROW_DIM           0x10
+#define FCL_SHOP_ROW_LIMIT_REACHED 0x20
+#define FCL_SHOP_ROW_CURRENT       0x40
 #define FCL_SHOP_ROW_NEW           0x80
 
 /* FclBankSlot.flags. fclBankManagerGetShownInfo queries the shown bit; debug output names CLOSE and END. */
 #define FCL_BANK_USED         0x001
 #define FCL_BANK_PENDING      0x002
-#define FCL_BANK_READY        0x004 // Provisional name: marks the post-request state; not every transition into it was traced
-#define FCL_BANK_SHOWN        0x008 // Provisional name: queried as shown, but can persist during a close transition
-#define FCL_BANK_SHARED_OWNER 0x020 // Provisional name: used in owner-sharing logic; which callers rely on it is not fully traced
-#define FCL_BANK_CHANNEL1      0x100 // Provisional name: separates the two variants; exact mapping outside the shown-info query is unclear
+#define FCL_BANK_READY        0x004
+#define FCL_BANK_SHOWN        0x008
+#define FCL_BANK_SHARED_OWNER 0x020
+#define FCL_BANK_CHANNEL1      0x100
 #define FCL_BANK_CLOSE         0x400
 #define FCL_BANK_END           0x800
 

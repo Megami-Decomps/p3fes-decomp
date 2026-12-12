@@ -22,7 +22,7 @@
 #define BTLUNIT_FLAG2_UNK01  (1 << 0)  // 0x01
 #define BTLUNIT_FLAG2_UPDATE (1 << 1)  // 0x02
 #define BTLUNIT_FLAG2_DIRTY  (1 << 2)  // 0x04
-#define BTLUNIT_FLAG2_REUSE_MODEL 0x8 // Provisional name: No isolating read; may mark registration or borrowed ownership.
+#define BTLUNIT_FLAG2_REUSE_MODEL 0x8
 
 #define BTLUNIT_FLAG3_DEAD   (1 << 0) // 0x01
 #define BTLUNIT_FLAG3_UNK02  (1 << 1) // 0x02
@@ -35,9 +35,9 @@
 #define BTLUNIT_FLAG3_UNK800 (1 << 11) // 0x800
 #define BTLUNIT_FLAG3_NOROT  (1 << 13) // 0x2000
 #define BTLUNIT_FLAG3_UNK400 (1 << 10) // 0x400
-#define BTLUNIT_FLAG3_SKIP_DEATH_FADE 0x100 // Provisional name: Both already-queued and boss override contexts suppress the sequence.
-#define BTLUNIT_FLAG3_USE_REACTION_22 0x80 // Provisional name: May be actor-specific, no generic reaction description established.
-#define BTLUNIT_FLAG3_USE_REVIVE_ANIM_19 0x200 // Provisional name: Animation remapping by boss and other tests may broaden scope.
+#define BTLUNIT_FLAG3_SKIP_DEATH_FADE 0x100
+#define BTLUNIT_FLAG3_USE_REACTION_22 0x80
+#define BTLUNIT_FLAG3_USE_REVIVE_ANIM_19 0x200
 
 #define BTLUNIT_MOVEMENTFLAGS_MOVE   (1 << 0) // 0x01
 #define BTLUNIT_MOVEMENTFLAGS_ROTATE (1 << 1) // 0x02
@@ -99,7 +99,7 @@ typedef struct BtlUnitAnimInfo
     s16 frameCount; // 0x00. Animation length in frames: btlUnitGetAnimFrameCount divides it by scale * speedPercent / 100; the hold-at-end animations (animFlags 4) copy it to holdStartFrame
     s16 speedPercent;
     s16 holdFrames;
-    s16 reachOffset; // Provisional name: one reader (btlUnitGetAnimReach) carries the reading and the unit of the value is inferred
+    s16 reachOffset;
     s16 blendFrames;
 } BtlUnitAnimInfo;
 typedef char BtlUnitAnimInfoSizeCheck[(sizeof(BtlUnitAnimInfo) == 0x0a) ? 1 : -1];
@@ -169,7 +169,7 @@ struct BtlUnit
     s16 holdFramesLeft;           // 0x9dc
     u8 unkData6b[0x02];
     s16 idleAnimId;               // 0x9e0. Animation the unit returns to when a one-shot animation ends; btlUnitUpdateIdleAnimFromStatus picks it from the unit's state (0 normal, 3 bad status, 9 down, 0x11 low HP, 0x12 dead)
-    s16 pendingBlendFrames;                  // 0x9e2 // Provisional name: three readers use it and whether the value is a frame count or a countdown is read, not traced
+    s16 pendingBlendFrames;                  // 0x9e2
     f32 idleAnimSpeed;            // 0x9e4. Speed idleAnimId is replayed at (the speed argument of btlUnitAnimate)
     s8 idleAnimMode;              // 0x9e8. Mode idleAnimId is replayed with (the mode argument of btlUnitAnimate)
     u8 unkData6c[0x03];
@@ -236,15 +236,15 @@ typedef enum BtlUnitColorFadeFlag
 } BtlUnitColorFadeFlag;
 
 #define BTLUNIT_COLORFADE_RGB_THEN_ALPHA 2
-#define BTLUNIT_COLORFADE_PARALLEL_3 0x3 // Provisional name: Both use parallel interpolation; no independent evidence that mode 4 holds the result.
-#define BTLUNIT_COLORFADE_PARALLEL_4 0x4 // Provisional name: Both use parallel interpolation; no independent evidence that mode 4 holds the result.
+#define BTLUNIT_COLORFADE_PARALLEL_3 0x3
+#define BTLUNIT_COLORFADE_PARALLEL_4 0x4
 
 /* datGetPersonaModelKind, not the model load packet flags. */
 #define BTL_PERSONA_MODEL_CLEAR_SPECIAL_TRANSPARENCY 0x4
 
 typedef enum BtlUnitCueLoadFlag
 {
-    BTLUNIT_CUE_LOAD_DEFER_REQUEST = 0x10, // Provisional name: Whether the work starts with state 0 is assumed, not traced.
+    BTLUNIT_CUE_LOAD_DEFER_REQUEST = 0x10,
 } BtlUnitCueLoadFlag;
 
 /* Model setup packet flags, not the enclosing BtlPacket flags. */
@@ -257,7 +257,7 @@ typedef enum BtlUnitModelLoadFlag
     BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME = 0x20,
     BTLUNIT_MODEL_LOAD_ADD_OBSTACLE = 0x40,
     BTLUNIT_MODEL_LOAD_ZERO_SHADOW_ALPHA = 0x100,
-    BTLUNIT_MODEL_LOAD_DEFER_REQUEST = 0x10, // Provisional name: The deferred request path has not been observed with both cold and preloaded models.
+    BTLUNIT_MODEL_LOAD_DEFER_REQUEST = 0x10,
 } BtlUnitModelLoadFlag;
 
 /* SNAP applies to both turns. Only ordinary Rotate uses bit 0x20 for the opposing formation focus. */
@@ -274,7 +274,7 @@ typedef enum BtlUnitRotateFlag
 typedef enum
 {
     BTLUNIT_ANIM_FLAG_RESNULLIFIED = 0x1, /* set while the resistance-nullified animation packet runs */
-    BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH = 0x8, // Provisional name: The bit skips automatic movement animation switching, but other consumers may impose additional conditions.
+    BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH = 0x8,
     BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for the modes that chain animations 7 and 15) */
 } BtlUnitAnimFlag;
 
@@ -304,7 +304,7 @@ typedef enum
 
     BTLUNIT_ANIM_REVIVE = 19,
     BTLUNIT_ANIM_WIN = 20,
-    BTLUNIT_ANIM_GET_UP = 0xa, // Provisional name: Other users such as btlAction.c:2200 may recover from a different pose.
+    BTLUNIT_ANIM_GET_UP = 0xa,
     BTLUNIT_ANIM_MAX = 26
 } BtlUnitAnim;
 

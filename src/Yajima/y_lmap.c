@@ -36,7 +36,7 @@ enum YLmapMenuState {
     Y_LMAP_MENU_PLACE_SPRITES = 4,
     Y_LMAP_MENU_SELECT = 5,
     Y_LMAP_MENU_COLLAPSE_TO_SELECTION = 6,
-    Y_LMAP_MENU_SELECTION_RELEASED = 10, // Provisional name: The menu parks at 10 after the selection is released; resumption and any other entry paths are unverified.
+    Y_LMAP_MENU_CONFIRMATION_CLEARED = 10,
     Y_LMAP_MENU_DRAW_COLLAPSED = 12,
     Y_LMAP_MENU_STOP = 13,
 };
@@ -52,7 +52,7 @@ enum YLmapProcState {
     Y_LMAP_PROC_WAIT_CHILDREN = 8,
     Y_LMAP_PROC_WAIT_FADE = 9,
     Y_LMAP_PROC_SELECT_PLACE = 10,
-    Y_LMAP_PROC_ADVANCE_TO_ROUTE_WAIT = 11, // Provisional name: No separate route-start operation occurs in 11. Its timing function between dispatch and first poll is uncertain.
+    Y_LMAP_PROC_ADVANCE_TO_ROUTE_WAIT = 11,
     Y_LMAP_PROC_WAIT_ROUTE_SCRIPT = 12,
     Y_LMAP_PROC_BEGIN_QUIT = 14,
     Y_LMAP_PROC_DONE = 15,
@@ -149,7 +149,7 @@ void Y_Misc_InitScrCmdState(void);
 KwlnTask* Y_Misc_CreateLMapMenuProcTask(KwlnTask* parent, s8 slot0, s8 slot1, s8 slot2, s8 slot3, s8 slot4, s8 slot5, s8 location);
 s8 Y_Misc_GetLMapMenuSelectedPlace(KwlnTask* task);
 s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task);
-void Y_Misc_ReleaseLMapMenuSelection(KwlnTask* task);
+void Y_Misc_ParkLMapMenuAfterRoute(KwlnTask* task);
 s32 Y_Misc_IsLMapMenuReady(KwlnTask* task);
 void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId);
 void Y_Misc_StartLMapMenuSlideIn(KwlnTask* task);
@@ -303,7 +303,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 }
                 else
                 {
-                    Y_Misc_ReleaseLMapMenuSelection(work->menuTask);
+                    Y_Misc_ParkLMapMenuAfterRoute(work->menuTask);
                 }
             }
             break;
@@ -786,7 +786,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     {
                         work->selected = work->count - 1;
                     }
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN) != 0)
                 {
@@ -798,7 +798,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                     {
                         work->selected = 0;
                     }
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 }
                 else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CROSS) != 0)
                 {
@@ -807,7 +807,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
                         work->entry[i].value = 0;
                     }
                     work->state = 6;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
             }
             Y_Misc_PlaceLMapMenuSprites(task);
@@ -859,7 +859,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
         case 7:
         case 8:
         case 9:
-        case Y_LMAP_MENU_SELECTION_RELEASED:
+        case Y_LMAP_MENU_CONFIRMATION_CLEARED:
         case 11:
             break;
     }
@@ -1004,9 +1004,8 @@ s8 Y_Misc_IsLMapMenuPlaceChosen(KwlnTask* task)
     return state == 0xc;
 }
 
-// Provisional name: 'Release': resets the entries (value = 0) and parks the menu in state 10 after a place's script ended; never ran standalone
 // FUN_00423BA0
-void Y_Misc_ReleaseLMapMenuSelection(KwlnTask* task)
+void Y_Misc_ParkLMapMenuAfterRoute(KwlnTask* task)
 {
     YLmapMenuWork* work;
     YLmapMenuEntry* entry;
@@ -1145,9 +1144,8 @@ void Y_Misc_StartLMapMenuSlideIn(KwlnTask* task)
     ((YLmapMenuWork*)task->workData)->slideInStarted = 1;
 }
 
-// Provisional name: 'GetCenteredOffset' fits mode 2 only: the function holds three centring conventions selected by `mode`
 // FUN_00423FE0
-YajimaVec2 Y_Misc_GetCenteredOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 boxWidth, s16 boxHeight)
+YajimaVec2 Y_Misc_GetCenteringOffset(s8 mode, s16 areaWidth, s16 areaHeight, s16 boxWidth, s16 boxHeight)
 {
     YajimaVec2 result;
 

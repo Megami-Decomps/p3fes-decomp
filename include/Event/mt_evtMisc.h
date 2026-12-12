@@ -4,11 +4,11 @@
 #include "Utils.h"
 #include "Event/mt_evtNode.h"
 u32 evtGetCutFlag(s32 index);
-void evtEaseClipboardCopy(u32 kind, const EvtChildNode* child); /* copies a child into the easing clipboard */
-void evtEaseClipboardPaste(s32 kind, EvtChildNode* child);       /* pastes the clipboard into a child of the same kind */
+void evtCopyChildToClipboard(u32 kind, const EvtChildNode* child); /* copies a child into the easing clipboard */
+void evtPasteControlCameraClipboard(s32 kind, EvtChildNode* child);       /* pastes the clipboard into a child of the same kind */
 u32 evtChildHasPathBlock(EvtChildNode* child);
 u32 evtSlotTableIdle(void);
-void evtDrawResourceAxes(void);
+void evtDrawType08ResourceAxes(void);
 void evtResourceBackupRestore(EvtEventWork* work);
 void evtChildTemplateFree(void);
 ResrcMenuPayload* evtLightBurstSaveRow(EvtMenuRow* rows, ResrcMenuPayload* res, s32 index);
@@ -20,7 +20,7 @@ void sceneLightSlotSet(s32 slotIndex, s32 mode, Resrc* resource, f32* secondColo
 u32 evtGetCutFlagCommand(void);
 void evtResourceBackupSave(EvtEventWork* work);
 void evtGetCameraFlatAxes(RwV3d* atOut, RwV3d* rightOut);
-void evtClearQueuedSounds(EvtEventWork *work);
+void evtResetQueuedSoundCount(EvtEventWork *work);
 u32 evtGetCameraMode(EvtEventWork* work);
 void* evtAllocPooled(s32 size, s32 pool); // event allocation: RwCalloc plus per-pool accounting
 void evtFreePooled(void* ptr, s32 pool, s32 size);

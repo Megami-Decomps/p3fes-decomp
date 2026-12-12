@@ -10,11 +10,11 @@
 // The call at 0x3633d8 (evtMainPlayInstantChild, ADX_BGM mode 1) loads $a0 (the evtGetMajorNo result) and $a1 (the s16 payload at +0x12)
 // before the jal and ignores the result. `id` is s32, not s16: an s16 parameter makes mwcc narrow the argument at the call
 // (evtMainPlayInstantChild nd 91 -> 99).
-s32 mtMiscAdxBgmMode1ReturnZero(s32 majorNo, s32 id);
+s32 mtMiscAdxBgmFadeInReturnZero(s32 majorNo, s32 id);
 
 // Event node sound-effect start: the first argument is the node's sound handle (retail callers pass it as a plain 32-bit word and the
 // stub ignores it), `id` selects the effect and `slot` the sound channel.
-u32 mtMiscPlayEventAdx(u32 handle, int id, s16 slot);
+u32 mtMiscPlayOrStopEventAdx(u32 handle, int id, s16 slot);
 
 // Builds the three file paths of an event number/part pair (retail: pm1, pm2 and pm3 files).
 void evtPMBuildHddFilePaths(int eventNo, int partNo, char* pm1Path, char* pm2Path, char* pm3Path);
@@ -28,8 +28,8 @@ void mtMiscCreateEventDrawTasks(KwlnTask* parent);
 void* mtMiscUpdateKomaManagerTask(KwlnTask* task);
 void mtMiscDestroyKomaManagerTask(KwlnTask* task);
 void mtMiscCreateKomaManagerTask(KwlnTask* parent);
-void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 bgmNo);
-void mtMiscRequestResourceAxes(EvtEventWork* work);
+void mtMiscAdxBgmTransNoop(u32 majorNo, u32 bgmNo);
+void mtMiscRequestType08ResourceAxes(EvtEventWork* work);
 EvtEffectTable* evtEffectTableCreate(void);
 void evtEffectSequenceReset(EvtEffectTable* sequence);
 u32 evtEffectTableUpdateLoad(EvtEffectTable* table);

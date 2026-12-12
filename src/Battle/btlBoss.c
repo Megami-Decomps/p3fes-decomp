@@ -181,11 +181,11 @@ void btlBossInitEncounterResources()
     switch (gBtl->startInfo.enmUnits->encountId)
     {
         case BTLENCOUNT_TAKAYA_JIN:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(5));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
@@ -195,86 +195,86 @@ void btlBossInitEncounterResources()
             break;
 
         case BTLENCOUNT_CHIDORI:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case BTLENCOUNT_JIN:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case BTLENCOUNT_TAKAYA:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case BTLENCOUNT_NYX_AVATAR:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
         case BTLENCOUNT_NYX:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(2));
             break;
 
         case BTLENCOUNT_ELIZABETH:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
-            gBtl->bossSlots[3].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[3].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
         case BTLENCOUNT_METIS:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
             break;
 
         case BTLENCOUNT_UNKNOWN_1B0:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(3));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(5));
-            gBtl->bossSlots[3].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[3].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[3].object, btlBossGetPakFile(6));
             break;
 
         case BTLENCOUNT_AKIHIKO_KEN:
         case BTLENCOUNT_JUNPEI_KOROMARU:
         case BTLENCOUNT_YUKARI_MITSURU:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(4));
-            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[1].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[1].object, btlBossGetPakFile(5));
-            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[2].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[2].object, btlBossGetPakFile(6));
             break;
 
         case BTLENCOUNT_EREBUS:
-            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_SHARED);
+            gBtl->bossSlots[0].object = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
             btlFormationSetSlot(gBtl->bossSlots[0].object, btlBossGetPakFile(5));
             break;
 
@@ -433,7 +433,7 @@ const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState)
     return entry;
 }
 
-/* measured: btlBossHasPartnerUnit nd 83 -> 0 with opt_loop_invariants on; btlBossUnitIsBoss and btlBossGetUnitPositionOverride are unchanged without it. */
+/* measured: btlBossGetVoicePoseVariant nd 83 -> 0 with opt_loop_invariants on; btlBossUnitIsBoss and btlBossTryOverrideFocusPositionStub are unchanged without it. */
 #pragma push
 #pragma opt_loop_invariants on
 
@@ -489,9 +489,8 @@ static inline u8 btlBossEc1a4HasPartnerUnit()
     return 0;
 }
 
-// Provisional name: the Fortune/Strength (1A6) and Hanged Man branches are read as 'partner' by analogy with btlBossEc1a0HasPartnerUnit / btlBossEc1a4HasPartnerUnit; the boss camera is the only caller
 // FUN_002f88c0
-u8 btlBossHasPartnerUnit(void)
+u8 btlBossGetVoicePoseVariant(void)
 {
     u16 encounterId;
 
@@ -735,9 +734,8 @@ u32 btlBossUnitIsBoss(BtlUnit* unit)
     return result;
 }
 
-// Provisional name: run: returns 0 in all 16 forced encounters that ran (0x1a0-0x1ae, 0x1c8), 80+ calls; the body is a stub returning 0 (both arguments unused), so the 'unit position override' word is only the caller's reading (btlUnitGetHomeAndFocus tests != 1) and a run cannot show more
 // FUN_002f8ea0
-u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target)
+u32 btlBossTryOverrideFocusPositionStub(BtlUnit* unit, RwV3d* target)
 {
     (void)unit;
     (void)target;

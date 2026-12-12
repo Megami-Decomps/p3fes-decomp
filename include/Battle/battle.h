@@ -31,7 +31,7 @@ typedef enum
 {
     BTL_FLAG_LIGHT_OVERRIDE = 0x2,
     BTL_FLAG_ENDING = 0x80,
-    BTL_FLAG_AUTO_BATTLE = 0x2000, // Provisional name: Rush toggles this bit; whether other auto-battle modes use it is unclear.
+    BTL_FLAG_AUTO_BATTLE = 0x2000,
     BTL_FLAG_ORDER_VIEW = 0x20000, // The turn-order view is open (R1 held in the command / target states: command panels suspended, camera state ORDER)
     BTL_FLAG_EFFECT_FORMATIONS_LOADED = 0x40000, // The 0x3c effect formation slots are allocated (btlEffectUpdateLoadPacket sets it, btlEffectReleaseFormationSlots clears it)
     BTL_FLAG_80000 = 0x80000, // Trace set/clear across btlMain and boss scenes to distinguish a shared pause from scene-specific gating.
@@ -64,9 +64,9 @@ typedef enum
     BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS = 0x8, // Units that are neither user nor target stay visible during skills (btlMainUpdateOtherUnitsFadeOutPacket returns at once)
     BTL_SCRIPT_FLAG_BOSS_CAMERAS = 0x10,    // btlBossGetCameraStateEntry may override the camera (set together with Battle.bossCameraSet)
     BTL_SCRIPT_FLAG_NO_ONE_MORE_POPUP = 0x20,
-    BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY = 0x4, // Provisional name: No standalone writer observed; may be a broader scene gate.
-    BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA = 0x40, // Provisional name: Exact shot depends on later camera branches.
-    BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z = 0x80, // Provisional name: Other placement branches may change effective distance.
+    BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY = 0x4,
+    BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA_PATH = 0x40,
+    BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z = 0x80,
 } BtlScriptFlag;
 
 // Battle.resultBonusFlags: bonus conditions reached, set per defeated enemy by btlTargetAddEnemyRewards; on a win btlMainInitStateEnd turns the bits into script flags 0x1001..0x1004.
@@ -96,7 +96,7 @@ typedef enum
 // BtlEncountTable.flags; btlSoundRequestRecord tests the voice suppression bits.
 typedef enum
 {
-    BTLENCOUNT_FLAG_ENEMY_MAY_ESCAPE = 0x1, // The AI condition ESCAPE (btlCond_ESCAPE) lets the enemies flee
+    BTLENCOUNT_FLAG_ESCAPE_ALLOWED = 0x1, // The AI condition ESCAPE (btlCond_ESCAPE) lets the enemies flee
     BTLENCOUNT_FLAG_NO_SHUFFLE_TIME = 0x2,  // Skips the Shuffle Time chance roll (btlTargetRollShuffleTime)
     BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME = 0x4, // Forces it
     BTLENCOUNT_FLAG_NO_OPENING_SIDE = 0x8,  // btlTargetGetOpeningSide returns 0: plain turn order
@@ -152,7 +152,7 @@ typedef struct BtlLightSet
 // 8 bytes
 typedef struct BtlResultReward
 {
-    u16 personaId; // 0x00
+    u16 dropItemId; // 0x00
     u8 unkData[0x02];
     u32 count;     // 0x04
 } BtlResultReward;
@@ -374,7 +374,7 @@ typedef struct Battle
                     f32 voiceTimer;                // 0xb5c
                     s16 bossScenePendingSkillId;                   // 0xb60
                     s16 bossSceneCastMessageId;                   // 0xb62
-                    f32 bossSceneCueProgress;                   // 0xb64 // Provisional name: what cue queue 0 of the 0x1a6 scene (btlSoundCreateCueQueuePacket(0)) is has not been decoded and 'progress' may not be the retail word; the run only shows a 0..1 accumulator reset at >=1.0 (202 distinct values in 0x1a6)
+                    f32 bossSceneCueProgress;                   // 0xb64
                     u32 bossSceneNaviLineFirstPlayed;                   // 0xb68
                     u32 bossSceneNaviLine171Played;                   // 0xb6c
                     u32 bossSceneNaviLine172Played;                   // 0xb70
@@ -399,7 +399,7 @@ typedef struct Battle
         u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
     };
     BtlAction* targetedAction;                     // 0xb74
-    u16 bossCameraFallback;                                   // 0xb78 // Provisional name: 'fallback' is a reading of 'the boss ATTACK_SHORT camera handed over to the regular btlCameraInitStateAttackShort'; observed: 0->1 on the first flip of cam=10 ATTACK_SHORT (forced 0x1a0 plus w1 logs), so the correlation is settled, the word is not
+    u16 useRegularAttackShortCamera;                                   // 0xb78
     u8 unkData6c[0x02];
     u32 bossCameraOwnActionId;                                   // 0xb7c
     u32 bossCameraOwnGeometryApplied;                                   // 0xb80
@@ -408,7 +408,7 @@ typedef struct Battle
     BtlAction* roundUpActions[4];                  // 0xb88. Party actions that can join the all-out attack, filled by btlActionCanRoundUp
     u16 roundUpCount;                              // 0xb98. Entries used in roundUpActions
     u16 killCount;                                 // 0xb9a. Enemies defeated
-    u16 weaknessKillCount;                         // 0xb9c. Enemies defeated through a weakness
+    u16 allOutKillCount;                         // 0xb9c. Enemy casualties counted when an All-Out Attack result kills (btlEfficacy counts a new EC death carrying the ALL_OUT result bit, not HIT_WEAK); the Shuffle result reads it as its start value
     u16 escapeAttempts;                            // 0xb9e. Escape attempts of the party leader, counted before the escape is decided (btlActionUpdateStateEscape); damage-formula term 34
     s32 mesHandleIdx;                              // 0xba0
     u8 partyCount;                                 // 0xba4. Party units created by btlMainInitStateUnitCreate (counted up to the first empty startInfo.partyUnits slot)
@@ -434,7 +434,7 @@ typedef char BtlSizeCheck[(sizeof(Battle) == 0xd70) ? 1 : -1];
 #define BTL_FLAG_RUSH_TOGGLE_ENABLED 0x4000 // Permission to toggle, not the current Rush state.
 #define BTL_FLAG_SOUND_BANK_READY 0x1000000
 #define BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED 0x2000000 // Light and color updates also require BTL_FLAG_LIGHT_OVERRIDE.
-#define BTL_FLAG_OPENING_ORDER 0x100 // Provisional name: May also encompass forced orders and distress, not just the first-strike roll.
+#define BTL_FLAG_OPENING_ORDER 0x100
 
 typedef enum
 {

@@ -112,7 +112,7 @@ typedef struct FclShopEntry {
 typedef char FclShopEntrySizeCheck[(sizeof(FclShopEntry) == 0x24) ? 1 : -1];
 
 FclShopEntry* fclShopFindEntry(s32 shopIndex);
-void fclShopSelectStockRow(FclShopStockList* stock, s32 listIndex, s32* cursor);
+void fclShopSelectStockRowIndex(FclShopStockList* stock, s32 listIndex, s32* cursor);
 FclShopCatalogRow* fclShopNextCatalogRow(FclShopEntry* shop, s32* cursor);
 s32 fclShopGetSocialLinkLevel(s32 shopIndex);
 void fclShopFillStockSnapshot(s32 shopIndex, struct FclShopStockResult* history);

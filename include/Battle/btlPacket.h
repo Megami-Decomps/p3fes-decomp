@@ -94,7 +94,7 @@ struct BtlPacket
     u32 id;                                   // 0x40. See BTLPACKET_MAKE_ID.
     u8 type;                                  // 0x44. See BtlPacketType.
     u8 state;                                 // 0x45. Update phase (BtlPacketState): btlPacketUpdate switches on it, btlPacketRegister resets it
-    u8 paused;                                // 0x46. Nonzero prevents updates. // Provisional name: no writer is recovered, so 'paused' (the Persona 4 spelling) is a reading of 'update blocked'
+    u8 updateBlocked;                                // 0x46. Nonzero prevents updates.
     u8 flags;                                 // 0x47. Bit mask of BTLPACKET_FLAG_*
     s16 preUpdateDelay;                       // 0x48
     s16 postUpdateDelay;                      // 0x4a

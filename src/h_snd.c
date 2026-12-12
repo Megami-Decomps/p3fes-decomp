@@ -151,9 +151,9 @@ static const char* const sBgmAdxStrings[116][3] =
 typedef struct HsndInitParams
 {
     f32 vfreq;        // 0x00. MWSFD_INIT_PRM.vfreq: 29.97f
-    u32 x04; // Provisional name: positional vendor name: the role is unknown
+    u32 x04; // Provisional name: value 1 alone cannot identify field or prove Boolean semantics
     u32 nfrm_pool;
-    u32 x0c; // Provisional name: positional vendor name (RE4 mwsfd.h): the role is unknown
+    u32 x0c; // Provisional name: copied word does not identify a sound or decoder option
     u8 pad10[0x10];   // 0x10. x10..x1c of the record, zero (bss) in retail
 } HsndInitParams;
 
@@ -197,8 +197,7 @@ extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
 extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
-// Provisional name: the callee func_0053b868 is a CRI AFS loader whose first argument is a partition id (btlSupport passes 3/4/5): the 4th argument may be the partition-information work area rather than the data destination, and the object size is unknown
-extern char gSndAfsDefaultLoadBuffer[];
+extern char gSndAfsDefaultPartitionWork[];
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
 
@@ -300,9 +299,9 @@ void H_Snd_Init(void)
     for (j = 0; j < 16; j++)
     {
         sChannels[j].active = false;
-        sChannels[j].previousId = 0;
+        sChannels[j].initZero0A = 0;
         sChannels[j].state = HSND_CHANNEL_INACTIVE;
-        sChannels[j].resetId = HSND_BGM_NONE;
+        sChannels[j].priorRawBgmId = HSND_BGM_NONE;
     }
     gSndBgmVoiceDuck = 0;
 }
@@ -353,10 +352,10 @@ void H_Snd_Update(void)
      * H_Snd_StartChannel. */
     if (sChannels[0].active != false)
     {
-        if (sChannels[0].gate != false && sChannels[0].restartCountdown != 0)
+        if (sChannels[0].gate != false && sChannels[0].pauseCountdown != 0)
         {
-            sChannels[0].restartCountdown--;
-            if (sChannels[0].restartCountdown == 0)
+            sChannels[0].pauseCountdown--;
+            if (sChannels[0].pauseCountdown == 0)
             {
                 func_0054d118(sChannels[0].handle, true);
             }
@@ -409,12 +408,12 @@ void H_Snd_Update(void)
                     state = &channel->state;
                     switch (*state)
                     {
-                        case HSND_CHANNEL_PLAYING:
+                        case HSND_CHANNEL_STOP_ON_UPDATE:
                             func_0054d100(*handle);
                             *state = HSND_CHANNEL_STARTING;
                             break;
 
-                        case HSND_CHANNEL_RELEASING:
+                        case HSND_CHANNEL_START_ON_UPDATE:
                             H_Snd_StartChannel((s16)i);
                             *state = HSND_CHANNEL_STARTING;
                             break;
@@ -507,7 +506,7 @@ void H_Snd_StopBgmFade(s16 fadeDuration)
 }
 
 // FUN_00109040
-u8 hsndQueueSound(s16 id, s16 unused)
+u8 H_Snd_RequestBgm(s16 id, s16 unused)
 {
     H_Snd_PlayBgm(id, true);
     return true;
@@ -541,9 +540,8 @@ u8 H_Snd_StopChannel(s32 channel)
     return true;
 }
 
-// Provisional name: The function returns a constant false (the h_snd.c comment calls it a "no optional backend" report), the name states only the observed call site
 // FUN_00109170
-u8 H_SndFieldTeardownNoop(void)
+u8 H_SndFieldTeardownReturnFalse(void)
 {
     /* The retail hook intentionally reports that no optional backend exists. */
     return false;
@@ -636,12 +634,12 @@ u8 H_Snd_StartChannel(s32 channel)
             func_0054d208(sChannels[channel].handle, 1);
             break;
 
-        case HSND_START_BGM:
+        case HSND_START_FILE:
         case HSND_START_SE:
-        case HSND_START_CDVD:
+        case HSND_START_AFS_TRACK:
             if (channel >= 2)
             {
-                if (sChannels[channel].requestType == HSND_START_BGM || sChannels[channel].requestType == HSND_START_CDVD)
+                if (sChannels[channel].requestType == HSND_START_FILE || sChannels[channel].requestType == HSND_START_AFS_TRACK)
                 {
                     sBackendControls[channel].data20 = 0;
                 }
@@ -661,7 +659,7 @@ u8 H_Snd_StartChannel(s32 channel)
                     func_0054d220(sChannels[channel].handle, 0);
                 }
             }
-            if (sChannels[channel].requestType == HSND_START_CDVD)
+            if (sChannels[channel].requestType == HSND_START_AFS_TRACK)
             {
                 func_0054d0b8(sChannels[channel].handle, sChannels[channel].modeArg, sChannels[channel].id);
             }
@@ -677,7 +675,7 @@ u8 H_Snd_StartChannel(s32 channel)
             break;
 
         case HSND_START_SE_WITH_PARAM:
-        case HSND_START_STREAM_FADE:
+        case HSND_START_MEM_VOICE_COUNT_2:
             if (channel >= 2)
             {
                 if (channel == 2)
@@ -689,7 +687,7 @@ u8 H_Snd_StartChannel(s32 channel)
                     sBackendControls[channel].class = 3;
                 }
                 sBackendControls[channel].voiceCount = 1;
-                if (sChannels[channel].requestType == HSND_START_STREAM_FADE)
+                if (sChannels[channel].requestType == HSND_START_MEM_VOICE_COUNT_2)
                 {
                     sBackendControls[channel].data20 = 0;
                     sBackendControls[channel].voiceCount = 2;
@@ -743,7 +741,6 @@ u8 H_Snd_StartChannel(s32 channel)
     return true;
 }
 
-// Provisional name: role read from the body and callers (Returns the BGM id playing on channel 0, or -1 (s16 copy of ...)
 // FUN_001099A0
 s16 H_Snd_GetCurrentBgm(void)
 {
@@ -758,7 +755,7 @@ s16 H_Snd_GetCurrentBgm(void)
 /* Requests BGM on channel 0 unless id is already active (an inactive channel counts as HSND_BGM_NONE). On
  * a change, marks the channel active and starting, saves the raw previous id in resetId, then stores the
  * new id and name. If flag 0x141E is set, returns true without starting the file; otherwise calls
- * H_Snd_StartChannel(0). hsndQueueSound calls this immediately. Both functions ignore their second
+ * H_Snd_StartChannel(0). H_Snd_RequestBgm calls this immediately. Both functions ignore their second
  * argument. Clearing the flag does not retry: stop BGM, wait for poll status 3 or change ID before
  * requesting that ID again. See docs/engine-audio.md for the flag search and script commands. */
 // FUN_001099D0
@@ -782,9 +779,9 @@ u8 H_Snd_PlayBgm(s16 id, s32 unused)
         sChannels[0].gate = false;
         sChannels[0].active = true;
         sChannels[0].state = HSND_CHANNEL_STARTING;
-        sChannels[0].resetId = sChannels[0].id;
+        sChannels[0].priorRawBgmId = sChannels[0].id;
         sChannels[0].id = id;
-        sChannels[0].requestType = HSND_START_BGM;
+        sChannels[0].requestType = HSND_START_FILE;
         sprintf(sChannels[0].name, "%s", sBgmAdxStrings[id][0]);
 
         if (datGetFlag(FLG_SKIP_BGM_CHANNEL_START) != 0)
@@ -867,7 +864,6 @@ u32 H_Snd_IsBankSlotReady(s32 bankSlot)
 }
 
 /* Stops an active channel with a 10-frame fade-out. */
-// Provisional name: role read from the body and callers (Stops a sound channel with a 10-frame fade-out)
 // FUN_00109E30
 void H_Snd_StopChannelFade10(s16 channelIndex)
 {
@@ -903,7 +899,6 @@ void H_Snd_StopChannelFade10(s16 channelIndex)
 }
 
 /* Stops an active channel and then clears the active flag and state of the channel its map entry names. */
-// Provisional name: role read from the body and callers (Stops a sound channel at once (the immediate counterpart of ...)
 // FUN_00109F60
 u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex)
 {
@@ -988,7 +983,6 @@ void H_Snd_StopChannelFade(s16 channel, s32 unused, s32 fadeFrames)
     }
 }
 
-// Provisional name: role read from the body and callers (Starts a sound channel on stream data that is already in memory)
 // FUN_0010A240
 u8 H_Snd_StartMemoryStream(s16 channelIndex, void* streamData, s16 parameter)
 {
@@ -1012,7 +1006,7 @@ u8 H_Snd_StartAfsTrack(u32 bank, u32 channelIndex, u32 id)
     sChannels[channelIndex].id = id;
     sChannels[channelIndex].modeArg = bank;
     sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-    sChannels[channelIndex].requestType = HSND_START_CDVD;
+    sChannels[channelIndex].requestType = HSND_START_AFS_TRACK;
     H_Snd_StartChannel(channelIndex);
 
     return true;
@@ -1026,7 +1020,7 @@ u8 H_Snd_PlayFile(s16 channel, const char* name)
         sChannels[channel].active = true;
         sChannels[channel].id = 0;
         sChannels[channel].state = HSND_CHANNEL_INACTIVE;
-        sChannels[channel].requestType = HSND_START_BGM;
+        sChannels[channel].requestType = HSND_START_FILE;
         strcpy(sChannels[channel].name, name);
         H_Snd_StartChannel(channel);
     }
@@ -1054,14 +1048,14 @@ u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name)
 }
 
 // FUN_0010A4E0
-void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber)
+void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber)
 {
     H_SndCom_PlayCue(bank, cueSlot, setNumber, sequenceNumber);
 }
 
 /* True while channels 2-4 have an active stream whose status is not 3 (finished); false for the other channels. */
 // FUN_0010A500
-s32 H_Snd_IsChannelPlaying(s16 channel)
+s32 H_Snd_IsAuxStreamActive(s16 channel)
 {
     s16 index;
     s32 result;
@@ -1093,7 +1087,7 @@ s32 H_Snd_IsChannelPlaying(s16 channel)
 /* Update of the 'H_AfsSetProc' task: formats 'sound/vNNNMMM.afs', starts the AFS load into the task's slot and polls
  * it until finished (restarting while the status is 4), printing the elapsed frames. */
 // FUN_0010A5A0
-void* H_Snd_StreamTaskUpdate(KwlnTask* task)
+void* H_Snd_AfsLoadTaskUpdate(KwlnTask* task)
 {
     HsndStreamTaskWork* work;
     char filename[256];
@@ -1107,7 +1101,7 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
             sprintf(filename, "sound/v%03d%03d.afs", work->namePart0, work->namePart1);
             if (work->partitionInfo == NULL)
             {
-                H_Cdvd_StartAfsLoad(work->partitionId, filename, false, gSndAfsDefaultLoadBuffer);
+                H_Cdvd_StartAfsLoad(work->partitionId, filename, false, gSndAfsDefaultPartitionWork);
             }
             else
             {
@@ -1142,7 +1136,7 @@ void* H_Snd_StreamTaskUpdate(KwlnTask* task)
 }
 
 // FUN_0010A6D0
-void H_Snd_StreamTaskDestroy(KwlnTask* task)
+void H_Snd_AfsLoadTaskDestroy(KwlnTask* task)
 {
     HsndStreamTaskWork* work;
 
@@ -1157,7 +1151,7 @@ void H_Snd_StreamTaskDestroy(KwlnTask* task)
 }
 
 // FUN_0010A720
-u32 H_Snd_StreamTaskIsFinished(KwlnTask* task)
+u32 H_Snd_PollAndDestroyCompletedAfsLoad(KwlnTask* task)
 {
     HsndStreamTaskWork* work;
 
@@ -1173,7 +1167,7 @@ u32 H_Snd_StreamTaskIsFinished(KwlnTask* task)
 
 /* Creates the 'H_AfsSetProc' task that loads the voice AFS file named by the two numbers into a slot. */
 // FUN_0010A770
-KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, s32 partitionId, void* partitionInfo,
+KwlnTask* H_Snd_CreateAfsLoadTask(KwlnTask* parent, s32 partitionId, void* partitionInfo,
                                  u32 arg0, s32 namePart0, s32 namePart1)
 {
     HsndStreamTaskWork* work;
@@ -1185,8 +1179,8 @@ KwlnTask* H_Snd_CreateStreamTask(KwlnTask* parent, s32 partitionId, void* partit
         return NULL;
     }
 
-    task = kwlnTaskCreate(parent, "H_AfsSetProc", KWLN_PRIO_ETC_DRAW, H_Snd_StreamTaskUpdate,
-                          H_Snd_StreamTaskDestroy, work);
+    task = kwlnTaskCreate(parent, "H_AfsSetProc", KWLN_PRIO_ETC_DRAW, H_Snd_AfsLoadTaskUpdate,
+                          H_Snd_AfsLoadTaskDestroy, work);
     if (task == NULL)
     {
         return NULL;

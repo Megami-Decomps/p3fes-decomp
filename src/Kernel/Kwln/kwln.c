@@ -120,9 +120,7 @@ typedef void* (*KwlnAllocateFunc)(u32 size, u32 hint);
 /* RenderWare's scratch buffer/count (0x0095f57c/0x0095f580) are in the
  * zero-filled tail of retail's flattened LOAD, outside the signed 16-bit
  * small-data window around .reginfo's _gp (0x007d2cf0). Use .bss here. */
-// Provisional name: the owning RenderWare routine is vendor code; the exact RW name is unknown
 extern s32* gTriangulationIndexScratch __attribute__((section(".bss")));
-// Provisional name: same vendor-name doubt
 extern u32 gTriangulationIndexScratchWords __attribute__((section(".bss")));
 
 #define KWLN_U32_AT(address) (*(u32*)(address))
@@ -130,9 +128,9 @@ extern u32 gTriangulationIndexScratchWords __attribute__((section(".bss")));
 typedef struct KwlnVideoMode
 {
     f32 vfreq;   // 0x00. MWSFD_INIT_PRM.vfreq, the video refresh rate (59.94 from the ELF table next to gAspectRatio)
-    u32 x04;   // 0x04. Set to 1 before the subsystem starts // Provisional name: positional vendor name: the role is unknown
+    u32 x04;   // 0x04. Set to 1 before the subsystem starts // Provisional name: same constant as adjacent nfrm_pool but separate field
     u32 nfrm_pool;   // 0x08. Set to 1 before the subsystem starts
-    u32 x0c;   // 0x0c // Provisional name: positional vendor name: the role is unknown
+    u32 x0c;   // 0x0c // Provisional name: zero initialization and copy do not establish the CRI option
     u8 unused0010[0x10]; // 0x10. x10..x1c of the record: no code touches them (bss zero)
 } KwlnVideoMode;
 extern KwlnVideoMode gKwlnVideoMode;
@@ -141,15 +139,10 @@ extern KwlnVideoMode gKwlnVideoMode;
 #define KWLN_LIGHT_AT(address) (*(RpLight* *)(address))
 extern void* sImageFormatBmp;
 extern void* sImageFormatTmx;
-// Provisional name: 'ambient': read from the light-creation call kind (func_004947c0(2)) which is not named
 extern const RwRGBAReal sKwlnAmbientLightColor;
-// Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
 extern const RwV3d gRotationAxisX;
-// Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
 extern const RwV3d gRotationAxisY;
-// Provisional name: 'Primary' = slot 0 of kwlnCreateDirectionalLight
 extern const RwRGBAReal sKwlnPrimaryDirectionalLightColor;
-// Provisional name: 'Secondary' = slot 1 of kwlnCreateDirectionalLight
 extern const RwRGBAReal sKwlnSecondaryDirectionalLightColor;
 extern void* gKwlnUnusedRwGlobals; /* write-only: kwlnUpdate stores &rwGlobals when the timer-reprogram flag (0x7cc134) is set, nothing reads it */
 extern u8 kKwlnPluginData00[];
@@ -185,18 +178,30 @@ extern u8 kKwlnPluginData29[];
 extern u8 kKwlnPluginData30[];
 extern u8 kKwlnPluginData31[];
 extern u8 kKwlnPluginData32[];
-extern void D_00847F00(void);
-extern void D_00847F04(void);
-extern void D_00847F08(void);
-extern void D_00847F0C(void);
-extern void D_00847F10(void);
-extern void D_00847F14(void);
-extern void D_00847F50(void);
+typedef struct KwlnRofsInitParams
+{
+    s32 slotCount;       // 0x00, 0x3c bytes per slot
+    s32 groupCount;      // 0x04
+    s32 entriesPerGroup; // 0x08, 0x30 bytes per entry
+    void* work;          // 0x0c
+} KwlnRofsInitParams;
+typedef char KwlnRofsInitParamsSizeCheck[(sizeof(KwlnRofsInitParams) == 0x10) ? 1 : -1];
+typedef struct KwlnAdxInitParams
+{
+    const char* root;   // 0x00
+    s32 readModeEx;     // 0x04, fourth dvCiSetRdMode argument
+    s32 retryCount;     // 0x08
+    s32 speed;          // 0x0c
+    s32 dataPattern;    // 0x10
+} KwlnAdxInitParams;
+typedef char KwlnAdxInitParamsSizeCheck[(sizeof(KwlnAdxInitParams) == 0x14) ? 1 : -1];
+extern KwlnRofsInitParams gKwlnRofsInitParams;
+extern KwlnAdxInitParams gKwlnAdxInitParams;
+extern u8 gKwlnRofsWork[];
 extern const void gCvmDirectoryDataVol[];
 extern const void gCvmDirectoryDataBgm[];
 extern const void gCvmDirectoryDataBtl[];
 extern u32 sNewCycleCarryOverFlagIds[]; // 005e4f60
-// Provisional name: the unit-slot roles in the scenario branch were not decoded, so the name states the branch, not the party layout
 extern const u16 sInitialPersonaIdsScenario[];
 extern const u16 sInitialPersonaIdsJourney[]; // 005e4f20
 
@@ -210,7 +215,7 @@ void datPersonaClearHeroName(void);
 void datClearPartySavedEquipments(void);
 void datClearSocialLinkDates(void);
 void datClearCharIdBits(void);
-void datClearPersonaSlotBits(void);
+void datClearKnownAffinityBits(void);
 void datClearShopDelivery(void);
 void datClearRequestSlots(void);
 void datInitShopStockHistory(void);
@@ -267,7 +272,7 @@ void H_Snd_Init(void);
 void H_Snd_Update(void);
 void hsfdAsyncSuspendWorker(void);
 void hsfdAsyncInit(void);
-void H_SndCom_InitBankSlots(void);
+void H_SndCom_Init(void);
 void H_SndCom_UpdateBankSlots(void);
 void h_perefect2ClearCampResources(void);
 void H_Maestro_LoadCampFontSprites(void);
@@ -485,8 +490,8 @@ void kwlnInitGameData()
         datSetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY, 3);
     }
 
-    brfInitFriendEquipment();
-    brDataGiveHeroStartExp();
+    brfInitPartyMemberEquipment();
+    brDataGiveHeroPersonaStartExp();
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);
@@ -498,7 +503,7 @@ void kwlnInitGameData()
     datInitShufflePickCounter();
     datInitShopStockHistory();
     datClearShopDelivery();
-    datClearPersonaSlotBits();
+    datClearKnownAffinityBits();
 
     if (gCampKeepOptionFlags != 0)
     {
@@ -675,8 +680,8 @@ void kwlnResetGameDataForNewCycle(void)
     }
 
     datClearPartySavedEquipments();
-    brfInitFriendEquipment();
-    brDataGiveHeroStartExp();
+    brfInitPartyMemberEquipment();
+    brDataGiveHeroPersonaStartExp();
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);
@@ -686,7 +691,7 @@ void kwlnResetGameDataForNewCycle(void)
     datInitShufflePickCounter();
     datInitShopStockHistory();
     datClearShopDelivery();
-    datClearPersonaSlotBits();
+    datClearKnownAffinityBits();
     datInitSocialLink();
 
     for (i = 0; i < FLG_OPT_COUNT; i++)
@@ -1012,13 +1017,13 @@ void kwlnInitSubsystems()
     H_Cdvd_InitFileSystems();
     datAllocHeroEquipmentBag();
     h_perefect2ClearCampResources();
-    H_SndCom_InitBankSlots();
+    H_SndCom_Init();
     H_Snd_Init();
 
-    memset(D_00847F10, 0, 0x14);
-    (*(u32*)D_00847F10) = (u32)(&"/");
-    (*(u32*)D_00847F14) = 0;
-    func_00547668(D_00847F10);
+    memset(&gKwlnAdxInitParams, 0, sizeof(gKwlnAdxInitParams));
+    gKwlnAdxInitParams.root = "/";
+    gKwlnAdxInitParams.readModeEx = 0;
+    func_00547668(&gKwlnAdxInitParams);
     func_00540588(0);
     func_005417e0(5, 5);
     ADXT_Init();
@@ -1026,11 +1031,11 @@ void kwlnInitSubsystems()
     func_00540570(kwlnPrintStreamErrorViaPrintf, NULL);
     func_004fa4b8(kwlnVblankHandler);
 
-    (*(u32*)D_00847F00) = 6;
-    (*(u32*)D_00847F04) = 3;
-    (*(u32*)D_00847F08) = 0x344;
-    (*(u32*)D_00847F0C) = (u32)D_00847F50;
-    func_00567820(D_00847F00);
+    gKwlnRofsInitParams.slotCount = 6;
+    gKwlnRofsInitParams.groupCount = 3;
+    gKwlnRofsInitParams.entriesPerGroup = 0x344;
+    gKwlnRofsInitParams.work = gKwlnRofsWork;
+    func_00567820(&gKwlnRofsInitParams);
     func_00569f60(0, 0, 1);
     cvFs_init_wrapper(0);
 
@@ -1095,20 +1100,19 @@ void kwlnInitSubsystems()
     bsRootInit();
 }
 
-// Provisional name: the word is set at boot and cleared once, so `pending` may be better read as `first frame`
-extern u32 gKwlnTimerReprogramPending;
+extern u32 gKwlnTimerInitPending;
 
-/* Runs one frame of the game: when gKwlnTimerReprogramPending is set it only clears it and reprograms the T0 timer registers;
+/* Runs one frame of the game: when gKwlnTimerInitPending is set it only clears it and reprograms the T0 timer registers;
  * otherwise it reads the T0 counter, steps cdvd reads, the sound update and the pad, clears the draw-error flag and
  * runs the task scheduler (Pad 2 L1 + Select + Start runs K_VPad_CaptureScreenshotToHost instead of it), then suspends the async
  * worker and calls func_004c7cf0(1); returns false when the scheduler asks to stop. */
 // FUN_001983a0
 u8 kwlnUpdate()
 {
-    if (gKwlnTimerReprogramPending != 0)
+    if (gKwlnTimerInitPending != 0)
     {
         gKwlnUnusedRwGlobals = &rwGlobals;
-        gKwlnTimerReprogramPending = 0;
+        gKwlnTimerInitPending = 0;
         KWLN_U32_AT(0x10000000) = 0;
         KWLN_U32_AT(0x10000010) = 0x83;
     }

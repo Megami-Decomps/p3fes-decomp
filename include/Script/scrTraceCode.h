@@ -45,7 +45,7 @@ typedef struct
 
 extern ScrMemory* gScrMemory;
 
-u32 scrTraceCode(ScrData* scr);
+u32 scrExecuteUntilYieldOrStop(ScrData* scr);
 
 s32 scrGetIntPara(s32 paramIdx);
 f32 scrGetFloatPara(s32 paramIdx);

@@ -2,6 +2,7 @@
 #define NMMESWINDOW_H
 
 #include "Utils.h"
+#include "nmMesWindowCurrent.h"
 
 /* The message window API of nmCmdList.c (the NmMesWindow global), without the NmContext/NmList callback types of
  * nmCmdList.h so units with their own nm declarations (the Fcl unity) can share it.
@@ -10,7 +11,6 @@
  *   nmMesWindowGetCurrentChoice  `s8`: the definition only matches as s8, Fcl declares `s32`;
  *   fclDestroyMessage / nmMesWindowQueueCurrentChoice  Fcl declares `void`, the definition returns u32;
  *   nmMesWindowRequestCurrentMessage                 Fcl calls it unprototyped (full-width pass-through; `(u64)` demotes five Fcl functions). */
-struct BmdHeader;
 
 /* NmMesWindow::openState (nmMesWindowUpdateCurrent switches on it). */
 typedef enum NmMesWindowState
@@ -38,12 +38,9 @@ typedef struct NmMesWindow
 extern NmMesWindow gFclMiscHandles[2];
 
 void nmMesWindowInitRecord(struct NmMesWindow* record);
-u8 nmMesWindowOpenCurrent(struct BmdHeader* message);
 void nmMesWindowSetCurrentDefaultChoice(u8 flag);
 u32 nmMesWindowGetCurrentCursor(void);
 u32 nmMesWindowCloseCurrent(s32 release);
-/* Retail Fcl consumes the full signed result; 003C78B4 loads it with lb. */
-s32 nmMesWindowCurrentOpenState(void);
 /* Retail Camp tests the full signed result at 0014e4b0 and 0014ffbc. */
 s32 nmMesWindowGetCurrentChoice(void);
 u32 nmMesWindowLatchChoice(void);
@@ -69,7 +66,7 @@ typedef enum NmMessageHandle
     NM_HANDLE_EVENT_ITEM_HELP = 0x6,
     NM_HANDLE_SKILL_HELP = 0x7,
     NM_HANDLE_QUEST_MESSAGES = 0x8,
-    NM_HANDLE_SHOP_9 = 0x9, // Provisional name: The shop release does not establish who installs slot 9
+    NM_HANDLE_PERSONA_MYTH = 0x9,
     NM_HANDLE_COMU_HELP = 0xb,
     NM_HANDLE_MIXRAID_HELP = 0xc
 } NmMessageHandle;

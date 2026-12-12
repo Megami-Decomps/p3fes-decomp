@@ -27,7 +27,7 @@ typedef struct EvtBezierPath
 } EvtBezierPath;
 
 void evtBezierPathToCurve(const EvtBezierPath* source, MtSceneCurve* destination, s32 selectedIndex);
-f32 evtCommandParamF32(s32 param);
+f32 evtDecodeMoveSpeed(s32 param);
 
 // 0x30-byte block owned by a child (kind 10 path data, copied from EvtSceneSource.pathBlocks).
 typedef struct EvtBlock30
@@ -197,8 +197,8 @@ typedef struct EvtAttachModelCommitPayload
 
 typedef struct EvtComuLvRandomJumpCommitPayload
 {
-    s16 jumpComuLv;     // 0x00 // Provisional name: which halfword is the comuLv-weighted frame is read from the order of the row labels, no node was played
-    s16 jumpElse;     // 0x02 // Provisional name: which halfword is the comuLv-weighted frame is read from the order of the row labels, no node was played
+    s16 jumpComuLv;     // 0x00
+    s16 jumpElse;     // 0x02
 } EvtComuLvRandomJumpCommitPayload;
 
 typedef struct EvtCountJumpCommitPayload
@@ -230,11 +230,11 @@ typedef struct EvtPresentReceiveCommitPayload
 typedef struct EvtFieldObjAnimCommitPayload
 {
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
-    s8 motionNo;      // 0x04 // Provisional name: the order of the labels against the payload words is not unambiguous in the shared draw rows; the last three names are label readings
-    s8 loop;      // 0x05 // Provisional name: the order of the labels against the payload words is not unambiguous in the shared draw rows; the last three names are label readings
-    s16 hokanNo;     // 0x06 // Provisional name: the order of the labels against the payload words is not unambiguous in the shared draw rows; the last three names are label readings
-    s16 offsetNo;     // 0x08 // Provisional name: the order of the labels against the payload words is not unambiguous in the shared draw rows; the last three names are label readings
-    s16 speed;     // 0x0a // Provisional name: the order of the labels against the payload words is not unambiguous in the shared draw rows; the last three names are label readings
+    s8 motionNo;      // 0x04
+    s8 loopMode;      // 0x05
+    s16 hokanNo;     // 0x06
+    s16 offsetNo;     // 0x08
+    s16 speed;     // 0x0a
 } EvtFieldObjAnimCommitPayload;
 
 typedef struct EvtSpuSeCommitPayload
@@ -293,11 +293,11 @@ typedef struct EvtJumpPayload
 
 typedef struct EvtMessageCommitPayload
 {
-    s16 recordAndLink;     // 0x00 // Provisional name: recordAndLink names two packed values in one halfword; source / displayType follow the editor row labels
+    s16 recordAndLocalFlag;     // 0x00
     u16 half02;     // 0x02
     u8 unused0004;                        // 0x0004. unused: filled whole by payload-view, never read
-    s8 source;      // 0x05 // Provisional name: recordAndLink names two packed values in one halfword; source / displayType follow the editor row labels
-    s8 displayType;      // 0x06 // Provisional name: recordAndLink names two packed values in one halfword; source / displayType follow the editor row labels
+    s8 source;      // 0x05
+    s8 displayType;      // 0x06
 } EvtMessageCommitPayload;
 
 // Sprite parameter payload edited by evtMenuEditSpriteChild: blend mode, screen position, colour, scale.
@@ -353,8 +353,8 @@ typedef struct EvtPosChangeCommitPayload
 typedef struct EvtControlCameraCommitPayload
 {
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
-    u32 cameraSelection;     // 0x04 // Provisional name: the page (slot 24) is never pushed, so no opener confirms the layout; EvtCameraMenuSelection is a layout of the page itself
-    s16 viewLength;     // 0x08 // Provisional name: the page (slot 24) is never pushed, so no opener confirms the layout of the halfword
+    u32 packedCameraSelection;     // 0x04
+    s16 viewLength;     // 0x08
 } EvtControlCameraCommitPayload;
 
 typedef struct EvtPresentGiveCommitPayload
@@ -594,7 +594,7 @@ typedef struct EvtCustomPayload
 {
     union { /* tagged: kind */
         s8 kind;
-        // Read by evtEditShiftJumpFrames, which dispatches on lb at 0038c29c, then adjusts the packed
+        // Read by evtEditShiftAuxiliaryFrames, which dispatches on lb at 0038c29c, then adjusts the packed
         // halfword for the kind-6 item reward (lh at 0038c2b8).
         s16 itemRewardCommand;
     };
@@ -1360,7 +1360,7 @@ typedef struct EvtUwakiHakkakuPayload
 typedef struct EvtParamUdPayload
 {
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
-    s8 mode;          // 0x04: 0 requires a positive amount and sets FLG_PARAM_UD_STAT_UPDATE; 1 rejects Persona stats, not social stats
+    s8 mode;          // 0x04: 0 requires a positive amount and sets FLG_PARAM_UD_STAT_GAIN_REQUESTED; 1 rejects Persona stats, not social stats
     s8 stat;          // 0x05: 0 academics, 1 charm, 2 courage, 3..7 the hero Persona's stats
     u8 unused0006[2];                     // 0x0006. unused: filled whole by payload-view, never read
     s8 amounts[4];    // 0x08: by roll bucket (40%, 30%, 20%, 10%)
@@ -1369,7 +1369,7 @@ typedef struct EvtParamUdPayload
 
 // One 32-bit payload word of an easing descriptor (kind 0x21 and the easing kinds 2 and 10), selected by the kind of the node the
 // child belongs to: a float for the easing kinds, a word holding halfword and byte fields for the others (EvtPayloadInit).
-// The paste in evtEaseClipboardPaste uses kind 0x21, so it moves the words as floats.
+// The paste in evtPasteControlCameraClipboard uses kind 0x21, so it moves the words as floats.
 typedef union EvtEaseWord /* tagged: EvtNode.kind */
 {
     f32 value;
@@ -1666,7 +1666,7 @@ typedef struct EvtSceneNameRef
 // One file of the scene package (16 bytes): evtEventViewerProcessSceneRead hands the data of each kind-4 file to the effect table.
 typedef struct EvtSceneFile
 {
-    u32 fileNo;                       // 0x00 // Provisional name: no code reads it; the data only shows a 1-based ordinal, so `fileNo` vs an index or id is the wording
+    u32 nameIndex;                       // 0x00
     u32 offset;                       // 0x04: from the start of EvtSceneSource.primary
     s32 kind;                         // 0x08
     u32 pad_000c;                       // 0x0c
@@ -1676,7 +1676,7 @@ typedef struct EvtSceneFile
 typedef struct MtEvtCustomEntry
 {
     u8 unused0000[0x10];                  // 0x0000. unused: filled whole by file-record, never read
-    s32 imageOffset;       // 0x10 // Provisional name: the pointer sum in two functions is the only use: that the offset is relative to the primary image (not to the section) is read from the sum; 5 entries do not start with the model magic
+    s32 imageOffset;       // 0x10
     union /* tagged: type */
     {
         u32 dataSize;   // 0x14: whole word
@@ -1991,17 +1991,17 @@ typedef struct EvtEventWork
     u32 layer;                      // 0xe0: draw layer of the menu page, the index in the menu stack that evtMenuRunPage is called with; evtMenuLayerDepth(layer) = 100 - layer * 10 is the text depth
     s32 wordE4;                     // 0xe4
     KwlnTask* editWindow;           // 0xe8: window opened by the last edit page
-    u32 blur2Active;                     // 0xec: cleared by the per-frame node update // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
-    u32 mblurActive;                     // 0xf0 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
-    u32 dblurActive;                     // 0xf4 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
-    u32 filterActive;                     // 0xf8 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
-    u32 mfilterActive;                     // 0xfc // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
-    u32 rblurActive;                    // 0x100 // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
+    u32 blur2ParamHighByteSet;                     // 0xec: cleared by the per-frame node update
+    u32 mblurParamHighByteSet;                     // 0xf0
+    u32 dblurParamHighByteSet;                     // 0xf4
+    u32 filterParamHighByteSet;                     // 0xf8
+    u32 mfilterParamHighByteSet;                     // 0xfc
+    u32 rblurParamHighByteSet;                    // 0x100
     s32 projectCursor;              // 0x104: row of the project page (17 rows)
     s32 listTop;                    // 0x108: index of the first visible row of the list page (selection = listTop + cursorRow, evtMenuSlightTargetCommit); evtMenuMoveListCursor scrolls it only at the page edges (its listTop parameter)
     u8 pad_010c[0x4];                // 0x10c
     s32 cursorRow;                  // 0x110: cursor row inside the visible page, 0 to pageSize - 1 (evtMenuMoveListCursor moves it first and calls it pageTop)
-    s32 d3pSlotIndex;                    // 0x114 // Provisional name: the page it selects (12) has no handler in the tables, so the slot-index reading comes from the array access alone
+    s32 d3pSlotIndex;                    // 0x114
     s32 choiceCursor;               // 0x118: cursor of the generic choice page (the openers preset it from the child, evtMenuChoiceCommit writes it back)
     s32 itemCount;                  // 0x11c
     const char* title;              // 0x120
@@ -2058,7 +2058,7 @@ typedef struct EvtEventWork
     s32 subIndex;                   // 0x268
     u8 pad_026c[8];                  // 0x26c
     s32 spritePageField;            // 0x274: row on the sprite parameter page
-    u32 hblurActive;                    // 0x278: cleared by the per-frame node update // Provisional name: the word is written only and never read in the tree, so the name states what the writing case means, not a use; the blended block it tests is a never-written static (the flag stays 0)
+    u32 hblurParamHighByteSet;                    // 0x278: cleared by the per-frame node update
     u8* textCursor;                 // 0x27c: string argument of the current text line
     s32 textAdvance;                // 0x280: extra columns the last line advances
     s32 word284;                    // 0x284
@@ -2067,7 +2067,7 @@ typedef struct EvtEventWork
     u8 pad_0290[0x14];               // 0x290
     u32 word2a4;                    // 0x2a4
     u8 pad_02a8[4];                  // 0x2a8
-    s32 queuedSoundCount;           // 0x2ac: entries drained by evtClearQueuedSounds
+    s32 queuedSoundCount;           // 0x2ac: entries drained by evtResetQueuedSoundCount
     u32 queuedSounds[0x1d];         // 0x2b0
     ResrcType07* initialResource;    // 0x324: selected initial resource, 0038faec / 0038fb9c
     union {
@@ -2081,10 +2081,10 @@ typedef struct EvtEventWork
     u32 quadRequest;                // 0x670: one-shot request, set to 1 by mtMiscRequestDebugQuad; mtMiscDrawDebugQuad draws the 0x200 square outline at (quadX, quadY) and clears it
     u32 quadX;                      // 0x674: x of the square's top-left corner (mtMiscRequestDebugQuad arg 0)
     u32 quadY;                      // 0x678: y of the square's top-left corner (mtMiscRequestDebugQuad arg 1)
-    u32 resAxisRequest;             // 0x67c: one-shot request, set to 1 by mtMiscRequestResourceAxes; mtMiscUpdateEventDraw3DTask then calls evtDrawResourceAxes (axes at every resource of list 8, mt_evtMisc.c) and clears it
-    u32 effectPending;              // 0x680: a polygon-movie effect start is waiting (mtMiscRequestEffectAtPosition)
+    u32 resAxisRequest;             // 0x67c: one-shot request, set to 1 by mtMiscRequestType08ResourceAxes; mtMiscUpdateEventDraw3DTask then calls evtDrawType08ResourceAxes (axes at every resource of list 8, mt_evtMisc.c) and clears it
+    u32 effectPending;              // 0x680: a polygon-movie effect start is waiting (mtMiscRequestSphereMarker)
     RwV3d effectOffset;             // 0x684: offset the effect is placed at
-    f32 effectScale;                // 0x690: effect scale (mtMiscRequestEffectAtPosition)
+    f32 effectScale;                // 0x690: effect scale (mtMiscRequestSphereMarker)
     u32 axisRequest;                // 0x694: one-shot request, set to 1 by mtMiscRequestDebugAxes; mtMiscDrawDebugAxes draws the axes of matrix6a0 and a marker sphere, then clears it
     u8 pad_0698[0x8];                // 0x698
     RwMatrix matrix6a0;             // 0x6a0
@@ -2122,7 +2122,7 @@ typedef struct EvtEventWork
     u8 pad_0984[0xc];
 } EvtEventWork;
 // Starts the polygon-movie effect at a resource position (mt_misc.c).
-void mtMiscRequestEffectAtPosition(f32 scale, EvtEventWork* work, RwV3d* position);
+void mtMiscRequestSphereMarker(f32 scale, EvtEventWork* work, RwV3d* position);
 void mtMiscRequestCurvePreview(EvtEventWork* work, const RwV4d* curve);
 
 // Select one choice using its signed weight.
@@ -2158,8 +2158,8 @@ enum EvtSceneReadState {
     EVT_SCENE_READ_BUILD_EFFECT_TABLE = 9,
     EVT_SCENE_READ_WAIT_EFFECTS = 10,
     EVT_SCENE_READ_LOAD_NODES = 11,
-    EVT_SCENE_READ_ADVANCE_TO_VOICE = 12, // Provisional name: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
-    EVT_SCENE_READ_WAIT_TASK = 13, // Provisional name: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
+    EVT_SCENE_READ_ADVANCE_TO_VOICE = 12,
+    EVT_SCENE_READ_WAIT_TASK = 13,
     EVT_SCENE_READ_START_VOICE = 14,
     EVT_SCENE_READ_WAIT_STREAM = 15,
     EVT_SCENE_READ_FINISH = 16,
@@ -2169,7 +2169,7 @@ enum EvtSceneReadState {
 enum EvtNpcLoadState {
     EVT_NPC_LOAD_REQUEST_NEXT_MODEL = 2,
     EVT_NPC_LOAD_READ_MODEL = 3,
-    EVT_NPC_LOAD_ADVANCE = 4, // Provisional name: The step is read from static control flow, not an independent per-state label or trace.
+    EVT_NPC_LOAD_ADVANCE = 4,
     EVT_NPC_LOAD_FINISH = 5,
 };
 

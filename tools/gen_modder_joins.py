@@ -919,7 +919,7 @@ def walk6_check(dispatch):
     for path, token in (
         ('include/GameIds/itemIds.h', 'ITEM_MEDICINE = 4001,'),
         ('include/GameIds/skillIds.h', 'SKILL_MEDICINE = 0x191,'),
-        ('src/Main/g_data.c', 'return &gDatSkillCardTable[itemId - 4000];'),
+        ('src/Main/g_data.c', 'return &gDatConsumableTable[itemId - 4000];'),
         ('src/Main/Battle/Data/datCalc.c', 'effect = gBtlSkillTable[skillId].effectKind;'),
         ('src/Kosaka/Field/k_dungeon.c', 'data.variantId = (u32)scrGetIntPara(1);'),
         ('src/Event/mt_evtCustomEvent.c', 'work->command->payload.h00399c40.amounts[bucket]'),

@@ -11,13 +11,13 @@ typedef struct RwStream RwStream;
 typedef enum HSfdAsyncKind
 {
     HSFD_ASYNC_TEXTURE = 0,            /* RwTextureRead(name); 57 of the 68 hsfdAsyncRequest callers */
-    HSFD_ASYNC_WORLD = 1,              /* Provisional name: "world" is read from the callers' variable name (k_fldrc.c worldReaders); the reader func_00490050 is unnamed. func_00490050(source), a stream reader; the callers are k_fldrc.c `worldReaders` */
+    HSFD_ASYNC_WORLD = 1,
     HSFD_ASYNC_CLUMP = 2,              /* RpClumpStreamRead(source); hsfdAsyncTakeResult updates the clump frame; mdlManager.c clumpRequest, k_fldrc.c clumpReaders */
     HSFD_ASYNC_KIND_3 = 3,             /* Neutral name (low): would be medium with a caller that passes kind 3 (none in the tree): reader func_004b69b0(name). */
     HSFD_ASYNC_KIND_4 = 4,             /* Neutral name (low): would be medium with a caller that passes kind 4 (none): RwStreamRead into a buffer, falls into kind 5. */
     HSFD_ASYNC_KIND_5 = 5,             /* Neutral name (low): would be medium with a caller that passes kind 5 (none): reader func_00464540(source). */
     HSFD_ASYNC_KIND_6 = 6,             /* Neutral name (low): would be medium with a caller that passes kind 6 (none): reader func_0048d960(name). */
-    HSFD_ASYNC_ANIMATION = 7,          /* Provisional name: "animation" is inferred from the callers (mdlManager.c blendRequest / trackRequests); the reader func_004b79d0 is unnamed. func_004b79d0(param, source); mdlManager.c blendRequest / trackRequests */
+    HSFD_ASYNC_ANIMATION = 7,
     HSFD_ASYNC_TEXTURE_DICTIONARY = 8, /* RwTexDictionaryStreamRead(source); mdlManager.c textureRequest */
     HSFD_ASYNC_KIND_9 = 9              /* Neutral name (low): would be medium with a caller that passes kind 9 (none): reader func_004b45b0(0, source). */
 } HSfdAsyncKind;

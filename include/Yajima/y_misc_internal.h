@@ -146,11 +146,11 @@ typedef struct NmlistManager {
 /* Script command state: the block gYScrCmdState points at. */
 typedef struct YScrCmdState {
     s8 param[6];                /* 0x00 script parameters 0..5 (retail reads them with lb) */
-    s8 moveTarget;                  /* 0x06 */ // Provisional name: the name word 'moveTarget' (role read from the uses; no retail or traced witness of the values)
+    s8 lmapMoveTarget;                  /* 0x06 */
     u8 unused0007;                        /* 0x0007. unused: set to 1 by Y_Misc_SelectLMapMenuPlace, cleared by Y_Misc_InitScrCmdState, never read */
-    s8 moveDone;                   /* 0x08 */ // Provisional name: 'moveDone' is read from one script command and the move task; the 0 / 1 values were not traced
+    s8 moveDone;                   /* 0x08 */
     s8 flag_09;                 /* 0x09 */
-    s8 queuedPlaceId;                  /* 0x0a */ // Provisional name: no shipped script calls command 206 and no trace ran it, so the value range is not observed
+    s8 queuedPlaceId;                  /* 0x0a place id queued by script command 206 (flag_09 set); looked up when the menu fade completes; the value range is not checked here and no shipped script issues the command */
 } YScrCmdState;
 
 /* One Terminal Point floor of gYStratumCfg: the block it belongs to and its floor number (script command 366 appends it; sStratumCfgEntryTable in y_stparts.c lists the default ones). */
@@ -180,13 +180,13 @@ typedef struct YStratumCfg {
     s8 slotFlag[6];             /* 0xa6 */
     s8 screenMode;                  /* 0xac */
     s8 slotCount;               /* 0xad */
-    s8 previousBlock;                  /* 0xae */ // Provisional name: runev2p-tp1: the byte is 1 from flip 930 (written by the script command PREVIOUS_BLOCK) and equals the opened block (+0xa4 = 1); y_stparts.c:915-920 reads it only in the screenMode 0 branch (new-block unlock), which the floor-list screen (mode 1) of this route never reaches; the lane's poke of +0xae / +0xaf at flip 932 left all 32 shots identical (a poke of the judged field: not counted, and a null result anyway)
-    s8 newBlockFlag;                  /* 0xaf */ // Provisional name: runev2p-tp1: 0 at flips 926 and 930 (the script command wrote 0) and 0 in every opening; y_stparts.c:915 reads it only in the screenMode 0 branch to start state 0x20 (0x21 when previousBlock == 1); the lane's poke to 1 left all 32 shots identical because the floor-list screen never reads it (poke of the judged field: not counted)
+    s8 transitionTargetBlock;                  /* 0xae */
+    s8 newBlockFlag;                  /* 0xaf */
     s32 leftBarDelay;                 /* 0xb0 */
     s32 rightBarDelay;                 /* 0xb4 */
     s32 listRowsDelay;                 /* 0xb8 */
     s32 scrollBarDelay;                 /* 0xbc */
-    s32 tabDelayStep;                 /* 0xc0 per-slot delay step of the member screen */ // Provisional name: nothing ever writes a non-zero value (the cfg block starts zeroed), so every delay is 0 on this path; the name follows the multiplication only
+    s32 initialTabDelayStep;                 /* 0xc0 per-slot delay step of the member screen */
     s32 blockTabsDelay;                 /* 0xc4 */
 } YStratumCfg;
 
@@ -231,7 +231,7 @@ typedef struct YPathPoint {
     struct KwlnTask *treasureFreeTask; /* 0x002c pickup effect task: Y_Misc_CreateTreasureFreeProcTask, stored and cleared by Y_Misc_UpdateFollowerExploreMode */ \
     u8 pad_0030[0x10]; \
     u8 enemyPaused;             /* 0x0040 enemy think task paused: Y_StParts_SetEnemiesPaused writes it through the YUnitWork alias of the enemy task (YUnitCtlWork.paused is the same byte); no use in the party task */ \
-    u8 enemyDetectDisabled;                  /* 0x0041 */ /* Provisional name: this names the alias view of a byte that YUnitCtlWork already calls detectDisabled (HIGH): the second name exists only because the store keeps the YUnitWork alias */ \
+    u8 enemyDetectDisabled;                  /* 0x0041 same byte as YUnitCtlWork.detectDisabled: Y_StParts_SetEnemiesDetectDisabled writes it on enemy tasks through this view (not a follower AI write); the layout is shared by Y_UNIT_WORK_FIELDS */ \
     u8 pad_0042[0x8e]; \
     RwV3d position;             /* 0x00d0 */ \
     s8 mapX;                    /* 0x00dc dungeon cell column */ \
@@ -264,7 +264,7 @@ typedef struct YPathPoint {
     s8 combatOrder;             /* 0x1216 */ \
     s8 scriptRequested;         /* 0x1217 1 when a script procedure was requested (Y_StParts_RequestReportEndGather..Y_StParts_RequestReportOpenBox set it with scriptProcIndex), Y_Misc_UpdateFollowerReport starts it and clears it */ \
     s8 soloBattleState;         /* 0x1218 sub-state of mode 5 (Y_Misc_UpdateFollowerSoloBattleMode): 0 look for a foe, 1 walk to a point 200 units from it, 2 start or join the battle, 3 and 6 wait for the battle task to end (Y_Misc_IsFollowerInSoloBattle), 4 afterwards (back to mode 1 or 2) */ \
-    s8 soloBattleFoeRow;                /* 0x1219 */ /* Provisional name: the name word 'soloBattleFoeRow' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 soloBattleFoeRow;                /* 0x1219 */ \
     u8 unused121a;                        /* 0x121a. unused: written with the character level when a solo battle starts / is joined (Y_Misc_UpdateFollowerSoloBattleMode, Y_Misc_RequestFollowerSoloBattle), never read */ \
     u8 pad_121b[5]; \
     s8 exploreState;            /* 0x1220 sub-state of mode 2 (Y_Misc_UpdateFollowerExploreMode), 0 to 8: cell walk, direction choice, chest sight, stairs search */ \
@@ -274,9 +274,9 @@ typedef struct YPathPoint {
     u8 unused1224;                        /* 0x1224. unused: cleared by Y_Misc_SetFollowerMode, never read */ \
     u8 pad_1225; \
     s16 targetSlot;               /* 0x1226 */ \
-    RwV3d nearestMarkerPosition;             /* 0x1228 */ /* Provisional name: the name word 'nearestMarkerPosition' (role read from the uses; no retail or traced witness of the values) */ \
+    RwV3d routeMarkerPosition;             /* 0x1228 */ \
     s8 unused1234;                        /* 0x1234. unused: twin of F1410 (write-only: the project ruling replaces nearestMarkerIndex) */ \
-    s8 routeViaStairs;                /* 0x1235 */ /* Provisional name: the name word 'routeViaStairs' (role read from the uses; no retail or traced witness of the values) */ \
+    s8 routeViaStairs;                /* 0x1235 */ \
     s8 reportState;             /* 0x1236 state of the requested report script (Y_Misc_UpdateFollowerReport): 0 starts the script procedure scriptProcIndex with the field paused, 1 waits for it; the eight Y_StParts_RequestReport* clear it */ \
     s8 aidStep;                /* 0x1237 */ \
     s8 aidActive;               /* 0x1238 1 while the follower gives aid (a cure or a revive): Y_StParts_StartFollowerAid sets it, the aid step ends it; Y_Misc_UpdateNpcThinkProcTask runs the aid before the mode switch */ \
@@ -573,7 +573,7 @@ typedef struct YSmapDrawWork {
     s8 partyShown[3];           /* 0x938 per follower slot 1..3: cleared at the start of every Y_Misc_UpdateSmapDrawProcTask frame and set to 1 by Y_Misc_DrawSmapPartySymbol when the member's symbol lies inside the 126 pixel window; Y_Misc_DrawSmapPartySparkles reads it */
     u8 pad_93b;
     YajimaVec2 enemyPos[24];    /* 0x93c */
-    s16 enemyPulseFrame;                /* 0x9fc */ // Provisional name: the name word 'enemyPulseFrame' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: the counter never ran
+    s16 reaperPulseFrame;                /* 0x9fc */
     u8 unused09fe;                        /* 0x09fe. unused: written 0 by Y_Misc_CreateSmapDrawProcTask, never read */
     u8 unused09ff;                        /* 0x09ff. unused: written 0 by Y_Misc_CreateSmapDrawProcTask, never read */
     YajimaVec2 objectPos[32];   /* 0xa00 */
@@ -588,7 +588,7 @@ typedef struct YSmapDrawWork {
     KwlnTask *markTask;         /* 0xb1c */
     KwlnTask* fillTask;         /* 0xb20. Box-fill task (Y_Misc_CreateBoxfillProcTask, type 2) */
     KwlnTask *markerTask;       /* 0xb24 */
-    s8 visibleCells;                 /* 0xb28 */ // Provisional name: run: constant 7 at all 15 map creations (the code stores 7 at y_misc.c:2293 and scale = 126 / 7 = 18); the claim that 7 cells span the 126-pixel mini map window was not checked in a picture
+    s8 visibleCells;                 /* 0xb28 */
     s8 scale;                   /* 0xb29 */
     s8 count;                   /* 0xb2a */
     u8 pad_b2b;
@@ -596,7 +596,7 @@ typedef struct YSmapDrawWork {
     s16 slot[10];               /* 0xb7c */
     s16 selected;               /* 0xb90 */
     u8 pad_b92[0x12];
-    YajimaVec3 focusPosition;         /* 0xba4 */ // Provisional name: the name word 'focusPosition' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: which unit's position it takes
+    YajimaVec3 focusPosition;         /* 0xba4 */ // Provisional name: the algebra admits a fixed map pivot rather than a moving focus, with no nonzero assignment confirmed
     u8 startColumn;             /* 0xbb0 */
     u8 startRow;                /* 0xbb1 */
     u8 pad_bb2[2];
@@ -616,10 +616,10 @@ typedef struct YIconWork {
     u32 unused011c;                       /* 0x011c. unused: written with the 5th creator argument (0x20 at both callers) by Y_StParts_CreateSmapSymbolDirpTask, never read */
     f32 x;                      /* 0x120 */
     f32 y;                      /* 0x124 */
-    f32 depth;                /* 0x128 */ // Provisional name: the name word 'depth' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: other values
-    u8 unused012c;                        /* 0x012c. unused: written by the setter Y_StParts_SetIconUnused012c (the cursor's selected floor entry), never read */
+    f32 depth;                /* 0x128 */
+    u8 unused012c;                        /* 0x012c. unused: written by the setter Y_StParts_SetIconFloorSelection (the cursor's selected floor entry), never read */
     u8 pad_12d[3];
-    RwV2d unused0130;                     /* 0x0130. unused: written by the setter Y_StParts_SetIconUnused0130 (the map scroll), never read */
+    RwV2d unused0130;                     /* 0x0130. unused: written by the setter Y_StParts_SetIconMapScroll (the map scroll), never read */
     f32 rotation;               /* 0x138 */
     f32 scaleX;                 /* 0x13c */
     f32 scaleY;                 /* 0x140 */
@@ -669,8 +669,8 @@ typedef struct YTimerWork {
     u8 pad_4d[3];
     s32 seconds;                /* 0x50 */
     s8 digit[4];                /* 0x54 minute tens/ones, second tens/ones */
-    s32 lastTickFrame;               /* 0x58 */ // Provisional name: the name 'stopTime' says stop; the word is the frame of the last one-second step, and the freeze code reuses it (the value is saved relative to it)
-    s8 frozenElapsedFrames;                  /* 0x5c */ // Provisional name: the type is s8 (frames beyond 127 would wrap; the step is at 30 so it never does); depends on the role of lastTickFrame (itself a provisional name)
+    s32 lastTickFrame;               /* 0x58 */
+    s8 frozenElapsedFrames;                  /* 0x5c */
     s8 paused;                  /* 0x5d: pause state advancement */
     u8 pad_5e[2];
 } YTimerWork;
@@ -726,13 +726,13 @@ typedef struct YMapMemberWork {
     void *scriptMemory;         /* 0x248 */
     struct HCdvd *archive;      /* 0x24c */
     s8 mode;                 /* 0x250 */
-    s8 reuseCfg;                 /* 0x251 */ // Provisional name: the name word 'reuseCfg' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: the non-zero (reuse) branch
+    s8 reuseCfg;                 /* 0x251 */
     s8 exitFrameCount;                 /* 0x252 */
     s8 blockCount;                 /* 0x253 */
-    s8 visibleSlotCount;                 /* 0x254 */ // Provisional name: what slotFlag 1 / 2 mean in the scripts is unnamed; blockCount counts the same slots but is forced to slotCount when that is 6, this counter is not | runev1 run, still open: what a flagged slot does (never occurred)
+    s8 visibleSlotCount;                 /* 0x254 */
     u8 pad_255;
     s16 stateFrame;                /* 0x256 */
-    s8 choiceMade;                 /* 0x258 */ // Provisional name: whether the 1 at 3546 follows a pad press (the route's presses are not logged at that flip)
+    s8 fadeOutStarted;                 /* 0x258 */
     u8 unused0259;                        /* 0x0259. unused: written 0 by Y_StParts_CreateStratumPartsProcTask, never read */
     u8 pad_25a[0x1a];
     RwTexture *textureA[6];      /* 0x274 */
@@ -830,9 +830,9 @@ typedef struct YUnitFxConfig {
 /* Entry of the unit radius table (gUnitRadiusTable). */
 typedef struct YUnitRadius {
     f32 radius;                 /* 0x00 */
-    f32 detectRadius;                 /* 0x04 */ // Provisional name: the meaning rests on callee arguments without parameter names: 'detect' is the reading of 'distance within which the target is noticed'
-    f32 wanderSpeed;                 /* 0x08 */ // Provisional name: the name follows the callee's role (walk speed of a kind-0 point) and the steps it is used in; no unit of the value was recorded
-    f32 chaseSpeed;                 /* 0x0c */ // Provisional name: as wanderSpeed: the name follows the callee's role (walk speed of a kind-0 point) and the pursuit steps
+    f32 detectRadius;                 /* 0x04 */
+    f32 wanderSpeed;                 /* 0x08 */
+    f32 chaseSpeed;                 /* 0x0c */
     f32 sightFov;               /* 0x10 Sight field of view: the fov argument of FldEvent_HasLineOfSight (it goes to K_FldEvent_IsPosWithinFov) */
     f32 sightDist;              /* 0x14 Sight distance: the maxDist argument of FldEvent_HasLineOfSight and of the nearby-unit searches (K_FldEvent_FindNearestVisibleEnemy / K_FldEvent_FindObjectWithinDist) */
     s32 waitMin;                /* 0x18 Shortest wait in frames between wander steps (waitMin + RpRandom() % (waitMax - waitMin), Y_StParts_UpdateEneWanderMode / Y_StParts_UpdateEneWanderModeOpenField) */
@@ -859,7 +859,7 @@ typedef struct YUnitCtlWork {
     char state;             /* 0x00 */
     char unitIndex;         /* 0x01 */
     char mode;              /* 0x02 YEneMode; Y_StParts_SetEneMode writes it, saved as FldUnitSavedState.mode (the enemy kind is FldUnit.enemyKind). */
-    char chaseState;            /* 0x03 Sub-state of the pursuit mode 3 (0 to 0x18; Y_StParts_UpdateEnePursuitMode): 2 to 6 and 7 to 11 are the two copies of the chase steps (Y_StParts_UpdateEneChaseStates / Y_StParts_UpdateEneChaseStatesAlt), 0x13 to 0x16 the route chase; Y_StParts_SetEneMode clears it (YUnitWork.unk_03 is the same byte) */
+    char chaseState;            /* 0x03 Sub-state of the pursuit mode 3 (0 to 0x18; Y_StParts_UpdateEnePursuitMode): 2 to 6 and 7 to 11 are the two copies of the chase steps (Y_StParts_UpdateEneDirectChase / Y_StParts_UpdateEneChaseStatesAlt), 0x13 to 0x16 the route chase; Y_StParts_SetEneMode clears it (YUnitWork.unk_03 is the same byte) */
     char wanderState;           /* 0x04 Sub-state of the wander mode 4 (Y_StParts_UpdateEneWanderMode and its open field twin); Y_StParts_SetEneMode clears it (YUnitWork.unk_04 is the same byte) */
     char engageState;           /* 0x05 Sub-state of the engage mode 5 (Y_StParts_UpdateEneEngageMode); Y_StParts_SetEneMode clears it, Y_StParts_RequestEneEngageFollower sets it to 2 (YUnitWork.unk_05 is the same byte) */
     u8 pad_06;
@@ -877,7 +877,7 @@ typedef struct YUnitCtlWork {
     char paused;            /* 0x40 Enemy think task paused: Y_StParts_UpdateEneThinkProcTask returns before any AI while 1 (set at the end of the create, Y_StParts_SetEnemiesPaused through the YUnitWork alias; saved as FldUnitSavedState.paused) */
     char detectDisabled;            /* 0x41 */
     u8 pad_42[2];
-    f32 targetDistance;             /* 0x44 */ // Provisional name: the name word 'targetDistance' (role read from the uses; no retail or traced witness of the values)
+    f32 targetDistance;             /* 0x44 */
     char unused0048;                      /* 0x0048. unused: written with gYFollowersDispersed by Y_StParts_UpdateEnePursuitMode state 12, never read */
     u8 pad_49[7];
     YVec3f goalPosition;              /* 0x50 */
@@ -924,7 +924,7 @@ typedef struct YUnitFxWork {
     s8 slot;                    /* 0x002 */
     u8 pad_003;
     s16 counter;                /* 0x004 */
-    s8 round;                  /* 0x006 */ // Provisional name: the name word 'round' (role read from the uses; no retail or traced witness of the values)
+    s8 round;                  /* 0x006 zero-based Kyoto NPC round index: Y_StParts_NextKyotoNpcRound increments it, it selects the waypoint set and script 17 + round; 2 is the last round */
     s8 phase;                   /* 0x007 0 patrol, 1 cue or script wait, 2-7 inspect and restore path, 8 wait for peers while checking sight */
     s8 paused;                  /* 0x008 1 while the NPC is paused: Y_StParts_PauseKyotoNpcs / Y_StParts_ResumeKyotoNpcs write it through Y_StParts_SetKyotoNpcPaused; Y_StParts_UpdateKyotoNpcThinkProcTask returns while it is 1 */
     u8 pad_009[3];
@@ -933,7 +933,7 @@ typedef struct YUnitFxWork {
     s8 waiting;                  /* 0x014 */
     u8 pad_015;
     s16 waitFrames;                 /* 0x016 */
-    s16 queuedPointCount;                 /* 0x018 */ // Provisional name: nothing consumes the count (read-modify-write only): under the project ruling for write-only fields this could be spelled unused0018; kept as a name because the increment is a read of the field and the value counts something real
+    s16 queuedPointCount4000;                 /* 0x018 */
     RwV3d anchor;               /* 0x01c */
     s16 stepCount;              /* 0x028 */
     u8 pad_02a[2];
@@ -970,12 +970,12 @@ typedef struct YSpriteWork {
     f32 depth;                  /* 0x130 */
     YajimaVec2 position;        /* 0x134 */
     RwTexture *texture;         /* 0x13c */
-    s8 flip;                 /* 0x140 */ // Provisional name: the name word 'flip' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: mirror versus rotate and which of 1 / 2 / 3 is which
-    s8 blend;                   /* 0x141 */
+    s8 quarterTurns;                 /* 0x140 */
+    s8 geometryMode;                   /* 0x141 */
     u8 pad_142[2];
     f32 unused0144;                       /* 0x0144. unused: written (1 / texture width) * rect width by Y_Misc_CreateTmxDispExProcTask / ...AutoPriority, never read */
     f32 unused0148;                       /* 0x0148. unused: written (1 / texture height) * rect height by Y_Misc_CreateTmxDispExProcTask / ...AutoPriority, never read */
-    f32 scale;                /* 0x14c */ // Provisional name: the name word 'scale' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: non-unit scales
+    f32 scale;                /* 0x14c */
     s8 hidden;                  /* 0x150 1 hides the sprite: Y_Misc_SetTmxDispHidden writes it (Y_Misc_CreateTmxDispProcTask and Y_Misc_CreateTmxDispExSizedProcTask start it at 1, the other two creators at 0); the update task returns before drawing while it is 1 */
     u8 pad_151[3];
     YajimaVec2 vertexOffset[4]; /* 0x154 */
@@ -1052,16 +1052,16 @@ enum YKyotoNpcSlot {
 
 /* Geometry and UV selection for the sprite draw path. */
 enum YSpriteGeometry {
-    Y_SPRITE_GEOM_RECT_FULL_UV = 2, // Provisional name: No independent producer distinguishes these geometry variants yet.
-    Y_SPRITE_GEOM_SIZE_PARTIAL_UV = 3, // Provisional name: No independent producer distinguishes these geometry variants yet.
-    Y_SPRITE_GEOM_SCANLINES = 4, // Provisional name: No independent producer distinguishes these geometry variants yet.
+    Y_SPRITE_GEOM_RECT_FULL_UV = 2,
+    Y_SPRITE_GEOM_SIZE_PARTIAL_UV = 3,
+    Y_SPRITE_GEOM_SCANLINES = 4,
 };
 
 /* YLmapModelWork.state. */
 enum YLmapModelState {
     Y_LMAP_MODEL_READY = 2,
-    Y_LMAP_MODEL_DRAW_HIGHLIGHT_ONLY = 3, // Provisional name: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
-    Y_LMAP_MODEL_DRAW_DESTINATION_ONLY = 4, // Provisional name: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
+    Y_LMAP_MODEL_DRAW_HIGHLIGHT_ONLY = 3,
+    Y_LMAP_MODEL_DRAW_DESTINATION_ONLY = 4,
 };
 
 /* YMapMemberWork.state. */
@@ -1108,7 +1108,7 @@ enum YStratumState {
     Y_STRATUM_RESET_LIST_TRIO = 43,
     Y_STRATUM_FADE_FLOOR_LIST = 44,
     Y_STRATUM_START_ENTRY_SCRIPT = 45,
-    Y_STRATUM_FADE_OUT = 46, // Provisional name: The mapping between this screen transition and the panel, floor list or first/new block branch is not independently confirmed.
+    Y_STRATUM_FADE_OUT = 46,
     Y_STRATUM_WAIT_FADE_STOP = 47,
     Y_STRATUM_DELAY_STOP = 48,
 };
@@ -1145,15 +1145,15 @@ enum YKyotoLoadState {
 /* YSmapDrawWork.state. */
 enum YSmapDrawState {
     Y_SMAP_CREATE_CELL_MASK = 2,
-    Y_SMAP_TAKE_TEXTURE_0 = 3, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_1 = 4, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_2 = 5, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_3 = 6, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_4 = 7, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_5 = 8, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_6 = 9, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_7 = 10, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
-    Y_SMAP_TAKE_TEXTURE_8 = 11, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_0 = 3,
+    Y_SMAP_TAKE_TEXTURE_1 = 4,
+    Y_SMAP_TAKE_TEXTURE_2 = 5,
+    Y_SMAP_TAKE_TEXTURE_3 = 6,
+    Y_SMAP_TAKE_TEXTURE_4 = 7,
+    Y_SMAP_TAKE_TEXTURE_5 = 8,
+    Y_SMAP_TAKE_TEXTURE_6 = 9,
+    Y_SMAP_TAKE_TEXTURE_7 = 10,
+    Y_SMAP_TAKE_TEXTURE_8 = 11,
     Y_SMAP_CREATE_FILL_AND_MASK = 12,
     Y_SMAP_CREATE_CELL_SPRITES = 13,
     Y_SMAP_DRAW_CELLS = 14,
@@ -1169,7 +1169,7 @@ enum YTimeLimitState {
     Y_TIME_LIMIT_STATE_WAIT_START = 2,
     Y_TIME_LIMIT_STATE_GROW = 3,
     Y_TIME_LIMIT_STATE_COUNTDOWN = 4,
-    Y_TIME_LIMIT_STATE_SHRINK = 5, // Provisional name: A scale reduction is visible; its live teardown request and relationship to completion are unproven.
+    Y_TIME_LIMIT_STATE_REDUCE_SCALE = 5,
     Y_TIME_LIMIT_STATE_FINISHED = 6,
 };
 
@@ -1179,36 +1179,36 @@ enum YEneChaseState {
     Y_ENE_CHASE_DIRECT_TRACK = 3,
     Y_ENE_CHASE_RADIUS_PLAN = 4,
     Y_ENE_CHASE_RADIUS_TRACK = 5,
-    Y_ENE_CHASE_ALT_DIRECT_PLAN = 7, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
-    Y_ENE_CHASE_ALT_DIRECT_TRACK = 8, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
-    Y_ENE_CHASE_ALT_RADIUS_PLAN = 9, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
-    Y_ENE_CHASE_ALT_RADIUS_TRACK = 10, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_CRIMSON_DIRECT_PLAN = 7,
+    Y_ENE_CHASE_CRIMSON_DIRECT_TRACK = 8,
+    Y_ENE_CHASE_CRIMSON_RADIUS_PLAN = 9,
+    Y_ENE_CHASE_CRIMSON_RADIUS_TRACK = 10,
     Y_ENE_CHASE_BEGIN_CELL_ROUTE = 12,
     Y_ENE_CHASE_READ_ROUTE_CELL = 13,
     Y_ENE_CHASE_QUEUE_ROUTE_POINT = 14,
     Y_ENE_CHASE_WAIT_ROUTE = 15,
-    Y_ENE_CHASE_HOLD = 16, // Provisional name: State 16 is entered as the death effect starts; whether it is a deliberate hold or a dead-end is unknown.
-    Y_ENE_CHASE_PLAN_RETURN = 17, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_DEATH_EFFECT_HANDOFF = 16,
+    Y_ENE_CHASE_RESUME_GOLD_ROUTE = 17,
     Y_ENE_CHASE_FIND_ACTIVE_PC = 18,
     Y_ENE_CHASE_PLAN_TARGET_ROUTE = 19,
     Y_ENE_CHASE_READ_TARGET_ROUTE = 20,
     Y_ENE_CHASE_QUEUE_TARGET_STEP = 21,
     Y_ENE_CHASE_CHECK_TARGET_ROUTE_END = 22,
-    Y_ENE_CHASE_WAIT_TASK = 23, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_WAIT_TASK = 23,
     Y_ENE_CHASE_STEP_AROUND_TARGET = 24,
     Y_ENE_CHASE_WAIT_WANDER_RESET = 25,
 };
 
 /* Grid route states. The open-field callback has empty labels for these slots. */
 enum YEneWanderState {
-    Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE = 2, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+    Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE = 2,
     Y_ENE_WANDER_STEP_GRID_QUEUE_MOVE = 3,
     Y_ENE_WANDER_STEP_GRID_WAIT = 4,
-    Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE = 5, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
-    Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT = 6, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+    Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE = 5,
+    Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT = 6,
     Y_ENE_WANDER_STEP_GRID_QUEUE_POINT = 7,
     Y_ENE_WANDER_STEP_GRID_WAIT_ROUTE = 8,
-    Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY = 9, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+    Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY = 9,
 };
 
 /* YUnitFxWork.phase. */
@@ -1217,7 +1217,7 @@ enum YKyotoNpcPhase {
     Y_KYOTO_NPC_PHASE_WAIT_TURN = 3,
     Y_KYOTO_NPC_PHASE_SHOW_ICON = 4,
     Y_KYOTO_NPC_PHASE_WAIT_ICON_BEAT = 5,
-    Y_KYOTO_NPC_PHASE_TURN_BACK = 6, // Provisional name: The slot-dependent turn target may be a resource rather than the old patrol heading.
+    Y_KYOTO_NPC_PHASE_TURN_BACK = 6,
     Y_KYOTO_NPC_PHASE_RESTORE_PATH = 7,
 };
 
@@ -1225,16 +1225,16 @@ enum YKyotoNpcPhase {
 enum YKyotoNpcState {
     Y_KYOTO_NPC_PATROL_POINTS = 2,
     Y_KYOTO_NPC_START_ROUND_SCRIPT = 3,
-    Y_KYOTO_NPC_WAIT_SCRIPT = 4, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
-    Y_KYOTO_NPC_SCRIPT_HOLD = 5, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
-    Y_KYOTO_NPC_SEARCH_ENDED = 6, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
+    Y_KYOTO_NPC_WAIT_SCRIPT = 4,
+    Y_KYOTO_NPC_SCRIPT_HOLD = 5,
+    Y_KYOTO_NPC_FINAL_ROUND_HOLD = 6,
 };
 
 /* YUnitWork.exploreState. */
 enum YExploreState {
     Y_EXPLORE_STEP_SET_CELL_TARGET = 2,
     Y_EXPLORE_STEP_QUEUE_CELL_MOVE = 3,
-    Y_EXPLORE_STEP_PICK_LEAST_VISITED = 4, // Provisional name: The least-visited picking routine is itself provisional; blocked-neighbor and tie handling are unconfirmed.
+    Y_EXPLORE_STEP_PICK_LEAST_VISITED = 4,
     Y_EXPLORE_STEP_WAIT_MOVES = 5,
     Y_EXPLORE_STEP_APPROACH_OBJECT = 6,
     Y_EXPLORE_STEP_HANDLE_CHEST = 7,
@@ -1243,8 +1243,8 @@ enum YExploreState {
 
 /* Order of direction checks in follower exploration. The low bit swaps the side preference. */
 enum YExplorePreference {
-    Y_EXPLORE_LEFT_HAND = 0, // Provisional name: The policy is inferred from the picker rather than observed on a route.
-    Y_EXPLORE_RIGHT_HAND = 1, // Provisional name: The policy is inferred from the picker rather than observed on a route.
+    Y_EXPLORE_LEFT_HAND = 0,
+    Y_EXPLORE_RIGHT_HAND = 1,
     Y_EXPLORE_STRAIGHT_THEN_RIGHT = 2,
     Y_EXPLORE_STRAIGHT_THEN_LEFT = 3,
 };

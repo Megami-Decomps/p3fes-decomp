@@ -131,7 +131,7 @@ enum EvtAnimParamsRow {
     EVT_ANIM_ROW_HOKAN = 2,
     EVT_ANIM_ROW_OFFSET = 3,
     EVT_ANIM_ROW_SPEED = 4,
-    EVT_ANIM_ROW_WRAP = 5, // Provisional name: Cursor wraps on a row that neither renderer nor input switch handles.
+    EVT_ANIM_ROW_WRAP = 5,
 };
 
 enum EvtCondJumpRow {
@@ -282,10 +282,10 @@ enum EvtSpuSeRow {
 
 /* Style values in evtMenuDrawText. */
 enum EvtTextStyle {
-    EVT_TEXT_STYLE_SELECTED_ACTIVE = 4, // Provisional name: Style 6 or 14 may have non-editor uses; 4 and 5 are visibly identical in renderer.
-    EVT_TEXT_STYLE_SELECTED_INACTIVE = 5, // Provisional name: Style 6 or 14 may have non-editor uses; 4 and 5 are visibly identical in renderer.
-    EVT_TEXT_STYLE_SPRITE_HIGHLIGHT = 6, // Provisional name: Style 6 or 14 may have non-editor uses; 4 and 5 are visibly identical in renderer.
-    EVT_TEXT_STYLE_LABEL = 14, // Provisional name: Style 6 or 14 may have non-editor uses; 4 and 5 are visibly identical in renderer.
+    EVT_TEXT_STYLE_SELECTED_ACTIVE = 4,
+    EVT_TEXT_STYLE_SELECTED_INACTIVE = 5,
+    EVT_TEXT_STYLE_SPRITE_HIGHLIGHT = 6,
+    EVT_TEXT_STYLE_LABEL = 14,
 };
 
 #define EVT_SPRITE_FIELD_RED     2

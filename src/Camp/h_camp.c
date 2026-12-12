@@ -77,10 +77,10 @@ extern int sprintf(char* buffer, const char* format, ...);
 #include "Main/datSkill.h"
 /* Skill functions of g_data_2.c (Main/datSkill.h has the definitions' forms, which this unit does not include: a skill id is a u16 parameter).
  * datApplyPcSkill / datCanPcSkillTakeEffect take the u16 id of their definitions. _h_camp_comu.c's h_campItemUseSelectedOnTarget passes `card->skillId`, a u32 word of the skill card
- * (DatCalcSkillCard, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
+ * (DatCalcConsumable, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
  * (`lhu $a2, 8($s0)` at 0x13bec0), and h_campSkillUseSelectedOnTarget narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
  * a conversion and the first needed the wide parameter instead (F.30). */
-s16 datGetSkillAttrKind(u16 skillId);
+s16 datGetSkillUseClass(u16 skillId);
 s32 datIsSkillUsableInCamp(u16 skillId);
 s32 datGetPcSkillUsability(s16 player, u16 id);
 s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
@@ -97,10 +97,10 @@ s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra
 #include "h_snd.h"
 typedef int bool;
 extern void h_campDrawSpriteNumber(void* atlas, s32 baseTile, CampVec2 position, s32 depth, u8 red, u8 green, u8 blue, s32 alpha, s32 value, s32 digits);
-extern void* datGetSkillCardRecord(s16 itemId);
+extern void* datGetConsumableRecord(s16 itemId);
 extern u8 datPersonaSetEquippedHeroPersona(s16 heroPersonaIdx);
 extern KwlnTask* h_campFrStatusCreateFrStatusFlashDrawTask(KwlnTask* parent, u32 priority);
-extern s32 h_campFrStatusIsFlashDrawLoaded(KwlnTask* task);
+extern s32 h_campFrStatusIsFlashDrawReady(KwlnTask* task);
 extern u32 h_campRequestPersonaKaniTransition(KwlnTask* task, u32 command);
 extern void H_Pad_StopRumble(void);
 
@@ -231,7 +231,7 @@ void* h_campUpdateTask(KwlnTask* task)
         break;
     case CAMP_TASK_PREPARE_ROOT:
         if (sCampRootDrawTask != NULL) {
-            h_campBeginRootClose(sCampRootDrawTask);
+            h_campResumeRootFadeIn(sCampRootDrawTask);
         } else {
             sCampRootDrawTask = h_campCreateRootDrawTask(task, work->menuTask, work->rootStarted);
         }
@@ -557,7 +557,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
     }
     if (up != 0) {
         if (selected == 1) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             changed = 1;
             if (first != 0) {
                 first--;
@@ -571,19 +571,19 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
             if (wrap != 0) {
                 if ((s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected = pageSize - 1;
                     first = entryCount - pageSize;
                 } else if (entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected = entryCount - 1;
                     first = 0;
                 }
             }
         } else if (entryCount != 0 && entryCount != 1) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             changed = 1;
             selected--;
         }
@@ -595,11 +595,11 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
         if (down != 0) {
             if (selected == (s32)pageSize - 2) {
                 if (first + (s32)pageSize < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first++;
                 } else if (first + ((s32)pageSize - 1) < (s32)entryCount) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     selected++;
                 } else if ((s32)entryCount - 1 == first + selected) {
@@ -608,7 +608,7 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                         wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     }
                     if (wrap && entryCount != 0 && entryCount != 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         changed = 1;
                         first = 0;
                         selected = 0;
@@ -620,24 +620,24 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
                     wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                 }
                 if (wrap && entryCount != 0 && entryCount != 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = 0;
                     selected = 0;
                 }
             } else if (entryCount != 0 && entryCount != 1) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 changed = 1;
                 selected++;
             }
         } else if ((repeated & HPAD_BTN_L2) != 0) {
             if ((s32)pageSize < (s32)entryCount) {
                 if (first >= (s32)pageSize) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first -= pageSize;
                 } else if (first != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = 0;
                 }
@@ -647,13 +647,13 @@ u32 h_campUpdatePagedCursor(u32 entryCount, u32 pageSize, s32* firstEntry, s32* 
             }
         } else if ((repeated & HPAD_BTN_R2) != 0 && (s32)pageSize < (s32)entryCount) {
             if (first + (s32)pageSize + (s32)pageSize < (s32)entryCount) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                 changed = 1;
                 first += pageSize;
             } else {
                 s32 newFirst = entryCount - pageSize;
                 if (first != newFirst) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     changed = 1;
                     first = newFirst;
                 }
@@ -693,19 +693,19 @@ void* h_campUpdatePersonaTextureControlTask(KwlnTask* task)
         if (!H_Cdvd_IsFileLoaded(work->cdvd)) {
             break;
         }
-        work->parsedTexture = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
+        work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, work->path, 0, 0, 0, 0, 0, 0, 0, 0, "h_camp.c", 0x441);
         work->state = 2;
         break;
     case CAMP_PERSONA_TEXTURE_WAIT_PARSE:
-        work->archive = hsfdAsyncTakeResult(work->parsedTexture, &complete, 0);
+        work->texture = hsfdAsyncTakeResult(work->textureRequest, &complete, 0);
         if (complete != 0) {
-            work->parsedTexture = NULL;
+            work->textureRequest = NULL;
             H_Cdvd_Destroy(work->cdvd);
             work->cdvd = NULL;
             work->state = 3;
         }
         break;
-    case CAMP_PERSONA_TEXTURE_READY:
+    case CAMP_PERSONA_TEXTURE_FINISHED:
         break;
     }
     return KWLNTASK_CONTINUE;
@@ -719,19 +719,19 @@ void h_campDestroyPersonaTextureControlTask(KwlnTask* task)
     CampPersonaTextureControlWork* work;
 
     work = task->workData;
-    if (work->parsedTexture != NULL) {
-        h_campPersonaCreateDispCtlFreeTask(work->parsedTexture, work->cdvd);
-        work->parsedTexture = NULL;
+    if (work->textureRequest != NULL) {
+        h_campPersonaCreateDispCtlFreeTask(work->textureRequest, work->cdvd);
+        work->textureRequest = NULL;
         work->cdvd = NULL;
-        work->archive = NULL;
+        work->texture = NULL;
     } else {
         if (work->cdvd != NULL) {
             H_Cdvd_Destroy(work->cdvd);
             work->cdvd = NULL;
         }
-        if (work->archive != NULL) {
-            RwTextureDestroy(work->archive);
-            work->archive = NULL;
+        if (work->texture != NULL) {
+            RwTextureDestroy(work->texture);
+            work->texture = NULL;
         }
     }
     RwFree(work);
@@ -771,19 +771,19 @@ void h_campReplacePersonaTextureControlResource(u32 resourceId)
     if (work->resourceId == resourceId) {
         return;
     }
-    if (work->parsedTexture != NULL) {
-        h_campPersonaCreateDispCtlFreeTask(work->parsedTexture, work->cdvd);
-        work->parsedTexture = NULL;
+    if (work->textureRequest != NULL) {
+        h_campPersonaCreateDispCtlFreeTask(work->textureRequest, work->cdvd);
+        work->textureRequest = NULL;
         work->cdvd = NULL;
-        work->archive = NULL;
+        work->texture = NULL;
     } else {
         if (work->cdvd != NULL) {
             H_Cdvd_Destroy(work->cdvd);
             work->cdvd = NULL;
         }
-        if (work->archive != NULL) {
-            RwTextureDestroy(work->archive);
-            work->archive = NULL;
+        if (work->texture != NULL) {
+            RwTextureDestroy(work->texture);
+            work->texture = NULL;
         }
     }
     work->resourceId = resourceId;
@@ -869,11 +869,11 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
     case CAMP_ROOT_DRAW_INPUT:
         buttons = gPads[HPAD_PORT_1].btn.pressed;
         if ((buttons & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->selectedCommand = -2;
             work->state = 10;
         } else if ((buttons & HPAD_BTN_CROSS) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             work->selectedCommand = work->selectedEntry;
             work->state = 10;
         } else if (work->selectionReady != 0) {
@@ -885,7 +885,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
             }
             if (moveDown) {
                 if (work->selectedEntry != CAMP_ROOT_CMD_SYSTEM) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->transitionKind = 5;
                     work->selectedEntry++;
                     if (datGetScenarioMode() != 0 && work->selectedEntry == CAMP_ROOT_CMD_SOCIAL) {
@@ -897,7 +897,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                     wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_DOWN) ||
                            (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                     if (wrap) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         // The retail wrap writes entry zero at both 0011b7f8 and 0011b804.
                         work->selectedEntry = 0;
                         work->transitionKind = 5;
@@ -911,7 +911,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                           (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP) != 0);
                 if (moveUp) {
                     if (work->selectedEntry != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->transitionKind = 5;
                         work->timer = 1;
                         work->selectionReady = 0;
@@ -923,7 +923,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task)
                         wrap = HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_UP) ||
                                (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         if (wrap) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->transitionKind = 5;
                             work->selectedEntry = 6;
                             work->timer = 1;
@@ -977,7 +977,7 @@ void h_campBeginRootItemExit(KwlnTask* task)
 }
 
 // FUN_0011ba50
-void h_campBeginRootClose(KwlnTask* task)
+void h_campResumeRootFadeIn(KwlnTask* task)
 {
     CampRootDrawWork* work;
 
@@ -1058,7 +1058,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
         if (h_permixefcStepTransition(&gCampTransitions[i]) != 0) {
             x = gCampTransitions[i].position.x;
             y = gCampTransitions[i].position.y;
-            fade = gCampTransitions[i].fade;
+            fade = gCampTransitions[i].fadeAmount;
             if (i == 5) {
                 if (datGetScenarioMode() != 0) {
                     campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x10, x - 27.0f, 2.0f + y, 0x80, fade, alpha);
@@ -1076,20 +1076,20 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CURSOR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].position.y;
-        fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].fade;
+        fade = gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].fadeAmount;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0xe, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].position.y;
-        fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].fade;
+        fade = gCampTransitions[CAMP_MENU_SELECTED_ENTRY_TRANSITION].fadeAmount;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], 0x11, x - 27.0f, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN01], work->selectedEntry + 7, x, y, 0, fade, alpha);
     }
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].position.y;
-        fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].fade;
+        fade = gCampTransitions[CAMP_MENU_CALENDAR_TRANSITION].fadeAmount;
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 0, x, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 1, 117.0f + x, y, 0, fade, alpha);
         campD8DrawSpriteFaded(inheritedParent, gCampResources[CAMP_RES_MAIN04], 2, 159.0f + x, y, 0, fade, alpha);
@@ -1184,7 +1184,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].position.y;
-        fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].fade;
+        fade = gCampTransitions[CAMP_MENU_BUTTON_HINT_TRANSITION].fadeAmount;
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], 0, x, y, fade, alpha);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP01], work->selectedEntry + 1, 16.0f + x, y, fade, alpha);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 450.0f + x, y, fade, alpha);
@@ -1193,7 +1193,7 @@ void h_campDrawRootUi(CampRootDrawWork* work, f32 alpha)
     if (h_permixefcStepTransition(&gCampTransitions[CAMP_MENU_MONEY_TRANSITION]) != 0) {
         x = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.y;
-        fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].fade;
+        fade = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].fadeAmount;
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_MAIN05], 2, x, y, fade, alpha);
         x = 153.0f + gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.x;
         y = gCampTransitions[CAMP_MENU_MONEY_TRANSITION].position.y;
@@ -1300,8 +1300,8 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
                 texture = NULL;
             } else {
                 textureWork = sCampPersonaControlTask->workData;
-                if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-                    texture = textureWork->archive;
+                if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+                    texture = textureWork->texture;
                 } else {
                     texture = NULL;
                 }
@@ -1323,8 +1323,8 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
             texture = NULL;
         } else {
             textureWork = sCampPersonaControlTask->workData;
-            if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-                texture = textureWork->archive;
+            if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+                texture = textureWork->texture;
             } else {
                 texture = NULL;
             }
@@ -1467,8 +1467,8 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-            texture = textureWork->archive;
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+            texture = textureWork->texture;
         } else {
             texture = NULL;
         }
@@ -1585,8 +1585,8 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-            texture = textureWork->archive;
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+            texture = textureWork->texture;
         } else {
             texture = NULL;
         }
@@ -1720,8 +1720,8 @@ void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth)
         texture = NULL;
     } else {
         textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-            texture = textureWork->archive;
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+            texture = textureWork->texture;
         } else {
             texture = NULL;
         }
@@ -2516,7 +2516,7 @@ void h_campUpdateMainMenuAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
@@ -2573,7 +2573,7 @@ void h_campUpdateStatusMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_TIMED_FINISH:
         count = work->timer - 1;
@@ -2631,7 +2631,7 @@ void h_campUpdateStatusDetailAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
@@ -2688,7 +2688,7 @@ void h_campUpdateStatusPersonaAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer - 1;
@@ -2740,7 +2740,7 @@ void h_campUpdateStatusExitTransition(KwlnTask* task)
         work->timer = 10;
         work->animationState = 2;
         kwlnTaskMoveBefore(sCampMenuTask, work->childTasks[0]);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         found = 0;
@@ -2803,7 +2803,7 @@ void h_campUpdateStatusFadeTransition(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
@@ -2871,7 +2871,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -2920,7 +2920,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3011,7 +3011,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3057,7 +3057,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3102,7 +3102,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3147,7 +3147,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3192,7 +3192,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3237,7 +3237,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3283,7 +3283,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3334,7 +3334,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->transitionComplete = 1;
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3380,7 +3380,7 @@ void h_campUpdateSocialTransition(KwlnTask* task)
         work->timer = 0;
         work->animationState = 2;
         kwlnTaskMoveBefore(sCampMenuTask, work->childTasks[1]);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CLOSE);
         return;
     case CAMP_ANIM_TIMED_FINISH:
         count = work->timer + 1;
@@ -3437,7 +3437,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3495,7 +3495,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3544,7 +3544,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3594,7 +3594,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3732,7 +3732,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3782,7 +3782,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
         H_Maestro_RequestDraw(work->activeAnimation);
         H_Maestro_SetHoldAtEnd(work->activeAnimation, 1);
         work->animationState = 2;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
@@ -3880,7 +3880,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         work->transitionComplete = 1;
         work->timer = 0x18;
         work->animationState = 4;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
         if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {

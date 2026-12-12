@@ -23,7 +23,7 @@
 #include "Graphics/Model/mdlEffectIds.h"
 #include "rw/rpmatfx.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void* mdlAtomicSetSkinHierarchy(void* atomic, void* hierarchy);
+void* mdlAtomicBindHierarchy(void* atomic, void* hierarchy);
 RpHAnimHierarchy* func_00466480(RpHAnimHierarchy* parent, s32 startNode, u32 flags, s32 maxKeyFrameSize);
 void mdlSetupUvAnims(MdlTrackAnim* uvControl, RpClump* clump);
 void mdlCueRetain(void* dst, const void* src);
@@ -69,7 +69,7 @@ extern void func_004b7510(RtAnimInterpolator* current, RtAnimInterpolator* from,
 void mdlCueOwnerUpdate(MdlCueOwner* owner);
 u32 mdlStreamAdvance(Model* mdl);
 void func_0031ded0(void* data);
-void* mdlEffectListCopy(void* list);
+void* mdlEffectListCopyReversedShared(void* list);
 void* mdlCloneSharedWrapper(void* wrapper);
 void* mdlMatAnimListCreate(void);
 extern u8 DAT_0077e4e0[];
@@ -93,7 +93,7 @@ extern void func_004b97d0(u32 object, s32 a, s32 b);
 extern u32 func_00466710(void* frame);
 extern s32 func_00466720(void* frame);
 extern void mdlMatAnimApplyWithPivot(u8 **list, f32 scale1, f32 scale2);
-extern void mdlMatAnimBlendLists(int *oldTrack, f32 oldTime, f32 otherTime, f32 blendFactor, int *currentTrack);
+extern void mdlMatAnimBlendListByTable(int *oldTrack, f32 oldTime, f32 otherTime, f32 blendFactor, int *currentTrack);
 extern void func_00320380(int *track, f32 sampleTime);
 extern void func_00320770(int *track);
 extern f32 func_00320810(void* animation);
@@ -140,12 +140,12 @@ void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx);
 void mdlCreateAttachedWpnFromRmdMemory(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode);
 void* mdlAtomicRefreshMatFXMode(struct RpAtomic* atomic);
 void mdlUvAnimSetTime(MdlTrackAnim* state, f32 frame);
-u32 mdlFileAttachWeaponsForPcModel(Model *mdl);
+u32 mdlFileTryAttachPcNpcWeapons(Model *mdl);
 typedef struct MdlAnimKeyState {
     u32 keyframeIdx; // 0x00
     RwV3d vec;       // 0x04
-    f32 scaleX;      // 0x10 // Provisional name: overlay name of MdlAnim.scaleChunkX: three struct views alias the word
-    f32 scaleYZRatio;      // 0x14 // Provisional name: overlay name of MdlAnim.scaleChunkY: three struct views alias the word
+    f32 scaleX;      // 0x10
+    f32 scaleYZFactor;      // 0x14
 } MdlAnimKeyState;
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 void mdlKeyFrameBlendCopy(void* destination, void* source, void* second, RwReal alpha);
@@ -162,8 +162,8 @@ typedef struct MdlHierarchyScaleState {
     s32 scaleKeyFrame;                       // 0x04. Keyframe whose matrix is scaled after the callback
     s32 translateKeyFrame;                   // 0x08. Keyframe whose translation is scaled first; 0 when the slot is paused
     RwV3d* scale;                            // 0x0c. MdlAnimKeyState.vec
-    f32 scaleX;                              // 0x10. MdlAnimKeyState.unk_10 // Provisional name: three struct views alias the word under different names (chunk scale vs key scale)
-    f32 scaleYZRatio;                              // 0x14. MdlAnimKeyState.unk_14 // Provisional name: three struct views alias the word under different names (chunk scale vs ratio)
+    f32 scaleX;                              // 0x10. MdlAnimKeyState.unk_10
+    f32 scaleYZFactor;                              // 0x14. MdlAnimKeyState.unk_14
 } MdlHierarchyScaleState;
 extern MdlHierarchyScaleState gMdlHierarchyScale;
 
@@ -265,9 +265,8 @@ u32 mdlFindFrameHierarchy(void* frame, u32* hierarchyOut)
     return 0;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Atomic callback: bind the model's hierarchy to the atomic's skin, no P3 string names the step
 // FUN_00311610
-void* mdlAtomicSetSkinHierarchy(void* atomic, void* hierarchy)
+void* mdlAtomicBindHierarchy(void* atomic, void* hierarchy)
 {
     FUN_0048a2a0((s32)atomic, (s32)hierarchy);
     return atomic;
@@ -320,7 +319,6 @@ extern f32 sMdlManagerSinC13C; /* 0x007CAF10: mdlDrawPlanarShadow */
 #pragma opt_loop_invariants on
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
-// Provisional name: the verb / noun is the lane's wording for: Hierarchy pose update with the head look-at controller applied ..., no P3 string names the step
 // FUN_00311730
 u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot, MdlLookAt* lookAt,
                   RwMatrix* parentMatrix)
@@ -431,7 +429,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
             s32 angleLimited;
 
             if (parentMatrix == NULL && (lookAt->flags & MDLLOOKAT_FLAG_UNK400) == 0) {
-                lookAt->flags |= (MDLLOOKAT_FLAG_SNAP | MDLLOOKAT_FLAG_UNK400);
+                lookAt->flags |= (MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE | MDLLOOKAT_FLAG_UNK400);
             }
             angleLimited = 0;
             workingVector.x = 1.0f / lookAt->targetScale.x;
@@ -439,7 +437,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
             workingVector.z = 1.0f / lookAt->targetScale.z;
             if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
                 workingVector.x = workingVector.x * (1.0f / gMdlHierarchyScale.scaleX);
-                angle = (1.0f / gMdlHierarchyScale.scaleX) * gMdlHierarchyScale.scaleYZRatio;
+                angle = (1.0f / gMdlHierarchyScale.scaleX) * gMdlHierarchyScale.scaleYZFactor;
                 workingVector.y = workingVector.y * angle;
                 workingVector.z = workingVector.z * angle;
             }
@@ -459,14 +457,14 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 RwMatrixRotate(&rotationMatrix, &axis, -90.0f, rwCOMBINEPOSTCONCAT);
                 RwMatrixMultiply(&axisMatrix, &rotationMatrix, &baseMatrix);
                 if ((lookAt->flags & MDLLOOKAT_FLAG_NOTARGET) == 0) {
-                    if ((lookAt->flags & MDLLOOKAT_FLAG_XY) == 0) {
+                    if ((lookAt->flags & MDLLOOKAT_FLAG_ANGLES_XY) == 0) {
                         limitRotation = 1;
                         if ((lookAt->flags & MDLLOOKAT_FLAG_XYZ) != 0) {
-                            workingVector.x = position.x - lookAt->targetPos.x;
-                            workingVector.y = position.y - lookAt->targetPos.y;
-                            workingVector.z = position.z - lookAt->targetPos.z;
+                            workingVector.x = position.x - lookAt->targetInput.x;
+                            workingVector.y = position.y - lookAt->targetInput.y;
+                            workingVector.z = position.z - lookAt->targetInput.z;
                         } else {
-                            workingVector = lookAt->targetPos;
+                            workingVector = lookAt->targetInput;
                             workingVector.x = -workingVector.x;
                             workingVector.y = -workingVector.y;
                             workingVector.z = -workingVector.z;
@@ -531,12 +529,12 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                         axis.x = 1.0f;
                         axis.y = 0.0f;
                         axis.z = 0.0f;
-                        RwMatrixRotate(&rotationMatrix, &axis, lookAt->targetPos.x,
+                        RwMatrixRotate(&rotationMatrix, &axis, lookAt->targetInput.x,
                                        rwCOMBINEREPLACE);
                         axis.x = 0.0f;
                         axis.y = 1.0f;
                         axis.z = 0.0f;
-                        RwMatrixRotate(&rotationMatrix, &axis, lookAt->targetPos.y,
+                        RwMatrixRotate(&rotationMatrix, &axis, lookAt->targetInput.y,
                                        rwCOMBINEPOSTCONCAT);
                     }
                     RwMatrixMultiply(outputMatrix, &axisMatrix, &rotationMatrix);
@@ -555,9 +553,9 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 } else {
                     RtQuatConvertFromMatrix(&rotation, &localMatrix);
                 }
-                if ((lookAt->flags & MDLLOOKAT_FLAG_SNAP) != 0) {
+                if ((lookAt->flags & MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE) != 0) {
                     RtQuatConvertFromMatrix(&lookAt->rot, &localMatrix);
-                    lookAt->flags &= ~MDLLOOKAT_FLAG_SNAP;
+                    lookAt->flags &= ~MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE;
                     if ((lookAt->flags & MDLLOOKAT_FLAG_NOTARGET) != 0) {
                         lookAt->flags &= ~MDLLOOKAT_FLAG_MODE_MASK;
                         lookAt->flags &= ~MDLLOOKAT_FLAG_UNK400;
@@ -732,7 +730,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 workingVector = lookAt->targetScale;
                 if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
                     workingVector.x = workingVector.x * gMdlHierarchyScale.scaleX;
-                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZRatio;
+                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZFactor;
                     workingVector.y = workingVector.y * angle;
                     workingVector.z = workingVector.z * angle;
                 }
@@ -743,7 +741,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                 workingVector = lookAt->targetScale;
                 if ((slot->anim.flags & MDLANIM_FLAG_SCALE_KEY) != 0) {
                     workingVector.x = workingVector.x * gMdlHierarchyScale.scaleX;
-                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZRatio;
+                    angle = gMdlHierarchyScale.scaleX * gMdlHierarchyScale.scaleYZFactor;
                     workingVector.y = workingVector.y * angle;
                     workingVector.z = workingVector.z * angle;
                 }
@@ -917,7 +915,7 @@ void mdlHierarchyUpdateWithScaleKey(RpHAnimHierarchy *hierarchy, MdlAnimSlot *sl
         }
         gMdlHierarchyScale.scale = &key->vec;
         gMdlHierarchyScale.scaleX = key->scaleX;
-        gMdlHierarchyScale.scaleYZRatio = key->scaleYZRatio;
+        gMdlHierarchyScale.scaleYZFactor = key->scaleYZFactor;
         if ((slot->lookAt.flags & MDLLOOKAT_FLAG_MODE_MASK) != 0) {
             mdlHierarchyUpdateWithLookAt(hierarchy, slot, &slot->lookAt, NULL);
             slot->lookAt.flags = slot->lookAt.flags | MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT;
@@ -1010,7 +1008,6 @@ void* mdlSetupAtomicMatFX(void* atomic, void* data)
 
 /* Animation loop callback of a slot: ends or restarts the playing clip and runs the slot's loop callback. The clip is read through the repeated
  * subscript (retail shares `entries + 0x40` between the reads; a `clip` local is 8 edit instructions). */
-// Provisional name: the verb / noun is the lane's wording for: Loop callback of an animation slot's interpolator: end a one-shot ..., no P3 string names the step
 // FUN_00313090
 RtAnimInterpolator* mdlAnimSlotLoopCallback(RtAnimInterpolator* animation, void* data)
 {
@@ -1034,7 +1031,7 @@ RtAnimInterpolator* mdlAnimSlotLoopCallback(RtAnimInterpolator* animation, void*
                     mdlEffectListCallFlagged(resources->effects, id);
                 }
                 if (resources->attachment != NULL) {
-                    mdlAttachmentOnLoop(resources->attachment);
+                    mdlAttachmentOnLoopHook(resources->attachment);
                 }
             }
             func_004b7010(slot->anim.hierarchy->currentAnim, NULL, 0);
@@ -1081,7 +1078,6 @@ void mdlAnimSlotInit(MdlAnimSlot* slot)
 /* Release everything an animation slot owns (resources, blend interpolators, entry table reference, owned hierarchy).
  * Frees the slot's resource set (effect lists via mdlEffectListDestroy, attachments via mdlReleaseSharedWrapper, the
  * arrays) and the two blend interpolators. */
-// Provisional name: the verb / noun is the lane's wording for: Release everything an animation slot owns (resources, blend ..., no P3 string names the step
 // FUN_003132C0
 void mdlAnimSlotRelease(MdlAnimSlot* slot)
 {
@@ -1149,7 +1145,6 @@ void mdlAnimSlotRelease(MdlAnimSlot* slot)
 
 /* Per-tick update of a slot's animation: blends towards the next clip, advances the time, and applies the pose (lookAt, scale or plain hierarchy update).
  * Returns the slot (the previous one when the slot has no clip). `entries + 0x40` is shared by the repeated rtAnim subscripts (matching-levers E.5). */
-// Provisional name: the verb / noun is the lane's wording for: Per-frame step of one animation slot: advance time or blend, update ..., no P3 string names the step
 // FUN_00313490
 MdlAnimSlot* mdlAnimSlotUpdate(MdlAnimSlot* slot, MdlAnimSlot* previous)
 {
@@ -1213,7 +1208,6 @@ MdlAnimSlot* mdlAnimSlotUpdate(MdlAnimSlot* slot, MdlAnimSlot* previous)
 
 /* Starts animation `id` on a slot (blending from the current one when both exist). rtAnim is read through the repeated subscript, not a held clip pointer:
  * retail shares `entries + 0x40` between the reads (matching-levers E.5; a `clip` local is 20 edit instructions). */
-// Provisional name: the verb / noun is the lane's wording for: Start animation `id` on a slot (loop flag, optional blend from the ..., no P3 string names the step
 // FUN_003138E0
 void mdlAnimSlotSet(MdlAnimSlot* slot, s16 id, u16 blendFrameCount, u16 flags)
 {
@@ -1317,7 +1311,7 @@ void mdlTrackPlayerUpdate(MdlTrackPlayer *player, MdlAnim *anim)
     if (anim->blendFactor < 1.0f) {
         oldTrack = entries[anim->oldId].track;
         if (oldTrack != NULL) {
-            mdlMatAnimBlendLists(oldTrack, anim->oldTime, 0.0f, anim->blendFactor, track);
+            mdlMatAnimBlendListByTable(oldTrack, anim->oldTime, 0.0f, anim->blendFactor, track);
         } else {
             if (track != NULL) {
                 mdlMatAnimApplyWithPivot(track, 0.0f, 1.0f - anim->blendFactor);
@@ -1417,7 +1411,6 @@ void mdlKeyFrameBlendCopy(void* destination, void* source, void* second, RwReal 
     ((MdlKeyFrame *)destination)->translation.y = ((MdlKeyFrame *)source)->translation.y;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Interpolation callback that copies the source UV keyframe (no ..., no P3 string names the step
 // FUN_00314060
 void mdlKeyFrameInterpolateCopy(void* destination, void* source, void* next, RwReal time, void* customData)
 {
@@ -1429,14 +1422,12 @@ void mdlKeyFrameInterpolateCopy(void* destination, void* source, void* next, RwR
     ((MdlKeyFrame *)destination)->translation.y = ((MdlKeyFrame *)source)->translation.y;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Empty UV keyframe blend callback (material has no animation in the ..., no P3 string names the step, never ran in the 96 traced runs
 // FUN_003140A0
 void mdlKeyFrameBlendNoop(void* destination, void* source, void* second, RwReal alpha)
 {
 }
 
 
-// Provisional name: the verb / noun is the lane's wording for: Empty UV keyframe interpolate callback, no P3 string names the step, never ran in the 96 traced runs
 // FUN_003140B0
 void mdlKeyFrameInterpolateNoop(void* destination, void* source, void* next, RwReal time, void* customData)
 {
@@ -1584,7 +1575,6 @@ void mdlSetupUvAnims(MdlTrackAnim* uvControl, RpClump* clump)
 }
 
 /* Atomic callback: refresh the atomic's MatFX mode from whether any of its materials has a MatFX effect. */
-// Provisional name: the verb / noun is the lane's wording for: Atomic callback: refresh the atomic's MatFX mode from whether any of ..., no P3 string names the step
 // FUN_00314510
 void* mdlAtomicRefreshMatFXMode(struct RpAtomic* atomic)
 {
@@ -1659,7 +1649,6 @@ void* mdlSetupMatFXMaterials(void* atomic, void* data)
 }
 
 /* Seek the model's UV animations (materials with UV-transform MatFX) to a frame. */
-// Provisional name: the verb / noun is the lane's wording for: Seek the model's UV animations (materials with UV-transform MatFX) to ..., no P3 string names the step
 // FUN_00314730
 void mdlUvAnimSetTime(MdlTrackAnim* state, f32 frame)
 {
@@ -1812,7 +1801,6 @@ void mdlUvAnimSet(RpClump* clump, MdlAnimControl* control, s16 id, u16 blendFram
 /* entry guard as `&&` keeps both early-outs direct beq-to-epilogue (the `|| ... return` form funnels through a b trampoline, +2 words);
    decl order object/objects/interpolator gives retail's $s2 item, $s1 objects, $s0 interpolator; the mode==1 arm uses its own
    short-lived `interp` (retail leaves it in $v0, never saved); both type-1 calls pass 1, a1 set once before the mode branch. */
-// Provisional name: the verb / noun is the lane's wording for: Per-frame update of the model's UV animations, no P3 string names the step
 // FUN_00314D30
 void mdlUvAnimUpdate(MdlAnimControl* state)
 {
@@ -2017,7 +2005,7 @@ void mdlDrawPlanarShadow(Model* mdl)
     color.a = 255.0f * ((f32)(mdl->shadowAlpha * mdl->color.a) / 65025.0f);
 
     flags = mdl->shadowFlags;
-    if ((flags & MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
+    if ((flags & MDL_SHADOW_FLAG_PRIMARY_LIGHT) && !(flags & MDL_SHADOW_FLAG_UNK20)) {
         lightFrame = kwlnGetDirectionalLight()->object.object.parent;
     } else {
         lightFrame = kwlnGetSecondaryLight()->object.object.parent;
@@ -2148,7 +2136,7 @@ void mdlDrawPlanarShadow(Model* mdl)
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, NULL);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)SCE_GS_SET_ALPHA(0, 1, 0, 1, 0));
-        mdlClumpApplyMatColorScale(mdl->clump, &color, (mdl->shadowFlags & MDL_SHADOW_FLAG_COLOR_SCALE) ? 1 : 0);
+        mdlClumpApplyMatColorScale(mdl->clump, &color, (mdl->shadowFlags & MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA) ? 1 : 0);
         state = mdl->clumpState;
         if (state == NULL) {
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 1, 0, 1, 1, 1, 3));
@@ -2161,7 +2149,7 @@ void mdlDrawPlanarShadow(Model* mdl)
         mdlUpdateModelMatrix(mdl);
         for (i = 0; i < MDL_ATTACHED_WPN_COUNT; i++) {
             if ((mdlAttachedWpnAt(mdl, i)->flags & MDL_ATTACHED_WPN_ENABLED) != 0 && mdlAttachedWpnAt(mdl, i)->wpnMdl != NULL &&
-                mdlAttachedWpnIsLoaded(mdl, i) != 0) {
+                mdlPollAttachedWpnReady(mdl, i) != 0) {
                 wpnMdl = mdlAttachedWpnAt(mdl, i)->wpnMdl;
                 if (!(wpnMdl->flags & MDL_FLAG_NODRAW)) {
                     clump = wpnMdl->clump;
@@ -2185,7 +2173,7 @@ void mdlDrawPlanarShadow(Model* mdl)
                     if (animated) {
                         func_00466ef0(wpnMdl->animSlots[0].anim.hierarchy);
                     }
-                    mdlClumpApplyMatColorScale(clump, &color, (wpnMdl->shadowFlags & MDL_SHADOW_FLAG_COLOR_SCALE) ? 1 : 0);
+                    mdlClumpApplyMatColorScale(clump, &color, (wpnMdl->shadowFlags & MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA) ? 1 : 0);
                     state = mdl->clumpState;
                     if (state == NULL) {
                         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)SCE_GS_SET_TEST(1, 5, 1, 0, 1, 1, 1, 3));
@@ -2370,7 +2358,6 @@ u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored)
     return (u32)atomic;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Atomic callback: enable the env-map state of the atomic's env-map ..., no P3 string names the step
 // FUN_00316410
 u32 mdlAtomicEnableEnvMapState(struct RpAtomic* atomic)
 {
@@ -2391,7 +2378,6 @@ u32 mdlAtomicEnableEnvMapState(struct RpAtomic* atomic)
     return (u32)atomic;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Run mdlAtomicEnableEnvMapState over the clump, no P3 string names the step
 // FUN_003164C0
 void mdlClumpEnableEnvMapState(void* clump)
 {
@@ -2579,7 +2565,6 @@ Model* mdlSearch(u16 type, u16 id, u16 flags)
  * mdlAnimSet for slot 0. In that case each further slot with an entry table gets a layered hierarchy.
  * Then build the clump draw buckets and ensure material colour backups. For models with motionData, also
  * refresh the effect handles (func_0031ded0). */
-// Provisional name: the verb / noun is the lane's wording for: Finish a model after its clump arrived: hierarchies, UV animations ..., no P3 string names the step
 // FUN_00316970
 void mdlSetupLoadedClump(Model* mdl)
 {
@@ -2602,7 +2587,7 @@ void mdlSetupLoadedClump(Model* mdl)
         parentField = &clump->object.parent;
         func_004cb6e0(*parentField, mdlFindFrameHierarchy, &hierarchy);
         /* retail stores the field and passes the value at the call */
-        RpClumpForAllAtomics(clump, mdlAtomicSetSkinHierarchy, mdl->animSlots[0].anim.hierarchy = hierarchy);
+        RpClumpForAllAtomics(clump, mdlAtomicBindHierarchy, mdl->animSlots[0].anim.hierarchy = hierarchy);
         RpClumpForAllAtomics(clump, mdlSetupAtomicMatFX, *parentField);
         K_Clump_UpdateObjects(clump, mdl->animSlots[0].anim.hierarchy);
         mdl->animSlots[0].anim.hierarchy->flags |= 0x3000;
@@ -2955,7 +2940,7 @@ void mdlCopy(const Model* src, Model* dst)
                 clump = dst->clump;
                 hierarchy = NULL;
                 func_004cb6e0(clump->object.parent, mdlFindFrameHierarchy, &hierarchy);
-                RpClumpForAllAtomics(clump, mdlAtomicSetSkinHierarchy, mdlAnimSlotAt(dst, i)->anim.hierarchy = hierarchy);
+                RpClumpForAllAtomics(clump, mdlAtomicBindHierarchy, mdlAnimSlotAt(dst, i)->anim.hierarchy = hierarchy);
                 K_Clump_UpdateObjects(clump, mdlAnimSlotAt(dst, i)->anim.hierarchy);
                 mdlAnimSlotAt(dst, i)->anim.hierarchy->flags |= 0x3000;
             } else {
@@ -2968,7 +2953,7 @@ void mdlCopy(const Model* src, Model* dst)
             dstResources = mdlAllocAnimResources(srcResources->count);
             for (j = 0; j < dstResources->count; j++) {
                 if (srcResources->primary[j] != NULL) {
-                    dstResources->primary[j] = mdlEffectListCopy(srcResources->primary[j]);
+                    dstResources->primary[j] = mdlEffectListCopyReversedShared(srcResources->primary[j]);
                 }
                 if (srcResources->secondary[j] != NULL) {
                     dstResources->secondary[j] = mdlCloneSharedWrapper(srcResources->secondary[j]);
@@ -2995,7 +2980,7 @@ void mdlCopy(const Model* src, Model* dst)
         dst->runtimeData.refCountedData = block;
     }
     if (src->runtimeData.motionData != NULL) {
-        dst->runtimeData.motionData = mdlEffectListCopy(src->runtimeData.motionData);
+        dst->runtimeData.motionData = mdlEffectListCopyReversedShared(src->runtimeData.motionData);
         func_0031ded0(dst->runtimeData.motionData);
     }
     if (src->runtimeData.cueState.owner.cue != NULL) {
@@ -3173,7 +3158,7 @@ void mdlUpdate(Model* mdl)
         {
             if (mdlAttachedWpnAt(mdl, k)->flags & MDL_ATTACHED_WPN_ENABLED)
             {
-                if (mdlAttachedWpnAt(mdl, k)->wpnMdl != NULL && mdlAttachedWpnIsLoaded(mdl, k) != 0)
+                if (mdlAttachedWpnAt(mdl, k)->wpnMdl != NULL && mdlPollAttachedWpnReady(mdl, k) != 0)
                 {
                     mdlAttachedWpnAt(mdl, k)->wpnMdl->identityMat = mdl->identityMat;
                     if (mdlAttachedWpnAt(mdl, k)->helperId != -1)
@@ -3201,7 +3186,7 @@ void mdlUpdate(Model* mdl)
 void mdlDraw(Model* mdl)
 {
     /* retail view (config/retail_view_allowlist.txt): this unit passes the cue mode as the halfword it loads. */
-    extern void mdlEffectListDrawInLayer(u8** list, u16 mode);
+    extern void mdlEffectListFlushInLayer(u8** list, u16 mode);
     KClumpFreeState* state;
     RwRGBAReal real;
     RwRGBAReal tint;
@@ -3284,10 +3269,10 @@ void mdlDraw(Model* mdl)
                         quantized.a = (s32)(0.5f + 255.0f * real.a);
                         mdlEffectListSetColor(mdl->runtimeData.motionData, &quantized);
                         if ((s32)quantized.a > 0) {
-                            mdlEffectListDrawInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
+                            mdlEffectListFlushInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
                         }
                     } else {
-                        mdlEffectListDrawInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
+                        mdlEffectListFlushInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
                     }
                     drawn = 1;
                 }
@@ -3304,7 +3289,7 @@ void mdlDraw(Model* mdl)
                     resources = mdl->animSlots[i].anim.resources;
                     if (resources->effects != NULL) {
                         mdlEffectListSetColor(resources->effects, &resources->color);
-                        mdlEffectListDrawInLayer(resources->effects, mode);
+                        mdlEffectListFlushInLayer(resources->effects, mode);
                     }
                     if (resources->attachment != NULL) {
                         mdlAttachmentSetColor(resources->attachment, &resources->color);
@@ -3315,7 +3300,7 @@ void mdlDraw(Model* mdl)
             }
             for (j = 0; j < MDL_ATTACHED_WPN_COUNT; j++) {
                 if (mdlAttachedWpnAt(mdl, j)->flags & MDL_ATTACHED_WPN_ENABLED) {
-                    if (mdlAttachedWpnAt(mdl, j)->wpnMdl != NULL && mdlAttachedWpnIsLoaded(mdl, j) != 0) {
+                    if (mdlAttachedWpnAt(mdl, j)->wpnMdl != NULL && mdlPollAttachedWpnReady(mdl, j) != 0) {
                         clump = mdlAttachedWpnAt(mdl, j)->wpnMdl->clump;
                         weaponUncolored = 1;
                         RpClumpForAllAtomics(clump, mdlMatColorUncoloredCallback, &weaponUncolored);
@@ -3344,7 +3329,7 @@ void mdlDraw(Model* mdl)
                 }
                 for (m = 0; m < MDL_ATTACHED_WPN_COUNT; m++) {
                     if (mdlAttachedWpnAt(mdl, m)->flags & MDL_ATTACHED_WPN_ENABLED) {
-                        if (mdlAttachedWpnAt(mdl, m)->wpnMdl != NULL && mdlAttachedWpnIsLoaded(mdl, m) != 0) {
+                        if (mdlAttachedWpnAt(mdl, m)->wpnMdl != NULL && mdlPollAttachedWpnReady(mdl, m) != 0) {
                             player = (MdlTrackPlayer*)&mdlAttachedWpnAt(mdl, m)->wpnMdl->trackTable;
                             if (player->tracks != NULL) {
                                 if (player->current != NULL) {
@@ -3389,14 +3374,14 @@ u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags)
         mdlAnimSlotSet(&mdl->animSlots[slotIdx], id, blendFrameCount, flags);
         if (mdl->runtimeData.cueState.owner.cue != NULL && (flags & 0x40) == 0 && slotIdx == 0)
         {
-            mdlCueOwnerStartAnimCue(&mdl->runtimeData.cueState.owner, id, blendFrameCount);
+            mdlCueOwnerScheduleAnimCue(&mdl->runtimeData.cueState.owner, id, blendFrameCount);
         }
         for (i = 0; i < MDL_ATTACHED_WPN_COUNT; i++)
         {
             /* first access through the element address: retail adds base + scaled index there and the later subscript reuses that sum (matching-levers E.5) */
             MdlAttachedWpn* wpn = &mdl->attachedWpns[i];
             if ((wpn->flags & MDL_ATTACHED_WPN_ENABLED) != 0 && mdl->attachedWpns[i].wpnMdl != NULL &&
-                mdlAttachedWpnIsLoaded(mdl, i))
+                mdlPollAttachedWpnReady(mdl, i))
             {
                 mdlAnimSet(mdl->attachedWpns[i].wpnMdl, 0, id, blendFrameCount, flags);
             }
@@ -3422,7 +3407,6 @@ s16 mdlAnimGetId(Model* mdl, u16 slotIdx)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Does this animation slot have any data (clip table, or a material ..., no P3 string names the step
 // FUN_003185b0
 u32 mdlAnimSlotHasData(const Model* mdl, u16 slotIdx)
 {
@@ -3497,7 +3481,6 @@ u32 mdlAnimEntryIsPlaceholder(Model* mdl, u16 slotIdx, s16 id)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Set the current frame of the animation on a slot (and of the UV ..., no P3 string names the step
 // FUN_00318770
 void mdlAnimSetFrame(Model* mdl, u16 slotIdx, f32 frame)
 {
@@ -3706,7 +3689,6 @@ RpClump* mdlGetClump(Model* mdl)
 
 
 /* Recompute the pose matrices of the model and its attached weapons from the current animation time (no time step). */
-// Provisional name: the verb / noun is the lane's wording for: Recompute the pose matrices of the model and its attached weapons ..., no P3 string names the step
 // FUN_00318B90
 u32 mdlUpdatePoseMatrices(Model* mdl)
 {
@@ -3725,7 +3707,7 @@ u32 mdlUpdatePoseMatrices(Model* mdl)
         func_00466ef0(model->animSlots[0].anim.hierarchy);
         for (slotIndex = 0; slotIndex < MDL_ATTACHED_WPN_COUNT; slotIndex++)
         {
-            if ((mdlAttachedWpnAt(model, slotIndex)->flags & MDL_ATTACHED_WPN_ENABLED) != 0 && mdlAttachedWpnAt(model, slotIndex)->wpnMdl != NULL && mdlAttachedWpnIsLoaded(model, slotIndex) != 0)
+            if ((mdlAttachedWpnAt(model, slotIndex)->flags & MDL_ATTACHED_WPN_ENABLED) != 0 && mdlAttachedWpnAt(model, slotIndex)->wpnMdl != NULL && mdlPollAttachedWpnReady(model, slotIndex) != 0)
             {
                 child = mdlAttachedWpnAt(model, slotIndex)->wpnMdl;
                 childTable = child->animSlots[0].anim.table;
@@ -3935,44 +3917,44 @@ void mdlLookAtSetMaxAngles(Model* mdl, f32 maxPitchAngle, f32 maxYawAngle)
 void mdlLookAtSetTargetPosXYZ(Model* mdl, const RwV3d* target)
 {
     mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_XYZ;
-    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_XYZCS | MDLLOOKAT_FLAG_XY);
+    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_DIRECTION | MDLLOOKAT_FLAG_ANGLES_XY);
     mdl->animSlots[0].lookAt.flags &= ~MDLLOOKAT_FLAG_NOTARGET;
 
-    mdl->animSlots[0].lookAt.targetPos = *target;
+    mdl->animSlots[0].lookAt.targetInput = *target;
 }
 
 
 
 
 // FUN_00319100
-void mdlLookAtSetTargetPosXYZCS(Model* mdl, const RwV3d* target)
+void mdlLookAtSetDirection(Model* mdl, const RwV3d* target)
 {
-    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_XYZCS;
-    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_XYZ | MDLLOOKAT_FLAG_XY);
+    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_DIRECTION;
+    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_XYZ | MDLLOOKAT_FLAG_ANGLES_XY);
     mdl->animSlots[0].lookAt.flags &= ~MDLLOOKAT_FLAG_NOTARGET;
 
-    mdl->animSlots[0].lookAt.targetPos = *target;
+    mdl->animSlots[0].lookAt.targetInput = *target;
 }
 
 
 
 
 // FUN_00319150
-void mdlLookAtSetTargetPosXY(Model* mdl, f32 xTarget, f32 yTarget)
+void mdlLookAtSetAnglesXY(Model* mdl, f32 xTarget, f32 yTarget)
 {
-    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_XY;
-    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_XYZCS | MDLLOOKAT_FLAG_XYZ);
+    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_ANGLES_XY;
+    mdl->animSlots[0].lookAt.flags &= ~(MDLLOOKAT_FLAG_DIRECTION | MDLLOOKAT_FLAG_XYZ);
     mdl->animSlots[0].lookAt.flags &= ~MDLLOOKAT_FLAG_NOTARGET;
 
-    mdl->animSlots[0].lookAt.targetPos.x = xTarget;
-    mdl->animSlots[0].lookAt.targetPos.y = yTarget;
+    mdl->animSlots[0].lookAt.targetInput.x = xTarget;
+    mdl->animSlots[0].lookAt.targetInput.y = yTarget;
 }
 
 
 
 
 // FUN_00319190
-void mdlLookAtDisableTarget(Model* mdl)
+void mdlLookAtRequestReturnToPose(Model* mdl)
 {
     mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_NOTARGET;
 }
@@ -3980,11 +3962,10 @@ void mdlLookAtDisableTarget(Model* mdl)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Ask the look-at controller to snap back to the animated pose on its ..., no P3 string names the step
 // FUN_003191b0
 void mdlLookAtRequestSnap(Model* mdl)
 {
-    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_SNAP;
+    mdl->animSlots[0].lookAt.flags |= MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE;
 }
 
 
@@ -3994,9 +3975,9 @@ void mdlLookAtRequestSnap(Model* mdl)
 // FUN_003191d0
 u32 mdlLookAtIsActive(Model* mdl)
 {
-    return (mdl->animSlots[0].lookAt.flags & (MDLLOOKAT_FLAG_XYZCS |
+    return (mdl->animSlots[0].lookAt.flags & (MDLLOOKAT_FLAG_DIRECTION |
                                               MDLLOOKAT_FLAG_XYZ   |
-                                              MDLLOOKAT_FLAG_XY    | 
+                                              MDLLOOKAT_FLAG_ANGLES_XY    | 
                                               MDLLOOKAT_FLAG_NOTARGET)) != 0;
 }
 
@@ -4070,7 +4051,6 @@ void mdlSetEffectLayer(Model* mdl, u16 layer)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Create and attach a weapon model loaded from a CD path, no P3 string names the step
 // FUN_003192A0
 
 
@@ -4099,7 +4079,6 @@ void mdlCreateAttachedWpnFromPath(Model* parent, u16 slotIdx, u16 type, u16 id, 
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Create and attach a weapon model from RMD bytes already in memory, no P3 string names the step
 // FUN_00319390
 void mdlCreateAttachedWpnFromRmdMemory(Model* mdl, u16 wpnIdx, u16 type, u16 id, void* rmdMemory, u32 rmdSize, u32 readMode)
 {
@@ -4124,7 +4103,6 @@ void mdlCreateAttachedWpnFromRmdMemory(Model* mdl, u16 wpnIdx, u16 type, u16 id,
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Attach the weapon model (type, id) to a slot: load it, or share the ..., no P3 string names the step
 // FUN_00319490
 void mdlCreateAttachedWpn(Model* mdl, u16 slotIndex, u16 type, u16 id, u32 readMode)
 {
@@ -4164,7 +4142,6 @@ void mdlCreateAttachedWpn(Model* mdl, u16 slotIndex, u16 type, u16 id, u32 readM
 // Template probe: reversing the two top-level branches to match mdlGetHelperPosition
 // retained 420/448 bytes but regressed normalized diff 268 -> 287; reverted.
 /* W323 measured mdlGetHelperMatrix opt_loop_invariants on: nd268 -> nd266; object 420/448. */
-// Provisional name: the verb / noun is the lane's wording for: Attach a copy of an already created model as a weapon, no P3 string names the step, never ran in the 96 traced runs
 // FUN_003195F0
 void mdlCreateAttachedWpnFromModel(Model* mdl, u16 wpnIdx, Model* src)
 {
@@ -4186,7 +4163,6 @@ void mdlCreateAttachedWpnFromModel(Model* mdl, u16 wpnIdx, Model* src)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Set which helper (attach point) of the owner an attached weapon is ..., no P3 string names the step
 // FUN_003196d0
 void mdlAttachedWpnSetHelperId(Model* mdl, u16 wpnIdx, s32 value)
 {
@@ -4209,9 +4185,8 @@ void mdlDestroyAttachedWpn(Model* mdl, u16 wpnIdx)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Is the attached weapon in this slot loaded (or absent)? Polls its ..., no P3 string names the step
 // FUN_00319770
-u32 mdlAttachedWpnIsLoaded(Model* mdl, u16 wpnIdx)
+u32 mdlPollAttachedWpnReady(Model* mdl, u16 wpnIdx)
 {
     Model* wpnMdl;
 
@@ -4287,7 +4262,6 @@ void mdlStreamRequestCdvd(Model* mdl, const char* path)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Mark the model stream's file as a pack (RMD + cue data) or a plain RMD, no P3 string names the step
 // FUN_00319900
 void mdlStreamSetPacked(Model* mdl, u32 value)
 {
@@ -4330,7 +4304,7 @@ typedef struct MdlEffectChunk {
 extern RtAnimAnimation* func_004b6a40(RwStream* stream);
 extern void* func_004b79d0(void* dictionaryDescriptor, RwStream* stream);
 extern void* mdlEffectListCreate(void);
-extern u32 mdlEffectListAddSharedNode(MdlEffectListNode** list, MdlEffectListNode* source, u16 matrixIndex);
+extern u32 mdlEffectListPrependSharedData(MdlEffectListNode** list, MdlEffectListNode* source, u16 matrixIndex);
 
 /* Track entry `index` of a track table or blend track, formed as a pointer at each use (matching-levers E.5,
  * accessor form): retail scales the index before it loads `entries` in mdlStreamParseChunks's clone copies
@@ -4517,7 +4491,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                     src = sourceIndex;
                     dst = stream->index;
                     if (resources->primary[src] != NULL) {
-                        resources->primary[dst] = mdlEffectListCopy(resources->primary[src]);
+                        resources->primary[dst] = mdlEffectListCopyReversedShared(resources->primary[src]);
                     }
                     if (resources->secondary[src] != NULL) {
                         resources->secondary[dst] = mdlCloneSharedWrapper(resources->secondary[src]);
@@ -4608,7 +4582,7 @@ u32 mdlStreamParseChunks(Model* mdl)
             }
             node = mdlEffectListAddData(list, payload, effect.length, effect.first, effect.flags);
             for (k = effect.first + 1; k < effect.last + 1; k++) {
-                mdlEffectListAddSharedNode(list, node, k);
+                mdlEffectListPrependSharedData(list, node, k);
             }
             RwStreamSkip(stream->rws, effect.length);
             break;
@@ -4788,7 +4762,7 @@ u32 mdlStreamPollRequests(Model* mdl)
                             resources = mdl->animSlots[i].anim.resources;
                             if (resources != NULL) {
                                 if (resources->primary[(u16)map] != NULL) {
-                                    resources->primary[(u16)j] = mdlEffectListCopy(resources->primary[(u16)map]);
+                                    resources->primary[(u16)j] = mdlEffectListCopyReversedShared(resources->primary[(u16)map]);
                                 }
                                 if (resources->secondary[(u16)map] != NULL) {
                                     resources->secondary[(u16)j] = mdlCloneSharedWrapper(resources->secondary[(u16)map]);

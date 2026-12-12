@@ -26,7 +26,7 @@ typedef struct BpResWork
     s32 partyIdx;           // 0x44
     s32 partyIds[3];        // 0x48
     void* buffers[6];       // 0x54
-    u32 unused006c; // 0x6c. written only by bpResSetUnused006c (the intro mode that bpRootSetIntroMode also keeps in BpRootWork.introMode); its apparent getter returns the constant 0
+    u32 unused006c; // 0x6c. written only by bpResStoreIntroModeCopy (the intro mode that bpRootSetIntroMode also keeps in BpRootWork.introMode); its apparent getter returns the constant 0
     HCdvd* tmxCdvd;         // 0x70
     RwRaster* tmxRaster;    // 0x74
     void* subBuffers[3];    // 0x78
@@ -36,17 +36,17 @@ typedef struct BpResWork
 typedef char BpResWork_size_must_be_0x88[sizeof(BpResWork) == 0x88 ? 1 : -1];
 
 void bpResRequestPanelArchive(void);
-u32 bpResIsLoading(void);
-void bpResSetUnused006c(u32 value);
-u32 bpResReturn0(void);
+u32 bpResIsPanelLoading(void);
+void bpResStoreIntroModeCopy(u32 value);
+u32 bpResReturnZeroStub(void);
 void bpResShutdown(void);
 void bpResUpdate(void);
 void* bpResGetTexture(s32 index);
 void* bpResGetPartyTexture(u32 partyId);
 void* bpResGetFusionSpellMessage(s32 index);
 void* bpResGetTacticsMessage(void);
-void* bpResGetCommandMessage(void);
-void* bpResGetActionMessage(void);
+void* bpResGetCommandMessageArchive(void);
+void* bpResGetActionMessageArchive(void);
 void* bpResGetSupportMessage(void);
 RwRaster* bpResGetIntroRaster(u32 id);
 void bpResNoOp(void);

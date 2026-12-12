@@ -46,7 +46,7 @@ ComuSasoiCandidates* comuSasoiGetCandidates(void);
 ComuSasoiRule* comuSasoiFindRule(u32 comuId);
 u32 comuSasoiCollectCandidateLinks(u32 month, u32 day, const s32* excludedIds, s32 excludedCount, s32* outIds, s32* outCount);
 u32 comuSasoiIsDateTaken(u32 month, u32 day);
-u32 comuSasoiPickNextFreeHoliday(s32* outMonth, s32* outDay);
+u32 comuSasoiGetNextHolidayIfFree(s32* outMonth, s32* outDay);
 u32 comuSasoiCanInvite(u32 comuId);
 u32 comuSasoiHasSlotToday(u32 comuId);
 ComuSasoiRequest* comuSasoiMakeInvitation(s32 comuId);

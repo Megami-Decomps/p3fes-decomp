@@ -13,7 +13,7 @@
 // Called by comuSasoiGetRomancePromptColumn with the plain integer link id. Old-style on purpose, not in datSocialLink.h: the definition (g_data.c) takes
 // (s32 socialLink, s32* outDate) and returns u16, but retail passes this function's s32 comuId register unconverted and keeps the whole
 // return word; the real prototype adds dsll32/dsra32 before the call and an andi after it (comuSasoiGetRomancePromptColumn nd 111).
-extern s32 datGetSocialLinkStatusAndDate();
+extern s32 datGetSocialLinkPromptValueAndDate();
 
 // Membership test over an id list. Retail inlines it into comuSasoiCollectCandidateLinks: the loop index and the result share a register.
 static inline s32 ComuSasoiIsExcluded(s32 comuId, const s32* excludedIds, s32 excludedCount)
@@ -28,7 +28,7 @@ static inline s32 ComuSasoiIsExcluded(s32 comuId, const s32* excludedIds, s32 ex
     return 0;
 }
 
-// Same body as comuSasoiIsDateTaken. Retail inlines it into comuSasoiPickNextFreeHoliday and comuSasoiPickRandomInviter and calls comuSasoiIsDateTaken out of line from comuSasoiMakeInvitation.
+// Same body as comuSasoiIsDateTaken. Retail inlines it into comuSasoiGetNextHolidayIfFree and comuSasoiPickRandomInviter and calls comuSasoiIsDateTaken out of line from comuSasoiMakeInvitation.
 static inline u32 ComuSasoiIsPairTaken(u32 month, u32 day)
 {
     ComuSasoiState* state;
@@ -121,7 +121,7 @@ u32 comuSasoiGetRomancePromptColumn(s32 comuId)
 
   
 
-  rank = datGetSocialLinkStatusAndDate(comuId,unused);
+  rank = datGetSocialLinkPromptValueAndDate(comuId,unused);
 
   valid = datIsRomanceSocialLink((short)comuId);
 
@@ -275,7 +275,7 @@ u32 comuSasoiIsDateTaken(u32 month, u32 day)
 }
 
 // FUN_003C2B40
-u32 comuSasoiPickNextFreeHoliday(s32* outMonth, s32* outDay)
+u32 comuSasoiGetNextHolidayIfFree(s32* outMonth, s32* outDay)
 {
     s16 month;
     s16 day;
@@ -472,7 +472,6 @@ u32 comuSasoiPickRandomInviter(s32* outComuId)
     return 1;
 }
 
-// Provisional name: "prepared": the request is built by the Make* functions and cleared by the Commit* ones, but no run printed it between the two
 // FUN_003C3390
 ComuSasoiRequest* comuSasoiGetPreparedInvitation(void)
 {

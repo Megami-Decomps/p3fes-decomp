@@ -3,7 +3,7 @@
 
 #include "Utils.h"
 #include "Event/mt_evtNode.h"
-u32 evtMenuDrawsStackedPages(EvtEventWork* work);
+u32 evtMenuShouldDrawStackedPages(EvtEventWork* work);
 
 /* A menu page handler: the page dispatcher in evtMenuUpdateState calls the one of the entry's page with the result of drawing the page, the
  * previous page id and the menu work, and acts on its result (-1 forces the menu closed, 1 leaves it). One slot type for the 48 slots of
@@ -28,7 +28,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu);
 u32 evtMainLoadEventField(EvtEventWork* work);
 void* evtEventViewerProcessSceneRead(KwlnTask* task);
 u32 evtEventViewerUpdateNpcLoad(KwlnTask* task);
-void evtMenuDestroyPcModelRes(void);
+void evtMenuDestroyCharacter0ModelRes(void);
 void evtMainSetKeyfree(int enabled);
 void evtMainResetKeyfree(void);
 void evtMenuUpdateDebugCamera(EvtEventWork* unused);
@@ -69,7 +69,7 @@ void evtMainUpdateBustUpNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateJumpNodes(u32 frame, EvtEventWork* work);
 s32 evtMenuPosChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuControlCameraCommit(s32 pageResult, s16 arg, EvtEventWork* menu);
-s32 evtMenuSpriteCommit(s32 pageResult, s16 arg, EvtEventWork* menu);
+s32 evtMenuSpritePagePop(s32 pageResult, s16 arg, EvtEventWork* menu);
 s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuBezierEditCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuIconCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
@@ -87,7 +87,7 @@ s32 evtMenuFunctionCurveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* men
 s32 evtMenuPresentReceiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuFieldObjAnimCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuPresentGiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
-s32 evtMenuDebugCommit(s32 pageResult, s16 arg, EvtEventWork* menu);
+s32 evtMenuDebugPagePop(s32 pageResult, s16 arg, EvtEventWork* menu);
 s32 evtMenuCardEffectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuFootstepCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);
 s32 evtMenuSpuSeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu);

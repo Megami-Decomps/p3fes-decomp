@@ -19,14 +19,14 @@ typedef enum
 
 const BtlCameraStateEntry* btlBossGetCameraStateEntry(u16 cameraState);
 
-s16 btlBossGetStateAnimation(BtlUnit* unit, u16* flags);
-void btlBossReorderTurnOrder(void);
-u32 btlBossOverrideHitResult(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
+s16 btlBossGetIdleBlendOverride(BtlUnit* unit, u16* flags);
+void btlBossSetPartyFirstOpeningOrder(void);
+u32 btlBossCheckHermitKnockDownFallback(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 u32 btlBossGetMovePosition(BtlAction* action, f32* position);
 struct BtlCamera;
-u32 btlBossIsErebusSingleTargetSpecial(struct BtlCamera* camera);
+u32 btlBossIsErebusPhysicalTargetException(struct BtlCamera* camera);
 u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second);
-void btlBossGetFrontPosition(BtlUnit* unit, RwV3d* position);
+void btlBossGetPositiveZOffsetPosition(BtlUnit* unit, RwV3d* position);
 BtlActorGeometry* btlBossGetUnitGeometryOverride(BtlUnit* unit);
 BtlActorGeometry* btlBossGetAnimRecordBounds(BtlUnit* unit);
 void* btlBossGetFirstPakFile();

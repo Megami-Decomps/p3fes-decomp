@@ -14,23 +14,23 @@
 
 ## DATA.CVM/EVENT/ITEMTBL.BIN
 
-datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:428-439](../src/Kernel/h_malloc.c#L428) · mode `0/boot`
+datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:427-438](../src/Kernel/h_malloc.c#L427) · mode `0/boot`
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x10 | [`gDatWeaponRecords`](../include/Main/g_data.h#L313) `0x007cdfe4` | 255 × 40<br>[`DatWeaponRecord *`](../include/Main/g_data.h#L169) | [`datGetResource0_impl`](../src/Main/g_data.c#L440)<br>[`datGetWeaponRecord`](../src/Main/g_data.c#L3047) |
+| #0 · 0x10 | [`gDatWeaponRecords`](../include/Main/g_data.h#L313) `0x007cdfe4` | 255 × 40<br>[`DatWeaponRecord *`](../include/Main/g_data.h#L169) | [`datGetResource0_impl`](../src/Main/g_data.c#L440)<br>[`datGetWeaponRecord`](../src/Main/g_data.c#L3046) |
 | #1 · 0x27f8 | [`gDatItemTblRecords16`](../src/Main/g_data.c#L359) **LOW** `0x007cdfe0` raw | 10 × 16<br>`u8 *` | no downstream C reference found |
-| #2 · 0x28a8 | [`gDatArmorRecords`](../include/Main/g_data.h#L314) `0x007cdfdc` | 128 × 32<br>[`DatArmorRecord *`](../include/Main/g_data.h#L190) | [`datGetResource1_impl`](../src/Main/g_data.c#L448)<br>[`datGetArmorRecord`](../src/Main/g_data.c#L3057) |
-| #3 · 0x38b8 | [`gDatFootwearRecords`](../include/Main/g_data.h#L315) `0x007cdfd8` | 97 × 32<br>[`DatFootwearRecord *`](../include/Main/g_data.h#L208) | [`datGetResource2_impl`](../src/Main/g_data.c#L456)<br>[`datGetFootwearRecord`](../src/Main/g_data.c#L3067) |
-| #4 · 0x44e8 | [`gDatAccessoryRecords`](../include/Main/g_data.h#L316) `0x007cdfd4` | 150 × 36<br>[`DatAccessoryRecord *`](../include/Main/g_data.h#L226) | [`datGetResource3_impl`](../src/Main/g_data.c#L464)<br>[`datGetAccessoryRecord`](../src/Main/g_data.c#L3077) |
+| #2 · 0x28a8 | [`gDatArmorRecords`](../include/Main/g_data.h#L314) `0x007cdfdc` | 128 × 32<br>[`DatArmorRecord *`](../include/Main/g_data.h#L190) | [`datGetResource1_impl`](../src/Main/g_data.c#L448)<br>[`datGetArmorRecord`](../src/Main/g_data.c#L3056) |
+| #3 · 0x38b8 | [`gDatFootwearRecords`](../include/Main/g_data.h#L315) `0x007cdfd8` | 97 × 32<br>[`DatFootwearRecord *`](../include/Main/g_data.h#L208) | [`datGetResource2_impl`](../src/Main/g_data.c#L456)<br>[`datGetFootwearRecord`](../src/Main/g_data.c#L3066) |
+| #4 · 0x44e8 | [`gDatAccessoryRecords`](../include/Main/g_data.h#L316) `0x007cdfd4` | 150 × 36<br>[`DatAccessoryRecord *`](../include/Main/g_data.h#L226) | [`datGetResource3_impl`](../src/Main/g_data.c#L464)<br>[`datGetAccessoryRecord`](../src/Main/g_data.c#L3076) |
 | #5 · 0x5a10 | [`gDatItemTblRecords28`](../src/Main/g_data.c#L358) **LOW** `0x007cdfd0` raw | 2 × 28<br>`s32 *` | no downstream C reference found |
-| #6 · 0x5a58 | [`gDatSkillCardTable`](../include/Main/Battle/Data/datCalc.h#L53) `0x007cdfcc` | 224 × 28<br>[`DatCalcSkillCard *`](../include/Main/Battle/Data/datCalc.h#L35) | [`datGetResource4_impl`](../src/Main/g_data.c#L472)<br>[`datGetSkillCardRecord`](../src/Main/g_data.c#L3087) |
-| #7 · 0x72e8 | [`gDatRankWeightRows`](../include/Main/g_data.h#L317) `0x007cdfc4` | 10 × 16<br>[`DatRankWeightRow *`](../include/Main/g_data.h#L269) | [`datGetRankWeightRow`](../src/Main/g_data.c#L4006) |
-| #8 · 0x7398 | [`gDatStatRangeRows`](../include/Main/g_data.h#L318) `0x007cdfc0` | 3 × 32<br>[`DatStatRangeRow *`](../include/Main/g_data.h#L275) | [`datGetStatRangeRow`](../src/Main/g_data.c#L4012) |
-| #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4024) |
-| #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4036)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4104) |
-| #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4018) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
+| #6 · 0x5a58 | [`gDatConsumableTable`](../include/Main/Battle/Data/datCalc.h#L53) `0x007cdfcc` | 224 × 28<br>[`DatCalcConsumable *`](../include/Main/Battle/Data/datCalc.h#L35) | [`datGetResource4_impl`](../src/Main/g_data.c#L472)<br>[`datGetConsumableRecord`](../src/Main/g_data.c#L3086) |
+| #7 · 0x72e8 | [`gDatRankWeightRows`](../include/Main/g_data.h#L317) `0x007cdfc4` | 10 × 16<br>[`DatRankWeightRow *`](../include/Main/g_data.h#L269) | [`datGetRankWeightRow`](../src/Main/g_data.c#L4005) |
+| #8 · 0x7398 | [`gDatStatRangeRows`](../include/Main/g_data.h#L318) `0x007cdfc0` | 3 × 32<br>[`DatStatRangeRow *`](../include/Main/g_data.h#L275) | [`datGetStatRangeRow`](../src/Main/g_data.c#L4011) |
+| #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4023) |
+| #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4035)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4103) |
+| #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4017) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campHasCalendarEntry`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#L133) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#L128) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2558) |
 
 <a id="bank-15"></a>
@@ -50,23 +50,23 @@ datPsModelLoadTable [g_data.c:611-647](../src/Main/g_data.c#L611) · mode `boot`
 
 ## DATA.CVM/EVENT/AEGIS_ITEMTBL.BIN
 
-datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:496-516](../src/Kernel/h_malloc.c#L496) · mode `1`
+datParseItemTblFile [g_data.c:700-764](../src/Main/g_data.c#L700); [h_malloc.c:495-515](../src/Kernel/h_malloc.c#L495) · mode `1`
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x10 | [`gDatWeaponRecords`](../include/Main/g_data.h#L313) `0x007cdfe4` | 255 × 40<br>[`DatWeaponRecord *`](../include/Main/g_data.h#L169) | [`datGetResource0_impl`](../src/Main/g_data.c#L440)<br>[`datGetWeaponRecord`](../src/Main/g_data.c#L3047) |
+| #0 · 0x10 | [`gDatWeaponRecords`](../include/Main/g_data.h#L313) `0x007cdfe4` | 255 × 40<br>[`DatWeaponRecord *`](../include/Main/g_data.h#L169) | [`datGetResource0_impl`](../src/Main/g_data.c#L440)<br>[`datGetWeaponRecord`](../src/Main/g_data.c#L3046) |
 | #1 · 0x27f8 | [`gDatItemTblRecords16`](../src/Main/g_data.c#L359) **LOW** `0x007cdfe0` raw | 10 × 16<br>`u8 *` | no downstream C reference found |
-| #2 · 0x28a8 | [`gDatArmorRecords`](../include/Main/g_data.h#L314) `0x007cdfdc` | 128 × 32<br>[`DatArmorRecord *`](../include/Main/g_data.h#L190) | [`datGetResource1_impl`](../src/Main/g_data.c#L448)<br>[`datGetArmorRecord`](../src/Main/g_data.c#L3057) |
-| #3 · 0x38b8 | [`gDatFootwearRecords`](../include/Main/g_data.h#L315) `0x007cdfd8` | 97 × 32<br>[`DatFootwearRecord *`](../include/Main/g_data.h#L208) | [`datGetResource2_impl`](../src/Main/g_data.c#L456)<br>[`datGetFootwearRecord`](../src/Main/g_data.c#L3067) |
-| #4 · 0x44e8 | [`gDatAccessoryRecords`](../include/Main/g_data.h#L316) `0x007cdfd4` | 150 × 36<br>[`DatAccessoryRecord *`](../include/Main/g_data.h#L226) | [`datGetResource3_impl`](../src/Main/g_data.c#L464)<br>[`datGetAccessoryRecord`](../src/Main/g_data.c#L3077) |
+| #2 · 0x28a8 | [`gDatArmorRecords`](../include/Main/g_data.h#L314) `0x007cdfdc` | 128 × 32<br>[`DatArmorRecord *`](../include/Main/g_data.h#L190) | [`datGetResource1_impl`](../src/Main/g_data.c#L448)<br>[`datGetArmorRecord`](../src/Main/g_data.c#L3056) |
+| #3 · 0x38b8 | [`gDatFootwearRecords`](../include/Main/g_data.h#L315) `0x007cdfd8` | 97 × 32<br>[`DatFootwearRecord *`](../include/Main/g_data.h#L208) | [`datGetResource2_impl`](../src/Main/g_data.c#L456)<br>[`datGetFootwearRecord`](../src/Main/g_data.c#L3066) |
+| #4 · 0x44e8 | [`gDatAccessoryRecords`](../include/Main/g_data.h#L316) `0x007cdfd4` | 150 × 36<br>[`DatAccessoryRecord *`](../include/Main/g_data.h#L226) | [`datGetResource3_impl`](../src/Main/g_data.c#L464)<br>[`datGetAccessoryRecord`](../src/Main/g_data.c#L3076) |
 | #5 · 0x5a10 | [`gDatItemTblRecords28`](../src/Main/g_data.c#L358) **LOW** `0x007cdfd0` raw | 2 × 28<br>`s32 *` | no downstream C reference found |
-| #6 · 0x5a58 | [`gDatSkillCardTable`](../include/Main/Battle/Data/datCalc.h#L53) `0x007cdfcc` | 224 × 28<br>[`DatCalcSkillCard *`](../include/Main/Battle/Data/datCalc.h#L35) | [`datGetResource4_impl`](../src/Main/g_data.c#L472)<br>[`datGetSkillCardRecord`](../src/Main/g_data.c#L3087) |
-| #7 · 0x72e8 | [`gDatRankWeightRows`](../include/Main/g_data.h#L317) `0x007cdfc4` | 10 × 16<br>[`DatRankWeightRow *`](../include/Main/g_data.h#L269) | [`datGetRankWeightRow`](../src/Main/g_data.c#L4006) |
-| #8 · 0x7398 | [`gDatStatRangeRows`](../include/Main/g_data.h#L318) `0x007cdfc0` | 3 × 32<br>[`DatStatRangeRow *`](../include/Main/g_data.h#L275) | [`datGetStatRangeRow`](../src/Main/g_data.c#L4012) |
-| #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4024) |
-| #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4036)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4104) |
-| #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4018) |
-| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campIsSocialLinkAvailable`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
+| #6 · 0x5a58 | [`gDatConsumableTable`](../include/Main/Battle/Data/datCalc.h#L53) `0x007cdfcc` | 224 × 28<br>[`DatCalcConsumable *`](../include/Main/Battle/Data/datCalc.h#L35) | [`datGetResource4_impl`](../src/Main/g_data.c#L472)<br>[`datGetConsumableRecord`](../src/Main/g_data.c#L3086) |
+| #7 · 0x72e8 | [`gDatRankWeightRows`](../include/Main/g_data.h#L317) `0x007cdfc4` | 10 × 16<br>[`DatRankWeightRow *`](../include/Main/g_data.h#L269) | [`datGetRankWeightRow`](../src/Main/g_data.c#L4005) |
+| #8 · 0x7398 | [`gDatStatRangeRows`](../include/Main/g_data.h#L318) `0x007cdfc0` | 3 × 32<br>[`DatStatRangeRow *`](../include/Main/g_data.h#L275) | [`datGetStatRangeRow`](../src/Main/g_data.c#L4011) |
+| #9 · 0x7408 | [`gDatRankScaleTable`](../include/Main/g_data.h#L305) `0x007cdfbc` | 1 × 20<br>`DatRankScaleRow *` | [`datGetRankScale`](../src/Main/g_data.c#L4023) |
+| #10 · 0x742c | [`gDatEffectRollRows`](../include/Main/g_data.h#L320) `0x007cdfb4` | 116 × 32<br>[`DatEffectRollRow *`](../include/Main/g_data.h#L285) | [`datRollEquipmentEffect`](../src/Main/g_data.c#L4035)<br>[`datGetFixedEffect`](../src/Main/g_data.c#L4103) |
+| #11 · 0x82bc | [`gDatEffectPricingRows`](../include/Main/g_data.h#L319) `0x007cdfc8` | 194 × 8<br>[`DatEffectPricingRow *`](../include/Main/g_data.h#L295) | [`datGetEffectPricingRow`](../src/Main/g_data.c#L4017) |
+| #12 · 0x88dc | [`gDatSocialLinkAvailability`](../include/Main/datSocialLink.h#L24) `0x007cdfb8` | 91 × 12<br>[`DatSocialLinkAvailability *`](../include/Main/datSocialLink.h#L16) | [`h_campHasCalendarEntry`](../src/Camp/_h_camp_system.c#L33)<br>[`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2539)<br>[Calendar, not NPC placement](modder-joins.md#field-schedule) |
 | #13 · 0x8d30 | [`gDatCalendarEventNames`](../include/Main/g_data.h#L133) `0x0083aaa0` | 35 × 32<br>[`const DatCalendarEventName *[35] -> DatCalendarEventName`](../include/Main/g_data.h#L128) | [`h_campSystemDrawCalendarRecord`](../src/Camp/_h_camp_system.c#L2558) |
 
 <a id="bank-17"></a>
@@ -95,11 +95,11 @@ K_Data_LoadDngFloorsData [k_data.c:104-127](../src/Kosaka/k_data.c#L104); async 
 
 ## DATA.CVM/EVENT/AEGIS_SEQ.BIN
 
-[h_malloc.c:496-516](../src/Kernel/h_malloc.c#L496) · mode `1`
+[h_malloc.c:495-515](../src/Kernel/h_malloc.c#L495) · mode `1`
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x0 | [`gCalendarScenarioTable`](../include/datCalendar.h#L223) `0x0083ab30` | 14 × 40<br>[`CalendarScenarioEntry[]`](../include/datCalendar.h#L211) | [`clndUpdateAigesCalendarTask`](../src/datCalendar.c#L2483) |
+| #0 · 0x0 | [`gCalendarScenarioTable`](../include/datCalendar.h#L223) `0x0083ab30` | 14 × 40<br>[`CalendarScenarioEntry[]`](../include/datCalendar.h#L211) | [`clndUpdateAigesCalendarTask`](../src/datCalendar.c#L2482) |
 
 <a id="bank-20"></a>
 
@@ -117,7 +117,7 @@ K_Data_LoadComuTable [k_data.c:633-662](../src/Kosaka/k_data.c#L633) · mode `fi
 
 Follow a [rank prompt](modder-joins.md#rank-prompt) or [gift reaction](modder-joins.md#gift-reaction) to the message operand.
 
-Comu_LoadTableBinFile [comuFunction.c:70-171](../src/comuFunction.c#L70) · mode `social`
+Comu_LoadTableBinFile [comuFunction.c:68-169](../src/comuFunction.c#L68) · mode `social`
 
 Version 1: read nonzero relative offset/size pairs at `4 + 8×ID` within the PAK member. IDs below are decimal directory slots, not link numbers. The VA denotes the runtime directory owner. 0x90 slots, 0x8f runtime arrays ([comuTable.h:119](../include/comuTable.h#L119)); the inclusive walk does not prove an extra link. Each populated copy0 has 1284 bytes vs 1274 modeled. Keep the extra ten. copy1 has 224 bytes; copy2 is a nine-word physical view behind [`void*`](../include/comuTable.h#L154), not a declared word array.
 
@@ -127,131 +127,131 @@ Version 1: read nonzero relative offset/size pairs at `4 + 8×ID` within the PAK
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| COMU #1 (0x01) · 0x480 | [`gComuTable.copy0[1]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #4 (0x04) · 0x990 | [`gComuTable.copy0[4]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #5 (0x05) · 0xea0 | [`gComuTable.copy0[5]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #6 (0x06) · 0x13b0 | [`gComuTable.copy0[6]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #7 (0x07) · 0x18c0 | [`gComuTable.copy0[7]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #8 (0x08) · 0x1dd0 | [`gComuTable.copy0[8]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #9 (0x09) · 0x22e0 | [`gComuTable.copy0[9]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #10 (0x0a) · 0x27f0 | [`gComuTable.copy0[10]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #11 (0x0b) · 0x2d00 | [`gComuTable.copy0[11]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #12 (0x0c) · 0x3210 | [`gComuTable.copy0[12]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #13 (0x0d) · 0x3720 | [`gComuTable.copy0[13]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #14 (0x0e) · 0x3c30 | [`gComuTable.copy0[14]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #16 (0x10) · 0x4140 | [`gComuTable.copy0[16]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #17 (0x11) · 0x4650 | [`gComuTable.copy0[17]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #18 (0x12) · 0x4b60 | [`gComuTable.copy0[18]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #19 (0x13) · 0x5070 | [`gComuTable.copy0[19]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #20 (0x14) · 0x5580 | [`gComuTable.copy0[20]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #21 (0x15) · 0x5a90 | [`gComuTable.copy0[21]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #23 (0x17) · 0x5fa0 | [`gComuTable.copy0[23]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #24 (0x18) · 0x64b0 | [`gComuTable.copy0[24]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #25 (0x19) · 0x69c0 | [`gComuTable.copy0[25]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #26 (0x1a) · 0x6ed0 | [`gComuTable.copy0[26]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #27 (0x1b) · 0x73e0 | [`gComuTable.copy0[27]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
-| COMU #28 (0x1c) · 0x78f0 | [`gComuTable.copy0[28]`](../src/comuFunction.c#L105) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:712](../src/comuFunction.c#L712) |
+| COMU #1 (0x01) · 0x480 | [`gComuTable.copy0[1]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #4 (0x04) · 0x990 | [`gComuTable.copy0[4]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #5 (0x05) · 0xea0 | [`gComuTable.copy0[5]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #6 (0x06) · 0x13b0 | [`gComuTable.copy0[6]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #7 (0x07) · 0x18c0 | [`gComuTable.copy0[7]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #8 (0x08) · 0x1dd0 | [`gComuTable.copy0[8]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #9 (0x09) · 0x22e0 | [`gComuTable.copy0[9]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #10 (0x0a) · 0x27f0 | [`gComuTable.copy0[10]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #11 (0x0b) · 0x2d00 | [`gComuTable.copy0[11]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #12 (0x0c) · 0x3210 | [`gComuTable.copy0[12]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #13 (0x0d) · 0x3720 | [`gComuTable.copy0[13]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #14 (0x0e) · 0x3c30 | [`gComuTable.copy0[14]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #16 (0x10) · 0x4140 | [`gComuTable.copy0[16]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #17 (0x11) · 0x4650 | [`gComuTable.copy0[17]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #18 (0x12) · 0x4b60 | [`gComuTable.copy0[18]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #19 (0x13) · 0x5070 | [`gComuTable.copy0[19]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #20 (0x14) · 0x5580 | [`gComuTable.copy0[20]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #21 (0x15) · 0x5a90 | [`gComuTable.copy0[21]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #23 (0x17) · 0x5fa0 | [`gComuTable.copy0[23]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #24 (0x18) · 0x64b0 | [`gComuTable.copy0[24]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #25 (0x19) · 0x69c0 | [`gComuTable.copy0[25]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #26 (0x1a) · 0x6ed0 | [`gComuTable.copy0[26]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #27 (0x1b) · 0x73e0 | [`gComuTable.copy0[27]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
+| COMU #28 (0x1c) · 0x78f0 | [`gComuTable.copy0[28]`](../src/comuFunction.c#L103) `0x0095b070` | 1284 B physical = 1274 modeled + 10 unresolved<br>[`ComuSasoiRankBlock`](../include/comuSasoiData.h#L138) | [comuFunction.c:703](../src/comuFunction.c#L703) |
 
 ### COMU 32-63
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| COMU #33 (0x21) · 0x7e00 | [`gComuTable.copy1[1]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #36 (0x24) · 0x7ee0 | [`gComuTable.copy1[4]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #37 (0x25) · 0x7fc0 | [`gComuTable.copy1[5]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #38 (0x26) · 0x80a0 | [`gComuTable.copy1[6]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #39 (0x27) · 0x8180 | [`gComuTable.copy1[7]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #40 (0x28) · 0x8260 | [`gComuTable.copy1[8]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #41 (0x29) · 0x8340 | [`gComuTable.copy1[9]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #42 (0x2a) · 0x8420 | [`gComuTable.copy1[10]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #43 (0x2b) · 0x8500 | [`gComuTable.copy1[11]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #44 (0x2c) · 0x85e0 | [`gComuTable.copy1[12]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #45 (0x2d) · 0x86c0 | [`gComuTable.copy1[13]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #46 (0x2e) · 0x87a0 | [`gComuTable.copy1[14]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #48 (0x30) · 0x8880 | [`gComuTable.copy1[16]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #49 (0x31) · 0x8960 | [`gComuTable.copy1[17]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #50 (0x32) · 0x8a40 | [`gComuTable.copy1[18]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #51 (0x33) · 0x8b20 | [`gComuTable.copy1[19]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #52 (0x34) · 0x8c00 | [`gComuTable.copy1[20]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #53 (0x35) · 0x8ce0 | [`gComuTable.copy1[21]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #55 (0x37) · 0x8dc0 | [`gComuTable.copy1[23]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #56 (0x38) · 0x8ea0 | [`gComuTable.copy1[24]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #57 (0x39) · 0x8f80 | [`gComuTable.copy1[25]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #58 (0x3a) · 0x9060 | [`gComuTable.copy1[26]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #59 (0x3b) · 0x9140 | [`gComuTable.copy1[27]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
-| COMU #60 (0x3c) · 0x9220 | [`gComuTable.copy1[28]`](../src/comuFunction.c#L108) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:726](../src/comuFunction.c#L726) |
+| COMU #33 (0x21) · 0x7e00 | [`gComuTable.copy1[1]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #36 (0x24) · 0x7ee0 | [`gComuTable.copy1[4]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #37 (0x25) · 0x7fc0 | [`gComuTable.copy1[5]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #38 (0x26) · 0x80a0 | [`gComuTable.copy1[6]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #39 (0x27) · 0x8180 | [`gComuTable.copy1[7]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #40 (0x28) · 0x8260 | [`gComuTable.copy1[8]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #41 (0x29) · 0x8340 | [`gComuTable.copy1[9]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #42 (0x2a) · 0x8420 | [`gComuTable.copy1[10]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #43 (0x2b) · 0x8500 | [`gComuTable.copy1[11]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #44 (0x2c) · 0x85e0 | [`gComuTable.copy1[12]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #45 (0x2d) · 0x86c0 | [`gComuTable.copy1[13]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #46 (0x2e) · 0x87a0 | [`gComuTable.copy1[14]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #48 (0x30) · 0x8880 | [`gComuTable.copy1[16]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #49 (0x31) · 0x8960 | [`gComuTable.copy1[17]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #50 (0x32) · 0x8a40 | [`gComuTable.copy1[18]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #51 (0x33) · 0x8b20 | [`gComuTable.copy1[19]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #52 (0x34) · 0x8c00 | [`gComuTable.copy1[20]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #53 (0x35) · 0x8ce0 | [`gComuTable.copy1[21]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #55 (0x37) · 0x8dc0 | [`gComuTable.copy1[23]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #56 (0x38) · 0x8ea0 | [`gComuTable.copy1[24]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #57 (0x39) · 0x8f80 | [`gComuTable.copy1[25]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #58 (0x3a) · 0x9060 | [`gComuTable.copy1[26]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #59 (0x3b) · 0x9140 | [`gComuTable.copy1[27]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
+| COMU #60 (0x3c) · 0x9220 | [`gComuTable.copy1[28]`](../src/comuFunction.c#L106) `0x0095b070` | 1 × 224<br>[`ComuSasoiLevelBlock`](../include/comuSasoiData.h#L146) | [comuFunction.c:717](../src/comuFunction.c#L717) |
 
 ### COMU 64-95
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| COMU #64 (0x40) · 0x9300 | [`gComuTable.copy2[0]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #65 (0x41) · 0x9330 | [`gComuTable.copy2[1]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #66 (0x42) · 0x9360 | [`gComuTable.copy2[2]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #67 (0x43) · 0x9390 | [`gComuTable.copy2[3]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #68 (0x44) · 0x93c0 | [`gComuTable.copy2[4]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #69 (0x45) · 0x93f0 | [`gComuTable.copy2[5]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #70 (0x46) · 0x9420 | [`gComuTable.copy2[6]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #71 (0x47) · 0x9450 | [`gComuTable.copy2[7]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #72 (0x48) · 0x9480 | [`gComuTable.copy2[8]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #73 (0x49) · 0x94b0 | [`gComuTable.copy2[9]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #74 (0x4a) · 0x94e0 | [`gComuTable.copy2[10]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #75 (0x4b) · 0x9510 | [`gComuTable.copy2[11]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #76 (0x4c) · 0x9540 | [`gComuTable.copy2[12]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #77 (0x4d) · 0x9570 | [`gComuTable.copy2[13]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #78 (0x4e) · 0x95a0 | [`gComuTable.copy2[14]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #79 (0x4f) · 0x95d0 | [`gComuTable.copy2[15]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #80 (0x50) · 0x9600 | [`gComuTable.copy2[16]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #81 (0x51) · 0x9630 | [`gComuTable.copy2[17]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #82 (0x52) · 0x9660 | [`gComuTable.copy2[18]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #83 (0x53) · 0x9690 | [`gComuTable.copy2[19]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #84 (0x54) · 0x96c0 | [`gComuTable.copy2[20]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #85 (0x55) · 0x96f0 | [`gComuTable.copy2[21]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #86 (0x56) · 0x9720 | [`gComuTable.copy2[22]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #87 (0x57) · 0x9750 | [`gComuTable.copy2[23]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #88 (0x58) · 0x9780 | [`gComuTable.copy2[24]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #89 (0x59) · 0x97b0 | [`gComuTable.copy2[25]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #90 (0x5a) · 0x97e0 | [`gComuTable.copy2[26]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #91 (0x5b) · 0x9810 | [`gComuTable.copy2[27]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #92 (0x5c) · 0x9840 | [`gComuTable.copy2[28]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
-| COMU #93 (0x5d) · 0x9870 | [`gComuTable.copy2[29]`](../src/comuFunction.c#L111) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:437](../src/comuFunction.c#L437) |
+| COMU #64 (0x40) · 0x9300 | [`gComuTable.copy2[0]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #65 (0x41) · 0x9330 | [`gComuTable.copy2[1]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #66 (0x42) · 0x9360 | [`gComuTable.copy2[2]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #67 (0x43) · 0x9390 | [`gComuTable.copy2[3]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #68 (0x44) · 0x93c0 | [`gComuTable.copy2[4]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #69 (0x45) · 0x93f0 | [`gComuTable.copy2[5]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #70 (0x46) · 0x9420 | [`gComuTable.copy2[6]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #71 (0x47) · 0x9450 | [`gComuTable.copy2[7]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #72 (0x48) · 0x9480 | [`gComuTable.copy2[8]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #73 (0x49) · 0x94b0 | [`gComuTable.copy2[9]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #74 (0x4a) · 0x94e0 | [`gComuTable.copy2[10]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #75 (0x4b) · 0x9510 | [`gComuTable.copy2[11]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #76 (0x4c) · 0x9540 | [`gComuTable.copy2[12]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #77 (0x4d) · 0x9570 | [`gComuTable.copy2[13]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #78 (0x4e) · 0x95a0 | [`gComuTable.copy2[14]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #79 (0x4f) · 0x95d0 | [`gComuTable.copy2[15]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #80 (0x50) · 0x9600 | [`gComuTable.copy2[16]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #81 (0x51) · 0x9630 | [`gComuTable.copy2[17]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #82 (0x52) · 0x9660 | [`gComuTable.copy2[18]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #83 (0x53) · 0x9690 | [`gComuTable.copy2[19]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #84 (0x54) · 0x96c0 | [`gComuTable.copy2[20]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #85 (0x55) · 0x96f0 | [`gComuTable.copy2[21]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #86 (0x56) · 0x9720 | [`gComuTable.copy2[22]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #87 (0x57) · 0x9750 | [`gComuTable.copy2[23]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #88 (0x58) · 0x9780 | [`gComuTable.copy2[24]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #89 (0x59) · 0x97b0 | [`gComuTable.copy2[25]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #90 (0x5a) · 0x97e0 | [`gComuTable.copy2[26]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #91 (0x5b) · 0x9810 | [`gComuTable.copy2[27]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #92 (0x5c) · 0x9840 | [`gComuTable.copy2[28]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
+| COMU #93 (0x5d) · 0x9870 | [`gComuTable.copy2[29]`](../src/comuFunction.c#L109) `0x0095b070` | 9 × 4 B physical<br>`void*` (nine-word view) | [comuFunction.c:433](../src/comuFunction.c#L433) |
 
 ### COMU 96-143
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| COMU #96 (0x60) · 0x98a0 | [`gComuTable.siteibi`](../src/comuFunction.c#L114) `0x0095b070` | 307 × 24<br>[`SiteibiEvent`](../include/comuTable.h#L16) | [datCalendar.c:2268](../src/datCalendar.c#L2268) |
-| COMU #99 (0x63) · 0xb570 | [`gComuTable.outings.fixedA`](../src/comuFunction.c#L127) `0x0095b070` | 59 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:403](../src/comuTimerSequence.c#L403) |
-| COMU #100 (0x64) · 0xb630 | [`gComuTable.outings.fixedB`](../src/comuFunction.c#L129) `0x0095b070` | 47 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:419](../src/comuTimerSequence.c#L419) |
-| COMU #101 (0x65) · 0xb6c0 | [`gComuTable.outings.randomA`](../src/comuFunction.c#L131) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:434](../src/comuTimerSequence.c#L434) |
-| COMU #102 (0x66) · 0xb6d0 | [`gComuTable.outings.randomB`](../src/comuFunction.c#L133) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:462](../src/comuTimerSequence.c#L462) |
-| COMU #104 (0x68) · 0xb6e0 | [`gComuTable.blackouts`](../src/comuFunction.c#L135) `0x0095b070` | 819 × 5<br>[`ComuSasoiBlackout`](../include/comuSasoiData.h#L30) | [comuSasoi.c:81](../src/comuSasoi.c#L81) |
-| COMU #105 (0x69) · 0xc6e0 | [`gComuTable.unused0630`](../src/comuFunction.c#L137) **LOW** `0x0095b070` opaque | 1 × 3<br>`opaque[3]` | no downstream C reference found |
-| COMU #106 (0x6a) · 0xc6f0 | [`gComuTable.physicalConditions`](../src/comuFunction.c#L118) `0x0095b070` | 224 × 4<br>[`CalendarDateRecord`](../include/datCalendar.h#L37) | [datCalendar.c:1586](../src/datCalendar.c#L1586) |
-| COMU #107 (0x6b) · 0xca70 | [`gComuTable.flagChanges`](../src/comuFunction.c#L122) `0x0095b070` | 352 × 6<br>[`CalendarFlagRecord`](../src/datCalendar.c#L159) | [datCalendar.c:1519](../src/datCalendar.c#L1519) |
-| COMU #112 (0x70) · 0xd2b0 | [`gComuTable.commands`](../src/comuFunction.c#L125) `0x0095b070` | 284 × 10<br>[`ComuCommandRow`](../include/comuTable.h#L53) | [comuFunction.c:287](../src/comuFunction.c#L287) |
-| COMU #114 (0x72) · 0xddd0 | [`gComuTable.sasoi.entries`](../src/comuFunction.c#L139) `0x0095b070` | 104 × 24<br>[`ComuSasoiEntry`](../include/comuSasoiData.h#L70) | [comuSasoi.c:58](../src/comuSasoi.c#L58) |
-| COMU #115 (0x73) · 0xe790 | [`gComuTable.sasoi.pairs`](../src/comuFunction.c#L141) `0x0095b070` | 48 × 2<br>[`ComuSasoiPair`](../include/comuSasoiData.h#L63) | [comuSasoi.c:39](../src/comuSasoi.c#L39) |
-| COMU #116 (0x74) · 0xe7f0 | [`gComuTable.giftPoints`](../src/comuFunction.c#L143) `0x0095b070` | 30 × 16<br>`u8[16]` | [mt_evtCustomEvent.c:1881](../src/Event/mt_evtCustomEvent.c#L1881) |
-| COMU #117 (0x75) · 0xe9d0 | [`gComuTable.requirements`](../src/comuFunction.c#L147) `0x0095b070` | 2 × 2<br>[`ComuRequirementRow`](../include/comuTable.h#L92) | [comuFunction.c:578](../src/comuFunction.c#L578) |
-| COMU #119 (0x77) · 0xe9e0 | [`gComuTable.promptsKind3`](../src/comuFunction.c#L149) `0x0095b070` | 30 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:745](../src/comuFunction.c#L745) |
-| COMU #120 (0x78) · 0xeaa0 | [`gComuTable.promptsKind4`](../src/comuFunction.c#L152) `0x0095b070` | 30 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:750](../src/comuFunction.c#L750) |
-| COMU #121 (0x79) · 0xeb60 | [`gComuTable.promptsKind6`](../src/comuFunction.c#L153) `0x0095b070` | 24 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:765](../src/comuFunction.c#L765) |
-| COMU #122 (0x7a) · 0xebf0 | [`gComuTable.spots`](../src/comuFunction.c#L154) `0x0095b070` | 6 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:600](../src/comuFunction.c#L600) |
-| COMU #123 (0x7b) · 0xec20 | [`gComuTable.records`](../src/comuFunction.c#L155) `0x0095b070` | 1 × 26<br>[`ComuTableEntry`](../include/comuTable.h#L82) | [comuFunction.c:632](../src/comuFunction.c#L632) |
-| COMU #124 (0x7c) · 0xec40 | [`gComuTable.dayEvents`](../src/comuFunction.c#L161) `0x0095b070` | 64 × 32<br>[`ComuDayEvent`](../include/comuTable.h#L66) | [comuFunction.c:879](../src/comuFunction.c#L879) |
-| COMU #125 (0x7d) · 0xf440 | [`gComuTable.classEvents`](../src/comuFunction.c#L159) `0x0095b070` | 69 × 12<br>[`ComuClassEvent`](../include/comuSasoiData.h#L40) | [comuTimerSequence.c:767](../src/comuTimerSequence.c#L767) |
-| COMU #126 (0x7e) · 0xf780 | [`gComuTable.linkFlags`](../src/comuFunction.c#L151) `0x0095b070` | 30 × 1<br>`u8` | [comuFunction.c:559](../src/comuFunction.c#L559) |
-| COMU #128 (0x80) · 0xf7a0 | [`gComuTable.schedule`](../src/comuFunction.c#L157) `0x0095b070` | 378 × 5<br>[`ComuScheduleRow`](../include/comuTable.h#L99) | [comuFunction.c:1005](../src/comuFunction.c#L1005) |
-| COMU #129 (0x81) · 0xff10 | [`gComuTable.unused0670`](../src/comuFunction.c#L162) **LOW** `0x0095b070` opaque | 36 B · ?<br>`opaque[36]` | no downstream C reference found |
-| COMU #130 (0x82) · 0xff40 | [`gComuTable.data[0x82]`](../src/comuFunction.c#L96) `0x0095b070` | 30 × 2<br>`s16` | [comuFunction.c:449](../src/comuFunction.c#L449) |
-| COMU #131 (0x83) · 0xff80 | [`gComuTable.rules`](../src/comuFunction.c#L163) `0x0095b070` | 105 × 12<br>[`ComuSasoiRule`](../include/comuSasoiData.h#L15) | [comuSasoi.c:203](../src/comuSasoi.c#L203) |
-| COMU #132 (0x84) · 0x10470 | [`gComuTable.gifts`](../src/comuFunction.c#L165) `0x0095b070` | 4 × 8<br>`u16[4]` | [mt_evtCustomEvent.c:1879](../src/Event/mt_evtCustomEvent.c#L1879) |
-| COMU #133 (0x85) · 0x10490 | [`gComuTable.arcanaBonus`](../src/comuFunction.c#L166) `0x0095b070` | 1 × 4<br>`f32` | [comuFunction.c:321](../src/comuFunction.c#L321) |
-| COMU #134 (0x86) · 0x104a0 | [`gComuTable.giftThresholds`](../src/comuFunction.c#L167) `0x0095b070` | 3 × 1<br>`u8` | [comuFunction.c:333](../src/comuFunction.c#L333) |
-| COMU #135 (0x87) · 0x104b0 | [`gComuTable.lookups`](../src/comuFunction.c#L168) `0x0095b070` | 498 × 6<br>[`ComuLookupRow`](../include/comuTable.h#L109) | [comuFunction.c:213](../src/comuFunction.c#L213) |
-| COMU #136 (0x88) · 0x11060 | [`gComuTable.linkRows`](../src/comuFunction.c#L170) `0x0095b070` | 99 × 8<br>[`ComuLinkRow`](../include/comuTable.h#L43) | [comuFunction.c:251](../src/comuFunction.c#L251) |
-| COMU #137 (0x89) · 0x11380 | [`gComuTable.data[0x89]`](../src/comuFunction.c#L96) `0x0095b070` | 1 × 2<br>`u16` | [comuFunction.c:346](../src/comuFunction.c#L346) |
-| COMU #138 (0x8a) · 0x11390 | [`gComuTable.data[0x8a]`](../src/comuFunction.c#L96) `0x0095b070` | 1 × 2<br>`u16` | [comuFunction.c:376](../src/comuFunction.c#L376) |
-| COMU #139 (0x8b) · 0x113a0 | [`gComuTable.slots`](../src/comuFunction.c#L145) `0x0095b070` | 57 × 3<br>[`ComuSasoiSlot`](../include/comuSasoiData.h#L7) | [comuSasoi.c:347](../src/comuSasoi.c#L347) |
-| COMU #140 (0x8c) · 0x11450 | [`gComuTable.data[0x8c]`](../src/comuFunction.c#L96) `0x0095b070` | 6 × 1<br>`u8` | [comuFunction.c:370](../src/comuFunction.c#L370) |
+| COMU #96 (0x60) · 0x98a0 | [`gComuTable.siteibi`](../src/comuFunction.c#L112) `0x0095b070` | 307 × 24<br>[`SiteibiEvent`](../include/comuTable.h#L16) | [datCalendar.c:2267](../src/datCalendar.c#L2267) |
+| COMU #99 (0x63) · 0xb570 | [`gComuTable.outings.fixedA`](../src/comuFunction.c#L125) `0x0095b070` | 59 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:402](../src/comuTimerSequence.c#L402) |
+| COMU #100 (0x64) · 0xb630 | [`gComuTable.outings.fixedB`](../src/comuFunction.c#L127) `0x0095b070` | 47 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:418](../src/comuTimerSequence.c#L418) |
+| COMU #101 (0x65) · 0xb6c0 | [`gComuTable.outings.randomA`](../src/comuFunction.c#L129) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:433](../src/comuTimerSequence.c#L433) |
+| COMU #102 (0x66) · 0xb6d0 | [`gComuTable.outings.randomB`](../src/comuFunction.c#L131) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:461](../src/comuTimerSequence.c#L461) |
+| COMU #104 (0x68) · 0xb6e0 | [`gComuTable.blackouts`](../src/comuFunction.c#L133) `0x0095b070` | 819 × 5<br>[`ComuSasoiBlackout`](../include/comuSasoiData.h#L30) | [comuSasoi.c:81](../src/comuSasoi.c#L81) |
+| COMU #105 (0x69) · 0xc6e0 | [`gComuTable.unused0630`](../src/comuFunction.c#L135) **LOW** `0x0095b070` opaque | 1 × 3<br>`opaque[3]` | no downstream C reference found |
+| COMU #106 (0x6a) · 0xc6f0 | [`gComuTable.physicalConditions`](../src/comuFunction.c#L116) `0x0095b070` | 224 × 4<br>[`CalendarDateRecord`](../include/datCalendar.h#L37) | [datCalendar.c:1585](../src/datCalendar.c#L1585) |
+| COMU #107 (0x6b) · 0xca70 | [`gComuTable.flagChanges`](../src/comuFunction.c#L120) `0x0095b070` | 352 × 6<br>[`CalendarFlagRecord`](../src/datCalendar.c#L159) | [datCalendar.c:1518](../src/datCalendar.c#L1518) |
+| COMU #112 (0x70) · 0xd2b0 | [`gComuTable.commands`](../src/comuFunction.c#L123) `0x0095b070` | 284 × 10<br>[`ComuCommandRow`](../include/comuTable.h#L53) | [comuFunction.c:285](../src/comuFunction.c#L285) |
+| COMU #114 (0x72) · 0xddd0 | [`gComuTable.sasoi.entries`](../src/comuFunction.c#L137) `0x0095b070` | 104 × 24<br>[`ComuSasoiEntry`](../include/comuSasoiData.h#L70) | [comuSasoi.c:58](../src/comuSasoi.c#L58) |
+| COMU #115 (0x73) · 0xe790 | [`gComuTable.sasoi.pairs`](../src/comuFunction.c#L139) `0x0095b070` | 48 × 2<br>[`ComuSasoiPair`](../include/comuSasoiData.h#L63) | [comuSasoi.c:39](../src/comuSasoi.c#L39) |
+| COMU #116 (0x74) · 0xe7f0 | [`gComuTable.giftPoints`](../src/comuFunction.c#L141) `0x0095b070` | 30 × 16<br>`u8[16]` | [mt_evtCustomEvent.c:1879](../src/Event/mt_evtCustomEvent.c#L1879) |
+| COMU #117 (0x75) · 0xe9d0 | [`gComuTable.requirements`](../src/comuFunction.c#L145) `0x0095b070` | 2 × 2<br>[`ComuRequirementRow`](../include/comuTable.h#L92) | [comuFunction.c:571](../src/comuFunction.c#L571) |
+| COMU #119 (0x77) · 0xe9e0 | [`gComuTable.promptsKind3`](../src/comuFunction.c#L147) `0x0095b070` | 30 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:736](../src/comuFunction.c#L736) |
+| COMU #120 (0x78) · 0xeaa0 | [`gComuTable.promptsKind4`](../src/comuFunction.c#L150) `0x0095b070` | 30 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:741](../src/comuFunction.c#L741) |
+| COMU #121 (0x79) · 0xeb60 | [`gComuTable.promptsKind6`](../src/comuFunction.c#L151) `0x0095b070` | 24 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:756](../src/comuFunction.c#L756) |
+| COMU #122 (0x7a) · 0xebf0 | [`gComuTable.spots`](../src/comuFunction.c#L152) `0x0095b070` | 6 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:593](../src/comuFunction.c#L593) |
+| COMU #123 (0x7b) · 0xec20 | [`gComuTable.records`](../src/comuFunction.c#L153) `0x0095b070` | 1 × 26<br>[`ComuTableEntry`](../include/comuTable.h#L82) | [comuFunction.c:623](../src/comuFunction.c#L623) |
+| COMU #124 (0x7c) · 0xec40 | [`gComuTable.dayEvents`](../src/comuFunction.c#L159) `0x0095b070` | 64 × 32<br>[`ComuDayEvent`](../include/comuTable.h#L66) | [comuFunction.c:870](../src/comuFunction.c#L870) |
+| COMU #125 (0x7d) · 0xf440 | [`gComuTable.classEvents`](../src/comuFunction.c#L157) `0x0095b070` | 69 × 12<br>[`ComuClassEvent`](../include/comuSasoiData.h#L40) | [comuTimerSequence.c:765](../src/comuTimerSequence.c#L765) |
+| COMU #126 (0x7e) · 0xf780 | [`gComuTable.linkFlags`](../src/comuFunction.c#L149) `0x0095b070` | 30 × 1<br>`u8` | [comuFunction.c:553](../src/comuFunction.c#L553) |
+| COMU #128 (0x80) · 0xf7a0 | [`gComuTable.schedule`](../src/comuFunction.c#L155) `0x0095b070` | 378 × 5<br>[`ComuScheduleRow`](../include/comuTable.h#L99) | [comuFunction.c:994](../src/comuFunction.c#L994) |
+| COMU #129 (0x81) · 0xff10 | [`gComuTable.unused0670`](../src/comuFunction.c#L160) **LOW** `0x0095b070` opaque | 36 B · ?<br>`opaque[36]` | no downstream C reference found |
+| COMU #130 (0x82) · 0xff40 | [`gComuTable.data[0x82]`](../src/comuFunction.c#L94) `0x0095b070` | 30 × 2<br>`s16` | [comuFunction.c:445](../src/comuFunction.c#L445) |
+| COMU #131 (0x83) · 0xff80 | [`gComuTable.rules`](../src/comuFunction.c#L161) `0x0095b070` | 105 × 12<br>[`ComuSasoiRule`](../include/comuSasoiData.h#L15) | [comuSasoi.c:203](../src/comuSasoi.c#L203) |
+| COMU #132 (0x84) · 0x10470 | [`gComuTable.gifts`](../src/comuFunction.c#L163) `0x0095b070` | 4 × 8<br>`u16[4]` | [mt_evtCustomEvent.c:1877](../src/Event/mt_evtCustomEvent.c#L1877) |
+| COMU #133 (0x85) · 0x10490 | [`gComuTable.arcanaBonus`](../src/comuFunction.c#L164) `0x0095b070` | 1 × 4<br>`f32` | [comuFunction.c:319](../src/comuFunction.c#L319) |
+| COMU #134 (0x86) · 0x104a0 | [`gComuTable.giftThresholds`](../src/comuFunction.c#L165) `0x0095b070` | 3 × 1<br>`u8` | [comuFunction.c:331](../src/comuFunction.c#L331) |
+| COMU #135 (0x87) · 0x104b0 | [`gComuTable.lookups`](../src/comuFunction.c#L166) `0x0095b070` | 498 × 6<br>[`ComuLookupRow`](../include/comuTable.h#L109) | [comuFunction.c:211](../src/comuFunction.c#L211) |
+| COMU #136 (0x88) · 0x11060 | [`gComuTable.linkRows`](../src/comuFunction.c#L168) `0x0095b070` | 99 × 8<br>[`ComuLinkRow`](../include/comuTable.h#L43) | [comuFunction.c:249](../src/comuFunction.c#L249) |
+| COMU #137 (0x89) · 0x11380 | [`gComuTable.data[0x89]`](../src/comuFunction.c#L94) `0x0095b070` | 1 × 2<br>`u16` | [comuFunction.c:343](../src/comuFunction.c#L343) |
+| COMU #138 (0x8a) · 0x11390 | [`gComuTable.data[0x8a]`](../src/comuFunction.c#L94) `0x0095b070` | 1 × 2<br>`u16` | [comuFunction.c:373](../src/comuFunction.c#L373) |
+| COMU #139 (0x8b) · 0x113a0 | [`gComuTable.slots`](../src/comuFunction.c#L143) `0x0095b070` | 57 × 3<br>[`ComuSasoiSlot`](../include/comuSasoiData.h#L7) | [comuSasoi.c:347](../src/comuSasoi.c#L347) |
+| COMU #140 (0x8c) · 0x11450 | [`gComuTable.data[0x8c]`](../src/comuFunction.c#L94) `0x0095b070` | 6 × 1<br>`u8` | [comuFunction.c:367](../src/comuFunction.c#L367) |

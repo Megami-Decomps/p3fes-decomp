@@ -866,7 +866,6 @@ u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId)
     return result;
 }
 
-// Provisional name: run (c4-blk/pty/ord/rpr, 17+ calls): returns 2 on the random Tartarus floors, 1 on two later areas, 0 on the Entrance and the fixed floors; the enemy pop scheduler state 2 (k_unit.c:2479) spawns while gFldUnitsEcCount is below it (read in code), but the refill itself was not traced
 // FUN_001d76e0
 u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId)
 {

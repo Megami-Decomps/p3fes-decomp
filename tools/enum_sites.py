@@ -361,7 +361,7 @@ def load_families():
     f["campsystemrow"] = Family("campsystemrow", parse_enum("src/Camp/_h_camp_system.c", "CampSystemRow"), None, zero_ok=True)
     # Legacy configRow field rules cover CONFIRM only. The option rows have separate draw-local guards.
     f["campconfigrow"] = Family("campconfigrow", parse_enum("include/Camp/campIds.h", "CampConfigRow"), None,
-                                skip=("CAMP_CONFIG_ROW_AUTO_ADVANCE", "CAMP_CONFIG_ROW_MENU_REVERSE"))
+                                skip=("CAMP_CONFIG_ROW_AUTO_ADVANCE", "CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION"))
     f["campfrcmd"] = Family("campfrcmd", parse_enum("src/Camp/_h_camp_fr_status.c", "CampFrStatusCommand"), None)
     f["dungeoncellopen"] = Family("dungeoncellopen", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_OPEN_"), KF + "k_field.h")
     f["dungeoncellpattern"] = Family("dungeoncellpattern", parse_defines("include/" + KF + "k_field.h", "DUNGEON_CELL_PATTERN_"), KF + "k_field.h")
@@ -1386,12 +1386,12 @@ rule("memres-assign", "assign", "memres", "mcStepSaveOperation forwards the ques
 
 HSND_SRC = r"^src/h_snd\.c$"
 rule("hsndbank-call", "call", "hsndbank",
-     "the bank slot argument of the SE API: sdkSndStartStream(bank, cue, variant, pan), H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady(bankSlot), H_Snd_StopSeCue(bankSlot, cue): "
+     "the bank slot argument of the SE API: H_Snd_PlaySeCue(bank, cue, variant, pan), H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady(bankSlot), H_Snd_StopSeCue(bankSlot, cue): "
      "slot 0 holds the common SE bank (kwlnRootCreateTask loads file 1, comse), slot 1 the battle SE bank (file 2, bse), slot 2 the in-memory skill SE banks of btlSoundUpdateSkillSEPacket",
-     calls=[("sdkSndStartStream", 0), ("H_Snd_LoadBankFile", 0), ("H_Snd_LoadBankFromMemory", 0), ("H_Snd_IsBankSlotReady", 0), ("H_Snd_StopSeCue", 0)])
+     calls=[("H_Snd_PlaySeCue", 0), ("H_Snd_LoadBankFile", 0), ("H_Snd_LoadBankFromMemory", 0), ("H_Snd_IsBankSlotReady", 0), ("H_Snd_StopSeCue", 0)])
 rule("hsndchannel-call", "call", "hsndchannel",
-     "the channel argument of H_Snd_PlayFile / H_Snd_IsChannelPlaying / H_Snd_StopChannelFade / H_Snd_StopChannel: 0 the BGM channel, 2 the event voice (itfPanel), 3 the event ADX (datCalendar, results), 4 the field ambience",
-     calls=[("H_Snd_PlayFile", 0), ("H_Snd_IsChannelPlaying", 0), ("H_Snd_StopChannelFade", 0), ("H_Snd_StopChannel", 0)],
+     "the channel argument of H_Snd_PlayFile / H_Snd_IsAuxStreamActive / H_Snd_StopChannelFade / H_Snd_StopChannel: 0 the BGM channel, 2 the event voice (itfPanel), 3 the event ADX (datCalendar, results), 4 the field ambience",
+     calls=[("H_Snd_PlayFile", 0), ("H_Snd_IsAuxStreamActive", 0), ("H_Snd_StopChannelFade", 0), ("H_Snd_StopChannel", 0)],
      files=r"^src/(?!Battle/btlSupport\.c|Graphics/Model/mdlFile\.c)")  # battle voice streams and model cues use channels 3 / 4 for other things
 rule("hsndslot-cmp", "cmp", "hsndslot", "HsndSlotWork::state in h_snd.c: hsndSlotUpdate's `switch (slot->state)` and the tests / stores of the two load requests, H_Snd_Init's reset",
      names=["state"], recv=r"(slot->|sSlotWork\[[^\]]*\]\.)$", files=HSND_SRC)
@@ -1400,10 +1400,10 @@ rule("hsndslot-assign", "assign", "hsndslot", "the stores to the same field (ini
 rule("hsndslot-sndcom", "cmp", "hsndslot", "H_SndCom_IsBankSlotReady and the request / release functions of h_sndcom.c test the decode slot's state against the idle state 1 (the state machine behind it has more states, "
      "only the idle one is named)", names=["state"], recv=r"(slot->|sSfdDecodeSlots\[bankSlot\]\.)$", files=r"^src/h_sndcom\.c$",
      func="H_SndCom_RequestBankFile|H_SndCom_RequestBankMemory|H_SndCom_IsBankSlotReady|H_SndCom_ReleaseBankSlot")
-rule("hsndstream-cmp", "cmp", "hsndstream", "HsndStreamTaskWork::state: H_Snd_StreamTaskUpdate's `switch (work->state)` and H_Snd_StreamTaskIsFinished's test",
-     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_StreamTaskUpdate|H_Snd_StreamTaskIsFinished")
-rule("hsndstream-assign", "assign", "hsndstream", "the stores of H_Snd_StreamTaskUpdate (start -> wait -> done, restart on status 4)",
-     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_StreamTaskUpdate")
+rule("hsndstream-cmp", "cmp", "hsndstream", "HsndStreamTaskWork::state: H_Snd_AfsLoadTaskUpdate's `switch (work->state)` and H_Snd_PollAndDestroyCompletedAfsLoad's test",
+     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_AfsLoadTaskUpdate|H_Snd_PollAndDestroyCompletedAfsLoad")
+rule("hsndstream-assign", "assign", "hsndstream", "the stores of H_Snd_AfsLoadTaskUpdate (start -> wait -> done, restart on status 4)",
+     names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_AfsLoadTaskUpdate")
 rule("hsndfile-assign", "assign", "hsndfile", "H_Snd_LoadBankFromMemory stores 0x3E7 as the slot's file index (no file of the 3-row table)",
      names=["fileIndex"], recv=r"sSlotWork\[[^\]]*\]\.$", files=HSND_SRC, func="H_Snd_LoadBankFromMemory")
 rule("hsfdkind-call", "call", "hsfdkind", "the `kind` argument of hsfdAsyncRequest: the reader hsfdAsyncWorkerMain runs (0 RwTextureRead, 1 world stream, 2 clump stream, 7 animation, 8 texture dictionary)",
@@ -1632,8 +1632,8 @@ BTLB_SFL = r"^src/Main/Battle/Result/sfl_root\.c$"
 for kind in ("assign", "cmp"):
     rule("bcm-menu-" + kind, kind, "bcmmenu", "BcmWork.state dispatcher and list open paths; r2 wheel/list traces",
          files=BTLB_BCM, names=["state"], recv=r"^(?:p|work|gBcmWork)->$", usuffix=True)
-    rule("bcm-wheel-" + kind, kind, "bcmwheel", "BcmWork.commandMessageIndex follows cursor moves in the r2 wheel trace",
-         files=BTLB_BCM, names=["commandMessageIndex"], recv=r"^work->$", usuffix=True)
+    rule("bcm-wheel-" + kind, kind, "bcmwheel", "BcmWork.wheelIndex follows cursor moves in the r2 wheel trace",
+         files=BTLB_BCM, names=["wheelIndex"], recv=r"^work->$", usuffix=True)
     rule("br-result-state-" + kind, kind, "brrootstate", "BrRootWork.state in the result dispatcher and visit trace",
          files=BTLB_BR, names=["state"], recv=r"^work->$", usuffix=True,
          func=r"brRootCreateBattleResultTask|brRootUpdateBattleResultTask|brRootStartRewardPhase|func_001f0ab0|brRootAddRewardItems|brRootBeginResult")
@@ -1707,7 +1707,7 @@ rule("fc2cmd-skip", "cmp", "fc2cmd", "fclCmbEffCmdMusicAndSkip updates in-progre
      files=FC2_EFFECT, names=["handler"], recv=r"^cmdNode->cmd->$")
 rule("fc2item-flags", "flagbits", "fc2itemflag", "FclCmbEffItem.flags gates visibility and the four draw passes; not the mesh or command flags.",
      files=FC2_EFFECT, recv=r"^(?:item|panel)->$")
-rule("fc2pool-flags", "flagbits", "fc2poolflag", "fclCmbEffCmdFinish and fclCmbEffCmdAbort set the bits consumed by fclCmbEffRunScript.",
+rule("fc2pool-flags", "flagbits", "fc2poolflag", "fclCmbEffCmdFinish and fclCmbEffCmdAbortActiveCommands set the bits consumed by fclCmbEffRunScript.",
      files=FC2_EFFECT, recv=r"^(?:work->)?pool->$")
 rule("fc2work-flags", "flagbits", "fc2workflag", "The fusion effect calc and draw tasks read and write FclCmbEffWork.flags.",
      files=FC2_EFFECT, recv=r"^work->$")
@@ -1731,7 +1731,7 @@ rule("fc2shop-script-open-mode", "cmp", "fc2shopmode", "The facility open comman
 rule("fc2shop-buy-mode", "cmp", "fc2shopmode", "The buy list's shopMode argument or saved work field selects the shop stock and retail callback set.",
      files=FC2_MISC, names=["shopMode"], recv=r"^(?:work->)?$")
 rule("fc2shop-pack-mode", "call", "fc2shopmode", "The fusion loader requests the same mode-7 sprite pack slot reserved for the Velvet Room.",
-     files=FC2_FUSION, func=r"fclCombineLoadNodeUpdate", calls=[("FUN_003efed0", 0), ("fclShopGetSpritePackFile", 0)])
+     files=FC2_FUSION, func=r"fclCombineLoadNodeUpdate", calls=[("FUN_003efed0", 0), ("fclGetSpritePackFile", 0)])
 rule("fc2shop-node", "call", "fc2shopnode", "The node descriptor key strings establish the ids on gFclShopContext, not other Nm sequences.",
      files=FC2_SHOP, calls=[("nmSeqCreateNode", 1)], argpat={0: r"^gFclShopContext$"})
 rule("fc2display-case", "switchexpr", "fc2display", "nmCmdListGetDisplayState masks the four display codes out of the packed status; not NmManager.state or nmCmdListUpdate results.",
@@ -1768,7 +1768,7 @@ rule("fc2rowfl-node", "flagbits", "fc2rowflag", "The node local has type FclShop
 rule("fc2rowfl-update", "flagbits", "fc2rowflag", "These shop sequence updates read the flags of the typed selection from the item list.",
      files=FC2_SHOP, recv=r"^(?:row|item|itemRow)->$", func=r"fclShop(?:Buy|Sell|ArmsCombine)NodeUpdate")
 rule("fc2ui-cue", "call", "fc2ui", "The fourth argument chooses the facility UI cue for the common SE bank with both other selectors zero.",
-     files=r"^src/Event/Fcl/fcl(?:Shop|ShopMisc|Combine|CombineList)\.c$", calls=[("sdkSndStartStream", 3)],
+     files=r"^src/Event/Fcl/fcl(?:Shop|ShopMisc|Combine|CombineList)\.c$", calls=[("H_Snd_PlaySeCue", 3)],
      argpat={0: r"^\s*(?:HSND_BANK_COMMON_SE|0)\s*$", 1: r"^\s*0\s*$", 2: r"^\s*0\s*$"})
 rule("fc2combine-asset", "cmp", "fc2casset", "fclCombineLoadNodeUpdate uses combine assets 4 scene, 5 title and 6 battle-result base.",
      files=FC2_FUSION, names=["asset"], recv=r"^step->$", func=r"fclCombineLoadNodeUpdate")

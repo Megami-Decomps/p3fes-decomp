@@ -78,8 +78,8 @@ struct RwTexture;
 #define GS_ALPHA_BLEND_ADD    0x48 /* Cs * As + Cd */
 
 /* GS TEST_1 words: ATE and ZTE enabled; ZTST = GREATER, AFAIL = FB_ONLY. */
-#define GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER 0x717fb // Provisional name: describes the decoded tests (AREF=0x7f), not a confirmed engine preset name.
-#define GS_TEST_ALPHA_NEVER_FB_ONLY        0x71801 // Provisional name: describes the decoded alpha test (AREF=0x80 is ignored by NEVER), not a confirmed engine preset name.
+#define GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER 0x717fb
+#define GS_TEST_ALPHA_NEVER_FB_ONLY        0x71801
 
 /* campD8UpdateSpritePack requests the file, builds the rasters, and then loads the output records. */
 typedef enum CampD8SpritePackState
@@ -140,8 +140,8 @@ extern MaestroBlobNode* gCampResources[14];
 /* MaestroResourceWork::state of a cut-in resource task (uttmxUpdateCutInDrawTask). Names and evidence: the w6-eff enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 typedef enum MaestroCutInState
 {
-    MAESTRO_CUTIN_INIT = 0,    /* Provisional name: a one-shot setup state: the name describes the body, no retail name. state 0 of uttmxUpdateCutInDrawTask builds the parsed resources and brushes from the frame records */
-    MAESTRO_CUTIN_PARSED = 1,  /* Provisional name: the state only moves to LOADED: "parsed" is the body of state 0, not of this state. only moves to LOADED */
+    MAESTRO_CUTIN_INIT = 0,
+    MAESTRO_CUTIN_PARSED = 1,
     MAESTRO_CUTIN_LOADED = 2,  /* uttmxIsCutInLoaded tests state >= 2; uttmxStartCutIn turns it into PLAYING */
     MAESTRO_CUTIN_PLAYING = 3  /* uttmxDrawCutInFrame and uttmxAdvanceCutInFrame only act in it */
 } MaestroCutInState;

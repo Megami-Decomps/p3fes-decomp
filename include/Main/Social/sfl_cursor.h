@@ -7,7 +7,7 @@
 
 typedef struct SflCursorEntry {
   s32 alpha;
-  s32 overlayAlpha;
+  s32 cardTintStrength;
   u8 padding[8];
   RwIm2DVertex highlight[4];
   RwIm2DVertex overlay[4];

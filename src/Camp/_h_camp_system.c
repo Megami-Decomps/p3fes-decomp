@@ -22,7 +22,7 @@
 /* Calendar month/day match: displayable ITEMTBL event or a separate datGetSocialLinkDate entry.
  * For field NPC eligibility see K_Data_FindActiveComuRecord, not this helper. */
 // FUN_0014F680
-u32 h_campIsSocialLinkAvailable(s32 first, s32 second)
+u32 h_campHasCalendarEntry(s32 first, s32 second)
 {
     DatSocialLinkAvailability* entry;
     const DatSocialLinkDate* socialEntry;
@@ -183,8 +183,8 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         }
         work->transitions = h_permixefcAllocTransitions(10);
         work->entries = h_permixefcAllocTransitions(100);
-        work->disc[CAMP_SYSTEM_DISC_MENU] = H_Cdvd_Request("camp/datMixraidHelp.bmd", 0);
-        work->disc[CAMP_SYSTEM_DISC_STATUS] = H_Cdvd_Request("facility/msg_quest.bmd", 0);
+        work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP] = H_Cdvd_Request("camp/datMixraidHelp.bmd", 0);
+        work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES] = H_Cdvd_Request("facility/msg_quest.bmd", 0);
         work->disc[CAMP_SYSTEM_DISC_DRAW] = H_Cdvd_Request("camp/camp_sys.pak", 1);
         work->state = CAMP_SYSTEM_WAIT_DISC;
         break;
@@ -196,11 +196,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 return NULL;
             }
         }
-        if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MENU]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_STATUS]) != 0 &&
+        if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP]) != 0 &&
+            H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_DRAW]) != 0) {
-            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MENU]->request.fileMemory);
-            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_STATUS]->request.fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP]->request.fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES]->request.fileMemory);
             work->drawResources[0] =
                 campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->disc[CAMP_SYSTEM_DISC_DRAW], 0, &fileSize));
             work->drawResources[1] =
@@ -221,7 +221,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_ROOT:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 switch (work->selectedRow) {
                 case CAMP_SYSTEM_ROW_CALENDAR:
                     work->state = CAMP_SYSTEM_ENTER_CALENDAR;
@@ -246,42 +246,42 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_CLOSE_ROOT;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CONFIG) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_CALENDAR) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow--;
                             } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_BACK_TO_TITLE;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (datGetScenarioMode() != 0) {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CONFIG;
                             }
                         } else {
                             if (work->selectedRow != CAMP_SYSTEM_ROW_BACK_TO_TITLE) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow++;
                             } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selectedRow = CAMP_SYSTEM_ROW_CALENDAR;
                             }
                         }
@@ -351,22 +351,22 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         target.x = 321.0f;
         target.y = 15.0f;
         startPosition = target;
-        work->transitions[4].fade = 0;
+        work->transitions[4].fadeAmount = 0;
         h_permixefcStartTransition(&work->transitions[4], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 355.0f;
         target.y = 124.0f;
         startPosition = target;
-        work->transitions[5].fade = 0;
+        work->transitions[5].fadeAmount = 0;
         h_permixefcStartTransition(&work->transitions[5], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 47.0f;
         target.y = 385.0f;
         startPosition = target;
-        work->transitions[5].fade = 0;
+        work->transitions[5].fadeAmount = 0;
         h_permixefcStartTransition(&work->transitions[6], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         target.x = 392.0f;
         target.y = 385.0f;
         startPosition = target;
-        work->transitions[5].fade = 0;
+        work->transitions[5].fadeAmount = 0;
         h_permixefcStartTransition(&work->transitions[7], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_OUT, startPosition, target, 0, 0, 100.0f, 0, 10);
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->state = CAMP_SYSTEM_WAIT_CLOSE_ROOT;
@@ -435,7 +435,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) { /* the option that only works with voice on (panel 1): off when voice is off */
                             if (work->optionValues[1] == 0) {
@@ -455,36 +455,36 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -612,7 +612,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_OLD_DOCUMENTS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_OLD_DOCUMENTS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
@@ -621,20 +621,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if ((campDirectionFirstPress(HPAD_BTN_UP)) &&
                             (work->unlockedCount != 0)) {
                             if (work->unlockedCount < 8) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->unlockedCursor = work->unlockedCount - 1;
                                 work->unlockedScroll = 0;
                             } else {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->unlockedCursor = 7;
                                 work->unlockedScroll = work->unlockedCount - 8;
                             }
                         }
                     } else if ((index == 1) && (work->unlockedScroll != 0)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedScroll = work->unlockedScroll - 1;
                     } else if (index != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedCursor = work->unlockedCursor - 1;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
@@ -643,15 +643,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     row = work->unlockedCount;
                     if (firstVisible + cursor + 1 == row) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->unlockedCursor = 0;
                             work->unlockedScroll = 0;
                         }
                     } else if ((cursor == 6) && (row - 1 > firstVisible + 7)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedScroll = work->unlockedScroll + 1;
                     } else if ((cursor != 7) && (cursor < row - 1)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->unlockedCursor = work->unlockedCursor + 1;
                     }
                 }
@@ -761,20 +761,20 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_FUSION_SPELLS:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_FUSION_SPELLS;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->fusionSpellScroll != 0 && work->fusionSpellCursor == 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->fusionSpellScroll = work->fusionSpellScroll - 1;
                     } else {
                         if (work->fusionSpellCursor != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->fusionSpellCursor = work->fusionSpellCursor - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->fusionSpellCursor = 7;
                                 work->fusionSpellScroll = 10;
                             }
@@ -782,15 +782,15 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->fusionSpellScroll != 10 && work->fusionSpellCursor == 6) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->fusionSpellScroll = work->fusionSpellScroll + 1;
                     } else {
                         if (work->fusionSpellCursor != 7) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->fusionSpellCursor = work->fusionSpellCursor + 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->fusionSpellScroll = 0;
                                 work->fusionSpellCursor = 0;
                             }
@@ -934,27 +934,27 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
     case CAMP_SYSTEM_QUEST:
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_QUEST;
             } else {
                 if (campDirectionRepeat(HPAD_BTN_UP)) {
                     if (work->selectedQuest == 0) {
                         if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedQuest = 2;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedQuest--;
                     }
                 } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                     if (work->selectedQuest == 2) {
                         if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedQuest = 0;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedQuest++;
                     }
                 }
@@ -1117,7 +1117,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         index = clndGetWeekDay(daysSinceApr5);
         slot = 0;
         for (row = 1; row < gNumOfDaysInMonths[work->calendarMonth - 1] + 1; row = row + 1) {
-            status = h_campIsSocialLinkAvailable(work->calendarMonth, row);
+            status = h_campHasCalendarEntry(work->calendarMonth, row);
             if (status != 0) {
                 cell = index + row - 1;
                 shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
@@ -1145,12 +1145,12 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
             row = clndGetDaysSinceStartFromDate(work->calendarMonth, work->calendarDay);
             index = work->calendarMonth;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_SYSTEM_LEAVE_CALENDAR;
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_R1) != 0) {
                     if (index != CALENDAR_MONTH_MARCH) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         row = work->calendarMonth;
                         work->calendarMonth = row + 1;
                         if (row + 1 == 0xd) {
@@ -1166,7 +1166,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 } else {
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
                         if (index != CALENDAR_DAY_THURSDAY) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             row = work->calendarMonth;
                             work->calendarMonth = row - 1;
                             if (row - 1 == 0) {
@@ -1183,11 +1183,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                         if (campDirectionRepeat(HPAD_BTN_UP)) {
                             if (row < 7) {
                                 if (row != 2) {
-                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                     row = 2;
                                 }
                             } else {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 row = row - 7;
                                 if (row < 2) {
                                     row = 2;
@@ -1204,11 +1204,11 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                     3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                 if (slot < row + 7) {
                                     if (slot != row) {
-                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                         row = slot;
                                     }
                                 } else {
-                                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                     row += 7;
                                 }
                                 complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1218,7 +1218,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                             } else {
                                 if (campDirectionRepeat(HPAD_BTN_LEFT)) {
                                     if (row != 2) {
-                                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                         row = row - 1;
                                     }
                                     complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1231,7 +1231,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                                         slot = clndGetDaysSinceStartFromDate(
                                             3, gNumOfDaysInMonths[CALENDAR_MONTH_MARCH - 1]);
                                         if (row != slot) {
-                                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                             row = row + 1;
                                         }
                                         complete = clndGetMonthFromDaysSinceApr5(row);
@@ -1253,7 +1253,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 index = clndGetWeekDay(daysSinceApr5);
                 row = 0;
                 for (slot = 1; slot < gNumOfDaysInMonths[work->calendarMonth - 1] + 1; slot = slot + 1) {
-                    status = h_campIsSocialLinkAvailable(work->calendarMonth, slot);
+                    status = h_campHasCalendarEntry(work->calendarMonth, slot);
                     if (status != 0) {
                         cell = index + slot - 1;
                         shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
@@ -1335,7 +1335,7 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
         index = clndGetWeekDay(daysSinceApr5);
         row = 0;
         for (slot = 1; slot < gNumOfDaysInMonths[work->calendarMonth - 1] + 1; slot = slot + 1) {
-            status = h_campIsSocialLinkAvailable(work->calendarMonth, slot);
+            status = h_campHasCalendarEntry(work->calendarMonth, slot);
             if (status != 0) {
                 cell = index + slot - 1;
                 shifted.x = (f32)((cell % 7) * 0x29 + 0x147);
@@ -1460,7 +1460,7 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
 
     switch (recordIndex) {
     case 0: {
-        u32 color = (0xff - item->fade) | 0xffffff00u;
+        u32 color = (0xff - item->fadeAmount) | 0xffffff00u;
         H_Maestro_DrawTexturedRect(item->depth, color, item->position.x - 50.0f, item->position.y, 0x1cc, 0x399,
                       texture);
         H_Maestro_DrawTexturedRect(item->depth, color, item->position.x - 50.0f, 1000.0f + item->position.y,
@@ -1473,14 +1473,14 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
     }
     case 2:
         campD8DrawSprite(inheritedParent, resources[0], 0xd, item->position.x, item->position.y,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         break;
     case 1: {
         s32 row;
 
         for (row = 0; row < 6; row++) {
             campD8DrawSprite(inheritedParent, resources[0], 0xe, item->position.x,
-                          item->position.y + (f32)(row * 33), item->fade, item->depth);
+                          item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
         }
         break;
     }
@@ -1491,23 +1491,23 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
             for (row = 0; row < 6; row++) {
                 if (selectedRow == row) {
                     campD8DrawSprite(inheritedParent, resources[0], row, item->position.x,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 } else if ((u32)row < 4) {
                     campD8DrawSpriteFaded(inheritedParent, resources[0], row + 6, item->position.x,
-                                  item->position.y + (f32)(row * 33), 0x80, item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), 0x80, item->fadeAmount, item->depth);
                 } else {
                     campD8DrawSprite(inheritedParent, resources[0], row + 6, item->position.x,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 }
             }
         } else {
             for (row = 0; row < 6; row++) {
                 if (selectedRow == row) {
                     campD8DrawSprite(inheritedParent, resources[0], row, item->position.x,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 } else {
                     campD8DrawSprite(inheritedParent, resources[0], row + 6, item->position.x,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 }
             }
         }
@@ -1518,7 +1518,7 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = 200.0f + item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -1528,24 +1528,24 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = 200.0f + item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
         break;
     case 6:
         campD8DrawSprite(inheritedParent, resources[1], selectedRow + 2, item->position.x,
-                      item->position.y, item->fade, item->depth);
+                      item->position.y, item->fadeAmount, item->depth);
         break;
     case 7:
         campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, resources[1], 1, 408.0f + item->position.x - 392.0f,
-                      (f32)0x181 + item->position.y - (f32)0x181, item->fade, item->depth);
+                      (f32)0x181 + item->position.y - (f32)0x181, item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 102.0f + item->position.x,
-                      (f32)0x19f + item->position.y - (f32)0x181, item->fade, item->depth);
+                      (f32)0x19f + item->position.y - (f32)0x181, item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - 392.0f,
-                      (f32)0x19f + item->position.y - (f32)0x181, item->fade, item->depth);
+                      (f32)0x19f + item->position.y - (f32)0x181, item->fadeAmount, item->depth);
         break;
     }
 }
@@ -1598,25 +1598,25 @@ void h_campSystemDrawOldDocumentRecord(GsTransition* item, MaestroBlobNode** res
 
     switch (recordIndex) {
     case 0:
-        campD8DrawSprite(inheritedParent, resources[0], 0x1b, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x1b, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 1:
-        campD8DrawSprite(inheritedParent, resources[0], 0x28, 236.0f + item->position.x, -9.0f + item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x28, 236.0f + item->position.x, -9.0f + item->position.y, item->fadeAmount,
                       item->depth);
         if (scroll + selected < count) {
-            u32 color = 0xff - item->fade;
+            u32 color = 0xff - item->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)item->position.x, (s32)item->position.y + 2, item->depth, color, 6, 1,
-                                 gCampOldDocuments[unlockedDocuments[scroll + selected]].title, FRFONT_ALIGN_MIDDLE, 0x76);
+                                 gCampOldDocuments[unlockedDocuments[scroll + selected]].title, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
         }
         break;
     case 2:
         if (scroll + selected < count) {
-            u32 color = 0xff - item->fade;
+            u32 color = 0xff - item->fadeAmount;
             for (i = 0; i < 6; i++) {
                 frFontDrawTextWidthScaled((s32)item->position.x, (s32)(5.0f + (f32)((s32)item->position.y + i * 24) - 5.0f - 4.0f),
                                      item->depth, color | 0xffffff00u, 10, 1,
-                                     gCampOldDocuments[unlockedDocuments[scroll + selected]].lines[i], FRFONT_ALIGN_MIDDLE, 0x78);
+                                     gCampOldDocuments[unlockedDocuments[scroll + selected]].lines[i], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             }
         }
         break;
@@ -1625,30 +1625,30 @@ void h_campSystemDrawOldDocumentRecord(GsTransition* item, MaestroBlobNode** res
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
         break;
     case 4:
         for (i = 0; i < 8; i++) {
-            campD8DrawSprite(inheritedParent, resources[0], 0x29, (f32)0x155, (f32)(i * 35 + 0x57), item->fade,
+            campD8DrawSprite(inheritedParent, resources[0], 0x29, (f32)0x155, (f32)(i * 35 + 0x57), item->fadeAmount,
                           item->depth);
         }
-        campD8DrawSprite(inheritedParent, resources[0], 0x20, item->position.x, item->position.y + (f32)(selected * 35), item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x20, item->position.x, item->position.y + (f32)(selected * 35), item->fadeAmount,
                       item->depth);
         break;
     case 5: {
-        u32 color = 0xff - item->fade;
+        u32 color = 0xff - item->fadeAmount;
         s32 row;
         for (row = 0; row < 8; row++) {
             if (scroll + row < count) {
                 if (row == selected) {
                     frFontDrawTextWidthScaled((s32)item->position.x, (s32)item->position.y + row * 35 + 3, item->depth, color | 0xffffff00u, 6, 1,
-                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_MIDDLE, 0x78);
+                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
                 } else {
                     frFontDrawTextWidthScaled((s32)item->position.x, (s32)item->position.y + row * 35 + 3, item->depth, color | 0xffffff00u, 10, 1,
-                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_MIDDLE, 0x78);
+                                         gCampOldDocuments[unlockedDocuments[scroll + row]].title, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
                 }
             }
         }
@@ -1657,23 +1657,23 @@ void h_campSystemDrawOldDocumentRecord(GsTransition* item, MaestroBlobNode** res
     case 6: {
         s32 overflow;
         s32 thumbY;
-        campD8DrawSprite(inheritedParent, resources[0], 0x21, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x21, item->position.x, item->position.y, item->fadeAmount, item->depth);
         overflow = count - 8;
         if (overflow > 0) {
             thumbY = (scroll << 6) / overflow;
         } else {
             thumbY = 0;
         }
-        campD8DrawSprite(inheritedParent, resources[0], 0x22, item->position.x, 4.0f + item->position.y + (f32)thumbY, item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x22, item->position.x, 4.0f + item->position.y + (f32)thumbY, item->fadeAmount,
                       item->depth);
         break;
     }
     case 99:
-        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, resources[1], 0xc, item->position.x + 47.0f - 31.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(inheritedParent, resources[1], 0xc, item->position.x + 47.0f - 31.0f, item->position.y, item->fadeAmount,
                       item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - 31.0f,
-                      item->position.y + (f32)0x19f - (f32)0x181, item->fade, item->depth);
+                      item->position.y + (f32)0x19f - (f32)0x181, item->fadeAmount, item->depth);
         break;
     }
 }
@@ -1712,7 +1712,7 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -1722,7 +1722,7 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -1731,15 +1731,15 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         s32 row;
 
         for (row = 0; row < 8; row++) {
-            campD8DrawSprite(inheritedParent, resources[0], 0xe, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+            campD8DrawSprite(inheritedParent, resources[0], 0xe, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                           item->depth);
             campD8DrawSprite(inheritedParent, resources[0], 0xe, (f32)0x17b + item->position.x - 87.0f, item->position.y + (f32)(row * 33),
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
         }
         break;
     }
     case 3:
-        campD8DrawSprite(inheritedParent, resources[0], 0x99, item->position.x, item->position.y + (f32)(configRow * 33), item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x99, item->position.x, item->position.y + (f32)(configRow * 33), item->fadeAmount,
                       item->depth);
         break;
     case 4: {
@@ -1748,14 +1748,14 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         for (row = 0; row < 7; row++) {
             if (row == CAMP_CONFIG_ROW_AUTO_ADVANCE) {
                 if (optionValues[1] == 0) {
-                    campD8DrawSprite(inheritedParent, resources[0], 0x9b, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                    campD8DrawSprite(inheritedParent, resources[0], 0x9b, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                                   item->depth);
                 } else {
-                    campD8DrawSprite(inheritedParent, resources[0], 0x9a, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                    campD8DrawSprite(inheritedParent, resources[0], 0x9a, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                                   item->depth);
                 }
             } else {
-                campD8DrawSprite(inheritedParent, resources[0], 0x9a, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                campD8DrawSprite(inheritedParent, resources[0], 0x9a, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                               item->depth);
             }
         }
@@ -1767,18 +1767,18 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         for (row = 0; row < 7; row++) {
             if (row != CAMP_CONFIG_ROW_AUTO_ADVANCE || optionValues[1] != 0) {
                 if (optionValues[row] == 1) {
-                    campD8DrawSprite(inheritedParent, resources[0], 0x9c, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                    campD8DrawSprite(inheritedParent, resources[0], 0x9c, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                                   item->depth);
                 } else {
                     campD8DrawSprite(inheritedParent, resources[0], 0x9d, 432.0f + item->position.x - 388.0f,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 }
             }
         }
         if (configRow != 7) {
-            campD8DrawSprite(inheritedParent, resources[0], 0xa5, item->position.x, 231.0f + item->position.y, item->fade, item->depth);
+            campD8DrawSprite(inheritedParent, resources[0], 0xa5, item->position.x, 231.0f + item->position.y, item->fadeAmount, item->depth);
         } else {
-            campD8DrawSprite(inheritedParent, resources[0], 0xa6, item->position.x, 231.0f + item->position.y, item->fade, item->depth);
+            campD8DrawSprite(inheritedParent, resources[0], 0xa6, item->position.x, 231.0f + item->position.y, item->fadeAmount, item->depth);
         }
         break;
     }
@@ -1787,43 +1787,43 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
 
         for (row = 0; row < 8; row++) {
             if (configRow == row) {
-                if (row == CAMP_CONFIG_ROW_MENU_REVERSE) {
-                    campD8DrawSprite(inheritedParent, resources[0], 0x95, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                if (row == CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION) {
+                    campD8DrawSprite(inheritedParent, resources[0], 0x95, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                                   item->depth);
                     campD8DrawSprite(inheritedParent, resources[0], 0x96, 230.0f + item->position.x - 95.0f,
-                                  item->position.y + (f32)(row * 33), item->fade, item->depth);
+                                  item->position.y + (f32)(row * 33), item->fadeAmount, item->depth);
                 } else if (row > 5) {
                     campD8DrawSprite(inheritedParent, resources[0], row + 0x91, item->position.x, item->position.y + (f32)(row * 33),
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                 } else {
                     campD8DrawSprite(inheritedParent, resources[0], row + 0x90, item->position.x, item->position.y + (f32)(row * 33),
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                 }
-            } else if (row == CAMP_CONFIG_ROW_MENU_REVERSE) {
-                campD8DrawSprite(inheritedParent, resources[0], 0x8c, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+            } else if (row == CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION) {
+                campD8DrawSprite(inheritedParent, resources[0], 0x8c, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                               item->depth);
                 campD8DrawSprite(inheritedParent, resources[0], 0x8d, 230.0f + item->position.x - 95.0f, item->position.y + (f32)(row * 33),
-                              item->fade, item->depth);
+                              item->fadeAmount, item->depth);
             } else if (row > 5) {
-                campD8DrawSprite(inheritedParent, resources[0], row + 0x88, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                campD8DrawSprite(inheritedParent, resources[0], row + 0x88, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                               item->depth);
             } else {
-                campD8DrawSprite(inheritedParent, resources[0], row + 0x87, item->position.x, item->position.y + (f32)(row * 33), item->fade,
+                campD8DrawSprite(inheritedParent, resources[0], row + 0x87, item->position.x, item->position.y + (f32)(row * 33), item->fadeAmount,
                               item->depth);
             }
         }
         break;
     }
     case 99:
-        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, resources[1], 0xd, 408.0f + item->position.x - 392.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(inheritedParent, resources[1], 0xd, 408.0f + item->position.x - 392.0f, item->position.y, item->fadeAmount,
                       item->depth);
-        campD8DrawSprite(inheritedParent, resources[1], configRow + 0xf, 47.0f + item->position.x - 392.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[1], configRow + 0xf, 47.0f + item->position.x - 392.0f, item->position.y, item->fadeAmount,
                       item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 0, 102.0f + item->position.x, (f32)0x19f + item->position.y - (f32)0x181,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - 392.0f,
-                      (f32)0x19f + item->position.y - (f32)0x181, item->fade, item->depth);
+                      (f32)0x19f + item->position.y - (f32)0x181, item->fadeAmount, item->depth);
         break;
     }
 }
@@ -1864,43 +1864,43 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
 
     switch (recordIndex) {
     case 0:
-        campD8DrawSprite(inheritedParent, resources[0], 0x1b, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x1b, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 1:
         for (i = 0; i < 2; i++) {
             campD8DrawSprite(inheritedParent, resources[0], 0x2a, 23.0f + item->position.x - 33.0f,
-                          117.0f + item->position.y + (f32)(i * 29) - 87.0f, item->fade, item->depth);
+                          117.0f + item->position.y + (f32)(i * 29) - 87.0f, item->fadeAmount, item->depth);
         }
         campD8DrawSprite(inheritedParent, resources[0], 0x28, 272.0f + item->position.x - 33.0f, 87.0f + item->position.y - 87.0f,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
             u32 shade;
             u32 color;
             s32 spell;
             const DatCalcRecipeRow* recipe;
-            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1f, item->position.x, item->position.y, item->fade, item->depth);
-            shade = 0xff - item->fade;
+            campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1f, item->position.x, item->position.y, item->fadeAmount, item->depth);
+            shade = 0xff - item->fadeAmount;
             spell = 0x110 + scroll + cursor;
             sprintf(text, sCampHpNameFormat, gSkillNameTable[spell]);
             color = shade | 0xffffff00u;
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(2.0f + (96.0f + item->position.y - 87.0f)), item->depth, color, 6,
-                         1, text, FRFONT_ALIGN_MIDDLE, 0);
+                         1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             recipe = datCalcGetFusionSpellRecipe((u16)spell);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->first));
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(3.0f + (122.0f + item->position.y - 87.0f)), item->depth, color,
-                         10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                         10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->second));
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(3.0f + (29.0f + (122.0f + item->position.y - 87.0f))),
-                         item->depth, color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                         item->depth, color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
         } else {
             campD8DrawSprite(inheritedParent, resources[0], 0x1c, 127.0f + item->position.x - 33.0f, 127.0f + item->position.y - 87.0f,
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
             campD8DrawSprite(inheritedParent, resources[0], 0x1c, 127.0f + item->position.x - 33.0f,
-                          28.0f + (127.0f + item->position.y - 87.0f), item->fade, item->depth);
+                          28.0f + (127.0f + item->position.y - 87.0f), item->fadeAmount, item->depth);
         }
         break;
     case 2: {
-        u32 color = 0xff - item->fade;
+        u32 color = 0xff - item->fadeAmount;
         if (datGetFlag(FLG_FUSION_SPELL_FIRST + cursor + scroll) != 0) {
             nmHelpMessageDraw((s32)item->position.x, (s32)item->position.y, item->depth, color | 0xffffff00u, 1, 10, NM_HELP_MIXRAID_HELP, cursor + scroll);
         }
@@ -1911,7 +1911,7 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -1919,7 +1919,7 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y - 235.0f;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -1927,19 +1927,19 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
     case 4: {
         s32 row;
         for (row = 0; row < 8; row++) {
-            campD8DrawSprite(inheritedParent, resources[0], 0x29, item->position.x, item->position.y + (f32)(row * 35), item->fade,
+            campD8DrawSprite(inheritedParent, resources[0], 0x29, item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount,
                           item->depth);
         }
-        campD8DrawSprite(inheritedParent, resources[0], 0x21, (f32)0x10f + item->position.x, 175.0f + item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x21, (f32)0x10f + item->position.x, 175.0f + item->position.y, item->fadeAmount,
                       item->depth);
         /* the scroll position becomes the thumb offset (64 px over the 10 scroll steps) */
         scroll = (scroll << 6) / 10;
         campD8DrawSprite(inheritedParent, resources[0], 0x22, (f32)0x10f + item->position.x,
-                      179.0f + item->position.y + (f32)scroll, item->fade, item->depth);
+                      179.0f + item->position.y + (f32)scroll, item->fadeAmount, item->depth);
         break;
     }
     case 5:
-        campD8DrawSprite(inheritedParent, resources[0], 0x20, item->position.x, item->position.y + (f32)(cursor * 35), item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x20, item->position.x, item->position.y + (f32)(cursor * 35), item->fadeAmount,
                       item->depth);
         break;
     case 6:
@@ -1950,36 +1950,36 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
                 if (cursor == i) {
                     rowY = i * 35;
                     campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1f, item->position.x, 1.0f + (item->position.y + (f32)rowY),
-                                  item->fade, 0xff, 0xbe, 0x5f, item->depth);
+                                  item->fadeAmount, 0xff, 0xbe, 0x5f, item->depth);
                 } else {
                     rowY = i * 35;
                     campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], 0x1e, item->position.x, 1.0f + (item->position.y + (f32)rowY),
-                                  item->fade, 0x20, 0x43, 0x78, item->depth);
+                                  item->fadeAmount, 0x20, 0x43, 0x78, item->depth);
                 }
-                color = 0xff - item->fade;
+                color = 0xff - item->fadeAmount;
                 sprintf(text, sCampHpNameFormat, gSkillNameTable[0x110 + scroll + i]);
                 if (cursor == i) {
                     frFontDrawText((s32)(35.0f + item->position.x), (s32)(8.0f + (9.0f + item->position.y + (f32)rowY) - 3.0f - 2.0f),
-                                 item->depth, color | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                                 item->depth, color | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 } else {
                     frFontDrawText((s32)(35.0f + item->position.x), (s32)(8.0f + (9.0f + item->position.y + (f32)rowY) - 3.0f - 2.0f),
-                                 item->depth, color | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                                 item->depth, color | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 }
             } else if (cursor == i) {
                 campD8DrawSprite(inheritedParent, resources[0], 0x15, 99.0f + item->position.x, 15.0f + item->position.y + (f32)(i * 35),
-                              item->fade, item->depth);
+                              item->fadeAmount, item->depth);
             } else {
                 campD8DrawSprite(inheritedParent, resources[0], 0x1c, 99.0f + item->position.x, 15.0f + item->position.y + (f32)(i * 35),
-                              item->fade, item->depth);
+                              item->fadeAmount, item->depth);
             }
         }
         break;
     case 99:
-        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, resources[1], 0xb, 47.0f + item->position.x - 31.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(inheritedParent, resources[1], 0xb, 47.0f + item->position.x - 31.0f, item->position.y, item->fadeAmount,
                       item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - 31.0f,
-                      (f32)0x19f + item->position.y - (f32)0x181, item->fade, item->depth);
+                      (f32)0x19f + item->position.y - (f32)0x181, item->fadeAmount, item->depth);
         break;
     }
 }
@@ -2042,7 +2042,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
@@ -2053,46 +2053,46 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y;
-        inheritedParent->alphaCutoff = (u8)item->fade;
+        inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
         break;
     }
     case 2:
-        campD8DrawSprite(inheritedParent, resources[0], 0x31, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x31, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 3:
-        campD8DrawSprite(inheritedParent, resources[0], 0x2e, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x2e, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 4:
-        campD8DrawSprite(inheritedParent, resources[0], 0x2f, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x2f, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 5:
-        campD8DrawSprite(inheritedParent, resources[0], 0x30, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x30, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 6:
         for (row = 0; row < 3; row++) {
             campD8DrawSprite(inheritedParent, resources[0], 0x36, item->position.x, item->position.y + (f32)(row * 35),
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
             campD8DrawSprite(inheritedParent, resources[0], 0x37, 107.0f + item->position.x - 50.0f,
-                          item->position.y + (f32)(row * 35), item->fade, item->depth);
+                          item->position.y + (f32)(row * 35), item->fadeAmount, item->depth);
             campD8DrawSprite(inheritedParent, resources[0], 0x37, 533.0f + item->position.x - 50.0f,
-                          item->position.y + (f32)(row * 35), item->fade, item->depth);
+                          item->position.y + (f32)(row * 35), item->fadeAmount, item->depth);
             campD8DrawSprite(inheritedParent, resources[0], 0x0e, 620.0f + item->position.x - 50.0f,
-                          item->position.y + (f32)(row * 35) + 1.0f, item->fade, item->depth);
+                          item->position.y + (f32)(row * 35) + 1.0f, item->fadeAmount, item->depth);
         }
         break;
     case 7:
         campD8DrawSprite(inheritedParent, resources[0], 0x25, item->position.x, item->position.y + (f32)(questSlot * 0x23),
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, resources[0], 0x26, 108.0f + item->position.x - 51.0f,
-                      item->position.y + (f32)(questSlot * 0x23), item->fade, item->depth);
+                      item->position.y + (f32)(questSlot * 0x23), item->fadeAmount, item->depth);
         campD8DrawSprite(inheritedParent, resources[0], 0x27, 534.0f + item->position.x - 51.0f,
-                      item->position.y + (f32)(questSlot * 0x23), item->fade, item->depth);
+                      item->position.y + (f32)(questSlot * 0x23), item->fadeAmount, item->depth);
         break;
     case 8: {
-        u32 rowTextShade = 0xffU - item->fade;
+        u32 rowTextShade = 0xffU - item->fadeAmount;
         row = 0;
         rowTextShade |= 0xffffff00U;
         for (; row < 3; row++) {
@@ -2103,38 +2103,38 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                 if (questSlot == row) {
                     if (fclShopGetRequestState(*slot) == 2) {
                         campD8DrawSprite(inheritedParent, resources[0], 0xa3, 540.0f + item->position.x - 60.0f,
-                                      101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fade, item->depth);
+                                      101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fadeAmount, item->depth);
                     } else {
                         requiredCount = (s16)fclShopGetRequestEndMonth(*slot);
                         if (requiredCount != 0) {
                             if (requiredCount >= 10) {
                                 campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1),
                                               requiredCount / 10 + 0xb, 544.0f + item->position.x - 60.0f,
-                                              item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe, 0x5f,
+                                              item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe, 0x5f,
                                               item->depth);
                             }
                             campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), requiredCount % 10 + 0xb,
                                           16.0f + (544.0f + item->position.x - 60.0f), item->position.y + (f32)(row * 35),
-                                          item->fade, 0xff, 0xbe, 0x5f, item->depth);
+                                          item->fadeAmount, 0xff, 0xbe, 0x5f, item->depth);
                             campD8DrawSpriteTinted(inheritedParent, resources[0], 0x24, (f32)575 + item->position.x - 60.0f,
-                                          item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe, 0x5f,
+                                          item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe, 0x5f,
                                           item->depth);
                             ownedCount = (s16)fclShopGetRequestEndDay(*slot);
                             if (ownedCount >= 10) {
                                 campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), ownedCount / 10 + 0xb,
                                               (f32)586 + item->position.x - 60.0f, item->position.y + (f32)(row * 35),
-                                              item->fade, 0xff, 0xbe, 0x5f, item->depth);
+                                              item->fadeAmount, 0xff, 0xbe, 0x5f, item->depth);
                                 campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), ownedCount % 10 + 0xb,
                                               16.0f + ((f32)586 + item->position.x - 60.0f), item->position.y + (f32)(row * 35),
-                                              item->fade, 0xff, 0xbe, 0x5f, item->depth);
+                                              item->fadeAmount, 0xff, 0xbe, 0x5f, item->depth);
                             } else {
                                 campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), (ownedCount % 10) + 0xb,
                                               (f32)586 + item->position.x - 60.0f, item->position.y + (f32)(row * 35),
-                                              item->fade, 0xff, 0xbe, 0x5f, item->depth);
+                                              item->fadeAmount, 0xff, 0xbe, 0x5f, item->depth);
                             }
                         } else {
                             campD8DrawSprite(inheritedParent, resources[0], 0xa7, 540.0f + item->position.x - 60.0f,
-                                          101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fade,
+                                          101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fadeAmount,
                                           item->depth);
                         }
                     }
@@ -2142,36 +2142,36 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                     if (requiredLevel >= 100) {
                         s32 levelRemainder;
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), requiredLevel / 100 + 0xb,
-                                      item->position.x, item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe, 0x5f,
+                                      item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe, 0x5f,
                                       item->depth);
                         levelRemainder = requiredLevel % 100;
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), levelRemainder / 10 + 0xb,
-                                      16.0f + item->position.x, item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe,
+                                      16.0f + item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe,
                                       0x5f, item->depth);
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), levelRemainder % 10 + 0xb,
-                                      32.0f + item->position.x, item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe,
+                                      32.0f + item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe,
                                       0x5f, item->depth);
                     } else if (requiredLevel >= 10) {
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), requiredLevel / 10 + 0xb,
-                                      7.0f + item->position.x, item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe, 0x5f,
+                                      7.0f + item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe, 0x5f,
                                       item->depth);
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), requiredLevel % 10 + 0xb,
-                                      16.0f + (7.0f + item->position.x), item->position.y + (f32)(row * 35), item->fade, 0xff,
+                                      16.0f + (7.0f + item->position.x), item->position.y + (f32)(row * 35), item->fadeAmount, 0xff,
                                       0xbe, 0x5f, item->depth);
                     } else {
                         campD8DrawSpriteTinted(inheritedParent, H_Maestro_GetCampFontSpritePack(1), requiredLevel + 0xb,
-                                      14.0f + item->position.x, item->position.y + (f32)(row * 35), item->fade, 0xff, 0xbe,
+                                      14.0f + item->position.x, item->position.y + (f32)(row * 35), item->fadeAmount, 0xff, 0xbe,
                                       0x5f, item->depth);
                     }
                     {
                         s32 slotId = *slot;
-                        datDrawRequestHelpText((s32)textX, (s32)(textY - 2.0f), (s32)item->depth,
+                        datDrawRequestTitle((s32)textX, (s32)(textY - 2.0f), (s32)item->depth,
                                     rowTextShade, 1, 6, slotId);
                     }
                 } else {
                     if (fclShopGetRequestState(*slot) == 2) {
                         campD8DrawSprite(inheritedParent, resources[0], 0xa3, 540.0f + item->position.x - 60.0f,
-                                      101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fade, item->depth);
+                                      101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fadeAmount, item->depth);
                     } else {
                         requiredCount = (s16)fclShopGetRequestEndMonth(*slot);
                         if (requiredCount != 0) {
@@ -2179,32 +2179,32 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                                 campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2),
                                               requiredCount / 10 + 0xb, 544.0f + item->position.x - 60.0f,
                                               item->position.y + (f32)(row * 35),
-                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                             }
                             campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), requiredCount % 10 + 0xb,
                                           16.0f + (544.0f + item->position.x - 60.0f), item->position.y + (f32)(row * 35),
-                                          (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                          (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                             campD8DrawSprite(inheritedParent, resources[0], 0x23, (f32)575 + item->position.x - 60.0f,
-                                          item->position.y + (f32)(row * 35), item->fade, item->depth);
+                                          item->position.y + (f32)(row * 35), item->fadeAmount, item->depth);
                             ownedCount = (s16)fclShopGetRequestEndDay(*slot);
                             if (ownedCount >= 10) {
                                 campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), ownedCount / 10 + 0xb,
                                               (f32)586 + item->position.x - 60.0f, item->position.y + (f32)(row * 35),
-                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)),
+                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)),
                                               item->depth);
                                 campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), ownedCount % 10 + 0xb,
                                               16.0f + ((f32)586 + item->position.x - 60.0f), item->position.y + (f32)(row * 35),
-                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)),
+                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)),
                                               item->depth);
                             } else {
                                 campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), (ownedCount % 10) + 0xb,
                                               (f32)586 + item->position.x - 60.0f, item->position.y + (f32)(row * 35),
-                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)),
+                                              (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)),
                                               item->depth);
                             }
                         } else {
                             campD8DrawSprite(inheritedParent, resources[0], 0xa7, 540.0f + item->position.x - 60.0f,
-                                          101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fade,
+                                          101.0f + item->position.y + (f32)(row * 35) - 108.0f, item->fadeAmount,
                                           item->depth);
                         }
                     }
@@ -2213,63 +2213,63 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                         s32 levelRemainder;
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), requiredLevel / 100 + 0xb,
                                       item->position.x, item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                         levelRemainder = requiredLevel % 100;
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), levelRemainder / 10 + 0xb,
                                       16.0f + item->position.x, item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), levelRemainder % 10 + 0xb,
                                       32.0f + item->position.x, item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                     } else if (requiredLevel >= 10) {
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), requiredLevel / 10 + 0xb,
                                       7.0f + item->position.x, item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), requiredLevel % 10 + 0xb,
                                       16.0f + (7.0f + item->position.x), item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)),
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)),
                                       item->depth);
                     } else {
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(2), requiredLevel + 0xb,
                                       14.0f + item->position.x, item->position.y + (f32)(row * 35),
-                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fade)), item->depth);
+                                      (u8)(255.0f - 0.6f * (f32)(s32)(0xffU - item->fadeAmount)), item->depth);
                     }
                     {
                         s32 slotId = *slot;
-                        datDrawRequestHelpText((s32)textX, (s32)(textY - 2.0f), (s32)item->depth,
+                        datDrawRequestTitle((s32)textX, (s32)(textY - 2.0f), (s32)item->depth,
                                      rowTextShade, 1, 10, slotId);
                     }
                 }
             } else if (questSlot == row) {
                 campD8DrawSprite(inheritedParent, resources[0], 0xa4, 384.0f + item->position.x - 60.0f,
-                              (109.0f + item->position.y) - 108.0f + (f32)(row * 35), item->fade,
+                              (109.0f + item->position.y) - 108.0f + (f32)(row * 35), item->fadeAmount,
                               item->depth);
             } else {
                 campD8DrawSprite(inheritedParent, resources[0], 0x1d, 384.0f + item->position.x - 60.0f,
-                              (109.0f + item->position.y) - 108.0f + (f32)(row * 35), item->fade,
+                              (109.0f + item->position.y) - 108.0f + (f32)(row * 35), item->fadeAmount,
                               item->depth);
             }
         }
         break;
     }
     case 9:
-        campD8DrawSprite(inheritedParent, resources[0], 0x2d, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x2d, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 10:
-        textShade = 0xffU - item->fade;
+        textShade = 0xffU - item->fadeAmount;
         slot = datGetRequestSlotValue(questSlot);
         if (slot != NULL) {
             s32 slotId = *slot;
-            datDrawRequestHelpTextNoAlloc((s32)item->position.x, (s32)(item->position.y - 2.0f - 3.0f), (s32)item->depth,
+            datDrawRequestDescription((s32)item->position.x, (s32)(item->position.y - 2.0f - 3.0f), (s32)item->depth,
                         textShade | 0xffffff00U, 1, 10, slotId);
         }
         break;
     case 11:
-        campD8DrawSprite(inheritedParent, resources[0], 0x2c, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0x2c, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 12:
-        campD8DrawSprite(inheritedParent, resources[0], 0x32, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, resources[0], 0xa0, 424.0f + item->position.x - 59.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[0], 0x32, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(inheritedParent, resources[0], 0xa0, 424.0f + item->position.x - 59.0f, item->position.y, item->fadeAmount,
                       item->depth);
         break;
     case 13: {
@@ -2278,7 +2278,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
         s16 rewardId;
         s16 rewardCategory;
 
-        textShade = 255 - item->fade;
+        textShade = 255 - item->fadeAmount;
         slot = datGetRequestSlotValue(questSlot);
         if (slot == NULL) {
             progress = 0;
@@ -2286,11 +2286,11 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                 if (progress >= row + 1) {
                     campD8DrawSprite(inheritedParent, resources[0], 0xa1,
                                   item->position.x + 499.0f - 119.0f + (f32)(row * 23), item->position.y + 340.0f - 333.0f,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                 } else {
                     campD8DrawSprite(inheritedParent, resources[0], 0xa2,
                                   item->position.x + 499.0f - 119.0f + (f32)(row * 23), item->position.y + 340.0f - 333.0f,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                 }
             }
             break;
@@ -2302,7 +2302,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                 case FCL_SHOP_CAT_ITEM:
                     spriteFrame = 0x1b;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->position.x, item->position.y,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
@@ -2311,22 +2311,22 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                                          0x11, 0);
                     campD8DrawSprite(inheritedParent, resources[0], 0x33,
                                   6.0f + (154.0f + item->position.x - 119.0f + (f32)width), 7.0f + item->position.y,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                     value = reward->count;
                     if (value >= 10) {
                         campD8DrawSprite(
                             inheritedParent, H_Maestro_GetCampFontSpritePack(1), value / 10 + 0xb,
                             10.0f + (5.0f + (16.0f + (6.0f + (154.0f + item->position.x - 119.0f + (f32)width)))),
-                            13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                            13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(1), reward->count % 10 + 0xb,
                                       10.0f + (5.0f + (16.0f + (16.0f + (6.0f + (154.0f + item->position.x -
                                                                                  119.0f + (f32)width))))),
-                                      13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                                      13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                     } else {
                         campD8DrawSprite(
                             inheritedParent, H_Maestro_GetCampFontSpritePack(1), value % 10 + 0xb,
                             10.0f + (5.0f + (16.0f + (6.0f + (154.0f + item->position.x - 119.0f + (f32)width)))),
-                            13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                            13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                     }
                     break;
                 default: {
@@ -2349,7 +2349,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                     }
                     spriteFrame = h_campGetEquipmentTypeIconIndex(itemType) * 2 + 1;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->position.x, item->position.y,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                     rewardCategory = reward->value.item.category;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
@@ -2358,22 +2358,22 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                                          0x11, 0);
                     campD8DrawSprite(inheritedParent, resources[0], 0x33,
                                   6.0f + (154.0f + item->position.x - 119.0f + (f32)width), 7.0f + item->position.y,
-                                  item->fade, item->depth);
+                                  item->fadeAmount, item->depth);
                     value = reward->count;
                     if (value >= 10) {
                         campD8DrawSprite(
                             inheritedParent, H_Maestro_GetCampFontSpritePack(1), value / 10 + 0xb,
                             10.0f + (5.0f + (16.0f + (6.0f + (154.0f + item->position.x - 119.0f + (f32)width)))),
-                            13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                            13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                         campD8DrawSprite(inheritedParent, H_Maestro_GetCampFontSpritePack(1), reward->count % 10 + 0xb,
                                       10.0f + (5.0f + (16.0f + (16.0f + (6.0f + (154.0f + item->position.x -
                                                                                  119.0f + (f32)width))))),
-                                      13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                                      13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                     } else {
                         campD8DrawSprite(
                             inheritedParent, H_Maestro_GetCampFontSpritePack(1), value % 10 + 0xb,
                             10.0f + (5.0f + (16.0f + (6.0f + (154.0f + item->position.x - 119.0f + (f32)width)))),
-                            13.0f + item->position.y - 1.0f, item->fade, item->depth);
+                            13.0f + item->position.y - 1.0f, item->fadeAmount, item->depth);
                     }
                     break;
                 }
@@ -2387,9 +2387,9 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                 x = (119.0f + item->position.x) - 119.0f;
                 y = (346.0f + item->position.y) - 333.0f;
                 sprintf(text, "%7d", value);
-                width = fclDrawNumber((s32)x, (s32)y, item->depth, (u8)(255 - item->fade), 3, text, FCL_NUMBER_GROUP_THOUSANDS);
+                width = fclDrawNumber((s32)x, (s32)y, item->depth, (u8)(255 - item->fadeAmount), 3, text, FCL_NUMBER_GROUP_THOUSANDS);
                 campD8DrawSprite(inheritedParent, resources[0], 0x35, 3.0f + (x + (f32)width),
-                              340.0f + item->position.y - 333.0f, item->fade, item->depth);
+                              340.0f + item->position.y - 333.0f, item->fadeAmount, item->depth);
                 break;
             }
             }
@@ -2399,21 +2399,21 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
             if (progress >= row + 1) {
                 campD8DrawSprite(inheritedParent, resources[0], 0xa1,
                               item->position.x + 499.0f - 119.0f + (f32)(row * 23), item->position.y + 340.0f - 333.0f,
-                              item->fade, item->depth);
+                              item->fadeAmount, item->depth);
             } else {
                 campD8DrawSprite(inheritedParent, resources[0], 0xa2,
                               item->position.x + 499.0f - 119.0f + (f32)(row * 23), item->position.y + 340.0f - 333.0f,
-                              item->fade, item->depth);
+                              item->fadeAmount, item->depth);
             }
         }
         break;
     }
     case 99:
-        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(inheritedParent, resources[1], 0xa, item->position.x + 47.0f - 31.0f, item->position.y, item->fade,
+        campD8DrawSprite(inheritedParent, resources[1], 0, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(inheritedParent, resources[1], 0xa, item->position.x + 47.0f - 31.0f, item->position.y, item->fadeAmount,
                       item->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - 31.0f,
-                      item->position.y + (f32)0x19f - (f32)0x181, item->fade, item->depth);
+                      item->position.y + (f32)0x19f - (f32)0x181, item->fadeAmount, item->depth);
     default:
         break;
     }
@@ -2467,47 +2467,47 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
         parent->depth = item->depth;
         parent->x = item->position.x;
         parent->y = item->position.y;
-        parent->alphaCutoff = item->fade;
+        parent->alphaCutoff = item->fadeAmount;
         parent->angle = -90.0f;
         campD8SetSprite(parent, 1);
         campD8SubmitSprite(parent);
         break;
     }
     case 1:
-        campD8DrawSprite(parent, resources[0], 0x1a, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x1a, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 2:
-        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 28.0f, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 56.0f, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 84.0f, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 112.0f, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 28.0f, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 56.0f, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 84.0f, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x2a, item->position.x, item->position.y + 112.0f, item->fadeAmount, item->depth);
         break;
     case 3:
         campD8DrawSprite(parent, resources[0], 0x39, (f32)0x116 + item->position.x - 36.0f, item->position.y + (f32)0x57 - 98.0f,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         if (calendarMonth >= 10) {
-            campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarMonth / 10 + 0xb, item->position.x, item->position.y, item->fade,
+            campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarMonth / 10 + 0xb, item->position.x, item->position.y, item->fadeAmount,
                           item->depth);
             campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarMonth % 10 + 0xb, item->position.x + 16.0f, item->position.y,
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
         } else {
-            campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarMonth + 0xb, item->position.x + 16.0f, item->position.y, item->fade,
+            campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarMonth + 0xb, item->position.x + 16.0f, item->position.y, item->fadeAmount,
                           item->depth);
         }
         campD8DrawSprite(parent, resources[0], 0x44, 10.0f + (60.0f + item->position.x - 36.0f), item->position.y + (f32)0x60 - 98.0f,
-                      item->fade, item->depth);
+                      item->fadeAmount, item->depth);
         if (calendarDay >= 10) {
             campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarDay / 10 + 0xb, (f32)0x58 + item->position.x - 36.0f,
-                          item->position.y, item->fade, item->depth);
+                          item->position.y, item->fadeAmount, item->depth);
             campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarDay % 10 + 0xb,
-                          item->position.x + (f32)0x58 - 36.0f + 16.0f, item->position.y, item->fade, item->depth);
+                          item->position.x + (f32)0x58 - 36.0f + 16.0f, item->position.y, item->fadeAmount, item->depth);
         } else {
             campD8DrawSprite(parent, H_Maestro_GetCampFontSpritePack(1), calendarDay + 0xb, (f32)0x58 + item->position.x - 36.0f, item->position.y,
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
         }
         campD8DrawSprite(parent, resources[0], 0x42, (f32)0x93 + item->position.x - 36.0f - 18.0f,
-                      item->position.y + (f32)0x60 - 98.0f, item->fade, item->depth);
+                      item->position.y + (f32)0x60 - 98.0f, item->fadeAmount, item->depth);
         {
             s32 weekday = clndGetWeekDay(clndGetDaysSinceStartFromDate(calendarMonth, calendarDay));
             s32 spriteType;
@@ -2522,13 +2522,13 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             case CALENDAR_DAY_SATURDAY: spriteType = 0x40; break;
             }
             campD8DrawSprite(parent, resources[0], spriteType, (f32)0x9e + item->position.x - 36.0f - 18.0f,
-                          item->position.y + (f32)0x60 - 98.0f, item->fade, item->depth);
+                          item->position.y + (f32)0x60 - 98.0f, item->fadeAmount, item->depth);
             campD8DrawSprite(parent, resources[0], 0x43, 2.0f + (180.0f + item->position.x - 36.0f) - 18.0f, item->position.y + (f32)0x60 - 98.0f,
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
         }
         break;
     case 4: {
-        u32 alpha = 255 - item->fade;
+        u32 alpha = 255 - item->fadeAmount;
         s32 j;
         s32 row;
         row = 0;
@@ -2557,7 +2557,7 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             if (available) {
                 sprintf(text, sCampHpNameFormat, gDatCalendarEventNames[event->type]->text);
                 frFontDrawText((s32)item->position.x, (s32)(2.0f + (item->position.y + (f32)(row * 28))),
-                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 row++;
             }
         }
@@ -2572,15 +2572,15 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
                 linkName = (const char*)comuGetLinkShortName(event->linkId);
                 strcat(text, linkName);
                 frFontDrawText((s32)item->position.x, (s32)(2.0f + (item->position.y + (f32)(row * 28))),
-                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             0.0f, alpha, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 row++;
             }
         }
         break;
     }
     case 5:
-        campD8DrawSprite(parent, resources[0], 0x4a, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[0], 0x4b, (f32)0x23e + item->position.x - (f32)0x145, item->position.y, item->fade,
+        campD8DrawSprite(parent, resources[0], 0x4a, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x4b, (f32)0x23e + item->position.x - (f32)0x145, item->position.y, item->fadeAmount,
                       item->depth);
         break;
     case 6: {
@@ -2611,62 +2611,62 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
                 if (*cell == '9') digit = 9;
                 if (digit != -1) {
                     campD8DrawSpriteTinted(parent, resources[0], digit + 0x7c, digitX, digitY - 1.0f,
-                                  item->fade, 0xdc, 0xf3, 0xff, item->depth);
+                                  item->fadeAmount, 0xdc, 0xf3, 0xff, item->depth);
                 }
                 digitX += 17.0f;
             }
         }
         campD8DrawSprite(parent, resources[0], 0x4c, 40.0f + item->position.x,
-                      49.0f + item->position.y - 51.0f - 1.0f, item->fade, item->depth);
+                      49.0f + item->position.y - 51.0f - 1.0f, item->fadeAmount, item->depth);
         if (calendarMonth >= 10) {
             monthX = item->position.x;
             monthY = item->position.y - 1.0f;
             monthFrame = calendarMonth / 10 + 0x7c;
-            campD8DrawSprite(parent, resources[0], monthFrame, monthX, monthY, item->fade, item->depth);
-            campD8DrawSprite(parent, resources[0], calendarMonth % 10 + 0x7c, 17.0f + monthX, monthY, item->fade, item->depth);
+            campD8DrawSprite(parent, resources[0], monthFrame, monthX, monthY, item->fadeAmount, item->depth);
+            campD8DrawSprite(parent, resources[0], calendarMonth % 10 + 0x7c, 17.0f + monthX, monthY, item->fadeAmount, item->depth);
         } else {
             monthX = 17.0f + item->position.x;
             monthY = item->position.y - 1.0f;
             monthFrame = calendarMonth % 10 + 0x7c;
-            campD8DrawSprite(parent, resources[0], monthFrame, monthX, monthY, item->fade, item->depth);
+            campD8DrawSprite(parent, resources[0], monthFrame, monthX, monthY, item->fadeAmount, item->depth);
         }
         break;
     }
     case 7:
-        campD8DrawSprite(parent, resources[0], 0x55, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x55, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 8:
-        campD8DrawSprite(parent, resources[0], 0x54, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x54, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 9:
-        campD8DrawSprite(parent, resources[0], 0x4e, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x4e, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 10:
-        campD8DrawSprite(parent, resources[0], 0x4f, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x4f, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 11:
-        campD8DrawSprite(parent, resources[0], 0x50, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x50, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 12:
-        campD8DrawSprite(parent, resources[0], 0x51, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x51, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 13:
-        campD8DrawSprite(parent, resources[0], 0x52, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x52, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 14:
-        campD8DrawSprite(parent, resources[0], 0x53, item->position.x, item->position.y, item->fade, item->depth);
+        campD8DrawSprite(parent, resources[0], 0x53, item->position.x, item->position.y, item->fadeAmount, item->depth);
         break;
     case 15:
         for (i = 0; i < 6; i++) {
-            campD8DrawSprite(parent, resources[0], 0x56, item->position.x, item->position.y + (f32)(i * 0x2c), item->fade,
+            campD8DrawSprite(parent, resources[0], 0x56, item->position.x, item->position.y + (f32)(i * 0x2c), item->fadeAmount,
                           item->depth);
             campD8DrawSprite(parent, resources[0], 0x56, item->position.x + (f32)0x265 - 326.0f, item->position.y + (f32)(i * 0x2c),
-                          item->fade, item->depth);
+                          item->fadeAmount, item->depth);
         }
         for (i = 1; i < 0x2b; i++) {
             campD8DrawSprite(parent, resources[0], 0x58,
                           item->position.x + (f32)(((i - 1) % 7) * 0x29) + (f32)0x147 - 326.0f,
-                          item->position.y + (f32)(((i - 1) / 7) * 0x2c) + 103.0f - 102.0f, item->fade, item->depth);
+                          item->position.y + (f32)(((i - 1) / 7) * 0x2c) + 103.0f - 102.0f, item->fadeAmount, item->depth);
         }
         break;
     case 16: {
@@ -2680,9 +2680,9 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             f32 x = item->position.x + (f32)((cell % 7) * 41);
             f32 y = item->position.y + (f32)((cell / 7) * 44);
             if (i == days[-1] + 1) {
-                campD8DrawSprite(parent, resources[0], 0x56, x - 1.0f, y - 1.0f, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x56, x - 1.0f, y - 1.0f, item->fadeAmount, item->depth);
             } else {
-                campD8DrawSprite(parent, resources[0], 0x59, x, y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x59, x, y, item->fadeAmount, item->depth);
             }
         }
         break;
@@ -2692,14 +2692,14 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             s32 first = clndGetWeekDay(clndGetDaysSinceStartFromDate(calendarMonth, 1));
             s32 cell = first + clndGetCurrentDay() - 1;
             campD8DrawSprite(parent, resources[0], 0x5a, item->position.x + (f32)((cell % 7) * 41),
-                          item->position.y + (f32)((cell / 7) * 44), item->fade, item->depth);
+                          item->position.y + (f32)((cell / 7) * 44), item->fadeAmount, item->depth);
         }
         break;
     case 18: {
         s32 first = clndGetWeekDay(clndGetDaysSinceStartFromDate(calendarMonth, 1));
         s32 cell = first + calendarDay - 1;
         campD8DrawSprite(parent, resources[0], 0x49, item->position.x + (f32)((cell % 7) * 41),
-                      item->position.y + (f32)((cell / 7) * 44), item->fade, item->depth);
+                      item->position.y + (f32)((cell / 7) * 44), item->fadeAmount, item->depth);
         break;
     }
     case 19: {
@@ -2763,12 +2763,12 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             }
             if (i >= 10) {
                 campD8DrawSpriteTinted(parent, resources[0], i / 10 + 0x5b, x, y,
-                              item->fade, red, green, blue, item->depth);
+                              item->fadeAmount, red, green, blue, item->depth);
                 campD8DrawSpriteTinted(parent, resources[0], i % 10 + 0x5b, 16.0f + x, y,
-                              item->fade, red, green, blue, item->depth);
+                              item->fadeAmount, red, green, blue, item->depth);
             } else {
                 campD8DrawSpriteTinted(parent, resources[0], i + 0x5b, 16.0f + x, y,
-                              item->fade, red, green, blue, item->depth);
+                              item->fadeAmount, red, green, blue, item->depth);
             }
         }
         break;
@@ -2784,28 +2784,28 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
             f32 x = item->position.x + (f32)((cell % 7) * 41);
             f32 y = item->position.y + (f32)((cell / 7) * 44);
             if (clndGetMoonPhase(clndGetDaysSinceStartFromDate(calendarMonth, i)) == 0x1d) {
-                campD8DrawSprite(parent, resources[0], 0x48, x, y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x48, x, y, item->fadeAmount, item->depth);
             } else if (clndGetMoonPhase(clndGetDaysSinceStartFromDate(calendarMonth, i)) == 6) {
-                campD8DrawSprite(parent, resources[0], 0x46, x, y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x46, x, y, item->fadeAmount, item->depth);
             } else if (clndGetMoonPhase(clndGetDaysSinceStartFromDate(calendarMonth, i)) == 0x0e) {
-                campD8DrawSprite(parent, resources[0], 0x45, x, y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x45, x, y, item->fadeAmount, item->depth);
             } else if (clndGetMoonPhase(clndGetDaysSinceStartFromDate(calendarMonth, i)) == 0x16) {
-                campD8DrawSprite(parent, resources[0], 0x47, x, y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x47, x, y, item->fadeAmount, item->depth);
             }
         }
         break;
     }
     case 99:
-        campD8DrawSprite(parent, resources[1], 0, item->position.x, item->position.y, item->fade, item->depth);
-        campD8DrawSprite(parent, resources[1], 9, (f32)0x2f + item->position.x - (f32)0x1f, item->position.y, item->fade,
+        campD8DrawSprite(parent, resources[1], 0, item->position.x, item->position.y, item->fadeAmount, item->depth);
+        campD8DrawSprite(parent, resources[1], 9, (f32)0x2f + item->position.x - (f32)0x1f, item->position.y, item->fadeAmount,
                       item->depth);
         campD8DrawSprite(parent, gCampResources[CAMP_RES_HELP06], 1, (f32)0x231 + item->position.x - (f32)0x1f,
-                      item->position.y + (f32)0x19f - (f32)0x181, item->fade, item->depth);
+                      item->position.y + (f32)0x19f - (f32)0x181, item->fadeAmount, item->depth);
         break;
     default:
         if (recordIndex >= 21) {
             if (recordIndex < 53) {
-                campD8DrawSprite(parent, resources[0], 0x57, item->position.x, item->position.y, item->fade, item->depth);
+                campD8DrawSprite(parent, resources[0], 0x57, item->position.x, item->position.y, item->fadeAmount, item->depth);
             }
         }
         break;
@@ -2833,8 +2833,8 @@ typedef struct CampSkillEntry
 /* h_campSkillBuildEntryPool sorts this range first. The end is exclusive. */
 typedef enum CampSupportSkillRange
 {
-    SKILL_SUPPORT_FIRST = 0xc0, // Provisional name: Support may not describe every skill in the sorted range
-    SKILL_SUPPORT_END = 0x100, // Provisional name: Support may not describe every skill in the sorted range
+    SKILL_CAMP_SORT_PRIORITY_FIRST = 0xc0,
+    SKILL_CAMP_SORT_PRIORITY_END = 0x100,
 } CampSupportSkillRange;
 
 typedef struct CampSkillEntryPool
@@ -2959,8 +2959,8 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         }
         work->transitions = h_permixefcAllocTransitions(10);
         work->entries = h_permixefcAllocTransitions(100);
-        work->disc[CAMP_SYSTEM_DISC_MENU] = H_Cdvd_Request("camp/datMixraidHelp.bmd", 0);
-        work->disc[CAMP_SYSTEM_DISC_STATUS] = H_Cdvd_Request("facility/msg_quest.bmd", 0);
+        work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP] = H_Cdvd_Request("camp/datMixraidHelp.bmd", 0);
+        work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES] = H_Cdvd_Request("facility/msg_quest.bmd", 0);
         work->disc[CAMP_SYSTEM_DISC_DRAW] = H_Cdvd_Request("camp/camp_sys.pak", 1);
         work->state = CAMP_SYSTEM_WAIT_DISC;
         break;
@@ -2972,11 +2972,11 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                 return KWLNTASK_CONTINUE;
             }
         }
-        if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MENU]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_STATUS]) != 0 &&
+        if (H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP]) != 0 &&
+            H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES]) != 0 &&
             H_Cdvd_IsFileLoaded(work->disc[CAMP_SYSTEM_DISC_DRAW]) != 0) {
-            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MENU]->request.fileMemory);
-            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_STATUS]->request.fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_MIXRAID_HELP, work->disc[CAMP_SYSTEM_DISC_MIXRAID_HELP]->request.fileMemory);
+            nmMesWindowInstallHandle(NM_HANDLE_QUEST_MESSAGES, work->disc[CAMP_SYSTEM_DISC_QUEST_MESSAGES]->request.fileMemory);
             work->drawResources[0] =
                 campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->disc[CAMP_SYSTEM_DISC_DRAW], 0, &fileSize));
             work->drawResources[1] =
@@ -3055,7 +3055,7 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
         if (work->entriesReady != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 if (work->configRow == CAMP_CONFIG_ROW_CONFIRM) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     for (index = 0; index < FLG_OPT_COUNT; index = index + 1) {
                         if (index == 2) {
                             if (work->optionValues[1] == 0) {
@@ -3075,36 +3075,36 @@ void* h_campSystemUpdateConfigMenuDrawTask(KwlnTask* task)
                 }
             } else {
                 if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->state = CAMP_SYSTEM_LEAVE_CONFIG;
                 } else {
                     if (campDirectionRepeat(HPAD_BTN_UP)) {
                         if (work->configRow != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = work->configRow - 1;
                         } else {
                             if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->configRow = CAMP_CONFIG_ROW_CONFIRM;
                             }
                         }
                     } else if (campDirectionRepeat(HPAD_BTN_DOWN)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow++;
                         } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->configRow = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_RIGHT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM && work->optionValues[work->configRow] != 0) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             work->optionValues[work->configRow] = 0;
                         }
                     } else if (campDirectionFirstPress(HPAD_BTN_LEFT)) {
                         if (work->configRow != CAMP_CONFIG_ROW_CONFIRM) {
                             if (work->optionValues[work->configRow] == 0) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
                             }
                             if (work->configRow == 0 && work->optionValues[0] == 0) {
                                 H_Pad_StartRumblePattern(10, 0x96, 10, 0);
@@ -3322,7 +3322,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                                 pool->items[index].skillId = persona->skills[slot];
                                 pool->items[index].personaIndex = personaIndex;
                                 pool->items[index].personaId = persona->id;
-                                if (datGetSkillAttrKind(persona->skills[slot]) != 2) {
+                                if (datGetSkillUseClass(persona->skills[slot]) != 2) {
                                     switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                                     case 1:
                                         pool->items[index].spCost = 0;
@@ -3346,7 +3346,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                         pool->items[count].skillId = persona->skills[slot];
                         pool->items[count].personaIndex = personaIndex;
                         pool->items[count].personaId = persona->id;
-                        if (datGetSkillAttrKind(persona->skills[slot]) != 2) {
+                        if (datGetSkillUseClass(persona->skills[slot]) != 2) {
                             switch (datGetPcSkillCostType(1, persona->skills[slot]) & 0xffff) {
                             case 1:
                                 pool->items[index].spCost = 0;
@@ -3372,8 +3372,8 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
         current = pool->items[index];
         for (slot = index + 1; slot < pool->itemCount; slot++) {
             candidate = pool->items[slot];
-            if (candidate.skillId >= SKILL_SUPPORT_FIRST && candidate.skillId < SKILL_SUPPORT_END) {
-                if (current.skillId >= SKILL_SUPPORT_FIRST && current.skillId < SKILL_SUPPORT_END) {
+            if (candidate.skillId >= SKILL_CAMP_SORT_PRIORITY_FIRST && candidate.skillId < SKILL_CAMP_SORT_PRIORITY_END) {
+                if (current.skillId >= SKILL_CAMP_SORT_PRIORITY_FIRST && current.skillId < SKILL_CAMP_SORT_PRIORITY_END) {
                     if (candidate.skillId < current.skillId) {
                         pool->items[index] = candidate;
                         pool->items[slot] = current;
@@ -3384,7 +3384,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                     pool->items[slot] = current;
                     current = candidate;
                 }
-            } else if ((current.skillId < SKILL_SUPPORT_FIRST || current.skillId > 0xff) && current.skillId > candidate.skillId) {
+            } else if ((current.skillId < SKILL_CAMP_SORT_PRIORITY_FIRST || current.skillId > SKILL_CAMP_SORT_PRIORITY_END - 1) && current.skillId > candidate.skillId) {
                 pool->items[index] = candidate;
                 pool->items[slot] = current;
                 current = candidate;
@@ -3438,7 +3438,7 @@ void h_campSkillDrawList(CampPair position, f32 depth, CampSkillEntryPool* pool,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
-                                 shade | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
+                                 shade | 0xffffff00u, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
                 cost = pool->items[pool->firstVisibleItem + row].hpCost;
@@ -3476,7 +3476,7 @@ void h_campSkillDrawList(CampPair position, f32 depth, CampSkillEntryPool* pool,
                           15.0f + position.x, 2.0f + position.y + (f32)rowY, alpha, 0x20, 0x43, 0x78, depth);
             sprintf(text, sCampHpNameFormat, datCalcGetSkillName(pool->items[pool->firstVisibleItem + row].skillId));
             frFontDrawTextWidthScaled((s32)(55.0f + (s32)position.x), (s32)(14.0f + (1.0f + (s32)position.y + rowY)), depth,
-                                 shade | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
+                                 shade | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             cost = pool->items[pool->firstVisibleItem + row].spCost;
             if (cost == 0) {
                 cost = pool->items[pool->firstVisibleItem + row].hpCost;
@@ -4100,35 +4100,35 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
 
     switch (recordIndex) {
     case 1:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0, record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 0, record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 2:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 1, record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[0], 1, record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 3:
         inheritedParent = campD8MakeSprite(NULL, gCampScreenSprites[0], 0xe);
         inheritedParent->depth = record->depth;
         inheritedParent->x = record->position.x;
         inheritedParent->y = record->position.y;
-        inheritedParent->alphaCutoff = record->fade;
+        inheritedParent->alphaCutoff = record->fadeAmount;
         inheritedParent->angle = -45.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
         break;
     case 4:
-        h_campSkillDrawList(record->position, record->depth, work->entryPool, record->fade);
+        h_campSkillDrawList(record->position, record->depth, work->entryPool, record->fadeAmount);
         break;
     case 0:
-        h_campSkillDrawBanner(record->position, record->depth, record->fade);
+        h_campSkillDrawBanner(record->position, record->depth, record->fadeAmount);
         break;
     case 10:
     case 20:
     case 30:
     case 40: {
-        s32 inverse = 0xff - record->fade;
+        s32 inverse = 0xff - record->fadeAmount;
         sprintf(text, sCampHpNameFormat, datPersonaGetGivenName(work->partyIds[(recordIndex - 10) / 10]));
         frFontDrawTextWidthScaled((s32)record->position.x, (s32)(3.0f + (s32)record->position.y), record->depth, inverse | 0xffffff00U, 10, 1,
-                             text, FRFONT_ALIGN_MIDDLE, 0x78);
+                             text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         break;
     }
     case 11:
@@ -4146,28 +4146,28 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
         if (remaining >= 100) {
             drewHundreds = 1;
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining / 100 + 11, record->position.x, record->position.y, 0x27,
-                          record->fade, record->depth);
+                          record->fadeAmount, record->depth);
             remaining %= 100;
         }
         if (remaining >= 10 || drewHundreds != 0) {
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining / 10 + 11, 16.0f + record->position.x, record->position.y,
-                          0x27, record->fade, record->depth);
+                          0x27, record->fadeAmount, record->depth);
             remaining %= 10;
         }
         campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining % 10 + 11, 32.0f + record->position.x, record->position.y, 0x27,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         pcId = work->partyIds[slot];
         fill = 76 - datGetHp(pcId) * 76 / datGetMaxHp(pcId);
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + record->position.x, 2.0f + record->position.y, record->fade,
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + record->position.x, 2.0f + record->position.y, record->fadeAmount,
                       record->depth);
         campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xb, 55.0f + record->position.x, (2.0f + record->position.y) - 1.0f,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         if (fill != 0) {
             f32 gaugeX = (56.0f + record->position.x) + (f32)(76 - fill);
             H_Maestro_DrawFilledRect(record->depth - 1.0f, 0xffffff00U, gaugeX, (2.0f + record->position.y) - 1.0f, fill, 10);
         }
         campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 9, 55.0f + record->position.x, (2.0f + record->position.y) - 1.0f,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         break;
     }
     case 12:
@@ -4185,28 +4185,28 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
         if (remaining >= 100) {
             drewHundreds = 1;
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining / 100 + 11, record->position.x, record->position.y, 0x27,
-                          record->fade, record->depth);
+                          record->fadeAmount, record->depth);
             remaining %= 100;
         }
         if (remaining >= 10 || drewHundreds != 0) {
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining / 10 + 11, 16.0f + record->position.x, record->position.y,
-                          0x27, record->fade, record->depth);
+                          0x27, record->fadeAmount, record->depth);
             remaining %= 10;
         }
         campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining % 10 + 11, 32.0f + record->position.x, record->position.y, 0x27,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         pcId = work->partyIds[slot];
         fill = 76 - datGetSp(pcId) * 76 / datGetMaxSp(pcId);
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + record->position.x, 2.0f + record->position.y, record->fade,
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xd, 50.0f + record->position.x, 2.0f + record->position.y, record->fadeAmount,
                       record->depth);
         campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xc, 55.0f + record->position.x, (2.0f + record->position.y) - 1.0f,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         if (fill != 0) {
             f32 gaugeX = (56.0f + record->position.x) + (f32)(76 - fill);
             H_Maestro_DrawFilledRect(record->depth - 1.0f, 0xffffff00U, gaugeX, (2.0f + record->position.y) - 1.0f, fill, 10);
         }
         campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 0xa, 55.0f + record->position.x, (2.0f + record->position.y) - 1.0f,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         break;
     }
     case 13:
@@ -4221,11 +4221,11 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
         remaining = datGetLevel(work->partyIds[slot]);
         if (remaining >= 10) {
             campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining / 10 + 11, record->position.x, record->position.y, 0x27,
-                          record->fade, record->depth);
+                          record->fadeAmount, record->depth);
             remaining %= 10;
         }
         campD8DrawSpriteFaded(inheritedParent, H_Maestro_GetCampFontSpritePack(2), remaining % 10 + 11, 16.0f + record->position.x, record->position.y, 0x27,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         if (datGetBadStatusNoDown(work->partyIds[slot]) & UNIT_BADSTATUS_DEAD) {
             frame = 0xe;
         } else if (datGetBadStatusNoDown(work->partyIds[slot]) & UNIT_BADSTATUS_POISON) {
@@ -4247,7 +4247,7 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
             }
         }
         if (frame != -1) {
-            campD8DrawSprite(inheritedParent, gCampScreenSprites[1], frame, 44.0f + record->position.x, record->position.y - 6.0f, record->fade,
+            campD8DrawSprite(inheritedParent, gCampScreenSprites[1], frame, 44.0f + record->position.x, record->position.y - 6.0f, record->fadeAmount,
                           record->depth);
         }
         break;
@@ -4256,31 +4256,31 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
     case 24:
     case 34:
     case 44:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 3, record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 3, record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 15:
     case 25:
     case 35:
     case 45:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 3, record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 3, record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 16:
     case 26:
     case 36:
     case 46:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 4, record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[1], 4, record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 50:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 0, record->position.x, record->position.y, record->fade, record->depth);
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 1, 16.0f + record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 0, record->position.x, record->position.y, record->fadeAmount, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 1, 16.0f + record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 51:
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 0, record->position.x, record->position.y, record->fade, record->depth);
-        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 2, 16.0f + record->position.x, record->position.y, record->fade, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 0, record->position.x, record->position.y, record->fadeAmount, record->depth);
+        campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 2, 16.0f + record->position.x, record->position.y, record->fadeAmount, record->depth);
         break;
     case 52:
-        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 3, record->position.x, record->position.y, record->fade, record->depth);
-        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 73.0f + record->position.x, record->position.y, record->fade,
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 3, record->position.x, record->position.y, record->fadeAmount, record->depth);
+        campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 73.0f + record->position.x, record->position.y, record->fadeAmount,
                       record->depth);
         break;
     }
@@ -4306,8 +4306,8 @@ static inline void campSkillOverlayDraw(s16 fade, f32 x, f32 y)
         texture = NULL;
     } else {
         CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-        if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-            texture = textureWork->archive;
+        if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+            texture = textureWork->texture;
         } else {
             texture = NULL;
         }
@@ -4358,8 +4358,8 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             texture = NULL;
         } else {
             CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-            if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-                texture = textureWork->archive;
+            if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+                texture = textureWork->texture;
             } else {
                 texture = NULL;
             }
@@ -4503,7 +4503,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         }
         if (settled != 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 h_campSkillCloseListRecords(work);
                 work->state = 7;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
@@ -4514,9 +4514,9 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     u32 skillId = pool->items[index].skillId;
                     s16 priorPersona = gGlobalWork.heroPersona.equippedPersona;
                     datPersonaSetEquippedHeroPersona((s16)pool->items[index].personaIndex);
-                    if (datGetSkillAttrKind(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
+                    if (datGetSkillUseClass(skillId) != 2 && datGetPcSkillUsability(1, skillId) == 0 &&
                         datIsSkillUsableInCamp(skillId) == 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                         work->selectedKind = datGetSkillKind(skillId);
                         if (work->selectedKind != 3) {
                             if (work->selectedKind == 0) {
@@ -4527,7 +4527,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                             work->state = 8;
                         }
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                     datPersonaSetEquippedHeroPersona(priorPersona);
                 }
@@ -4594,7 +4594,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
             s32 available;
             s32 oldCursor = work->cursor;
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = 10;
             } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
                 CampSkillEntryPool* pool = work->entryPool;
@@ -4603,11 +4603,11 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                     s32 member = work->partyIds[oldCursor];
                     if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
                         datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 3, 1);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 3, 1);
                         h_campSkillUseSelectedOnTarget(work->entryPool, work->cursor);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 } else {
                     s32 memberIndex;
@@ -4622,29 +4622,29 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                         }
                     }
                     if (available != 0) {
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 3, 1);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 3, 1);
                         h_campSkillUseSelectedOnTarget(work->entryPool, -2);
                         work->state = 10;
                     } else {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_UP)) {
                 if (oldCursor != -2) {
                     if (oldCursor != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->cursor--;
                     } else if (campDirectionFirstPress(HPAD_BTN_UP)) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->cursor = work->partyCount - 1;
                     }
                 }
             } else if (campDirectionRepeat(HPAD_BTN_DOWN) && oldCursor != -2) {
                 if (oldCursor != work->partyCount - 1) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->cursor++;
                 } else if (campDirectionFirstPress(HPAD_BTN_DOWN)) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->cursor = 0;
                 }
             }
@@ -5122,16 +5122,16 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
         s32 attack = datGetEquipmentAttack(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         s32 accuracy = datGetEquipmentAccuracy(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON));
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.x - 15.0f,
-                      4.0f + record->position.y, record->fade, record->depth);
+                      4.0f + record->position.y, record->fadeAmount, record->depth);
         if (work->category == 0 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.x - 15.0f,
-                          record->position.y - 3.0f, record->fade, record->depth);
+                          record->position.y - 3.0f, record->fadeAmount, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
             campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
-                          record->position.x, record->position.y, record->fade, 0x20, 0x43, 0x78, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5139,24 +5139,24 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x26, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, attack, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, attack, 3);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x27, 348.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 385.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, accuracy, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, accuracy, 3);
             return;
         }
         {
@@ -5165,7 +5165,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_WEAPON);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
-                          record->position.x, record->position.y, record->fade, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5173,40 +5173,40 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x20, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, attack, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, attack, 3);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x21, 348.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 385.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, accuracy, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, accuracy, 3);
         }
         return;
     }
     case 3: {
         s32 defense = datGetEquipmentDefense(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR));
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.x - 15.0f,
-                      4.0f + record->position.y, record->fade, record->depth);
+                      4.0f + record->position.y, record->fadeAmount, record->depth);
         if (work->category == 1 && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.x - 15.0f,
-                          record->position.y - 3.0f, record->fade, record->depth);
+                          record->position.y - 3.0f, record->fadeAmount, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
             campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
-                          record->position.x, record->position.y, record->fade, 0x20, 0x43, 0x78, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5214,18 +5214,18 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x28, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, defense, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, defense, 3);
             return;
         }
         {
@@ -5234,7 +5234,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ARMOR);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
-                          record->position.x, record->position.y, record->fade, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5242,34 +5242,34 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x22, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, defense, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, defense, 3);
         }
         return;
     }
     case 4: {
         s32 evasion = datGetEquipmentEvasion(work->pcId, datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS));
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.x - 15.0f,
-                      4.0f + record->position.y, record->fade, record->depth);
+                      4.0f + record->position.y, record->fadeAmount, record->depth);
         if (work->category == EQUIPMENT_TYPE_BOOTS && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.x - 15.0f,
-                          record->position.y - 3.0f, record->fade, record->depth);
+                          record->position.y - 3.0f, record->fadeAmount, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
             campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
-                          record->position.x, record->position.y, record->fade, 0x20, 0x43, 0x78, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5277,18 +5277,18 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x29, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, evasion, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, evasion, 3);
             return;
         }
         {
@@ -5297,7 +5297,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_BOOTS);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
-                          record->position.x, record->position.y, record->fade, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5305,33 +5305,33 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x23, 247.0f + record->position.x,
-                          7.0f + record->position.y, record->fade, record->depth);
+                          7.0f + record->position.y, record->fadeAmount, record->depth);
             digits.x = 284.0f + record->position.x;
             digits.y = 14.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, evasion, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, evasion, 3);
         }
         return;
     }
     case 5: {
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x24, record->position.x - 15.0f,
-                      4.0f + record->position.y, record->fade, record->depth);
+                      4.0f + record->position.y, record->fadeAmount, record->depth);
         if (work->category == EQUIPMENT_TYPE_ACCESSORY && work->commandFlags == 0) {
             s32 equipment;
             s16 id;
 
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_STATUS01], 0x2a, record->position.x - 15.0f,
-                          record->position.y - 3.0f, record->fade, record->depth);
+                          record->position.y - 3.0f, record->fadeAmount, record->depth);
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
             campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2,
-                          record->position.x, record->position.y, record->fade, 0x20, 0x43, 0x78, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5339,11 +5339,11 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
             return;
         }
@@ -5353,7 +5353,7 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
 
             equipment = datGetEquipmentIdx(work->pcId, EQUIPMENT_TYPE_ACCESSORY);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], h_campGetEquipmentTypeIconIndex(datGetEquipmentType(work->pcId, equipment)) * 2 + 1,
-                          record->position.x, record->position.y, record->fade, record->depth);
+                          record->position.x, record->position.y, record->fadeAmount, record->depth);
             id = datGetEquipmentId(work->pcId, equipment);
             {
                 s32 effect = datGetEquipmentRank(work->pcId, equipment);
@@ -5361,17 +5361,17 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
                 sprintf(text, sCampHpNameFormat, name);
             }
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(40.0f + record->position.x),
                                      (s32)(11.0f + record->position.y), record->depth,
-                                     color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x76);
+                                     color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x76);
             }
         }
         return;
     }
     case 0: {
-        u32 color = 0xff - record->fade;
+        u32 color = 0xff - record->fadeAmount;
         f32 y;
 
         color |= 0xffffff00u;
@@ -5390,24 +5390,24 @@ void h_campDrawFrStatusEquipmentRecord(GsTransition* record, s32 recordIndex, Ca
     }
     case 7:
         campD8DrawSprite(inheritedParent, work->resource0, 1, record->position.x, record->position.y,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         return;
     case 8:
         if (work->commandFlags != 0) {
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 8, 182.0f + record->position.x,
-                          record->position.y, record->fade, record->depth);
+                          record->position.y, record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 4, 342.0f + record->position.x,
-                          record->position.y, record->fade, record->depth);
+                          record->position.y, record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 561.0f + record->position.x,
-                          record->position.y, record->fade, record->depth);
+                          record->position.y, record->fadeAmount, record->depth);
             return;
         }
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 4, 232.0f + record->position.x,
-                      record->position.y, record->fade, record->depth);
+                      record->position.y, record->fadeAmount, record->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 2, 451.0f + record->position.x,
-                      record->position.y, record->fade, record->depth);
+                      record->position.y, record->fadeAmount, record->depth);
         campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_HELP06], 1, 561.0f + record->position.x,
-                      record->position.y, record->fade, record->depth);
+                      record->position.y, record->fadeAmount, record->depth);
         break;
     }
 }
@@ -5427,24 +5427,24 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
     switch (recordIndex) {
     case 0:
         campD8DrawSprite(inheritedParent, work->resource1, 0x17, record->position.x, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         break;
     case 1:
         datGetEquipmentIdx(work->pcId, work->category);
         switch (work->category) {
         case 0:
             campD8DrawSprite(inheritedParent, work->resource1, 0x12, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 0x15, 89.0f + record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             break;
         case 1:
             campD8DrawSprite(inheritedParent, work->resource1, 0x13, 4.0f + record->position.x,
-                          record->position.y, (u8)record->fade, record->depth);
+                          record->position.y, (u8)record->fadeAmount, record->depth);
             break;
         case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(inheritedParent, work->resource1, 0x14, 4.0f + record->position.x,
-                          record->position.y, (u8)record->fade, record->depth);
+                          record->position.y, (u8)record->fadeAmount, record->depth);
             break;
         }
         break;
@@ -5461,74 +5461,74 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         switch (work->category) {
         case 0:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 0, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentAttack(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentAttack(work->pcId, equipment), 3);
             digits.x = 525.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentAccuracy(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentAccuracy(work->pcId, equipment), 3);
             break;
         case 1:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 2, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentDefense(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
         case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 4, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentEvasion(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
         case EQUIPMENT_TYPE_ACCESSORY:
             campD8DrawSprite(inheritedParent, work->resource1, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, work->resource1, 6, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                            color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                            color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             break;
         }
@@ -5547,7 +5547,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         s32 row;
 
         campD8DrawSprite(inheritedParent, work->resource1, 0x27, 483.0f + record->position.x,
-                      1.0f + record->position.y, (u8)record->fade, record->depth);
+                      1.0f + record->position.y, (u8)record->fadeAmount, record->depth);
         overflow = work->detailData->entryCount - 5;
         if (overflow > 0) {
             thumbY = work->detailData->firstVisibleEntry * 90;
@@ -5556,7 +5556,7 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
             thumbY = 0;
         }
         campD8DrawSprite(inheritedParent, work->resource1, 0x28, 483.0f + record->position.x,
-                      3.0f + record->position.y + (f32)thumbY, (u8)record->fade, record->depth);
+                      3.0f + record->position.y + (f32)thumbY, (u8)record->fadeAmount, record->depth);
         equipment = datGetEquipmentIdx(work->pcId, work->category);
         switch (work->category) {
         case 0:
@@ -5583,13 +5583,13 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 u8 betterBlue;
                 u8 betterGreen;
 
-                icon = h_campGetEquipmentTypeIconIndex(campEquipmentEntry(work->detailData, work->detailData->firstVisibleEntry + row)->categoryMask);
+                icon = h_campGetEquipmentTypeIconIndex(campEquipmentEntry(work->detailData, work->detailData->firstVisibleEntry + row)->categoryMaskOrIndex);
                 {
                     const CampEquipmentEntry* entry = campEquipmentEntry(work->detailData, work->detailData->firstVisibleEntry + row);
                     s32 slotType;
                     u16 itemId;
                     itemId = entry->itemId;
-                    slotType = entry->slotType;
+                    slotType = entry->rank;
                     sprintf(text, sCampHpNameFormat, datGetItemName(itemId, slotType));
                 }
                 selected = work->detailData->selectedEntry;
@@ -5615,28 +5615,28 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 if (selected == row) {
                     rowY = row * 26;
                     campD8DrawSprite(inheritedParent, work->resource1, 0x25, record->position.x, record->position.y + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                     campD8DrawSprite(inheritedParent, work->resource1, 0x26, 470.0f + record->position.x, record->position.y + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                 }
                 if (iconOffset == 0) {
                     rowY = row * 26;
                     campD8DrawSpriteTinted(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.x, (record->position.y - 5.0f) + (f32)rowY,
-                                  (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                                  (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
                 } else {
                     rowY = row * 26;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.x, (record->position.y - 5.0f) + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                 }
                 /* The font call narrows the mode: retail spills it with sw and reloads it with lb. */
                 {
-                    u32 color = 0xff - record->fade;
+                    u32 color = 0xff - record->fadeAmount;
                     color |= 0xffffff00u;
                     frFontDrawText((s32)(53.0f + record->position.x), (s32)(9.0f + record->position.y + (f32)rowY),
                                  record->depth, color, (s8)textMode, 1,
-                                 text, FRFONT_ALIGN_MIDDLE, 0);
+                                 text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 }
                 switch (work->category) {
                 case 0: {
@@ -5649,19 +5649,19 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                         blue = 0xff;
                     } else if (value > oldAttack) {
                         campD8DrawSprite(inheritedParent, work->resource1, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(inheritedParent, work->resource1, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     {
                         u16 value = work->detailData->entries[work->detailData->firstVisibleEntry + row].valueB;
                         u8 red, green, blue;
@@ -5672,19 +5672,19 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                             blue = 0xff;
                         } else if (value > oldAccuracy) {
                             campD8DrawSprite(inheritedParent, work->resource1, betterTile, 49.0f + digits.x,
-                                          digits.y - 3.0f, (u8)record->fade, record->depth);
+                                          digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                             red = betterRed;
                             green = betterGreen;
                             blue = betterBlue;
                         } else {
                             campD8DrawSprite(inheritedParent, work->resource1, worseTile, 49.0f + digits.x,
-                                          digits.y - 3.0f, (u8)record->fade, record->depth);
+                                          digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                             red = 0xff;
                             green = 0xff;
                             blue = 0xff;
                         }
                         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                     red, green, blue, record->fade, value, 3);
+                                     red, green, blue, record->fadeAmount, value, 3);
                     }
                     break;
                 }
@@ -5699,19 +5699,19 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                         blue = 0xff;
                     } else if (value > oldDefense) {
                         campD8DrawSprite(inheritedParent, work->resource1, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(inheritedParent, work->resource1, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     break;
                 }
                 case EQUIPMENT_TYPE_BOOTS: {
@@ -5725,19 +5725,19 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                         blue = 0xff;
                     } else if (value > oldEvasion) {
                         campD8DrawSprite(inheritedParent, work->resource1, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(inheritedParent, work->resource1, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     break;
                 }
                 }
@@ -5750,13 +5750,13 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         inheritedParent->depth = record->depth;
         inheritedParent->x = record->position.x;
         inheritedParent->y = record->position.y;
-        inheritedParent->alphaCutoff = (u8)record->fade;
+        inheritedParent->alphaCutoff = (u8)record->fadeAmount;
         inheritedParent->angle = -45.0f;
         campD8SetSprite(inheritedParent, 1);
         campD8SubmitSprite(inheritedParent);
         break;
     case 6: {
-        u32 color = 0xff - record->fade;
+        u32 color = 0xff - record->fadeAmount;
         const CampEquipmentWork* list = work->detailData;
         color |= 0xffffff00u;
         nmHelpMessageDraw((s32)record->position.x, (s32)record->position.y, record->depth,
@@ -5767,9 +5767,9 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
     }
     case 7:
         campD8DrawSprite(inheritedParent, work->resource1, 0x24, record->position.x, record->position.y,
-                      record->fade, record->depth);
+                      record->fadeAmount, record->depth);
         campD8DrawSprite(inheritedParent, work->resource1, 0x23, 15.0f + record->position.x,
-                      record->position.y - 5.0f, record->fade, record->depth);
+                      record->position.y - 5.0f, record->fadeAmount, record->depth);
         break;
     }
 }

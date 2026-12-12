@@ -159,7 +159,6 @@ s32 datPersonaGetAffinityByPcId(u16 pcId, s32 elementIdx)
     return datCalcUnpackAffinity(0, gDatPersonaAffinityRows[persona->id].elements[(u16)elementIdx]);
 }
 
-// Provisional name: never ran as its own function (its only caller datCalcGetNaturalStat did run), named from the naturalStats field
 // FUN_00173510
 u8 datPersonaGetNaturalStatByPcId(u16 pcId, u16 statId)
 {
@@ -223,7 +222,6 @@ u8 datPersonaGetStatWithEquipment(DatPersonaWork* persona, u16 statId)
 
 /* Total stat including equipment of one of the hero's stocked personas.
  * The same sum for hero persona slot `heroPersonaIdx` (datPersonaGetHeroPersona). */
-// Provisional name: the pairing with datPersonaGetStatWithEquipment (party member) is by body shape only, it never ran in the traced builds
 // FUN_00173780
 u8 datPersonaGetHeroPersonaStatWithEquipment(u16 heroPersonaIdx, u16 statId)
 {
@@ -741,7 +739,7 @@ DatPersonaWork* datPersonaTryAddHeroPersona(u16 personaId)
 
     persona = &gGlobalWork.heroPersona.personas[foundPersonaIdx];
     datPersonaInit(persona, personaId);
-    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
+    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_GIFT;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
     datRegisterInCompendium(persona);
     return persona;
@@ -765,7 +763,7 @@ u8 datPersonaAddHeroPersonaCopy(DatPersonaWork* source)
 
     persona = &gGlobalWork.heroPersona.personas[foundPersonaIdx];
     memcpy(persona, source, sizeof(DatPersonaWork));
-    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
+    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_GIFT;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
     datRegisterInCompendium(persona);
     return 1;
@@ -1057,7 +1055,7 @@ u32 datPersonaSetPcPersona(u16 mode, u16 personaId)
         {
             persona = &gGlobalWork.heroPersona.personas[selectedIdx];
             datPersonaInit(persona, personaId);
-            gGlobalWork.heroPersona.personas[selectedIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
+            gGlobalWork.heroPersona.personas[selectedIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_GIFT;
             gGlobalWork.heroPersona.personas[selectedIdx].flags |= PERSONA_FLAG_VALID;
             datRegisterInCompendium(persona);
         }
@@ -1401,7 +1399,7 @@ u32 datPersonaGetHeartItemState(DatPersonaWork* persona)
 
     if (persona->flags & PERSONA_FLAG_HEART_ITEM)
     {
-        if (persona->flags & PERSONA_FLAG_HEART_ITEM_ROLLED)
+        if (persona->flags & PERSONA_FLAG_HEART_ITEM_GIFT)
         {
             return 2;
         }
@@ -1548,7 +1546,7 @@ u32 datPersonaCountValidSkills(DatPersonaWork* persona)
     return validSkills;
 }
 
-/* measured: datPersonaInheritStats MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); datPersonaCopyBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); datPersonaCopyEvolutionBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaCollectInnateSkills MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
+/* measured: datPersonaInheritStats MATCH only with opt_loop_invariants on (MISMATCH nd 2 without); datPersonaCopyBonusStats MATCH only with opt_loop_invariants on (MISMATCH nd 8 without); datPersonaCopyEvolutionBonusToStats3 MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaInitSkills MATCH only with opt_loop_invariants on (MISMATCH nd 4 without); datPersonaCollectInnateSkills MATCH only with opt_loop_invariants on (MISMATCH nd 62 without). */
 #pragma opt_loop_invariants on
 /* Fusion stat inheritance: sums bonusStats and stats3 over the ingredient personas and adds the bonus total plus the
  * averaged stats3 to the new persona's stats3, capped at 99. */
@@ -1598,7 +1596,6 @@ s32 datPersonaInheritStats(DatPersonaWork* persona, DatPersonaWork* const* perso
 }
 
 /* Copy the source Persona's bonusStats and stats3 arrays into the destination; natural stats are not copied. */
-// Provisional name: never ran, only the two combine callers (accident / wild card Persona) name its role
 // FUN_00176c80
 s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
 {
@@ -1618,9 +1615,8 @@ s32 datPersonaCopyBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
 
 /* Copy the source Persona's bonus stats into the destination's stats3 layer. The evolution path does this after adding the
  * evolved Persona; it does not write the destination's bonusStats array. */
-// Provisional name: What stats3 means and why the evolution inherits the old persona's incense bonus into it is not decoded
 // FUN_00176d10
-s32 datPersonaCopyEvolutionBonusStats(DatPersonaWork* persona, DatPersonaWork* source)
+s32 datPersonaCopyEvolutionBonusToStats3(DatPersonaWork* persona, DatPersonaWork* source)
 {
     s32 statIdx;
 
@@ -1699,7 +1695,6 @@ void datPersonaInitSkills(DatPersonaWork* persona)
 
 /* Collect the Persona's starting skills: only type-1 learn-table entries with level zero (datPersonaCollectValidSkills).
  * Use the party table (0x20 rows) for party Persona IDs 0xc0..0xdf and the regular table (0x10 rows) otherwise. */
-// Provisional name: never ran, 'innate' = the level-0 learn entries of the persona, a guess from the learn table layout
 // FUN_00176FB0
 void datPersonaCollectInnateSkills(u16 personaId, u16* skills, s32* skillCount)
 {

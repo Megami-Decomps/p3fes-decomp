@@ -24,7 +24,7 @@ typedef struct
 typedef struct ScrHeader
 {
     s32 pad_0000;                                    // 0x00
-    u32 scrSize;                                   // 0x04. Strings offset in the 122 distinct field BFs (length minus strings byte count); not read here.
+    u32 preStringsSize;                                   // 0x04. Strings offset in the 122 distinct field BFs (length minus strings byte count); not read here.
     char magic[4];                                 // 0x08. "FLW0"
     u32 pad_000c;
     u32 totalEntries;                              // 0x10

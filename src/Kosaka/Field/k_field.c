@@ -57,7 +57,7 @@ extern u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex);
 extern void nowLoadingRequestFadeOut(KwlnTask* task);
 extern void K_FldDungeon_DestroyBattleEffectTasks(void);
 extern void fclMiscCancelActiveMessage(void);
-extern void fclMiscPruneRequests(void);
+extern void fclMiscPruneAssistLists(void);
 
 extern u32 K_Data_IsSoundStreamLoaded(void);
 extern HCdvd* K_VPad_RequestFieldScript(u16 majorId);
@@ -71,7 +71,6 @@ extern void K_FldFrame_StartFieldAmbience(void);
 extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnTask* collisCtlTask);
 extern KwlnTask* K_Support_CreateSupporterProcTask(KwlnTask* parent);
 extern u32 K_Support_IsSupporterReady(KwlnTask* task);
-// Provisional name: could equally be a literal aggregate {32.0f, 251.0f} in the caller (MWCC keeps such initialisers in small data); the name states the role, not the type
 extern RwV2d sSmapWindowOrigin;
 
 static Field sField; // 00869f60
@@ -328,7 +327,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 {
                     break;
                 }
-                if (evtPMFileReaderIsKnownEventKey(work->sceneResource) == 0)
+                if (evtPMFileReaderSuppressesFieldBgm(work->sceneResource) == 0)
                 {
                     K_FldFrame_StartFieldBgm();
                 }
@@ -447,7 +446,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             K_FldFrame_StartFieldAmbience();
             if (work->majorId == FLD_MAJOR_DUNGEON && work->minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR)
             {
-                clndTartarusEntranceLoadStub();
+                clndTartarusF032_002LoadStub();
             }
             K_Field_SetPadMoveSpeed(work->majorId, work->minorId);
             nowLoadingRequestFadeOut(work->nowLoadingTask);
@@ -529,7 +528,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             break;
 
-        case FLDROOT_STATE_RUNNING:
+        case FLDROOT_STATE_WAIT_SHUTDOWN:
             if (work->shouldShutdown != 0)
             {
                 work->state = 0x12;
@@ -549,7 +548,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             {
                 K_FldFrame_StartFieldBgm();
                 K_FldFrame_StartFieldAmbience();
-                clndAbortAction();
+                clndStopActionTask();
                 scrAllReleaseScript();
                 work->entryId = evtMainGetKeyfreeStartPos();
                 K_FldUnit_CreatePcUnits(work->entryId);
@@ -623,8 +622,8 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
     Y_TimeLimit_SetFrozen(1);
     Y_TimeLimit_SetPaused(1);
     fclMiscCancelActiveMessage();
-    fclMiscPruneRequests();
-    H_SndFieldTeardownNoop();
+    fclMiscPruneAssistLists();
+    H_SndFieldTeardownReturnFalse();
     H_Snd_StopChannelFade10(4, 0);
     if ((work->majorId == FLD_MAJOR_ANSWER_DORM && work->minorId == FLD_MINOR_ANSWER_DORM_LOUNGE) ||
         gDungeonSequenceFlag != 0)
@@ -707,7 +706,7 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
     }
     else
     {
-        clndAbortAction();
+        clndStopActionTask();
         scrAllReleaseScript();
         workData->majorId = majorId;
         workData->minorId = minorId;

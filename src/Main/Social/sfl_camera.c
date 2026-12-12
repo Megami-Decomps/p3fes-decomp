@@ -282,7 +282,7 @@ void sflCameraInitNode(SflCameraNode* node)
     node->targetMode = 1;
     gcPoseSetRandomPositionMode(&node->targetOffsetPose);
     gcPoseRegister(&node->targetOffsetPose);
-    gcPoseSetCompositePositionMode(&node->positionPose);
+    gcPoseSetSumPositionMode(&node->positionPose);
     gcPoseRegister(&node->positionPose);
 }
 

@@ -26,14 +26,14 @@ typedef struct SflResultCardData
 
 typedef struct SflResultBlankData
 {
-    u32 majorId;                // 0x04
-    u32 minorId;                // 0x08
+    u32 suit;                // 0x04
+    u32 rank;                // 0x08
 } SflResultBlankData;
 
 typedef union SflResultEntryPayload /* tagged: type */
 {
-    SflResultCardData card;
-    SflResultBlankData blank;
+    SflResultCardData personaCard;
+    SflResultBlankData suitCard;
 } SflResultEntryPayload;
 
 typedef struct SflResultEntryHeader
@@ -124,7 +124,7 @@ u32 sflCardIsExiting(void);
 void sflDataUpdatePanelModel(PscModel* panel);
 void brRewardAnimateCurrentEntry(void);
 void brRewardReleaseResources(void);
-u32 brRewardHasEntry(const SflResultEntryHeader* request);
+u32 brRewardMatchesPersonaOrSuitOrRank(const SflResultEntryHeader* request);
 void brRewardDrawCupCardEffect(void);
 void brRewardPrepareEntries(void);
 void brRewardApplySuitCard(void);
@@ -142,7 +142,7 @@ void brRewardUpdate(void);
 u32 brRewardIsActive(void);
 void brRewardRegisterEntry(const SflResultEntryHeader *entry);
 u32 brRewardCupCardIsUseful(u32 rank);
-void brRewardDiscardPending(void);
+void sflResultClearRewardCounts(void);
 void brRewardGetDismissedPersonas(u16* ids, s32* count);
 void brRewardGetObtainedPersonas(u16* ids, s32* count);
 u32 brRewardGetExpPercent(void);

@@ -160,10 +160,10 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             break;
         case EVT_PM_READER_SET_EVENT_FLAG:
             flag = Comu_FindEventFlag(reader->eventId, reader->variantId);
-            reader->eventFlag = flag;
-            if (reader->eventFlag > 0)
+            reader->activeEventFlagId = flag;
+            if (reader->activeEventFlagId > 0)
             {
-                datSetFlagOn(reader->eventFlag);
+                datSetFlagOn(reader->activeEventFlagId);
             }
             reader->state = 7;
             printf("end PMFileReader\n");
@@ -183,9 +183,9 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     EvtPMReaderWork* reader;
 
     reader = dds3GetProcessWorkData(task);
-    if (reader->eventFlag > 0)
+    if (reader->activeEventFlagId > 0)
     {
-        datClearFlag(reader->eventFlag);
+        datClearFlag(reader->activeEventFlagId);
     }
     if (reader->dirA != NULL)
     {
@@ -359,9 +359,8 @@ u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFieldMajor, s32* outFie
 
 /* Whether the event key the reader was started with (eventId, variantId, subVariantId) is known: asserts the task exists and its state is 7
  * (ready), then returns 1 unless Comu_FindEventCue reports -1. */
-// Provisional name: 'KnownEventKey': Comu_FindEventCue (unnamed lookup) returning != -1 is read as 'known'; the caller K_Field_UpdateRootTask uses == 0 as unknown
 // FUN_003982D0
-u32 evtPMFileReaderIsKnownEventKey(KwlnTask* task)
+u32 evtPMFileReaderSuppressesFieldBgm(KwlnTask* task)
 {
     EvtPMReaderWork* reader;
     s32 exists;

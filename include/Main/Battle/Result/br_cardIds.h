@@ -8,7 +8,7 @@ typedef enum BrCardState
     BR_CARD_STATE_CREATED = 1,
     BR_CARD_STATE_LOADED = 2,
     BR_CARD_STATE_NO_TUTORIAL = 3,
-    BR_CARD_STATE_TUTORIAL = 4, // Provisional name: the tutorial archive is requested here, but the tutorial branch was not traced.
+    BR_CARD_STATE_TUTORIAL = 4,
     BR_CARD_STATE_TUTORIAL_MESSAGE = 0x5,
     BR_CARD_STATE_TUTORIAL_POPUP = 0x6,
     BR_CARD_STATE_WAIT_CARD_READY = 0x7,
@@ -25,24 +25,24 @@ typedef enum BrCardState
     BR_CARD_STATE_WAIT_DOUBLE_MESSAGE = 0x14,
     BR_CARD_STATE_DOUBLE_CHOICE = 0x15,
     BR_CARD_STATE_REWARD = 0x16,
-    BR_CARD_STATE_REWARD_DONE = 0x17, // Provisional name: the trace reaches this between the reward and the reset; the exact boundary is not established.
+    BR_CARD_STATE_REWARD_DONE = 0x17,
     BR_CARD_STATE_CURSE_WARNING = 0x18,
-    BR_CARD_STATE_DELAY_SELECTION = 0xa, // Provisional name: Observed skip path bypasses delay; reshuffle acceptance not captured.
-    BR_CARD_STATE_WAIT_RESHUFFLE_EXIT = 0x19, // Provisional name: Observed skip path bypasses delay; reshuffle acceptance not captured.
+    BR_CARD_STATE_START_SELECTION = 0xa,
+    BR_CARD_STATE_WAIT_RESHUFFLE_EXIT = 0x19,
 } BrCardState;
 
 /* BrCardWork.flags: the r2 shuffle traces record loading, fading and the card-pick window. */
 #define BR_CARD_FLAG_ACTIVE 0x0001u
-#define BR_CARD_FLAG_SHUFFLING 0x0020u // Provisional name: the meaning is inferred from the start and pick timings.
+#define BR_CARD_FLAG_SHUFFLING 0x0020u
 #define BR_CARD_FLAG_PICKED_MESSAGE 0x0040u
 #define BR_CARD_FLAG_LOADING 0x0080u
 #define BR_CARD_FLAG_FADING_OUT 0x0100u
 #define BR_CARD_FLAG_DOUBLE_DRAW 0x0200u
-#define BR_CARD_FLAG_SHORTEN_REAPER 0x1000u // Provisional name: sflRootEndShuffle sets FLG_FIELD_SHORTEN_REAPER_LIMIT, but the card that triggered it was not identified.
+#define BR_CARD_FLAG_SHORTEN_REAPER 0x1000u
 
 typedef enum BrCardFlag
 {
-    BR_CARD_FLAG_FIRST_UPDATE = 0x2, // Provisional name: Potential one-update hold only; not sampled set.
+    BR_CARD_FLAG_FIRST_UPDATE = 0x2,
 } BrCardFlag;
 
 /* Battle-result task states observed in the r2 visit trace (not the shuffle task). */
@@ -51,11 +51,11 @@ typedef enum BrRootState
     BR_ROOT_STATE_WAIT_FADE_OUT = 0,
     BR_ROOT_STATE_PANEL_SLIDE = 1,
     BR_ROOT_STATE_WAIT_BEGIN_RESULT = 0x2,
-    BR_ROOT_STATE_ARCHIVES = 3, // Provisional name: the case waits for brResIsBaseArchiveLoading; the full scope of this state was not traced.
+    BR_ROOT_STATE_WAIT_SHUFFLE_AND_BASE_ARCHIVE = 3,
     BR_ROOT_STATE_WAIT_FIELD_PACKS = 0x4,
     BR_ROOT_STATE_REQUEST_HERO_ARCHIVE = 0x5,
-    BR_ROOT_STATE_REWARD_SHOWN = 6, // Provisional name: the trace enters this with brPanelSetRewards and brPanelStartSlideIn; the display boundary is uncertain.
-    BR_ROOT_STATE_REWARD_PHASE = 7, // Provisional name: the dispatcher advances several reward states; the scope of this one is uncertain.
+    BR_ROOT_STATE_WAIT_REWARD_PANEL_SLIDE = 6,
+    BR_ROOT_STATE_REWARD_PHASE = 7,
     BR_ROOT_STATE_HERO_LEVEL_UP = 0x8,
     BR_ROOT_STATE_FUUKA_SKILLS = 0x9,
     BR_ROOT_STATE_PERSONA_LEVEL_UP = 0xc,
@@ -124,10 +124,10 @@ typedef enum BrRootFlag
     BR_ROOT_FLAG_STOCK_EXPANDED = 0x40000,
     BR_ROOT_FLAG_LEVEL_PANEL_CREATED = 0x100000,
     BR_ROOT_FLAG_REWARD_PANEL_SHOWN = 0x200000,
-    BR_ROOT_FLAG_DEFER_STATE_ONCE = 0x40, // Provisional name: The early return is after subsystem updates; its timing relative to the two tasks is not traced.
-    BR_ROOT_FLAG_PERSONA_BACKDROP = 0x10000, // Provisional name: The backdrop appears on the persona path but its exact draw scope is unclear.
-    BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED = 0x80000, // Provisional name: The entrance latch is near an animation start; whether it marks the entire transition is unknown.
-    BR_ROOT_FLAG_PANEL_DRAW_TASK_1 = 0x400000, // Provisional name: The observed branch chooses draw task, but its ordering relative to the level-up display is unverified.
+    BR_ROOT_FLAG_DEFER_STATE_ONCE = 0x40,
+    BR_ROOT_FLAG_PERSONA_BACKDROP = 0x10000,
+    BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED = 0x80000,
+    BR_ROOT_FLAG_PANEL_DRAW_TASK_1 = 0x400000,
 } BrRootFlag;
 
 /* BrRootWork requestFlags and completedFlags, distinct from BrRes.loadMask. */
@@ -156,8 +156,8 @@ typedef enum BrPersonaPhase
     BR_PERSONA_PHASE_WAIT_PORTRAIT = 4,
     BR_PERSONA_PHASE_START_LEVEL_MESSAGE = 5,
     BR_PERSONA_PHASE_WAIT_SEQUENCE = 6,
-    BR_PERSONA_PHASE_WAIT_FADE_OUT = 0x2, // Provisional name: Handlers identify phases; exact fade semantics and repeated start not observed.
-    BR_PERSONA_PHASE_WAIT_CLOSE_FADE = 0x7, // Provisional name: Handlers identify phases; exact fade semantics and repeated start not observed.
+    BR_PERSONA_PHASE_WAIT_FADE_OUT = 0x2,
+    BR_PERSONA_PHASE_WAIT_CLOSE_FADE = 0x7,
 } BrPersonaPhase;
 
 typedef enum BrpBirthFlag
@@ -170,7 +170,7 @@ typedef enum BrpBirthFlag
     BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_2 = 0x40,
     BRP_BIRTH_FLAG_HAS_MODEL_TASK = 0x80,
     BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_3 = 0x100,
-    BRP_BIRTH_FLAG_HAS_EFFECT_1 = 0x20, // Provisional name: Object indices certain but effect visuals and ready-bit lifetime unobserved.
+    BRP_BIRTH_FLAG_HAS_EFFECT_1 = 0x20,
 } BrpBirthFlag;
 
 typedef enum BrpBirthState
@@ -181,9 +181,9 @@ typedef enum BrpBirthState
     BRP_BIRTH_STATE_WAIT_PERSONA_EFFECT = 5,
     BRP_BIRTH_STATE_FADE_CARD_OUT = 6,
     BRP_BIRTH_STATE_WAIT_COMBINE_MESSAGES = 10,
-    BRP_BIRTH_STATE_HOLD_RESULT = 0x7, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
-    BRP_BIRTH_STATE_EXIT = 0x8, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
-    BRP_BIRTH_STATE_ARRIVAL_MESSAGE = 0xb, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
+    BRP_BIRTH_STATE_HOLD_RESULT = 0x7,
+    BRP_BIRTH_STATE_EXIT = 0x8,
+    BRP_BIRTH_STATE_ARRIVAL_MESSAGE = 0xb,
 } BrpBirthState;
 
 typedef enum BrpParamFlag
@@ -199,26 +199,26 @@ typedef enum BrpParamFlag
 
 typedef enum BrItemFlag
 {
-    BR_ITEM_FLAG_ACTIVE = 0x1, // Provisional name: Exact background vs entire panel scope unknown.
-    BR_ITEM_FLAG_TRANSITIONING = 0x2, // Provisional name: Exact background vs entire panel scope unknown.
+    BR_ITEM_FLAG_ACTIVE = 0x1,
+    BR_ITEM_FLAG_TRANSITIONING = 0x2,
 } BrItemFlag;
 
 typedef enum BrLastLevelPhase
 {
-    BR_LAST_LEVEL_HERO = 0x2, // Provisional name: Priority implies last rather than next; fade sequence unobserved.
-    BR_LAST_LEVEL_PERSONA = 0x3, // Provisional name: Priority implies last rather than next; fade sequence unobserved.
+    BR_LAST_LEVEL_HERO = 0x2,
+    BR_LAST_LEVEL_PERSONA = 0x3,
 } BrLastLevelPhase;
 
 typedef enum SflBuildPersonaFlag
 {
-    SFL_BUILD_PERSONA_LEVEL_LOCKED = 0x1, // Provisional name: Transition marker meaning on special card not traced.
-    SFL_BUILD_PERSONA_TRANSITION_PENDING = 0x2, // Provisional name: Transition marker meaning on special card not traced.
+    SFL_BUILD_PERSONA_LEVEL_LOCKED = 0x1,
+    SFL_BUILD_PERSONA_RANGE_CARD = 0x2,
 } SflBuildPersonaFlag;
 
 typedef enum SflShufflePick
 {
-    SFL_PICK_OPEN_GROUP = 0x2, // Provisional name: Names follow queued command; not script opcodes.
-    SFL_PICK_SHUFFLE = 0x3, // Provisional name: Names follow queued command; not script opcodes.
+    SFL_PICK_OPEN_GROUP = 0x2,
+    SFL_PICK_SHUFFLE = 0x3,
 } SflShufflePick;
 
 #endif

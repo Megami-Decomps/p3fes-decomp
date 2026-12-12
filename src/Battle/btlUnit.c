@@ -45,12 +45,10 @@ typedef struct BtlUnitPacketReturnToIdleAnim
     u8 unkData[0x02];
 } BtlUnitPacketReturnToIdleAnim;
 extern const u8 gBtlUnitAnimIndexTable[3][26];
-// Provisional name: 'hit frames' is the reading of rising frame numbers per part, only charId 4 uses the table and its length is taken from that one use
-extern const u8 gBtlAttackPartHitFrames[];
+extern const u8 gBtlMitsuruAttackHitFrames[];
 /* Three s16 entries for ids 4..6: btlUnitAnimCategory returns -1 for every other id and btlUnitGetAttackPartCount returns before the table read in that case,
  * so 0x9830 is the first element that can be read. Small data, which is why retail reaches it with `addiu $v0,$gp,-0x67d8`. */
-// Provisional name: the three s16 are read as part counts from the one use, and 'charId 4' only says which character takes this table
-extern s16 gBtlAttackPartCountsCharId4[3];
+extern s16 gBtlMitsuruAttackPartCounts[3];
 typedef struct BtlUnitPacketResource
 {
     BtlUnit* unit;
@@ -101,11 +99,11 @@ typedef struct BtlUnitPacketBackstep
 } BtlUnitPacketBackstep;
 
 void btlPacketResetUnit(BtlUnit* unit);
-u32 btlBossGetUnitPositionOverride(BtlUnit* unit, RwV3d* target);
+u32 btlBossTryOverrideFocusPositionStub(BtlUnit* unit, RwV3d* target);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
 s16 btlUnitGetAnimIndex(BtlUnit* unit, u16 id);
 s16 btlUnitGetModelAnimFrameCount(BtlUnit* unit, u16 id, f32 scale);
-f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode);
+f32 btlBossGetAnimReachTargetOffset(const BtlUnit* actor, const BtlUnit* target, u16 mode);
 u32 btlUnitUpdateBackstepPacket(void* work);
 u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
@@ -328,7 +326,7 @@ void btlUnitGetHomeAndFocus(BtlUnit* unit, RwV3d* outGridPos, RtQuat* outFacing,
             btlUnitGetGroupBounds(UNIT_GENUS_MASK_EC, 1, &target, 0, 0, 1);
             break;
         case UNIT_GENUS_EC:
-            if (btlBossGetUnitPositionOverride(unit, &target) != 1)
+            if (btlBossTryOverrideFocusPositionStub(unit, &target) != 1)
             {
                 btlUnitGetGridSphereCenter(gBtl->actionList.head->unit, &target);
             }
@@ -667,7 +665,6 @@ void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* o
     outPosition->z = transformed.z + unit->pos.z;
 }
 
-// Provisional name: runev2 bt1: ran in 3 fights (bt1-attack 2734, the flip the ATTACK_DOWN_P camera starts; bt1-fnight 3236 / 3602) with (unit, target, out); the body's only caller in the tree is btlFormationUpdateMovePacket (btlFormation.c:720, the formation move packet); role of animation 9 (what its geometry sphere is) was not shown
 // FUN_00280390
 void btlUnitGetGeometry9CenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* out)
 {
@@ -1073,7 +1070,7 @@ f32 btlUnitGetAnimReach(BtlUnit* unit, BtlUnit* target, u16 id)
     {
         animInfo = unit->animations;
         offset = unit->scale * animInfo[animId].reachOffset;
-        targetOffset = btlBossGetCameraMargin(unit, target, id);
+        targetOffset = btlBossGetAnimReachTargetOffset(unit, target, id);
         if (targetOffset >= 0.0f)
         {
             offset += targetOffset;
@@ -1777,7 +1774,7 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
         if (model->animSlots[0].anim.isAnimEnd == 1) {
             s16 next = unit->idleAnimId;
             if (next != btlUnitGetCurrentAnimId(unit)) {
-                s16 override = btlBossGetStateAnimation(unit, &unit->animFlags);
+                s16 override = btlBossGetIdleBlendOverride(unit, &unit->animFlags);
                 u16 blend;
                 if (override != -1) {
                     blend = override;
@@ -2303,7 +2300,7 @@ s16 btlUnitGetAttackPartCount(BtlUnit* unit, u16 id)
         return gBtlPlayerActorRecords[weaponType].anim[category].first;
     }
     case 4:
-        return gBtlAttackPartCountsCharId4[id - 4];
+        return gBtlMitsuruAttackPartCounts[id - 4];
     default:
         return gBtlPartyActorRecords[charId].anim[category].first;
     }
@@ -2340,9 +2337,8 @@ s16 btlUnitGetAttackPartInterval(BtlUnit* unit, u16 id)
     return gBtlPartyActorRecords[charId].anim[category].second;
 }
 
-// Provisional name: runev2 bt2-attack: the table at 0x6932e0 was dumped from the running game (8 bytes per animation; anims 4..6 = u16 {6, 18, 27, 27}, {11, 27, 31, 35}, {18, 18, 18, 18}: increasing hit frames per part); all 7 calls were with the hero / Shadows and returned NULL (charId != 4), so the non-NULL path and the caller's use of hitTiming[part] were not seen
 // FUN_00283FE0
-const void* btlUnitGetAttackPartHitFrames(BtlUnit* unit, u32 id)
+const void* btlUnitGetMitsuruAttackHitFrames(BtlUnit* unit, u32 id)
 {
     if (unit->genus == UNIT_GENUS_EC)
     {
@@ -2352,7 +2348,7 @@ const void* btlUnitGetAttackPartHitFrames(BtlUnit* unit, u32 id)
     switch (unit->charId)
     {
         case PC_MITSURU:
-            return gBtlAttackPartHitFrames + ((id & 0xffff) - 4) * 8;
+            return gBtlMitsuruAttackHitFrames + ((id & 0xffff) - 4) * 8;
 
         default:
             return NULL;
@@ -3658,7 +3654,7 @@ u32 btlUnitUpdateShowWeaponsPacket(void* work)
         if ((m = mdl)->attachedWpns[i].flags & (1 << 0) &&
             m->attachedWpns[i].wpnMdl != NULL)
         {
-            if (mdlAttachedWpnIsLoaded(unit->mdl, i))
+            if (mdlPollAttachedWpnReady(unit->mdl, i))
             {
                 (m = unit->mdl)->attachedWpns[i].wpnMdl->flags &= ~(1 << 1);
             }
@@ -3738,7 +3734,7 @@ u32 btlUnitUpdateHideWeaponsPacket(void* work)
         if ((m = mdl)->attachedWpns[i].flags & (1 << 0) &&
             m->attachedWpns[i].wpnMdl != NULL)
         {
-            if (mdlAttachedWpnIsLoaded(unit->mdl, i))
+            if (mdlPollAttachedWpnReady(unit->mdl, i))
             {
                 (m = unit->mdl)->attachedWpns[i].wpnMdl->flags |= (1 << 1);
             }
@@ -4424,7 +4420,7 @@ void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode)
 
         case BTLUNIT_MODEL_FULL_SHADOW:
             mdlDisableFullShadow(unit->mdl);
-            unit->mdl->shadowFlags &= 0xe2;
+            unit->mdl->shadowFlags &= (u8)~(MDL_SHADOW_FLAG_PRIMARY_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN | MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA | MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP);
             break;
 
         case BTLUNIT_MODEL_SPECIAL_TRANSPARENCY:
@@ -4435,7 +4431,7 @@ void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode)
             mdlLookAtSetBlendRotFactor(unit->mdl, 0.2f);
             mdlLookAtSetMaxAngles(unit->mdl, 70.0f, 80.0f);
             mdlLookAtRequestSnap(unit->mdl);
-            mdlLookAtDisableTarget(unit->mdl);
+            mdlLookAtRequestReturnToPose(unit->mdl);
             flags = mdlLookAtGetFlags(unit->mdl);
             mdlLookAtSetFlags(unit->mdl, flags & ~0x2000);
             flags = mdlLookAtGetFlags(unit->mdl);
@@ -4479,19 +4475,19 @@ void btlUnitUpdateLookAt(BtlUnit* unit)
             break;
         case 16:
             if (mdlLookAtIsActive(unit->mdl)) {
-                mdlLookAtDisableTarget(unit->mdl);
+                mdlLookAtRequestReturnToPose(unit->mdl);
             }
             return;
         default:
             if (mdlLookAtIsActive(unit->mdl)) {
                 mdlLookAtRequestSnap(unit->mdl);
-                mdlLookAtDisableTarget(unit->mdl);
+                mdlLookAtRequestReturnToPose(unit->mdl);
             }
             return;
     }
     if (unit->lookAtMode != 0 &&
         unit->mdl->animSlots[0].anim.blendFactor >= 1.0f &&
-        !(mdlLookAtGetFlags(unit->mdl) & MDLLOOKAT_FLAG_SNAP))
+        !(mdlLookAtGetFlags(unit->mdl) & MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE))
     {
         switch (unit->lookAtMode)
         {
@@ -4517,7 +4513,7 @@ void btlUnitUpdateLookAt(BtlUnit* unit)
                     }
                     else
                     {
-                        mdlLookAtDisableTarget(unit->mdl);
+                        mdlLookAtRequestReturnToPose(unit->mdl);
                         unit->lookAtTargetId = 0;
                     }
                 }
@@ -4547,7 +4543,7 @@ void btlUnitDisableLookAt(BtlUnit* unit)
         (result = mdlLookAtIsActive(unit->mdl)) != 0)
     {
         mdlLookAtRequestSnap(unit->mdl);
-        mdlLookAtDisableTarget(unit->mdl);
+        mdlLookAtRequestReturnToPose(unit->mdl);
     }
 }
 
@@ -4934,7 +4930,7 @@ u32 btlUnitUpdateLookAtDeactivatePacket(void* work)
                 {
                     mdlLookAtSetBlendRotFactor(curr->mdl, sBtlUnitLookAtBlendRot);
                     mdlLookAtSetMaxAngles(curr->mdl, 70.0f, 75.0f);
-                    mdlLookAtDisableTarget(curr->mdl);
+                    mdlLookAtRequestReturnToPose(curr->mdl);
 
                     curr->lookAtMode = BTLUNIT_LOOKAT_MODE_NONE;
                 }
@@ -4954,7 +4950,7 @@ u32 btlUnitUpdateLookAtDeactivatePacket(void* work)
                 {
                     mdlLookAtSetBlendRotFactor(curr->mdl, sBtlUnitLookAtBlendRot);
                     mdlLookAtSetMaxAngles(curr->mdl, 70.0f, 75.0f);
-                    mdlLookAtDisableTarget(curr->mdl);
+                    mdlLookAtRequestReturnToPose(curr->mdl);
 
                     curr->lookAtMode = BTLUNIT_LOOKAT_MODE_NONE;
                 }
@@ -4970,7 +4966,7 @@ u32 btlUnitUpdateLookAtDeactivatePacket(void* work)
         {
             mdlLookAtSetBlendRotFactor(unit->mdl, sBtlUnitLookAtBlendRot);
             mdlLookAtSetMaxAngles(unit->mdl, 70.0f, 75.0f);
-            mdlLookAtDisableTarget(unit->mdl);
+            mdlLookAtRequestReturnToPose(unit->mdl);
 
             unit->lookAtMode = BTLUNIT_LOOKAT_MODE_NONE;
         }

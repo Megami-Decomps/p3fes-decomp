@@ -30,7 +30,7 @@ typedef struct FldUnitMdl
 typedef struct FldUnitSavedState
 {
     s8 targetPc;                // 0x198 in FldUnit (retail loads it signed). Party slot the enemy was following: Y_StParts_SaveThinkStates saves YUnitCtlWork.targetPc here and Y_StParts_CreateEneThinkProcTask restores it
-    u8 packedSpawnParams;       // 0x199. Two four-bit spawn parameters
+    u8 packedRouteCell;       // 0x199. Grid cell address startX + 16 * startY (X in the low nibble, Y in the high); Y_StParts unpacks it as the path start
     s8 mode;                    // 0x19a
     s8 wasPcMode5;              // 0x19b. Set when saving a PC in mode 5
     s8 paused;                  // 0x19c. Paused when saved: YUnitWork.paused (party) or YUnitCtlWork.paused (enemy) was 1 (Y_StParts_SaveThinkStates); restored by Y_Misc_CreateNpcThinkProcTask / Y_StParts_CreateEneThinkProcTask
@@ -66,7 +66,7 @@ typedef struct FldUnit
 {
     RwMatrix matBeforeBtl;       // 0x00. Saved matrix before entering a battle
     u8 unkData1[0x04];
-    s32 ownsModel;                   // 0x44 // Provisional name: one consumer only (Destroy): 1 reads as 'no longer held by the PC model cache', so ownsModel is the effect of the flag, not a name seen in the code
+    s32 freeModelOnDestroy;                   // 0x44
     DatUnitGenusBase* genusBase; // 0x48. Either 'DatUnitPc' or 'DatUnitEc'
     BtlEncountTable* encount;    // 0x4c
     Model* mdl;                  // 0x50
@@ -77,7 +77,7 @@ typedef struct FldUnit
     KwlnTask* moverTask;          // 0x170. Collision mover task (K_FldFrame_CreateCollisMoverTask on resrc); the task argument of K_FldFrame_ClearMovePoints / AddMovePoint / SetMoverUpdateMode
     KwlnTask* iconTask;           // 0x174. Field icon draw task (K_Support_CreateFieldIconDrawTask), attached to the model and shown/positioned by K_Support_SetFieldIconModel / K_Support_SetFieldIconVisible / K_Support_ProjectFieldIcon
     KwlnTask* materialAnimTask;   // 0x178. Enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask, enemy kind 2 only)
-    struct KwlnTask* markerTask;    // 0x17c. Sprite/effect task marker // Provisional name: nothing in the recovered code stores a task there, so markerTask names the intent of the poll (the function rows are named ...MarkerTasksDone); the earlier proposal fadeTask was dropped for that reason
+    struct KwlnTask* markerTask;    // 0x17c. Sprite/effect task marker // Provisional name: no nonzero producer identifies FldUnit's task as a marker
     KwlnTask* badstatTask;        // 0x180. Bad status control task of a party unit (K_FldUnit_CreateBadstatCtlTask); its workData is a FldUnitStatusWork
     s32 aiLevel;                  // 0x184. Level the field AI compares: a party unit's Persona level (datPersonaGetLevelByPcId, raised when it levels up), an enemy unit's mean member level (1000 for enemyKind 3 and the Reaper); K_FldEvent_WillEnemyEngage compares them
     s32 lastLevel;                  // 0x188
@@ -90,7 +90,7 @@ typedef struct FldUnit
     u16 wpnAnimId[5];            // 0x19e. Animation id of each attached weapon model
     u16 charId;                  // 0x1a8
     u16 heldItemId;              // 0x1aa. Item the unit picked up last
-    u16 heldItemAmount;          // 0x1ac
+    u16 heldItemFlags;           // 0x1ac. Flags copied from the last opened treasure box (collision work +7)
     u8 unkData5[0x02];
     HCdvd* scrCdvd;              // 0x1b0
     void* scrMemory;             // 0x1b4. Copy of the unit's script file (RwCalloc(fileSize) + memcpy of scrCdvd's file memory, freed with the unit); the script memory handed to scrCreateTaskFromScriptMemory / scrCreateTaskFromHeader
@@ -114,7 +114,7 @@ typedef struct FldReaperWork
     s32 halted;    // 0x08. The scripted-sequence twin of `paused`, written only by K_FldUnit_SetEnemyPopHalted
     s32 limit;     // 0x0c. Time limit in seconds (0: no limit)
     u32 elapsed;   // 0x10. Frames elapsed
-    s32 spawned;   // 0x14
+    s32 spawnAttempts;   // 0x14. Reaper spawn attempts (timed path and the immediate spawn path), not a live-unit count
 } FldReaperWork;
 
 // 12 bytes. Task data of the enemy material animation task (K_FldUnit_CreateEnemyMaterialAnimTask)

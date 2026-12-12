@@ -17,15 +17,15 @@ typedef struct BtlTarget
     u8 pad_0031;
     u16 targetedCount;              // 0x32
     u16 commandId;                  // 0x34. Current command in target mode (attack, skills, ...). See enum 'BtlCommandId'
-    u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetSkillCardSkillId(itemId); the item itself is in itemId)
+    u16 specificId;                 // 0x36. Id depending on the current command: the skill id for the attack, skill and item commands (for the item command it is the skill of the item card, datCalcGetConsumableSkillId(itemId); the item itself is in itemId)
     u16 itemId;                     // 0x38. Item id of the item command (the menu stores selectedEntry + 0xfa1, the AI script its parameter); specificId then holds the item's skill. The action's record packet (btlTargetUpdateCommandCostPacket) takes one of this item from the inventory
     u16 originalSpecificId;          // 0x3a
     u16 personaId;                  // 0x3c. Persona id for the persona command (the command result's value2; passed to btlUnitInitPersona)
     u16 summonIds[3];               // 0x3e. Unit ids the summon action creates, up to three, 0 ends the list (btlActionUpdateStateSummon)
     u16 oldCommandId;               // 0x44. See enum 'BtlCommandId'
     u16 oldSpecificId;              // 0x46
-    u16 rewardPersonaId;            // 0x48
-    u8 rewardPersonaChance;         // 0x4a
+    u16 dropOverrideItemId;            // 0x48
+    u8 dropOverrideChance;         // 0x4a
     u8 pad_004b;
     struct KwlnTask* procedureTask; // 0x4c. Task of the running action procedure
 } BtlTarget;
@@ -36,7 +36,7 @@ typedef struct BtlTargetResult
     s32 spDelta;
     u32 statusFlags;
     u32 otherStatusFlags;
-    u32 baseValue;         /* 0x10. On the skill path this carries the applied buff mask or zero, not base damage. */
+    u32 buffMask;         /* 0x10. On the skill path this carries the applied buff mask or zero, not base damage. */
     s16 drainHp;           /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd), healed to the user by the Skill state after the hit. s16: retail reads it with lh (0x00293dac, 0x00293e00) */
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
@@ -51,9 +51,9 @@ typedef enum
     BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN = 0x2,
     BTL_RESULT_FLAG_ATTACKER_STUMBLES = 0x4, // The attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP
     BTL_RESULT_FLAG_ALL_OUT = 0x8,           // An All-Out attack (skill effect kind 16)
-    BTL_RESULT_FLAG_ENDURE = 0x10,           // The target survives a lethal hit (datCalcRollInstantKillGuard)
+    BTL_RESULT_FLAG_ENDURE = 0x10,           // The target survives a lethal hit (datCalcResolveLethalHitGuard)
     BTL_RESULT_FLAG_TRAFURI = 0x20,          // Trafuri (BtlSkillData.specialRule 6)
-    BTL_RESULT_FLAG_NO_HP_CHECK_SKILL = 0x40,
+    BTL_RESULT_FLAG_USER_HP_SACRIFICE = 0x40, // Copied from BTL_SKILL_FLAG_USER_HP_SACRIFICE: btlAction queues the self result (PC 1 HP, otherwise DEAD)
     BTL_RESULT_FLAG_GIGA_SPARK = 0x80,       // Giga Spark (specialRule 9)
     BTL_RESULT_FLAG_PRIMAL_DARKNESS = 0x100, // Primal Darkness
     BTL_RESULT_FLAG_DARK_EMBRACE = 0x200,    // Dark Embrace
@@ -132,7 +132,7 @@ u16 btlTargetGetOpeningSide(void);
 
 f32 btlTargetGetHorizontalDistance(const RwV3d* from, const RwV3d* to);
 u32 btlSkillIsPhysical(s16 skillId);
-u32 btlActionHasNoTargetClass(BtlAction* action);
+u32 btlActionUsesSingleTargetKind(BtlAction* action);
 void btlTargetCalcActionResults(BtlAction* action);
 f32 btlTargetPointLineDistance(RwV2d* a, RwV2d* b, RwV2d* point, RwV2d* projected);
 struct RtQuat;
@@ -167,7 +167,7 @@ u32 btlScrCmdEnableRushToggle(void);
 u32 btlScrCmdDisableRushToggle(void);
 u32 btlScrCmdShowPartyPanels(void);
 u32 btlScrCmdHidePartyPanels(void);
-s32 btlScrCmdIsPlayingActionUnit(void);
+s32 btlScrCmdPlayingActorMatchesCharId(void);
 u32 btlTargetAIPickAction(void);
 s32 btlScrCmd_AI_RND(void);
 u32 btlScrCmdGetScriptVar(void);

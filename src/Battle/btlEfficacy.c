@@ -41,8 +41,7 @@
 void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern BtlTargetEffectFn gBtlSoundEventSelectors[];
-extern void fclMiscSetDoneFlag(void);
-extern void fclMiscPruneRequests(void);
+extern void fclMiscPruneAssistLists(void);
 extern void fclMiscCancelActiveMessage(void);
 extern void fclMiscCloseActiveHandle(void);
 typedef u8 undefined1;
@@ -142,6 +141,7 @@ typedef struct FormationLoadWork {
 #include "h_pad.h"
 #include "Battle/btlBossElizabeth.h"
 #include "Event/Fcl/fclMiscTypes.h"
+#include "Event/Fcl/fclMisc.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 enum
 {
@@ -330,12 +330,12 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 gBtl->result.baseExperience += amount;
 
                 personaId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);
-                if ((outFlag != 1) && (action->target.rewardPersonaId != 0))
+                if ((outFlag != 1) && (action->target.dropOverrideItemId != 0))
                 {
                     u8 roll = datCalcRand(DATCALC_RAND_PERCENT);
 
-                    if (roll < action->target.rewardPersonaChance)
-                        personaId = action->target.rewardPersonaId;
+                    if (roll < action->target.dropOverrideChance)
+                        personaId = action->target.dropOverrideItemId;
                 }
                 if (personaId != 0)
                 {
@@ -343,7 +343,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                     found = 0;
                     for (i = 0; i < 3; i++)
                     {
-                        if (gBtl->result.rewards[i].personaId != personaId)
+                        if (gBtl->result.rewards[i].dropItemId != personaId)
                             continue;
                         gBtl->result.rewards[i].count++;
                         found = 1;
@@ -353,9 +353,9 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                     {
                         for (i = 0; i < 3; i++)
                         {
-                            if (gBtl->result.rewards[i].personaId == 0)
+                            if (gBtl->result.rewards[i].dropItemId == 0)
                             {
-                                gBtl->result.rewards[i].personaId = personaId;
+                                gBtl->result.rewards[i].dropItemId = personaId;
                                 gBtl->result.rewards[i].count = 1;
                                 gBtl->result.rewardCount = i + 1;
                                 break;
@@ -363,7 +363,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                         }
                     }
                 }
-                if ((gBtlEnemyDataTable[unit->charId].flags & BTL_ENEMY_FLAG_TREASURE) != 0)
+                if ((gBtlEnemyDataTable[unit->charId].flags & BTLENEMY_FLAG_TREASURE) != 0)
                     gBtl->result.flags |= 2;
                 switch (unit->datUnit->id)
                 {
@@ -390,7 +390,7 @@ void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode)
     btlBossRegisterVoiceScene(action, mode);
     if (mode == 1)
     {
-        if (action->skillId != SKILL_HOMUNCULUS)
+        if (action->endureSkillId != SKILL_HOMUNCULUS)
         {
             datCalcSetHp(unit->datUnit, 1);
         }
@@ -456,8 +456,8 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
         datCalcSetBadStatus(unit->datUnit, work->result.statusFlags);
         datCalcClearBadStatus(unit->datUnit, work->result.otherStatusFlags);
     }
-    if (work->result.baseValue != 0)
-        datCalcAddBuffLevelsByMask(unit->datUnit, work->result.baseValue, 1);
+    if (work->result.buffMask != 0)
+        datCalcAddBuffLevelsByMask(unit->datUnit, work->result.buffMask, 1);
 
     {
         u32 currentDead = datCalcIsDead(unit->datUnit, 0);
@@ -467,7 +467,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
             {
                 gBtl->killCount++;
                 if ((work->result.flags & BTL_RESULT_FLAG_ALL_OUT) != 0)
-                    gBtl->weaknessKillCount++;
+                    gBtl->allOutKillCount++;
                 {
                     u32 level = datCalcGetLevel(unit->datUnit);
                     gBtl->result.levelSum += level;
@@ -481,7 +481,7 @@ u32 btlTargetUpdateResultPacket(void *packetWork)
                 if (gBtl->actionList.head == action)
                 {
                     H_Pad_StartRumblePattern(0x19, 0x96, 0x19, 0);
-                    btlSoundRequestRecord(action, BTLSOUND_EVENT_LEADER_DOWN, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
+                    btlSoundRequestRecord(action, BTLSOUND_EVENT_LEADER_DEATH, ((work->result.statusFlags & UNIT_BADSTATUS_DEAD) != 0), 0, 2);
                 }
                 else
                     btlSoundRequestRecord(action, BTLSOUND_EVENT_PARTY_DEATH, 0, 0, 0);
@@ -997,9 +997,8 @@ s32 btlEfficacyGetResultIndexOnReinforcePick(u32 first, s32 second)
     }
 }
 
-// Provisional name: Nobody passes event 8 to btlSoundRequestRecord in the tree (the Analyze menu calls 0x002db9f0 directly with the same two records), so the selector's own trigger is open; "Unavailable" paraphrases the retail log "analyze : OFF"
 // FUN_002d8a80
-s32 btlEfficacyGetResultIndexForAnalyzeUnavailable(void)
+s32 btlEfficacyGetResultIndexForEvent8(void)
 {
     s32 result;
     switch (gBtl->startInfo.enmUnits->encountId)
@@ -1014,7 +1013,6 @@ s32 btlEfficacyGetResultIndexForAnalyzeUnavailable(void)
     return result;
 }
 
-// Provisional name: what sound event 9 requests (nothing in the tree passes 9 to btlSoundRequestRecord) and what records 0x83 and 0x84 are
 // FUN_002d8ac0
 s32 btlEfficacyGetResultIndexForEvent9(void)
 {
@@ -1192,7 +1190,7 @@ s32 btlEfficacyGetResultIndexForConditionTired(BtlAction* action)
  * the result), else 0xe9 for either action flag in 0x1800, else 0xe7 if Fuuka's event flag is set or 0xe6 if
  * clear. */
 // FUN_002d8e80
-s32 btlEfficacyGetResultIndexOnLeaderDown(BtlAction* action, s32 mode)
+s32 btlEfficacyGetResultIndexOnLeaderDeath(BtlAction* action, s32 mode)
 {
     s32 result;
 
@@ -2151,7 +2149,7 @@ s32 btlEfficacyGetResultIndexOnKnockDown(BtlAction* action, u32 flags)
 
 
 
-/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeActionId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
 
 
 
@@ -2287,7 +2285,6 @@ typedef struct BtlVoiceCandidate {
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick a random idle party remark when the command menu opens. */
-// Provisional name: runev2 (bt2-attack / visit, bt1-wheel): the selector of sound event 0x1d runs each time the hero's next command menu is about to open (4 observed draws) and returned -1 (no remark) every time, so the random pick among idle remarks is not witnessed
 // FUN_002D9D70
 s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
 {
@@ -2329,7 +2326,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
                     list[count].voiceId = 0x18f;
                     list[count].charId = unit->charId;
                     count++;
-                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DIZZY) != 0) {
+                } else if (datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_PANIC) != 0) {
                     list[count].voiceId = 0x19a;
                     list[count].charId = unit->charId;
                     count++;
@@ -2447,7 +2444,7 @@ s32 btlEfficacyGetResultIndexOnCommandIdle(BtlAction* action)
     }
     hasFlag = 0;
     for (enemy = gBtl->unitLists[UNIT_GENUS_EC].head; enemy != NULL; enemy = enemy->next) {
-        if ((gBtlEnemyDataTable[enemy->charId].flags & BTL_ENEMY_FLAG_TREASURE) != 0) {
+        if ((gBtlEnemyDataTable[enemy->charId].flags & BTLENEMY_FLAG_TREASURE) != 0) {
             hasFlag = 1;
         }
     }
@@ -3104,9 +3101,8 @@ BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
     return packet;
 }
 
-// Provisional name: 'Empty': the packet's creator is btlTargetCreateEmptyPacket; the update only stops the sound record
 // FUN_002DB860
-u32 btlTargetUpdateEmptyPacket(void* work)
+u32 btlTargetUpdateStopSoundRecordPacket(void* work)
 {
     btlSoundStopRecord();
     return 1;
@@ -3116,7 +3112,7 @@ u32 btlTargetUpdateEmptyPacket(void* work)
 BtlPacket* btlTargetCreateEmptyPacket(void)
 {
     BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_EMPTY, 0);
-    packet->updateFunc = btlTargetUpdateEmptyPacket;
+    packet->updateFunc = btlTargetUpdateStopSoundRecordPacket;
     return packet;
 }
 
@@ -3197,7 +3193,7 @@ u32 btlSoundIsRecordPlaying(void)
 // FUN_002dba80
 void btlSoundStopRecord(void)
 {
-    fclMiscPruneRequests();
+    fclMiscPruneAssistLists();
     fclMiscCancelActiveMessage();
     gBtl->soundRecordState = 0;
     gBtl->soundRecordFlags &= (u16)~1;
@@ -3206,7 +3202,7 @@ void btlSoundStopRecord(void)
 // FUN_002dbac0
 void btlSoundCloseRecord(void)
 {
-    fclMiscPruneRequests();
+    fclMiscPruneAssistLists();
     fclMiscCloseActiveHandle();
     gBtl->soundRecordState = 0;
     gBtl->soundRecordFlags &= (u16)~1;

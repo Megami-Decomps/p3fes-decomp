@@ -17,9 +17,9 @@ void fclBankManagerCloseAllAndFlush(void);
 
 /* Font list setters used on the lists built for window text. */
 void frFontSetListMode(FrFontLineLayout* list, u8 revealSpeed);
-void frFontSetListRevealStep(FrFontLineLayout* list, s16 nodeId);
+void frFontSetListRevealThreshold(FrFontLineLayout* list, s16 nodeId);
 void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
-s32 frFontListIsFinished(FrFontLineLayout* list);
+s32 frFontPollFinishedGlyphCount(FrFontLineLayout* list);
 void frFontSetListPalette(FrFontLineLayout* line, u8 palette);
 const char* datGetItemName(s16 id, s16 rank);
 

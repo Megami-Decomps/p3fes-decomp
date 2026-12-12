@@ -39,8 +39,8 @@ extern void brDataFindLearnRange(u8* entries, s32 capacity, s32 lowerBound, u8 r
 extern u16 brDataChooseShiftPersona();
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+extern void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+extern void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 extern DatPersonaWork* datPersonaGetHeroPersonaById(u16 personaId);
 extern s32 brpSeqCountSkillsToLearn(void);
 extern u32 brpSeqHasBirthReward(void);
@@ -286,7 +286,7 @@ void brpSeqUpdate(void)
                         nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
                         nmMesWindowSetCurrentString(1, text);
                         nmMesWindowRequestCurrentMessage(BRP_MSG_PARAMUP);
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 1);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, 1);
                     } else {
                         brpParamStartStatGainFade();
                         work->statStep = 1;
@@ -346,7 +346,7 @@ void brpSeqUpdate(void)
                     nmMesWindowSetCurrentString(0, gSkillNameTable[work->initialSkills[index]]);
                     nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL_Q);
                     nmMesWindowQueueCurrentChoice(BRP_MSG_RMSKILL_Q_YN);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     work->skillStep = 4;
                 } else {
                     if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) != 0) {
@@ -360,7 +360,7 @@ void brpSeqUpdate(void)
                         } else {
                             brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL && (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) != 0) {
                         if (work->skillCursorRow > 0) {
                             work->skillCursorRow--;
@@ -372,7 +372,7 @@ void brpSeqUpdate(void)
                         } else {
                             brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) != 0) {
                         if (work->skillCursorColumn < BRP_SKILL_COLUMN_NINTH_SKILL) {
                             work->skillCursorColumn++;
@@ -384,7 +384,7 @@ void brpSeqUpdate(void)
                         } else {
                             brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0) {
                         if (work->skillCursorColumn > 0) {
                             work->skillCursorColumn--;
@@ -396,7 +396,7 @@ void brpSeqUpdate(void)
                         } else {
                             brpParamSetCursor(work->skillCursorColumn, work->skillCursorRow);
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                     if (work->skillCursorColumn == BRP_SKILL_COLUMN_NINTH_SKILL) {
                         index = 8;
@@ -472,7 +472,7 @@ void brpSeqUpdate(void)
                             printf("shift %d\n", work->evolvePersonaId);
                             brpBirthCreate();
                             work->flags |= BRPSEQ_FLAG_BIRTH_SCENE;
-                            brpBirthStartPersona(work->evolvePersonaId);
+                            brpBirthStartPersonaShift(work->evolvePersonaId);
                             H_Fade_FadeOut();
                             H_Fade_SetType(HFADE_ANMAREA);
                             work->birthStep = 3;
@@ -498,7 +498,7 @@ void brpSeqUpdate(void)
                         break;
                     }
                     work->persona->flags &= 0xfffb;
-                    work->persona->flags &= 0xfff7;
+                    work->persona->flags &= (u16)~PERSONA_FLAG_HEART_ITEM_GIFT;
                 }
                 break;
             case 1:
@@ -584,13 +584,13 @@ void brpSeqUpdate(void)
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFTUP);
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
+                            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
                             break;
                         case 1:
                             nmMesWindowSetCurrentString(0, gSkillNameTable[work->oldSkillId]);
                             nmMesWindowSetCurrentString(1, gSkillNameTable[work->newSkillId]);
                             nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFTCHANGE);
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
+                            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_SHIFT);
                             break;
                         }
                         datPersonaResetSkill(work->persona, work->oldSkillId);
@@ -756,7 +756,7 @@ void brpSeqStartStatGains(void)
     nmMesWindowSetCurrentString(0, gStatNameStrings[work->firstStatIndex]);
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowRequestCurrentMessage(BRP_MSG_PARAMUP);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 1);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, 1);
     work->statStep = 0;
     work->state = BRPSEQ_STATE_STAT_GAINS;
 }
@@ -769,12 +769,11 @@ void brpSeqStartSkillLearn(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     brpParamStartSkillTimer();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
     work->skillStep = 0;
     work->state = BRPSEQ_STATE_SKILL_LEARN;
 }
 
-// Provisional name: The gift prompt is witnessed, but whether the same prompt starts a Persona shift is open.
 // FUN_00273c70
 void brpSeqStartBirthPrompt(void)
 {
@@ -790,7 +789,7 @@ void brpSeqStartBirthPrompt(void)
     nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT);
     nmMesWindowQueueCurrentChoice(BRP_MSG_SHIFT_YN);
     nmMesWindowSetCurrentDefaultChoice(0);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_PROMPT);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_PROMPT);
     work->birthStep = 0;
     work->state = BRPSEQ_STATE_BIRTH;
 }
@@ -882,7 +881,6 @@ void brpSeqCommitSkillList(void)
     }
 }
 #pragma pop
-// Provisional name: the birth / evolution step is read from the body and its callers (Adds the evolved persona to the hero's stock and copies the old ...), the function never ran in the traced routes
 // FUN_00274030
 void brpSeqAddEvolvedPersona(void)
 {
@@ -896,7 +894,7 @@ void brpSeqAddEvolvedPersona(void)
     K_ASSERT(current < (u16)datPersonaGetHeroStockCapacity(), 0x447);
     datPersonaAddHeroPersona(work->evolvePersonaId);
     currentPersona = datPersonaGetHeroPersonaById(work->personaId);
-    datPersonaCopyEvolutionBonusStats(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
+    datPersonaCopyEvolutionBonusToStats3(datPersonaGetHeroPersonaById(work->evolvePersonaId), currentPersona);
     work->flags &= ~BRPSEQ_FLAG_EVOLVE_PENDING;
 }
 
@@ -917,7 +915,7 @@ void brpSeqFinishSkillLearn(void)
         K_ASSERT(gBrpSeqWork != NULL, 0xb0);
         work = gBrpSeqWork;
         brpParamStartSkillTimer();
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_SKILL_LEARN);
         work->skillStep = 0;
         work->state = BRPSEQ_STATE_SKILL_LEARN;
     }
@@ -929,7 +927,6 @@ void brpSeqFinishSkillLearn(void)
 #pragma opt_loop_invariants on
 /* Return 1 for a reached birth entry if unitId bit 0 is clear and Persona flag 0x4 is set. Levels are relative to
  * base. Require room in hero stock, or in equipment instead if flag 0x8 is set. */
-// Provisional name: the birth / evolution step is read from the body and its callers (Returns 1 when the persona reached a type-4 (birth) entry of its ...) | runev1 run, still open: the return value at a real birth level
 // FUN_002741F0
 u32 brpSeqHasBirthReward(void)
 {
@@ -985,7 +982,6 @@ void brpSeqCommitSkillListChecked(void)
 
 /* Collects into `destination` the persona's current skills plus every type-1 learn entry from the current growth
  * index on; returns the count (types 2 / 3 assert). */
-// Provisional name: the birth / evolution step is read from the body and its callers (Collects the skill ids the persona has or will learn (so a skill ...) | runev1 run, still open: the output list contents
 // FUN_002743E0
 void brpSeqCollectOwnedAndLearnableSkills(void *destination, s32 *count)
 {
@@ -1532,7 +1528,6 @@ s32 brpSeqCountUpcomingSkills(void)
     return unavailable;
 }
 
-// Provisional name: whether the flag is set until the portrait is loaded (polling is seen, the value is not)
 // FUN_00275370
 u32 brpSeqIsPortraitPending(void)
 {

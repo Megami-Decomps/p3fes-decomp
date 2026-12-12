@@ -93,7 +93,7 @@ extern void mdlDraw(Model* mdl);
 extern char* strcpy(char* destination, const char* source);
 extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
-extern void btlFormationSetState(BtlFormationState* state);
+extern void btlFormationUnloadState(BtlFormationState* state);
 extern u32 btlFormationIsLoaded(BtlFormationState* state);
 extern u32 btlFormationGetSideLifetime(BtlFormationState* state, u16 side);
 u32 btlFormationGetBlockDuration(BtlFormationState* formation, u32 index);
@@ -836,7 +836,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
     {
         case UNIT_GENUS_PC:
             btlSkillIsPhysical(specificId);
-            if (btlActionHasNoTargetClass(action) == 1)
+            if (btlActionUsesSingleTargetKind(action) == 1)
             {
                 if (action == action->target.targetedActions[0])
                 {
@@ -1317,7 +1317,6 @@ BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
 }
 
 /* Update of the formation re-placement packet. */
-// Provisional name: runev2 (bt1-skill / attack / visit / wheel / fnight): the ChangeFormation state creates packet 0xb04 with flags 1 in 4 of 4 fights and the first update one flip later (work word 1) returns 1; flags 0 (RoundUpMes / Summon callers) never seen, no unit positions logged, so 'Reform' is still a gloss for the ChangeFormation state and bit 1 (push the party away from the camera) is code-only
 // FUN_002b8dc0
 u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
 {
@@ -1361,7 +1360,6 @@ u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
   return 1;
 }
 
-// Provisional name: runev2 (bt1-*): btlActionInitStateChangeFormation creates the packet in the same flip with flags 1 (flips 2614, 2950, 2103, 4791, 9965); flags 0 never seen; 'Reform' is a gloss for the ChangeFormation state
 // FUN_002b8f40
 BtlPacket* btlFormationCreateReformPacket(s32 flags)
 {
@@ -1405,12 +1403,12 @@ BtlFormationState* btlFormationAllocState(u16 kind)
 void btlFormationReleaseState(BtlFormationState* state)
 {
   state->counter--;
-  if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 1)) {
-    btlFormationSetState(state);
+  if (((state->flags & BTLFORMATION_STATE_FLAG_CACHED) != 0) && (state->counter == 1)) {
+    btlFormationUnloadState(state);
   }
   if (state->counter == 0) {
     if ((state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0) {
-      btlFormationSetState(state);
+      btlFormationUnloadState(state);
     }
     RwFree(state);
   }
@@ -1453,7 +1451,7 @@ void btlFormationCopyRecord(BtlFormationState* destination, u8* source)
 }
 
 // FUN_002b9220
-void btlFormationSetState(BtlFormationState* state)
+void btlFormationUnloadState(BtlFormationState* state)
 {
   u16 outer;
   u16 index;
@@ -1481,7 +1479,7 @@ void btlFormationSetState(BtlFormationState* state)
 void btlFormationCopyDefault(BtlFormationState* state)
 {
     state->counter++;
-    if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 2)) {
+    if (((state->flags & BTLFORMATION_STATE_FLAG_CACHED) != 0) && (state->counter == 2)) {
         btlFormationCopyRecord(state, state->value);
     }
 }
@@ -1600,7 +1598,7 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
     u16 flags = 0;
     u32 result = 0;
 
-    if (record->targetSurvived != 0)
+    if (record->lethalResult != 0)
     {
         result |= BTLFORMATION_WORK_TARGET_SURVIVED;
     }
@@ -2533,7 +2531,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 
 
 
-/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeActionId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
 
 
 
@@ -2839,7 +2837,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     continue;
                 }
             }
-            if (entry->params.placeHalfChance == 0 || (!(work->flags & 0x1e) && work->random >= 0x32)) {
+            if (entry->params.gatePlacementOnRoll == 0 || (!(work->flags & 0x1e) && work->random >= 0x32)) {
                 gBtlFormationPlaceFuncs[entry->params.type](work, source, &entry->params, &placement);
                 mdlEffectSetChildPositions(*effect, placement.lane);
                 btlFormationGetEntryRotation(work, source, &entry->params, &direction);
@@ -2895,7 +2893,7 @@ void btlFormationInitNamedPacket(void* workData)
   BtlFormationState *state;
   state = work->state;
   state->counter++;
-  if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 2)) {
+  if (((state->flags & BTLFORMATION_STATE_FLAG_CACHED) != 0) && (state->counter == 2)) {
     btlFormationCopyRecord(state,state->value);
   }
   if ((work->flags & 1) == 0) {
@@ -2933,12 +2931,12 @@ u32 btlFormationUpdateNamedPacket(void* workData)
     state->flags &= (u16)~BTLFORMATION_STATE_FLAG_LOADING;
     state->flags |= BTLFORMATION_STATE_FLAG_LOADED;
     state->counter--;
-    if ((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0 && state->counter == 1) {
-      btlFormationSetState(state);
+    if ((state->flags & BTLFORMATION_STATE_FLAG_CACHED) != 0 && state->counter == 1) {
+      btlFormationUnloadState(state);
     }
     if (state->counter == 0) {
       if ((state->flags & BTLFORMATION_STATE_FLAG_LOADED) != 0) {
-        btlFormationSetState(state);
+        btlFormationUnloadState(state);
       }
       RwFree(state);
     }

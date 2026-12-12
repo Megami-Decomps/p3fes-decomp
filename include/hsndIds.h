@@ -23,27 +23,27 @@
  * H_SndCom_PlayCue and H_SndCom_StopCue also require installed status. */
 typedef enum HsndBankSlotState
 {
-    HSND_BANK_SLOT_NEW = 0,       /* set by H_Snd_Init / H_SndCom_InitBankSlots; the first update moves it to READY */
+    HSND_BANK_SLOT_NEW = 0,       /* set by H_Snd_Init / H_SndCom_Init; the first update moves it to READY */
     HSND_BANK_SLOT_READY = 1,     /* idle/loaded; H_Snd_LoadBankFile does not require it */
     HSND_BANK_SLOT_REQUESTED = 2, /* set by H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory; hsndSlotUpdate then starts the load */
     HSND_BANK_SLOT_LOADING = 3    /* hsndSlotUpdate waits for H_SndCom_IsBankSlotReady */
 } HsndBankSlotState;
 
-/* The bank slot index of H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady / H_Snd_StopSeCue and the first argument of sdkSndStartStream.
+/* The bank slot index of H_Snd_LoadBankFile / H_Snd_LoadBankFromMemory / H_Snd_IsBankSlotReady / H_Snd_StopSeCue and the first argument of H_Snd_PlaySeCue.
  * All three carry a `Provisional name` tag: the file table rows are retail strings, the roles come from the callers. */
 typedef enum HsndBank
 {
-    HSND_BANK_COMMON_SE = 0, /* Provisional name: file 1 is the retail string "sound/spu/comse.*": "com" is read as "common". kwlnRootCreateTask loads file 1 ('sound/spu/comse.hd/.bd/.sq') into slot 0; the menu, cursor and script sounds use it */
-    HSND_BANK_BATTLE_SE = 1, /* Provisional name: file 2 is "sound/spu/bse.*": "b" is read as "battle" from the battle callers (btlSupport.c, mt_evtCardEffect.c). kwlnRootCreateTask loads file 2 ('sound/spu/bse.*') into slot 1; the battle SE calls of btlSupport.c / mt_evtCardEffect.c use it */
-    HSND_BANK_DYNAMIC = 2    /* Provisional name: "dynamic" describes the in-memory loading of btlSoundUpdateSkillSEPacket, not a retail name. btlSoundUpdateSkillSEPacket loads three in-memory chunks into slot 2 (H_Snd_LoadBankFromMemory) and plays with bank 2 */
+    HSND_BANK_COMMON_SE = 0,
+    HSND_BANK_SPU_BSE = 1,
+    HSND_BANK_DYNAMIC = 2
 } HsndBank;
 
-/* The channel argument of H_Snd_PlayFile / H_Snd_IsChannelPlaying / H_Snd_StopChannelFade / H_Snd_StopChannel; channel 1 has no proposal. The names describe the field and event
+/* The channel argument of H_Snd_PlayFile / H_Snd_IsAuxStreamActive / H_Snd_StopChannelFade / H_Snd_StopChannel; channel 1 has no proposal. The names describe the field and event
  * users. Battle voice and model cues reuse these channels; in particular channel 4 is not always field ambience. */
 typedef enum HsndChannelIndex
 {
     HSND_CHANNEL_BGM = 0,      /* H_Snd_PlayBgm, H_Snd_StopBgm, H_Snd_GetCurrentBgmId and the BGM restart logic all use channel 0 */
-    HSND_CHANNEL_VOICE = 2,    /* Provisional name: event voice files play on channel 2 in itfPanel; the other users of channel 2 are not read. itfPanel plays the event voice files on channel 2 and _frFont.c waits on it */
+    HSND_CHANNEL_VOICE = 2,
     HSND_CHANNEL_AMBIENCE = 4  /* the field ambience (ENV_001 / 003 / 007 / 008.ADX) plays on channel 4 (K_FldFrame_StartFieldAmbience, k_field.c) */
 } HsndChannelIndex;
 
@@ -56,20 +56,20 @@ typedef enum HsndChannelIndex
 /* Message voice tags without an explicit AFS bank. This is not the playback channel. */
 #define HSND_AFS_BANK_MESSAGE_DEFAULT 2
 
-/* HsndStreamTaskWork::state of the 'H_AfsSetProc' task (H_Snd_StreamTaskUpdate). */
+/* HsndStreamTaskWork::state of the 'H_AfsSetProc' task (H_Snd_AfsLoadTaskUpdate). */
 typedef enum HsndStreamTaskState
 {
     HSND_STREAM_TASK_START = 0, /* formats the file name and starts the AFS load */
     HSND_STREAM_TASK_WAIT = 1,  /* polls the load: status 4 restarts (state 0), 3 prints the elapsed frames and moves to DONE */
-    HSND_STREAM_TASK_DONE = 2   /* does nothing; H_Snd_StreamTaskIsFinished tests it and destroys the task */
+    HSND_STREAM_TASK_DONE = 2   /* does nothing; H_Snd_PollAndDestroyCompletedAfsLoad tests it and destroys the task */
 } HsndStreamTaskState;
 
 /* AFS load result, not a task state: btlVoiceLoadAfs retries the same slot;
- * H_Snd_StreamTaskUpdate returns to HSND_STREAM_TASK_START. */
+ * H_Snd_AfsLoadTaskUpdate returns to HSND_STREAM_TASK_START. */
 #define HSND_AFS_STATUS_RETRY 4
 
 /* H_Snd_LoadBankFromMemory stores 999 as the slot's file index, outside the 3-row file table. */
-#define HSND_BANK_FROM_MEMORY_FILE_INDEX 0x3e7 // Provisional name: 0x3e7 is stored as the file index outside the 3-row table: the sentinel's purpose is inferred.
+#define HSND_BANK_FROM_MEMORY_FILE_INDEX 0x3e7
 
 /* Status read by H_Snd_Update when deciding whether to restart playback. */
 typedef enum HSndPlaybackStatus
@@ -127,12 +127,12 @@ typedef enum HsndBseFieldSequence
     HSND_BSE_ENEMY_SIDESTEP_START = 6
 } HsndBseFieldSequence;
 
-/* Battle SE groups (third sdkSndStartStream argument, before the sequence). */
+/* Battle SE groups (third H_Snd_PlaySeCue argument, before the sequence). */
 typedef enum HsndBseGroup
 {
     HSND_BSE_GROUP_CARDS = 6,
     HSND_BSE_GROUP_RESULTS = 8,
-    HSND_BSE_GROUP_FIELD_AND_CAMP = 0x3, // Provisional name: The group name describes observed callers, not a confirmed authoring category.
+    HSND_BSE_GROUP_FIELD_AND_CAMP = 0x3,
 } HsndBseGroup;
 
 /* BSE group 8: results and Persona birth. */

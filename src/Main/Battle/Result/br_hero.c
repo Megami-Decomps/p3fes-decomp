@@ -638,7 +638,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statAtlas, 0)));
     RwIm2DRenderTriangle(work->statistics.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->statistics.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 2; i++)
     {
         RwIm2DVertex* vertices = work->levelDigits[i].vertices;
@@ -646,7 +646,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->hpDigits[i].vertices;
@@ -654,7 +654,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->maxHpDigits[i].vertices;
@@ -668,7 +668,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->hpBar.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->hpBar.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->spDigits[i].vertices;
@@ -676,7 +676,7 @@ void brHeroDraw(void)
         RwIm2DRenderTriangle(vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(vertices, 4, 0, 2, 3);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 3; i++)
     {
         RwIm2DVertex* vertices = work->maxSpDigits[i].vertices;
@@ -702,7 +702,7 @@ void brHeroDraw(void)
     (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(statAtlas, 0x22)));
     RwIm2DRenderTriangle(work->expIcon.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->expIcon.vertices, 4, 0, 2, 3);
-    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+    (*setAtlasState)(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
     for (i = 0; i < 5; i++)
     {
         RwIm2DVertex* vertices = work->expDigits[i].vertices;

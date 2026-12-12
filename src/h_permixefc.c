@@ -19,8 +19,8 @@
 typedef enum PartyPnlDrawMode
 {
     PARTY_PNL_DRAW_NORMAL = 0,      /* h_permixefcDrawPartyPnlNormal */
-    PARTY_PNL_DRAW_KNOCKED_OUT = 1, /* Provisional name: draw mode 1 is inline tiles; "knocked out" is inferred from SetPartyPnlSubMode mapping PartyPanelMode 2 to it. the inline knocked-out tiles */
-    PARTY_PNL_DRAW_LEVEL_UP = 2,    /* Provisional name: inferred from SetPartyPnlSubMode mapping PartyPanelMode 3 to it (see PARTY_PANEL_LEVEL_UP). h_permixefcDrawPartyPnlLevelUp */
+    PARTY_PNL_DRAW_KNOCKED_OUT = 1,
+    PARTY_PNL_DRAW_LEVEL_UP = 2,
     PARTY_PNL_DRAW_FIGHT_START = 3, /* h_permixefcDrawPartyPnlFightStart (sets FIGHTING when its 18 frames are over) */
     PARTY_PNL_DRAW_FIGHTING = 4     /* h_permixefcDrawPartyPnlFighting */
 } PartyPnlDrawMode;
@@ -29,10 +29,10 @@ typedef enum PartyPnlDrawMode
  * cut-in, the update task parks in 4 until it is started. Names are provisional where tagged. */
 typedef enum PerEfcMixraidState
 {
-    MIXRAID_PICK_FILE = 0,         /* Provisional name: state 0 builds a file name whose sprintf result is never read (w6rev-eff): "pick file" may be wrong. maps the skill id 0x110 .. 0x121 to the file index and requests battle/cutin/per_mix%02d.bin (the sprintf result is never read, w6rev-eff) */
-    MIXRAID_LOADING_FILE = 1,      /* Provisional name: named by what it waits for (the file) and creates (three Maestro tasks). waits for the file and creates the three Maestro tasks */
-    MIXRAID_STARTING_MOVIES = 2,   /* Provisional name: named by what it waits for (the three tasks) and requests (four m_*.tmx textures); "movies" is read from the tasks. waits for them and requests the four m_*.tmx textures */
-    MIXRAID_LOADING_TEXTURES = 3,  /* Provisional name: named by what it waits for (the textures). waits for the textures */
+    MIXRAID_PICK_FILE = 0,
+    MIXRAID_LOADING_FILE = 1,
+    MIXRAID_LOADING_CUT_INS = 2,
+    MIXRAID_LOADING_TEXTURES = 3,
     MIXRAID_READY = 4,             /* parked */
     MIXRAID_PLAYING = 5            /* plays the cut-in */
 } PerEfcMixraidState;
@@ -40,7 +40,7 @@ typedef enum PerEfcMixraidState
 /* The mode of the battle escape message movie (BtlEscEfectWork::mode, h_permixefcUpdateBtlEscEfectDrawTask). */
 typedef enum BtlEscEfectMode
 {
-    BTLESC_PICK_FILE = 0,    /* Provisional name: state 0 builds the c41_4b0N.cpk path whose sprintf result is never read: "pick file" may be wrong. builds the c41_4b0N.cpk path from the character id (the sprintf result is never read) */
+    BTLESC_PICK_FILE = 0,
     BTLESC_CREATE_MOVIE = 1, /* creates the Maestro movie */
     BTLESC_WAIT_LOADED = 2,  /* waits and pauses it at frame 0x32 */
     BTLESC_READY = 3,        /* parked: h_permixefcIsBtlEscEfectReady */
@@ -48,7 +48,7 @@ typedef enum BtlEscEfectMode
     BTLESC_PLAYING = 5       /* plays; holds at frame 0x32 until the go state */
 } BtlEscEfectMode;
 
-KwlnTask* clndCreateSkipMessageTaskStub(void);
+KwlnTask* clndCreateSkipTaskStub(void);
 #include "Event/Comu/comuFunction.h"
 #include "Main/admini.h"
 #include "Main/g_data.h"
@@ -541,10 +541,10 @@ void* h_permixefcUpdatePerEfcMixraidDrawTask(KwlnTask* task)
             dimensions.values[2] = 10;
             dimensions.values[3] = 0;
             header->tasks[2] = H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(task, KWLN_PRIO_ETC_DRAW, dimensions, &work->archive[0]);
-            header->state = MIXRAID_STARTING_MOVIES;
+            header->state = MIXRAID_LOADING_CUT_INS;
         }
         break;
-    case MIXRAID_STARTING_MOVIES:
+    case MIXRAID_LOADING_CUT_INS:
         ready = 1;
         for (taskIndex = 0; taskIndex < 3; taskIndex++)
         {
@@ -914,7 +914,7 @@ void h_permixefcEvalTransitionPosition(GsTransition* transition, CampPair* outPo
                           transition->startPos.y;
         }
         break;
-    case GS_TRANSITION_POS_EASE_COSINE:
+    case GS_TRANSITION_POS_REFLECTED_COSINE:
         phase = total != 0 ? (f32)((elapsed * 0x5a) / total) : 90.0f;
         phase = cosf((3.1415927f * phase) / 180.0f);
         if (elapsed == total)
@@ -965,7 +965,7 @@ u32 h_permixefcUpdateTransition(GsTransition* work)
     h_permixefcEvalTransitionPosition(work, &position);
     h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
-    work->fade = alpha;
+    work->fadeAmount = alpha;
     return alpha != 0xff;
 }
 
@@ -978,14 +978,14 @@ u32 h_permixefcUpdateTransitionAndDraw(GsTransition* work)
     h_permixefcEvalTransitionPosition(work, &position);
     h_permixefcEvalTransitionAlpha(work, &alpha);
     work->position = position;
-    work->fade = alpha;
+    work->fadeAmount = alpha;
     {
         void* unused;
         campD8DrawSpriteFaded(unused, work->sprite, work->tile,
                       position.x, position.y, 0xff, alpha,
                       work->depth);
     }
-    return work->fade != 0xff;
+    return work->fadeAmount != 0xff;
 }
 
 // The three 0018e5c0 calls evaluate depth after the eighth integer-register argument; positions 8-10 are equivalent.
@@ -1202,19 +1202,19 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + displayPcId;
     campD8DrawSprite(sprite, *atlas, 1,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     if (!(datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON)) {
         campD8DrawSprite(sprite, *atlas, 0,
                      20.0f + transition->position.x, 18.0f + transition->position.y,
-                     transition->fade, transition->depth);
+                     transition->fadeAmount, transition->depth);
     } else {
         campD8DrawSprite(sprite, *atlas, 2,
                      20.0f + transition->position.x, 18.0f + transition->position.y,
-                     transition->fade, transition->depth);
+                     transition->fadeAmount, transition->depth);
     }
     campD8DrawSprite(sprite, subPanel->resources[1], 0,
                  44.0f + transition->position.x, 39.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     if (datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_POISON) {
         const s32 riseFrames = 50;
         const s32 risePixels = 50;
@@ -1270,7 +1270,7 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.x, 46.0f + gauge->position.y,
-                 gauge->fade, gauge->depth);
+                 gauge->fadeAmount, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1279,7 +1279,7 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.x, 51.0f + gauge->position.y,
-                 gauge->fade, gauge->depth - 2.0f);
+                 gauge->fadeAmount, gauge->depth - 2.0f);
 }
 #pragma pop
 
@@ -1319,13 +1319,13 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 8,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, *atlas, 7,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.x, 39.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     gauge = subPanel->allocation;
     pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1336,7 +1336,7 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.x, 46.0f + gauge->position.y,
-                 gauge->fade, gauge->depth);
+                 gauge->fadeAmount, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1345,7 +1345,7 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.x, 51.0f + gauge->position.y,
-                 gauge->fade, gauge->depth - 2.0f);
+                 gauge->fadeAmount, gauge->depth - 2.0f);
 
     frame = subPanel->effectFrame;
     if (frame > 5) {
@@ -1421,13 +1421,13 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 8,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, *atlas, 7,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, subPanel->resources[1], 6,
                  44.0f + transition->position.x, 39.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     gauge = subPanel->allocation;
     pcId = subPanel->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1438,7 +1438,7 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 1,
                  50.0f + gauge->position.x, 46.0f + gauge->position.y,
-                 gauge->fade, gauge->depth);
+                 gauge->fadeAmount, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1447,7 +1447,7 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     }
     campD8DrawSprite(inheritedGauge, subPanel->resources[1], 2,
                  50.0f + gauge->position.x, 51.0f + gauge->position.y,
-                 gauge->fade, gauge->depth - 2.0f);
+                 gauge->fadeAmount, gauge->depth - 2.0f);
 
     sprite = campD8MakeSprite(NULL, subPanel->resources[5], 1);
     sprite->depth = transition->depth - 4.0f;
@@ -1467,7 +1467,6 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
 /* Measured nd 79 -> 0 with lifetimes on: preserve the sprite and gauge local reuse. */
 #pragma push
 #pragma opt_lifetimes on
-// Provisional name: role read from the body and the packet callers (Draws the party panel's sparkle effect (a follower levelled up), then ...)
 // FUN_0018D320
 void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
 {
@@ -1501,13 +1500,13 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     atlas = pcAtlases + pcId;
     campD8DrawSprite(sprite, *atlas, 6,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, *atlas, 4,
                  20.0f + transition->position.x, 18.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     campD8DrawSprite(sprite, work->resources[1], 5,
                  44.0f + transition->position.x, 39.0f + transition->position.y,
-                 transition->fade, transition->depth);
+                 transition->fadeAmount, transition->depth);
     gauge = work->allocation;
     pcId = work->pcId;
     filled = datGetHp(pcId) * 32 / datGetMaxHp(pcId);
@@ -1518,7 +1517,7 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     }
     campD8DrawSprite(inheritedGauge, work->resources[1], 1,
                  50.0f + gauge->position.x, 46.0f + gauge->position.y,
-                 gauge->fade, gauge->depth);
+                 gauge->fadeAmount, gauge->depth);
     filled = datGetSp(pcId) * 32 / datGetMaxSp(pcId);
     if (filled != 32) {
         H_Maestro_DrawFilledRect(gauge->depth - 3.0f, 0xffffff00,
@@ -1527,7 +1526,7 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     }
     campD8DrawSprite(inheritedGauge, work->resources[1], 2,
                  50.0f + gauge->position.x, 51.0f + gauge->position.y,
-                 gauge->fade, gauge->depth - 2.0f);
+                 gauge->fadeAmount, gauge->depth - 2.0f);
 
     frame = work->effectFrame;
     if (frame > 5) {
@@ -1662,7 +1661,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.x + 20.0f;
                 y = transition->position.y + 18.0f;
-                alpha = (u8)transition->fade;
+                alpha = (u8)transition->fadeAmount;
                 campD8DrawSprite(unused, *atlas, 3, x, y, alpha, transition->depth);
             }
             {
@@ -1672,7 +1671,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.x + 20.0f;
                 y = transition->position.y + 18.0f;
-                alpha = (u8)transition->fade;
+                alpha = (u8)transition->fadeAmount;
                 campD8DrawSprite(unused, *atlas, 1, x, y, alpha, transition->depth);
             }
             {
@@ -1682,7 +1681,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.x + 44.0f;
                 y = transition->position.y + 39.0f;
-                alpha = (u8)transition->fade;
+                alpha = (u8)transition->fadeAmount;
                 campD8DrawSprite(unused, subPanel->resources[1], 0, x, y, alpha, transition->depth);
             }
             {
@@ -1692,7 +1691,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.x + 50.0f;
                 y = transition->position.y + 51.0f;
-                alpha = (u8)transition->fade;
+                alpha = (u8)transition->fadeAmount;
                 campD8DrawSprite(unused, subPanel->resources[1], 3, x, y, alpha, transition->depth);
             }
             {
@@ -1702,7 +1701,7 @@ void h_permixefcDrawPartyPnlSub(PartyPnlSubWork* subPanel)
 
                 x = transition->position.x + 27.0f;
                 y = transition->position.y + 22.0f;
-                alpha = (u8)transition->fade;
+                alpha = (u8)transition->fadeAmount;
                 campD8DrawSprite(unused, subPanel->resources[3], 0, x, y, alpha, transition->depth);
             }
             break;
@@ -2060,36 +2059,36 @@ void h_permixefcDrawAreaPanel(AreaPanelWork* work)
                     f32 x;
                     f32 y;
 
-                    campD8DrawSprite(unused, work->atlas, 0, transition->position.x, transition->position.y, (u8)transition->fade, transition->depth);
+                    campD8DrawSprite(unused, work->atlas, 0, transition->position.x, transition->position.y, (u8)transition->fadeAmount, transition->depth);
                     x = 21.0f + transition->position.x - 174.0f - 27.0f;
                     y = 3.0f + (412.0f + transition->position.y - 399.0f);
-                    campD8DrawSprite(unused, work->atlas, 2, x, y, (u8)transition->fade, transition->depth);
+                    campD8DrawSprite(unused, work->atlas, 2, x, y, (u8)transition->fadeAmount, transition->depth);
                     break;
                 }
                 case 1:
                 {
                     u32 alpha;
 
-                    alpha = transition->fade;
+                    alpha = transition->fadeAmount;
                     alpha = 0xff - alpha;
                     frFontDrawText(
                         (s32)((f32)(s32)transition->position.x - 10.0f),
                         (s32)transition->position.y + 5,
                         transition->depth,
-                        alpha | 0xffffff00, 5, 1, work->currentLabel, FRFONT_ALIGN_MIDDLE, 0);
+                        alpha | 0xffffff00, 5, 1, work->currentLabel, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                     break;
                 }
                 case 2:
                 {
                     u32 alpha;
 
-                    alpha = transition->fade;
+                    alpha = transition->fadeAmount;
                     alpha = 0xff - alpha;
                     frFontDrawText(
                         (s32)((f32)(s32)transition->position.x - 10.0f),
                         (s32)transition->position.y + 5,
                         transition->depth,
-                        alpha | 0xffffff00, 5, 1, work->previousLabel, FRFONT_ALIGN_MIDDLE, 0);
+                        alpha | 0xffffff00, 5, 1, work->previousLabel, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                     break;
                 }
                 }
@@ -2301,7 +2300,6 @@ void h_permixefcStartBtlEscEfect(KwlnTask* voiceMovie)
     ((BtlEscEfectWork*)voiceMovie->workData)->mode = BTLESC_GO;
 }
 
-// Provisional name: role read from the body and the packet callers (Frame count (63) at which the escape-message movie's wait packet ends)
 // FUN_0018F0A0
 u32 h_permixefcGetBtlEscEfectEndFrame(KwlnTask* voiceMovie)
 {

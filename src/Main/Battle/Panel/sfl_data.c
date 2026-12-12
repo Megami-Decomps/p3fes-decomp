@@ -500,58 +500,50 @@ s32 sflDataDecodeCoinOptionKind(const s16* value)
     }
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflCardRankRows, what the rows mean is not read
 // FUN_00209dc0
 const SflCardRank* sflDataGetCardRankRows(void)
 {
     return sSflCardRankRows;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflCardRangesAnswer/Journey, what the rows mean is not read
 // FUN_00209dd0
 const SflCardRange* sflDataGetCardRanges(void)
 {
     return datGetScenarioMode() ? sSflCardRangesAnswer : sSflCardRangesJourney;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflRewardRows, what the rows mean is not read
 // FUN_00209e10
 const SflRewardRow* sflDataGetRewardRows(void)
 {
     return sSflRewardRows;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflBlankRangesAnswer/Journey, what the rows mean is not read
 // FUN_00209e20
-const SflBlankRanges* sflDataGetBlankRanges(void)
+const SflBlankRanges* sflDataGetSuitRankRanges(void)
 {
     return datGetScenarioMode() ? sSflBlankRangesAnswer : sSflBlankRangesJourney;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflSpanWeights, what the rows mean is not read
 // FUN_00209e60
 const SflSpanWeights* sflDataGetSpanWeights(void)
 {
     return sSflSpanWeights;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflActionRows, what the rows mean is not read
 // FUN_00209e70
-const SflActionRow* sflDataGetActionRows(void)
+const SflActionRow* sflDataGetRewardActionRows(void)
 {
     return sSflActionRows;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflShuffleRates, what the rows mean is not read
 // FUN_00209e80
 const SflShuffleRates* sflDataGetShuffleRates(void)
 {
     return sSflShuffleRates;
 }
 
-// Provisional name: only a table accessor: the name echoes the tree's own table name sSflShuffleSpeeds, what the rows mean is not read
 // FUN_00209e90
-const SflShuffleSpeed* sflDataGetShuffleSpeeds(void)
+const SflShuffleSpeed* sflDataGetShuffleActionProfiles(void)
 {
     return sSflShuffleSpeeds;
 }
@@ -628,7 +620,7 @@ void sflDataSetupLayoutPanel(PscModel* panel)
     sflDataInitPanel(panel);
     panel->mode = 0;
     pscModelInitQuadVertices(panel->e0);
-    panel->u.m01.arcanaGroup = 0;
+    panel->u.m01.cardMajorIdOrFlags = 0;
     firstUpperRight.x = halfWidth = 2.3203125f;
     firstUpperRight.y = halfHeight = 3.1499999f;
     firstUpperRight.z = 0.0f;
@@ -1220,7 +1212,6 @@ void sflDataNoOp(void* work)
 /* Update one animated panel model (phases, tile vertices) of the Shuffle Time scene.
  * per-flip animation of a PscModel panel from elapsed cycles (fast, slow, pulse and bob phases) building its tile
  * vertices with pscModelBuildTileVertices. */
-// Provisional name: ablation (Shuffle Time) makes only the Persona card's framed picture darker / less lit while the Minor Arcana card art does not change, and the function has 10 callers in 5 modules (fclCombineEffect, sfl_result, brp_birth, sfl_card, bpTex node); only one caller's effect was seen, the animated fields (colour phases) were not read
 // FUN_0020ac90
 void sflDataUpdatePanelModel(PscModel* model)
 {
@@ -1363,7 +1354,7 @@ void sflDataUpdatePanelModel(PscModel* model)
         }
         }
     }
-    if ((model->flags & PSC_MODEL_TRANSITION) != 0) {
+    if ((model->flags & PSC_MODEL_EXTRA_QUAD_PASS) != 0) {
         model->transitionTime += 0x10000;
         switch (model->transitionKind) {
         case 0:

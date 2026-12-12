@@ -38,7 +38,7 @@
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void brLvpnlShutdown(void);
+extern void brLvpnlClearWork(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
@@ -63,7 +63,7 @@ extern void *sflResGetBaseDataFile(s32 index);
 extern void datSetMoney(u32 money);
 // Retail calls the window value setter here with an unsigned value (the shared prototype in nmCmdList.h takes s32 and loads it in another order).
 extern u32 func_003c7c20(s32 slot, u32 value, u32 format);
-extern void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+extern void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 static const char *const sSflSuitNames[4] = // 00684610
 {
     "Sword",
@@ -119,7 +119,7 @@ static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
 #pragma opt_lifetimes on
 /* Build the Shuffle Time card list from encounter rank, levels, scenario and flags.
  * Ordinary Persona candidates come from gPersonaTable. The extra test in mode 2 uses
- * sflDataGetCardRanges; sflDataGetBlankRanges feeds suits, not reserved white cards. */
+ * sflDataGetCardRanges; sflDataGetSuitRankRanges feeds suits, not reserved white cards. */
 // FUN_001f3270
 void sflRootBuildCardList(KwlnTask* task)
 {
@@ -186,9 +186,9 @@ void sflRootBuildCardList(KwlnTask* task)
 
     work = task->workData;
     rewardRows = sflDataGetRewardRows();
-    blankRanges = sflDataGetBlankRanges();
+    blankRanges = sflDataGetSuitRankRanges();
     spanWeights = sflDataGetSpanWeights();
-    actionRows = sflDataGetActionRows();
+    actionRows = sflDataGetRewardActionRows();
     sflDataGetCardRanges();
     candidateCount = 0;
     playerLevel = (s16)(datGetLevel(PC_HERO) & 0xff);
@@ -252,7 +252,7 @@ void sflRootBuildCardList(KwlnTask* task)
     slots[5].id = -1;
     slots[5].weight = 0;
     work->unused0018 = 0;
-    encount = &gEncountTbl[work->requestCode];
+    encount = &gEncountTbl[work->encountId];
     rankTable = sflDataGetCardRankRows();
     cardRanges = sflDataGetCardRanges();
     resultFlags = 0;
@@ -263,14 +263,14 @@ void sflRootBuildCardList(KwlnTask* task)
     blank = blankRanges + rank->rangeRow;
     switch (work->variant) {
     case 0:
-        if (work->reservedEntryCount == 0) {
+        if (work->reshuffleCount == 0) {
             mode = 0;
         } else {
             mode = 2;
         }
         break;
     case 1:
-        if (work->reservedEntryCount == 0) {
+        if (work->reshuffleCount == 0) {
             mode = 1;
         } else {
             mode = 2;
@@ -302,7 +302,7 @@ void sflRootBuildCardList(KwlnTask* task)
         if ((resultFlags & SFL_BUILD_FIRST_PERSONA_SLOT) && RpRandom() % 100 < rank->chanceB) {
             resultFlags |= SFL_BUILD_SECOND_PERSONA_SLOT;
         }
-        if (datGetFlag(FLG_SHUFFLE_SKIP_CHANCE_C) == 0 && datGetFlag(FLG_REAPER_SPAWNED) == 0) {
+        if (datGetFlag(FLG_SHUFFLE_SKIP_CHANCE_C) == 0 && datGetFlag(FLG_REAPER_TIMED_SPAWN_ATTEMPTED) == 0) {
             roll = RpRandom() % 100;
             chance = rank->chanceC;
             if (datGetFlag(FLG_DIFFICULTY_HARD) != 0) {
@@ -313,7 +313,7 @@ void sflRootBuildCardList(KwlnTask* task)
                 resultFlags |= SFL_BUILD_CURSE_ENABLED;
             }
         }
-        if (work->reservedEntryCount != 0) {
+        if (work->reshuffleCount != 0) {
             if (work->flags & 0x2000) {
                 slotLimit = 4;
             } else {
@@ -357,8 +357,8 @@ void sflRootBuildCardList(KwlnTask* task)
                 check.type = 0;
                 slot = &slots[k];
                 cardId = slot->id;
-                check.data.card.id = cardId;
-                if (brRewardHasEntry(&check) == 0) {
+                check.data.personaCard.id = cardId;
+                if (brRewardMatchesPersonaOrSuitOrRank(&check) == 0) {
                     if (selectedCount >= 5) {
                         K_Assert("sfl_root.c", 0x5ad);
                     }
@@ -393,14 +393,14 @@ void sflRootBuildCardList(KwlnTask* task)
                 }
                 range = &cardRanges[picked]; // Retail uses the match ordinal, not row i. Reachability of the 0x2000 path is unverified.
                 check.type = 0;
-                check.data.card.id = range->cardId;
-                if (brRewardHasEntry(&check) == 0) {
+                check.data.personaCard.id = range->cardId;
+                if (brRewardMatchesPersonaOrSuitOrRank(&check) == 0) {
                     if (selectedCount >= 5) {
                         K_Assert("sfl_root.c", 0x5e3);
                     }
                     cardFlags[selectedCount] = 0;
                     cardIds[selectedCount] = range->cardId;
-                    cardFlags[selectedCount] |= SFL_BUILD_PERSONA_TRANSITION_PENDING;
+                    cardFlags[selectedCount] |= SFL_BUILD_PERSONA_RANGE_CARD;
                     selectedCount++;
                 }
             }
@@ -425,7 +425,7 @@ void sflRootBuildCardList(KwlnTask* task)
         slotLimit = 0;
     } else if (resultFlags & SFL_BUILD_CURSE_ENABLED) {
         slotLimit = 1;
-    } else if (work->reservedEntryCount != 0) {
+    } else if (work->reshuffleCount != 0) {
         slotLimit = 2;
     } else {
         slotLimit = 3;
@@ -493,7 +493,7 @@ void sflRootBuildCardList(KwlnTask* task)
     if (cardCount > 6) {
         K_Assert("sfl_root.c", 0x66b);
     }
-    reserved = work->reservedEntryCount;
+    reserved = work->reshuffleCount;
     if (cardCount - 1 < reserved) {
         reserved = cardCount - 1;
     }
@@ -511,11 +511,11 @@ void sflRootBuildCardList(KwlnTask* task)
         } else if (nextCard < selectedCount) {
             for (j = nextCard; j < selectedCount; j++) {
                 check.type = 0;
-                check.data.card.id = cardIds[j];
-                if (brRewardHasEntry(&check) == 0) {
+                check.data.personaCard.id = cardIds[j];
+                if (brRewardMatchesPersonaOrSuitOrRank(&check) == 0) {
                     printf("card type persona\n");
                     out->type = 0;
-                    out->data.card.id = cardIds[j];
+                    out->data.personaCard.id = cardIds[j];
                     nextCard = j + 1;
                     usedCount = 1;
                     break;
@@ -582,8 +582,8 @@ void sflRootBuildCardList(KwlnTask* task)
                 }
                 break;
             }
-            out->data.blank.majorId = type;
-            out->data.blank.minorId = request;
+            out->data.suitCard.suit = type;
+            out->data.suitCard.rank = request;
         }
     }
     for (i = 0; i < cardCount; i++) {
@@ -593,11 +593,11 @@ void sflRootBuildCardList(KwlnTask* task)
         }
     }
     if (i == cardCount) {
-        majorId = entries[0].data.blank.majorId;
-        minorId = entries[0].data.blank.minorId;
+        majorId = entries[0].data.suitCard.suit;
+        minorId = entries[0].data.suitCard.rank;
         for (j = 0; j < cardCount; j++) {
             out = &entries[j];
-            if (out->data.blank.majorId != majorId || out->data.blank.minorId != minorId) {
+            if (out->data.suitCard.suit != majorId || out->data.suitCard.rank != minorId) {
                 break;
             }
         }
@@ -605,16 +605,16 @@ void sflRootBuildCardList(KwlnTask* task)
             out = &entries[RpRandom() % cardCount];
             switch (majorId) {
             case SFL_SUIT_SWORD:
-                out->data.blank.majorId = SFL_SUIT_WAND;
+                out->data.suitCard.suit = SFL_SUIT_WAND;
                 break;
             case SFL_SUIT_COIN:
-                out->data.blank.majorId = SFL_SUIT_SWORD;
+                out->data.suitCard.suit = SFL_SUIT_SWORD;
                 break;
             case SFL_SUIT_WAND:
-                out->data.blank.majorId = SFL_SUIT_COIN;
+                out->data.suitCard.suit = SFL_SUIT_COIN;
                 break;
             case SFL_SUIT_CUP:
-                out->data.blank.majorId = SFL_SUIT_COIN;
+                out->data.suitCard.suit = SFL_SUIT_COIN;
                 break;
             }
         }
@@ -623,18 +623,18 @@ void sflRootBuildCardList(KwlnTask* task)
         node = sflCardAddPersonaNode(cardIds[i]);
         if (cardFlags[i] & SFL_BUILD_PERSONA_LEVEL_LOCKED) {
             sflCardSetLevelLocked(node);
-        } else if (cardFlags[i] & SFL_BUILD_PERSONA_TRANSITION_PENDING) {
+        } else if (cardFlags[i] & SFL_BUILD_PERSONA_RANGE_CARD) {
             sflCardSetTransitionPending(&node->flags);
         }
     }
-    if (work->reservedEntryCount == 0) {
+    if (work->reshuffleCount == 0) {
         sflResRequestBaseArchive();
     }
     for (i = 0; i < cardCount; i++) {
         out = &entries[i];
         switch (out->type) {
         case 1:
-            node = sflCardAddSuitNode(out->data.blank.majorId, out->data.blank.minorId);
+            node = sflCardAddSuitNode(out->data.suitCard.suit, out->data.suitCard.rank);
             if (resultFlags & SFL_BUILD_CURSE_ENABLED) {
                 if (~resultFlags & 8) {
                     sflCardSetCursed(node);
@@ -659,7 +659,6 @@ void sflRootBuildCardList(KwlnTask* task)
 /* Store the card setup parameters of the battle in the Shuffle Time work.
  * Copy level, enemyLevel and requestCode, not killCount or flags. Choose the variant by requestCode;
  * only code 0x1d5 also checks the hero stock for Pixie. */
-// Provisional name: SetupParams may suggest a full copy; only level, enemyLevel and requestCode transfer, and requestCode also selects the variant
 // FUN_001f4650
 void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
 {
@@ -672,8 +671,8 @@ void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
     work = task->workData;
     work->level = params->level;
     work->enemyLevel = params->enemyLevel;
-    work->requestCode = params->requestCode;
-    code = params->requestCode;
+    work->encountId = params->encountId;
+    code = params->encountId;
     switch (code) {
     case 0x1d4:
         work->variant = 0;
@@ -709,10 +708,10 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
     case SFL_CARD_PERSONA:
         if (sflCardIsLevelLocked(card) != 0) {
             nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIN);
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
+            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
         } else {
-            nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.card.id));
-            if (sflRootHasHeroPersona(card->header.data.card.id) != 0) {
+            nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.personaCard.id));
+            if (sflRootHasHeroPersona(card->header.data.personaCard.id) != 0) {
                 nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIG);
             } else {
                 nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONA);
@@ -720,13 +719,13 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
         }
         break;
     case SFL_CARD_SUIT:
-        func_003c7c20(0, card->header.data.blank.minorId, 0);
-        nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.blank.majorId]);
+        func_003c7c20(0, card->header.data.suitCard.rank, 0);
+        nmMesWindowSetCurrentString(1, sSflSuitNames[card->header.data.suitCard.suit]);
         nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_SARCANA);
         break;
     case SFL_CARD_BLANK:
         nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_WHITE);
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
         break;
     }
     work->flags |= BR_CARD_FLAG_PICKED_MESSAGE;
@@ -765,10 +764,10 @@ u32 sflRootIsCardFadeOutPending(KwlnTask *task)
 u32 sflRootIsTutorialPending(void)
 {
     K_ASSERT(gBrCard != NULL, 0xfe);
-    if (gBrCard->requestCode != 0x1d4) {
+    if (gBrCard->encountId != 0x1d4) {
         return 0;
     }
-    return gBrCard->reservedEntryCount == 0;
+    return gBrCard->reshuffleCount == 0;
 }
 
 /* measured: sflRootCreateShuffleCommand opt_lifetimes on (one web per loop of the shared counter `i`) takes it from 19 to 8 edit instructions; the second selection loop tests
@@ -817,7 +816,7 @@ void sflRootCreateShuffleCommand(void)
     work = gBrCard;
     sflDataGetRewardRows();
     rates = sflDataGetShuffleRates();
-    speed = sflDataGetShuffleSpeeds();
+    speed = sflDataGetShuffleActionProfiles();
     work->flags |= BR_CARD_FLAG_SHUFFLING;
     persona = datPersonaGetByPcId(PC_HERO);
     datPersonaGetStatWithEquipment(persona, 4);
@@ -869,7 +868,7 @@ void sflRootCreateShuffleCommand(void)
     end -= start;
     while (progress <= actions - 0.5f)
     {
-        sflScriptQueueSetCardValueCommand((s32)((f32)start + progress * (f32)end / actions));
+        sflScriptQueueSetMoveFramesCommand((s32)((f32)start + progress * (f32)end / actions));
         for (i = 0; i < 4; i++)
         {
             enabled[i] = 0;
@@ -970,13 +969,13 @@ void sflRootCreateShuffleCommand(void)
     }
     sflScriptQueueEndCommand();
     sflCardPrepareNodes();
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 1);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, 1);
     work->state = 7;
 }
 #pragma pop
 
 /* After the picked card was shown (state 17 or 21): when BrCardWork flag 0x1000 is set show the warning message
- * (sflRootShowCardWarning), otherwise start the reward display (brRewardStart) and go to state 22. */
+ * (sflRootShowReaperLimitCardMessage), otherwise start the reward display (brRewardStart) and go to state 22. */
 // FUN_001f53a0
 void sflRootBeginReward(void)
 {
@@ -991,7 +990,7 @@ void sflRootBeginReward(void)
         case 21:
         case BR_CARD_STATE_CARD_PICKED:
             if ((work->flags & BR_CARD_FLAG_SHORTEN_REAPER) != 0) {
-                sflRootShowCardWarning();
+                sflRootShowReaperLimitCardMessage();
                 return;
             }
             state = 24;
@@ -1009,15 +1008,14 @@ void sflRootBeginReward(void)
     }
 }
 
-// Provisional name: 'Warning': the card behind BrCardWork flag 0x1000 (a pick that ends by shortening the Reaper limit) is not identified; message 0x32 text unread
 // FUN_001f54a0
-void sflRootShowCardWarning(void)
+void sflRootShowReaperLimitCardMessage(void)
 {
     BrCardWork *work;
     K_ASSERT(gBrCard != NULL, 0xfe);
     work = gBrCard;
     nmMesWindowRequestCurrentMessage(SFL_MSG_CURSE);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_CURSE);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_CURSE);
     work->state = 24;
 }
 
@@ -1050,12 +1048,11 @@ void sflRootStartCardSelection(void)
     work = gBrCard;
     sflCardStartSelection();
     sflCursorStart();
-    sflPanelSetFlag8();
+    sflPanelSetAwaitingPick();
     sflCountStart();
     work->state = 11;
 }
 
-// Provisional name: The shown prompt (message 7 / 6, choice 8) and the exact meaning of choice 0 are not read; "reshuffle" is inferred from the card round counter
 // FUN_001f5650
 void sflRootBeginReshuffle(void)
 {
@@ -1066,7 +1063,6 @@ void sflRootBeginReshuffle(void)
     work->state = 25;
 }
 
-// Provisional name: what the 24..28 limit counts (picks) and what happens at the limit (aux data 0x38/0x39 are unnamed)
 // FUN_001f56b0
 void sflRootAdvancePickCounter(void)
 {

@@ -761,7 +761,7 @@ void bpcConfirmSelection(void)
 void bpcCancelSelection(void)
 
 {
-  sdkSndStartStream(HSND_BANK_COMMON_SE,0,0,NMUI_SOUND_CANCEL);
+  H_Snd_PlaySeCue(HSND_BANK_COMMON_SE,0,0,NMUI_SOUND_CANCEL);
   bpcApplySelection();
   return;
 }
@@ -834,7 +834,7 @@ void bpcSelectUnit(u32 unitId)
     if (projectedOk != 0)
     {
         work->cursorScreenPos = screen;
-        work->flags |= BPC_FLAG_CURSOR_MOVED;
+        work->flags |= BPC_FLAG_HAS_CURSOR_ORIGIN;
     }
     if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
@@ -889,7 +889,7 @@ void bpcSelectUnit(u32 unitId)
     work->descriptionLine = frFontCreateTextList(resource, 2, 6, 0, NULL);
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
 }
 
 // FUN_00244E10
@@ -1061,7 +1061,7 @@ void bpcSetSkillId(u16 skillId)
 #pragma opt_propagation off
 /* Fill one BpcUnitEntry for a unit: hp/maxHp, the unit's screen position (btlTargetFindInRange; flag 0x40 when it is
  * off screen, +20 y), flag 0x400 for the first selected unit, and per selection mode: mode 0 flags for a unit the
- * skill applies to (FUN_00300e90) and an affinity hint from the unit's affinity to the skill's element
+ * skill applies to (datCalcHasReflectBarrierForSkill) and an affinity hint from the unit's affinity to the skill's element
  * (null/repel/absorb); mode 2 the selectable flag 0x80 and the slot kind/timers; then the status, order and cursor
  * atlas frames of the entry's sprites. */
 // FUN_00245420
@@ -1103,7 +1103,7 @@ void bpcInitEntry(BpcUnitEntry* entry, u32 unitId)
     switch (work->mode) {
     case 0:
         datUnit = unit->datUnit;
-        if (datCalcHasBarrierAgainstSkill(datUnit, work->skillId) != 0) {
+        if (datCalcHasReflectBarrierForSkill(datUnit, work->skillId) != 0) {
             entry->flags |= BPC_ENTRY_REFLECT_BADGE;
         }
         if ((work->flags & BPC_FLAG_THIRD_EYE) && (!(unit->datUnit->flags & UNIT_FLAG_ENEMY) ||
@@ -1344,15 +1344,14 @@ void bpcClassifyEntries(void)
     }
 }
 
-// Provisional name: never ran; flag 0x80 of BpcWork is unnamed (set while the action banner shows during a target display); the setter mirrors the existing bpcClearFlag80
 // FUN_00245E00
-void bpcSetFlag80(void)
+void bpcHideTargetDescription(void)
 
 {
   if (gBpcWork == NULL) {
     K_Assert(sBpcMainSourceFile, 0x97);
   }
-  gBpcWork->flags = gBpcWork->flags | BPC_FLAG_HIDE_DESCRIPTION;
+  gBpcWork->flags = gBpcWork->flags | BPC_FLAG_HIDE_TARGET_NAME_PANEL;
   return;
 }
 
@@ -1609,7 +1608,7 @@ void bpcDraw(void)
             switch (modeOrFlags) {
             case 0:
             case 1:
-                modeOrFlags = work->flags & BPC_FLAG_CURSOR_MOVED;
+                modeOrFlags = work->flags & BPC_FLAG_HAS_CURSOR_ORIGIN;
                 if (modeOrFlags != 0) {
                     f32 blend;
                     if ((entry->flags & BPC_ENTRY_ENTERING) != 0) {
@@ -1641,7 +1640,7 @@ void bpcDraw(void)
                 if ((modeOrFlags & BPC_ENTRY_UNANALYZED) != 0) {
                     switch (entry->slotKind) {
                     case 0:
-                        if ((work->flags & BPC_FLAG_CURSOR_MOVED) != 0) {
+                        if ((work->flags & BPC_FLAG_HAS_CURSOR_ORIGIN) != 0) {
                             f32 blend;
                             if ((modeOrFlags & BPC_ENTRY_SELECT_ANIM) != 0) {
                                 blend = (f32)(s32)entry->animTimer / 4.0f;
@@ -1671,7 +1670,7 @@ void bpcDraw(void)
                     }
                 }
                 else {
-                    flags = work->flags & BPC_FLAG_CURSOR_MOVED;
+                    flags = work->flags & BPC_FLAG_HAS_CURSOR_ORIGIN;
                     if (flags != 0) {
                         f32 blend;
                         if ((modeOrFlags & BPC_ENTRY_ENTERING) != 0) {

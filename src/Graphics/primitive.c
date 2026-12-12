@@ -970,7 +970,6 @@ u32 PrimInterpRegister(void)
     return result != 0;
 }
 
-// Provisional name: Whether the helper is font-specific; callers pass an extra argument that is never formatted
 // FUN_0035AC50
 void H_PrintMessageForever(const char* message)
 {
@@ -980,7 +979,6 @@ void H_PrintMessageForever(const char* message)
     }
 }
 
-// Provisional name: the H_ module word is read from the neighbouring H_ library functions at 0x35ac50 / 0x35ac90 only; what the call once did (a free of the work memory) is not shown by the empty body
 // FUN_0035AC80
 
 

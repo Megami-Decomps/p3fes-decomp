@@ -111,7 +111,7 @@ void fclShopPartyListDestroy(FclShopPartyList *party);
 void fclShopPartyListShow(FclShopPartyList *party);
 u32 fclShopPartyListUpdate(FclShopPartyList *party);
 u32 fclShopPartyListDraw(FclShopPartyList *party);
-u32 fclShopPartyMemberLoadEquipment(s32 pcId, FclShopListMeta *member);
+u32 fclShopRefreshMemberEquipmentRows(s32 pcId, FclShopListMeta *member);
 
 typedef struct FclShopBgLayout FclShopBgLayout;
 typedef struct KwlnTask KwlnTask;
@@ -161,11 +161,11 @@ typedef struct FclResultNodeWork {
 } FclResultNodeWork;
 
 /* Constructors and consumers of the shop node's owned contexts. */
-NmContext *fclShopCreateBuyList(s32 shopMode, u32 flags);
+NmContext *fclShopCreateBuyListOrCheckNewRows(s32 shopMode, u32 flags);
 void fclShopMarkNewRows(NmContext *owner, NmContext *nmlist);
 u32 fclShopHasNewRows(NmContext *owner, NmContext *nmlist);
 NmContext *fclShopCreateSellList(s32 mode);
-NmContext *fclShopCreateFusionBaseList(s32 menuId);
+NmContext *fclShopCreateWeaponFusionBaseList(s32 menuId);
 NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item);
 NmContext *fclShopCreateTradeList(s32 title, s32 alt);
 void fclShopMenuRefresh(FclShopMenu *handles);
@@ -180,7 +180,7 @@ void fclShopMiscBgManagerDrawPhase3(FclShopBgManager *work);
 void fclShopMiscBgManagerSetLayout(FclShopBgManager *work, FclShopBgLayout *layout);
 u32 fclShopMiscBgManagerRunSetup(FclShopBgManager *work);
 void fclShopMiscBgManagerSetTarget(FclShopBgManager *work, s32 target);
-u32 fclShopMiscBgManagerIsSettled(FclShopBgManager *work);
+u32 fclShopMiscBgManagerIsDispatchingEvents(FclShopBgManager *work);
 NmContext *fclShopCreateRequestList(s32 shopMode, s32 mode);
 void fclRowMenuUpdateRowStates(FclRowMenu *work);
 FclRowMenu *fclRowMenuCreate(s32 mode);
@@ -369,7 +369,7 @@ typedef struct FclShopItemSource {
 } FclShopItemSource;
 typedef char FclShopItemSourceSizeCheck[(sizeof(FclShopItemSource) == 0x1c) ? 1 : -1];
 
-u32 fclShopBuildFusionResult(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona);
+u32 fclShopBuildWeaponFusionResult(FclShopItemSource *source, FclShopItem *item, DatPersonaWork *persona);
 
 /* Record of an accepted request (what datFindRequestSlot / datGetRequestSlotValue return; same 4 bytes and member names as DatRequestSlot of g_data.h). */
 typedef struct FclShopRequestRecord {

@@ -260,9 +260,9 @@ s32 H_Memcard_StepSave(void)
                         case H_MEMCARD_IO_UNK_9003:
                             return H_MEMCARD_RESULT_IO_ERROR;
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_9001:
                             return H_MEMCARD_RESULT_ERROR_NEG7;
                         case H_MEMCARD_IO_NOT_FORMATTED:
@@ -371,13 +371,13 @@ s32 H_Memcard_StepSave(void)
                     switch (result)
                     {
                         case H_MEMCARD_IO_UNK_9003:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_16:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_NOT_FOUND:
                             sMemcardSeqMode = H_MEMCARD_SAVE_MAKE_FOLDER;
                             break;
@@ -779,9 +779,9 @@ s32 H_Memcard_CheckCard(void)
                     case H_MEMCARD_IO_UNK_9003:
                         return 3;
                     case 0x6f:
-                        return H_MEMCARD_RESULT_CARD_ERROR;
+                        return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                     case H_MEMCARD_IO_UNK_13:
-                        return H_MEMCARD_RESULT_CARD_ERROR;
+                        return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                     case H_MEMCARD_IO_UNK_9001:
                         return H_MEMCARD_RESULT_ERROR_NEG4;
                     case H_MEMCARD_IO_NOT_FORMATTED:
@@ -842,9 +842,9 @@ s32 H_Memcard_StepLoad(void)
                         case H_MEMCARD_IO_UNK_9003:
                             return H_MEMCARD_RESULT_IO_ERROR;
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_9001:
                             return H_MEMCARD_RESULT_ERROR_NEG4;
                         case H_MEMCARD_IO_NOT_FORMATTED:
@@ -900,13 +900,13 @@ s32 H_Memcard_StepLoad(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_16:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_NOT_FOUND:
                             return H_MEMCARD_RESULT_FILE_NOT_FOUND;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                     }
                 }
                 if (gMcOtherGameSaveMode != 0)
@@ -1018,9 +1018,9 @@ s32 H_Memcard_StepSlotScan(void)
                     case H_MEMCARD_IO_UNK_9003:
                         break;
                     case 0x6f:
-                        return H_MEMCARD_RESULT_CARD_ERROR;
+                        return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                     case H_MEMCARD_IO_UNK_13:
-                        return H_MEMCARD_RESULT_CARD_ERROR;
+                        return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                     case H_MEMCARD_IO_UNK_9001:
                         return H_MEMCARD_RESULT_ERROR_NEG4;
                     case H_MEMCARD_IO_NOT_FORMATTED:
@@ -1176,9 +1176,9 @@ s32 H_Memcard_StepBootAreaCheck(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_9003:
                             FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                             break;
@@ -1245,13 +1245,13 @@ s32 H_Memcard_StepBootAreaCheck(void)
                     switch (result)
                     {
                         case H_MEMCARD_IO_UNK_9003:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_16:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_NOT_FOUND:
                             sMemcardSlot++;
                             if (sMemcardSlot == 0x10)
@@ -1320,9 +1320,9 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                     switch (result)
                     {
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_9003:
                             FUN_005136f8(sSocketNo, (u32)sMemcardInfo);
                             break;
@@ -1381,13 +1381,13 @@ s32 H_Memcard_StepSlotAreaCheck(void)
                     switch (result)
                     {
                         case H_MEMCARD_IO_UNK_9003:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case 0x6f:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_16:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_UNK_13:
-                            return H_MEMCARD_RESULT_CARD_ERROR;
+                            return H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR;
                         case H_MEMCARD_IO_NOT_FOUND:
                             return H_MEMCARD_RESULT_NO_SPACE;
                     }

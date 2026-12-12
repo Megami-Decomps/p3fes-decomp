@@ -51,7 +51,7 @@ typedef struct YNameEntryWork {
     NameTweenState rows[6];     /* 0x1180 */
     NameEntrySelectionTweens selection[6]; /* 0x1510 */
     s32 idleFrames;               /* 0x1c30 */
-    s32 rowTransitionMode;               /* 0x1c34 */ // Provisional name: runev2 ne1-name: 0 until flip 10242, then 1 exactly on the 8th Cross of the route (the caret moves to the second row of the name box) and it stays 1; the value 2 (L1 back across the row boundary, y_timeLimit.c:1273) was never set and no picture of the row slide was taken
+    s32 rowTransitionMode;               /* 0x1c34 */
     YNameEntrySlot slot[6];     /* 0x1c38 */
     s32 selectionFlash[6];      /* 0x1c50 */
 } YNameEntryWork;
@@ -77,7 +77,7 @@ enum YNameEraseOp {
 /* YNameEntryLauncher.phase. */
 enum YNameLaunchPhase {
     Y_NAME_LAUNCH_WAIT_PACK_AND_CREATE_SCREEN = 2,
-    Y_NAME_LAUNCH_CLEAR_UNUSED = 3, // Provisional name: The zeroed word is unread; clearing it is the only side effect beside the phase change.
+    Y_NAME_LAUNCH_ENTER_SCREEN_WAIT = 3,
     Y_NAME_LAUNCH_WAIT_SCREEN_END = 5,
     Y_NAME_LAUNCH_STOP = 6,
 };

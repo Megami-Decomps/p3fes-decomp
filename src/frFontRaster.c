@@ -11,10 +11,8 @@ typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 /* See docs/bindings.md for permutation checks and the nine palette windows ending at the tag callbacks. */
-// Provisional name: content reading only (not decoded as colours)
 extern u8 sFrFontRasterPalettes[];
-// Provisional name: 'Swizzle': the PS2 layout reading, not witnessed
-extern u16 sFrFontRasterSwizzleTable[];
+extern u16 sFrFontRasterNibbleSwizzle[];
 extern FrFontRasterCache *sFrFontRasterCache;
 
 #ifndef CONCAT44
@@ -370,7 +368,7 @@ void frFontRasterUploadGlyph(FrFontRasterEntry* entry, u8* glyphData, int palett
     K_Assert("frFontRaster.c",0x179);
     return;
   }
-  pairSource = (short *)sFrFontRasterSwizzleTable;
+  pairSource = (short *)sFrFontRasterNibbleSwizzle;
 
   pairDestination = rowTable;
   count = 0x40;

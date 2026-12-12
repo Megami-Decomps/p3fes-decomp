@@ -77,8 +77,7 @@ typedef struct HCdvdCache
 void H_Cdvd_Noop();
 void H_Cdvd_Init();
 /* Set after archive file system setup (H_Cdvd_InitFileSystems); K_VPad_DumpImageToHost clears it around the host write. */
-// Provisional name: the name word 'gHCdvdArchiveFsReady' (role read from the writers / readers; no string or table witness); it is owned by the h_cdvd unit, the second user is the host dump in k_vpad.c | runev1 run, still open: the clearing second user was not exercised
-extern u32 gHCdvdArchiveFsReady;
+extern u32 gHCdvdArchiveFsSetupFlag;
 void H_Cdvd_Read(void);
 
 u32 H_Cdvd_FileExists(const char* path);
@@ -115,7 +114,7 @@ s32 func_0053c268(s32 partitionId);
 void H_Cdvd_StreamOpenByPath(void* handle, const char* path);
 void H_Cdvd_StreamOpenHandle(void* handle, const char* path);
 void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
-void H_Cdvd_HddFileIsEof(void);
+void H_Cdvd_HddFileIsEofStub(void);
 /* The `flags` of H_Cdvd_HddFileOpen (the 'hdd:' file system's open callback maps them to the PS2 open flags). The mapping onto the PS2 fio flags (O_RDONLY 1, O_WRONLY 2, O_CREAT 0x200, O_TRUNC 0x400) is read in the function; no caller names the bits.
  * Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 #define RTFS_OPEN_READ        0x1 /* PS2 open flag 1; both read and write bits give 3 */

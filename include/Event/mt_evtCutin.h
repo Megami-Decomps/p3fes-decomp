@@ -32,16 +32,16 @@ typedef struct EvtCutinPair
 // 0x8c bytes (140 bytes)
 typedef struct EvtCutinSequenceEntry
 {
-    u16 messageOffset[5];            // 0x00 // Provisional name: the retail string labels the table 'gaibu Ref Table' (external reference), so the offsets may serve more than message records
-    u16 npcModelIdA;                    // 0x0a // Provisional name: the row renames idA only (idB / idC stay as they are); 'npcModelId' is the reading of the streamed model type, not a name seen in the code
+    u16 messageOffset[5];            // 0x00
+    u16 npcModelIdA;                    // 0x0a
     u16 pad_000c;                 // 0x0c
     u16 idB;                    // 0x0e
     u16 pad_0010;                 // 0x10
     u16 idC;                    // 0x12
     u16 pad_0014;                 // 0x14
-    u8 iconId[10];           // 0x16 // Provisional name: the only reader passes the byte to a scene icon setter whose other callers pass 0, 1, 2, 0x11: the byte may be an icon / emote kind rather than an icon id
+    u8 iconId[10];           // 0x16
     EvtCutinPair pairs20[10];   // 0x20
-    EvtCutinQuad komaPacks[10];   // 0x34 // Provisional name: the four halfwords are the file name selectors of one pack, so komaPacks is the role (one pack per entry), not the pack data
+    EvtCutinQuad komaPackSelectors[10];   // 0x34
     u8 pad_0084[8];               // 0x84
 } EvtCutinSequenceEntry;
 

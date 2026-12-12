@@ -39,7 +39,7 @@
 
 /* W389 measured brRewardCupCardIsUseful opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
 
-/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardMatchesPersonaOrSuitOrRank (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 
@@ -47,7 +47,7 @@ extern s32 printf(const char *, ...);
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void brLvpnlShutdown(void);
+extern void brLvpnlClearWork(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
@@ -74,9 +74,8 @@ extern void sflResRequestTutorialArchive(void);
 DatPersonaWork* datPersonaGetByPcId();
 void brRewardAdvanceState(void);
 void *brRootUpdateShuffleRootTask(KwlnTask *task);
-// Provisional name: never ran; the meaning of flags 0x1211..0x1219 (unnamed in g_flags.h) as 'equipment changed' rests on its single caller brfApplyEquipmentPresets (called when changedSlots != 0)
 // FUN_001f9d70
-void brfFlagEquipmentChanged(u32 pcId)
+void brfFlagEquipmentPresetChange(u32 pcId)
 {
     switch ((u16)pcId) {
     case PC_YUKARI: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_YUKARI, 1); break;
@@ -154,9 +153,8 @@ void brfAddFriendExperience(s32 pcId, s32 exp)
     }
 }
 
-// Provisional name: 'friend' = party member (the module word); body gives each member the first preset at game init/new cycle
 // FUN_001FA0D0
-void brfInitFriendEquipment(void)
+void brfInitPartyMemberEquipment(void)
 {
     DatEquipment equipment;
     s32 pcId;
@@ -533,7 +531,7 @@ void brfApplyEquipmentPresets(u32 pcId)
             }
         }
         if (changedSlots != 0) {
-            brfFlagEquipmentChanged(pcId);
+            brfFlagEquipmentPresetChange(pcId);
         }
         datSetEquipPresetLevel(partyIndex, level);
     }
@@ -619,7 +617,6 @@ u32 brfEvolvePartyPersonaCommand(void)
 #pragma pop
 
 
-// Provisional name: never ran; 'Evolve' = switch a party member to a new persona id keeping the level (caller brfEvolvePartyPersonaCommand)
 // FUN_001fb130
 void brfEvolvePartyPersona(s32 pcId, s32 personaId)
 {

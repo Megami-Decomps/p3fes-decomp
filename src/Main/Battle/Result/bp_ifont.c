@@ -58,7 +58,6 @@ void bpIFontSetNumber(BpFontQuad* quads, s32 capacity, u32 value, s32 style)
 /* Lay out a number's digit quads from an origin (left aligned).
  * Positions the digit quads of the number from origin with a 15 px advance using the glyph rects of
  * H_Maestro_GetCampFontSpritePack(font) (left aligned). */
-// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers (bpIFontSetNumber); left-aligned layout with a 15 px advance
 // FUN_00238a50
 void bpIFontLayoutNumber(BpFontQuad* quads, s32 capacity, s32 value, s32 font, const float* origin)
 {
@@ -93,7 +92,6 @@ void bpIFontLayoutNumber(BpFontQuad* quads, s32 capacity, s32 value, s32 font, c
 
 /* Lay out a number's digit quads right aligned in a field of capacity digits.
  * As above with offset = (capacity - length) * 15 (right aligned in the field). */
-// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers (bpIFontSetNumber); right alignment inside a field of capacity digits
 // FUN_00238bf0
 void bpIFontLayoutNumberRight(BpFontQuad* quads, s32 capacity, s32 value, s32 font, const float* origin)
 {
@@ -133,7 +131,6 @@ void bpIFontLayoutNumberRight(BpFontQuad* quads, s32 capacity, s32 value, s32 fo
 
 /* Lay out a number's digit quads centred in a field of capacity digits.
  * As above centred (capacity * 15 / 2 - length * 15 / 2). */
-// Provisional name: 'IFont' = the tree's existing prefix of the number-font quad helpers; centring inside a field of capacity digits
 // FUN_00238dc0
 void bpIFontLayoutNumberCentered(BpFontQuad* quads, s32 capacity, u32 value, s32 font, const float* origin)
 {
@@ -173,7 +170,6 @@ void bpIFontLayoutNumberCentered(BpFontQuad* quads, s32 capacity, u32 value, s32
 
 /* Set the UVs of one digit quad from the font glyph table.
  * Sets one quad's UVs from the glyph (character + 0xb) of the font, texture size and camera reciprocalDepth. */
-// Provisional name: sets one quad's UVs from glyph (character + 0xb) of the font; the +0xb glyph offset is unnamed
 // FUN_00238fd0
 void bpIFontSetDigitQuad(RwIm2DVertex* quad, s32 character, s32 style)
 {
@@ -230,9 +226,8 @@ void bpIFontSetDigitQuad(RwIm2DVertex* quad, s32 character, s32 style)
     quad[3].u.els.color.a = 255.0f;
 }
 
-// Provisional name: returns the font's texture[0] raster (fontData->texture[0]); 'texture' vs raster wording
 // FUN_00239140
-void* bpIFontGetTexture(s32 font)
+void* bpIFontGetAtlasRaster(s32 font)
 {
     return ((BpFont*)H_Maestro_GetCampFontSpritePack(font))->texture[0];
 }

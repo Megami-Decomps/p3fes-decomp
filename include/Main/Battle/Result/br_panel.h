@@ -52,7 +52,7 @@ typedef struct BrPanelResultWork
 
 void brPanelInit(BrPanelResultWork* work);
 void brPanelShutdown(void);
-void brPanelSetRewards(u32* params);
+void brPanelSetExperienceAndItems(u32* params);
 void brPanelUpdate(void);
 void brPanelDraw(void);
 void brPanelSetNumber(BrPanelSlot* glyphs, s32 capacity, s32 value, s32 style);

@@ -540,7 +540,6 @@ void* gcResFindSuitCardSlot(s32 majorId, s32 minorId)
     return &work->pairs[i];
 }
 
-// Provisional name: ran in a few runs but not matched to a deal with two cards of the same suit and rank
 // FUN_0021AE30
 void gcResAddSuitCardRef(s32 majorId, s32 minorId)
 {
@@ -652,7 +651,6 @@ s32 gcResFindFreePersonaSlot(void)
     return i;
 }
 
-// Provisional name: ran in 1 run, not matched to two identical Persona cards
 // FUN_0021B1F0
 void gcResAddPersonaCardRef(s16 id)
 {

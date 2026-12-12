@@ -10,8 +10,8 @@ struct GsTransition;
 /* Calendar/game-root support tasks. */
 u32 clndScrCmdStartSaveWindow(void);
 u32 clndScrCmdPollSaveWindow(void);
-KwlnTask* clndCreateSkipMessageTaskStub(void);
-void clndTartarusEntranceLoadStub(void);
+KwlnTask* clndCreateSkipTaskStub(void);
+void clndTartarusF032_002LoadStub(void);
 u32 clndReturnZeroStub(void);
 void clndNewGameStartStub(s32 arg); /* empty stub; gmRootUpdate passes 0 */
 void clndBeforeGameOverCalendarRestartStub(void);

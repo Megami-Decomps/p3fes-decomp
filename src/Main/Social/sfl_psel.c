@@ -254,7 +254,7 @@ void sflPselUpdate(void)
                         break;
                     }
                     if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaLoad(entry->id);
                         work->subState = 1;
@@ -274,7 +274,7 @@ void sflPselUpdate(void)
                         sflPersonaStartExitTransition();
                         work->subState = 2;
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_CIRCLE) != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                         work->confirmChoice = 1;
                         sflPersonaStartExitTransition();
                         work->subState = 2;
@@ -290,7 +290,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = 0;
                         }
                         refreshMask |= SFL_PSEL_REFRESH_TEXT_AND_ROWS;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L1) != 0) {
@@ -305,7 +305,7 @@ void sflPselUpdate(void)
                             work->cursor.scroll = work->cursor.total - work->cursor.shown;
                         }
                         refreshMask |= SFL_PSEL_REFRESH_TEXT_AND_ROWS;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         entry = &work->entries[work->orderIndices[work->cursor.selected]];
                         sflPersonaSetPersona(entry->id);
                     }
@@ -1287,7 +1287,7 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(panel->lvLabel.vertices, 4, 0, 2, 3);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(selected != 0 ? 1 : 2));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(selected != 0 ? 1 : 2));
     for (i = 0; i < 2; i++) {
         SflPselSprite* digit = &panel->levelDigits[i];
 
@@ -1306,7 +1306,6 @@ void sflPselDrawPanel(SflPselPanel* panel, const SflPselEntry* entry, s32 select
 }
 
 /* Builds the preview panel of the selected persona. */
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219970
 void sflPselOpenPreview(void)
 {
@@ -1339,7 +1338,6 @@ void sflPselOpenPreview(void)
     work->flags |= SFL_PSEL_PREVIEW_OPEN;
 }
 
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219AB0
 void sflPselStartPreviewFadeOut(void)
 {
@@ -1352,7 +1350,6 @@ void sflPselStartPreviewFadeOut(void)
     work->flags |= SFL_PSEL_PREVIEW_FADING;
 }
 
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00219B00
 void sflPselReleasePreview(void)
 {
@@ -1396,5 +1393,5 @@ void sflPselConfirmEntry(void)
         sflPselOpenPreview();
         work->state = 1;
     }
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
 }

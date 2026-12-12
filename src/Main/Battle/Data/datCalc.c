@@ -23,7 +23,7 @@
 #include "GameIds/itemIds.h"
 
 extern f32 sqrtf(f32);
-extern void* datGetSkillCardRecord(s16 itemId);
+extern void* datGetConsumableRecord(s16 itemId);
 /* W419 scenario prototype probe: datGetScenarioMode(void) changed datCalcGetUnitAffinity
  * nd2428/object4584 to nd2780/object4584; retained old-style declaration. */
 extern void datScriptSetCalculationResult(s32 value);
@@ -37,8 +37,8 @@ void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 s8 datCalcGetBuffLevel(DatUnit* unit, u32 buffIndex);
 u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
-u16 datCalcGetSkillCardSkillId(u16 itemId);
-void datCalcInitializeCharacter(u16 characterId);
+u16 datCalcGetConsumableSkillId(u16 itemId);
+void datCalcRestorePcVitals(u16 characterId);
 extern f32 datScriptEvalTerm(u32 term, s32 parameter);
 // 3 bytes. Rate of one buff-level step (-1, 0, +1) from the table at gDatBuffRateTable.
 typedef struct DatCalcRateRow
@@ -598,7 +598,6 @@ s32 datCalcIsSkillUsableInCamp(u16 skillId)
 
 
 
-// Provisional name: ran (3 calls in a fight) but the 1..99 clamp and the enemy-table vs party-persona source are read from the body only
 // FUN_00300b60
 u8 datCalcGetNaturalStat(DatUnit* unit, u32 statId)
 {
@@ -709,9 +708,8 @@ u32 datCalcGetPassiveSkillFlags(DatUnit* unit)
 
 
 
-// Provisional name: which skills the 'barrier' test is for (it shows in the command panel), no run read its result
 // FUN_00300e90
-u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId)
+u32 datCalcHasReflectBarrierForSkill(DatUnit* unit, u16 skillId)
 {
   char buffLevel;
   s16 weaponKind;
@@ -721,7 +719,7 @@ u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId)
   weaponKind = datCalcGetSkillAttribute(NULL, skillId);
   badStatus = datCalcGetElementBit(weaponKind);
   if ((badStatus & ELEMENT_MASK_NO_DAMAGE) == 0) {
-    if ((badStatus & (UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR)) != 0) {
+    if ((badStatus & (UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_PANIC | UNIT_BADSTATUS_FEAR)) != 0) {
       buffLevel = datCalcGetBuffLevel(unit, DAT_BUFF_TETRAKARN);
       if ('\0' < buffLevel) {
         return 1;
@@ -1017,7 +1015,6 @@ static inline s8 datCalcGetBuffLevelOrFlag(DatUnit* unit, u8 buffIndex)
 /* Damage/hit multiplier of a unit's buff (Tarukaja/Rakukaja-type levels) for a skill.
  * Float multiplier for buff index (asserts index < 0x15 and level in -1..1) by the unit's side (enemy or not) and the
  * skill id, default 1.0. */
-// Provisional name: the meaning of the x1.9 factor ('charged' buffs 0x13 / 0x14) and the buff rate table rows
 // FUN_00301880
 f32 datCalcGetBuffMultiplier(DatUnit* unit, u8 buffIndex, u16 skillId)
 {
@@ -1247,7 +1244,6 @@ u32 datCalcHasBuffStates(DatUnit* unit, u32 flags)
 /* Apply a buff level change to the buffs selected by a bit mask.
  * For each set bit of `mask` calls datCalcAddBuffLevel for the buff index pair (+delta / -delta per pair of
  * attack-defence-agility style buffs). */
-// Provisional name: what the mask bits stand for (the body maps each bit to a buff index pair, +delta / -delta, and clears opposing buffs, the bit meaning (skill effect flags) is not decoded)
 // FUN_00302380
 void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta)
 {
@@ -2740,7 +2736,6 @@ u32 datCalcRollBadStatus(u16 skillId, DatUnit* source, DatUnit* target)
 
 
 /* The call at 002d6ca8 (btlTargetCalcActionResults) passes the 32-bit option word as the sixth argument; the body never reads hitKind or options. */
-// Provisional name: the weapon-effect rule (weapon skills use the weapon's inflict effect) is read from the body, no hit was matched to a status roll
 // FUN_00306020
 u32 datCalcRollInflictedBadStatus(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options)
 {
@@ -2865,7 +2860,6 @@ u32 datCalcRollCureBadStatus(u16 skillId, DatUnit* attacker, DatUnit* target, u1
 /* Apply a skill's healing/status effect to a target (the camp menu use of a skill).
  * Asserts the skill id, runs datCalcCalcDamage for channel 1 and 2, datCalcRollInflictedBadStatus and datCalcRollCureBadStatus and applies the
  * results (datCalcSetBadStatus / ClearBadStatus / AddHp / AddSp) to the target. */
-// Provisional name: the word 'OutsideBattle': ran in many runs but no call was tied to a camp skill use on screen
 // FUN_00306610
 u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
@@ -3010,7 +3004,6 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
 /* W367 measured: opt_lifetimes on nd1919 -> 1916, object 4928/5008; baseline object 4928/5008. */
 /* Compute requested damage channels and the cure mask without applying them. This clears both units' buff-clear queues,
  * so it is not a read-only evaluation. */
-// Provisional name: whether 'Preview' is the full meaning (it also runs the effect into three out-values hp / sp / status and is shared with the camp skill use) | runev1 run, still open: the party was at full HP, so a heal preview is empty
 // FUN_00306bc0
 u32 datCalcPreviewSkillEffect(u16 skillId, DatUnit* attacker, DatUnit* target, u32 mode, u32* outPhys, u32* outMagic,
             u32* outSpecial)
@@ -3513,7 +3506,6 @@ s32 datCalcGetElementBit(s16 badStatus)
 /* Element id that stands for a bad status in affinity lookups.
  * Maps a bad-status flag mask (1 Charm, 2 Distress, 4 Dizzy-panic ...) to the pseudo-element id (ELEMENT_CHARM,
  * ELEMENT_DISTRESS, ELEMENT_PANIC ...) used for affinity lookups. */
-// Provisional name: what each one-bit status mask maps to (the element ids), no run printed the mapping
 // FUN_00308120
 short datCalcBadStatusFlagToElement(short kind, int elementMask)
 {
@@ -3529,7 +3521,7 @@ short datCalcBadStatusFlagToElement(short kind, int elementMask)
   case UNIT_BADSTATUS_DISTRESS:
     result = ELEMENT_DISTRESS;
     break;
-  case UNIT_BADSTATUS_DIZZY:
+  case UNIT_BADSTATUS_PANIC:
     result = ELEMENT_PANIC;
     break;
   case UNIT_BADSTATUS_FEAR:
@@ -3646,12 +3638,12 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
         if (unit->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(unit->id < 0x150, 0xf51);
-            if (gBtlEnemyDataTable[unit->id].flags & BTL_ENEMY_FLAG_FREE_SP_COST)
+            if (gBtlEnemyDataTable[unit->id].flags & BTLENEMY_FLAG_FREE_SP_COST)
             {
                 return 0;
             }
         }
-        if (!(gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_COST_IS_PERCENT))
+        if (!(gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_SP_COST_IS_PERCENT))
         {
             cost = gBtlSkillTable[skillId].costRate + gBtlSkillTable[skillId].costBase;
         }
@@ -3705,7 +3697,7 @@ u32 datCalcGetSkillUsability(DatUnit* unit, u16 skillId)
     case BTL_SKILL_COST_HP:
         if (datCalcHasSkill(unit, 0x242) != 0) {
             result = 3;
-        } else if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_NO_HP_CHECK) == 0) {
+        } else if ((gBtlSkillTable[skillId].flags & BTL_SKILL_FLAG_USER_HP_SACRIFICE) == 0) {
             if (unit->hp <= cost) {
                 result = 1;
             }
@@ -4053,7 +4045,6 @@ u8 datCalcGetWeaponHitCountForKind(DatUnit* unit, u16 effect)
 
 
 
-// Provisional name: which = 0 / 1 as attack / accuracy: read from the body and its formula-term caller only
 // FUN_00309080
 u32 datCalcGetPhysicalAttackStat(DatUnit* unit, u8 which)
 {
@@ -4136,7 +4127,6 @@ u32 datCalcGetDefenseEquipmentStat(DatUnit* unit, u8 which)
 
 
 
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_003093A0
 u8 datCalcGetWeaponAttackVariant(DatUnit* unit)
 {
@@ -4680,7 +4670,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
         case UNIT_BADSTATUS_DISTRESS:
             base += 50;
             break;
-        case UNIT_BADSTATUS_DIZZY:
+        case UNIT_BADSTATUS_PANIC:
             base += 40;
             break;
         case UNIT_BADSTATUS_FEAR:
@@ -4917,7 +4907,6 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
 
 /* Affinity flags of a unit for a skill's element: 0 for element -1, 100 for the non-damage elements, else
  * datCalcGetUnitAffinity. */
-// Provisional name: how it differs from datCalcGetUnitAffinity: it repeats that function's element -1 / non-damage prelude with its own asserts and then calls it
 // FUN_0030b4b0
 u32 datCalcGetUnitElementAffinity(DatUnit* unit, s16 element)
 {
@@ -4987,9 +4976,8 @@ u32 datCalcIsLowHp(DatUnit* unit)
  * For a skill of attribute 8 (light) or 9 (dark) returns the id of the guard skill that triggers for the unit (the
  * held item 0xfc7 gives 0x1b6; SKILL_ROSARY / SKILL_PRAYER_BEADS 10%, SKILL_SURVIVE_LIGHT / SKILL_SURVIVE_DARK 50%,
  * SKILL_ENDURE_LIGHT / ... */
-// Provisional name: which skills the guard applies to (instant-kill attribute 8 and item 0xfc7 are read from the body only)
 // FUN_0030b640
-s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId)
+s16 datCalcResolveLethalHitGuard(DatUnit* unit, u16 skillId)
 {
     s16 result;
     s16 attr;
@@ -5143,11 +5131,11 @@ const char* datCalcGetArcanaName(u8 index)
 }
 
 // FUN_0030bc20
-u16 datCalcGetSkillCardSkillId(u16 itemId)
+u16 datCalcGetConsumableSkillId(u16 itemId)
 {
-  DatCalcSkillCard* card;
+  DatCalcConsumable* card;
 
-  card = (DatCalcSkillCard*)datGetSkillCardRecord(itemId);
+  card = (DatCalcConsumable*)datGetConsumableRecord(itemId);
   return card->skillId;
 }
 
@@ -5343,7 +5331,6 @@ const DatCalcRecipeRow* datCalcGetFusionSpellRecipe(u16 skillId)
 /* Roll whether an escape attempt succeeds.
  * Chance = datScriptRunFormula(7 = escape chance), +10 with SKILL_FAST_RETREAT, clamped to 0x32..0x5a (flag 0x1319
  * clear) or 5..0x5a, then datCalcRand. */
-// Provisional name: that a non-zero result means the escape SUCCEEDED: the body returns roll < chance (chance = escape formula 7 + 10 with Fast Retreat, clamped), and btlActionUpdateStateEscape ORs it with "all enemies down" and "opening side 1" and then ends the battle with endMode 3, so its local named noFlee looks inverted | runev1 run, still open: endMode 3 and the success branch were not reached
 // FUN_0030c2a0
 u32 datCalcRollEscape(DatUnit* unit)
 {
@@ -5385,7 +5372,7 @@ u32 datCalcEnemyHasTableFlag(DatUnit* unit)
     if (unit->id >= CHAR_COUNT) {
       K_Assert("datCalc.c", 0x174d);
     }
-    if ((gBtlEnemyDataTable[unit->id].flags & BTL_ENEMY_FLAG_STORY_BOSS) != 0) {
+    if ((gBtlEnemyDataTable[unit->id].flags & BTLENEMY_FLAG_BOSS_CAMERA) != 0) {
       result = 1;
     } else {
       result = 0;
@@ -5399,12 +5386,12 @@ u32 datCalcEnemyHasTableFlag(DatUnit* unit)
 
 
 // FUN_0030C440
-void datCalcInitializeCharacters(void)
+void datCalcRestoreAllPcVitals(void)
 {
     u16 characterId;
 
     for (characterId = 1; characterId < 0xb; characterId++) {
-        datCalcInitializeCharacter(characterId);
+        datCalcRestorePcVitals(characterId);
     }
 }
 
@@ -5413,7 +5400,7 @@ void datCalcInitializeCharacters(void)
 
 
 // FUN_0030C490
-void datCalcInitializeCharacter(u16 characterId)
+void datCalcRestorePcVitals(u16 characterId)
 {
     s16 id;
     s16 value;
@@ -5507,7 +5494,7 @@ void datCalcFormulaMagicDamage(void)
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
@@ -5516,7 +5503,7 @@ void datCalcFormulaMagicDamage(void)
     value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
     factor *= 0.9f;
     factor -= 10.0f;
     factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
@@ -5686,7 +5673,7 @@ void datCalcFormulaDistressRecovery(void)
 
 
 // FUN_0030D1C0
-void datCalcFormulaDizzyRecovery(void)
+void datCalcFormulaPanicRecovery(void)
 {
     f32 result;
 
@@ -5894,7 +5881,7 @@ void datCalcFormulaMagicDamageEasy(void)
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
     factor *= 1.3f;
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
@@ -5904,7 +5891,7 @@ void datCalcFormulaMagicDamageEasy(void)
     value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
     factor *= 0.6f;
     factor -= 10.0f;
     factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
@@ -6086,7 +6073,7 @@ void datCalcFormulaDistressRecoveryEasy(void)
 
 
 // FUN_0030E440
-void datCalcFormulaDizzyRecoveryEasy(void)
+void datCalcFormulaPanicRecoveryEasy(void)
 {
     f32 result;
 
@@ -6300,7 +6287,7 @@ void datCalcFormulaMagicDamageHard(void)
     result = sqrtf(value) * 10.0f;
     result *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
   } else {
     value = (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_DEFENSE, 0) / 2.0f;
     value = gFloat0p8 *
@@ -6309,7 +6296,7 @@ void datCalcFormulaMagicDamageHard(void)
     value *= (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT, PERSONA_STAT_MAGIC) / 5.0f;
     result = sqrtf(value) * 10.0f;
     factor = (float)datScriptEvalTerm(DATSCRIPT_TERM_LEVEL_DIFF_SCALE, 0);
-    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_POWER, 0);
+    factor = result * factor + (float)datScriptEvalTerm(DATSCRIPT_TERM_SOURCE_STAT1_TIER10_ADDEND, 0);
     factor *= 1.35f;
     factor -= 10.0f;
     factor *= (float)datScriptEvalTerm(DATSCRIPT_TERM_TARGET_SKILL_ELEMENT_AFFINITY, 0);
@@ -6514,7 +6501,7 @@ void datCalcFormulaDistressRecoveryHard(void)
 
 
 // FUN_0030F6A0
-void datCalcFormulaDizzyRecoveryHard(void)
+void datCalcFormulaPanicRecoveryHard(void)
 {
     f32 result;
 

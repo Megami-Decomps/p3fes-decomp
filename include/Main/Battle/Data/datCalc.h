@@ -31,8 +31,8 @@ typedef struct DatCalcWeapon
 
 typedef char DatCalcWeaponSizeCheck[(sizeof(DatCalcWeapon) == 0x28) ? 1 : -1];
 
-// Skill card/item table entry returned by datGetSkillCardRecord (0x1c bytes).
-typedef struct DatCalcSkillCard
+// Skill card/item table entry returned by datGetConsumableRecord (0x1c bytes).
+typedef struct DatCalcConsumable
 {
     /* Low three bytes of the shop's u32 category mask (FclShopConsumableDef.categoryMask), nonzero in all
      * 224 ITEMTBL.BIN rows. itemType is its top byte, zero in those rows. */
@@ -41,16 +41,16 @@ typedef struct DatCalcSkillCard
     u32 useClass;   // 0x04. Use class (ITEMTBL.BIN): 0 healing, 1 battle gem / sutra / magatama, 2 camp-only, 3 unusable
     u32 skillId;    // 0x08. Shared skill row, not a name match: Journey ITEM_MEDICINE (4001) uses skill 400, not SKILL_MEDICINE (401).
     u32 price;      // 0x0c. Price (the shop reads it as FclShopConsumableDef.price)
-    u16 tierFlags;     // 0x10 // Provisional name: tier is our own word for those bits and no row of ITEMTBL.BIN or AEGIS_ITEMTBL.BIN has any of them set
+    u16 tierFlags;     // 0x10
     u16 unused12;   // 0x12. No code reads it (0 in 192 rows, 1 in 32)
     u32 unused14;   // 0x14. No code reads it (4 in 136 rows, 0 in 82)
     s32 tradeValue; // 0x18. Value the trade-in shops read (fclShopTradePrice), 0 in all 224 rows
-} DatCalcSkillCard;
+} DatCalcConsumable;
 
-typedef char DatCalcSkillCardSizeCheck[(sizeof(DatCalcSkillCard) == 0x1c) ? 1 : -1];
+typedef char DatCalcConsumableSizeCheck[(sizeof(DatCalcConsumable) == 0x1c) ? 1 : -1];
 
 // 007cdfcc. The table for ids 4000 and up that datParseItemTblFile points into the loaded table blob
-extern DatCalcSkillCard* gDatSkillCardTable;
+extern DatCalcConsumable* gDatConsumableTable;
 
 // Skill attribute table entry at gDatSkillAttrTable (2 bytes).
 typedef struct DatCalcSkillAttr
@@ -87,7 +87,7 @@ u32 datCalcGetHeldWeaponType(DatUnit* unit);
 s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
 u32 datCalcIsWeaponSkill(u16 skillId);
-u32 datCalcHasBarrierAgainstSkill(DatUnit* unit, u16 skillId);
+u32 datCalcHasReflectBarrierForSkill(DatUnit* unit, u16 skillId);
 u32 datCalcUnpackAffinity(u16 applyHardMode, u16 packedWord);
 s16 datCalcGetSkillAttribute(DatUnit* unit, u16 skillId);
 u16* datCalcGetUnitSkills(DatUnit* unit);
@@ -117,7 +117,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
 s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcome, u32 options);
 u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outcome, u16 hitKind, u32 options);
 u32 datCalcRollInflictedBadStatus(u16 skillId, DatUnit* attackerUnit, DatUnit* targetUnit, u16 outcome, u16 hitKind, u32 options);
-s16 datCalcRollInstantKillGuard(DatUnit* unit, u16 skillId);
+s16 datCalcResolveLethalHitGuard(DatUnit* unit, u16 skillId);
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect);
 u32 datCalcRollCureBadStatus(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
 u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
@@ -143,7 +143,7 @@ void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta);
 s32 datCalcIsFusionSpell(u16 skillId);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
 void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
-u16 datCalcGetSkillCardSkillId(u16 itemId);
+u16 datCalcGetConsumableSkillId(u16 itemId);
 u32 datCalcHasBuffStates(DatUnit* unit, u32 flags);
 
 u32 datCalcUnitHasItem(DatUnit* unit, s16 itemId);
@@ -163,9 +163,9 @@ const char* datCalcGetArcanaName(u8 index);
 #define DAT_DAMAGE_CHANNEL_SP 0x2
 
 /* datCalcWouldSkillHaveEffect: the result word is 0xffff when the skill would do nothing at all. */
-#define DAT_NOEFFECT_HP 0x1 // Provisional name: The callers only test the combined result
-#define DAT_NOEFFECT_SP 0x2 // Provisional name: The callers only test the combined result
-#define DAT_NOEFFECT_STATUS 0x4 // Provisional name: The callers only test the combined result
+#define DAT_NOEFFECT_HP 0x1
+#define DAT_NOEFFECT_SP 0x2
+#define DAT_NOEFFECT_STATUS 0x4
 #define DAT_NOEFFECT_ALL 0xffff
 
 #endif

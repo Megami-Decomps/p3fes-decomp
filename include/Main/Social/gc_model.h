@@ -36,7 +36,7 @@ void pscModelDraw(PscModel* model);
 void pscModelSetAxisScale(PscModel* work, const RwV3d* value);
 void pscModelSetSpriteRotation(PscModel* work, const RtQuat* value);
 void pscModelSetPersonaSpriteLocked(PscModel* work);
-void pscModelSetPersonaSpriteRange(PscModel* work);
+void pscModelMarkPersonaSpriteRangeCard(PscModel* work);
 void pscModelSetSuitSpriteScale(PscModel* work, f32 value);
 f32 pscModelPanelScale(const PscModel* model, f32 scale);
 void pscModelInitQuadVertices(PscLight* quad);
@@ -55,7 +55,7 @@ void pscPanelSetColor(PscModel* work, const RwRGBA* color);
 
 typedef enum PscModelFlags
 {
-    PSC_MODEL_TRANSITION       = 0x1, // Provisional name: The extra render pass may have another purpose
+    PSC_MODEL_EXTRA_QUAD_PASS       = 0x1,
     PSC_MODEL_ROTATING_OVERLAY = 0x2,
     PSC_MODEL_REFRESH_COLORS   = 0x4,
     PSC_MODEL_TILE_MESH        = 0x8

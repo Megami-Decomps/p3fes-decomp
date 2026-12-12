@@ -42,7 +42,7 @@ void btlOrderRebuild(void);
 void btlOrderFinishAction(BtlAction* action);
 u32 btlOrderRemoveActionAll(BtlAction* action);
 u32 btlOrderActionSkipsStartHome(BtlAction* action);
-void btlOrderFinishInterruptAction(BtlAction* action);
+void btlOrderFinishExtraTurnStep(BtlAction* action);
 
 u32 btlOrderIsRegularTurn(BtlAction* action);
 

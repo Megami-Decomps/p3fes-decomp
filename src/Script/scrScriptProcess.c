@@ -508,9 +508,9 @@ void scrDestroyTask(KwlnTask* scrTask)
 }
 
 // FUN_0035c250
-u32 scrForceTraceCode(ScrData* scr)
+u32 scrExecuteDirect(ScrData* scr)
 {
-    return scrTraceCode(scr);
+    return scrExecuteUntilYieldOrStop(scr);
 }
 
 // FUN_0035c270
@@ -520,7 +520,7 @@ void* scrScriptProcess(KwlnTask* scrTask)
 
     scr = (ScrData*)dds3GetProcessWorkData(scrTask);
 
-    switch (scrTraceCode(scr))
+    switch (scrExecuteUntilYieldOrStop(scr))
     {
         case SCRTRACE_ERROR:
             K_ABORT("scrScriptProcess(..) error script!\n", 1120);

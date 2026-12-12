@@ -1209,7 +1209,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             break;
 
         case CLNDTASK_STATE_CREATE_SKIP_MESSAGE:
-            work->debugCursor = clndCreateSkipMessageTaskStub();
+            work->debugCursor = clndCreateSkipTaskStub();
             work->state = CLNDTASK_STATE_WAIT_SKIP_MESSAGE;
             break;
 
@@ -1274,9 +1274,8 @@ void* clndUpdateTask(KwlnTask* clndTask)
  * CONFIRM_DAY_CHANGE unless it waits in WAIT_SKIP_CONFIRM; The Answer: writes CLND_AIGES_STATE_PARK, which in the Aiges
  * task steps to state 4).
  * Called whenever a script or the field root changes the scene. */
-// Provisional name: which actions it aborts: it destroys the running time action task, but ran only at load / day change, never during a visible abort
 // FUN_0017F8D0
-void clndAbortAction(void)
+void clndStopActionTask(void)
 {
     CalendarTaskWork* work;
 
@@ -1941,7 +1940,7 @@ KwlnTask* clndSouchouSeq(KwlnTask* clndTask)
                 datSetDaysSkipTarget(datGetDaysSinceApr5());
                 datSetTimeSkipTarget(datGetTime());
                 datSetSkipToTarget(true);
-                if (datGetFlag(FLG_MORNING_SKIP_DAYPART_GATE) == 1)
+                if (datGetFlag(FLG_MORNING_DATE_MESSAGE_ENABLED) == 1)
                 {
                     if ((datGetTime() & 0xff) == 0)
                     {
@@ -2418,7 +2417,7 @@ void clndEnterSavedLocation(void)
 
     if (gGlobalWork.savedDungeonFloor == 0)
     {
-        clndAbortAction();
+        clndStopActionTask();
         fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
         fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
         fieldData.entryId = 0xff;
@@ -2503,7 +2502,7 @@ void* clndUpdateAigesCalendarTask(KwlnTask* task)
 
                 if (gGlobalWork.savedDungeonFloor == 0)
                 {
-                    clndAbortAction();
+                    clndStopActionTask();
                     fieldData.majorId = (u16)gGlobalWork.savedFldMajorId;
                     fieldData.minorId = (u16)gGlobalWork.savedFldMinorId;
                     fieldData.entryId = 0xff;
@@ -3025,18 +3024,17 @@ typedef struct
 /* CalendarDayPartsWork.state 2: the idle display state of clndUpdateDayPartsDrawTask (no day / time animation running). */
 enum CLND_DAYPARTS_STATE
 {
-    CLND_DAYPARTS_STATE_LOAD_SPRITES = 0, // Provisional name: The HUD phase is inferred from the child task and timer
-    CLND_DAYPARTS_STATE_WAIT_SPRITES = 1, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_LOAD_SPRITES = 0,
+    CLND_DAYPARTS_STATE_WAIT_SPRITES = 1,
     CLND_DAYPARTS_STATE_IDLE = 2,
-    CLND_DAYPARTS_STATE_START_DAY_CHANGE = 4, // Provisional name: The HUD phase is inferred from the child task and timer
-    CLND_DAYPARTS_STATE_WAIT_DAY_CHANGE = 5, // Provisional name: The HUD phase is inferred from the child task and timer
-    CLND_DAYPARTS_STATE_START_TIME_CHANGE = 6, // Provisional name: The HUD phase is inferred from the child task and timer
-    CLND_DAYPARTS_STATE_WAIT_TIME_CHANGE = 7, // Provisional name: The HUD phase is inferred from the child task and timer
-    CLND_DAYPARTS_STATE_FADE_IN = 8, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_START_DAY_CHANGE = 4,
+    CLND_DAYPARTS_STATE_WAIT_DAY_CHANGE = 5,
+    CLND_DAYPARTS_STATE_START_TIME_CHANGE = 6,
+    CLND_DAYPARTS_STATE_WAIT_TIME_CHANGE = 7,
+    CLND_DAYPARTS_STATE_FADE_IN = 8,
 };
 
-// Provisional name: it is write-only in this binary so the intended consumer is not present
-extern void* sClndDayPartsResource;
+extern void* sClndDayPartsSpritePackCopy;
 extern void clndDrawDayParts(KwlnTask* task,
                           s32 month,
                           s32 day,
@@ -3083,7 +3081,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
             case CLND_DAYPARTS_STATE_WAIT_SPRITES:
                 if (campD8IsSpritePackLoaded(work->resource) == 1)
                 {
-                    sClndDayPartsResource = work->resource;
+                    sClndDayPartsSpritePackCopy = work->resource;
                     work->timer = 60;
                     work->state = 2;
                 }
@@ -3563,7 +3561,7 @@ void clndDestroyDayPartsDrawTask(KwlnTask* task)
         campD8FreeSpritePack(work->resource);
         work->resource = NULL;
     }
-    sClndDayPartsResource = NULL;
+    sClndDayPartsSpritePackCopy = NULL;
     RwFree(work);
 }
 
@@ -3652,7 +3650,6 @@ void clndDayPartsStartTransition(KwlnTask* task, u32 confirmed)
 
 /* Sets the date HUD to the current date and time without animation: state 2, FLG_CLND_ACTION_RUNNING cleared,
  * drawable when confirmed. */
-// Provisional name: runev2p-kjp ablation (clndDayPartsSetCurrent patched to ret): only the first three shots (flips 1256-1264, calendar widget 'Late Night 9/3 Th') differ in a ~1,100 px region at the top right: the sun / moon icon of the strip is drawn slightly differently; from the day-change black screen on base and ablated are identical; the function ran at flip 746 after load; snap versus transition is not told apart
 // FUN_00184C80
 void clndDayPartsSetCurrent(KwlnTask* task, u32 confirmed)
 {
@@ -3866,16 +3863,16 @@ typedef struct
 
 typedef enum CalendarDateTransitionState
 {
-    CLND_DAYCHG_STATE_LOAD_SPRITES = 0x0, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_WAIT_SPRITES = 0x1, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_INTRO_DELAY = 0x2, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_SLIDE_BARS_IN = 0x3, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_FADE_STRIP_IN = 0x4, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_SCROLL_DAYS = 0x5, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_HOLD_TARGET = 0x6, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_FADE_OUT = 0x7, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_CHECK_CONDITION_HELP = 0x8, // Provisional name: The phase is inferred from the day-change drawing code
-    CLND_DAYCHG_STATE_WAIT_CONDITION_HELP = 0x9, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_LOAD_SPRITES = 0x0,
+    CLND_DAYCHG_STATE_WAIT_SPRITES = 0x1,
+    CLND_DAYCHG_STATE_INTRO_DELAY = 0x2,
+    CLND_DAYCHG_STATE_SLIDE_BARS_IN = 0x3,
+    CLND_DAYCHG_STATE_FADE_STRIP_IN = 0x4,
+    CLND_DAYCHG_STATE_SCROLL_DAYS = 0x5,
+    CLND_DAYCHG_STATE_HOLD_TARGET = 0x6,
+    CLND_DAYCHG_STATE_FADE_OUT = 0x7,
+    CLND_DAYCHG_STATE_CHECK_CONDITION_HELP = 0x8,
+    CLND_DAYCHG_STATE_WAIT_CONDITION_HELP = 0x9,
 } CalendarDateTransitionState;
 
 typedef struct
@@ -3896,18 +3893,18 @@ typedef struct
  * the updates fades a label IN, one that rises fades it OUT. */
 typedef enum CalendarTimeChangeState
 {
-    CLND_TIMECHG_STATE_WAIT_ARCHIVE = 0x0, // Provisional name: The label phase is inferred from the draw sequence
-    CLND_TIMECHG_STATE_WAIT_SPRITES = 0x1, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_WAIT_ARCHIVE = 0x0,
+    CLND_TIMECHG_STATE_WAIT_SPRITES = 0x1,
     CLND_TIMECHG_STATE_FADE_IN_LABEL = 0x2, // current label, upper and lower row: cutoff 204, 153, 102, 51, 0 over five updates (vertex alpha 51 .. 255)
-    CLND_TIMECHG_STATE_HOLD = 0x3, // Provisional name: The label phase is inferred from the draw sequence
-    CLND_TIMECHG_STATE_SLIDE_OUT = 0x4, // Provisional name: The label phase is inferred from the draw sequence
-    CLND_TIMECHG_STATE_SLIDE_IN = 0x5, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_HOLD = 0x3,
+    CLND_TIMECHG_STATE_SLIDE_OUT = 0x4,
+    CLND_TIMECHG_STATE_SLIDE_IN = 0x5,
     CLND_TIMECHG_STATE_RAMP_LOWER_ROW_ALPHA = 0x6, // target upper row held at cutoff 0, only its lower row ramps: vertex alpha 25 .. 255 by tick 10, held to tick 20
-    CLND_TIMECHG_STATE_FINISH = 0x7, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_FINISH = 0x7,
     CLND_TIMECHG_STATE_FADE_OUT_BEFORE_TIME25 = 0x8, // current label (state 4 is skipped): cutoff 25 .. 255 over ten updates, then state 9 starts the Time25 child
-    CLND_TIMECHG_STATE_START_TIME25 = 0x9, // Provisional name: The label phase is inferred from the draw sequence
-    CLND_TIMECHG_STATE_WAIT_TIME25 = 0xa, // Provisional name: The label phase is inferred from the draw sequence
-    CLND_TIMECHG_STATE_WAIT_CONDITION_HELP = 0xb, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_START_TIME25 = 0x9,
+    CLND_TIMECHG_STATE_WAIT_TIME25 = 0xa,
+    CLND_TIMECHG_STATE_WAIT_CONDITION_HELP = 0xb,
 } CalendarTimeChangeState;
 
 typedef struct
@@ -3921,11 +3918,11 @@ typedef struct
 
 typedef enum CalendarTime25State
 {
-    CLND_TIME25_STATE_CREATE_ANIMATIONS = 0x0, // Provisional name: The animation phase has not been seen in a trace
-    CLND_TIME25_STATE_WAIT_INIT = 0x1, // Provisional name: The animation phase has not been seen in a trace
-    CLND_TIME25_STATE_PLAY_FIRST = 0x2, // Provisional name: The animation phase has not been seen in a trace
-    CLND_TIME25_STATE_SWITCH = 0x3, // Provisional name: The animation phase has not been seen in a trace
-    CLND_TIME25_STATE_PLAY_SECOND = 0x4, // Provisional name: The animation phase has not been seen in a trace
+    CLND_TIME25_STATE_CREATE_ANIMATIONS = 0x0,
+    CLND_TIME25_STATE_WAIT_INIT = 0x1,
+    CLND_TIME25_STATE_PLAY_FIRST = 0x2,
+    CLND_TIME25_STATE_SWITCH = 0x3,
+    CLND_TIME25_STATE_PLAY_SECOND = 0x4,
 } CalendarTime25State;
 
 typedef struct
@@ -4490,7 +4487,7 @@ void clndDrawDayChgDayStrip(void* resource, CalendarPackedPosition position, s16
 #pragma opt_common_subs off
 /* W357 measured opt_propagation off: without nd24/object172, with nd0/object172; window 176; retained. */
 #pragma opt_propagation off
-// Provisional name: runev2p-kjs: clndDrawDayChgStripFrame patched to ret leaves all 22 shots (flips 1256-1344) identical: the strip's first call is at flip 1263 and the screen is a black fade during the window
+// Provisional name: proximity does not establish that these sprites are a frame
 // FUN_00186050
 void clndDrawDayChgStripFrame(void* resource, CalendarPackedPosition position, s16 alpha)
 {
@@ -5101,7 +5098,7 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
                       6,
                       1,
                       sConditionMessages[work->messageIndex],
-                      FRFONT_ALIGN_CENTER_X | FRFONT_ALIGN_MIDDLE,
+                      FRFONT_ALIGN_CENTER_X | FRFONT_ALIGN_UP_30_PERCENT_HEIGHT,
                       0);
         work->timer++;
         if (work->timer >= 0x5a)
@@ -5630,36 +5627,31 @@ u32 clndScrCmdPollSaveWindow(void)
     return 0;
 }
 
-// Provisional name: never ran, 'skip message' is the name of a debug task of the release build's empty stub
 // FUN_00188640
-KwlnTask* clndCreateSkipMessageTaskStub(void)
+KwlnTask* clndCreateSkipTaskStub(void)
 {
     return 0;
 }
 
 /* Empty hook; k_field.c calls it when majorId == FLD_MAJOR_DUNGEON && minorId == FLD_MINOR_DUNGEON_FIRST_FLOOR, before the entrance fade-in. */
-// Provisional name: The tree enum calls minor 2 FLD_MINOR_DUNGEON_FIRST_FLOOR and minor 1 FLD_MINOR_DUNGEON_ENTRANCE, but every trace that loads the "Tartarus entrance" fixture runs f032_002: either the enum labels or the "entrance" fixture label is off
 // FUN_00188650
-void clndTartarusEntranceLoadStub(void)
+void clndTartarusF032_002LoadStub(void)
 {
     return;
 }
 
-// Provisional name: what the two call sites test (the Game Over events config bit 8 branch and the assert in gmRootStartCalendarTask); the body is a constant 0
 // FUN_00188660
 u32 clndReturnZeroStub(void)
 {
     return 0;
 }
 
-// Provisional name: what the hook did in the debug build (the body is empty, only its call site and the once-per-New-Game timing are known)
 // FUN_00188670
 void clndNewGameStartStub(s32 arg)
 {
     return;
 }
 
-// Provisional name: Whether the hook once did more than restart-time setup
 // FUN_00188680
 void clndBeforeGameOverCalendarRestartStub(void)
 {
@@ -5935,14 +5927,14 @@ typedef struct CalendarMoveSpriteWork
 
 typedef enum MixWordFlightState
 {
-    MIXWORD_STATE_DELAY = 0x0, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_HOLD = 0x1, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FLIGHT_1 = 0x2, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FLIGHT_2 = 0x3, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FLIGHT_3 = 0x4, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FLIGHT_4 = 0x5, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FLIGHT_5 = 0x6, // Provisional name: The segment boundaries are inferred from the keyframes
-    MIXWORD_STATE_FADE_OUT = 0x7, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_DELAY = 0x0,
+    MIXWORD_STATE_HOLD = 0x1,
+    MIXWORD_STATE_FLIGHT_1 = 0x2,
+    MIXWORD_STATE_FLIGHT_2 = 0x3,
+    MIXWORD_STATE_FLIGHT_3 = 0x4,
+    MIXWORD_STATE_FLIGHT_4 = 0x5,
+    MIXWORD_STATE_FLIGHT_5 = 0x6,
+    MIXWORD_STATE_FADE_OUT = 0x7,
 } MixWordFlightState;
 
 /* The two case-3/case-5 additions require retail's offset-first operand order. */

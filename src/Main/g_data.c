@@ -67,8 +67,8 @@ const s8 gDatSocialLinkArcana[30] = // 005e3220
     1, 2, 3, 4, 5, 6, 7, 3, 4, 22, 12, 9, 8, 8, 8, 9,
     10, 11, 11, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
 };
-// Provisional name: the array length and whether any caller passes pcId -1 are not shown
-extern u16 gSharedItemCounts[];
+/* pcId -1 uses the full item ID: biased base 0x00831ce0 + 2 * 4000 = 0x00833c20. */
+extern u16 gSharedItemCountsByIdBase[];
 typedef const char* DatNameRow[5]; // 0x14 bytes: name pointers indexed by field
 static const DatNameRow sDatWeaponNames[257] = // 005dddc0
 {
@@ -418,7 +418,7 @@ static inline u16 datGetItemCount_impl(s16 pcId, s16 index)
     }
     if (pcId == -1)
     {
-        return gSharedItemCounts[index];
+        return gSharedItemCountsByIdBase[index];
     }
     if (pcId >= 0x100)
     {
@@ -469,7 +469,7 @@ static inline void* datGetResource4_impl(s16 id)
 {
     if (id >= 3000)
     {
-        return &gDatSkillCardTable[id - 4000];
+        return &gDatConsumableTable[id - 4000];
     }
     return NULL;
 }
@@ -722,7 +722,7 @@ void datParseItemTblFile(void)
     p += ((n << 3) - n) << 2;
     n = *(s32*)p;
     p += 0x10;
-    gDatSkillCardTable = (DatCalcSkillCard*)p;
+    gDatConsumableTable = (DatCalcConsumable*)p;
     p += ((n << 3) - n) << 2;
     n = *(s32*)p;
     p += 0x10;
@@ -1246,7 +1246,7 @@ u32 datGetExpUntilNextLevel(s16 pcId)
 }
 
 /* Adds expGain to the hero's experience (the only member it handles; any other pcId asserts) and returns whether the level that the new
- * experience gives differs from the stored level. The add happens here: brRootApplyHeroExperience discards the result and sets the level next. */
+ * experience gives differs from the stored level. The add happens here: brRootDistributeBattleExperience discards the result and sets the level next. */
 // FUN_0016D560
 u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain)
 {
@@ -2943,7 +2943,7 @@ void datSetItemCount(s16 pcId, s16 itemId, u16 count)
     }
     if (pcId == -1)
     {
-        gSharedItemCounts[itemId] = count;
+        gSharedItemCountsByIdBase[itemId] = count;
         return;
     }
     if (pcId >= 0x100)
@@ -2977,7 +2977,6 @@ void datSetItemCount(s16 pcId, s16 itemId, u16 count)
 #pragma opt_loop_invariants reset
 #pragma pop
 
-// Provisional name: what equipPairs holds (the items a member collected while exploring), ran in two long runs but its returned id was never compared with anything
 // FUN_00170a40
 u16 datGetEquipPairId(s16 pcId, s16 index)
 {
@@ -3080,11 +3079,11 @@ void* datGetAccessoryRecord(s16 accessoryId)
 }
 
 // FUN_00170e90
-void* datGetSkillCardRecord(s16 itemId)
+void* datGetConsumableRecord(s16 itemId)
 {
     if (itemId >= 3000)
     {
-        return &gDatSkillCardTable[itemId - 4000];
+        return &gDatConsumableTable[itemId - 4000];
     }
     return NULL;
 }
@@ -4121,10 +4120,10 @@ static inline bool datSocialLinkHasPendingFlag(s32 socialLink)
         valid = false;
     }
     K_ASSERT(valid, 0xAC3);
-    return datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 1;
+    return datIsFlagSet(socialLink + FLG_COMU_UWAKI_REVERSED_BASE) == 1;
 }
 
-// Provisional name: that flag bank 0x920 means 'about to reverse' (never seen set)
+// Provisional name: pending is provisional for the second bank, and the UI merges both states
 // FUN_001717C0
 s32 datIsSocialLinkReversedOrPending(s32 socialLink)
 {
@@ -4147,7 +4146,6 @@ s32 datIsSocialLinkReversedOrPending(s32 socialLink)
 }
 
 /* Counts one more into a social link's counter (DatSocialLinkBlock.counters), capped at 0x20. */
-// Provisional name: never ran, what the counter counts (reversals vs 'pending' stamps)
 // FUN_001718B0
 void datIncrementSocialLinkCounter(s32 socialLink)
 {
@@ -4349,7 +4347,7 @@ void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled)
             block->daysToReverse[socialLink] = 0;
             datSetFlagOn(socialLink + FLG_COMU_REVERSED_BASE);
         }
-        datSetFlagOn(FLG_COMU_ANY_LINK_REVERSED);
+        datSetFlagOn(FLG_COMU_LINK_REVERSAL_LATCH);
     }
     else
     {
@@ -4406,7 +4404,7 @@ void datSetSocialLinkCounter(s32 socialLink, u16 value)
 
 /* Sets or clears the link's flag in bank 0x920: setting adds one to the link's counter, stamps today's day into
  * dates[link] and sets the flag. */
-// Provisional name: never ran, the word 'Pending' (meaning of flag bank 0x920) and that the counter it bumps is the one datIncrementSocialLinkCounter bumps
+// Provisional name: UWAKI flag association does not establish that the status is temporary
 // FUN_00171F50
 void datSetSocialLinkPendingFlag(s32 socialLink, s32 enabled)
 {
@@ -4425,7 +4423,7 @@ void datSetSocialLinkPendingFlag(s32 socialLink, s32 enabled)
     K_ASSERT(valid, 0xB9B);
     if (enabled == 1)
     {
-        if (datIsFlagSet(socialLink + FLG_COMU_PENDING_BASE) == 0)
+        if (datIsFlagSet(socialLink + FLG_COMU_UWAKI_REVERSED_BASE) == 0)
         {
             DatSocialLinkBlock* block;
 
@@ -4450,18 +4448,17 @@ void datSetSocialLinkPendingFlag(s32 socialLink, s32 enabled)
             }
             K_ASSERT(thirdValid, 0xB8B);
             block->dates[socialLink] = gGlobalWork.calendarWork.daysSinceApr5;
-            datSetFlagOn(socialLink + FLG_COMU_PENDING_BASE);
+            datSetFlagOn(socialLink + FLG_COMU_UWAKI_REVERSED_BASE);
         }
     }
     else
     {
-        datClearFlag(socialLink + FLG_COMU_PENDING_BASE);
+        datClearFlag(socialLink + FLG_COMU_UWAKI_REVERSED_BASE);
     }
 }
 
-// Provisional name: What writes status[] and what its values mean (the romance status word) is unchanged
 // FUN_001720C0
-u16 datGetSocialLinkStatusAndDate(s32 socialLink, s32* outDate)
+u16 datGetSocialLinkPromptValueAndDate(s32 socialLink, s32* outDate)
 {
     DatSocialLinkBlock* block = SOCIAL_LINK_BLOCK;
     s32 valid;
@@ -4479,7 +4476,6 @@ u16 datGetSocialLinkStatusAndDate(s32 socialLink, s32* outDate)
     return block->status[socialLink];
 }
 
-// Provisional name: that flag bank 0x940 is the game's 'broken' state (named from FLG_COMU_REQ_BREAK_LINK and one forum report), not another state | runev1 run, still open: that bank 0x940 is the game's 'broken' state
 // FUN_00172160
 s32 datIsSocialLinkBroken(s32 socialLink)
 {
@@ -4525,7 +4521,7 @@ void datSetSocialLinkBrokenFlag(s32 socialLink, s32 enabled)
     if (enabled == 1)
     {
         datSetFlagOn(socialLink + FLG_COMU_BROKEN_BASE);
-        datSetFlagOn(FLG_COMU_ANY_LINK_BROKEN);
+        datSetFlagOn(FLG_COMU_LINK_BREAK_LATCH);
         return;
     }
     datClearFlag(socialLink + FLG_COMU_BROKEN_BASE);
@@ -4681,9 +4677,8 @@ s32 datHasPendingSocialLinkRankUp(s32 socialLink)
     return false;
 }
 
-// Provisional name: whether 'valid' means 'in use', the all-0 / all-0xff placeholder test is read from the body and the caller names the parameter a prompt | runev1 run, still open: the placeholder (false) case
 // FUN_00172750
-s32 datIsComuEventRecordValid(const DatSocialEventRecord* prompt)
+s32 datComuPromptHasData(const DatSocialEventRecord* prompt)
 {
     if (prompt->kind == 0xFF && prompt->id == 0 && prompt->flagA == 0 && prompt->flagB == 0)
     {
@@ -4706,21 +4701,19 @@ void datClearComuEventBits(void)
     gGlobalWork.flags[0x4c] &= ~0x800;
 }
 
-// Provisional name: what flag bit 0x400 of word 0x4c stands for (comuEventExecStep tests it through datIsComuConditionFlagSet and discards the result), the parameter is the CONDITION value (0..3), not a pc id
 // FUN_00172820
 void datSetHeroConditionAndFlag(s32 pcId)
 {
-    gGlobalWork.flags[0x4c] |= FLG_MASK_COMU_HERO_CONDITION_FORCED;
+    gGlobalWork.flags[0x4c] |= FLG_MASK_COMU_HERO_CONDITION_SET_BY_EVENT;
     datSetPhysicalCondition(PC_HERO, pcId);
 }
 
 /* measured: datIsHeroConditionFlagSet nd 10 -> 0 */
 #pragma optimization_level 0
-// Provisional name: Whether flag 0x400 of word 0x4c means more than "a COND_ON event forced the hero condition"; its only caller discards the result
 // FUN_00172860
 u8 datIsHeroConditionFlagSet(void)
 {
-    if ((gGlobalWork.flags[0x4c] & FLG_MASK_COMU_HERO_CONDITION_FORCED) != 0)
+    if ((gGlobalWork.flags[0x4c] & FLG_MASK_COMU_HERO_CONDITION_SET_BY_EVENT) != 0)
     {
         return 1;
     }
@@ -4791,7 +4784,6 @@ void datSetPendingComuEvent(const ComuSasoiCandidate* values)
     K_Assert(__FILE__, 0xC9C);
 }
 
-// Provisional name: run: returns SOCIAL_LINK_BLOCK+0x1e4 and the record holds {0x10008, 3, ...} (link 8) during Mitsuru's rank-up scene (c2-slmit flip 15256), but only one filled snapshot was taken: that the record is 'pending' (set while an event waits, empty otherwise) and not simply 'current' is not shown
 // FUN_00172990
 ComuSasoiCandidate* datGetPendingComuEvent(void)
 {
@@ -4823,7 +4815,6 @@ s32 datHasPendingComuEvent(void)
  * With propagation on the record offset folds into the load (4 edit instructions). */
 #pragma push
 #pragma opt_propagation off
-// Provisional name: that the second prompt is the alternative place the Basho2Sasoi dialog offers (the body only returns prompts[1].placeId, which is the place id)
 // FUN_001729D0
 u8 datGetPendingComuEventSecondPlaceId(u32* outValue)
 {
@@ -4840,21 +4831,18 @@ u8 datGetPendingComuEventSecondPlaceId(u32* outValue)
 
 #pragma pop
 
-// Provisional name: never ran, 'step' is the name of the field comuEventExecStep advances, no run read it
 // FUN_00172A10
 u8 datGetPendingComuEventStep(void)
 {
     return SOCIAL_LINK_BLOCK->event_1e4.step;
 }
 
-// Provisional name: what 'mode' selects: only the value 0 was ever stored (by datSetPendingComuEvent), mode 1 never occurred in a run
 // FUN_00172A20
 void datSetPendingComuEventMode(u32 value)
 {
     SOCIAL_LINK_BLOCK->event_1e4.mode = value;
 }
 
-// Provisional name: never ran, what mode 1 of the pending event means
 // FUN_00172A30
 s32 datIsPendingComuEventMode1(void)
 {
@@ -5007,9 +4995,8 @@ void datClearSecondComuEvent(void)
     memset(&SOCIAL_LINK_BLOCK->event_248, 0, 0x38);
 }
 
-// Provisional name: never ran, whether it removes the right calendar date (datRemoveLastSocialLinkDate only removes the LAST one)
 // FUN_00172B20
-void datCancelScheduledComuEvent(void)
+void datCancelSecondComuEvent(void)
 {
     s16 value;
     if (datGetSecondComuEvent(&value) != 0)
@@ -5066,9 +5053,8 @@ u8* datGetSecondComuEvent(s16* outValue)
     return NULL;
 }
 
-// Provisional name: never ran, whether meetMonth / meetDay are the 'met' date or the last contact date
 // FUN_00172CC0
-void datStampSocialLinkMeetDate(s32 socialLink)
+void datStampSocialLinkCancellationDate(s32 socialLink)
 {
     s32 valid;
     u32 month;
@@ -5085,13 +5071,12 @@ void datStampSocialLinkMeetDate(s32 socialLink)
     K_ASSERT(valid, 0xD3F);
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
-    SOCIAL_LINK_BLOCK->meetMonth[(s16)socialLink] = (u8)month;
-    SOCIAL_LINK_BLOCK->meetDay[(s16)socialLink] = (u8)day;
+    SOCIAL_LINK_BLOCK->cancellationMonth[(s16)socialLink] = (u8)month;
+    SOCIAL_LINK_BLOCK->cancellationDay[(s16)socialLink] = (u8)day;
 }
 
-// Provisional name: ran in a few runs without a displayed list, that meetMonth / meetDay equal to today means 'met today' is read from the body
 // FUN_00172D70
-s32 datCollectLinksMetToday(s32* outSocialLinks)
+s32 datCollectLinksCancelledToday(s32* outSocialLinks)
 {
     s32 count = 0;
     u32 month = clndGetCurrentMonth();
@@ -5101,12 +5086,12 @@ s32 datCollectLinksMetToday(s32* outSocialLinks)
 
     for (; socialLink < SOCIAL_LINK_COUNT; socialLink++)
     {
-        s8* record = data->heroStatus.socialLink.meetMonth + socialLink;
+        s8* record = data->heroStatus.socialLink.cancellationMonth + socialLink;
         if (record[0] != month)
         {
             continue;
         }
-        if (data->heroStatus.socialLink.meetDay[socialLink] != day)
+        if (data->heroStatus.socialLink.cancellationDay[socialLink] != day)
         {
             continue;
         }
@@ -5116,14 +5101,12 @@ s32 datCollectLinksMetToday(s32* outSocialLinks)
     return count;
 }
 
-// Provisional name: what linkPicks stores (the day's link choices), only seen zeroing it at boot and at the first save-load
 // FUN_00172e10
 void datClearLinkPicks(void)
 {
     memset(&SOCIAL_LINK_BLOCK->linkPicks, 0, sizeof(DatLinkPicks));
 }
 
-// Provisional name: never ran, what linkPicks holds
 // FUN_00172E40
 DatLinkPicks* datGetLinkPicks(void)
 {
@@ -5144,7 +5127,7 @@ void datRegisterDayEvent(s32 slot, s32 owner, s32 amount)
     {
         SOCIAL_LINK_BLOCK->eventFlags[slot] = 1;
         SOCIAL_LINK_BLOCK->eventFlags[slot + 0x40] = 0;
-        SOCIAL_LINK_BLOCK->eventProgress[slot] = owner;
+        SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot] = owner;
         if (remaining > 9999999)
         {
             remaining = 9999999;
@@ -5183,7 +5166,6 @@ s32 datFindDueDayEvent(s32* outSlot)
 /* Hands out the rewards of a registered day event slot: marks it claimed and gives entryIds[0 .. progress + 1] of its
  * ComuDayEvent record.
  * Consumables go to the shared stock (pc id -1), equipment into free gEquipmentStock slots. */
-// Provisional name: never ran, the reward grant is read from the body and the day-event resource only, no event paid out in a run
 // FUN_00173040
 void datClaimDayEventRewards(s32 slot)
 {
@@ -5205,7 +5187,7 @@ void datClaimDayEventRewards(s32 slot)
     state += slot;
     K_ASSERT(*state != 1, 0xDBF);
     *state = 1;
-    itemCount = SOCIAL_LINK_BLOCK->eventProgress[slot];
+    itemCount = SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot];
     for (itemIndex = 0; itemIndex < itemCount + 2; itemIndex++)
     {
         const s16* entryIdSlot = &record->entryIds[itemIndex];

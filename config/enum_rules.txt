@@ -58,7 +58,7 @@ rule r5e1-charid-pc-cmp
   names: charId
   recv: (?:actor|actionUnit|chosen|iter|partner|target|unit)->$
   files: ^src/Battle/(btlSupport|btlVoice|btlAction|btlCamera|btlEfficacy|btlUnit)\.c$
-  func: btlVoiceSelect\w+|btlActionUpdateStateAttack|btlActionUpdateStateSkill|btlCameraAttackLongBuildFrames|btlEfficacyGetResultIndexOnCommandIdle|btlUnitGetAttackPartHitFrames|btlBoss1B0PickLeastUsedPc|btlBossPlaceUnits1B1To1B3|btlBossStart1A0|btlBossStart1A1
+  func: btlVoiceSelect\w+|btlActionUpdateStateAttack|btlActionUpdateStateSkill|btlCameraAttackLongBuildFrames|btlEfficacyGetResultIndexOnCommandIdle|btlUnitGetMitsuruAttackHitFrames|btlBoss1B0PickLeastUsedPc|btlBossPlaceUnits1B1To1B3|btlBossStart1A0|btlBossStart1A1
   evidence: BtlUnit.charId of a party unit is its PcId (unit created by btlUnitFindByGenusAndCharId/unitLists[UNIT_GENUS_PC], genus checked PC at the top of each btlVoiceSelect*; gBtlCharEventFlagIds[PC_x] is indexed inside the same case)
 
 rule r5e1-pc-locals
@@ -138,8 +138,8 @@ rule r5e1-char-dice
   family: char
   names: unitId
   files: ^src/Battle/btlBossElizabeth\.c$
-  func: btlBossGetCommandAnimation
-  evidence: L:btlBossGetCommandAnimation:unitId: CODE[`unitId = unit->charId` of a genus-EC unit; the eight cases index gBossCommandAnimRows[unitId - 0x95]: one animation row per dice enemy] | RETAIL[CharId rows 0x95..0x9c are the eight Dice names of MSG.TBL (Bronze..Reckoning), consecutive as the row index req
+  func: btlBossGetCommandAnimationOverride
+  evidence: L:btlBossGetCommandAnimationOverride:unitId: CODE[`unitId = unit->charId` of a genus-EC unit; the eight cases index gBossCommandAnimRows[unitId - 0x95]: one animation row per dice enemy] | RETAIL[CharId rows 0x95..0x9c are the eight Dice names of MSG.TBL (Bronze..Reckoning), consecutive as the row index req
 
 rule r5e1-char-1b1
   kind: cmp
@@ -168,7 +168,7 @@ rule r5e1-skill-specific
   family: skill
   names: specificId
   files: ^src/Battle/(btlCamera|btlVoice)\.c$
-  func: btlCameraSkillExecEcBuildFramesAlt|btlBoss1ADQueueScene
+  func: btlCameraSkillExecEcBuildGroupFrames|btlBoss1ADQueueScene
   evidence: F:BtlTarget.specificId: CODE[BtlTarget.specificId is the skill id for attack/skill/item commands (header comment, set from datCalcGetAttackSkillId / the card's skill)] | RETAIL[SkillId names: 0x26/0x27 Megidola/Megidolaon, 0x2c Morning Star, 0x38 Die for Me, 0x157 Great Seal (the btlBoss1ADQueueScen
 
 rule r5e1-skill-original
@@ -182,22 +182,22 @@ rule r5e1-skill-campc
   kind: cmp
   family: skill
   names: mode
-  func: btlCameraSkillExecPcBuildFrames
-  evidence: L:btlCameraSkillExecPcBuildFrames:mode: CODE[`mode` of btlCameraSkillExecPcBuildFrames is camera->action->target.specificId (the case labels are the same four skills as btlCameraSkillExecEcBuildFramesAlt's switch over specificId)] | RETAIL[0x26/0x27/0x2c/0x38 = Megidola/Megidolaon/Morning Star/Die f
+  func: btlCameraSkillExecPcBuildGroupFrames
+  evidence: L:btlCameraSkillExecPcBuildGroupFrames:mode: CODE[`mode` of btlCameraSkillExecPcBuildGroupFrames is camera->action->target.specificId (the case labels are the same four skills as btlCameraSkillExecEcBuildGroupFrames's switch over specificId)] | RETAIL[0x26/0x27/0x2c/0x38 = Megidola/Megidolaon/Morning Star/Die f
 
 rule r5e1-skill-bossselect
   kind: cmp
   family: skill
   names: skillId
-  func: btlBossSelectActionPacket
-  evidence: L:btlBossSelectActionPacket:skillId: CODE[btlBossSelectActionPacket(skillId) is called from btlAction.c:4443 with the action's skillId; 0x125..0x128 are Erebus's Primal Darkness / Dark Embrace] | RETAIL[SkillId names]
+  func: btlBossSelectActionPacketCallback
+  evidence: L:btlBossSelectActionPacketCallback:skillId: CODE[btlBossSelectActionPacketCallback(skillId) is called from btlAction.c:4443 with the action's skillId; 0x125..0x128 are Erebus's Primal Darkness / Dark Embrace] | RETAIL[SkillId names]
 
 rule r5e1-skill-bossanim
   kind: cmp
   family: skill
   names: command
-  func: btlBossGetCommandAnimation
-  evidence: L:btlBossGetCommandAnimation:command: CODE[btlBossGetCommandAnimation(unit, command): btlAction.c:4231/4236 pass skillId; per boss the case labels are that boss's signature skills] | RETAIL[SkillId names: Swift Strike .. Vorpal Blade (Empress/Emperor..), Primal Darkness (Erebus), Paradigm Shift]
+  func: btlBossGetCommandAnimationOverride
+  evidence: L:btlBossGetCommandAnimationOverride:command: CODE[btlBossGetCommandAnimationOverride(unit, command): btlAction.c:4231/4236 pass skillId; per boss the case labels are that boss's signature skills] | RETAIL[SkillId names: Swift Strike .. Vorpal Blade (Empress/Emperor..), Primal Darkness (Erebus), Paradigm Shift]
 
 rule r5e1-skill-nomal
   kind: switchexpr
@@ -259,7 +259,7 @@ rule r5e1-badstatus-nodown
   evidence: C:datCalcGetBadStatusNoDown: CODE[switch / mask over ONE bad-status bit (the case labels are the UNIT_BADSTATUS_* bit values: 2 DISTRESS, 4 DIZZY, 8 FEAR, 0x10 RAGE, 0x20 FREEZE, 0x40 SHOCK, 0x80 POISON, 0x100 ORGIA, 0x200 OVERHEAT, 0x400 ARMED_READY, 0x80000 DEAD, 0x100000 DOWN)] | NAMES[datUnit.h
 
 family f-badstatus-compose
-  values: UNIT_BADSTATUS_CHARM=1, UNIT_BADSTATUS_DISTRESS=2, UNIT_BADSTATUS_DIZZY=4, UNIT_BADSTATUS_FEAR=8, UNIT_BADSTATUS_RAGE=0x10, UNIT_BADSTATUS_FREEZE=0x20, UNIT_BADSTATUS_SHOCK=0x40, UNIT_BADSTATUS_POISON=0x80, UNIT_BADSTATUS_ORGIA=0x100, UNIT_BADSTATUS_OVERHEAT=0x200, UNIT_BADSTATUS_ARMED_READY=0x400, UNIT_BADSTATUS_DEAD=0x80000, UNIT_BADSTATUS_DOWN=0x100000
+  values: UNIT_BADSTATUS_CHARM=1, UNIT_BADSTATUS_DISTRESS=2, UNIT_BADSTATUS_PANIC=4, UNIT_BADSTATUS_FEAR=8, UNIT_BADSTATUS_RAGE=0x10, UNIT_BADSTATUS_FREEZE=0x20, UNIT_BADSTATUS_SHOCK=0x40, UNIT_BADSTATUS_POISON=0x80, UNIT_BADSTATUS_ORGIA=0x100, UNIT_BADSTATUS_OVERHEAT=0x200, UNIT_BADSTATUS_ARMED_READY=0x400, UNIT_BADSTATUS_DEAD=0x80000, UNIT_BADSTATUS_DOWN=0x100000
   include: Main/Battle/Data/datUnit.h
   compose: yes
 
@@ -446,7 +446,7 @@ rule r5e1-enemyflag-poison
   evidence: L:btlActionGetPoisonDamage:tableFlags: CODE[btlActionGetPoisonDamage: an enemy whose gBtlEnemyDataTable[id].flags has the bit takes a fixed poison tick of -0x32 instead of maxHp/333] | RETAIL[UNIT_F.TBL enemy block (336 x 0x3e): 0x400 on El Dorado Beast, 0x800 on Hell Knight(137) and Stasis Giant(13
 
 family f-bpp-layout
-  values: BPP_BADSTATUS_LAYOUT_DIZZY=2, BPP_BADSTATUS_LAYOUT_FEAR=3, BPP_BADSTATUS_LAYOUT_RAGE=4, BPP_BADSTATUS_LAYOUT_FREEZE=5, BPP_BADSTATUS_LAYOUT_SHOCK=6, BPP_BADSTATUS_LAYOUT_POISON=7, BPP_BADSTATUS_LAYOUT_DEAD=8, BPP_BADSTATUS_LAYOUT_OVERHEAT=0xa, BPP_BADSTATUS_LAYOUT_CHARM=0, BPP_BADSTATUS_LAYOUT_DISTRESS=1
+  values: BPP_BADSTATUS_LAYOUT_PANIC=2, BPP_BADSTATUS_LAYOUT_FEAR=3, BPP_BADSTATUS_LAYOUT_RAGE=4, BPP_BADSTATUS_LAYOUT_FREEZE=5, BPP_BADSTATUS_LAYOUT_SHOCK=6, BPP_BADSTATUS_LAYOUT_POISON=7, BPP_BADSTATUS_LAYOUT_DEAD=8, BPP_BADSTATUS_LAYOUT_OVERHEAT=0xa, BPP_BADSTATUS_LAYOUT_CHARM=0, BPP_BADSTATUS_LAYOUT_DISTRESS=1
   include: Main/Battle/Panel/bpp_panel.h
   zero_ok: yes
 
@@ -575,7 +575,7 @@ rule r5e1-unitanim
   evidence: A:btlUnitCreateAnimPacket:1: CODE[btlUnitUpdateIdleAnimFromStatus picks the idle animation id: 0x11 when datCalcIsLowHp, 3 with any ailment (status mask 0xffeff), 9 when DOWN, 0x12 for a dead unit with a dead pose (mode 2: stay); ids 4/5/6 are the three attack animations (btlUnitAnimCategory: 4/5/6
 
 family f-formula-call
-  values: DATFORMULA_HIT_RATE=4, DATFORMULA_CRITICAL=5, DATFORMULA_ESCAPE=7, DATFORMULA_RECOVER_CHARM=8, DATFORMULA_RECOVER_DISTRESS=9, DATFORMULA_RECOVER_DIZZY=0xa, DATFORMULA_RECOVER_FEAR=0xb, DATFORMULA_RECOVER_RAGE=0xc, DATFORMULA_RECOVER_FREEZE=0xd, DATFORMULA_RECOVER_SHOCK=0xe
+  values: DATFORMULA_HIT_RATE=4, DATFORMULA_CRITICAL=5, DATFORMULA_ESCAPE=7, DATFORMULA_RECOVER_CHARM=8, DATFORMULA_RECOVER_DISTRESS=9, DATFORMULA_RECOVER_PANIC=0xa, DATFORMULA_RECOVER_FEAR=0xb, DATFORMULA_RECOVER_RAGE=0xc, DATFORMULA_RECOVER_FREEZE=0xd, DATFORMULA_RECOVER_SHOCK=0xe
   include: Main/Battle/Data/datScript.h
 
 rule r5e1-formula-call
@@ -679,10 +679,10 @@ rule r5e1-btlcommandrecord
   recv: gBtlCommandRecords\[.*\]\.$
   files: ^src/(Battle|Main/Battle)/
   func: btlActionShouldMoveToTarget|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlCameraAllowsSkillSideView|btlCameraCommandHasFlag4000|btlCameraPrefersSkillSideView|btlCommandGetPlacementCategory|btlCommandIsMovement
-  evidence: F:BtlCommandRecord.flags: CODE[btlCameraCommandHasFlag4000 = `gBtlCommandRecords[id].flags & 0x4000`; btlCameraSkillExecEcBuildFramesAlt / ...PcBuildFrames use it as `fixedShot` / `specialMode` and switch on exactly the skills 0x26/0x27/0x2c/0x38; btlActionUpdateStateSkill: the forced-camera branch]
+  evidence: F:BtlCommandRecord.flags: CODE[btlCameraCommandHasFlag4000 = `gBtlCommandRecords[id].flags & 0x4000`; btlCameraSkillExecEcBuildGroupFrames / ...PcBuildFrames use it as `fixedShot` / `specialMode` and switch on exactly the skills 0x26/0x27/0x2c/0x38; btlActionUpdateStateSkill: the forced-camera branch]
 
 family f-btlskilldata-flags
-  values: BTL_SKILL_FLAG_WEAPON=2, BTL_SKILL_FLAG_NO_HP_CHECK=1, BTL_SKILL_FLAG_COST_IS_PERCENT=0x10
+  values: BTL_SKILL_FLAG_WEAPON=2, BTL_SKILL_FLAG_USER_HP_SACRIFICE=1, BTL_SKILL_FLAG_SP_COST_IS_PERCENT=0x10
   include: Battle/btlSkillData.h
   compose: yes
 
@@ -692,7 +692,7 @@ rule r5e1-btlskilldata-flags
   member: flags
   recv: (?:gBtlSkillTable\[.*\]\.|skill->|entry->)$
   files: ^src/(Battle|Main/Battle)/
-  func: btlActionGetAttackEffectFormations|btlActionInitStateEndHome|btlActionInitStateMoveHome|btlActionInitStateMoveTarget|btlActionInitStateRoundUpMes|btlActionInitStateStartHome|btlActionUpdateStateSkill|btlBossGetMovePosition1A7|btlBossGetMovePosition1AA|btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetUnusableReasonSelfBuffed|btlSkillGetUnusableReasonTargets|btlSkillGetUnusableReasonTargetsBuffed|btlTargetCalcActionResults|datCalcGetSkillAttribute|datCalcGetSkillCost|datCalcGetSkillUsability|datCalcIsSkillUsableInCamp|datCalcIsWeaponSkill|datCalcRollHitCount|datCalcRollStumbleOnMiss|datScriptEvalTerm|datScriptIsWeaponSkill
+  func: btlActionGetAttackEffectFormations|btlActionInitStateEndHome|btlActionInitStateMoveHome|btlActionInitStateMoveTarget|btlActionInitStateRoundUpMes|btlActionInitStateStartHome|btlActionUpdateStateSkill|btlBossGetMovePosition1A7|btlBossGetMovePosition1AA|btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetTargetBuffReason|btlSkillGetUnusableReasonTargets|btlSkillGetAllTargetsBuffReason|btlTargetCalcActionResults|datCalcGetSkillAttribute|datCalcGetSkillCost|datCalcGetSkillUsability|datCalcIsSkillUsableInCamp|datCalcIsWeaponSkill|datCalcRollHitCount|datCalcRollStumbleOnMiss|datScriptEvalTerm|datScriptIsWeaponSkill
   evidence: F:BtlSkillData.flags: CODE[datCalcIsWeaponSkill / datScriptIsWeaponSkill return `flags & 2`; btlActionUpdateStateSkill: `usesWeapon = flags & 2`; MoveTarget / MoveHome / StartHome: `allowMove = !(flags & 2)`; datCalcIsSkillUsableInCamp refuses it] | RETAIL[SKILL_F.TBL: exactly 16 of 464 rows carry i
 
 family f-btltargetresult
@@ -732,7 +732,7 @@ rule r5e1-btlunit-flags2
   family: f-btlunit-flags2
   member: flags2
   files: ^src/(Battle|Main/Battle)/
-  func: btlActionUpdateStateReinforce|btlBoss1A8UpdateStatueOffPacket|btlBoss1A8UpdateStatueOnPacket|btlBossUpdateUnit|btlBossUpdateUnit1A5|btlBossUpdateUnit1A6|btlBossUpdateUnit1A8|btlBossUpdateUnit1B4|btlBossVoiceScene1A6AttackStep|btlCameraUnitAnimFinished|btlFormationGetEntryRotation|btlFormationPlaceAtHelper|btlFormationPlaceAtWeaponHelper0|btlFormationPlaceAtWeaponHelper1|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket|btlSoundUpdateClearCueFlag20Packet|btlUnitApplyModelMode|btlUnitGetCurrentAnimId|btlUnitIsPlayingIdleAnim|btlUnitIsPlayingMoveAnim|btlUnitSetAnimFrame|btlVoiceUpdateRequestPacket
+  func: btlActionUpdateStateReinforce|btlBossUpdateDeactivateSummonerPacket|btlBoss1A8UpdateStatueOnPacket|btlBossUpdateUnit|btlBossUpdateUnit1A5|btlBossUpdateUnit1A6|btlBossUpdateUnit1A8|btlBossUpdateUnit1B4|btlBossVoiceScene1A6AttackStep|btlCameraUnitAnimFinished|btlFormationGetEntryRotation|btlFormationPlaceAtHelper|btlFormationPlaceAtWeaponHelper0|btlFormationPlaceAtWeaponHelper1|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket|btlSoundUpdateDisableCueStartIdsPacket|btlUnitApplyModelMode|btlUnitGetCurrentAnimId|btlUnitIsPlayingIdleAnim|btlUnitIsPlayingMoveAnim|btlUnitSetAnimFrame|btlVoiceUpdateRequestPacket
   evidence: F:BtlUnit.flags2: existing macro (btlUnitAnimate returns at once when UPDATE is clear; btlUnitUpdateRotateTowardUnitPacket sets DIRTY after a rotation); 28 sites in btlVoice.c / btlFormation.c / btlMain.c still spell the literal
 
 family f-btlunit-animflags
@@ -911,7 +911,7 @@ family f-hsnd-calls
 rule r5e1-hsnd-calls
   kind: call
   family: f-hsnd-calls
-  calls: H_Snd_StopChannelNow:0,H_Snd_IsChannelPlaying:0,H_Snd_StartAfsTrack:1
+  calls: H_Snd_StopChannelNow:0,H_Snd_IsAuxStreamActive:0,H_Snd_StartAfsTrack:1
   files: ^src/(Battle|Main/Battle)/
   evidence: A:btlSoundCreateStreamPacket:0, A:H_Snd_PlayFile:0, A:H_Snd_StopChannelNow:0: CODE[channel 3 carries one-shot ADX files: boss scene lines `btlSoundCreateStreamPacket(3, "E1A0_99.ADX")` (btlVoice.c, 14 sites), the result jingle `H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX")` (br_root.c), btlSoundStopBattleBgm stops 2, 3 and 4
 
@@ -957,7 +957,7 @@ rule r5e1-btlaction-interrupt
   member: flags
   recv: ^winner->$
   files: ^src/Battle/btlMain\.c$
-  evidence: btlMainInitStateWin tests BtlAction.flags BTLACTION_FLAG_INTERRUPT (4) on the action that just played; btlactionflag-bits is limited to btlOrder / btlAction / btlSupport
+  evidence: btlMainInitStateWin tests BtlAction.flags BTLACTION_FLAG_QUEUED_TURN (4) on the action that just played; btlactionflag-bits is limited to btlOrder / btlAction / btlSupport
 
 family f-endmode
   values: BTL_END_NONE=0, BTL_END_WON=1, BTL_END_LOST=2, BTL_END_ESCAPED=3
@@ -1027,7 +1027,7 @@ rule r5e1-encount-flags-misc
   evidence: BtlEncountTable.flags of the running encounter: btlCond_ESCAPE returns `flags & 1` (the enemies may flee, AI condition ESCAPE), btlTargetRollShuffleTime returns 0 for `flags & 2` (no Shuffle Time roll) and 1 for `flags & 4` (forced)
 
 family f-encount-misc
-  values: BTLENCOUNT_FLAG_ENEMY_MAY_ESCAPE=1, BTLENCOUNT_FLAG_NO_SHUFFLE_TIME=2, BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME=4
+  values: BTLENCOUNT_FLAG_ESCAPE_ALLOWED=1, BTLENCOUNT_FLAG_NO_SHUFFLE_TIME=2, BTLENCOUNT_FLAG_FORCE_SHUFFLE_TIME=4
   include: Battle/battle.h
   compose: yes
 
@@ -1071,7 +1071,7 @@ rule r5e1-shadow-clear
   recv: ^(?:unit->mdl|node->mdl)->$
   files: ^src/Battle/(btlMain|btlVoice)\.c$
   invert: 8
-  evidence: Model.shadowFlags is a u8: the battle code clears MDL_SHADOW_FLAG_UNK20 (0xdf) and DIRECTIONAL_LIGHT | STRAIGHT_DOWN (0xfa) of a unit's shadow
+  evidence: Model.shadowFlags is a u8: the battle code clears MDL_SHADOW_FLAG_UNK20 (0xdf) and PRIMARY_LIGHT | STRAIGHT_DOWN (0xfa) of a unit's shadow
 
 family f-voiceplayback-clear
   values: BTLVOICE_PLAYBACK_PLAYING=1
@@ -1125,7 +1125,7 @@ rule r5e1-collectforskill-filter-clear
   files: ^src/Battle/btlEffect\.c$
   func: btlTargetSelectionCollectForSkill
   invert: 8
-  evidence: btlTargetSelectionCollectForSkill turns a self-only filter into exclude-self with `filter &= 0xfe; filter |= 2` (u8 filter = BtlSkillData.targetRange)
+  evidence: btlTargetSelectionCollectForSkill turns a self-only filter into exclude-self with `filter &= 0xfe; filter |= 2` (u8 filter = BtlSkillData.targetFilterFlags)
 
 # Added by the apply lane: the HIGH half of the reviewer's r5e1-btlflag-clear-m (the proposer's r5e1-btlflag-clear is missing from the reviewed file): ~BTL_FLAG_MULTIENEMY at the 22 long-spelling
 # clears of btlBossInitEncounter; the 0xfbffffff clears (BTL_FLAG_COMBO_ATTACKS, MEDIUM, held) stay numeric.
@@ -1169,7 +1169,7 @@ rule r5e3-savechunk-id-ext
   family: r5e3-savechunk
   names: id
   files: Main/g_data_2\.c$
-  func: datApplySaveChunkToExternal
+  func: datApplyOtherGameSaveChunk
   evidence: the other-game handler switches the same chunk ids (it keeps only chunks 2, 16, 17, 24 and ignores the rest with empty cases)
 
 # ------------------------------------------------------------------ buffs
@@ -1437,7 +1437,7 @@ rule r5e3-unitflags
   evidence: DatUnit.flags bits (UNIT_FLAG_*): the receiver must be a DatUnit; BtlUnit.flags / flags2 / flags3 and BtlCharRecord.flags are other words
 
 family r5e3-enemyflag
-  defines: include/Main/Battle/Data/datUnit.h BTL_ENEMY_FLAG_
+  values: BTLENEMY_FLAG_FREE_SP_COST=0x2, BTLENEMY_FLAG_BOSS_CAMERA=0x4, BTLENEMY_FLAG_NO_KNOCKDOWN=0x8, BTLENEMY_FLAG_NO_STUMBLE=0x10, BTLENEMY_FLAG_TREASURE=0x40, BTLENEMY_FLAG_ALWAYS_HIT=0x100, BTLENEMY_FLAG_NO_CRITICAL=0x200
   include: Main/Battle/Data/datUnit.h
 
 rule r5e3-enemy-flags
@@ -1575,7 +1575,7 @@ family r5e3-uisound
 rule r5e3-uisound
   kind: call
   family: r5e3-uisound
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*0\s*$
@@ -1668,7 +1668,7 @@ rule r5e3-flg-modeflags
 
 family r5e3-personaflag
   defines: include/Main/Battle/Data/datPersonaTypes.h PERSONA_FLAG_
-  skip: PERSONA_FLAG_HEART_ITEM_ROLLED
+  skip: PERSONA_FLAG_HEART_ITEM_GIFT
   include: Main/Battle/Data/datPersonaTypes.h
   compose: yes
 
@@ -3118,7 +3118,7 @@ rule a6e-053-EffTrackFlag
   member: flags
   recv: ^(?:path->|emitter->)$
   positive_only: yes
-  func: (?:TrackApplyWidth|TrackRefresh|mdlEffectAllocTrackPath)
+  func: (?:TrackQueueRibbonGeometry|TrackRefresh|mdlEffectAllocTrackPath)
   evidence: The track path flag gates the path transform, not the emitter space.
 
 # manifest rule:a6e-054-FclNumberFlags (a6engine)
@@ -3223,138 +3223,138 @@ rule a6e-078-HsndBseActionSequence
   kind: call
   family: a6e-078-HsndBseActionSequence
   files: ^(?:src/Kosaka/Field/k_event\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*1\s*$
-  evidence: HSND_BANK_BATTLE_SE group 1 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 1 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-084-HsndBseCardSequence (a6engine)
 rule a6e-084-HsndBseCardSequence
   kind: call
   family: a6e-084-HsndBseCardSequence
   files: ^(?:src/Main/Social/sfl_card\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-085-HsndBseCardSequence (a6engine)
 rule a6e-085-HsndBseCardSequence
   kind: call
   family: a6e-085-HsndBseCardSequence
   files: ^(?:src/Event/Fcl/fclCombineEffect\.c|src/Main/Social/sfl_card\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-087-HsndBseCardSequence (a6engine)
 rule a6e-087-HsndBseCardSequence
   kind: call
   family: a6e-087-HsndBseCardSequence
   files: ^(?:src/Main/Social/sfl_count\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-088-HsndBseCardSequence (a6engine)
 rule a6e-088-HsndBseCardSequence
   kind: call
   family: a6e-088-HsndBseCardSequence
   files: ^(?:src/Main/Social/sfl_result\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-093-HsndBseCardSequence (a6engine)
 rule a6e-093-HsndBseCardSequence
   kind: call
   family: a6e-093-HsndBseCardSequence
   files: ^(?:src/Main/Battle/Result/sfl_root\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-095-HsndBseCardSequence (a6engine)
 rule a6e-095-HsndBseCardSequence
   kind: call
   family: a6e-095-HsndBseCardSequence
   files: ^(?:src/Main/Battle/Result/br_root\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*6\s*$
-  evidence: HSND_BANK_BATTLE_SE group 6 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 6 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-098-HsndBseEffectsSequence (a6engine)
 rule a6e-098-HsndBseEffectsSequence
   kind: call
   family: a6e-098-HsndBseEffectsSequence
   files: ^(?:src/Main/Battle/Cmd/bcm_main\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: HSND_BANK_BATTLE_SE group 2 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 2 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-099-HsndBseEffectsSequence (a6engine)
 rule a6e-099-HsndBseEffectsSequence
   kind: call
   family: a6e-099-HsndBseEffectsSequence
   files: ^(?:src/Main/Battle/Cmd/bsa_main\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: HSND_BANK_BATTLE_SE group 2 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 2 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-101-HsndBseEffectsSequence (a6engine)
 rule a6e-101-HsndBseEffectsSequence
   kind: call
   family: a6e-101-HsndBseEffectsSequence
   files: ^(?:src/Kosaka/Field/k_encount\.c|src/Kosaka/Field/k_event\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: HSND_BANK_BATTLE_SE group 2 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 2 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-102-HsndBseEffectsSequence (a6engine)
 rule a6e-102-HsndBseEffectsSequence
   kind: call
   family: a6e-102-HsndBseEffectsSequence
   files: ^(?:src/Kosaka/Field/k_event\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: HSND_BANK_BATTLE_SE group 2 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 2 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-103-HsndBseEffectsSequence (a6engine)
 rule a6e-103-HsndBseEffectsSequence
   kind: call
   family: a6e-103-HsndBseEffectsSequence
   files: ^(?:src/Main/Battle/Cmd/bpo_main\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: HSND_BANK_BATTLE_SE group 2 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 2 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-104-HsndBseFieldSequence (a6engine)
 rule a6e-104-HsndBseFieldSequence
   kind: call
   family: a6e-104-HsndBseFieldSequence
   files: ^(?:src/Yajima/y_stparts\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*3\s*$
-  evidence: HSND_BANK_BATTLE_SE group 3 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 3 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-108-HsndBseGroup (a6engine)
 rule a6e-108-HsndBseGroup
   kind: call
   family: a6e-108-HsndBseGroup
   files: ^(?:src/Event/Fcl/fclCombineEffect\.c|src/Main/Battle/Result/br_root\.c|src/Main/Battle/Result/sfl_root\.c|src/Main/Social/sfl_card\.c|src/Main/Social/sfl_count\.c|src/Main/Social/sfl_panel\.c|src/Main/Social/sfl_result\.c)$
-  calls: sdkSndStartStream:2
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:2
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   evidence: BSE group selector in the SQ directory; separate from replacement slot and sequence id.
 
 # manifest rule:a6e-109-HsndBseGroup (a6engine)
@@ -3362,8 +3362,8 @@ rule a6e-109-HsndBseGroup
   kind: call
   family: a6e-109-HsndBseGroup
   files: ^(?:src/Main/Battle/Result/br_root\.c|src/Main/Battle/Result/brp_birth\.c|src/Main/OpEd/brp_seq\.c)$
-  calls: sdkSndStartStream:2
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:2
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   evidence: BSE group selector in the SQ directory; separate from replacement slot and sequence id.
 
 # manifest rule:a6e-111-HsndBseResultsSequence (a6engine)
@@ -3371,37 +3371,37 @@ rule a6e-111-HsndBseResultsSequence
   kind: call
   family: a6e-111-HsndBseResultsSequence
   files: ^(?:src/Main/OpEd/brp_seq\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*8\s*$
-  evidence: HSND_BANK_BATTLE_SE group 8 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 8 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-115-HsndBseResultsSequence (a6engine)
 rule a6e-115-HsndBseResultsSequence
   kind: call
   family: a6e-115-HsndBseResultsSequence
   files: ^(?:src/Main/Battle/Result/brp_birth\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*8\s*$
-  evidence: HSND_BANK_BATTLE_SE group 8 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 8 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-116-HsndBseSpecialSequence (a6engine)
 rule a6e-116-HsndBseSpecialSequence
   kind: call
   family: a6e-116-HsndBseSpecialSequence
   files: ^(?:src/Kosaka/Field/k_event\.c)$
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 2 ^\s*4\s*$
-  evidence: HSND_BANK_BATTLE_SE group 4 sequences identified by the SQ directory and their game triggers.
+  evidence: HSND_BANK_SPU_BSE group 4 sequences identified by the SQ directory and their game triggers.
 
 # manifest rule:a6e-117-HsndComseActionSequence (a6engine)
 rule a6e-117-HsndComseActionSequence
   kind: call
   family: a6e-117-HsndComseActionSequence
   files: ^(?:src/Kosaka/Field/k_fldFrame\.c)$
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 2 ^\s*1\s*$
   evidence: HSND_BANK_COMMON_SE group 1 sequences identified by the SQ directory and their game triggers.
@@ -3607,7 +3607,7 @@ rule a6e-205-MdlCueBank
   files: ^(?:src/Graphics/Model/mdlFile\.c)$
   names: channel
   recv: ^(?:owner->cue->)$
-  func: (?:mdlCueOwnerStartAnimCue)
+  func: (?:mdlCueOwnerScheduleAnimCue)
   evidence: Only mode 2 uses the cue channel as a bank cache selector.
 
 # manifest rule:a6e-208-MdlCueFlag (a6engine)
@@ -3618,7 +3618,7 @@ rule a6e-208-MdlCueFlag
   member: flags
   recv: ^(?:(?:owner->)?cue->)$
   positive_only: yes
-  func: (?:mdlCueOwnerPoll|mdlCueOwnerRequestFile|mdlCueOwnerSetData|mdlCueOwnerStartAnimCue|mdlCueOwnerStartStream|mdlCueOwnerUpdate)
+  func: (?:mdlCueOwnerPoll|mdlCueOwnerRequestFile|mdlCueOwnerSetData|mdlCueOwnerScheduleAnimCue|mdlCueOwnerPlayBankCue|mdlCueOwnerUpdate)
   evidence: The cue owner requests the file and bank and polls the corresponding ready bits on MdlCue.
 
 # manifest rule:a6e-216-MdlEffectBinding (a6engine)
@@ -3762,7 +3762,7 @@ rule a6e-280-NmUiSound
   kind: call
   family: a6e-280-NmUiSound
   files: ^(?:src/Camp/_h_camp_status\.c|src/Event/Fcl/fclShop\.c)$
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 2 ^\s*0\s*$
   evidence: HSND_BANK_COMMON_SE group 0 sequences identified by the SQ directory and their game triggers.
@@ -3772,7 +3772,7 @@ rule a6e-281-NmUiSound
   kind: call
   family: a6e-281-NmUiSound
   files: ^(?:src/Battle/btlAction\.c)$
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 2 ^\s*0\s*$
   evidence: HSND_BANK_COMMON_SE group 0 sequences identified by the SQ directory and their game triggers.
@@ -3782,7 +3782,7 @@ rule a6e-282-NmUiSound
   kind: call
   family: a6e-282-NmUiSound
   files: ^(?:src/Event/Fcl/fclCombine\.c)$
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 2 ^\s*0\s*$
   evidence: HSND_BANK_COMMON_SE group 0 sequences identified by the SQ directory and their game triggers.
@@ -3854,7 +3854,7 @@ rule a6e-365-hsndchannel
   files: ^(?:src/Event/Fcl/fclCombineEffect\.c|src/Main/Battle/Result/br_root\.c|src/Main/Battle/Result/brp_root\.c)$
   calls: H_Snd_PlayFile:0
   argpat: 1 ^\s*"SOUND2[/\\]+EVENT[/\\]+EVE_(?:177|530)\.ADX"\s*$
-  func: (?:brRootStartHeroLevelUp|brRootUpdateBattleResultTask|brpRootStart|fclCmbEffCmdMusicAndSkip)
+  func: (?:brRootStartHeroLevelUp|brRootUpdateBattleResultTask|brpRootStartPersonaGrowth|fclCmbEffCmdMusicAndSkip)
   evidence: Only the file-backed EVE ADX stream paths use channel 3 in this role.
 
 # manifest rule:a6e-369-hsndchannel (a6engine)
@@ -5084,19 +5084,19 @@ rule a6f-e2adxse-cmp
 rule a6f-evt-adx-se-channel-sech0-call
   kind: call
   family: a6f-evt-adx-se-channel-sech0
-  calls: mtMiscPlayEventAdx:2
+  calls: mtMiscPlayOrStopEventAdx:2
   files: ^src/(?:Event/mt_evtCardEffect|Event/mt_evtCustomEvent|Event/mt_evtMain|Kosaka/Field/k_event|Kosaka/k_command|Yajima/y_stparts|comuTimerSequence)\.c$
   func: K_Cmd_START_TIME_LIMIT_CHECK|K_FldEvent_UpdateFldEventTask|Y_StParts_UpdateStratumPartsProcTask|comuTimerUpdateRevMailSeqTask|evtCardEffectUpdateEffTask|evtCustomEventUpdateHanDenwaTask|evtCustomEventUpdateHiruSasoiTask|evtCustomEventUpdateHolyHogoTask|evtMainPlayInstantChild
-  evidence: mtMiscPlayEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role.
+  evidence: mtMiscPlayOrStopEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role.
 
 # manifest rule:a6f-evt-adx-se-channel-sech1-call (a6field)
 rule a6f-evt-adx-se-channel-sech1-call
   kind: call
   family: a6f-evt-adx-se-channel-sech1
-  calls: mtMiscPlayEventAdx:2
+  calls: mtMiscPlayOrStopEventAdx:2
   files: ^src/Event/(?:mt_evtCardEffect|mt_evtMain)\.c$
   func: evtCardEffectUpdateEffTask|evtMainPlayInstantChild
-  evidence: mtMiscPlayEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role.
+  evidence: mtMiscPlayOrStopEventAdx: the editor pairs SECH0 (HSND_CHANNEL_EVENT_ADX) with SECH1. Not a bank-independent channel role.
 
 # manifest rule:a6f-evt-anim-params-row-cmp (a6field)
 rule a6f-evt-anim-params-row-cmp
@@ -5154,7 +5154,7 @@ rule a6f-evt-card-task-phase-cmp
   names: phase
   recv: ^work->$
   files: ^src/Event/mt_evtCardEffect\.c$
-  func: evtCardEffectCreateEffTask
+  func: evtCardEffectUpdateTask
   evidence: Creates CardEff child, waits on kwlnTaskExists, stops.
 
 # manifest rule:a6f-evt-cond-jump-row-evtmenucondjumpdrawrow-cmp (a6field)
@@ -5508,7 +5508,7 @@ rule a6f-evt-pmreader-state-cmp
   names: state
   recv: ^reader->$
   files: ^src/Event/mt_evtPMFileReader\.c$
-  func: evtPMFileReaderGetEventField|evtPMFileReaderIsKnownEventKey|evtPMFileReaderIsReady|evtPMFileReaderUpdateTask
+  func: evtPMFileReaderGetEventField|evtPMFileReaderSuppressesFieldBgm|evtPMFileReaderIsReady|evtPMFileReaderUpdateTask
   evidence: PM2 and PM3 each choose between default stand-in or async file, followed by setting the event flag and readiness.
 
 # manifest rule:a6f-evt-present-give-row-evtmenupresentgivedrawrow-cmp (a6field)
@@ -5911,7 +5911,7 @@ rule a6f-kwindow-state-cmp
   names: state
   recv: ^work->$
   files: ^src/Kosaka/Field/k_sceneDraw\.c$
-  func: K_SceneDraw_IsKskWindowAnimating|K_SceneDraw_LayoutKskWindow|K_SceneDraw_UpdateKskWindowTask
+  func: K_SceneDraw_IsKskWindowTransitioning|K_SceneDraw_LayoutKskWindow|K_SceneDraw_UpdateKskWindowTask
   evidence: Quads 1/2/3 run down the right, along the bottom and up the left.
 
 # manifest rule:a6f-kwlnprio-call (a6field)
@@ -6015,7 +6015,7 @@ rule a6f-scr-stack-type-cmp
   kind: switchexpr
   family: a6f-scr-stack-type
   switchexpr: (?:scr|sCurrScript)->stackTypes\[[^\]]+\]
-  files: ^src/Script/scrTraceCode\.c$
+  files: ^src/Script/scrExecuteUntilYieldOrStop\.c$
   func: CodeFunc_IF|CodeFunc_Minus|CodeFunc_Not|PopFloat|PopInt|scrGetFloatPara|scrGetIntPara|scrGetStrPara
   evidence: The tag determines whether stackValues holds an index into the integer or float array of script memory.
 
@@ -6102,7 +6102,7 @@ rule a6f-yene-escape-step-cmp
   names: direction
   recv: ^$
   files: ^src/Yajima/y_stparts\.c$
-  func: Y_StParts_FindEneChasePath
+  func: Y_StParts_FindEneChaseCell
   evidence: First step away from an occupied cell. These ordinals differ from the eight-way wander directions.
 
 # manifest rule:a6f-yene-wander-direction-y-stparts-pickenewanderdirection-cmp (a6field)
@@ -6894,7 +6894,7 @@ family a6b-607-BtlSoundRequestFlag
 
 # manifest family:a6b-612-BtlTargetResultFlag (a6battle)
 family a6b-612-BtlTargetResultFlag
-  values: BTL_RESULT_FLAG_CLEAR_DOWN=1, BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN=2, BTL_RESULT_FLAG_NO_HP_CHECK_SKILL=0x40
+  values: BTL_RESULT_FLAG_CLEAR_DOWN=1, BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN=2, BTL_RESULT_FLAG_USER_HP_SACRIFICE=0x40
   include: Battle/btlTarget.h
 
 # manifest family:a6b-615-BtlUid (a6battle)
@@ -7128,7 +7128,7 @@ family a6b-825-SflSuit
 
 # manifest family:a6b-832-UnitBadStatus (a6battle)
 family a6b-832-UnitBadStatus
-  values: UNIT_BADSTATUS_DISTRESS=2, UNIT_BADSTATUS_DIZZY=4, UNIT_BADSTATUS_FEAR=8, UNIT_BADSTATUS_RAGE=0x10, UNIT_BADSTATUS_FREEZE=0x20, UNIT_BADSTATUS_SHOCK=0x40, UNIT_BADSTATUS_DEAD=0x80000, UNIT_BADSTATUS_DOWN=0x100000
+  values: UNIT_BADSTATUS_DISTRESS=2, UNIT_BADSTATUS_PANIC=4, UNIT_BADSTATUS_FEAR=8, UNIT_BADSTATUS_RAGE=0x10, UNIT_BADSTATUS_FREEZE=0x20, UNIT_BADSTATUS_SHOCK=0x40, UNIT_BADSTATUS_DEAD=0x80000, UNIT_BADSTATUS_DOWN=0x100000
   include: Main/Battle/Data/datUnit.h
 
 # manifest family:a6b-840-UnitGenusMask (a6battle)
@@ -7237,7 +7237,7 @@ rule a6b-085-BcmOverlayKind
   kind: cmp
   family: a6b-085-BcmOverlayKind
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: (?:bcmPanelDraw|bcmPanelDrawItemList|bcmPanelDrawItemTexts|bcmPanelDrawSkillList|bcmPanelDrawSkillTexts|bcmPanelDrawTexts)
+  func: (?:bcmPanelDraw|bcmPanelDrawItemList|bcmPanelDrawItemTexts|bcmPanelDrawSkillList|bcmPanelDrawSkillTexts|bcmPanelRender)
   names: overlayKind
   recv: ^(?:panel->|work->)$
   evidence: The overlay switch distinguishes confirmed skills from confirmed items.
@@ -7268,7 +7268,7 @@ rule a6b-099-BcmPanelTab
   kind: cmp
   family: a6b-099-BcmPanelTab
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: (?:bcmPanelDraw|bcmPanelDrawListFrame|bcmPanelDrawListFrameQuads|bcmPanelDrawOperationList|bcmPanelDrawOverlayFrame|bcmPanelDrawOverlayList|bcmPanelDrawPersonaList|bcmPanelDrawSkillList|bcmPanelDrawTexts)
+  func: (?:bcmPanelDraw|bcmPanelDrawListFrame|bcmPanelDrawListFrameQuads|bcmPanelDrawOperationList|bcmPanelDrawOverlayFrame|bcmPanelDrawOverlayList|bcmPanelDrawPersonaList|bcmPanelDrawSkillList|bcmPanelRender)
   names: curTab
   recv: ^(?:panel->|work->)$
   evidence: The command wheel and text/hint paths select a tab, not a panel-list bit.
@@ -7278,7 +7278,7 @@ rule a6b-102-BcmPanelTab
   kind: cmp
   family: a6b-099-BcmPanelTab
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: (?:bcmPanelDraw|bcmPanelDrawTexts)
+  func: (?:bcmPanelDraw|bcmPanelRender)
   names: prevTab
   recv: ^(?:panel->|work->)$
   evidence: The command wheel and text/hint paths select a tab, not a panel-list bit.
@@ -7298,7 +7298,7 @@ rule a6b-107-BcmPanelTab
   kind: cmp
   family: a6b-099-BcmPanelTab
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: bcmPanelDrawHints
+  func: bcmPanelLayoutFooter
   names: tab
   recv: ^$
   evidence: The command wheel and text/hint paths select a tab, not a panel-list bit.
@@ -7308,7 +7308,7 @@ rule a6b-110-BcmPanelTab
   kind: cmp
   family: a6b-099-BcmPanelTab
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: bcmPanelDrawTexts
+  func: bcmPanelRender
   names: sub
   recv: ^$
   evidence: The command wheel and text/hint paths select a tab, not a panel-list bit.
@@ -7470,7 +7470,7 @@ rule a6b-215-BpResourceRequest
   kind: flagbits
   family: a6b-215-BpResourceRequest
   files: ^(?:src/Main/Battle/Cmd/bp_res\.c)$
-  func: (?:bpResIsLoading|bpResIsTutorialArchiveLoading|bpResRequestPanelArchive|bpResRequestTutorialArchive|bpResUpdate)
+  func: (?:bpResIsPanelLoading|bpResIsTutorialArchiveLoading|bpResRequestPanelArchive|bpResRequestTutorialArchive|bpResUpdate)
   member: requestFlags
   recv: ^(?:gBpResWork->|work->)$
   positive_only: yes
@@ -7738,7 +7738,7 @@ rule a6b-334-BrPanelFlag
   kind: flagbits
   family: a6b-334-BrPanelFlag
   files: ^(?:src/Main/Battle/Result/br_panel\.c)$
-  func: (?:brPanelDraw|brPanelIsSliding|brPanelSetRewards|brPanelStartSlideIn|brPanelStartSlideOut|brPanelUpdateLayout)
+  func: (?:brPanelDraw|brPanelIsSliding|brPanelSetExperienceAndItems|brPanelStartSlideIn|brPanelStartSlideOut|brPanelUpdateLayout)
   member: flags
   recv: ^(?:gBrPanelWork->|work->)$
   positive_only: yes
@@ -7782,7 +7782,7 @@ rule a6b-358-BrRootFlag
   kind: flagbits
   family: a6b-358-BrRootFlag
   files: ^(?:src/Main/Battle/Result/br_root\.c)$
-  func: (?:brRootApplyHeroExperience|brRootBeginFadeOut|brRootBeginResult|brRootCalcExperienceReward|brRootCanPrefetchFieldArchives|brRootCreateBattleResultTask|brRootDispatchPostExp|brRootInitFromBattleResult|brRootIsFadeOutPending|brRootIsResultActive|brRootShowRewardPanel|brRootShutdownSubsystems|brRootUpdateBattleResultTask)
+  func: (?:brRootDistributeBattleExperience|brRootBeginFadeOut|brRootBeginResult|brRootCalculateAndApplyExperience|brRootCanPrefetchFieldArchives|brRootCreateBattleResultTask|brRootDispatchPostExp|brRootInitFromBattleResult|brRootIsFadeOutPending|brRootIsResultActive|brRootShowRewardPanel|brRootShutdownSubsystems|brRootUpdateBattleResultTask)
   member: flags
   recv: ^(?:\(\(BrRootWork\*\)task->workData\)->|root->|rootWork->|work->)$
   positive_only: yes
@@ -7867,7 +7867,7 @@ rule a6b-424-BrpRootFlag
   kind: flagbits
   family: a6b-424-BrpRootFlag
   files: ^(?:src/Main/Battle/Result/brp_root\.c)$
-  func: (?:brpRootIsGrowSequenceRunning|brpRootStart|brpRootUpdatePersonaGrowTask)
+  func: (?:brpRootIsGrowSequenceRunning|brpRootStartPersonaGrowth|brpRootUpdatePersonaGrowTask)
   member: flags
   recv: ^(?:\(gBrpRootWork\)->|work->)$
   positive_only: yes
@@ -8095,7 +8095,7 @@ rule a6b-497-BtlFlag
   kind: flagbits
   family: a6b-497-BtlFlag
   files: ^(?:src/Battle/btlEffect\.c)$
-  func: (?:btlEffectUpdateSkillNameMessagePacket|btlEffectUpdateTextMessagePacket)
+  func: (?:btlEffectUpdateSkillNameMessagePacket|btlEffectUpdateItemNamePacket)
   member: flags
   recv: ^gBtl->$
   positive_only: yes
@@ -8246,7 +8246,7 @@ rule a6b-541-BtlLightFadeFlag
   kind: call
   family: a6b-541-BtlLightFadeFlag
   files: ^(?:src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1A8SummonSceneAInit|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ADInit)
+  func: (?:btlBossSummonSceneAInit|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ADInit)
   calls: btlMainCreateColorWorkPacket:4
   evidence: The main fade packets can skip unit tint and shadow separately.
 
@@ -8255,7 +8255,7 @@ rule a6b-542-BtlLightFadeFlag
   kind: call
   family: a6b-541-BtlLightFadeFlag
   files: ^(?:src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1A8SummonSceneAInit|btlBossVoiceScene1A1Update|btlBossVoiceScene1A4ChariotJusticeUpdate|btlBossVoiceScene1A6Update|btlBossVoiceScene1A7Update|btlBossVoiceScene1A8Update|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ACNoFormUpdate|btlBossVoiceScene1ADInit|btlBossVoiceScene1B1To1B3Update|btlBossVoiceScene1B4Update)
+  func: (?:btlBossSummonSceneAInit|btlBossVoiceScene1A1Update|btlBossVoiceScene1A4ChariotJusticeUpdate|btlBossVoiceScene1A6Update|btlBossVoiceScene1A7Update|btlBossVoiceScene1A8Update|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ACNoFormUpdate|btlBossVoiceScene1ADInit|btlBossVoiceScene1B1To1B3Update|btlBossVoiceScene1B4Update)
   calls: btlMainCreateFadePacket:1
   evidence: The main fade packets can skip unit tint and shadow separately.
 
@@ -8275,7 +8275,7 @@ rule a6b-545-BtlMenuState
   kind: cmp
   family: a6b-545-BtlMenuState
   files: ^(?:src/Battle/btlEffect\.c)$
-  func: (?:btlEffectReturnToCommandInput|btlEffectReturnToCommandInputFromTarget|btlEffectUpdateBattleCommandCalcTask)
+  func: (?:btlEffectReturnToCommandInput|btlEffectResumeAfterTargetConfirm|btlEffectUpdateBattleCommandCalcTask)
   names: state
   recv: ^work->$
   evidence: The command task dispatches calculation states, not the selected command IDs.
@@ -8499,7 +8499,7 @@ rule a6b-643-BtlUnitAnim
   kind: cmp
   family: a6b-637-BtlUnitAnim
   files: ^(?:src/Battle/btlBossElizabeth\.c)$
-  func: btlBossGetCameraMargin
+  func: btlBossGetAnimReachTargetOffset
   names: mode
   recv: ^$
   evidence: The camera margin checks for the three attack animation slots.
@@ -8550,7 +8550,7 @@ rule a6b-660-BtlUnitColorFadeMode
   kind: call
   family: a6b-660-BtlUnitColorFadeMode
   files: ^(?:src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1A8SummonSceneAInit|btlBoss1A8SummonSceneBInit)
+  func: (?:btlBossSummonSceneAInit|btlBossSummonSceneBInit)
   calls: btlUnitCreateColorFadePacket:4
   evidence: The color fade updates RGB first and then alpha in this mode.
 
@@ -8680,7 +8680,7 @@ rule a6b-706-CharId
   kind: cmp
   family: a6b-706-CharId
   files: ^(?:src/Battle/btlBoss\.c|src/Battle/btlBossElizabeth\.c|src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1a4GetAnimation|btlBossEc1a4HasPartnerUnit|btlBossGetCameraMargin|btlBossOnActionCreate1A4|btlBossOnUnitLoad1A4|btlBossPlaceUnits1A4|btlBossRegisterVoiceScene|btlBossUnitIsBoss|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A4ChariotJusticeInit)
+  func: (?:btlBoss1a4GetAnimation|btlBossEc1a4HasPartnerUnit|btlBossGetAnimReachTargetOffset|btlBossOnActionCreate1A4|btlBossOnUnitLoad1A4|btlBossPlaceUnits1A4|btlBossRegisterVoiceScene|btlBossUnitIsBoss|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A4ChariotJusticeInit)
   names: charId
   recv: ^(?:current->unit->|enemy->|target->|unit->)$
   evidence: Enemy-only checks use the character IDs from encounter/model records, not party IDs.
@@ -8710,7 +8710,7 @@ rule a6b-714-CharId
   kind: cmp
   family: a6b-714-CharId
   files: ^(?:src/Battle/btlBossElizabeth\.c|src/Battle/btlSupport\.c|src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1b0GetAnimation|btlBossCameraInitStateSkillExecEc|btlBossEnemyDead1B0|btlBossGetPersonaFormation|btlBossGetSkillFormationSlots|btlBossOnActionCreate1B0|btlBossOnActionIdle|btlBossPlaceUnits1B0|btlVoiceGetVoiceCharId|btlVoiceSelectPersonaSummon)
+  func: (?:btlBoss1b0GetAnimation|btlBossCameraInitStateSkillExecEc|btlBossEnemyDead1B0|btlBossGetPersonaFormation|btlBossGetSkillFormationSlots|btlBossOnActionCreate1B0|btlBossUpdateIdleWeaponAnim|btlBossPlaceUnits1B0|btlVoiceGetVoiceCharId|btlVoiceSelectPersonaSummon)
   names: charId
   recv: ^(?:action->unit->|data->|secondaryUnit->|unit->|work->action->unit->)$
   evidence: Enemy-only checks use the character IDs from encounter/model records, not party IDs.
@@ -8820,12 +8820,12 @@ rule a6b-747-GcRotationMotionFlag
   kind: flagbits
   family: a6b-747-GcRotationMotionFlag
   files: ^(?:src/Main/Battle/Cmd/gc_pose\.c)$
-  func: (?:gcPoseIsMoving|gcPoseStartRotation|gcPoseUpdate)
+  func: (?:gcPoseIsRotating|gcPoseStartRotation|gcPoseUpdate)
   member: flags
   recv: ^(?:data->|pose->state\.rotation\.data\.motion\.|state->)$
   positive_only: yes
   block_guard: ^\s*GcPoseRotationMotionData\*\s*data\b|(?:state->|(?:motion|translation)\.)flags\s*(?:&|\|=)\s*\Z
-  evidence: The rotation motion flag is set on start and cleared by gcPoseStopMotion.
+  evidence: The rotation motion flag is set on start and cleared by gcPoseStopRotationMotion.
 
 # manifest rule:a6b-749-GcTranslationFlag (a6battle)
 rule a6b-749-GcTranslationFlag
@@ -8874,7 +8874,7 @@ rule a6b-755-MdlCueOwnerFlag
   kind: flagbits
   family: a6b-755-MdlCueOwnerFlag
   files: ^(?:src/Battle/btlUnit\.c|src/Graphics/Model/mdlFile\.c)$
-  func: (?:btlUnitApplyModelMode|mdlCueOwnerStartAnimCue)
+  func: (?:btlUnitApplyModelMode|mdlCueOwnerScheduleAnimCue)
   member: flags
   recv: ^(?:owner->|unit->mdl->runtimeData\.cueState\.owner\.)$
   positive_only: yes
@@ -8885,7 +8885,7 @@ rule a6b-756-MdlCueOwnerFlag
   kind: flagbits
   family: a6b-756-MdlCueOwnerFlag
   files: ^(?:src/Battle/btlSupport\.c|src/Graphics/Model/mdlFile\.c)$
-  func: (?:btlSoundUpdateSetCueFlag20Packet|btlVoiceUpdateRequestPacket|mdlCueOwnerInit|mdlCueOwnerStartAnimCue)
+  func: (?:btlSoundUpdateEnableCueStartIdsPacket|btlVoiceUpdateRequestPacket|mdlCueOwnerInit|mdlCueOwnerScheduleAnimCue)
   member: flags
   recv: ^(?:action->unit->mdl->runtimeData\.cueState\.owner\.|owner->|unit->mdl->runtimeData\.cueState\.owner\.)$
   positive_only: yes
@@ -8997,7 +8997,7 @@ rule a6b-832-UnitBadStatus
   kind: cmp
   family: a6b-832-UnitBadStatus
   files: ^(?:src/Main/Battle/Cmd/bcm_main\.c)$
-  func: bcmCanStartBasicTutorial
+  func: bcmCanStartOrgiaTutorial
   names: status
   recv: ^$
   evidence: The tutorial eligibility check compares one bad-status bit at a time.
@@ -9205,7 +9205,7 @@ family a6ui-0219-CampPersonaTextureState
 
 # manifest family:a6ui-0220-CampPersonaTextureState (a6ui)
 family a6ui-0220-CampPersonaTextureState
-  values: CAMP_PERSONA_TEXTURE_READY=3
+  values: CAMP_PERSONA_TEXTURE_FINISHED=3
   include: -
 
 # manifest family:a6ui-0221-CampRootCommand (a6ui)
@@ -10710,7 +10710,7 @@ rule a6ui-0346-FclBgManagerFlags-flagbits
   kind: flagbits
   family: a6ui-0346-FclBgManagerFlags
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopMiscBgManagerIsSettled|fclShopMiscBgManagerSetTarget|fclShopMiscBgManagerUpdate|fclShopMiscUpdateDrawBgHighLowTask)
+  func: (?:fclShopMiscBgManagerIsDispatchingEvents|fclShopMiscBgManagerSetTarget|fclShopMiscBgManagerUpdate|fclShopMiscUpdateDrawBgHighLowTask)
   member: flags
   recv: ^work->$
   positive_only: yes
@@ -10741,7 +10741,7 @@ rule a6ui-0358-FclBookFlags-flagbits
   kind: flagbits
   family: a6ui-0358-FclBookFlags
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopBookListDrawPanel|fclShopBookListOpenDetail|fclShopBookListSetSortMode|fclShopDrawBookRow)
+  func: (?:fclShopBookListDrawPanel|fclShopBookListOpenDetail|fclShopBookListSetSortMode|fclShopDrawBookListNode)
   member: flags
   recv: ^work->$
   positive_only: yes
@@ -10752,7 +10752,7 @@ rule a6ui-0361-FclBookMode-cmp
   kind: cmp
   family: a6ui-0361-FclBookMode
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopBookListStartPanels|fclShopBookListUpdate|fclShopDrawBookRow)
+  func: (?:fclShopBookListStartPanels|fclShopBookListUpdate|fclShopDrawBookListNode)
   names: mode
   recv: ^work->$
   signed: yes
@@ -10773,7 +10773,7 @@ rule a6ui-0373-FclBookSprite-cmp
   kind: cmp
   family: a6ui-0373-FclBookSprite
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopDrawBookRow
+  func: fclShopDrawBookListNode
   names: type
   recv: ^sprite->$
   evidence: F:FclShopSpriteNode.type: BookListStartPanels emits type 13. Use only book view; row menu uses 7.
@@ -10783,11 +10783,11 @@ rule a6ui-0374-FclBuyOptions-flagbits
   kind: flagbits
   family: a6ui-0374-FclBuyOptions
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopCreateBuyList
+  func: fclShopCreateBuyListOrCheckNewRows
   member: options
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopCreateBuyList:options: Options are a separate bit space, not the expanded FCL_STOCK_* flags.
+  evidence: L:fclShopCreateBuyListOrCheckNewRows:options: Options are a separate bit space, not the expanded FCL_STOCK_* flags.
 
 # manifest rule:a6ui-0377-FclBuyPhase-cmp (a6ui)
 rule a6ui-0377-FclBuyPhase-cmp
@@ -10804,7 +10804,7 @@ rule a6ui-0397-FclCandidateFlags-flagbits
   kind: flagbits
   family: a6ui-0397-FclCandidateFlags
   files: ^(?:src/Event/Fcl/fclCombineList\.c)$
-  func: (?:fclCombineListDrawRowFrame|fclCombineListItemCallback)
+  func: (?:fclCombineListDrawRowPanelSprites|fclCombineListItemCallback)
   member: flags
   recv: ^(?:record->|record\.)$
   positive_only: yes
@@ -10910,23 +10910,23 @@ rule a6ui-0426-FclEquipMatch-flagbits
   kind: flagbits
   family: a6ui-0419-FclEquipMatch
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopRequestConsumeRequirement
+  func: fclShopRequestTestOrConsumeRequirement
   member: bits
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestConsumeRequirement:bits: Requirement bits forwarded one for one. Caller can still reject equipped separately. 2 also forces message category 2 at 9219-9224.
+  evidence: L:fclShopRequestTestOrConsumeRequirement:bits: Requirement bits forwarded one for one. Caller can still reject equipped separately. 2 also forces message category 2 at 9219-9224.
 
 # manifest rule:a6ui-0429-FclEquipMatch-flagbits (a6ui)
 rule a6ui-0429-FclEquipMatch-flagbits
   kind: flagbits
   family: a6ui-0422-FclEquipMatch
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopRequestConsumeRequirement
+  func: fclShopRequestTestOrConsumeRequirement
   member: flags
   bitexpr: yes
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestConsumeRequirement:flags: Requirement bits forwarded one for one. Caller can still reject equipped separately. 2 also forces message category 2 at 9219-9224.
+  evidence: L:fclShopRequestTestOrConsumeRequirement:flags: Requirement bits forwarded one for one. Caller can still reject equipped separately. 2 also forces message category 2 at 9219-9224.
 
 # manifest rule:a6ui-0433-FclEquipMatch-flagbits (a6ui)
 rule a6ui-0433-FclEquipMatch-flagbits
@@ -10955,22 +10955,22 @@ rule a6ui-0440-FclEquipReward-flagbits
   kind: flagbits
   family: a6ui-0437-FclEquipReward
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopRequestGiveReward
+  func: fclShopRequestProcessReward
   member: flags
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestGiveReward:flags: Do not apply match flags to rewards: same bit positions, different branch behavior. datCreateEquipmentRolled is unconditional within loop.
+  evidence: L:fclShopRequestProcessReward:flags: Do not apply match flags to rewards: same bit positions, different branch behavior. datCreateEquipmentRolled is unconditional within loop.
 
 # manifest rule:a6ui-0443-FclEquipReward-flagbits (a6ui)
 rule a6ui-0443-FclEquipReward-flagbits
   kind: flagbits
   family: a6ui-0437-FclEquipReward
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopRequestGiveReward
+  func: fclShopRequestProcessReward
   member: rewardBits
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestGiveReward:rewardBits: Do not apply match flags to rewards: same bit positions, different branch behavior. datCreateEquipmentRolled is unconditional within loop.
+  evidence: L:fclShopRequestProcessReward:rewardBits: Do not apply match flags to rewards: same bit positions, different branch behavior. datCreateEquipmentRolled is unconditional within loop.
 
 # manifest rule:a6ui-0444-FclFormatSlot-cmp (a6ui)
 rule a6ui-0444-FclFormatSlot-cmp
@@ -11156,7 +11156,7 @@ rule a6ui-0495-FclMenuRowFlags-flagbits
   kind: flagbits
   family: a6ui-0495-FclMenuRowFlags
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:FclShopDrawBadge|fclShopMenuDrawRowSelected|fclShopMenuUpdateRowStates)
+  func: (?:FclShopDrawBadge|fclShopMenuDrawRowSelected|fclShopMenuUpdateRowAvailability)
   member: flags
   recv: ^(?:node->|row->)$
   positive_only: yes
@@ -11372,7 +11372,7 @@ rule a6ui-0599-FclRequirementKind-cmp
   kind: cmp
   family: a6ui-0599-FclRequirementKind
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopRequestConsumeRequirement|fclShopRequestRequirementMet)
+  func: (?:fclShopRequestTestOrConsumeRequirement|fclShopRequestRequirementMet)
   names: kind
   recv: ^(?:entry->req\.|requirement->)$
   evidence: F:FclShopRequirement.kind: Consume removes Persona and tests currency on the parallel branches. 4 is a predicate, not a reward.
@@ -11382,7 +11382,7 @@ rule a6ui-0602-FclRewardKind-cmp
   kind: cmp
   family: a6ui-0602-FclRewardKind
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopRequestGiveReward
+  func: fclShopRequestProcessReward
   names: kind
   recv: ^reward->$
   evidence: F:FclShopReward.kind: _h_camp_system.c:2389 draws the same money field, no event flag kind implied.
@@ -11392,7 +11392,7 @@ rule a6ui-0603-FclRewardKind-cmp
   kind: cmp
   family: a6ui-0603-FclRewardKind
   files: ^(?:src/Camp/_h_camp_system\.c|src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopDrawRequestDetail|fclShopGetRequestRewardMoney|fclShopRequestGiveReward|h_campSystemDrawQuestRecord)
+  func: (?:fclShopDrawRequestDetail|fclShopGetRequestRewardMoney|fclShopRequestProcessReward|h_campSystemDrawQuestRecord)
   names: kind
   recv: ^(?:entry->reward\.|reward->)$
   evidence: F:FclShopReward.kind: _h_camp_system.c:2389 draws the same money field, no event flag kind implied.
@@ -11442,7 +11442,7 @@ rule a6ui-0646-FclShopAction-cmp
   kind: cmp
   family: a6ui-0646-FclShopAction
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopMenuUpdateRowStates
+  func: fclShopMenuUpdateRowAvailability
   names: kind
   recv: ^node->$
   evidence: F:FclShopMenuNode.kind: Result dispatch 5/6 to Buy with options 1/2; 11 QuestCancel and 13 BookRegist.
@@ -11452,7 +11452,7 @@ rule a6ui-0650-FclShopDrawFlags-flagbits
   kind: flagbits
   family: a6ui-0650-FclShopDrawFlags
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclRowMenuDraw|fclRowMenuDrawRows|fclShopBookListDrawItem|fclShopDrawBookRow|fclShopDrawRequestPanel|fclShopRequestListDrawItem)
+  func: (?:fclRowMenuDraw|fclRowMenuDrawRows|fclShopBookListDrawItem|fclShopDrawBookListNode|fclShopDrawRequestPanel|fclShopRequestListDrawItem)
   member: flags
   recv: ^(?:draw->|record->|record\.)$
   positive_only: yes
@@ -11463,7 +11463,7 @@ rule a6ui-0651-FclShopMainFlags-flagbits
   kind: flagbits
   family: a6ui-0651-FclShopMainFlags
   files: ^(?:src/Event/Fcl/fclShop\.c)$
-  func: (?:fclShopBuyNodeUpdate|fclShopDrawParticles|fclShopDrawScreenPanel|fclShopHasOfferFlag|fclShopUpdateDrawTask|fclShopUpdateSequence)
+  func: (?:fclShopBuyNodeUpdate|fclShopDrawParticles|fclShopDrawScreenPanel|fclShopHasStockOfferFlag|fclShopUpdateDrawTask|fclShopUpdateSequence)
   member: flags
   recv: ^(?:context->|main->|shop->)$
   positive_only: yes
@@ -11542,7 +11542,7 @@ rule a6ui-0669-FclShopState-cmp
   func: (?:fclShopTradeNodeInit|fclShopUpdateSequence)
   names: state
   recv: ^shop->$
-  evidence: F:FclShopMain.state: fclShopPickWeightedMessageId and datNextPairCounterSeq then window release, back to 13.
+  evidence: F:FclShopMain.state: fclShopGetDeadlineReminderMessageId and datAdvanceReminderMessageSequence then window release, back to 13.
 
 # manifest rule:a6ui-0748-FclShopState-cmp (a6ui)
 rule a6ui-0748-FclShopState-cmp
@@ -11636,12 +11636,12 @@ rule a6ui-0774-FclStockFlags-flagbits
   kind: flagbits
   family: a6ui-0774-FclStockFlags
   files: ^(?:src/Event/Fcl/fclShopMisc\.c)$
-  func: fclShopCreateBuyList
+  func: fclShopCreateBuyListOrCheckNewRows
   member: flags
   bitexpr: yes
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopCreateBuyList:flags: Input flags to AddStockRowItems/AddEntryListItems. Consumers test named flags at 3299-3304,3397-3402; probe returns early, skip checks row key.
+  evidence: L:fclShopCreateBuyListOrCheckNewRows:flags: Input flags to AddStockRowItems/AddEntryListItems. Consumers test named flags at 3299-3304,3397-3402; probe returns early, skip checks row key.
 
 # manifest rule:a6ui-0777-FclStockFlags-flagbits (a6ui)
 rule a6ui-0777-FclStockFlags-flagbits
@@ -11672,8 +11672,8 @@ rule a6ui-0782-FclSubtitleCue-call
   family: a6ui-0782-FclSubtitleCue
   files: ^(?:src/Event/Fcl/fclShopBGManager\.c)$
   func: fclShopBgAdvanceSubtitleSync
-  calls: fclShopSubtitleNodeShow:0
-  evidence: A:fclShopSubtitleNodeShow:0: Role from track dispatch, not script text. Types 10..13 on tracks 6/8/7/9. 14..17 pair with antique decoration ops 23..26.
+  calls: fclShopSubtitleNodeRequestTransition:0
+  evidence: A:fclShopSubtitleNodeRequestTransition:0: Role from track dispatch, not script text. Types 10..13 on tracks 6/8/7/9. 14..17 pair with antique decoration ops 23..26.
 
 # manifest rule:a6ui-0784-FclSubtitleCue-call (a6ui)
 rule a6ui-0784-FclSubtitleCue-call
@@ -11681,8 +11681,8 @@ rule a6ui-0784-FclSubtitleCue-call
   family: a6ui-0784-FclSubtitleCue
   files: ^(?:src/Event/Fcl/fclShop\.c|src/Event/Fcl/fclShopBGManager\.c)$
   func: (?:fclShopBgAdvanceSubtitleSync|fclShopBuyNodeUpdate|fclShopSellNodeUpdate)
-  calls: fclShopSubtitleNodeShow:0
-  evidence: A:fclShopSubtitleNodeShow:0: Quantity StartSlide calls 6/8, StartFade calls 7/9. 2..5 represent the list/picker switch, not translation or message IDs.
+  calls: fclShopSubtitleNodeRequestTransition:0
+  evidence: A:fclShopSubtitleNodeRequestTransition:0: Quantity StartSlide calls 6/8, StartFade calls 7/9. 2..5 represent the list/picker switch, not translation or message IDs.
 
 # manifest rule:a6ui-0788-FclSubtitleCue-call (a6ui)
 rule a6ui-0788-FclSubtitleCue-call
@@ -11690,25 +11690,25 @@ rule a6ui-0788-FclSubtitleCue-call
   family: a6ui-0788-FclSubtitleCue
   files: ^(?:src/Event/Fcl/fclShopBGManager\.c|src/Event/Fcl/fclShopMisc\.c)$
   func: (?:fclShopBgAdvanceSubtitleSync|fclShopQuantityPanelUpdate)
-  calls: fclShopSubtitleNodeShow:0
-  evidence: A:fclShopSubtitleNodeShow:0: Quantity StartSlide calls 6/8, StartFade calls 7/9. 2..5 represent the list/picker switch, not translation or message IDs.
+  calls: fclShopSubtitleNodeRequestTransition:0
+  evidence: A:fclShopSubtitleNodeRequestTransition:0: Quantity StartSlide calls 6/8, StartFade calls 7/9. 2..5 represent the list/picker switch, not translation or message IDs.
 
 # manifest rule:a6ui-0798-FclSubtitleCue-cmp (a6ui)
 rule a6ui-0798-FclSubtitleCue-cmp
   kind: cmp
   family: a6ui-0798-FclSubtitleCue
   files: ^(?:src/Event/Fcl/fclShop\.c)$
-  func: fclShopSubtitleNodeShow
+  func: fclShopSubtitleNodeRequestTransition
   names: type
   recv: ^$
-  evidence: L:fclShopSubtitleNodeShow:type: Role from track dispatch, not script text. Types 10..13 on tracks 6/8/7/9. 14..17 pair with antique decoration ops 23..26.
+  evidence: L:fclShopSubtitleNodeRequestTransition:type: Role from track dispatch, not script text. Types 10..13 on tracks 6/8/7/9. 14..17 pair with antique decoration ops 23..26.
 
 # manifest rule:a6ui-0814-FclSubtitleFlags-flagbits (a6ui)
 rule a6ui-0814-FclSubtitleFlags-flagbits
   kind: flagbits
   family: a6ui-0814-FclSubtitleFlags
   files: ^(?:src/Event/Fcl/fclShop\.c)$
-  func: fclShopSubtitleNodeShow
+  func: fclShopSubtitleNodeRequestTransition
   member: flags
   recv: ^work->$
   positive_only: yes
@@ -11730,7 +11730,7 @@ rule a6ui-0835-FclTradeFlags-flagbits
   kind: flagbits
   family: a6ui-0835-FclTradeFlags
   files: ^(?:src/Event/Fcl/fclShop\.c|src/Event/Fcl/fclShopMisc\.c)$
-  func: (?:fclShopArmsCombineNodeUpdate|fclShopBuildFusionResult)
+  func: (?:fclShopArmsCombineNodeUpdate|fclShopBuildWeaponFusionResult)
   member: tradeFlags
   recv: ^(?:source->|work->source\.)$
   positive_only: yes
@@ -12198,7 +12198,7 @@ rule a6ui-0952-SflCardNodeFlags-flagbits
   kind: flagbits
   family: a6ui-0952-SflCardNodeFlags
   files: ^(?:src/Main/Social/sfl_card\.c)$
-  func: (?:sflCardAddBlankNode|sflCardAddPersonaNode|sflCardAddSuitNode|sflCardApplyActions|sflCardDestroyNode|sflCardDumpNodes|sflCardExpandRootNode|sflCardFindNodeById|sflCardFindNodeByIndex|sflCardGetCurrentNode|sflCardGetNodeCount|sflCardHasPendingNode|sflCardInitNodePose|sflCardIsCursed|sflCardIsLevelLocked|sflCardPrepareNodes|sflCardQueueNodePair|sflCardQueueNodeRange|sflCardReleaseStreams|sflCardRemoveNodeAt|sflCardSetCursed|sflCardSetLevelLocked|sflCardSetNodePos|sflCardShuffleCards|sflCardShuffleNodes|sflCardStartReturnAnim|sflCardUpdate|sflCardUpdateNode)
+  func: (?:sflCardAddBlankNode|sflCardAddPersonaNode|sflCardAddSuitNode|sflCardApplyActions|sflCardDestroyNode|sflCardDumpNodes|sflCardExpandRootNode|sflCardFindRootByIndex|sflCardFindNodeByIndex|sflCardGetCurrentNode|sflCardCountRootNodes|sflCardHasPendingNode|sflCardInitNodePose|sflCardIsCursed|sflCardIsLevelLocked|sflCardPrepareNodes|sflCardQueueNodePair|sflCardQueueNodeRange|sflCardReleaseStreams|sflCardRemoveNodeAt|sflCardSetCursed|sflCardSetLevelLocked|sflCardSetNodePos|sflCardShuffleCards|sflCardShuffleNodes|sflCardStartReturnAnim|sflCardUpdate|sflCardUpdateNode)
   member: flags
   block_guard: (?m)^(?!.*\bK_ASSERT\s*\().*\Z
   recv: ^(?:child->|leaf->|leaves\[k\]->|left->|node->|right->|scan->|secondScan->)$
@@ -12466,7 +12466,7 @@ rule a6ui-1091-SflScriptOpcode-call
   kind: call
   family: a6ui-1091-SflScriptOpcode
   files: ^(?:src/Main/Social/sfl_script\.c)$
-  func: (?:sflScriptQueueCloseCommand|sflScriptQueueOpenCommand|sflScriptQueueSetCardValueCommand|sflScriptQueueShuffleCommand|sflScriptQueueStartActionsCommand|sflScriptQueueWaitCommand|sflScriptQueueWaitForActionsCommand)
+  func: (?:sflScriptQueueCloseCommand|sflScriptQueueOpenCommand|sflScriptQueueSetMoveFramesCommand|sflScriptQueueShuffleCommand|sflScriptQueueStartActionsCommand|sflScriptQueueWaitCommand|sflScriptQueueWaitForActionsCommand)
   calls: sflScriptAppendCommand:0
   evidence: A:sflScriptAppendCommand:0: sflScriptHandleWaitCommand 0025a030 inferred inferred: the wait handler: counts down the frame parameter and reports done at zero
 
@@ -12679,7 +12679,7 @@ rule a7-battle-preloads
 rule a7-stream-majors
   kind: call
   family: a7afsmajor
-  calls: H_Snd_CreateStreamTask:4
+  calls: H_Snd_CreateAfsLoadTask:4
   files: ^(?:src/Battle/btlSupport\.c|src/Kosaka/Field/k_event\.c|src/Kosaka/k_data\.c)$
   func: btlVoiceUpdateLoadPacket|K_FldEvent_UpdateFldEventTask|K_Data_StartSoundStreamLoad
   evidence: First filename number of V450001 or V490001, not a partition or channel.
@@ -12688,7 +12688,7 @@ rule a7-stream-majors
 rule a7-stream-partitions
   kind: call
   family: a7streamparts
-  calls: H_Snd_CreateStreamTask:1
+  calls: H_Snd_CreateAfsLoadTask:1
   files: ^(?:src/Event/mt_evtMain\.c|src/Kosaka/Field/k_event\.c|src/Kosaka/k_data\.c)$
   func: evtEventViewerProcessSceneRead|K_FldEvent_UpdateFldEventTask|K_Data_StartSoundStreamLoad
   evidence: Partition 2 for event or field restore, 6 for field data startup. Not the stored argument at +8.
@@ -12727,7 +12727,7 @@ rule a7-message-bank
   family: a7messagebank
   calls: H_Snd_StartAfsTrack:0
   files: ^(?:src/itfPanel\.c)$
-  func: itfMesCmdPlayVoice|itfMesCmdPlayVoiceUnconditional
+  func: itfMesCmdPlayVoice|itfMesCmdPlayVoiceIgnoreGlyphMute
   evidence: Message handlers without a bank operand use AFS bank 2; bank-explicit siblings pass a decoded value.
 
 # manifest family:a6walkeng-place-clear (a6walkeng)
@@ -12887,7 +12887,7 @@ family a7uie-e445-mdlflag
 
 # manifest family:a7uie-e447-mdlshadowflag (a7uie)
 family a7uie-e447-mdlshadowflag
-  values: MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT=1, MDL_SHADOW_FLAG_SMOOTH_LIGHT=2, MDL_SHADOW_FLAG_STRAIGHT_DOWN=4
+  values: MDL_SHADOW_FLAG_PRIMARY_LIGHT=1, MDL_SHADOW_FLAG_SMOOTH_LIGHT=2, MDL_SHADOW_FLAG_STRAIGHT_DOWN=4
   include: -
 
 # manifest family:a7uie-e73-HSndBankCommand (a7uie)
@@ -13017,7 +13017,7 @@ family a7uie-u1255-FclShopLineFlags
 
 # manifest family:a7uie-u1262-CampConfigRow (a7uie)
 family a7uie-u1262-CampConfigRow
-  values: CAMP_CONFIG_ROW_AUTO_ADVANCE=2, CAMP_CONFIG_ROW_MENU_REVERSE=5
+  values: CAMP_CONFIG_ROW_AUTO_ADVANCE=2, CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION=5
   include: -
 
 # manifest family:a7uie-u1270-FclAntiquePreset (a7uie)
@@ -13186,11 +13186,11 @@ rule a7uie-e100-HsndBseEffectsSequence-call
   family: a7uie-e100-HsndBseEffectsSequence
   files: ^(?:src/Camp/_h_camp_status\.c|src/Event/mt_evtCardEffect\.c)$
   func: (?:evtCardEffectUpdateEffTask|h_campStatusUpdatePersonaDrawTask)
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*2\s*$
-  evidence: A:sdkSndStartStream:3: Two different triggers, equip and arcana flash; same BSE 2:4 record +e3c. Neither alone names both.
+  evidence: A:H_Snd_PlaySeCue:3: Two different triggers, equip and arcana flash; same BSE 2:4 record +e3c. Neither alone names both.
 
 # manifest rule:a7uie-e106-HsndBseFieldSequence-call (a7uie)
 rule a7uie-e106-HsndBseFieldSequence-call
@@ -13198,11 +13198,11 @@ rule a7uie-e106-HsndBseFieldSequence-call
   family: a7uie-e106-HsndBseFieldSequence
   files: ^src/Yajima/y_stparts\.c$
   func: Y_StParts_StepEneAroundTarget
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*8\s*$
   argpat: 2 ^\s*3\s*$
-  evidence: A:sdkSndStartStream:3: Both lateral probe branches enter chase state 25, BSE 3:6 +13e0. Not just edge contact.
+  evidence: A:H_Snd_PlaySeCue:3: Both lateral probe branches enter chase state 25, BSE 3:6 +13e0. Not just edge contact.
 
 # manifest rule:a7uie-e110-HsndBsePanelSequence-call (a7uie)
 rule a7uie-e110-HsndBsePanelSequence-call
@@ -13210,11 +13210,11 @@ rule a7uie-e110-HsndBsePanelSequence-call
   family: a7uie-e110-HsndBsePanelSequence
   files: ^src/Main/Battle/Cmd/bai_main\.c$
   func: baiMainUpdate
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*7\s*$
-  evidence: A:sdkSndStartStream:3: BSE 7:5 +2b50 is gated by timer 14 in BAI entrance, not repeated or applied to other groups.
+  evidence: A:H_Snd_PlaySeCue:3: BSE 7:5 +2b50 is gated by timer 14 in BAI entrance, not repeated or applied to other groups.
 
 # manifest rule:a7uie-e114-HsndBseResultsSequence-call (a7uie)
 rule a7uie-e114-HsndBseResultsSequence-call
@@ -13222,11 +13222,11 @@ rule a7uie-e114-HsndBseResultsSequence-call
   family: a7uie-e114-HsndBseResultsSequence
   files: ^src/Main/Battle/Result/brp_birth\.c$
   func: brpBirthUpdate
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*HSND_BSE_GROUP_RESULTS\s*$
-  evidence: A:sdkSndStartStream:3: BSE 8:5 +2d74 at state 3 to 4 precedes birth panel turn. Distinct from later effect and prompt.
+  evidence: A:H_Snd_PlaySeCue:3: BSE 8:5 +2d74 at state 3 to 4 precedes birth panel turn. Distinct from later effect and prompt.
 
 # manifest rule:a7uie-e120-HsndComseGroup-call (a7uie)
 rule a7uie-e120-HsndComseGroup-call
@@ -13234,11 +13234,11 @@ rule a7uie-e120-HsndComseGroup-call
   family: a7uie-e120-HsndComseGroup
   files: ^(?:src/Battle/btlMain\.c|src/Kosaka/Field/k_event\.c)$
   func: (?:K_FldEvent_UpdateFldEventTask|btlMainUpdateStateTest)
-  calls: sdkSndStartStream:2
+  calls: H_Snd_PlaySeCue:2
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*(?:0|7)\s*$
   argpat: 3 ^\s*0\s*$
-  evidence: A:sdkSndStartStream:2: Battle test and field encounter starts share COMSE 3 member 0 (+a38), independent of slot. Restrict to these member-zero calls.
+  evidence: A:H_Snd_PlaySeCue:2: Battle test and field encounter starts share COMSE 3 member 0 (+a38), independent of slot. Restrict to these member-zero calls.
 
 # manifest rule:a7uie-e121-HsndComseGroup-call (a7uie)
 rule a7uie-e121-HsndComseGroup-call
@@ -13246,11 +13246,11 @@ rule a7uie-e121-HsndComseGroup-call
   family: a7uie-e121-HsndComseGroup
   files: ^(?:src/Event/mt_evtCustomEvent\.c|src/itfPanel\.c)$
   func: (?:evtCustomEventUpdateParamUdTask|itfMesCmdAddSocialLinkExpWithSound)
-  calls: sdkSndStartStream:2
+  calls: H_Snd_PlaySeCue:2
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 3 ^\s*(?:3|HSND_COMSE_PARAMUD_GAIN_MESSAGE|\(s16\)soundVariants\[index\])\s*$
-  evidence: A:sdkSndStartStream:2: Retail COMSE group 4 has four members; link EXP thresholds feed first three and PARAMUD text gain feeds member 3 (+afc). Preserve variable sequence and argument order.
+  evidence: A:H_Snd_PlaySeCue:2: Retail COMSE group 4 has four members; link EXP thresholds feed first three and PARAMUD text gain feeds member 3 (+afc). Preserve variable sequence and argument order.
 
 # manifest rule:a7uie-e122-HsndComseSpecialSequence-call (a7uie)
 rule a7uie-e122-HsndComseSpecialSequence-call
@@ -13258,11 +13258,11 @@ rule a7uie-e122-HsndComseSpecialSequence-call
   family: a7uie-e122-HsndComseSpecialSequence
   files: ^src/Event/mt_evtCustomEvent\.c$
   func: evtCustomEventUpdateParamUdTask
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*(?:4|HSND_COMSE_GROUP_LINK_EXP_AND_PARAMUD)\s*$
-  evidence: A:sdkSndStartStream:3: Retail COMSE group 4 has four members; link EXP thresholds feed first three and PARAMUD text gain feeds member 3 (+afc). Preserve variable sequence and argument order.
+  evidence: A:H_Snd_PlaySeCue:3: Retail COMSE group 4 has four members; link EXP thresholds feed first three and PARAMUD text gain feeds member 3 (+afc). Preserve variable sequence and argument order.
 
 # manifest rule:a7uie-e123-ItfRelocControl-flagbits (a7uie)
 rule a7uie-e123-ItfRelocControl-flagbits
@@ -13280,11 +13280,11 @@ rule a7uie-e214-MdlCueRowFlag-flagbits
   kind: flagbits
   family: a7uie-e214-MdlCueRowFlag
   files: ^src/Graphics/Model/mdlFile\.c$
-  func: mdlCueOwnerStartAnimCue
-  member: flags
+  func: mdlCueOwnerScheduleAnimCue
+  member: packedSeCue
   recv: ^row->$
   positive_only: yes
-  evidence: F:MdlCueRow.flags: Enemy fallback takes cached cue channel after higher overrides. Retail 69103c/54/60 and reviewed bank APIs support bank, not playback channel.
+  evidence: F:MdlCueRow.packedSeCue: Enemy fallback takes cached cue channel after higher overrides. Retail 69103c/54/60 and reviewed bank APIs support bank, not playback channel.
 
 # manifest rule:a7uie-e241-MdlEffectNodeFlag-flagbits (a7uie)
 rule a7uie-e241-MdlEffectNodeFlag-flagbits
@@ -13367,11 +13367,11 @@ rule a7uie-e277-NmUiSound-call
   family: a7uie-e277-NmUiSound
   files: ^(?:src/Battle/btlTarget\.c|src/Camp/h_camp\.c|src/Main/Battle/Cmd/bcm_main\.c)$
   func: (?:bcmCreateItemList|bcmCreateOperationList|bcmCreatePersonaList|bcmCreateSkillList|bcmCreateSupportList|bcmCreateTacticsList|bcmUpdate|btlTargetSetRushMode|btlTargetStartRush|h_campUpdateEquipMainAnimation|h_campUpdateItemMainAnimation|h_campUpdateMainMenuAnimation|h_campUpdatePersonaMainAnimation|h_campUpdateSkillMainAnimation|h_campUpdateSocialDetailAnimation|h_campUpdateSocialMainAnimation|h_campUpdateStatusMainAnimation|h_campUpdateSystemMainAnimation)
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*(?:0|0x0F|0x0f)\s*$
   argpat: 2 ^\s*0\s*$
-  evidence: A:sdkSndStartStream:3: Same COMSE 0:3 record (+11c) across slots 0/15. Reuse CUE_3 per parent; no global OPEN or timbre claim.
+  evidence: A:H_Snd_PlaySeCue:3: Same COMSE 0:3 record (+11c) across slots 0/15. Reuse CUE_3 per parent; no global OPEN or timbre claim.
 
 # manifest rule:a7uie-e278-NmUiSound-call (a7uie)
 rule a7uie-e278-NmUiSound-call
@@ -13379,11 +13379,11 @@ rule a7uie-e278-NmUiSound-call
   family: a7uie-e278-NmUiSound
   files: ^src/Battle/btlTarget\.c$
   func: (?:btlTargetSetRushMode|btlTargetStopRush)
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*(?:0x0F|0x0f)\s*$
   argpat: 2 ^\s*0\s*$
-  evidence: A:sdkSndStartStream:3: COMSE 0:4 (+13c) on hide spinner, close list/overlay and return transitions. Trigger only; unrelated cancellation cue is separate.
+  evidence: A:H_Snd_PlaySeCue:3: COMSE 0:4 (+13c) on hide spinner, close list/overlay and return transitions. Trigger only; unrelated cancellation cue is separate.
 
 # manifest rule:a7uie-e279-NmUiSound-call (a7uie)
 rule a7uie-e279-NmUiSound-call
@@ -13391,11 +13391,11 @@ rule a7uie-e279-NmUiSound-call
   family: a7uie-e279-NmUiSound
   files: ^src/Event/Fcl/fclShop\.c$
   func: (?:fclShopMoneyNodeUpdate|fclShopTradeNodeUpdate|fclShopUpdateSequence)
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*0\s*$
-  evidence: A:sdkSndStartStream:3: COMSE 0:6 (+17c) is the same sequence at three triggers, not a timbre. Confirmed reward kind records and trade cost subtraction, plus independently reviewed datGetMoney (ledger 3692) feeding !=. Name the triggers rather than infer every balance change is a transaction.
+  evidence: A:H_Snd_PlaySeCue:3: COMSE 0:6 (+17c) is the same sequence at three triggers, not a timbre. Confirmed reward kind records and trade cost subtraction, plus independently reviewed datGetMoney (ledger 3692) feeding !=. Name the triggers rather than infer every balance change is a transaction.
 
 # manifest rule:a7uie-e285-PartyPanelTransition-cmp (a7uie)
 rule a7uie-e285-PartyPanelTransition-cmp
@@ -13422,11 +13422,11 @@ rule a7uie-e314-NmUiSound-call
   family: a7uie-e278-NmUiSound
   files: ^(?:src/Camp/h_camp\.c|src/Event/Fcl/fclCombineList\.c|src/Event/Fcl/fclShopMisc\.c|src/Event/Fcl/fclShop\.c|src/Main/Battle/Cmd/bcm_main\.c)$
   func: (?:bcmCloseSupportList|bcmFinishPanelTransition|bcmReturnToOperationList|fclCombineListUpdateIngredientList|fclShopArmsCombineNodeUpdate|fclShopPartyListUpdate|h_campUpdateSocialTransition|h_campUpdateStatusExitTransition|h_campUpdateStatusFadeTransition)
-  calls: sdkSndStartStream:3
+  calls: H_Snd_PlaySeCue:3
   argpat: 0 ^\s*HSND_BANK_COMMON_SE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*0\s*$
-  evidence: A:sdkSndStartStream:3: COMSE 0:4 (+13c) on hide spinner, close list/overlay and return transitions. Trigger only; unrelated cancellation cue is separate.
+  evidence: A:H_Snd_PlaySeCue:3: COMSE 0:4 (+13c) on hide spinner, close list/overlay and return transitions. Trigger only; unrelated cancellation cue is separate.
 
 # manifest rule:a7uie-e315-HChrdspBustId-cmp (a7uie)
 rule a7uie-e315-HChrdspBustId-cmp
@@ -13480,7 +13480,7 @@ rule a7uie-e366-hsndchannel-call
   kind: call
   family: a7uie-e366-hsndchannel
   files: ^src/itfPanel\.c$
-  func: (?:itfMesCmdPlayVoice|itfMesCmdPlayVoiceBank|itfMesCmdPlayVoiceBankUnconditional|itfMesCmdPlayVoiceUnconditional)
+  func: (?:itfMesCmdPlayVoice|itfMesCmdPlayVoiceBank|itfMesCmdPlayVoiceBankIgnoreGlyphMute|itfMesCmdPlayVoiceIgnoreGlyphMute)
   calls: H_Snd_StartAfsTrack:1
   argpat: 0 ^\s*(?:2|first)\s*$
   evidence: A:H_Snd_StartAfsTrack:1: Voice handlers and retail voice paths confirm channel 2; AFS sets CDVD then enters the shared defaults. Not bank argument, parameter arm or exclusive voice ownership.
@@ -13532,18 +13532,18 @@ rule a7uie-e97-HsndBseCardSequence-call
   family: a7uie-e97-HsndBseCardSequence
   files: ^src/Main/Social/sfl_card\.c$
   func: sflCardUpdate
-  calls: sdkSndStartStream:3
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:3
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*0\s*$
   argpat: 2 ^\s*HSND_BSE_GROUP_CARDS\s*$
-  evidence: A:sdkSndStartStream:3: BSE group 6 member 15 confirmed at +29d8 with selected-card move and silent reveal control.
+  evidence: A:H_Snd_PlaySeCue:3: BSE group 6 member 15 confirmed at +29d8 with selected-card move and silent reveal control.
 
 # manifest rule:a7uie-t581-64-UnitFlags-flagbits (a7uie)
 rule a7uie-t581-64-UnitFlags-flagbits
   kind: flagbits
   family: a7uie-t581-64-UnitFlags
   files: ^(?:src/Battle/btlVoice\.c|src/Main/Battle/Data/datCalc\.c)$
-  func: (?:btlBossAdjustResult1B4|btlBossOnActionCreate1A4|btlBossOnActionCreate1A7|btlBossOnActionCreate1B1To1B3|btlBossOnActionCreate1B4|datCalcRollInstantKillGuard)
+  func: (?:btlBossAdjustResult1B4|btlBossOnActionCreate1A4|btlBossOnActionCreate1A7|btlBossOnActionCreate1B1To1B3|btlBossOnActionCreate1B4|datCalcResolveLethalHitGuard)
   member: flags
   recv: ^(?:datUnit->|unit->|unit->datUnit->)$
   positive_only: yes
@@ -13700,7 +13700,7 @@ rule a7uie-u1191-FclBookSprite-switchexpr
   kind: switchexpr
   family: a7uie-u1191-FclBookSprite
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopDrawBookRow
+  func: fclShopDrawBookListNode
   switchexpr: sprite->type
   evidence: F:FclShopSpriteNode.type: Book-only callbacks. SPR 6c/96/98 separate the three actions; cases 11/12 defer to description tiles/help and arcana/name respectively. No RowMenu receiver.
 
@@ -13709,7 +13709,7 @@ rule a7uie-u1194-FclBookSprite-switchexpr
   kind: switchexpr
   family: a7uie-u1194-FclBookSprite
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: (?:fclShopBookDrawPersonaInfoPanel|fclShopDrawBookRow)
+  func: (?:fclShopBookDrawPersonaInfoPanel|fclShopDrawBookListNode)
   switchexpr: sprite->type
   switchexpr: node->type
   evidence: F:FclShopSpriteNode.type: Book-only callbacks. SPR 6c/96/98 separate the three actions; cases 11/12 defer to description tiles/help and arcana/name respectively. No RowMenu receiver.
@@ -13719,7 +13719,7 @@ rule a7uie-u1221-SflPanelFlags-flagbits
   kind: flagbits
   family: a7uie-u1221-SflPanelFlags
   files: ^src/Main/Social/sfl_panel\.c$
-  func: sflPanelSetFlag8
+  func: sflPanelSetAwaitingPick
   member: flags
   recv: ^gSflPanelWork->$
   positive_only: yes
@@ -13748,7 +13748,7 @@ rule a7uie-u1253-FclTradeFlags-flagbits
   kind: flagbits
   family: a7uie-u1253-FclTradeFlags
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopBuildFusionResult
+  func: fclShopBuildWeaponFusionResult
   member: tradeFlags
   recv: ^source->$
   positive_only: yes
@@ -13867,22 +13867,22 @@ rule a7uie-u425-FclEquipMatch-flagbits
   kind: flagbits
   family: a7uie-u418-FclEquipMatch
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopRequestConsumeRequirement
+  func: fclShopRequestTestOrConsumeRequirement
   member: bits
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestConsumeRequirement:bits: Both check and consume pass the same bit to rank < equippedRank rejection. ITEMTBL ranges anchor numeric index direction; no equipped quality or live requirement claimed.
+  evidence: L:fclShopRequestTestOrConsumeRequirement:bits: Both check and consume pass the same bit to rank < equippedRank rejection. ITEMTBL ranges anchor numeric index direction; no equipped quality or live requirement claimed.
 
 # manifest rule:a7uie-u428-FclEquipMatch-flagbits (a7uie)
 rule a7uie-u428-FclEquipMatch-flagbits
   kind: flagbits
   family: a7uie-u418-FclEquipMatch
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopRequestConsumeRequirement
+  func: fclShopRequestTestOrConsumeRequirement
   member: flags
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestConsumeRequirement:flags: Both check and consume pass the same bit to rank < equippedRank rejection. ITEMTBL ranges anchor numeric index direction; no equipped quality or live requirement claimed.
+  evidence: L:fclShopRequestTestOrConsumeRequirement:flags: Both check and consume pass the same bit to rank < equippedRank rejection. ITEMTBL ranges anchor numeric index direction; no equipped quality or live requirement claimed.
 
 # manifest rule:a7uie-u432-FclEquipMatch-flagbits (a7uie)
 rule a7uie-u432-FclEquipMatch-flagbits
@@ -13911,22 +13911,22 @@ rule a7uie-u438-FclEquipReward-flagbits
   kind: flagbits
   family: a7uie-u435-FclEquipReward
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopRequestGiveReward
+  func: fclShopRequestProcessReward
   member: flags
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestGiveReward:flags: Forwarded bit 1 gates a discarded call before each roll; separately reviewed RpRandom establishes RNG. No claim that shipped rewards enable it. Forwarded bit 2 substitutes local 2 only for the zero check before reviewed RpRandom, not the generated category. Still requires bit 1.
+  evidence: L:fclShopRequestProcessReward:flags: Forwarded bit 1 gates a discarded call before each roll; separately reviewed RpRandom establishes RNG. No claim that shipped rewards enable it. Forwarded bit 2 substitutes local 2 only for the zero check before reviewed RpRandom, not the generated category. Still requires bit 1.
 
 # manifest rule:a7uie-u441-FclEquipReward-flagbits (a7uie)
 rule a7uie-u441-FclEquipReward-flagbits
   kind: flagbits
   family: a7uie-u435-FclEquipReward
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopRequestGiveReward
+  func: fclShopRequestProcessReward
   member: rewardBits
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopRequestGiveReward:rewardBits: Forwarded bit 1 gates a discarded call before each roll; separately reviewed RpRandom establishes RNG. No claim that shipped rewards enable it. Forwarded bit 2 substitutes local 2 only for the zero check before reviewed RpRandom, not the generated category. Still requires bit 1.
+  evidence: L:fclShopRequestProcessReward:rewardBits: Forwarded bit 1 gates a discarded call before each roll; separately reviewed RpRandom establishes RNG. No claim that shipped rewards enable it. Forwarded bit 2 substitutes local 2 only for the zero check before reviewed RpRandom, not the generated category. Still requires bit 1.
 
 # manifest rule:a7uie-u52-BiSlotMode-switchexpr (a7uie)
 rule a7uie-u52-BiSlotMode-switchexpr
@@ -14029,11 +14029,11 @@ rule a7uie-u830-FclTierFlags-flagbits
   kind: flagbits
   family: a7uie-u830-FclTierFlags
   files: ^src/Event/Fcl/fclShopMisc\.c$
-  func: fclShopGetItemTier
+  func: fclShopGetItemMessageTier
   member: flags
   recv: ^$
   positive_only: yes
-  evidence: L:fclShopGetItemTier:flags: Five category views share 16/8/4 priority to tier 3/2/1. Both retail banks name corresponding FAVORITE sizes. Local consumer semantics only; no item schema promotion.
+  evidence: L:fclShopGetItemMessageTier:flags: Five category views share 16/8/4 priority to tier 3/2/1. Both retail banks name corresponding FAVORITE sizes. Local consumer semantics only; no item schema promotion.
 
 # manifest rule:a7uie-u871-McWindowMotion-switchexpr (a7uie)
 rule a7uie-u871-McWindowMotion-switchexpr
@@ -14098,7 +14098,7 @@ rule a7uie-u936-SflCardFlags-flagbits
   kind: flagbits
   family: a7uie-u936-SflCardFlags
   files: ^src/Main/Social/sfl_card\.c$
-  func: (?:sflCardIsShuffleSpinning|sflCardStartShuffleSpin)
+  func: (?:sflCardIsLastChanceSpinning|sflCardStartShuffleSpin)
   member: flags
   recv: ^(?:\(gSflCard\)->|work->)$
   positive_only: yes
@@ -14526,7 +14526,7 @@ rule a7rg-BcmWheelDrawMask-b145
   kind: flagbits
   family: a7rg-BcmWheelDrawMask-b145
   files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
-  func: bcmPanelDrawTexts
+  func: bcmPanelRender
   member: mask
   recv: ^$
   positive_only: yes
@@ -14570,7 +14570,7 @@ rule a7rg-BpQuadEdge-b185
   kind: switchexpr
   family: a7rg-BpQuadEdge-b185
   files: ^(?:src/Main/Battle/Panel/bp_tex\.c)$
-  func: bpTexGetFrameUvMode
+  func: bpTexGetFrameUvForMode
   switchexpr: mode
   evidence: Mode selects the logical edge or corner in both UV and color selection after frame flips.
 
@@ -14682,7 +14682,7 @@ rule a7rg-BrpBirthFlag-b389
   kind: flagbits
   family: a7rg-BrpBirthFlag-b389
   files: ^(?:src/Main/Battle/Result/brp_birth\.c)$
-  func: (?:brpBirthBeginExit|brpBirthDestroy|brpBirthDraw|brpBirthIsLoading|brpBirthIsTransitioning|brpBirthStartPersona|brpBirthStartScene|brpBirthStartSuitCard|brpBirthUpdate)
+  func: (?:brpBirthBeginExit|brpBirthDestroy|brpBirthDraw|brpBirthIsLoading|brpBirthIsTransitioning|brpBirthStartPersonaShift|brpBirthStartScene|brpBirthStartSuitCard|brpBirthUpdate)
   member: flags
   recv: ^(?:work|gBrpBirthWork)->$
   positive_only: yes
@@ -14901,7 +14901,7 @@ rule a7rg-GcPoseFlag-b740
   kind: flagbits
   family: a7rg-GcPoseFlag-b740
   files: ^(?:src/Main/Battle/Cmd/gc_pose\.c)$
-  func: (?:gcPoseAdvance|gcPoseMarkDirty|gcPoseSetRandomRotationScale|gcPoseUpdate)
+  func: (?:gcPoseAdvanceTime|gcPoseMarkDirty|gcPoseSetRandomRotationScale|gcPoseUpdate)
   member: flags
   recv: ^pose->$
   positive_only: yes
@@ -14950,7 +14950,7 @@ rule a7rg-YUnitCtlWorkchaseState-f736
   kind: switchexpr
   family: a7rg-YUnitCtlWorkchaseState-f736
   files: ^(?:src/Yajima/y_stparts\.c)$
-  func: (?:Y_StParts_UpdateEneChaseStates|Y_StParts_UpdateEnePursuitMode|Y_StParts_UpdateEnePursuitModeOpenField)
+  func: (?:Y_StParts_UpdateEneDirectChase|Y_StParts_UpdateEnePursuitMode|Y_StParts_UpdateEnePursuitModeOpenField)
   switchexpr: work->chaseState
   evidence: The pursuit dispatch and its range boundaries distinguish direct, radius and routed movement.
 
@@ -15060,7 +15060,7 @@ family med-battle-b249-mask
 
 # manifest family:med-battle-b278-mask (med-battle)
 family med-battle-b278-mask
-  values: BPC_FLAG_CURSOR_MOVED=0x10, BPC_FLAG_HIDE_DESCRIPTION=0x80
+  values: BPC_FLAG_HAS_CURSOR_ORIGIN=0x10, BPC_FLAG_HIDE_TARGET_NAME_PANEL=0x80
   include: Main/Battle/Cmd/bpc_main.h
 
 # manifest family:med-battle-b300-mask (med-battle)
@@ -15070,7 +15070,7 @@ family med-battle-b300-mask
 
 # manifest family:med-battle-b307-case (med-battle)
 family med-battle-b307-case
-  values: BR_CARD_STATE_DELAY_SELECTION=0xa, BR_CARD_STATE_WAIT_RESHUFFLE_EXIT=0x19
+  values: BR_CARD_STATE_START_SELECTION=0xa, BR_CARD_STATE_WAIT_RESHUFFLE_EXIT=0x19
   include: Main/Battle/Result/br_cardIds.h
 
 # manifest family:med-battle-b330-mask (med-battle)
@@ -15115,7 +15115,7 @@ family med-battle-b436-mask
 
 # manifest family:med-battle-b466-mask (med-battle)
 family med-battle-b466-mask
-  values: BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION=0x4, BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW=0x10, BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW=0x20, BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA=0x40, BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION=0x100, BTL_COMMAND_FLAG_ALLY_CAST_CAMERA=0x1000, BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION=0x2000
+  values: BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION=0x4, BTL_COMMAND_FLAG_BLOCK_OPTIONAL_SIDE_OR_RAISED_VIEW=0x10, BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW=0x20, BTL_COMMAND_FLAG_SKIP_DEFAULT_SKILL_CAMERA=0x40, BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION=0x100, BTL_COMMAND_FLAG_FUSION_TARGET_STAGING=0x1000, BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION=0x2000
   include: Battle/btlAction.h
 
 # manifest family:med-battle-b48-mask (med-battle)
@@ -15130,7 +15130,7 @@ family med-battle-b494-mask
 
 # manifest family:med-battle-b510-arg (med-battle)
 family med-battle-b510-arg
-  values: BTLFORMATION_ALLOC_SHARED=0x2
+  values: BTLFORMATION_ALLOC_CACHED=0x2
   include: Battle/btlFormation.h
 
 # manifest family:med-battle-b511-cmp (med-battle)
@@ -15145,7 +15145,7 @@ family med-battle-b514-arg
 
 # manifest family:med-battle-b517-mask (med-battle)
 family med-battle-b517-mask
-  values: BTLFORMATION_STATE_FLAG_TAKE_EFFECT=0x4, BTLFORMATION_STATE_FLAG_SHARED=0x8
+  values: BTLFORMATION_STATE_FLAG_TAKE_EFFECT=0x4, BTLFORMATION_STATE_FLAG_CACHED=0x8
   include: Battle/btlFormation.h
 
 # manifest family:med-battle-b525-mask (med-battle)
@@ -15170,7 +15170,7 @@ family med-battle-b57-mask
 
 # manifest family:med-battle-b571-mask (med-battle)
 family med-battle-b571-mask
-  values: BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY=0x4, BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA=0x40, BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z=0x80
+  values: BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY=0x4, BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA_PATH=0x40, BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z=0x80
   include: Battle/battle.h
 
 # manifest family:med-battle-b574-case (med-battle)
@@ -15180,7 +15180,7 @@ family med-battle-b574-case
 
 # manifest family:med-battle-b589-mask (med-battle)
 family med-battle-b589-mask
-  values: BTL_SKILL_FLAG_CHECK_USEFUL=0x8, BTL_SKILL_FLAG_SUPPRESS_RESULT_MARKER=0x20
+  values: BTL_SKILL_FLAG_CHECK_USEFUL=0x8, BTL_SKILL_FLAG_SUPPRESS_MISS_GLYPH=0x20
   include: Battle/btlSkillData.h
 
 # manifest family:med-battle-b59-mask (med-battle)
@@ -15235,7 +15235,7 @@ family med-battle-b762-mask
 
 # manifest family:med-battle-b819-mask (med-battle)
 family med-battle-b819-mask
-  values: SFL_BUILD_PERSONA_LEVEL_LOCKED=0x1, SFL_BUILD_PERSONA_TRANSITION_PENDING=0x2
+  values: SFL_BUILD_PERSONA_LEVEL_LOCKED=0x1, SFL_BUILD_PERSONA_RANGE_CARD=0x2
   include: Main/Battle/Result/br_cardIds.h
 
 # manifest family:med-battle-b823-case (med-battle)
@@ -15250,7 +15250,7 @@ family med-battle-b96-case
 
 # manifest family:med-battle-e1-1153-case (med-battle)
 family med-battle-e1-1153-case
-  values: BTL_SKILL_KIND_ALL_OF_SIDE=0x1, BTL_SKILL_KIND_ALL_CANDIDATES_2=0x2
+  values: BTL_SKILL_KIND_ALL_CANDIDATES_1=0x1, BTL_SKILL_KIND_ALL_CANDIDATES_2=0x2
   include: Battle/btlSkillData.h
 
 # manifest rule:med-battle-b124-mask (med-battle)
@@ -15290,9 +15290,9 @@ rule med-battle-b186-case
   kind: switchexpr
   family: med-battle-b180-arg
   files: ^(?:src/Main/Battle/Panel/bp_tex\.c)$
-  func: bpTexGetFrameUvMode
+  func: bpTexGetFrameUvForMode
   switchexpr: mode
-  evidence: Provisional: Reviewed L:bpTexGetFrameUvMode:mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+  evidence: Provisional: Reviewed L:bpTexGetFrameUvForMode:mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
 
 # manifest rule:med-battle-b192-case (med-battle)
 rule med-battle-b192-case
@@ -15369,7 +15369,7 @@ rule med-battle-b278-mask
   kind: flagbits
   family: med-battle-b278-mask
   files: ^(?:src/Main/Battle/Cmd/bpc_main\.c)$
-  func: (?:bpcDraw|bpcSelectUnit|bpcSetFlag80)
+  func: (?:bpcDraw|bpcSelectUnit|bpcHideTargetDescription)
   member: flags
   recv: ^(?:gBpcWork|work)->$
   positive_only: yes
@@ -15535,7 +15535,7 @@ rule med-battle-b514-arg
   kind: call
   family: med-battle-b514-arg
   files: ^(?:src/Battle/btlAction\.c|src/Battle/btlMain\.c|src/Battle/btlTarget\.c|src/Battle/btlVoice\.c)$
-  func: (?:btlActionFlushPendingResets|btlActionInitStateAssist|btlActionInitStateRoundUpMes|btlActionUpdateStateAnalyze|btlBoss1A8SummonSceneAInit|btlBoss1A8SummonSceneBInit|btlBossEnemyDead1A0|btlBossEnemyDead1A2|btlBossEnemyDead1A3|btlBossEnemyDead1A5|btlBossEnemyDead1A8|btlBossEnemyDead1A9|btlBossEnemyDead1AA|btlBossEnemyDead1AB|btlBossEnemyDead1AD|btlBossEnemyDead1AE|btlBossEnemyDead1AF|btlBossEnemyDead1B0|btlBossEnemyDead1B4|btlBossVoiceScene1A1Init|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A4ChariotJusticeInit|btlBossVoiceScene1A6AttackUpdate|btlBossVoiceScene1A6Init|btlBossVoiceScene1A7Init|btlBossVoiceScene1A8Init|btlBossVoiceScene1ACAInit|btlBossVoiceScene1ACBInit|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ACNoFormInit|btlBossVoiceScene1ADInit|btlBossVoiceScene1B1To1B3Init|btlBossVoiceScene1B4Init|btlMainInitStateRevivalMes|btlScrCmdMoveCameraToPoints|btlScrCmdMoveCameraToStoredPoints|btlScrCmdSetCameraStateAll|btlScrCmdSetCameraStateCommand)
+  func: (?:btlActionFlushPendingResets|btlActionInitStateAssist|btlActionInitStateRoundUpMes|btlActionUpdateStateAnalyze|btlBossSummonSceneAInit|btlBossSummonSceneBInit|btlBossEnemyDead1A0|btlBossEnemyDead1A2|btlBossEnemyDead1A3|btlBossEnemyDead1A5|btlBossEnemyDead1A8|btlBossEnemyDead1A9|btlBossEnemyDead1AA|btlBossEnemyDead1AB|btlBossEnemyDead1AD|btlBossEnemyDead1AE|btlBossEnemyDead1AF|btlBossEnemyDead1B0|btlBossEnemyDead1B4|btlBossVoiceScene1A1Init|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A4ChariotJusticeInit|btlBossVoiceScene1A6AttackUpdate|btlBossVoiceScene1A6Init|btlBossVoiceScene1A7Init|btlBossVoiceScene1A8Init|btlBossVoiceScene1ACAInit|btlBossVoiceScene1ACBInit|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ACNoFormInit|btlBossVoiceScene1ADInit|btlBossVoiceScene1B1To1B3Init|btlBossVoiceScene1B4Init|btlMainInitStateRevivalMes|btlScrCmdMoveCameraToPoints|btlScrCmdMoveCameraToStoredPoints|btlScrCmdSetCameraStateAll|btlScrCmdSetCameraStateCommand)
   calls: btlFormationCreateResetPacket:1
   evidence: Provisional: 0xfff is only the low twelve bits, not all options.
 
@@ -15639,7 +15639,7 @@ rule med-battle-b589-mask
   kind: flagbits
   family: med-battle-b589-mask
   files: ^(?:src/Battle/btlEffect\.c|src/Battle/btlVoice\.c)$
-  func: (?:btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetUnusableReasonSelfBuffed|btlSkillGetUnusableReasonTargets|btlSkillGetUnusableReasonTargetsBuffed)
+  func: (?:btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetTargetBuffReason|btlSkillGetUnusableReasonTargets|btlSkillGetAllTargetsBuffReason)
   member: flags
   recv: ^(?:(?:entry|skill)->|gBtlSkillTable\[work->skillId\]\.)$
   positive_only: yes
@@ -15825,7 +15825,7 @@ family med-engine-bse-group
 
 # manifest family:med-engine-cue-bank (med-engine)
 family med-engine-cue-bank
-  values: MDL_CUE_ROW_USE_COMMON_BANK=0x20000000, MDL_CUE_ROW_USE_BATTLE_BANK=0x40000000
+  values: MDL_CUE_ROW_USE_COMMON_BANK=0x20000000, MDL_CUE_ROW_USE_SPU_BSE_BANK=0x40000000
   include: Graphics/Model/mdlCueTypes.h
 
 # manifest family:med-engine-message-voice (med-engine)
@@ -15858,8 +15858,8 @@ rule med-engine-bse-group
   family: med-engine-bse-group
   files: ^(?:src/Kosaka/Field/k_encount\.c|src/Yajima/y_stparts\.c)$
   kind: call
-  calls: sdkSndStartStream:2
-  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  calls: H_Snd_PlaySeCue:2
+  argpat: 0 ^\s*HSND_BANK_SPU_BSE\s*$
   argpat: 1 ^\s*8\s*$
   argpat: 3 ^\s*(?:0|1|HSND_BSE_ENEMY_ALERT|HSND_BSE_ENEMY_SIDESTEP_START|HSND_BSE_FOLLOWER_REVIVE)\s*$
   func: K_Encount_UpdateBattleTask|Y_StParts_(?:UpdateEnePursuitMode(?:OpenField)?|StepEneAroundTarget|FollowerCureSelf|FollowerCureMember|FollowerReviveMember)
@@ -15870,7 +15870,7 @@ rule med-engine-cue-bank
   family: med-engine-cue-bank
   files: ^(?:src/Graphics/Model/mdlFile\.c)$
   kind: flagbits
-  func: mdlCueOwnerStartAnimCue
+  func: mdlCueOwnerScheduleAnimCue
   member: flags
   recv: ^row->$
   positive_only: yes
@@ -15961,7 +15961,7 @@ family med-ui-object-end
 
 # manifest family:med-ui-panel-transition (med-ui)
 family med-ui-panel-transition
-  values: PSC_MODEL_TRANSITION=1
+  values: PSC_MODEL_EXTRA_QUAD_PASS=1
   include: -
   zero_ok: yes
 
@@ -15983,7 +15983,7 @@ family med-ui-skill-sort
   include: -
 
 family med-ui-heart-roll
-  values: PERSONA_FLAG_HEART_ITEM_ROLLED=8
+  values: PERSONA_FLAG_HEART_ITEM_GIFT=8
   include: -
 
 family med-ui-lunch-finish
@@ -16132,8 +16132,8 @@ rule med-ui-runpending
 # manifest rule:med-ui-skill-sort (med-ui)
 rule med-ui-skill-sort
   kind: bound
-  bounds: 0xc0 SKILL_SUPPORT_FIRST
-  bounds: 0x100 SKILL_SUPPORT_END
+  bounds: 0xc0 SKILL_CAMP_SORT_PRIORITY_FIRST
+  bounds: 0x100 SKILL_CAMP_SORT_PRIORITY_END
   files: ^src/Camp/_h_camp_system\.c$
   func: h_campSkillBuildEntryPool
   names: skillId

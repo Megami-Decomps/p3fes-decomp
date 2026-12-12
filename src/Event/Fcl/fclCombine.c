@@ -20,7 +20,6 @@
 
 
 extern s8 datGetSocialLinkLevel(s16 socialLink);
-u32 datGetScenarioMode(void);
 
 
 
@@ -183,7 +182,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                 bank->personaPanel = psStatusStart(bank->mainTask, PS_STATUS_FACILITY_COMBINE, 5, 5);
                 break;
             case FCL_LOAD_SPRITE_PACK: {
-                const FclShopSpritePackFile *pack = fclShopGetSpritePackFile(FCL_SHOP_VELVET_ROOM);
+                const FclShopSpritePackFile *pack = fclGetSpritePackFile(FCL_SHOP_VELVET_ROOM);
                 fclSpritePackInit(pack, bank->packageRequest);
                 break;
             }
@@ -206,7 +205,7 @@ NmCallback fclCombineLoadNodeUpdate(NmContext *context, NmNode *node)
                 MT_Scene_Load(step->fieldMajor, step->fieldMinor);
                 break;
             case FCL_LOAD_TITLE_BG:
-                fclCombineStartTitleLoad(0);
+                fclCombineSetTitleBgLayout(0);
                 break;
             case FCL_LOAD_BRP_BASE:
                 if (bank->brpBaseRequest != NULL) {
@@ -449,7 +448,6 @@ void** fclCombineRootListStart(void)
     return nmSeqNodeGetWorkSlot(nmSeqCreateNode(resource, 1, (const NmNodeDesc*)stack.data2, 0, 0));
 }
 
-// Provisional name: the writer of bit 0 of the item flags is unseen (probably the nm sequence finished state) | runev1 run, still open: the finished value
 // FUN_003d3010
 s32 fclCombineRootListIsDone(FclListRef* list)
 {
@@ -487,7 +485,7 @@ s32 fclCombineRootListPollConfirm(FclListRef* list)
         value = nmNodeObject(result)->key[2];
         bank = nmSeqGetExtra(gFclCombineContext);
         bank->selectedSpreadEntry = value;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return result->id;
     }
     return -1;
@@ -514,7 +512,7 @@ s32 fclCombineRootListPollCancel(FclListRef* list)
         fclCombineArcSwingToSelected(item->arc);
         nmListSetCursor(ctx, &ctx->list, value);
         fclCombineRootListFadeOutCard(item, 0, 1);
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
         nmCmdListRequestCloseAndFinish(ctx);
         return 1;
     }
@@ -641,10 +639,10 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
         break;
     }
     if (nmCmdListGetMovedDown(item) != 0 || nmCmdListGetMovedUp(item) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(item) != 0 || nmCmdListWasPagedUp(item) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     return 0;
 }
@@ -987,7 +985,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         break;
     case FCL_SPREAD_STATE_HEART_ITEM_MESSAGE:
         work->state = FCL_SPREAD_STATE_HEART_ITEM_MESSAGE_WAIT;
-        if (work->resultPersona.flags & PERSONA_FLAG_HEART_ITEM_ROLLED) {
+        if (work->resultPersona.flags & PERSONA_FLAG_HEART_ITEM_GIFT) {
             nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_HEART_ITEM);
         } else {
             nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_HEART_ITEM_ALT);
@@ -1109,7 +1107,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->brpBaseRequest = bank->brpBaseRequest;
             work->brpBaseData = bank->brpBaseData;
             brpCreatePersonaGrowTasks();
-            brpRootLoadResources(work->brpBaseData);
+            brpRootLoadResourcePack(work->brpBaseData);
             brpRootSetupPersonaDisplay(bank->personaPanel, work->resultPersona.id);
             levelUpShade = sFclLevelUpShade;
             psModelFadeColor(fclCmbEffGetModelTask(work->effectTask), &levelUpShade, 5);
@@ -1144,7 +1142,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             work->expStep = FCL_EXP_MIN_STEP;
         }
         work->expFrame = 0;
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_FUSION_EXP_START);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_FUSION_EXP_START);
         /* fall through */
     }
     case FCL_SPREAD_STATE_EXP_ANIM: {
@@ -1180,7 +1178,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             psStatusSetLabelMode(bank->personaPanel, 0);
             psStatusSetFadeInFrames(bank->personaPanel, 0);
             psStatusSetFadeOutFrames(bank->personaPanel, 0);
-            brpRootStart(&levelUpScene.param);
+            brpRootStartPersonaGrowth(&levelUpScene.param);
             work->state = FCL_SPREAD_STATE_LEVEL_UP_SCENE;
         } else if (work->bonusExp == 0) {
             H_Snd_StopSeCue(HSND_BANK_COMMON_SE, 0);
@@ -1357,10 +1355,10 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         return nmStepDone;
     }
     if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->flags) {
     case 0:
@@ -1390,14 +1388,14 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_HELP_SELECT:
         if (nmCmdListGetConfirmed(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             nmCmdListLockInput(owner);
             work->flags = 5;
             fclCombinePlayScreenPanel(bank, 1, FCL_PANEL_EXIT);
             fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_EXIT);
             fclRowMenuPlayTopicSelectedPanels(work->task);
         } else if (nmCmdListIsCancelled(owner) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             nmCmdListRequestCloseAndFinish(owner);
             work->flags = 2;
             fclRowMenuPlayHelpLeavePanels(work->task);
@@ -1449,7 +1447,7 @@ static FclShopBgLayerDef sFclShopBgDefsAccessory[13] = // 006afc90
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceScrollStrip, fclShopBgDrawScrollStrip, 48, 0, 0, 3, 0 },
-    { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgResumeNodeByMessage, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc01.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc02.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/accessory/anm/if_s_acc03.anm" },
@@ -1547,7 +1545,7 @@ static FclShopBgLayerDef sFclShopBgDefsWeapon[10] = // 006b0130
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceScrollStrip, fclShopBgDrawScrollStrip, 48, 0, 0, 2, 0 },
-    { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgResumeNodeByMessage, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_01.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_02.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/weapon/anm/if_s_pol_03.anm" },
@@ -1641,7 +1639,7 @@ static FclShopBgLayerDef sFclShopBgDefsDrugstore[13] = // 006b06d0
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceScrollStrip, fclShopBgDrawScrollStrip, 48, 0, 0, 3, 0 },
-    { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgResumeNodeByMessage, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 3, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk06.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 9, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk01.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 3, fclShopBgSetupMaestroRow, 1, "facility/drugstore/anm/i_s_drk07.anm" },
@@ -1738,7 +1736,7 @@ static FclShopBgLayerDef sFclShopBgDefsCompany[8] = // 006b0ed0
     { fclShopBgAdvanceSchoolStoreKanji, fclShopBgDrawSchoolStoreKanji, 52, 0, 0, 3, 0 },
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
-    { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgResumeNodeByMessage, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/company/anm/if_s_kou01.anm" },
     { fclShopBgAdvanceMaestroRow, fclShopBgDrawNone, 16, 0, fclShopBgSetupMaestroRow, 1, "facility/company/anm/if_s_kou02.anm" },
 };
@@ -1800,7 +1798,7 @@ static FclShopBgLayerDef sFclShopBgDefsAntique[13] = // 006b18b0
     { fclShopBgAdvanceAntiqueSubmenuDecorations, fclShopBgDrawAntiqueSubmenuDecorations, 156, 0, 0, 3, 0 },
     { fclShopBgAdvanceMoneySync, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceSubtitleSync, 0, 0, 0, 0, 3, 0 },
-    { fclShopBgAdvanceNodeRelease, 0, 0, 0, 0, 3, 0 },
+    { fclShopBgResumeNodeByMessage, 0, 0, 0, 0, 3, 0 },
     { fclShopBgAdvanceAntiqueSpin, fclShopBgDrawAntiqueSpin, 12, 0, 0, 4, 0 },
     { fclShopBgAdvanceAntiqueTitleGlyphs, fclShopBgDrawAntiqueTitleGlyphs, 40, 0, 0, 3, 0 },
     { fclShopBgAdvanceAntiqueComparison, fclShopBgDrawAntiqueComparison, 216, 0, 0, 2, 0 },
@@ -2031,9 +2029,8 @@ static FclShopBgLayout sFclShopBgLayouts[9] = // 006b1f30
     { sFclShopBgTracksAccessory, 6, sFclShopBgDefsAccessory, 13 },
 };
 
-// Provisional name: run (fz-fuse2 / fz-fuse3): one call per fusion screen (flips 1114, 4920), 8 flips after the fclCombine task starts, before any page; the node pointer nodes[4] was not read, so the registry claim that the title node (kind 5) never exists (the call always takes the no-node path) is still a reading
 // FUN_003d5420
-s32 fclCombineStartTitleLoad(int unused)
+s32 fclCombineSetTitleBgLayout(int unused)
 {
     FclCombineMain* owner;
     NmNode* task;

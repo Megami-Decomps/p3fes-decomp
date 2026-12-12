@@ -35,7 +35,7 @@ void MT_Scene_LinkCameraRes(u16 resId, u16 value, f32 scalar);
 u32 MT_Scene_SetResActiveById(u16 resTypeId, int enabled);
 u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 const u32* Comu_GetRankExpThresholds(int index);
-u8 Comu_GetLinkRevMailFlag(int linkId);
+u8 Comu_GetLinkTable7EValue(int linkId);
 u32 Comu_IsSequenceIdle(void);
 u32 MT_Scene_BeginResScaleById(u16 resId, RwV3d* target, u32 duration);
 u32 MT_Scene_StopResAnimsById(u16 resId);

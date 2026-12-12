@@ -40,7 +40,7 @@ void FUN_00215770();
 void bpResShutdown();
 void bsaMainBeginAnalyze();
 void basClearAnalyzePending(void); // bas_main.c
-void baiMainBegin(s32 mode);
+void baiMainBeginIntroEffect(s32 mode);
 u32 baiMainIsActive(void);
 u32 biGetUnitScreenPos();
 void bpoStartTurnPopup(s32 mode);
@@ -50,7 +50,7 @@ void bausUpdate(void);
 void biMainUpdate(void);
 void bausDraw(void);
 void bpcDrawEntries(void);
-u32 bcmIsAllOutAttackRequested(void);
+u32 bcmIsRushRequested(void);
 u32 bcmIsWaitRequested(void);
 void bpSelectSetPosition();
 
@@ -73,7 +73,7 @@ const char* datGetItemName(s16 id, s16 rank);
 
 void bcmBeginCommandInput(void);
 void bcmEndCommandInput(void);
-u32 bpResIsLoading(void);
+u32 bpResIsPanelLoading(void);
 void bpResUpdate(void);
 void bpResNoOp(void);
 void baiMainUpdate(void);
@@ -143,7 +143,7 @@ KwlnTask* bpRootCreateTasks(KwlnTask* parent)
     bpDialogInit(&workData->dialog);
     bpRushInit(&workData->rush);
     bpPersonaInit(&workData->persona);
-    bpSelectInit(workData->endScreen);
+    bpSelectInit(workData->selectMarker);
     bppMainEnable();
     bpRushSetup();
     return task;
@@ -164,7 +164,7 @@ void* bpRootUpdateBattlePanelTask(KwlnTask* task)
     baiMainUpdate();
     bpRushUpdate();
     if (work->flags & BP_ROOT_FLAG_LOADING_RESOURCES) {
-        if (bpResIsLoading() == 0) {
+        if (bpResIsPanelLoading() == 0) {
             bpdLoadSlots();
             work->flags &= ~0x400;
         } else {
@@ -290,7 +290,6 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
 }
 
 
-// Provisional name: forwards to bppMainCreateEntries: 'party panel' is the bpp unit's own word, the HP/SP panel reading comes from that callee
 // FUN_001fdd20
 void bpRootCreatePartyPanels(void)
 {
@@ -370,7 +369,7 @@ void bpRootCancelCommandDecision(void)
 /* Fill a BpRootCommandResult with the player's decision (asserts BpRootWork.flags bit 4, command input active): state
  * 10 (BTL_COMMAND_ANALYZE) + analyzeUnitId when flag 0x2000 (analysis requested), state 4 (BTL_COMMAND_TACTICS, a
  * selection request) + the selection mode (0: skillId 0, 1: skillId 0x144) when flag 0x200, state 13 (BTL_COMMAND_RUSH)
- * for the Triangle all-out request (bcmIsAllOutAttackRequested), state 7 (BTL_COMMAND_WAIT) for the Square wait
+ * for the Triangle all-out request (bcmIsRushRequested), state 7 (BTL_COMMAND_WAIT) for the Square wait
  * request (bcmIsWaitRequested), otherwise by the wheel command: 1 attack, 2 skill (skillId = skill id), 3 item (value0
  * = item id), 5 persona changed (value2 = persona id), 6 escape, 7 wait.
  * r2: flags 0x200 set at the Analyze press of the support run (flip 1979); the all-out request at hallout 3196, the
@@ -394,7 +393,7 @@ void bpRootGetCommandResult(BpRootCommandResult* result)
     if (work->flags & BP_ROOT_FLAG_SELECTION_REQUESTED)
     {
         result->state = BTL_COMMAND_TACTICS;
-        mode = work->selectionMode;
+        mode = work->targetSelectionMode;
         switch (mode)
         {
         case BP_SELECT_ASSIGN_TARGET:
@@ -411,7 +410,7 @@ void bpRootGetCommandResult(BpRootCommandResult* result)
         }
         return;
     }
-    if (bcmIsAllOutAttackRequested())
+    if (bcmIsRushRequested())
     {
         result->state = BTL_COMMAND_RUSH;
         return;
@@ -589,7 +588,7 @@ void bpRootRequestSelection(u32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     K_ASSERT(work->flags & BP_ROOT_FLAG_COMMAND_INPUT, 0x2b1);
     work->flags |= BP_ROOT_FLAG_SELECTION_REQUESTED;
-    work->selectionMode = mode;
+    work->targetSelectionMode = mode;
 }
 
 // FUN_001fe580. Request the enemy analyze page (from bas_main.c)
@@ -647,11 +646,11 @@ void bpRootCreateUnitHitPopup(BpRootEffectDesc* descriptor)
     biSlotSetUnit(resource, desc->unitId);
     if (desc->flags & BP_EFFECT_HP_DELTA) biSlotSetFirstValue(resource, desc->value0);
     if (desc->flags & BP_EFFECT_SP_DELTA) biSlotSetSecondValue(resource, desc->value1);
-    if (desc->flags & BP_EFFECT_DOWN_GLYPH) biSlotEnableGlyphOverlay(resource);
-    level = desc->level;
+    if (desc->flags & BP_EFFECT_DOWN_GLYPH) biSlotEnableExtraGlyphQuads(resource);
+    level = desc->resultCount;
     if (level > 1)
     {
-        biSlotSetMultiHitTiming(resource, desc->countArg, level);
+        biSlotSetMultiHitTiming(resource, desc->resultIndex, level);
     }
     biSlotFinishInit(resource);
 }
@@ -739,7 +738,7 @@ void bpRootShowActionNameBanner(const char* text)
     bpmShowMessage(text);
     if (*flags & BP_ROOT_FLAG_TARGET_SELECTION)
     {
-        bpcSetFlag80();
+        bpcHideTargetDescription();
         *flags |= BP_ROOT_FLAG_BIT_17;
     }
 }
@@ -754,13 +753,12 @@ void bpRootShowActionNameBannerFromArchive(s32 handle, s32 recordIndex)
     bpmShowArchiveMessage(handle, recordIndex);
     if (*flags & BP_ROOT_FLAG_TARGET_SELECTION)
     {
-        bpcSetFlag80();
+        bpcHideTargetDescription();
         *flags |= BP_ROOT_FLAG_BIT_17;
     }
 }
 
 
-// Provisional name: forwards to bpmHide (renamed from bpmHide in the same apply): the hide reading rests on that body and on the runtime timing
 // FUN_001fea70
 void bpRootHideActionNameBanner(void)
 {
@@ -819,7 +817,6 @@ u32 bpRootIsAnalyzeTransitioning(void)
 }
 
 
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_001febf0
 void bpRootSetIntroMode(s32 mode)
 {
@@ -828,19 +825,17 @@ void bpRootSetIntroMode(s32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     work->introMode = mode;
     work->flags |= BP_ROOT_FLAG_INTRO_CONFIGURED;
-    bpResSetUnused006c(mode);
+    bpResStoreIntroModeCopy(mode);
 }
 
 
-// Provisional name: what the original function waited for: the callee is a constant 0, so the name states only the returned value
 // FUN_001fec30
-u32 bpRootReturn0(void)
+u32 bpRootReturnZeroStub(void)
 {
-    return bpResReturn0();
+    return bpResReturnZeroStub();
 }
 
 
-// Provisional name: whether it draws (the effect may only appear in other battle starts - ambush / first-strike - or inside the unit-load fade that the shots miss)
 // FUN_001fec50
 void bpRootStartIntroEffect(void)
 {
@@ -848,12 +843,11 @@ void bpRootStartIntroEffect(void)
 
     flags = sBtlPanelTask->workData;
     K_ASSERT(*flags & 0x4000, 0x3ac);
-    baiMainBegin(flags[0xccc4]);
+    baiMainBeginIntroEffect(flags[0xccc4]);
     *flags |= 0x8000;
 }
 
 
-// Provisional name: which effect it reports (the bai intro effect is not visible in the shots); the effect of forcing 1 is only a timing shift
 // FUN_001fecc0
 u32 bpRootIsIntroEffectActive(void)
 {
@@ -972,11 +966,11 @@ u32 bpRootIsAnyTutorialPending(void)
     result = bcmIsFusionSpellMessagePending() != 0;
     if (!result)
     {
-        result = bcmIsTacticsTutorialPending() != 0;
+        result = bcmIsTartarusTutorialPending() != 0;
     }
     if (!result)
     {
-        result = bcmCanStartBasicTutorial() != 0;
+        result = bcmCanStartOrgiaTutorial() != 0;
     }
     return result;
 }
@@ -1264,21 +1258,18 @@ void bpRootShowPartyPanelsAfterAction(void)
     bppMainShowForAction();
 }
 
-// Provisional name: never ran; forwards to bpSelectShow (a quad of atlas 2 frame 0x3a); 'cursor' is the existing bpSelect module word and the purpose (a prompt at 405,347 in a late boss voice scene) is not read
 // FUN_001FF3D0
-void bpRootShowSelectCursor(void)
+void bpRootShowSelectIndicator(void)
 {
     bpSelectShow();
 }
 
-// Provisional name: never ran; forwards to bpSelectHide
 // FUN_001FF3F0
-void bpRootHideSelectCursor(void)
+void bpRootHideSelectIndicator(void)
 {
     bpSelectHide();
 }
 
-// Provisional name: never ran; forwards to bpSelectSetPosition
 // FUN_001FF410
 void bpRootSetSelectCursorPosition(void)
 {

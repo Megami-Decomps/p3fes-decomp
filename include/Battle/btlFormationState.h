@@ -26,7 +26,7 @@ struct BtlFormationEffectParams {
     u8 type;                   /* 0x00. BtlFormationPlaceType */
     u8 pad01[3];
     u16 jointIndex;            /* 0x04. Joint of the unit's model (or weapon) the effect follows */
-    u16 placeHalfChance;                /* 0x06. 0: placed every frame; nonzero: re-placed only when the packet's one-time roll is 50 or more and no placement flag 0x1e is set (btlFormationUpdateEntryEffects) */ // Provisional name: whether an entry that is not re-placed is hidden or left at its spawn position
+    u16 gatePlacementOnRoll;                /* 0x06. 0: placed every frame; nonzero: re-placed only when the packet's one-time roll is 50 or more and no placement flag 0x1e is set (btlFormationUpdateEntryEffects) */
     u32 startFrame;            /* 0x08. The entry starts once the packet's counter passes it */
     u8 pad0c[4];
 };

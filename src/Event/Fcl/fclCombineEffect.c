@@ -102,7 +102,7 @@ u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 u32 fclCmbEffCmdPlaySound(FclCmbEffWork *work, FclCmbEffCmdNode *node);
 u32 fclCmbEffCmdFade(FclCmbEffWork *work, FclCmbEffCmdNode *node);
-u32 fclCmbEffCmdAbort(FclCmbEffWork *work);
+u32 fclCmbEffCmdAbortActiveCommands(FclCmbEffWork *work);
 u32 fclCmbEffCmdFinish(FclCmbEffWork *work);
 u32 fclCmbEffCmdFinishWhenIdle(FclCmbEffWork *work);
 u32 fclCmbEffCmdLoadSceneCamera(FclCmbEffWork *work);
@@ -137,7 +137,7 @@ static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
 RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
 extern FclCmbEffScript sFclCmbEffScripts[];
-extern void sdkSndStartStream(int bank, int cueSlot, int setNumber, int sequenceNumber);
+extern void H_Snd_PlaySeCue(int bank, int cueSlot, int setNumber, int sequenceNumber);
 
 // FUN_00417160
 KwlnTask *fclCmbEffCreate(const FclCombineSummary *init)
@@ -378,7 +378,6 @@ u32 fclCmbEffInitLoad(FclCmbEffWork *work)
 }
 
 extern void pscModelSetPersonaSpriteId(PscModel *panel, s32 id);
-extern void func_0020cc80(void *panel, const RwRGBA *color);
 extern void pscModelSetCameraFrame(PscModel *panel, RwFrame *frame);
 extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
@@ -544,7 +543,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                     ((FclCmbEffPanelSet *)item->object)->panel[i] = panel;
                     sflDataSetupLayoutPanel(panel->object);
                     pscModelSetPersonaSpriteId(panel->object, work->init.ingredientIds[i]);
-                    func_0020cc80(panel->object, &color);
+                    pscPanelSetColor(panel->object, &color);
                     pscModelSetAxisScale(panel->object, &scale);
                     pscModelSetCameraFrame(panel->object, work->cameraFrame);
                 }
@@ -689,7 +688,6 @@ u32 fclCmbEffCmdSetItemFlags(FclCmbEffWork *work, FclCmbEffCmdNode *node)
  * Per item kind starts the effect (kind 1), ramps the mesh colour alpha over the duration (kind 2 with arg0 & 0x200)
  * or sets the psModel visible flag (kind 0x40 sub 3), applies the same flag set/clear as command 1 and runs for
  * `duration` frames */
-// Provisional name: the verb Start covers three per-kind jobs (effect start, mesh colour fade-in, psModel visibility) plus the shared flag set / clear
 // FUN_00418390
 u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -702,7 +700,7 @@ u32 fclCmbEffCmdStartItem(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     cmd = node->cmd;
     switch (cmd->key.kind) {
     case FCLCMBEFF_ITEM_EFFECT:
-        mdlEffectStart(item->object);
+        mdlEffectReset(item->object);
         break;
     case FCLCMBEFF_ITEM_MESH:
         if ((cmd->arg0 & 0x200) != 0) {
@@ -1066,7 +1064,6 @@ u32 fclCmbEffCmdPlayAnimation(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
-// Provisional name: never ran: only the accident script (script 2) queues handler 9, and no route had an accident fusion | runev1 run, still open: what it does when reached
 // FUN_00419730
 u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1086,7 +1083,6 @@ u32 fclCmbEffCmdSetModelIcon(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 10: places and scales the fusion result persona model in front of the camera.
  * Places the fused persona's model in front of the camera at (0,0,500) plus its datPsModel offsets, rotated 180
  * degrees and scaled by its datPsModel scale */
-// Provisional name: no retail script uses handler 10 (own decode of the six scripts), so the role is read from the code only | runev1 run, still open: what it does when reached
 // FUN_00419790
 u32 fclCmbEffCmdPlaceResultModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1150,7 +1146,7 @@ u32 fclCmbEffCmdPlaySound(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     FclCmbEffCmd *cmd;
 
     cmd = node->cmd;
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, cmd->arg0Lo, cmd->arg1Lo, cmd->arg2Lo);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, cmd->arg0Lo, cmd->arg1Lo, cmd->arg2Lo);
     return 1;
 }
 
@@ -1173,9 +1169,8 @@ u32 fclCmbEffCmdFade(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     return 1;
 }
 
-// Provisional name: pool flag bit 2 is called abort from this setter only; no retail script uses handler 14 (own decode of the six scripts: handlers 1-9, 11-13, 15-27 only), so it is a dead handler | runev1 run, still open: what it does when reached
 // FUN_00419B00
-u32 fclCmbEffCmdAbort(FclCmbEffWork *work)
+u32 fclCmbEffCmdAbortActiveCommands(FclCmbEffWork *work)
 {
     work->pool->flags |= FCLCMBEFF_POOL_ABORT;
     return 1;
@@ -1266,7 +1261,6 @@ u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdTiltPanelRing nd 642 -> 0 with loop invariants on (centre y/z stay in $f20/$f21 across the calls); RtQuat rotate takes (quat, axis, angle, op), retail loads the pooled angle after the pointers */
-// Provisional name: run (fz-fuse2 / fz-fuse3, no Cross press so script 0 plays): 60 logged calls from flip 1971 = script frame 200 on, one per flip with (work, node ...); what it does on screen was not pictured (the 35 -> 55 degree tilt reading is only the body)
 // FUN_00419F20
 u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1324,7 +1318,6 @@ u32 fclCmbEffCmdTiltPanelRing(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 }
 #pragma pop
 
-// Provisional name: run (fz-fuse2 / fz-fuse3): one call at flip 1881 = script frame 110 (flip - 1771) with (work, node); the route plays script 0 without Cross; the model animation started by spread was not pictured
 // FUN_0041A2C0
 u32 fclCmbEffCmdPlayAnimBySpread(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1357,7 +1350,6 @@ u32 fclCmbEffCmdTiltPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdRevealPanels nd 578 -> 0 with loop invariants on (the two centre offsets stay in $f20/$f21 across the calls) */
-// Provisional name: run (fz-fuse2 / fz-fuse3): 7 calls in flips 1891-1897 (frame 120, parameter 0x1c, then one per flip); the one-by-one reveal was not pictured
 // FUN_0041A3F0
 u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1376,8 +1368,8 @@ u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     s32 i;
 
     if (node->frame == 0) {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 10, 7, 0);
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 1);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 10, 7, 0);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, 1);
     }
     for (i = 0; i < panels->count; i++) {
         panel = &panels->panel[i];
@@ -1410,9 +1402,8 @@ u32 fclCmbEffCmdRevealPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 23: spins the ingredient panels out one after another.
  * Each panel starts at frame 2*i with a sound (1,i,6,3), turns -30 degrees per frame for six frames then hides; ends
  * after 6 + 2*count frames */
-// Provisional name: run (fz-fuse2 / fz-fuse3): 11 calls in flips 1921-1931 (frame 150, parameter 0x50, then one per flip); the spin-out was not pictured
 // FUN_0041A730
-u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
+u32 fclCmbEffCmdSpinPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 {
     FclCmbEffPanelSet* panels;
     RwV3d axis;
@@ -1421,7 +1412,7 @@ u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
     panels = node->item->object;
     axis = sFusionPanelSpinAxis;
     if (node->frame == 0) {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 10, 7, 0);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 10, 7, 0);
     }
     for (i = 0; i < panels->count; i++) {
         FclCmbEffItem** panel = &panels->panel[i];
@@ -1431,7 +1422,7 @@ u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 
         if (node->frame == startFrame) {
             panels->visibleMask |= 1U << i;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)i, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_MEDIUM);
+            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, (s16)i, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_MEDIUM);
         }
         mask = 1U << i;
         if ((panels->visibleMask & mask) != 0) {
@@ -1448,7 +1439,6 @@ u32 fclCmbEffCmdSpinOutPanels(FclCmbEffWork* work, FclCmbEffCmdNode* node)
 #pragma push
 #pragma opt_loop_invariants on
 /* measured: fclCmbEffCmdGatherPanels nd 481 -> 0 with loop invariants on (centre y/z stay in $f20/$f21, the swing in $f23/$f22) */
-// Provisional name: run (fz-fuse2 / fz-fuse3): 6 calls in flips 2153-2158 (frame 382, parameter 0x1c, then one per flip); the gathering toward the centre was not pictured
 // FUN_0041A900
 u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1491,7 +1481,6 @@ u32 fclCmbEffCmdGatherPanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 /* Script command 26: plays the fusion-spread specific effect (GL02..GL06) at the screen centre.
  * Looks up the effect item 0x801 / 0x901 / 0xa01 / 0xb01 / 0xc01 (the GL02..GL06 files) by the fusion spread,
  * positions it at screen (320,214) depth 200 and starts it for `duration` frames */
-// Provisional name: what script / spread starts handler 26; the Triangle / Pentagon spreads and the accident script were not run
 // FUN_0041ABC0
 u32 fclCmbEffCmdPlaySpreadEffect(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {
@@ -1532,7 +1521,7 @@ u32 fclCmbEffCmdPlaySpreadEffect(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     position.z = cameraMatrix->pos.z + direction.z;
     mdlEffectSetChildPositionVec(item->object, &position.x);
     if (node->frame == 0) {
-        mdlEffectStart(item->object);
+        mdlEffectReset(item->object);
         item->flags |= FCLCMBEFF_ITEM_VISIBLE;
     }
     frame = ++node->frame;
@@ -1744,10 +1733,10 @@ u32 fclCmbEffRunScript(FclCmbEffWork *work, const FclCmbEffScript *script)
             u32 (*updaters[29])() = {
                 NULL, fclCmbEffCmdSetItemFlags, fclCmbEffCmdStartItem, fclCmbEffCmdSetPosition, fclCmbEffCmdSetRotation, fclCmbEffCmdSetFov, fclCmbEffCmdMove,
                 fclCmbEffCmdRotate, fclCmbEffCmdPlayAnimation, fclCmbEffCmdSetModelIcon, fclCmbEffCmdPlaceResultModel, fclCmbEffCmdPlayResultAnim, fclCmbEffCmdPlaySound, fclCmbEffCmdFade,
-                fclCmbEffCmdAbort, fclCmbEffCmdFinish, fclCmbEffCmdFinishWhenIdle, fclCmbEffCmdLoadSceneCamera, fclCmbEffCmdFadePsModel,
+                fclCmbEffCmdAbortActiveCommands, fclCmbEffCmdFinish, fclCmbEffCmdFinishWhenIdle, fclCmbEffCmdLoadSceneCamera, fclCmbEffCmdFadePsModel,
                 fclCmbEffCmdTiltPanelRing, /* FCLCMBEFF_CMD_TILT_PANEL_RING */
                 fclCmbEffCmdPlayAnimBySpread,
-                fclCmbEffCmdTiltPanels, fclCmbEffCmdRevealPanels, fclCmbEffCmdSpinOutPanels, fclCmbEffCmdGatherPanels, fclCmbEffCmdHidePanels, fclCmbEffCmdPlaySpreadEffect, fclCmbEffCmdMusicAndSkip,
+                fclCmbEffCmdTiltPanels, fclCmbEffCmdRevealPanels, fclCmbEffCmdSpinPanels, fclCmbEffCmdGatherPanels, fclCmbEffCmdHidePanels, fclCmbEffCmdPlaySpreadEffect, fclCmbEffCmdMusicAndSkip,
                 fclCmbEffCmdDebugFreeCamera
             };
             s16 key;
@@ -1998,14 +1987,12 @@ RwTexture *fclCmbEffMeshDestroy(FclCmbEffMesh *mesh)
     return texture;
 }
 
-// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, vector, 2, 0) next to MeshTransform / MeshSetColor / MeshDraw (the magic-circle mesh); the translation values and the picture were not read
 // FUN_0041BEB0
 void fclCmbEffMeshTranslate(FclCmbEffMesh *mesh, const RwV3d *translation, RwOpCombineType combineOp)
 {
     RwMatrixTranslate(mesh->matrix, translation, combineOp);
 }
 
-// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, matrix buffer, 0, 0) beside the other mesh calls; the matrix contents were not read
 // FUN_0041BEE0
 void fclCmbEffMeshTransform(FclCmbEffMesh *mesh, const RwMatrix *transform, RwOpCombineType combineOp)
 {
@@ -2033,7 +2020,6 @@ void fclCmbEffMeshSetColor(FclCmbEffMesh *mesh, u32 rgba)
 }
 
 /* W420 negative: post-match declaration/callback-order probes stayed nd7/object448/window448/rate0.015625; pointer declaration nd11/object448/window448/rate0.024554; third local placement nd8/object448/window448/rate0.017857; while spelling grew nd86/object456/window448/rate0.188596; reverted. */
-// Provisional name: run (fz-fuse2): 60 logged calls from flip 1971 = frame 200, one per flip with (mesh 0x125f700, 1, 421fffcc, 421fffcc) next to the other mesh calls; the additive texturing and the picture were not checked
 // FUN_0041BF80
 void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
 {
@@ -2064,7 +2050,6 @@ void fclCmbEffMeshDraw(FclCmbEffMesh *mesh)
     }
 }
 
-// Provisional name: The unit boundary (fclCombineEffect.c placement vs the mc.c consumers) is unproven and the cast hides the retail argument mapping; atlas frames 0x1c/0x1d not seen
 // FUN_0041C140
 void mcDrawSlotNumberGlyph(u32 x, u32 y, u8 alpha, s32 index)
 {
@@ -2124,7 +2109,6 @@ typedef struct YFusionPosePayload {
     } while (0)
 
 /* The six-pair table at 006B3F60 is the template of the paired result-panel poses; the node ID and the start delay are the initializer's runtime values, as in fclCombinePlayScreenPanel. */
-// Provisional name: The unit boundary: the definition sits in fclCombineEffect.c with a YFusionPanelWork parameter while all 26 callers (mc.c:807-997) pass the McWindowWork
 // FUN_0041C180
 void mcPlayWindowPanelMotion(YFusionPanelWork *work, s32 kind, s32 side)
 {

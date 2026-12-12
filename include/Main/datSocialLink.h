@@ -55,11 +55,11 @@ typedef struct DatSocialLinkBlock
     DatLinkPicks linkPicks;        // 0x224
     ComuSasoiCandidate event_248;  // 0x248. Second scene boot record
     s32 eventFlags[0x80];          // 0x280. Per calendar day event slot: [slot] is 1 once it is registered, [slot + 0x40] is 1 once its reward was handed out
-    u8 eventProgress[0x40];        // 0x480. Per calendar day event: how many linked members are done
-    s8 meetMonth[SOCIAL_LINK_COUNT];              // 0x4c0. Month the link was last met on the calendar
-    s8 meetDay[SOCIAL_LINK_COUNT];                // 0x4de. Day of that meeting
+    u8 dayEventPriceIndex[0x40];        // 0x480. Per calendar day event: how many linked members are done
+    s8 cancellationMonth[SOCIAL_LINK_COUNT];              // 0x4c0. Month the link was last met on the calendar
+    s8 cancellationDay[SOCIAL_LINK_COUNT];                // 0x4de. Day of that meeting
     u8 unused04fc[3];                 // 0x4fc
-    u8 eventCounters[8];           // 0x4ff. Capped at 200 // Provisional name: the role rests on one incrementer and one reader that no route reached
+    u8 eventCounters[8];           // 0x4ff. Capped at 200
     u8 pad_0507;                    // 0x507
 } DatSocialLinkBlock;
 
@@ -68,8 +68,8 @@ typedef char DatSocialLinkBlock_event_1e4_at_0x1e4[(offsetof(DatSocialLinkBlock,
 typedef char DatSocialLinkBlock_linkPicks_at_0x224[(offsetof(DatSocialLinkBlock, linkPicks) == 0x224) ? 1 : -1];
 typedef char DatSocialLinkBlock_event_248_at_0x248[(offsetof(DatSocialLinkBlock, event_248) == 0x248) ? 1 : -1];
 typedef char DatSocialLinkBlock_eventFlags_at_0x280[(offsetof(DatSocialLinkBlock, eventFlags) == 0x280) ? 1 : -1];
-typedef char DatSocialLinkBlock_eventProgress_at_0x480[(offsetof(DatSocialLinkBlock, eventProgress) == 0x480) ? 1 : -1];
-typedef char DatSocialLinkBlock_meetMonth_at_0x4c0[(offsetof(DatSocialLinkBlock, meetMonth) == 0x4c0) ? 1 : -1];
+typedef char DatSocialLinkBlock_eventProgress_at_0x480[(offsetof(DatSocialLinkBlock, dayEventPriceIndex) == 0x480) ? 1 : -1];
+typedef char DatSocialLinkBlock_meetMonth_at_0x4c0[(offsetof(DatSocialLinkBlock, cancellationMonth) == 0x4c0) ? 1 : -1];
 typedef char DatSocialLinkBlock_extraCounters_at_0x4ff[(offsetof(DatSocialLinkBlock, eventCounters) == 0x4ff) ? 1 : -1];
 
 // Absolute view of the social-link dates stored in DatGlobal (the lastMetDay array of the block, at DatGlobal + 0x74 + 0xb6).
@@ -102,7 +102,7 @@ void datSetPendingComuEvent(const ComuSasoiCandidate* values);
 s32 datIsPendingComuEventMode1(void);
 s32 datHasPendingComuEvent(void);
 s32 datHasPendingSocialLinkRankUp(s32 socialLink);
-void datStampSocialLinkMeetDate(s32 socialLink);
+void datStampSocialLinkCancellationDate(s32 socialLink);
 s32 datIsRomanceSocialLink(s16 value);
 void datScheduleComuEvent(s32 month, s32 day, const ComuSasoiCandidate* record, s32 flag);
 

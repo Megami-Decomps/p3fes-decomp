@@ -32,8 +32,8 @@ typedef struct SflCardRank
     u8 chanceC;     // 0x03: percent (doubled while flag 0x1319 is set)
     u8 chanceD;     // 0x04: percent
     u8 pad_0005;
-    u16 rewardRow;  // 0x06: 1-based column of the action table (sflDataGetActionRows)
-    u16 rangeRow;   // 0x08: direct suit-rank row (sflDataGetBlankRanges)
+    u16 rewardRow;  // 0x06: 1-based column of the action table (sflDataGetRewardActionRows)
+    u16 rangeRow;   // 0x08: direct suit-rank row (sflDataGetSuitRankRanges)
 } SflCardRank;
 
 /* Extra Persona test (flags & 0x2000): enemy level vs rows 0..4, then index by match ordinal. See docs/modder-joins.md#shuffle-pools. */
@@ -75,7 +75,7 @@ typedef struct SflBlankRanges
 /* Suit rank weights for inclusive spans 2..4; index by span - 2. */
 typedef s8 SflSpanWeights[4];
 
-/* Reward action by [player situation][1-based rank column] (sflDataGetActionRows). */
+/* Reward action by [player situation][1-based rank column] (sflDataGetRewardActionRows). */
 typedef u8 SflActionRow[10];
 
 /* One of the five card slots the shuffle draws from. */
@@ -92,11 +92,11 @@ typedef char SflBlankRanges_size_must_be_8[sizeof(SflBlankRanges) == 8 ? 1 : -1]
 const SflCardRank* sflDataGetCardRankRows(void);
 const SflCardRange* sflDataGetCardRanges(void);
 const SflRewardRow* sflDataGetRewardRows(void);
-const SflBlankRanges* sflDataGetBlankRanges(void);
+const SflBlankRanges* sflDataGetSuitRankRanges(void);
 const SflSpanWeights* sflDataGetSpanWeights(void);
-const SflActionRow* sflDataGetActionRows(void);
+const SflActionRow* sflDataGetRewardActionRows(void);
 const SflShuffleRates* sflDataGetShuffleRates(void);
-const SflShuffleSpeed* sflDataGetShuffleSpeeds(void);
+const SflShuffleSpeed* sflDataGetShuffleActionProfiles(void);
 void sflDataNoOp(void* work);
 
 #endif

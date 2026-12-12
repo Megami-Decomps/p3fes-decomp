@@ -138,9 +138,8 @@ void brpBirthBeginExit(void)
     work->state = 8;
 }
 
-// Provisional name: ran once in the forced run (flip 11220, logged args (14, 14): the function takes one argument, the second value is the leftover register, right after brpBirthCreate and brpResInit); brp_seq.c:477 passes work->evolvePersonaId, so the 'date' word is a persona id (a shift / evolution target, here 14); 'birth' versus 'shift / evolution' is not settled
 // FUN_0024AB10
-void brpBirthStartPersona(s32 date)
+void brpBirthStartPersonaShift(s32 date)
 {
     BrpBirthWork* work;
 
@@ -289,7 +288,7 @@ void brpBirthUpdate(void)
             if (work->timer < 40) {
                 work->timer++;
             } else {
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_PANEL_TURN_START);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_PANEL_TURN_START);
                 work->timer = 0;
                 work->state = 4;
             }
@@ -315,7 +314,7 @@ void brpBirthUpdate(void)
                     origin.y = 100.0f;
                     origin.z = 0.0f;
                     mdlEffectSetChildPositionVec(work->objects[1], &origin.x);
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
+                    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
                     work->flags &= ~1u;
                     work->state = 7;
                     break;
@@ -338,7 +337,7 @@ void brpBirthUpdate(void)
                 origin.y = 100.0f;
                 origin.z = -500.0f;
                 mdlEffectSetChildPositionVec(work->objects[0], &origin.x);
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, HSND_BSE_BIRTH_EFFECT_START);
                 work->timer = 0;
                 work->state = 6;
             }

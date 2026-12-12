@@ -1032,29 +1032,25 @@ RwRaster* bausGetDigitRaster(void)
     return bpTexGetFrameRaster(bpTexGetFrame(bpResGetTexture(1), 0x2e));
 }
 
-// Provisional name: only a scenario-selected table accessor (Answer/Journey); the reward table's meaning (equipment) comes from the tree's table names
 // FUN_00209c40
-const SflRewardEquipmentRow* sflRewardGetEquipmentRows(void)
+const SflRewardEquipmentRow* sflRewardGetSwordEquipmentRows(void)
 {
     return datGetScenarioMode() ? sSflRewardEquipmentRowsAnswer : sSflRewardEquipmentRowsJourney;
 }
-// Provisional name: the tables (gSflRewardPaymentRowsJourney / gSflRewardPaymentRowsAnswer): 'Payment' comes from the data proposal, not from a reader of the columns
 // FUN_00209c80
-const SflRewardPaymentRow* sflRewardGetPaymentRows(void)
+const SflRewardPaymentRow* sflRewardGetCoinRows(void)
 {
     return datGetScenarioMode() ? gSflRewardPaymentRowsAnswer : gSflRewardPaymentRowsJourney;
 }
 
-// Provisional name: accessor of the Answer/Journey stat reward rows; meaning from the tree's table names
 // FUN_00209cc0
-const SflRewardStatRow* sflRewardGetStatRows(void)
+const SflRewardStatRow* sflRewardGetWandRows(void)
 {
     return datGetScenarioMode() ? sSflRewardStatRowsAnswer : sSflRewardStatRowsJourney;
 }
 
-// Provisional name: accessor of the Answer/Journey condition reward rows; meaning from the tree's table names
 // FUN_00209d00
-const SflRewardConditionRow* sflRewardGetConditionRows(void)
+const SflRewardConditionRow* sflRewardGetCupConditionRows(void)
 {
     return datGetScenarioMode() ? sSflRewardConditionRowsAnswer : sSflRewardConditionRowsJourney;
 }

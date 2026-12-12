@@ -107,7 +107,7 @@ extern s8 gYFollower1HasCollected;
 extern s8 gYFollower2HasCollected;
 extern s8 gYFollower3HasCollected;
 MaestroBlobNode* gSmapMiniMapSprites;
-extern u32 K_Support_FieldHasMinimap(void);
+extern u32 K_Support_FieldAllowsMinimap(void);
 extern void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask* task);
 extern RwTexture *gSmapTexture[9];
 
@@ -278,8 +278,8 @@ u32 Y_Misc_ScrCmd_CALL_LMAP(void)
 // FUN_00424370
 u32 Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE(void)
 {
-    gYScrCmdState->moveTarget = scrGetIntPara(0);
-    *Y_Misc_GetLmapMoveTaskSlot() = Y_Misc_CreateLmapModelMoveTask(0, gYScrCmdState->moveTarget);
+    gYScrCmdState->lmapMoveTarget = scrGetIntPara(0);
+    *Y_Misc_GetLmapMoveTaskSlot() = Y_Misc_CreateLmapModelMoveTask(0, gYScrCmdState->lmapMoveTarget);
     return 1;
 }
 
@@ -309,7 +309,6 @@ u32 Y_Misc_ScrCmd_LMAP_WAIT_MODEL_MOVE(void)
     return gYScrCmdState->moveDone == 1;
 }
 
-// Provisional name: No shipped script was found calling cmd 206 (never ran)
 // FUN_004244A0
 u32 Y_Misc_ScrCmd_LMAP_QUEUE_PLACE_CHOICE(void)
 {
@@ -319,7 +318,7 @@ u32 Y_Misc_ScrCmd_LMAP_QUEUE_PLACE_CHOICE(void)
 }
 
 // FUN_004244E0
-u32 Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ITEMS(void)
+u32 Y_Misc_ScrCmd_COUNT_MEMBER_COLLECTED_ENTRIES(void)
 {
     s32 i;
     s32 pcId;
@@ -576,7 +575,6 @@ s32 Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL(void)
 }
 #pragma pop
 
-// Provisional name: the kinds 0/1/2 and the word Box rest on FldUnit.heldItemId (0xfb5) and bit 0 of FldUnit.heldItemAmount of the script's unit, whose meaning for an opened object is unnamed
 // FUN_00424F10
 u32 Y_Misc_ScrCmd_GET_OPENED_BOX_KIND(void)
 {
@@ -586,7 +584,7 @@ u32 Y_Misc_ScrCmd_GET_OPENED_BOX_KIND(void)
     userData = scrGetUserData();
     if (userData->heldItemId == 0xfb5) {
         kind = 0;
-    } else if ((userData->heldItemAmount & 1) != 0) {
+    } else if ((userData->heldItemFlags & 1) != 0) {
         kind = 1;
     } else {
         kind = 2;
@@ -679,15 +677,13 @@ u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_SELECTION(void)
     return 1;
 }
 
-// Provisional name: runev2 (fol1-orders / fol1-blocks + the gYStratumCfg trace of probe-tp1): each Terminal Point opening calls NEW_BLOCK_FLAG then PREVIOUS_BLOCK once (both return 1) and the word at +0xac goes 0x00000101 (flip 926) -> 0x00010601 (930), i.e. +0xae = 1 and +0xaf = 0: the commands store those bytes; that +0xae is the tab the transition starts from is not witnessed: it equalled the opened block (+0xa4 = 1) and is read only in the screenMode 0 branch (y_stparts.c:915-920) which this route (screenMode 1) never reaches
 // FUN_00425270
-u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_PREVIOUS_BLOCK(void)
+u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_TRANSITION_TARGET_BLOCK(void)
 {
-    gYStratumCfg->previousBlock = scrGetIntPara(0);
+    gYStratumCfg->transitionTargetBlock = scrGetIntPara(0);
     return 1;
 }
 
-// Provisional name: runev2 (fol1-orders / fol1-blocks + the gYStratumCfg trace of probe-tp1): called once per Terminal Point opening (returns 1) and +0xaf = 0 in every opening; '== 1 starts the unlock sequence' is not witnessed: forcing the byte to 1 changes none of 32 shots, because only the screenMode 0 screen reads it (y_stparts.c:915)
 // FUN_004252A0
 u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_NEW_BLOCK_FLAG(void)
 {
@@ -1278,7 +1274,7 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
     case 0:
     case 1:
         reciprocalZ = 1.0f / kwlnGetMainCamera()->nearPlane;
-        switch (work->blend) {
+        switch (work->geometryMode) {
         case 0: {
             s32 i;
 
@@ -1302,7 +1298,7 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
             work->vertex[2].lane[5] = work->v1;
             work->vertex[3].lane[4] = work->u1;
             work->vertex[3].lane[5] = work->v1;
-            switch (work->flip) {
+            switch (work->quarterTurns) {
             case 0:
                 work->vertex[0].lane[0] = work->position.x;
                 work->vertex[0].lane[1] = work->position.y;
@@ -1537,8 +1533,8 @@ KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 
     work->u1 = u;
     work->v1 = v;
     work->texture = (RwTexture *)texture;
-    work->flip = flag;
-    work->blend = 0;
+    work->quarterTurns = flag;
+    work->geometryMode = 0;
     work->hidden = 1;
     work->renderMode = 0;
     return task;
@@ -1548,7 +1544,7 @@ KwlnTask *Y_Misc_CreateTmxDispProcTask(KwlnTask *parent, RwTexture *texture, s8 
 /* Create a 'y_tmx_disp_ex_proc' sprite task at an auto priority (the floor screen's sprites). */
 // FUN_00427830
 KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
-                       YSpriteRect *size, YSpriteRect *rect, s32 blend)
+                       YSpriteRect *size, YSpriteRect *rect, s32 geometryMode)
 {
     YSpriteWork *work;
     KwlnTask *task;
@@ -1578,7 +1574,7 @@ KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture
     work->rect = rectCopy;
     work->depth = depth;
     work->texture = (RwTexture *)texture;
-    work->blend = blend;
+    work->geometryMode = geometryMode;
     work->scale = 1.0f;
     work->unused0144 = (1.0f / (f32)sizeCopy.width) * (f32)rectCopy.width;
     work->unused0148 = (1.0f / (f32)sizeCopy.height) * (f32)rectCopy.height;
@@ -1592,7 +1588,7 @@ KwlnTask *Y_Misc_CreateTmxDispExProcTaskAutoPriority(KwlnTask *parent, RwTexture
  * explicit priority. */
 // FUN_00427a10
 KwlnTask *Y_Misc_CreateTmxDispExProcTask(KwlnTask *parent, RwTexture *texture, YajimaVec2 position, RwRGBA color, f32 depth,
-                       YSpriteRect *size, YSpriteRect *rect, s32 blend)
+                       YSpriteRect *size, YSpriteRect *rect, s32 geometryMode)
 {
     YSpriteWork *work;
     KwlnTask *task;
@@ -1622,7 +1618,7 @@ KwlnTask *Y_Misc_CreateTmxDispExProcTask(KwlnTask *parent, RwTexture *texture, Y
     work->rect = rectCopy;
     work->depth = depth;
     work->texture = (RwTexture *)texture;
-    work->blend = blend;
+    work->geometryMode = geometryMode;
     work->scale = 1.0f;
     work->unused0144 = (1.0f / (f32)sizeCopy.width) * (f32)rectCopy.width;
     work->unused0148 = (1.0f / (f32)sizeCopy.height) * (f32)rectCopy.height;
@@ -1663,7 +1659,7 @@ KwlnTask *Y_Misc_CreateTmxDispExSizedProcTask(KwlnTask *parent, RwTexture *textu
     work->rect = rectCopy;
     work->depth = depth;
     work->texture = (RwTexture *)texture;
-    work->blend = 3;
+    work->geometryMode = 3;
     work->scale = 1.0f;
     work->hidden = 1;
     work->u1 = u1;
@@ -2060,7 +2056,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         active = K_FldUnit_HasResources(&gFldUnitsPc[0]);
         if (active) {
-            offset = Y_Misc_GetCenteredOffset(0, 0x7E, 0x7E, 4, 4);
+            offset = Y_Misc_GetCenteringOffset(0, 0x7E, 0x7E, 4, 4);
             work->cursorPos.x = work->scroll.x + offset.x;
             work->cursorPos.y = work->scroll.y + offset.y;
             Y_StParts_SetIconPosition(work->cursorTask, work->cursorPos.x, work->cursorPos.y);
@@ -2268,7 +2264,7 @@ KwlnTask* Y_Misc_CreateSmapDrawProcTask(KwlnTask* parent, RwV2d scroll)
     KwlnTask* task;
     s16 slot;
 
-    if (K_Support_FieldHasMinimap() == 0) {
+    if (K_Support_FieldAllowsMinimap() == 0) {
         return NULL;
     }
     work = RwCalloc(1, sizeof(*work), rwMEMHINTDUR_GLOBAL);
@@ -2284,7 +2280,7 @@ KwlnTask* Y_Misc_CreateSmapDrawProcTask(KwlnTask* parent, RwV2d scroll)
     work->scale = 126 / work->visibleCells; /* The minimap image is 126 pixels across. */
     work->selected = -1;
     work->unused0b0a = 1;
-    work->enemyPulseFrame = 0;
+    work->reaperPulseFrame = 0;
     for (slot = 0; slot < 3; slot++) {
         s16* timer = &work->slotTimer[slot];
         *timer = 0;
@@ -2834,7 +2830,7 @@ void Y_Misc_CreateSmapFloorTileSprites(KwlnTask *task)
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
 /* Create the hero cursor of the fixed-floor mini map and place the section sprites. Creates the hero's cursor
- * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (Y_StParts_SetIconUnused012c /
+ * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (Y_StParts_SetIconFloorSelection /
  * Y_StParts_SetIconRotation), zeroes unk_ba4. */
 // FUN_0042BC10
 void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
@@ -2847,12 +2843,12 @@ void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
         if (work->cursorTask != NULL) {
             work->cursorTask = NULL;
         }
-        offset = Y_Misc_GetCenteredOffset(0, 0x7e, 0x7e, 0x20, 0x20);
+        offset = Y_Misc_GetCenteringOffset(0, 0x7e, 0x7e, 0x20, 0x20);
         work->cursorPos.x = work->scroll.x + offset.x;
         work->cursorPos.y = work->scroll.y + offset.y;
         work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask(task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
-        Y_StParts_SetIconUnused012c(work->cursorTask, work->selected);
-        Y_StParts_SetIconUnused0130(work->cursorTask, work->scroll);
+        Y_StParts_SetIconFloorSelection(work->cursorTask, work->selected);
+        Y_StParts_SetIconMapScroll(work->cursorTask, work->scroll);
         Y_StParts_SetIconRotation(work->cursorTask, sSmapFloors[gMtScene->fldMajorId - 31].entry[work->selected].cursorRotation);
         work->focusPosition.x = 0.0f;
         work->focusPosition.z = 0.0f;
@@ -2925,7 +2921,7 @@ void Y_Misc_CreateSmapCursor(KwlnTask *task)
         if (work->cursorTask != NULL) {
             work->cursorTask = NULL;
         }
-        offset = Y_Misc_GetCenteredOffset(0, 0x7e, 0x7e, 0x20, 0x20);
+        offset = Y_Misc_GetCenteringOffset(0, 0x7e, 0x7e, 0x20, 0x20);
         work->cursorPos.x = work->scroll.x + offset.x;
         work->cursorPos.y = work->scroll.y + offset.y;
         work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask(task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
@@ -3102,10 +3098,10 @@ void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32
             unit = &gFldUnitsEc[i];
             if (K_FldEvent_AreUnitsWithinDist(unit, &gFldUnitsPc[0], 2000.0f) == 1) {
                 if (unit->enemyKind == FLDENEMY_KIND_REAPER) {
-                    pulse = sinf(sPartyPulseShadeRate * (f32)work->enemyPulseFrame) * -100.0f + 100.0f;
-                    work->enemyPulseFrame++;
-                    if (work->enemyPulseFrame > 0x14) {
-                        work->enemyPulseFrame = 0;
+                    pulse = sinf(sPartyPulseShadeRate * (f32)work->reaperPulseFrame) * -100.0f + 100.0f;
+                    work->reaperPulseFrame++;
+                    if (work->reaperPulseFrame > 0x14) {
+                        work->reaperPulseFrame = 0;
                     }
                     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 0xb);
                     sprite->depth = 2.0f;
@@ -3820,7 +3816,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
     if (work->paused == 1) {
         return 0;
     }
-    if ((u16)Y_Misc_GetFieldUnitHp((char)work->unitIndex) <= 0) {
+    if ((u16)Y_Misc_GetFieldUnitHpOrHeroMax((char)work->unitIndex) <= 0) {
         work->mode = Y_FOLLOWER_MODE_INACTIVE;
         return 0;
     }
@@ -4479,7 +4475,6 @@ u32 Y_Misc_GetSmapRoomAnchor(s8 x, s8 y)
     return anchor;
 }
 
-// Provisional name: 'Hand': phase 0/1 = left/right hand rule is the earlier lane's reading of what the phase field selects
 // FUN_004332F0
 void Y_Misc_FlipFollowerHandAfterRoomSteps(KwlnTask *task)
 {
@@ -4795,7 +4790,6 @@ void Y_Misc_BuildFollowerRoute(KwlnTask *task)
 /* Point a follower should walk to to stand `distance` units from the target, offset sideways by its formation
  * slot. From the point `from`, steps towards `to` until `distance` away, then adds a sideways offset (cross
  * product with the up axis) by the formation slot gYFollowerQueue[unitIndex - 1]: 1 -> +20, 2 -> -40, 3 -> +60 units. */
-// Provisional name: run (c4-blk 16 calls, c4-pty / c4-ord 2 + 2): output = to + unit(from - to) * distance (125.0; from-to lengths 213.7..5411.8) plus a sideways offset of exactly +20.0 world units and 0 along the line in every call (formation slot 1 only), as the body reads; the -40 and +60 offsets of slots 2 / 3 were not seen, so 'Formation' (slot-dependent offsets) is witnessed for one slot
 // FUN_004344F0
 void Y_Misc_ComputeFollowerFormationPoint(YVec3f* output, KwlnTask* task, YVec3f* from, YVec3f* to, f32 distance)
 {
@@ -5261,7 +5255,7 @@ s8 Y_Misc_GetUnitThinkMode(FldUnit *row)
 #pragma push
 #pragma opt_loop_invariants on
 /* Number of party members near a follower whose HP is below full. Counts the active party rows within 500 units of
- * `slot`'s unit whose HP is below their maximum (the hero via datGetHp/datGetMaxHp, followers via Y_Misc_GetFieldUnitHp). */
+ * `slot`'s unit whose HP is below their maximum (the hero via datGetHp/datGetMaxHp, followers via Y_Misc_GetFieldUnitHpOrHeroMax). */
 // FUN_00435440
 char Y_Misc_CountHurtMembersNear(char slot)
 {
@@ -5286,7 +5280,7 @@ char Y_Misc_CountHurtMembersNear(char slot)
                 }
             } else {
                 maxHp = datGetMaxHp(gFldUnitsPc[(char)i].charId) * 100 / 100;
-                hpBelowMax = (u16)Y_Misc_GetFieldUnitHp((char)i) < maxHp;
+                hpBelowMax = (u16)Y_Misc_GetFieldUnitHpOrHeroMax((char)i) < maxHp;
                 if (hpBelowMax == 1 && K_FldEvent_AreUnitsWithinDist(selfRow, row, 500.0f) == 1) {
                     count++;
                 }
@@ -5497,7 +5491,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         }
     }
     if (Y_FindNearbyFoe(work->unitIndex) != 0) {
-        if (!(Y_Misc_GetFieldUnitHp(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
+        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
             if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
@@ -5605,7 +5599,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             Y_Misc_DisperseFollowers();
             break;
         }
-        if (Y_Misc_FollowerSeesFoeNearHero(task, work->unitIndex) == 1) {
+        if (Y_Misc_SeekingFollowerSeesFoeNearHero(task, work->unitIndex) == 1) {
             Y_Misc_SetFollowerMode(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
             break;
         }
@@ -5633,7 +5627,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             Y_Misc_DisperseFollowers();
             break;
         }
-        if (Y_Misc_FollowerSeesFoeNearHero(task, work->unitIndex) == 1) {
+        if (Y_Misc_SeekingFollowerSeesFoeNearHero(task, work->unitIndex) == 1) {
             Y_Misc_SetFollowerMode(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
             break;
         }
@@ -5969,10 +5963,10 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             length = RwV3dNormalize(&delta13, &delta13);
             if (length < nearest) {
                 nearest = length;
-                work->nearestMarkerPosition = res->vec100;
+                work->routeMarkerPosition = res->vec100;
             }
         }
-        if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->nearestMarkerPosition, 25.6f) != 0) {
+        if (K_FldFrame_AddMovePoint(work->body->moverTask, &work->routeMarkerPosition, 25.6f) != 0) {
             work->followState = 0xE;
             break;
         }
@@ -5989,18 +5983,18 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
         total = 8000.0f;
         order = 0;
         improved = 0;
-        delta14.x = work->nearestMarkerPosition.x - mdlGetMatrix(work->heroModel->mdl)->pos.x;
-        delta14.y = work->nearestMarkerPosition.y - mdlGetMatrix(work->heroModel->mdl)->pos.y;
-        delta14.z = work->nearestMarkerPosition.z - mdlGetMatrix(work->heroModel->mdl)->pos.z;
+        delta14.x = work->routeMarkerPosition.x - mdlGetMatrix(work->heroModel->mdl)->pos.x;
+        delta14.y = work->routeMarkerPosition.y - mdlGetMatrix(work->heroModel->mdl)->pos.y;
+        delta14.z = work->routeMarkerPosition.z - mdlGetMatrix(work->heroModel->mdl)->pos.z;
         distance = RwV3dNormalize(&delta14, &delta14);
         while (res != NULL) {
-            if (res->vec100.x != work->nearestMarkerPosition.x && res->vec100.z != work->nearestMarkerPosition.z) {
+            if (res->vec100.x != work->routeMarkerPosition.x && res->vec100.z != work->routeMarkerPosition.z) {
                 f32 sideLength;
                 f32 heroLength;
 
-                delta14.x = res->vec100.x - work->nearestMarkerPosition.x;
-                delta14.y = res->vec100.y - work->nearestMarkerPosition.y;
-                delta14.z = res->vec100.z - work->nearestMarkerPosition.z;
+                delta14.x = res->vec100.x - work->routeMarkerPosition.x;
+                delta14.y = res->vec100.y - work->routeMarkerPosition.y;
+                delta14.z = res->vec100.z - work->routeMarkerPosition.z;
                 sideLength = RwV3dNormalize(&delta14, &delta14);
                 delta14.x = res->vec100.x - mdlGetMatrix(work->heroModel->mdl)->pos.x;
                 delta14.y = res->vec100.y - mdlGetMatrix(work->heroModel->mdl)->pos.y;
@@ -6010,7 +6004,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
                     if (sideLength + heroLength < total) {
                         best = res->vec100;
                         total = sideLength + heroLength;
-                        work->nearestMarkerPosition = res->vec100;
+                        work->routeMarkerPosition = res->vec100;
                         work->unused1234 = order;
                         improved = 1;
                     }
@@ -6053,9 +6047,8 @@ void Y_Misc_RequestFollowerEndGatherReport(char followerSlot, s32 unused)
     Y_StParts_RequestReportEndGather();
 }
 
-// Provisional name: 'NotGathered': follow sub-states 7..12 are the formation-keeping states (7..9 gather formation, 10..12 single file from the state-0 dispatch); the name is the negation of a gloss | runev1 run, still open: the 0 case
 // FUN_00437E20
-u32 Y_Misc_IsFollowerNotGathered(char slot)
+u32 Y_Misc_IsFollowerOutsideFormationStates(char slot)
 {
     char followState;
 
@@ -6145,7 +6138,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
         Y_StParts_FollowerCureSelf(task, work->unitIndex);
     }
     if (Y_FindNearbyFoe(work->unitIndex) != 0) {
-        if (!(Y_Misc_GetFieldUnitHp(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
+        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
             if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
                 foe = Y_FindNearbyFoe(work->unitIndex);
                 unit = work->unitIndex;
@@ -6400,7 +6393,7 @@ waitDone:
                 }
             }
             gFldUnitsPc[work->unitIndex].heldItemId = work->collision->work->type;
-            gFldUnitsPc[work->unitIndex].heldItemAmount = work->collision->work->flags;
+            gFldUnitsPc[work->unitIndex].heldItemFlags = work->collision->work->flags;
             work->collision->triggered = 1;
             work->exploreState = 8;
             work->chestSighted = 0;
@@ -6578,7 +6571,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             work->unused121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
             return;
         }
-        K_Encount_JoinBattleTask(K_Encount_FindTaskOfUnit(near), work->body, 0);
+        K_Encount_AddBattleParticipants(K_Encount_FindTaskOfUnit(near), work->body, 0);
         work->battleTask = K_Encount_FindTaskOfUnit(near);
         FUN_00453490(near->thinkTask);
         work->soloBattleState = 3;
@@ -6721,9 +6714,8 @@ u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
     return 0;
 }
 
-// Provisional name: returns 1 only when the follower's combat order is FLD_PARTY_SEEK_COMBAT AND a visible foe near the hero is in the follower's line of sight (the name says only the sight part); never ran
 // FUN_0043A0B0
-u32 Y_Misc_FollowerSeesFoeNearHero(KwlnTask *unused, char slot)
+u32 Y_Misc_SeekingFollowerSeesFoeNearHero(KwlnTask *unused, char slot)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6975,7 +6967,7 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
             }
         } else {
             limit = datGetMaxHp(gFldUnitsPc[slot].charId) * 100 / 100;
-            wounded = (u16)Y_Misc_GetFieldUnitHp(target) < limit;
+            wounded = (u16)Y_Misc_GetFieldUnitHpOrHeroMax(target) < limit;
             if (wounded == 1 && K_FldEvent_AreUnitsWithinDist(unit, &gFldUnitsPc[slot], 500.0f) == 1) {
                 return 1;
             }
@@ -7068,7 +7060,7 @@ s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
         limit = datGetMaxHp(PC_HERO) * 100 / 100;
         pcId = 1;
     } else {
-        missing = datGetMaxHp(gFldUnitsPc[targetSlot].charId) - (u16)Y_Misc_GetFieldUnitHp(targetSlot);
+        missing = datGetMaxHp(gFldUnitsPc[targetSlot].charId) - (u16)Y_Misc_GetFieldUnitHpOrHeroMax(targetSlot);
         hp = datGetHp(gFldUnitsPc[targetSlot].charId);
         limit = datGetMaxHp(gFldUnitsPc[targetSlot].charId) * 100 / 100;
         pcId = gFldUnitsPc[targetSlot].charId;
@@ -7202,6 +7194,9 @@ short Y_Misc_ChooseFollowerCureSkill(char slotA, char slotB)
 }
 
 #pragma pop
+/* Counts how many of seven status bits a party member has: charm 0x01, distress 0x02, panic 0x04 (UNIT_BADSTATUS_PANIC), fear 0x08,
+ * freeze 0x20, shock 0x40, poison 0x80. Rage (0x10) is read but never counted and the other bits (Orgia, Overheat, ...) are outside the
+ * mask, so this is not 'every status but Rage'. */
 // FUN_0043BC20
 char Y_Misc_CountMemberBadStatuses(char slot)
 {
@@ -7216,7 +7211,7 @@ char Y_Misc_CountMemberBadStatuses(char slot)
     if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DISTRESS) != 0) {
         count++;
     }
-    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_DIZZY) != 0) {
+    if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_PANIC) != 0) {
         count++;
     }
     if ((datGetBadStatusNoDown(pcId) & UNIT_BADSTATUS_FEAR) != 0) {
@@ -7553,9 +7548,8 @@ char Y_Misc_GetThinkModeBySlot(char unitSlot)
     return result;
 }
 
-// Provisional name: whether slot 0 is the MAXIMUM hp (needs a damaged hero) and whether the name's 'Hp' fits slot 0
 // FUN_0043C910
-u32 Y_Misc_GetFieldUnitHp(char slot)
+u32 Y_Misc_GetFieldUnitHpOrHeroMax(char slot)
 {
     /* retail view (config/retail_view_allowlist.txt): this unit returns the call's word unnarrowed. */
     extern u32 datGetMaxHp(s16 pcId);
@@ -7622,7 +7616,7 @@ u32 Y_Misc_GetFieldUnitHp(char slot)
 /* W373 singles base 4381/5952; loop 4381/5952; common 4521/6152; life 4379/5952; propagation 4377/5944; strength 4381/5952; dead 4377/5944; pair life+prop 4376/5944; life+dead 4376/5944; prop+dead 4377/5944. */
 #pragma opt_lifetimes on
 #pragma opt_propagation off
-/* W414 YMisc negative: Y_StParts_ReplanRouteChase is present after the 0x15, 0x14, and outer Y_StParts_SwitchRouteChaseTarget paths in retail; direct-call source variants measured object 6028/5968 (over window), with no under-window shape found. */
+/* W414 YMisc negative: Y_StParts_ReplanRouteChase is present after the 0x15, 0x14, and outer Y_StParts_TrySwitchRouteChaseTarget paths in retail; direct-call source variants measured object 6028/5968 (over window), with no under-window shape found. */
 #pragma pop
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset

@@ -50,14 +50,12 @@ typedef u32 int3;
 #endif
 extern const RwV3d sSceneFloorNormal __attribute__((aligned(8)));
 /* Axis constants copied by MT_Scene_OffsetPointByRotation. */
-// Provisional name: `Forward` is the reading of the unrotated vector; the bytes only say +Z
-extern const RwV3d sOffsetPointForward __attribute__((aligned(8)));
+extern const RwV3d sOffsetPointBasePositiveZ __attribute__((aligned(8)));
 extern const RwV3d sOffsetPointAxisX __attribute__((aligned(8)));
 extern const RwV3d sOffsetPointAxisY __attribute__((aligned(8)));
 extern const RwV3d sOffsetPointAxisZ __attribute__((aligned(8)));
 extern const RwV3d sDirectionYawReference;
-// Provisional name: the name follows the filler and the index; the 25-slot count and the 'icon effect' wording come from the path table, and the object was only seen at boot
-extern HCdvd* gMtSceneIconEffectFiles[];
+extern HCdvd* gMtSceneIconEffectFileHandles[];
 
  
 
@@ -131,7 +129,7 @@ u32 MT_Scene_SetResRenderTexShadowMode(Resrc* res, int enable);
 u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId,int enable);
 void MT_Scene_UnlinkCameraRes(u16 resId);
 
-void MT_Scene_GetCameraResPosition(RwV3d* outVec, ResrcType07* cameraRes, f32 distance);
+void MT_Scene_ComputeCameraResPosition(RwV3d* outVec, ResrcType07* cameraRes, f32 distance);
 void MT_Scene_WrapObjectAngles(int object);
 void MT_Scene_GetAngleDelta(float *from,float *to,float *deltaOut);
 extern void MT_Scene_GetAngleDelta(float *from, float *to, float *deltaOut);
@@ -145,7 +143,7 @@ float MT_Scene_SamplePath(ResrcPathBlock *path,float elapsedDistance,float total
 /* Retail call: MT_Scene_ChangeResMotion + 0x160. */
 // Retail animation helpers use the model/slot/id widths directly.
 /* Retail calls: FUN_003bc220 + 0x1e8, + 0x494. */
-/* Retail calls: FUN_003bbd40 + 0x0ac, + 0x178; FUN_003bc220 + 0x110, + 0x138, + 0x2a0, + 0x2d8, + 0x3e0, + 0x408; MT_Scene_GetCurveLengthLimited + 0x0e0, + 0x118. */
+/* Retail calls: FUN_003bbd40 + 0x0ac, + 0x178; FUN_003bc220 + 0x110, + 0x138, + 0x2a0, + 0x2d8, + 0x3e0, + 0x408; MT_Scene_GetCurvePrefixLength + 0x0e0, + 0x118. */
 /* Retail call: MT_Scene_EvalEasing + 0x0d4. */
 /* Retail call: FUN_003bc0e0 + 0x0d8. */
 s32 MT_Scene_GetShakeOffset(RwV2d* offset);
@@ -639,7 +637,7 @@ static inline void sceneUpdateFootstep(Resrc* res)
     s16 stream = foot->stream;
     s16 sound = foot->sequence + terrain * 4;
 
-    sdkSndStartStream(HSND_BANK_COMMON_SE, stream, 1, sound);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, stream, 1, sound);
     foot->sequence++;
     if (foot->sequence >= 4) {
         foot->sequence = 0;
@@ -1077,7 +1075,7 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
         u8 icon = iconIndex;
         if (icon == 10) {
             if (model->effects[2] != NULL) {
-                mdlEffectStart(model->effects[2]);
+                mdlEffectReset(model->effects[2]);
                 printf("10ban icon reset\n");
             } else {
                 void* data = MT_Scene_FindIconEffectData(icon);
@@ -1115,7 +1113,7 @@ u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex)
         u8 icon = iconIndex;
         if (icon == 10) {
             if (model->effects[2] != NULL) {
-                mdlEffectStart(model->effects[2]);
+                mdlEffectReset(model->effects[2]);
                 printf("10ban icon reset\n");
             } else {
                 void* data = MT_Scene_FindIconEffectData(icon);
@@ -1239,7 +1237,6 @@ u32 MT_Scene_SetResRenderTexShadowMode(Resrc* res, int enable)
     }
     return result;
 }
-// Provisional name: 'ById' forwarder: MT_Scene_GetRes(id) then the setter; the shadow mode values 3 / 0 have no retail names
 // FUN_003BB180
 
 
@@ -1361,7 +1358,7 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angleX, flo
   RwMatrix matrix;
   RwV3d *axisPointer;
 
-  axis0 = sOffsetPointForward;
+  axis0 = sOffsetPointBasePositiveZ;
   axis1 = sOffsetPointAxisX;
   axisPointer = &axis2;
   axis2 = sOffsetPointAxisY;
@@ -1395,9 +1392,8 @@ void MT_Scene_OffsetPointByRotation(float *input, float scale, float angleX, flo
 #pragma pop
 /* Computes the position of a camera (type-7) resource into outPosition: its own position, or, when a link target (value10c) is set, the target's
  * position pulled back 15 units along its facing, then offset by `distance` along the camera rotation (MT_Scene_OffsetPointByRotation). */
-// Provisional name: 'Position' vs the helper's meaning of `scale` (offset along the camera rotation)
 // FUN_003BB620
-void MT_Scene_GetCameraResPosition(RwV3d *outPosition, ResrcType07* cameraRes, float distance)
+void MT_Scene_ComputeCameraResPosition(RwV3d *outPosition, ResrcType07* cameraRes, float distance)
 {
   RwV3d base;
   RwV3d axis;
@@ -1461,7 +1457,7 @@ void MT_Scene_ApplyCameraResource(ResrcType07* res)
     if (res == NULL || camera == NULL || frame == NULL) {
         return;
     }
-    MT_Scene_GetCameraResPosition(&position, res, 0.0f);
+    MT_Scene_ComputeCameraResPosition(&position, res, 0.0f);
     x = position.x;
     y = position.y;
     z = position.z;
@@ -1917,9 +1913,8 @@ float MT_Scene_SamplePath(ResrcPathBlock *path, float elapsedDistance, float tot
 }
 #pragma pop
 /* Length of the first `limit` segments of a Bezier path. */
-// Provisional name: 'Limited' = the first `limit` segments; one caller (HiruSasoi custom event)
 // FUN_003BC730
-float MT_Scene_GetCurveLengthLimited(ScenePathSample* path, int limit)
+float MT_Scene_GetCurvePrefixLength(ScenePathSample* path, int limit)
 {
   int index;
   int pointBase;
@@ -1971,7 +1966,6 @@ float MT_Scene_GetCurveLengthLimited(ScenePathSample* path, int limit)
   return 0.0f;
 }
 
-// Provisional name: 'LastSegmentIndex' = segmentCount - 1 read from one caller
 // FUN_003BC8F0
 
 
@@ -2094,7 +2088,7 @@ void MT_Scene_StartShake(s32 first, s32 second)
         }
         sSceneShakeStrengthY = second * 10;
         sSceneShakeStrengthX = (sSceneShakeStrengthY << 2) / 10;
-        mdlEffectSeqStart(first, (s16)second);
+        mdlEffectStartShakeSequence(first, (s16)second);
     }
 }
 // FUN_003BCC80
@@ -2108,7 +2102,7 @@ void MT_Scene_StopShake(void)
 
   sSceneShakeEnabled = 0;
 
-  mdlEffectSeqStop();
+  mdlEffectStopShakeSequence();
 
   return;
 
@@ -2190,7 +2184,6 @@ int MT_Scene_CompareEffectDistance(const void* lhsSlot, const void* rhsSlot)
 }
 /* Collects the enabled mode-0 effect resources that have a handle, sorts them by distance to the main camera with
  * MT_Scene_CompareEffectDistance (qsort) and submits each one through mdlEffectFlushInLayer(handle, 3) in that order. */
-// Provisional name: the draw order (sorted by camera distance): the comparator direction was only read by the earlier lane
 // FUN_003BCEB0
 void MT_Scene_DrawEffectsSorted(Resrc* resListHead)
 {
@@ -2287,7 +2280,7 @@ void MT_SceneFunc_LoadIconEffects(void)
 
   for (i = 0; i < 0x19; i++) {
     if (gMtSceneIconEffectPaths[i] != NULL) {
-      slot = gMtSceneIconEffectFiles;
+      slot = gMtSceneIconEffectFileHandles;
       slot[i] = H_Cdvd_Request(gMtSceneIconEffectPaths[i],0);
       H_Cdvd_ReadSync(slot[i]);
     }

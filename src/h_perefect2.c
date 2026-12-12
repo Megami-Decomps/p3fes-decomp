@@ -137,20 +137,20 @@ typedef struct HSfdDecodeSlot
     HCdvd* request;
     s16 fileIndex;
     s16 index;
-    s32 queueHandle;       // 0x0C
+    s32 hdBdHandle;       // 0x0C
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
-    u32 inputSize;         // 0x20
+    u32 hdSize;         // 0x20
     void* bdAddress;       // 0x24
-    u32 intermediateSize;  // 0x28
+    u32 bdSize;  // 0x28
     void* sqAddress;       // 0x2C
-    u32 outputSize;        // 0x30
+    u32 sqSize;        // 0x30
     void* hdSource;        // 0x34
     void* bdSource;        // 0x38
     void* sqSource;        // 0x3C
-    void* completion;      // 0x40
+    void* synthSqLinkHandle;      // 0x40
 } HSfdDecodeSlot;
 struct HSfdQueueSlot
 {
@@ -164,7 +164,7 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
+    void* world;
     void* resultE;
     void* resultF;
     void* resultG;
@@ -180,10 +180,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
+    void* uvAnimDictionary;
     void* result3;
     void* textureDictionary;
-    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
+    s16 workerWaitFrames;
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -785,7 +785,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                         points[j].x += 320.0f;
                         points[j].y += 224.0f;
                     }
-                    H_Maestro_DrawGradientQuad(100.0f, 0x0f3956ff, points[0], points[1], points[2], points[3], 0xff, 0xff, 0xff, 0xff);
+                    H_Maestro_DrawAlphaGradientQuad(100.0f, 0x0f3956ff, points[0], points[1], points[2], points[3], 0xff, 0xff, 0xff, 0xff);
                 }
             }
         }
@@ -890,9 +890,8 @@ void h_perefect2StartPerEfect2(KwlnTask* perEfect2Task)
 {
     ((MaestroPerEffectWork*)perEfect2Task->workData)->state = PEREFECT2_START;
 }
-// Provisional name: role read from the body and the packet callers (Number of frames (40) the PerEfect2 battle packet counts after the ...)
 // FUN_001193C0
-u32 h_perefect2GetPerEfect2WaitFrames(KwlnTask* task)
+u32 h_perefect2GetPerEfect2EndFrame(KwlnTask* task)
 {
     return 0x28;
 }

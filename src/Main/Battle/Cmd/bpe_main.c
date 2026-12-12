@@ -1,5 +1,6 @@
 #include "Kernel/Kwln/kwlnTask.h"
 #include "nmMesWindowRecord.h"
+#include "nmMesWindowCurrent.h"
 #include "Main/Battle/Cmd/bpc_main.h"
 #include "include_asm.h"
 #include "Kosaka/k_assert.h"
@@ -77,7 +78,6 @@ typedef struct BpeStream
 } BpeStream;
 
 extern void* bpResGetFusionSpellMessage(s32 index);
-extern void nmMesWindowOpenCurrent(void* resource);
 extern void nmMesWindowCloseCurrent(s32 mode);
 extern void nmMesWindowUpdateCurrent(s32 release);
 extern void nmMesWindowSetCurrentValue(s32 slot, u32 value, s32 format);
@@ -220,7 +220,6 @@ u32 bpeIsFusionSpellMessagePending(u32 flag)
 }
 
 /* Removing this worsens sflEffIconBuild (nd110 -> nd136) - measured W161. */
-// Provisional name: runev2p-bab (FORCED reachability only): patched to ret all 29 shots are identical (called at 2507); the particles are not on screen in these frames
 // FUN_00249680
 void sflEffIconInit(BpeIconWork* icon)
 {
@@ -228,7 +227,6 @@ void sflEffIconInit(BpeIconWork* icon)
 }
 /* Free the icon effect object.
  * When flags & 1 frees the icon object (FUN_004caf80/func_00474630). */
-// Provisional name: 'Icon' is the tree's type word (BpeIconWork) for the 128-particle sprite cloud; the module word sfl_eff is a retail debug string; frees the object when flag 1 is set
 // FUN_00249690
 void sflEffIconDestroy(BpeIconWork* icon)
 {
@@ -259,7 +257,6 @@ void sflEffIconDestroy(BpeIconWork* icon)
 #pragma opt_loop_invariants on
 /* Create a 128-particle tank using effect texture 1. Seed white 20-by-20 particles at random offsets of -150 to
  * 150 per axis and save the world position of camera-local (0, 0, 100) as the center. */
-// Provisional name: whether the background cards are built here at all (bpTexSetQuadRotated removal hides them)
 // FUN_002496E0
 void sflEffIconBuild(BpeIconWork* icon)
 {
@@ -392,7 +389,6 @@ void sflEffIconBuild(BpeIconWork* icon)
     icon->flags |= 1;
 }
 /* measured: sflEffIconUpdate 9 -> 0 edits with opt_loop_invariants on (the file-scope `on` above applies; a preceding `off` had been turned on for it by mistake). */
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00249C10
 void sflEffIconUpdate(BpeIconWork* icon)
 {
@@ -520,7 +516,6 @@ void sflEffIconUpdate(BpeIconWork* icon)
 
 
 
-// Provisional name: sets the render states and calls the object's render when flag 1 is set; 'Icon' wording | runev1 run, still open: where the effect icon appears (not in these shots)
 // FUN_0024A180
 void sflEffIconDraw(BpeIconWork* work)
 {
@@ -541,7 +536,6 @@ void sflEffIconDraw(BpeIconWork* work)
 }
 /* Set the colour of the icon effect.
  * icon->color = *color. */
-// Provisional name: stores an RGBA colour in the effect work; 'Icon' wording
 // FUN_0024A230
 void sflEffIconSetColor(BpeIconWork* icon, const SflGroundColor* color)
 {

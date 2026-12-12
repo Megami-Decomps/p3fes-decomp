@@ -212,7 +212,7 @@ typedef union EvtNodeKindLabels
 extern const EvtNodeKindLabels gEvtNodeKindLabels;
 
 
-float evtCommandParamF32(int param);
+float evtDecodeMoveSpeed(int param);
 u32 evtMenuChildListDrawTitle(s32 column, s32 row, EvtEventWork* menu);
 u32 evtCutinGetSequenceIndex(EvtEventWork* menu);
 static void evtMenuMoveListCursor(int* listTop,int* cursor,int totalItems,int pageSize,u32 unused, int downMask,int upMask);
@@ -1958,7 +1958,6 @@ s32 evtMenuEditSpriteChild(EvtEventWork* menu)
  * kinds keep the page open, the default arm ends it on Start; ending kills the edit window and returns 1.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
-// Provisional name: 'SpritePage' = the TMX sprite editor page (a switch on node kind; for kind 24 the sprite editor FUN_00372c40)
 // FUN_00373590
 u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
@@ -2021,7 +2020,6 @@ u32 evtMenuSpritePage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 /* Update values and previews by window kind. With a window open, Circle closes it and returns -1 to cancel, taking
  * priority over Cross (close and return 1 for commit). Start also requests commit for unhandled kinds. Return 0 to
  * keep editing. */
-// Provisional name: the window-kind list (bust-up, light, effect, camera, unit select...) of this page; 329 lines read by structure | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00373700
 s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
 {
@@ -2292,7 +2290,7 @@ s32 evtMenuEditWindowPage(u32 unusedColumn, u32 unusedRow, EvtEventWork* menu)
         evtMenuGetUnitPickState(&table, &count, &index, &value);
         res = MT_Scene_GetRes(table[*index]);
         if (res != NULL) {
-            mtMiscRequestEffectAtPosition(45.0f, menu, &res->position);
+            mtMiscRequestSphereMarker(45.0f, menu, &res->position);
         }
         if (evtMenuGetUnitPickRow() == 1) {
             if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
@@ -2446,7 +2444,7 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
                 }
               }
               else {
-                mtMiscRequestEffectAtPosition(50.0f,menu,&res->base.position);
+                mtMiscRequestSphereMarker(50.0f,menu,&res->base.position);
               }
             }
             if (count == index) {
@@ -4038,13 +4036,13 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
             if (buttons & HPAD_BTN_SELECT) {
                 child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
-                    evtEaseClipboardCopy(node->kind, child);
+                    evtCopyChildToClipboard(node->kind, child);
                     printf("copy\n");
                 }
             } else if (buttons & HPAD_BTN_START) {
                 child = evtMenuGetSelectedChild(menu);
                 if (child != NULL) {
-                    evtEaseClipboardPaste(node->kind, child);
+                    evtPasteControlCameraClipboard(node->kind, child);
                     printf("paste\n");
                 }
             }
@@ -4139,7 +4137,7 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
 
 /* Lists the event's nodes (menu->nodeList): the node kind label (gEvtNodeKindLabels), "(PC%d)" / "(%d)" with the
  * resource id, or "DEFNPC%d" for the three default NPC resources 900..902; the selected node becomes menu->node and
- * the scene resource of unit-like nodes gets a position marker (mtMiscRequestEffectAtPosition); Cross opens the node (1), Circle
+ * the scene resource of unit-like nodes gets a position marker (mtMiscRequestSphereMarker); Cross opens the node (1), Circle
  * leaves.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
@@ -4161,17 +4159,17 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
         if (kind == 1) {
             resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
-                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
+                mtMiscRequestSphereMarker(50.0f, menu, &resource->position);
             }
         } else if (kind == 10 && node->byte22 == EVT_SLIGHT_TARGET_RESOURCE) {
             resource = MT_Scene_GetRes(node->targetResourceId);
             if (resource != NULL) {
-                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
+                mtMiscRequestSphereMarker(50.0f, menu, &resource->position);
             }
         } else if (kind == 0x30) {
             resource = MT_Scene_GetRes(node->resTypeId);
             if (resource != NULL) {
-                mtMiscRequestEffectAtPosition(50.0f, menu, &resource->position);
+                mtMiscRequestSphereMarker(50.0f, menu, &resource->position);
             }
         }
         menu->previousNode = node;
@@ -4677,7 +4675,7 @@ u32 evtMenuPosChangePage(s32 column, s32 row, EvtEventWork* menu)
             selection.fields.resourceId = 0;
         }
         if (resource != NULL) {
-            mtMiscRequestEffectAtPosition(20.0f, menu, &resource->position);
+            mtMiscRequestSphereMarker(20.0f, menu, &resource->position);
         }
         break;
     }
@@ -4759,7 +4757,6 @@ void evtMenuControlCameraDrawRow(s32 column, s32 row, s32 index, EvtEventWork* w
  * this page (id 24 is never pushed).
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
-// Provisional name: the page identity (control camera; no code pushes its id)
 // FUN_0037B5D0
 s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
 {
@@ -4885,7 +4882,7 @@ s32 evtMenuControlCameraPage(s32 column, s32 row, EvtEventWork* work)
             selection.fields.id = 0;
         }
         if (resource != NULL) {
-            mtMiscRequestEffectAtPosition(20.0f, work, &resource->position);
+            mtMiscRequestSphereMarker(20.0f, work, &resource->position);
         }
         break;
     case 2:
@@ -5079,9 +5076,9 @@ s32 evtMenuRotChangePage(s32 column, s32 row, EvtEventWork *work)
     work->value16c = evtClampAdd(work->value16c, change, work->lowerBound, work->upperBound);
     MT_Scene_ApplyResTransform(resource, NULL, &resource->rotation, NULL);
     if (RESRC_GET_TYPE(resource->resTypeId) == RESRC_TYPE_CAMERA) {
-        mtMiscRequestEffectAtPosition(20.0f, work, &resource->position);
+        mtMiscRequestSphereMarker(20.0f, work, &resource->position);
     } else {
-        mtMiscRequestEffectAtPosition(50.0f, work, &resource->position);
+        mtMiscRequestSphereMarker(50.0f, work, &resource->position);
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
         return 1;
@@ -9046,7 +9043,6 @@ void evtMenuHidePanels(EvtEventWork* menu)
 }
 
 
-// Provisional name: What the viewer expected this helper to clean up
 // FUN_00385b90
 
 

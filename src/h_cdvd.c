@@ -188,7 +188,6 @@ extern s32 func_004bf6e0(void* context, s32 count, void* key, void* callbackData
 extern void* func_0054d390(void);
 extern void func_0054b2e8(void* handle, const char* name);
 extern void func_0054d0a0(void* handle, const char* name);
-// Provisional name: the blob is read as a CVM-style directory image: the exact format and size are not decoded
 extern const char gCvmDirectoryDataAfs[];
 /* Called both with (path, mode, flags) and, by the delete callback, with only
  * (path, mode); keep the declaration unprototyped. */
@@ -1129,7 +1128,7 @@ void H_Cdvd_InitFileSystems(void)
         FUN_004c0230(archive);
     }
 
-    gHCdvdArchiveFsReady = 1;
+    gHCdvdArchiveFsSetupFlag = 1;
     copyHdd = &rwGlobals.stringCopy;
     (*copyHdd)(prefix, "hdd:");
     (*copyHdd)(name, "hdd");
@@ -1257,7 +1256,6 @@ void H_Cdvd_ParseArchive(HCdvdRequest* request)
 #pragma push
 /* Removing this loses H_Cdvd_CacheAddEntry (MATCH nd0 -> MISMATCH nd32) - measured W161. */
 #pragma opt_loop_invariants on
-// Provisional name: role read from the body and callers (Adds one file to the cdvd file cache (a second compiled copy of ...)
 // FUN_00102030
 void H_Cdvd_CacheAddEntry(HCdvdRequest* requestData, void* fileMemory, u32 fileSize,
                    const char* path)
@@ -1557,7 +1555,7 @@ void H_Cdvd_CacheRemove(void* requestData)
     }
 }
 // FUN_001028d0
-void H_Cdvd_HddFileIsEof(void)
+void H_Cdvd_HddFileIsEofStub(void)
 {
     func_00505e48(" HDD EOF \n");
 }
@@ -1766,7 +1764,7 @@ void* H_Cdvd_CreateHddFileSystem(s32 count, void* slotSource, s32 slotStride,
     context->close = (void*)H_Cdvd_HddFileClose;
     context->read = (void*)H_Cdvd_SlotRead;
     context->write = (void*)H_Cdvd_SlotWrite;
-    context->isEOF = (void*)H_Cdvd_HddFileIsEof;
+    context->isEOF = (void*)H_Cdvd_HddFileIsEofStub;
     context->setPosition = (void*)H_Cdvd_SlotSeek;
     context->fExists = (void*)H_Cdvd_HddFileExists;
     slots = (HCdvdFileSlot*)RwCalloc(count, 0x90, 0x40000);

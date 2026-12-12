@@ -341,7 +341,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadDepth(work->darkSkillRows[shadeIndex].top.vertices, 0.0f);
         bpTexSetQuadDepth(work->darkSkillRows[shadeIndex].bottom.vertices, 0.0f);
     }
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, HSND_BSE_ANALYZE_PANEL);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 2, HSND_BSE_ANALYZE_PANEL);
 }
 #pragma pop
 
@@ -1408,7 +1408,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->affinityHidden.end.vertices, 4, 0, 2, 3);
     }
     if ((~work->voice.flags & BSA_FLAG_TOP_LABEL) != 0) {
-        raster = bpIFontGetTexture(1);
+        raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 2; i++) {
         RwIm2DVertex* levelVertices;
@@ -1429,7 +1429,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->levelHidden.end.vertices, 4, 0, 2, 3);
     }
     if ((~work->voice.flags & BSA_FLAG_STATUS) != 0) {
-        raster = bpIFontGetTexture(1);
+        raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 4; i++) {
         RwIm2DVertex* hpVertices;
@@ -1450,7 +1450,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->hpHidden.end.vertices, 4, 0, 2, 3);
     }
     if ((~work->voice.flags & BSA_FLAG_PERSONA) != 0) {
-        raster = bpIFontGetTexture(1);
+        raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 4; i++) {
         RwIm2DVertex* spVertices;

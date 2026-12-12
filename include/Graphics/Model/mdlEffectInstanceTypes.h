@@ -16,7 +16,7 @@ typedef struct MdlEffectModelParameters {
     EffectTintKeys tint; /* +0x00 */
     EffectScalarTrack size; /* +0x34 */
     u32 duration; /* +0x60 */
-    u8 drawFlags; /* +0x64 */
+    u8 enableDepthTestAndWrite; /* +0x64 */
     u8 pad65[3];
 } MdlEffectModelParameters;
 
@@ -87,27 +87,27 @@ typedef struct BlurFilterParamsA2 {
 typedef struct BlurFilterParamsA3 {
     u32 slotCount; /* +0x00 */
     u32 frameRange; /* +0x04 */
-    f32 phaseStep; /* +0x08 */ // Provisional name: phase vs progress wording: the value drives both the sine wobble and the alpha ramp
+    f32 phaseStep; /* +0x08 */
     PackedRgba color; /* +0x0C */
-    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
-    f32 angle; /* +0x14 */ // Provisional name: the template field is only checked through the slot copy
+    s32 resourceId; /* +0x10 */ // Provisional name: provenance suggests an ID but its copy is not dereferenced
+    f32 angleRadians; /* +0x14 */
     f32 scaleAmplitude; /* +0x18 */
     f32 centerX; /* +0x1C */
     f32 centerY; /* +0x20 */
-    f32 spread; /* +0x24 */ // Provisional name: in A7 the word is dead; file value 0x100 in the only A3 record is overwritten before use
+    f32 spread; /* +0x24 */
     s32 size; /* +0x28 */
 } BlurFilterParamsA3;
 
 /* A4: ring of quads, the slot table of effBlurFilterAllocSlotsSmall / StepSlotsC / AdvanceSlots (stale disc words: see A3). */
 typedef struct BlurFilterParamsA4 {
     u32 slotCount; /* +0x00 */
-    f32 progressStep; /* +0x04 */ // Provisional name: the unit (fraction of life per frame) is read from the arithmetic
-    f32 spacing; /* +0x08 */ // Provisional name: none of the ring slots reads it after allocation
+    f32 progressStep; /* +0x04 */
+    f32 progressSpacing; /* +0x08 */
     PackedRgba color; /* +0x0C */
-    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
-    f32 angle; /* +0x14 */ // Provisional name: existing name `scale` conflicts
-    f32 scaleAmplitude; /* +0x18 */ // Provisional name: amplitude of a decaying wobble
-    f32 phaseStep; /* +0x1C */ // Provisional name: intensity key drives the wobble speed here but the scale amplitude in A3/A7
+    s32 resourceId; /* +0x10 */ // Provisional name: source name suggests an ID but no lookup uses the copy
+    f32 angleRadians; /* +0x14 */
+    f32 scaleAmplitude; /* +0x18 */
+    f32 phaseStep; /* +0x1C */
     f32 centerX; /* +0x20 */
     f32 centerY; /* +0x24 */
     s32 radius; /* +0x28: written as (s32)extent, read as (f32)s32 */
@@ -117,8 +117,8 @@ typedef struct BlurFilterParamsA4 {
 typedef struct BlurFilterParamsA5 {
     PackedRgba color; /* +0x00 */
     u32 unused0004; /* +0x04: the resource id copy effBlurFilterUpdateScreenRectSimple writes; no reader */
-    f32 angle; /* +0x08 */ // Provisional name: in A5 the word is the offset direction in degrees (mdlEffectBuildOffsetQuad multiplies by gEffectDegToRad), in A1/A2/A3/A7/A4 an angle in radians
-    f32 scale; /* +0x0C */ // Provisional name: in A5 the value is a pixel offset distance (1 + the intensity key), not a zoom factor
+    f32 offsetAngleDegrees; /* +0x08 */
+    f32 offsetPixels; /* +0x0C */
     f32 unused0010; /* +0x10: the centre x effBlurFilterUpdateScreenRectSimple writes (320.0f); no builder reads it */
     f32 unused0014; /* +0x14: the centre y written there (224.0f); no reader */
     f32 left; /* +0x18 */
@@ -131,17 +131,17 @@ typedef struct BlurFilterParamsA5 {
 typedef struct BlurFilterParamsA7 {
     u32 slotCount; /* +0x00 */
     u32 frameRange; /* +0x04 */
-    f32 phaseStep; /* +0x08 */ // Provisional name: phase vs progress wording: the value drives both the sine wobble and the alpha ramp
+    f32 phaseStep; /* +0x08 */
     PackedRgba color; /* +0x0C */
-    s32 resourceId; /* +0x10 */ // Provisional name: this word is a copy of tint.opacity.resourceId that nothing reads after the update writes it; the name states the source key, not a use
-    f32 angle; /* +0x14 */ // Provisional name: the template field is only checked through the slot copy
+    s32 resourceId; /* +0x10 */ // Provisional name: copied word could be retained metadata with no current resource meaning
+    f32 angleRadians; /* +0x14 */
     f32 scaleAmplitude; /* +0x18 */
     f32 centerX; /* +0x1C */
     f32 centerY; /* +0x20 */
     f32 unused0024; /* +0x24: the extent effBlurFilterStepSlotsB writes where A3 keeps its spread; no A7 reader */
     s32 size; /* +0x28 */
-    f32 minSpanY; /* +0x2C */ // Provisional name: which axis/extent wording is right (min diameter vs min offset); 650 and 810 are screen-size literals
-    f32 minSpanX; /* +0x30 */ // Provisional name: same wording doubt as minSpanY
+    f32 minSpanY; /* +0x2C */
+    f32 minSpanX; /* +0x30 */
     u8 unused0034[0x40]; /* +0x34: resource tail, never touched */
 } BlurFilterParamsA7;
 
@@ -257,15 +257,15 @@ typedef struct EffGeometryRaster {
 typedef struct EffHlpData
 {
     u8 raw[0x60];  // 0x00
-    s32 mode;      // 0x60
+    s32 duration;      // 0x60
     u8 tail[4];    // 0x64
 } EffHlpData;      // 0x68
 
 typedef struct EffHlpWork
 {
     u8 zero[0x20];   // 0x00
-    f32 alpha;       // 0x20
-    s32 lastTex;     // 0x24
+    f32 scale;       // 0x20
+    s32 packedColor;     // 0x24
     u32 count;       // 0x28
     u8 pad[4];       // 0x2C
     EffHlpData data; // 0x30
@@ -415,7 +415,7 @@ typedef struct MdlEffectInstance {
     u8 padC[4];
     f32 rotation[4]; /* +0x10 */
     f32 scale; /* +0x20 */
-    f32 layerWeight; /* +0x24 */
+    f32 animSpeed; /* +0x24 */
     s32 tint; /* +0x28 */
     MdlEffectModelParameters params; /* +0x2C */
     Model *model; /* +0x94 */

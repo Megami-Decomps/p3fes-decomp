@@ -51,7 +51,7 @@ extern const f32* gBrExpRateByLevelDiff;
 
 /* W389 measured brRewardCupCardIsUseful opt_lifetimes on: nd 471 -> 465; object 1212/1216 -> 1212/1216. */
 
-/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardMatchesPersonaOrSuitOrRank (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 
@@ -133,7 +133,6 @@ void brDataGetUpcomingSkills(DatPersonaWork* persona, u16* output, s32* outputCo
 #pragma opt_loop_invariants on
 /* In a level-sorted preset table, write the first index and count for levels in (lowerBound, lowerBound + range],
  * or two zeros if empty. Four zero equipment IDs terminate the scan regardless of level. */
-// Provisional name: 'Range' = first index + count of presets whose level lies in (lower, lower+range]; ran once (date 5/10)
 // FUN_001FB3F0
 void brDataFindEquipmentPresetRange(const BrDataEquipmentPreset* entries, s32 lowerBound, s32 range,
                    s32* firstIndex, s32* indexCount)
@@ -184,7 +183,6 @@ void brDataFindEquipmentPresetRange(const BrDataEquipmentPreset* entries, s32 lo
 /* Scan level-sorted entries up to capacity or type 0. Write the number of rows in (lowerBound, lowerBound + range]
  * to *indexCount. Even if the count is zero, set *firstIndex to the index of the first row above lowerBound, or
  * zero if none exists. */
-// Provisional name: 'Range' = first index + count of learn entries whose level lies in (lower, lower+range] (note: the in-tree comment says [lower, lower+range))
 // FUN_001FB4B0
 void brDataFindLearnRange(DatPersonaLearnEntry* entries, s32 capacity, s32 lowerBound,
                    s32 range, s32* firstIndex, s32* indexCount)
@@ -259,7 +257,6 @@ extern const u16* sBrDataPersonaFallbacks;
 /* Pick the persona a birth/shift entry turns into (evolution list check).
  * Walks the evolution table (BrDataPersonaEvolution) for the entry's persona against the player level and owned
  * personas and returns the persona id to shift to. */
-// Provisional name: never ran; the retail strings say 'shift' ('get shift id:%x') while the tree's table is called an evolution table: the function rolls the evolution table first, then falls back to a random unowned persona within +10 levels of the base: it is not only an evolution
 // FUN_001FB560
 u16 brDataChooseShiftPersona(s16 entryId)
 {
@@ -656,11 +653,10 @@ s32 brDataAdjustPersonaExperience(s32 personaLevel, s32 enemyLevel, s32 amount, 
     return result;
 }
 
-// Provisional name: called at game initialisation with 0x18; 'start exp' reading
 // FUN_001FC1F0
 
 
-void brDataGiveHeroStartExp(void)
+void brDataGiveHeroPersonaStartExp(void)
 {
     DatPersonaWork* persona;
 
@@ -785,7 +781,6 @@ u32 brDataGetNextSkillLevel(DatPersonaWork* persona)
 /* One simulated hit between two field combatants: damage = datCalcCalcDamage with the attacker's attack skill, enemy
  * attackers x0.5 with a 20% chance of 0, party attackers x1.5 with a 20% chance of x3 (RpRandom() % 500 < 100); the
  * HP is applied, a dead target gets the Dead status (Poison cleared) and a party attacker's kill calls func_001fc870. */
-// Provisional name: The return value is a separate kill follow-up result (0x001fc870); the two sides have different damage scaling that the name does not describe
 // FUN_001FC590
 u32 brDataApplyFieldAutoAttack(DatUnit* unit, DatUnit* target)
 {

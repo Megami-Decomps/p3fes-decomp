@@ -70,7 +70,7 @@ enum VpadNpcCreateState {
 
 /* FieldNpcPlaceWork.state. */
 enum VpadNpcListState {
-    VPAD_NPC_LIST_ADVANCE = 2, // Provisional name: The extra frame or edit step is not independently labeled.
+    VPAD_NPC_LIST_ADVANCE = 2,
     VPAD_NPC_LIST_EDIT_PROPERTIES = 3,
     VPAD_NPC_LIST_MOVE = 4,
     VPAD_NPC_LIST_CONFIRM_DELETE = 5,
@@ -159,7 +159,7 @@ static const u16 sQuadTriangleIndices[6] = // 006844e8
 extern u16 K_FldShadow_GetRenderTexMode(KwlnTask* renderTexTask);
 extern f32 K_FldShadow_GetRingRadius(KwlnTask* renderTexTask);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
-extern s32 K_VPad_SaveFieldEditorNodes();
+extern s32 K_VPad_SerializeAndDiscardFieldEditorNodes();
 
 extern void brLvpnlUpdate(void);
 extern void brpPersonaUpdate(void);
@@ -745,7 +745,7 @@ FieldRuntimeLists* K_VPad_GetFieldEditorNodes(void)
 /* State machine of the field editor (never ran in the 28 w4 routes): state 0 opens the 11-row ksk list box menu
  * (CAMERA, CREATE NPC, LIST NPC, CREATE POS, LIST POS, ALL CLEAR, SAVE, EXIT), state 2 starts the tool task of the
  * chosen row and state 3 waits for it. ALL CLEAR (4) and EXIT (5) ask NO / YES first; SAVE (6, 7) picks a file slot
- * 0..255 ("SAVEFILE = f%03d_%03d_%03d.FBN") and calls K_VPad_SaveFieldEditorNodes. */
+ * 0..255 ("SAVEFILE = f%03d_%03d_%03d.FBN") and calls K_VPad_SerializeAndDiscardFieldEditorNodes. */
 // FUN_001E1850
 void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
 {
@@ -1022,7 +1022,7 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 0:
                         break;
                     case 1:
-                        if (K_VPad_SaveFieldEditorNodes((s16)work->selection) == 1)
+                        if (K_VPad_SerializeAndDiscardFieldEditorNodes((s16)work->selection) == 1)
                         {
                             K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "saved..");
                         }
@@ -1223,7 +1223,6 @@ void K_VPad_FreeFieldResourceNode(FieldRuntimeResourceNode* node, s32 releaseRes
 }
 
 /* Clears the list of placed NPC nodes (with or without releasing their resources). */
-// Provisional name: debug editor block: 'FreeAllFieldResourceNodes' role of the list | runev1 run, still open: which editor action calls them
 // FUN_001E2930
 void K_VPad_FreeAllFieldResourceNodes(s32 releaseResources)
 {
@@ -1310,7 +1309,6 @@ void K_VPad_FreeFieldTaskNode(FieldRuntimeTaskNode* node, s32 releaseResource)
 }
 
 /* Clears the list of placed position nodes. */
-// Provisional name: debug editor block: the task node list role | runev1 run, still open: which editor action calls them
 // FUN_001E2B10
 void K_VPad_FreeAllFieldTaskNodes(s32 releaseResources)
 {
@@ -1343,9 +1341,8 @@ void K_VPad_FreeAllFieldTaskNodes(s32 releaseResources)
 
 /* SAVE entry of the field editor: serialises the placed NPC and position nodes (FBN record layout) and reports
  * success. */
-// Provisional name: 'SaveFieldEditorNodes': the tail that writes the buffer out was not re-read; refuses when gFldTalkModelSupplied == 1 or no field is loaded
 // FUN_001E2BD0. Serialize and release the active field-transition lists.
-s32 K_VPad_SaveFieldEditorNodes(void)
+s32 K_VPad_SerializeAndDiscardFieldEditorNodes(void)
 {
     typedef struct RuntimeSerializedHeader
     {
@@ -2415,7 +2412,7 @@ void* K_VPad_DumpImageToHost(void* file, const char* name, void* callback)
     void* result;
 
     sprintf(path, "hst:image%d_%d_%d.bmp", sImageDumpIndex, name, callback);
-    gHCdvdArchiveFsReady = 0;
+    gHCdvdArchiveFsSetupFlag = 0;
     result = func_004bad50(file, path);
     printf(&sHexFormatString, result);
     return file;
@@ -2423,7 +2420,6 @@ void* K_VPad_DumpImageToHost(void* file, const char* name, void* callback)
 
 /* Capture frame callback: prints "%d %d", copies six blocks of the saved camera state back into the main camera and runs one frame of the task
  * system (kwlnTaskMain), returning the backup pointer; handed to the screenshot capture routine by K_VPad_CaptureScreenshotToHost. */
-// Provisional name: role as the capture's frame callback: the vendor-side caller func_004bf540 is unnamed
 // FUN_001E75B0. Restore the main camera from a saved runtime snapshot.
 void* K_VPad_RenderCaptureFrame(void* cameraBackup)
 {
@@ -2556,7 +2552,6 @@ void K_VPad_CaptureScreenshotToHost(void)
 
 /* Creates the screen-space quad set (and its render manager) a ksk window / list box draws its borders, fill and
  * cursor bar with. */
-// Provisional name: 'ScreenQuads': purpose (ksk window borders, fill and cursor bar) is the callers' reading
 // FUN_001E78C0. Build the field quad geometry and attach its render manager.
 RpAtomic* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
 {
@@ -2606,7 +2601,6 @@ RpAtomic* K_SceneDraw_CreateScreenQuads(s32 quadCount, u32 flags)
     return manager;
 }
 
-// Provisional name: 'DestroyScreenQuads' pairs with CreateScreenQuads (purpose unproven)
 // FUN_001E7A60. Detach and destroy a field render manager.
 void K_SceneDraw_DestroyScreenQuads(RpAtomic* renderData)
 {
@@ -2616,7 +2610,6 @@ void K_SceneDraw_DestroyScreenQuads(RpAtomic* renderData)
 
 #pragma push
 #pragma opt_propagation off
-// Provisional name: 'SetScreenQuadMaterial': which triangle halves the 0x10-byte entry holds
 // FUN_001E7AA0. Submit both halves of a field render sample.
 void K_SceneDraw_SetScreenQuadMaterial(RpAtomic* atomic, s32 quadIndex, RpMaterial* data)
 {
@@ -2632,13 +2625,12 @@ void K_SceneDraw_SetScreenQuadMaterial(RpAtomic* atomic, s32 quadIndex, RpMateri
 }
 #pragma pop
 
-/* measured: K_SceneDraw_ProjectScreenQuad nd 120 -> 0 with opt_loop_invariants on. */
+/* measured: K_SceneDraw_ScreenQuadToView nd 120 -> 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Converts the four pixel-space corners of a quad to camera-space coordinates at a given depth. */
-// Provisional name: 'ProjectScreenQuad': pixel-space corners to camera-space points at depth `scale`; purpose unproven
 // FUN_001E7B10
-void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 depth)
+void K_SceneDraw_ScreenQuadToView(RwV3d* vertices, f32 depth)
 {
     u32 i;
     RwCamera* camera;
@@ -2667,7 +2659,6 @@ void K_SceneDraw_ProjectScreenQuad(RwV3d* vertices, f32 depth)
 }
 #pragma pop
 #pragma opt_loop_invariants reset
-// Provisional name: 'DepthToViewZ': the exact formula (z = -65535 * near * far / (...)) and the role
 // FUN_001E7C20. Convert a depth-buffer value through the camera projection.
 f32 K_SceneDraw_DepthToViewZ(u32 depth)
 {
@@ -3037,9 +3028,8 @@ void AfPackRelease(RuntimeWork* work)
     }
 }
 
-// Provisional name: the module word AfPack is read from the neighbours and from the caller's argument; the empty body shows no role, so when the hook is called is left out of the name
 // FUN_001EE220. Reserved field-runtime hook.
-void AfPackNoop(void)
+void AfPackOnAttachmentLoopNoop(void)
 {
 }
 

@@ -49,9 +49,8 @@ void brLvpnlInit(BrLvpnlWork *work)
     work->flags = 0;
     gBrLvpnlWork = work;
 }
-// Provisional name: never ran; gBrLvpnlWork = NULL only; 'Lvpnl' = the br_lvpnl module word (level panel)
 // FUN_00275A80
-void brLvpnlShutdown(void)
+void brLvpnlClearWork(void)
 {
     gBrLvpnlWork = NULL;
 }

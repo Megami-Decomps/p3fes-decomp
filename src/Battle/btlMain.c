@@ -35,6 +35,7 @@
 #include "Main/Battle/Result/br_root.h"
 #include "Battle/btlCallsCommon.h"
 #include "Battle/btlMain.h"
+#include "nmMesWindowCurrent.h"
 #include "GameIds/elementIds.h"
 #include "Main/Battle/Data/datUnit.h"
 #include "GameIds/skillIds.h"
@@ -153,7 +154,7 @@ void* K_Scene_GetResAmbLightColor(u16 resTypeId);
 void* K_Scene_GetResDirLightMat(u16 resTypeId);
 void K_Scene_SetFieldColorScale(const RwRGBAReal* color);
 
-extern char sBtlRevivalMessageBmd[];
+extern struct BmdHeader sBtlRevivalMessageBmd;
 
 void bpRootStartIntroEffect();
 
@@ -165,7 +166,6 @@ void btlBossOnUnitLoad();
 void btlOrderStop();
 u32 btlTargetRollShuffleTime();
 u32 btlCanReviveOnDefeat();
-void nmMesWindowOpenCurrent(void* message);
 void nmMesWindowRequestCurrentMessage();
 void nmMesWindowSetCurrentDefaultChoice();
 void nmMesWindowQueueCurrentChoice();
@@ -398,7 +398,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             if (flags & BTLENCOUNT_FLAG_ENEMY_FIRST) {
                 btlOrderMoveGenusFirst(UNIT_GENUS_EC);
             } else {
-                btlBossReorderTurnOrder();
+                btlBossSetPartyFirstOpeningOrder();
                 gBtl->openingSide = 0;
             }
         } else {
@@ -483,7 +483,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
     /* Retail's view in this function (config/retail_view_allowlist.txt): the count is read unmasked (jal then bnez v0 at 0029bc58, 0029bca8, 0029bcf8). */
     extern s32 datCalcCountEquipmentWithEffect();
 
-    if (btlPacketCount() == 0 && bpRootReturn0() == 0) {
+    if (btlPacketCount() == 0 && bpRootReturnZeroStub() == 0) {
         btlSoundPlayBgm();
         if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1) {
             gBtl->flags |= BTL_FLAG_RUSH_TOGGLE_ENABLED;
@@ -580,7 +580,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
         }
         encounter = &gEncountTbl[gBtl->startInfo.enmUnits->encountId];
         if (encounter->rewardId != 0 && encounter->rewardCount > 0) {
-            gBtl->result.rewards[0].personaId = encounter->rewardId;
+            gBtl->result.rewards[0].dropItemId = encounter->rewardId;
             gBtl->result.rewards[0].count = encounter->rewardCount;
             gBtl->result.rewardCount = 1;
         }
@@ -855,7 +855,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     BtlPacket* packet;
     BtlAction* action;
     action = gBtl->actionList.head;
-    nmMesWindowOpenCurrent(sBtlRevivalMessageBmd);
+    nmMesWindowOpenCurrent(&sBtlRevivalMessageBmd);
     nmMesWindowRequestCurrentMessage(1);
     nmMesWindowSetCurrentDefaultChoice(0);
     nmMesWindowQueueCurrentChoice(0);
@@ -1085,7 +1085,7 @@ void btlMainInitStateWin(BtlStateWork* work)
     BtlPacket* packet;
 
     winner = btlOrderGetActionPlaying();
-    if ((winner->flags & BTLACTION_FLAG_INTERRUPT) != 0)
+    if ((winner->flags & BTLACTION_FLAG_QUEUED_TURN) != 0)
     {
         winner = btlOrderGetPrevActionPlaying();
     }
@@ -1549,7 +1549,7 @@ void btlMainInitStateTest(BtlStateWork* work)
 // FUN_0029ddc0
 u32 btlMainUpdateStateTest(BtlStateWork* work)
 {
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, HSND_COMSE_GROUP_BATTLE_ENTRY, 0);
     btlFadeCreateTask(0);
 
     return BTL_STATE_INIT;
@@ -1608,7 +1608,6 @@ void btlMainSetStateNon()
     gBtl->stateWork.stateToSet = BTL_STATE_NULL;
 }
 
-// Provisional name: Which resource the empty teardown hook once released is unknown; the name states only position and empty body
 // FUN_0029dfb0
 void btlMainTeardownNoop(void)
 {
@@ -2083,7 +2082,6 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
 /* Update of the timing packet created by btlCreateTimingPacket: while gBtl->flags bit 2 is set it lerps the field
  * ambient and directional light colours (K_Scene_GetFldAmbLightColor / DirLightColor) from the packet's saved start
  * colours to the target over totalFrames, then ends. */
-// Provisional name: runev2 bt4-attack / bt3-attack: btlCreateTimingPacket(0x10, ..) at flip 1820 creates the packet; the update runs one call per flip from 1908 with currentFrame 1 .. 0x10 and returns 1 at 0x10 (flip 1924): a 16-frame two-colour lerp; the work colours (0.246, 0.345, 0.155) / (0.314, 0.378, 0.205) are the getters' values at the packet's first update (btlMain.c:2112-2116 copies K_Scene_GetFldAmbLightColor / DirLightColor at currentFrame 0) and were not compared with the getters in the same flip: the getter hooks were capped off before the packet (raw log 'EVH 1800 K_Scene_GetFldAmbLightColor disabled after 8000 hits' in bt4-attack, 'EVH 1315 ... after 4000 hits' in bt3-attack), and the light colours differ per run and over time ((0.3, 0.5) at bt3-attack flip 781, (0.1, 0.3, 0.35) / (0.1, 0.4, 0.1) at bt4-attack flips 819-860)
 // FUN_0029F760
 u32 btlMainUpdateFieldLightBlendPacket(void* work)
 {
@@ -2415,7 +2413,7 @@ u32 btlMainUpdateFadePacket(void* workData)
                 if ((work->flags & BTL_LIGHT_FADE_SKIP_SHADOW) == 0 && (unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
                 {
                     unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
-                    unit->mdl->shadowFlags &= 0xeb;
+                    unit->mdl->shadowFlags &= (u8)~(MDL_SHADOW_FLAG_STRAIGHT_DOWN | MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP);
                     unit->mdl->shadowAlphaTarget = 0;
                     unit->mdl->shadowAlphaStep = unit->mdl->shadowAlpha;
                     if (work->totalFrames != 0)
@@ -2567,7 +2565,7 @@ u32 btlMainUpdateFadePacket(void* workData)
                 {
                     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0 && (unit->mdl->shadowFlags & MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP) == 0)
                     {
-                        unit->mdl->shadowFlags &= ~(MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
+                        unit->mdl->shadowFlags &= ~(MDL_SHADOW_FLAG_PRIMARY_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
                         unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;
                         unit->mdl->shadowMinDirY = 1.25f * unit->mdl->shadowMinDirYTarget;
                         unit->mdl->shadowMinDirYBlend = 0.1f;
@@ -2754,7 +2752,7 @@ u32 btlMainUpdateOtherUnitsFadeOutPacket(void* workData)
     if (action->target.targetedCount < 2 && action->unit->genus != UNIT_GENUS_PC) {
         return result;
     }
-    if (btlActionHasNoTargetClass(action) != 0) {
+    if (btlActionUsesSingleTargetKind(action) != 0) {
         targetMask = 1u << action->unit->genus;
     } else {
         targetMask = (1u << UNIT_GENUS_PC) | (1u << UNIT_GENUS_EC);

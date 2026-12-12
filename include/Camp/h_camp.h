@@ -38,8 +38,8 @@ typedef struct CampPersonaTextureControlWork
     u32 state;                 // 0x00: asynchronous archive state
     u32 resourceId;            // 0x04: persona texture id
     HCdvd* cdvd;               // 0x08
-    struct RwTexture* archive; // 0x0c: texture taken from parsedTexture
-    void* parsedTexture;       // 0x10
+    struct RwTexture* texture; // 0x0c: texture taken from parsedTexture
+    void* textureRequest;       // 0x10
     char path[256];            // 0x14
 } CampPersonaTextureControlWork;
 
@@ -85,14 +85,14 @@ typedef enum CampEquipmentCategory
     CAMP_EQUIP_CATEGORY_FIST = 5,
     CAMP_EQUIP_CATEGORY_GUN = 6,
     CAMP_EQUIP_CATEGORY_KNIFE = 7,
-    CAMP_EQUIP_CATEGORY_2H_SWORD_ALT = 8, // Provisional name: this is the second bit mapped to 2H sword; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_1H_SWORD_ALT = 9, // Provisional name: the second 1H sword bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_BOW_ALT = 10, // Provisional name: the second bow bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_SPEAR_ALT = 11, // Provisional name: the second spear bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_AXE_ALT = 12, // Provisional name: the second axe bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_FIST_ALT = 13, // Provisional name: the second fist bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_GUN_ALT = 14, // Provisional name: the second gun bit; the item subtype is unknown.
-    CAMP_EQUIP_CATEGORY_KNIFE_ALT = 15, // Provisional name: the second knife bit; the item subtype is unknown.
+    CAMP_EQUIP_CATEGORY_2H_SWORD_ALT = 8,
+    CAMP_EQUIP_CATEGORY_1H_SWORD_ALT = 9,
+    CAMP_EQUIP_CATEGORY_BOW_ALT = 10,
+    CAMP_EQUIP_CATEGORY_SPEAR_ALT = 11,
+    CAMP_EQUIP_CATEGORY_AXE_ALT = 12,
+    CAMP_EQUIP_CATEGORY_FIST_ALT = 13,
+    CAMP_EQUIP_CATEGORY_GUN_ALT = 14,
+    CAMP_EQUIP_CATEGORY_KNIFE_ALT = 15,
     CAMP_EQUIP_CATEGORY_16 = 16,
     CAMP_EQUIP_CATEGORY_17 = 17,
     CAMP_EQUIP_CATEGORY_18 = 18,
@@ -106,11 +106,11 @@ typedef struct CampEquipmentEntry
     u32 itemId;                 /* +0x00 */
     s32 sourceIndex;            /* +0x04 */
     u32 unused08;              // 0x08. Only the list initialisation loops store 0, nothing reads it
-    u32 ownedFlag;              /* +0x0c */
-    u32 availableFlag;          /* +0x10 */
-    u32 categoryMask;           /* +0x14. Raw type mask in target lists, CampEquipmentCategory index in item lists. */
+    u32 fromStorage;              /* +0x0c */
+    u32 canDiscard;          /* +0x10 */
+    u32 categoryMaskOrIndex;           /* +0x14. Raw type mask in target lists, CampEquipmentCategory index in item lists. */
     u8 effect;                  /* +0x18 */
-    u8 slotType;                /* +0x19 */
+    u8 rank;                /* +0x19 */
     u8 equipmentClass;          /* +0x1a */
     u8 pad_1b;              /* +0x1b */
     u16 valueA;                 /* +0x1c */
@@ -123,7 +123,7 @@ typedef char CampEquipmentEntrySize[(sizeof(CampEquipmentEntry) == 0x24) ? 1 : -
 typedef struct CampEquipmentWork
 {
     u8 pad_00[0x0c];
-    u32 categoryCounts[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c */
+    u32 categoryStartIndices[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c */
     u32 pad_60;             /* +0x60 */
     CampEquipmentEntry entries[320];   /* +0x64, through +0x2d64 */
     s32 entryCount;             /* +0x2d64 */
@@ -185,7 +185,7 @@ typedef struct CampPanelTransitionWork
     u32 state;                 // 0x00
     u32 frame;                 // 0x04
     s32 timer;                 // 0x08. Signed elapsed frame for fades/slides
-    u32 page; // Provisional name: CampMenuWork reads the same word as timer through its own view so the page role may be a command code the transition reuses
+    u32 page;
     u32 visible;               // 0x10
     s16 drawId;                // 0x14
 } CampPanelTransitionWork;
@@ -209,7 +209,7 @@ void* h_campUpdateRootDrawTask(KwlnTask* task);
 u32 h_campGetRootCommand(KwlnTask* task);
 void h_campBeginRootScreenExit(KwlnTask* task);
 void h_campBeginRootItemExit(KwlnTask* task);
-void h_campBeginRootClose(KwlnTask* task);
+void h_campResumeRootFadeIn(KwlnTask* task);
 void h_campDestroyRootDrawTask(KwlnTask* task);
 KwlnTask* h_campCreateRootDrawTask(KwlnTask* parent, KwlnTask* menuTask, u32 menuMode);
 /* Empty, so its callers fix the parameter order: floats first (00125fa8 loads y and depth before the cutoff, 00125e50 copies y before a0). */

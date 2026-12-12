@@ -26,7 +26,7 @@ struct ItfMesFrameTask
     s32 rect[4];           // 0x10
     s32 textX;             // 0x20
     s32 textY;             // 0x24
-    s32 travel;            // 0x28 distance the frame slides, the divisor of the fade of itfPnlDrawWindow
+    s32 travel;            // 0x28 distance the frame slides, the divisor of the fade of itfPnlDrawWindowFrame
     s32 rgba[4];          // 0x2c colour of the frame (r, g, b, a): itfPnlSetColor stores it and hands it to the body's colour setter; the draw hooks read rgba[3] as the fade alpha
     u8 kind;               // 0x3c
     u8 pad_3d[0x03];
@@ -118,9 +118,7 @@ void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edg
 void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 alpha, ItfMesRgba* table, s32 count);
 extern ItfMesRgba sItfPnlGradient1Steps[];
 extern ItfMesRgba sItfPnlGradient2Steps[];
-// Provisional name: 'Tint' / 'Dark': read from the factor values (0.125) not from a string
 extern ItfMesRgba sItfPnlTintScaleDark[];
-// Provisional name: 'Bright' read from factors above 1
 extern ItfMesRgba sItfPnlTintScaleBright[];
 
 /* Per-kind callbacks (tables indexed by the frame kind): the geometry setter, the colour setter and the draw hook. */

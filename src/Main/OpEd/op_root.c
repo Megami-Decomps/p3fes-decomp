@@ -144,7 +144,7 @@ void opMenuUpdate(void);
 void opFadeUpdate(void);
 void opRootRestartOpening(void);
 void opRootEnterGameSelectMenu(void);
-void sdkSndStartStream(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
+void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 /* Buttons that end the title's idle wait: every face and shoulder button, SELECT and START. */
 #define OPROOT_TITLE_BUTTONS (HPAD_BTN_L2 | HPAD_BTN_R2 | HPAD_BTN_L1 | HPAD_BTN_R1 | HPAD_BTN_TRIANGLE | HPAD_BTN_CIRCLE | \
                               HPAD_BTN_CROSS | HPAD_BTN_SQUARE | HPAD_BTN_SELECT | HPAD_BTN_START)
@@ -271,7 +271,7 @@ void opRootUpdateMode(void)
                     opWaitBeginOutro();
                     opTitleStartOutro();
                     work->selectedItem = 0;
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     opRootEnterGameSelectMenu();
                 }
             }
@@ -303,7 +303,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 switch (work->selectedItem)
                 {
                 case OPROOT_ITEM_NEW_GAME:
@@ -357,7 +357,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 3;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         opMenuSelectItem(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -374,7 +374,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         opMenuSelectItem(work->selectedItem);
                     }
                 }
@@ -461,7 +461,7 @@ void opRootUpdateMode(void)
             handled = 0;
             if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, HPAD_BTN_CROSS))
             {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 handled = 1;
                 switch (work->selectedItem)
                 {
@@ -499,7 +499,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 1;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         opMenuSelectSecondItem(work->selectedItem);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN))
@@ -516,7 +516,7 @@ void opRootUpdateMode(void)
                         {
                             work->selectedItem = 0;
                         }
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         opMenuSelectSecondItem(work->selectedItem);
                     }
                 }

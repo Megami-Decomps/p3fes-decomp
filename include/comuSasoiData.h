@@ -91,7 +91,7 @@ typedef struct ComuSasoiState
 typedef enum ComuEventKind {
     COMU_EVENT_HANGOUT = 0,        /* The rank-table hangout prompts use event 840; the executor advances hangout progress. */
     COMU_EVENT_RANKUP = 1,         /* The level prompts use the link's own event with variant (rank + 1) * 10. */
-    COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (Comu_RankRecordPending) hold; the prompt comes from the record table (comuFindRecordPrompt) */
+    COMU_EVENT_RANKUP_RECORD = 2,  /* low: the ladder returns it when a rank-up is ready and the record's flags (Comu_IsRankRecordFlagClear) hold; the prompt comes from the record table (comuFindRecordPrompt) */
     COMU_EVENT_REVERSED = 3,       /* medium: the link is reversed or pending (datIsSocialLinkReversedOrPending); promptsKind3[link]; no route reaches it */
     COMU_EVENT_BROKEN = 4,         /* medium: the link is broken (datIsSocialLinkBroken); promptsKind4[link] */
     COMU_EVENT_MAX_RANK = 5,       /* medium: rank 10; the closing prompt of copy0; only the countdown is reset */
@@ -111,7 +111,7 @@ typedef enum ComuEventState {
 typedef struct ComuSasoiCandidate
 {
     u8 comuId;                  // 0x00
-    u8 socialLink;              // 0x01. Social link of the spot Comu_FillSpotLink picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
+    u8 socialLink;              // 0x01. Social link of the spot Comu_TryFillSpotLinkPrompt picked (kind 0): comuEventExecStep passes it to datSetActiveSocialLink / datSocialLinkLevelIsNotZero
     u8 kind;                    // 0x02. ComuEventKind
     u8 pad_03;
     s32 promptCount;            // 0x04: valid entries of prompts
@@ -183,7 +183,7 @@ typedef char ComuFixedOuting_sizeof[(sizeof(ComuFixedOuting) == 3) ? 1 : -1];
 typedef char ComuRandomOuting_sizeof[(sizeof(ComuRandomOuting) == 5) ? 1 : -1];
 typedef char ComuOutingAgenda_sizeof[(sizeof(ComuOutingAgenda) == 0x20) ? 1 : -1];
 
-const ComuOutingAgenda* Comu_GetOutingAgenda(void);
+const ComuOutingAgenda* Comu_GetSchoolMorningSceneAgenda(void);
 u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetDayOrCondition);
 u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 u32 Comu_GetPromptPlaceId(s32 promptIndex, const ComuSasoiCandidate* entry);

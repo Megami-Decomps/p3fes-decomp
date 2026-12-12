@@ -1249,7 +1249,7 @@ u32 btlAICommandPickSkillClosestToKill(BtlAction *self, BtlAction *target, u16 *
 /* W322 probe: btlAICommandPickItemClosestToKill with opt_loop_invariants on improved normalized_diff 206 -> 56 (object 492/496). */
 #pragma opt_loop_invariants on
 /* Item counterpart of btlAICommandPickSkillClosestToKill: maps each item id of the list to its skill
- * (datCalcGetSkillCardSkillId, ids below SKILL_ACTIVE_COUNT), simulates the damage on the target and returns the item
+ * (datCalcGetConsumableSkillId, ids below SKILL_ACTIVE_COUNT), simulates the damage on the target and returns the item
  * whose result is closest to a kill without overkill (-1 when none); same kind filter. */
 // FUN_002C4A90
 u32 btlAICommandPickItemClosestToKill(BtlAction* action, BtlAction* target, u16* skills, u16 count, u16 modeArg)
@@ -1272,7 +1272,7 @@ u32 btlAICommandPickItemClosestToKill(BtlAction* action, BtlAction* target, u16*
     mode = modeArg;
     for (; index < (s32)count; index++) {
         entry = skills + index;
-        skill = datCalcGetSkillCardSkillId(*entry);
+        skill = datCalcGetConsumableSkillId(*entry);
         if ((skill != 0) && (skill < SKILL_ACTIVE_COUNT)) {
             type = gBtlSkillTable[skill].kind;
             if (((mode != 0) || (type == 1)) && ((mode != 1 || (type == 0)))) {
@@ -1369,7 +1369,7 @@ u32 btlAICommandPickItemClosestToFullHeal(BtlAction* action, BtlAction* target, 
     best = 0xffffff;
     for (index = 0; index < count; index++) {
         entry = skills + index;
-        id = datCalcGetSkillCardSkillId(*entry);
+        id = datCalcGetConsumableSkillId(*entry);
         if (id != 0 && id < 0x1d0) {
             type = gBtlSkillTable[id].kind;
             if ((modeArg != 0 || type == 1) && (modeArg != 1 || type == 0)) {
@@ -1502,7 +1502,7 @@ s32 btlAICommandPickRecoverySkill(BtlAction* action, BtlAction* target, s32 elem
         maxHp = datCalcGetMaxHp(target->unit->datUnit);
         if (targetHp * 100 <= maxHp * 60) {
             kind = 1;
-        } else if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR) != 0) {
+        } else if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_PANIC | UNIT_BADSTATUS_FEAR) != 0) {
             kind = 2;
         } else {
             currentHp = datCalcGetHp(target->unit->datUnit);
@@ -1795,7 +1795,7 @@ s32 btlAICommandPickRecoveryItem(BtlAction* action, BtlAction* target, s16 categ
                     }
                     break;
                 case ITEM_ME_PATRA_GEM:
-                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_FEAR) != 0) {
+                    if (datCalcChkBadStatus(target->unit->datUnit, UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_PANIC | UNIT_BADSTATUS_FEAR) != 0) {
                         candidates[count] = itemId;
                         count++;
                     }

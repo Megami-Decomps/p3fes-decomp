@@ -43,7 +43,7 @@ static const f32 sPbLevelDiffRates[21] = // 00684d70
 
 
 
-/* Removing this loses brRewardHasEntry (MATCH nd0 -> MISMATCH nd57) - measured W161. */
+/* Removing this loses brRewardMatchesPersonaOrSuitOrRank (MATCH nd0 -> MISMATCH nd57) - measured W161. */
 
 
 
@@ -87,10 +87,10 @@ u32 pbTryAutoHeal(u8* unit)
         K_Assert("pb_main.c", 0xaa);
 
     pbCollectHealSkills((PbPersonaEvent*)unit, effectResults, &effectCount);
-    pbCollectHealSkillCards(unit, skillResults, &skillCount);
+    pbCollectHealingItems(unit, skillResults, &skillCount);
     if (in_s0 <= in_s0 * 30 / 100 && skillCount != 0)
     {
-        pbUseBestHealSkillCard(unit, skillResults, skillCount);
+        pbUseBestHealingItem(unit, skillResults, skillCount);
         result = 1;
     }
     else if (effectCount != 0)
@@ -100,7 +100,7 @@ u32 pbTryAutoHeal(u8* unit)
     }
     else if (in_s0 >= in_s0 * 30 / 100 && skillCount != 0)
     {
-        pbUseBestHealSkillCard(unit, skillResults, skillCount);
+        pbUseBestHealingItem(unit, skillResults, skillCount);
         result = 1;
     }
     else
@@ -193,10 +193,10 @@ void pbCollectHealSkills(PbPersonaEvent* event, u16* result, s32* count)
 }
 /* Collects the party member's skill cards that would restore HP. */
 // FUN_001FCB30
-void pbCollectHealSkillCards(u8* event, u32* result, s32* count)
+void pbCollectHealingItems(u8* event, u32* result, s32* count)
 {
     PbPersonaEvent* ev;
-    DatCalcSkillCard* entry;
+    DatCalcConsumable* entry;
     s32 i;
     s32 resultCount;
     s32 hp;
@@ -212,10 +212,10 @@ void pbCollectHealSkillCards(u8* event, u32* result, s32* count)
         if (datGetItemSlotValue(ev->pcId, i) == 0)
             continue;
         skill = datGetItemSlotId(ev->pcId, i);
-        entry = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
+        entry = (DatCalcConsumable*)datGetConsumableRecord((s16)skill);
         if (datIsSkillUsableInCamp(entry->skillId) == 0)
             continue;
-        /* Copied to an int local as pbUseBestHealSkillCard does: retail loads it (0x001fcbdc) before it copies the second argument. */
+        /* Copied to an int local as pbUseBestHealingItem does: retail loads it (0x001fcbdc) before it copies the second argument. */
         cardSkill = entry->skillId;
         datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &hp, &sp, &status);
         printf("hp:%d, sp:%d, bad:%x \n", hp, sp, status);
@@ -238,18 +238,18 @@ void pbCollectHealSkillCards(u8* event, u32* result, s32* count)
 
 /* Uses a skill card on a party member and consumes one copy. */
 // FUN_001FCCC0
-void pbUseSkillCard(u8* src, u8* dst, u32 skillId)
+void pbUseConsumable(u8* src, u8* dst, u32 skillId)
 {
     PbPersonaEvent* srcEvent;
     PbPersonaEvent* dstEvent;
     u16 skill;
-    DatCalcSkillCard* entry;
+    DatCalcConsumable* entry;
     s32 i;
     s16 currentSkill;
 
     srcEvent = (PbPersonaEvent*)src;
     dstEvent = (PbPersonaEvent*)dst;
-    entry = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skillId);
+    entry = (DatCalcConsumable*)datGetConsumableRecord((s16)skillId);
     skill = entry->skillId;
     if (datIsSkillUsableInCamp(skill) == 0)
         K_Assert("pb_main.c", 0x23a);
@@ -296,7 +296,7 @@ static inline void pbUseHealSkill(u8* persona, u16 skillId)
 /* Picks the skill to use from the usable ones: a single skill directly; otherwise the non-healing skill whose result
  * comes closest to full HP, or the first healing skill while that result stays at or under 80% of the maximum.
  * measured: pbUseBestHealSkill 4 edits -> 0 with opt_propagation off and the bestSkill pointer (retail forms &other[best] with
- * its own addiu at 0x001FD0D8 before the load, as its twin pbUseBestHealSkillCard does for &gap[i]). */
+ * its own addiu at 0x001FD0D8 before the load, as its twin pbUseBestHealingItem does for &gap[i]). */
 #pragma push
 #pragma opt_propagation off
 /* Chooses and casts the best HP-restoring skill. */
@@ -335,7 +335,7 @@ void pbUseBestHealSkill(u8* persona, u16* skills, s32 count)
     for (i = 0; i < count; i++)
     {
         skill = skills[i];
-        if (datIsFullHealSkill(skill) != 0)
+        if (datIsMaxPercentFullHealSkill(skill) != 0)
         {
             healing[healingCount] = skill;
             healingCount++;
@@ -373,15 +373,15 @@ void pbUseBestHealSkill(u8* persona, u16* skills, s32 count)
 }
 #pragma opt_propagation reset
 #pragma pop
-/* measured: pbUseBestHealSkillCard nd 209 -> 0 with opt_propagation off plus the gapEntry pointer (retail forms &gap[i] with a separate addiu before the load). */
+/* measured: pbUseBestHealingItem nd 209 -> 0 with opt_propagation off plus the gapEntry pointer (retail forms &gap[i] with a separate addiu before the load). */
 #pragma push
 #pragma opt_propagation off
 /* Chooses and uses the best HP-restoring skill card. */
 // FUN_001FD350
-void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
+void pbUseBestHealingItem(u8* persona, u32* skills, s32 count)
 {
     PbPersonaEvent* ev;
-    DatCalcSkillCard* card;
+    DatCalcConsumable* card;
     s32 gap[8];
     u32 other[8];
     u32 healing[8];
@@ -405,7 +405,7 @@ void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
         K_Assert("pb_main.c", 0x2fa);
     if (count == 1)
     {
-        pbUseSkillCard(persona, persona, skills[0]);
+        pbUseConsumable(persona, persona, skills[0]);
         return;
     }
     hp = datCalcGetHp((DatUnit*)persona);
@@ -415,8 +415,8 @@ void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
     for (i = 0; i < count; i++)
     {
         skill = skills[i];
-        card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skill);
-        if (datIsFullHealSkill(card->skillId) != 0)
+        card = (DatCalcConsumable*)datGetConsumableRecord((s16)skill);
+        if (datIsMaxPercentFullHealSkill(card->skillId) != 0)
         {
             healing[healingCount] = skill;
             healingCount++;
@@ -429,7 +429,7 @@ void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
     }
     for (i = 0; i < otherCount; i++)
     {
-        card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[i]);
+        card = (DatCalcConsumable*)datGetConsumableRecord((s16)skills[i]);
         cardSkill = card->skillId;
         datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
         gap[i] = hp + heal - maxHp;
@@ -446,13 +446,13 @@ void pbUseBestHealSkillCard(u8* persona, u32* skills, s32 count)
             bestGap = abs(gapValue);
         }
     }
-    card = (DatCalcSkillCard*)datGetSkillCardRecord((s16)skills[best]);
+    card = (DatCalcConsumable*)datGetConsumableRecord((s16)skills[best]);
     cardSkill = card->skillId;
     datPreviewPcSkillEffect(ev->pcId, ev->pcId, cardSkill, 1, &heal, &sp, &status);
     heal += hp;
     if (heal <= maxHp * 0x50 / 100 && healingCount != 0)
-        pbUseSkillCard(persona, persona, healing[0]);
+        pbUseConsumable(persona, persona, healing[0]);
     else
-        pbUseSkillCard(persona, persona, other[best]);
+        pbUseConsumable(persona, persona, other[best]);
 }
 #pragma pop

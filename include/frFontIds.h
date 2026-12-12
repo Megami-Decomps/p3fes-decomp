@@ -40,7 +40,7 @@ typedef enum FrFontEffect
 #define FRFONT_ALIGN_RIGHT    0x02       /* _frFontEx.c: x -= width */
 #define FRFONT_ALIGN_BOTTOM   0x04       /* _frFontEx.c: y -= frFontGetHeight(fontId) */
 #define FRFONT_ALIGN_CENTER_X 0x08       /* _frFontEx.c: x -= width / 2 (takes precedence over right) */
-#define FRFONT_ALIGN_MIDDLE   0x10       /* medium: _frFontEx.c: y -= 0.3 * height (only when bit 4 is clear); callers pass 0x10 and 0x18 */
+#define FRFONT_ALIGN_UP_30_PERCENT_HEIGHT   0x10       /* medium: _frFontEx.c: y -= 0.3 * height (only when bit 4 is clear); callers pass 0x10 and 0x18 */
 
 /* A message tag as the text stream and the line commands carry it: the high byte is 0xf0 | the number of two-byte argument units (the tag byte itself counts as one), the low
  * byte is the tag command (frFontBuildText: token = (token << 8) | next byte; command = (u8)token). */
@@ -77,19 +77,19 @@ typedef enum FrFontTag
     FRFONT_TAG_NEW_LINE                        = 0x0f, /* medium: handler itfMesCmdNewLine */
     FRFONT_TAG_HIDE_LABEL                      = 0x10, /* handler itfMesCmdHideLabel */
     FRFONT_TAG_END_OR_NEW_LINE                 = 0x11, /* low: handler itfMesCmdEndOrNewLine */
-    FRFONT_TAG_SET_REVEAL_SPEED_AND_STEP       = 0x12, /* medium: handler itfMesCmdSetRevealSpeedAndStep */
+    FRFONT_TAG_SET_REVEAL_SPEED_AND_STEP       = 0x12, /* medium: handler itfMesCmdSetRevealSpeedAndThreshold */
     FRFONT_TAG_PLAY_EVENT_VOICE                = 0x13, /* handler itfMesCmdPlayEventVoice */
     FRFONT_TAG_WAIT_FRAMES                     = 0x14, /* handler itfMesCmdWaitFrames */
-    FRFONT_TAG_WAIT_VOICE_END                  = 0x15, /* medium: handler itfMesCmdWaitVoiceEnd */
+    FRFONT_TAG_WAIT_VOICE_END                  = 0x15, /* medium: handler itfMesCmdWaitVoiceThenFrames */
     FRFONT_TAG_STORE_TWO_ARGUMENTS             = 0x16, /* low: handler itfMesCmdStoreTwoArguments */
     FRFONT_TAG_MARK_PENDING                    = 0x17, /* low: handler itfMesCmdMarkPendingCommand */
-    FRFONT_TAG_PAUSE_FRAMES                    = 0x18, /* medium: handler itfMesCmdPauseFrames */
-    FRFONT_TAG_INSERT_VARIABLE_WITH_ICON       = 0x19, /* medium: handler itfMesCmdInsertVariableWithIcon */
+    FRFONT_TAG_PAUSE_FRAMES                    = 0x18, /* medium: handler itfMesCmdPause20Frames */
+    FRFONT_TAG_INSERT_VARIABLE_WITH_ICON       = 0x19, /* medium: handler itfMesCmdInsertVariableWithItemIcon */
     FRFONT_TAG_INSERT_ITEM_FROM_VARIABLES      = 0x1a, /* medium: handler itfMesCmdInsertItemFromVariables */
-    FRFONT_TAG_INSERT_VARIABLE_HIGHLIGHTED     = 0x1b, /* medium: handler itfMesCmdInsertVariableHighlighted */
-    FRFONT_TAG_INSERT_VARIABLE_HIGHLIGHTED_ALT = 0x1c, /* medium: handler itfMesCmdInsertVariableHighlightedAlt */
+    FRFONT_TAG_INSERT_VARIABLE_HIGHLIGHTED     = 0x1b, /* medium: handler itfMesCmdInsertVariablePalette3 */
+    FRFONT_TAG_INSERT_VARIABLE_HIGHLIGHTED_ALT = 0x1c, /* medium: handler itfMesCmdInsertVariablePalette3Alt */
     FRFONT_TAG_INSERT_ITEM_NAME                = 0x1d, /* medium: handler itfMesCmdInsertItemName */
-    FRFONT_TAG_INSERT_ITEM_BY_CATEGORY         = 0x1e, /* medium: handler itfMesCmdInsertItemByCategory */
+    FRFONT_TAG_INSERT_ITEM_BY_CATEGORY         = 0x1e, /* medium: handler itfMesCmdInsertItemWithCategoryIcon */
     FRFONT_TAG_REQUEST_BUST                    = 0x1f, /* medium: handler itfMesCmdRequestBust */
     FRFONT_TAG_CLOSE_BUSTS                     = 0x20, /* medium: handler itfMesCmdCloseBusts */
     FRFONT_TAG_IGNORED_21                      = 0x21, /* handler itfMesCmdNoop21 */
@@ -107,7 +107,7 @@ typedef enum FrFontTag
     FRFONT_TAG_SET_FAREWELL_VARIANT            = 0x2d, /* medium: handler itfMesCmdSetFarewellVariant */
     FRFONT_TAG_INSERT_CLUB_NAME                = 0x2e, /* handler itfMesCmdInsertClubName */
     FRFONT_TAG_SET_LABEL_TEXT                  = 0x2f, /* handler itfMesCmdSetLabelText */
-    FRFONT_TAG_ADD_ITEM                        = 0x30, /* medium: handler itfMesCmdAddItem */
+    FRFONT_TAG_ADD_ITEM                        = 0x30, /* medium: handler itfMesCmdAddItemCount */
     FRFONT_TAG_END_MESSAGE_HIDE_LABEL          = 0x31, /* handler itfMesCmdEndMessageHideLabel */
     FRFONT_TAG_SET_FLAG                        = 0x32, /* handler itfMesCmdSetFlag */
     FRFONT_TAG_CLEAR_FLAG                      = 0x33, /* handler itfMesCmdClearFlag */
@@ -116,25 +116,25 @@ typedef enum FrFontTag
     FRFONT_TAG_IGNORED_36                      = 0x36, /* handler itfMesCmdNoop36 */
     FRFONT_TAG_INSERT_CURRENT_MONTH            = 0x37, /* handler itfMesCmdInsertCurrentMonth */
     FRFONT_TAG_INSERT_CURRENT_DAY              = 0x38, /* handler itfMesCmdInsertCurrentDay */
-    FRFONT_TAG_SET_LINK_REVERSED               = 0x39, /* medium: handler itfMesCmdSetLinkReversed */
-    FRFONT_TAG_CLEAR_LINK_REVERSED             = 0x3a, /* medium: handler itfMesCmdClearLinkReversed */
+    FRFONT_TAG_SET_LINK_REVERSED               = 0x39, /* medium: handler itfMesCmdSetActiveLinkReversed */
+    FRFONT_TAG_CLEAR_LINK_REVERSED             = 0x3a, /* medium: handler itfMesCmdClearActiveLinkReversed */
     FRFONT_TAG_INSERT_WEEKDAY                  = 0x3b, /* handler itfMesCmdInsertWeekday */
     FRFONT_TAG_SET_RESOURCE_MOTION             = 0x3c, /* handler itfMesCmdSetResourceMotion */
-    FRFONT_TAG_INSERT_SKILL_ELEMENT_ICON       = 0x3d, /* medium: handler itfMesCmdInsertSkillElementIcon */
+    FRFONT_TAG_INSERT_SKILL_ELEMENT_ICON       = 0x3d, /* medium: handler itfMesCmdInsertSkillAttributeGlyph */
     FRFONT_TAG_INSERT_LINK_TITLE               = 0x3e, /* handler itfMesCmdInsertLinkTitle */
     FRFONT_TAG_SET_DEFAULT_REVEAL_SPEED        = 0x3f, /* handler itfMesCmdSetDefaultRevealSpeed */
     FRFONT_TAG_HIDE_CHOICE_IF                  = 0x40, /* handler itfMesCmdHideChoiceIf */
     FRFONT_TAG_CHOICE_ACTION                   = 0x41, /* handler itfMesCmdChoiceAction */
     FRFONT_TAG_SET_LAYOUT_ARGS_01              = 0x42, /* handler frTagTableReadArguments01 */
     FRFONT_TAG_SET_LAYOUT_ARGS_23              = 0x43, /* handler frTagTableReadArguments23 */
-    FRFONT_TAG_SET_LINK_BROKEN                 = 0x44, /* medium: handler itfMesCmdSetLinkBroken */
-    FRFONT_TAG_CLEAR_LINK_BROKEN               = 0x45, /* medium: handler itfMesCmdClearLinkBroken */
+    FRFONT_TAG_SET_LINK_BROKEN                 = 0x44, /* medium: handler itfMesCmdSetActiveLinkBroken */
+    FRFONT_TAG_CLEAR_LINK_BROKEN               = 0x45, /* medium: handler itfMesCmdClearActiveLinkBroken */
     FRFONT_TAG_AUTO_ADVANCE_FRAMES             = 0x46, /* medium: handler itfMesCmdAutoAdvanceFrames */
     FRFONT_TAG_AUTO_ADVANCE_AFTER_VOICE        = 0x47, /* medium: handler itfMesCmdAutoAdvanceAfterVoice */
     FRFONT_TAG_PLAY_VOICE                      = 0x48, /* handler itfMesCmdPlayVoice */
     FRFONT_TAG_PLAY_VOICE_BANK                 = 0x49, /* handler itfMesCmdPlayVoiceBank */
-    FRFONT_TAG_PLAY_VOICE_UNCONDITIONAL        = 0x4a, /* medium: handler itfMesCmdPlayVoiceUnconditional */
-    FRFONT_TAG_PLAY_VOICE_BANK_UNCONDITIONAL   = 0x4b /* medium: handler itfMesCmdPlayVoiceBankUnconditional */
+    FRFONT_TAG_PLAY_VOICE_UNCONDITIONAL        = 0x4a, /* medium: handler itfMesCmdPlayVoiceIgnoreGlyphMute */
+    FRFONT_TAG_PLAY_VOICE_BANK_UNCONDITIONAL   = 0x4b /* medium: handler itfMesCmdPlayVoiceBankIgnoreGlyphMute */
 } FrFontTag;
 
 /* First argument of FRFONT_TAG_HIDE_CHOICE_IF (itfMesCmdHideChoiceIf).

@@ -34,13 +34,12 @@ typedef struct {
     RwV3d scale;
 } SflCardDrawFrame;
 void sflCardDestroyNode(SflCardNode *node);
-void FUN_00258140(void);
+void sflCardStartReturnAnim(void);
 void sflCardShuffleCards(void);
 void sflCardReleaseStreams(void);
 extern void gcResReleasePersonaCardTexture(u16 personaId);
 extern void func_0024f410(void *pose);
-// Provisional name: 'origin' = the member name; the value looks like an up axis
-extern u64 sSflCardDrawFrameOriginInit[];
+extern u64 sSflCardRotationAxisXY[];
 extern f32 DAT_0068eab8[];
 
 extern void pscModelSetPersonaSpriteId(PscModel* work, u16 value);
@@ -65,7 +64,6 @@ typedef struct RtQuat RtQuat;
 #define BP_TEX_GLOBAL gSflCard
 extern void gcResRequestPersonaCardTexture(u16 value);
 extern void gcPoseGetPosition(void* pose, RwV3d* output);
-extern void func_0020cc80(void* panel, u8* color);
 extern void mdlEffectFlushInLayer(void* effect, u32 layer);
 extern f32 sinf(f32 value);
 extern f32 cosf(f32 value);
@@ -176,8 +174,8 @@ SflCardNode* sflCardAddSuitNode(u32 suit, u32 rank)
     }
     node->flags |= SFL_NODE_ALLOCATED;
     node->header.type = SFL_CARD_SUIT;
-    node->header.data.blank.majorId = suit;
-    node->header.data.blank.minorId = rank;
+    node->header.data.suitCard.suit = suit;
+    node->header.data.suitCard.rank = rank;
     node->index = work->nodeCount;
     work->nodeCount++;
     return node;
@@ -209,7 +207,7 @@ SflCardNode* sflCardAddPersonaNode(u16 personaId)
     }
     node->flags |= SFL_NODE_ALLOCATED;
     node->header.type = SFL_CARD_PERSONA;
-    node->header.data.card.id = personaId;
+    node->header.data.personaCard.id = personaId;
     node->index = work->nodeCount;
     work->nodeCount++;
     return node;
@@ -304,7 +302,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = work->nodeCount - 1;
                     sflCursorChangeSelection(work->selectedIndex);
                 }
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             }
             else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT))
             {
@@ -322,7 +320,7 @@ void sflCardUpdate(void)
                     work->selectedIndex = 0;
                     sflCursorChangeSelection(0);
                 }
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
             }
         }
         else if (work->flags & SFL_CARD_FLAG_SHUFFLING)
@@ -339,13 +337,13 @@ void sflCardUpdate(void)
                         if ((s32)work->shuffleStep >= (s32)(work->shuffleOrder[i] * work->shuffleDelay))
                         {
                             printf("%d  i%d c%d\n", i, work->shuffleOrder[i], work->shuffleStep);
-                            sflCardCollectLeafPos(node, panels, &panelCount);
+                            sflCardCollectLeafPanels(node, panels, &panelCount);
                             sflCardBuildPosition(&position, i, panels[0], work->nodeCount);
                             position.y += 200.0f;
                             gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
                             node->flags |= SFL_NODE_MOTION_PENDING;
                             node->flags |= SFL_NODE_SHUFFLE_OFFSET;
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
+                            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
                         }
                     }
                 }
@@ -370,7 +368,7 @@ void sflCardUpdate(void)
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
                         node = sflCardFindNodeByIndex(i);
-                        sflCardCollectLeafPos(node, panels, &panelCount);
+                        sflCardCollectLeafPanels(node, panels, &panelCount);
                         sflCardBuildPosition(&position, i, panels[0], work->nodeCount);
                         position.y += 400.0f;
                         gcPoseSetPosition(&node->posTarget, &position);
@@ -386,7 +384,7 @@ void sflCardUpdate(void)
                     node = sflCardFindNodeByIndex(i);
                     if (!(~node->flags & 0x40) && (s32)work->shuffleStep >= i * 3)
                     {
-                        sflCardCollectLeafPos(node, panels, &panelCount);
+                        sflCardCollectLeafPanels(node, panels, &panelCount);
                         sflCardBuildPosition(&position, i, panels[0], work->nodeCount);
                         gcPoseStartEaseOutTranslation(&node->posTarget, &position, 0xa);
                         node->flags |= SFL_NODE_MOTION_PENDING;
@@ -397,7 +395,7 @@ void sflCardUpdate(void)
                 {
                     if ((s32)work->shuffleStep == i * 3 + 6)
                     {
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
+                        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
                     }
                 }
                 for (i = 0; i < (s32)work->nodeCount; i++)
@@ -530,7 +528,7 @@ void sflCardUpdate(void)
                 break;
             }
         }
-        total = sflCardGetNodeCount();
+        total = sflCardCountRootNodes();
         for (i = 0; i < total; i++)
         {
             sflCardUpdateNode(sflCardFindNodeByIndex(i));
@@ -542,7 +540,7 @@ void sflCardUpdate(void)
             case SFL_CARD_STATE_IDLE:
                 for (i = 0; i < (s32)work->nodeCount; i++)
                 {
-                    if (gcPoseIsMoving(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
+                    if (gcPoseIsRotating(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                     {
                         break;
                     }
@@ -557,7 +555,7 @@ void sflCardUpdate(void)
                 switch (work->subState)
                 {
                 case 0:
-                    if (gcPoseIsMoving(&sflCardFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
+                    if (gcPoseIsRotating(&sflCardFindNodeByIndex(work->selectedIndex)->rotMotion) == 0)
                     {
                         for (i = 0; i < (s32)work->nodeCount; i++)
                         {
@@ -578,7 +576,7 @@ void sflCardUpdate(void)
                 case 1:
                     for (i = 0; i < (s32)work->nodeCount; i++)
                     {
-                        if (i != (s32)work->selectedIndex && gcPoseIsMoving(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
+                        if (i != (s32)work->selectedIndex && gcPoseIsRotating(&sflCardFindNodeByIndex(i)->rotMotion) != 0)
                         {
                             break;
                         }
@@ -593,7 +591,7 @@ void sflCardUpdate(void)
                         gcPoseStartLinearTranslation(&node->posTarget, &position, 0xa);
                         if (~work->flags & 0x2000)
                         {
-                            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_REVEAL_MOVE);
+                            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_REVEAL_MOVE);
                         }
                         work->timer = 0;
                         work->subState = 2;
@@ -643,7 +641,7 @@ void sflCardDraw(void)
     if ((~gSflCard->flags & 1) == 0)
     {
         camera = &RwFrameGetLTM(((RwObject*)kwlnGetMainCamera())->parent)->pos;
-        total = sflCardGetNodeCount();
+        total = sflCardCountRootNodes();
         count = 0;
         for (i = 0; i < total; i++)
         {
@@ -685,7 +683,7 @@ void sflCardDraw(void)
         }
         for (i = 0; i < count; i++)
         {
-            sflCardCollectLeafPos(ordered[i], panels, &panelCount);
+            sflCardCollectLeafPanels(ordered[i], panels, &panelCount);
             for (j = 0; j < panelCount; j++)
             {
                 pscModelDraw(panels[j]);
@@ -725,10 +723,10 @@ void sflCardRequestNodeTextures(void)
             switch (node->header.type)
             {
             case SFL_CARD_PERSONA:
-                gcResRequestPersonaCardTexture(node->header.data.card.id);
+                gcResRequestPersonaCardTexture(node->header.data.personaCard.id);
                 break;
             case SFL_CARD_SUIT:
-                gcResRequestSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
+                gcResRequestSuitCardTexture(node->header.data.suitCard.suit, node->header.data.suitCard.rank);
                 break;
             }
         }
@@ -799,7 +797,7 @@ void sflCardEndRender(void)
 s32 sflCardGetRootCount(void)
 {
     K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
-    return sflCardGetNodeCount();
+    return sflCardCountRootNodes();
 }
 
 // FUN_00255170
@@ -893,8 +891,8 @@ inline SflCardNode* sflCardFindNodeByIndex(u32 index)
 }
 
 /* measured: same as sflCardFindNodeByIndex, kept `inline` for the callers below this point. */
-// FUN_002554F0 sflCardGetNodeCount
-inline s32 sflCardGetNodeCount(void)
+// FUN_002554F0 sflCardCountRootNodes
+inline s32 sflCardCountRootNodes(void)
 {
     s32 count;
     SflCardNode* node;
@@ -1000,7 +998,7 @@ void sflCardRemoveNodeAt(s32 index)
     targetIndex = work->rootCount - 1 - index;
     node = work->rootNodes[targetIndex];
     K_ASSERT((~node->flags & 2) != 0, 0x4cf);
-    count = sflCardGetNodeCount();
+    count = sflCardCountRootNodes();
     K_ASSERT(count <= 6, 0x4d2);
     for (k = 0; k < count; k++)
     {
@@ -1092,7 +1090,7 @@ void sflCardShuffleNodes(void)
         work->shuffleOrder[first] = work->shuffleOrder[second];
         work->shuffleOrder[second] = tmp;
     }
-    nodeCount = sflCardGetNodeCount();
+    nodeCount = sflCardCountRootNodes();
     for (i = 0; i < (s32)work->nodeCount; i++)
     {
         if (work->shuffleOrder[i] == 0)
@@ -1101,11 +1099,11 @@ void sflCardShuffleNodes(void)
         }
     }
     node = sflCardFindNodeByIndex(i);
-    sflCardCollectLeafPos(node, panels, &leafCount);
+    sflCardCollectLeafPanels(node, panels, &leafCount);
     sflCardBuildPosition(&position, i, panels[0], nodeCount);
     position.y += 200.0f;
     gcPoseStartEaseInTranslation(&node->posTarget, &position, work->shuffleDuration);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
     node->flags |= SFL_NODE_MOTION_PENDING;
     node->flags |= SFL_NODE_SHUFFLE_OFFSET;
     work->shuffleStep = 0;
@@ -1184,8 +1182,8 @@ SflCardNode* sflCardGetCurrentNode(void)
     return result;
 }
 
-// FUN_00256110 sflCardFindNodeById
-SflCardNode* sflCardFindNodeById(u32 id)
+// FUN_00256110 sflCardFindRootByIndex
+SflCardNode* sflCardFindRootByIndex(u32 id)
 {
     SflCardNode* node;
     SflCardNode* result;
@@ -1219,7 +1217,7 @@ u32 sflCardIsCursed(const SflCardNode *node)
 
 /* Recovered battle-misc harvest: 0x00253600-0x00258140 */
 // FUN_002561E0
-void sflCardApplyGlobalAlpha(f32 amount, void* node)
+void sflCardTintLeafPanelsPink(f32 amount, void* node)
 {
     RwRGBA rgba;
     RwRGBA color = { 255, 153, 185, 255 };
@@ -1231,7 +1229,7 @@ void sflCardApplyGlobalAlpha(f32 amount, void* node)
     rgba.g = (u8)(((s32)color.g - 0xff) * amount + 255.0f);
     rgba.b = (u8)(((s32)color.b - 0xff) * amount + 255.0f);
     rgba.a = (u8)(((s32)color.a - 0xff) * amount + 255.0f);
-    sflCardCollectLeafPos(node, panels, &count);
+    sflCardCollectLeafPanels(node, panels, &count);
     for (i = 0; i < count; i++)
     {
         pscPanelSetColor(panels[i], &rgba);
@@ -1485,7 +1483,7 @@ void sflCardUpdateNode(SflCardNode* node)
 {
     s32 childCount;
     s32 leafCount;
-    u8 leafColor[4];
+    RwRGBA leafColor;
     RwRGBA color;
     s32 rootCount;
     RwV3d position;
@@ -1683,11 +1681,11 @@ void sflCardUpdateNode(SflCardNode* node)
         {
             sinf(3.1415927f * (2.0f * ((f32)node->fadeTimer / 90.0f)));
         }
-        leafColor[0] = 0xff;
-        leafColor[1] = 0xff;
-        leafColor[2] = 0xff;
-        leafColor[3] = (u8)(255.0f * globalAlpha * leafAlpha);
-        func_0020cc80(&leaf->panel, leafColor);
+        leafColor.r = 0xff;
+        leafColor.g = 0xff;
+        leafColor.b = 0xff;
+        leafColor.a = (u8)(255.0f * globalAlpha * leafAlpha);
+        pscPanelSetColor(&leaf->panel, &leafColor);
         if (node->flags & SFL_NODE_CURSED)
         {
             pscModelSetSuitSpriteScale(&leaf->panel, 1.0f);
@@ -1698,7 +1696,7 @@ void sflCardUpdateNode(SflCardNode* node)
 
 /* measured: retail inlines this earlier-defined callee into sflCardApplyActions (the leaf walk and the panel pointer fill sit in the caller). */
 // FUN_00256F20
-inline void sflCardCollectLeafPos(SflCardNode* node, SflResultPanel** panels, s32* count)
+inline void sflCardCollectLeafPanels(SflCardNode* node, SflResultPanel** panels, s32* count)
 {
     SflCardNode* children[7];
     s32 childCount;
@@ -1800,15 +1798,15 @@ static inline void sflCardPlayMoveSound(s32 duration)
 {
     if (duration >= 10)
     {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
     }
     else if (duration >= 5)
     {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_MEDIUM);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_MEDIUM);
     }
     else
     {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_SHORT);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_SHORT);
     }
 }
 
@@ -1887,13 +1885,13 @@ void sflCardApplyActions(void)
             list = &action->list;
             firstIndex = list->nodes[0]->index;
             secondIndex = list->nodes[1]->index;
-            sflCardCollectLeafPos(list->nodes[0], panels, &panelCount);
+            sflCardCollectLeafPanels(list->nodes[0], panels, &panelCount);
             sflCardBuildPosition(&position, secondIndex, panels[0], count);
             direction.x = 100.0f * (f32)abs(firstIndex - secondIndex) + 100.0f;
             direction.y = 100.0f * (f32)abs(firstIndex - secondIndex) + 400.0f;
             direction.z = 100.0f * (f32)abs(firstIndex - secondIndex) + 200.0f;
             gcPoseStartDirectedTranslation(&list->nodes[0]->posTarget, &position, action->duration, &direction);
-            sflCardCollectLeafPos(list->nodes[1], panels, &panelCount);
+            sflCardCollectLeafPanels(list->nodes[1], panels, &panelCount);
             sflCardBuildPosition(&position, firstIndex, panels[0], count);
             direction.x = -100.0f - 100.0f * (f32)abs(firstIndex - secondIndex);
             direction.y = -400.0f - 100.0f * (f32)abs(firstIndex - secondIndex);
@@ -1942,13 +1940,13 @@ void sflCardApplyActions(void)
             K_ASSERT(work->rootCount < 6, 0x784);
             work->rootNodes[work->rootCount] = node;
             work->rootCount++;
-            sflCardCollectLeafPos(node, panels, &panelCount);
+            sflCardCollectLeafPanels(node, panels, &panelCount);
             sflCardBuildPosition(&position, node->index, panels[0], count);
             gcPoseSetPosition(&node->posTarget, &position);
             for (j = 0; j < (s32)list->count; j++)
             {
                 child = list->nodes[j];
-                sflCardCollectLeafPos(child, panels, &panelCount);
+                sflCardCollectLeafPanels(child, panels, &panelCount);
                 sflCardBuildPosition(&position, node->index, panels[0], count);
                 gcPoseStartEaseOutTranslation(&child->posTarget, &position, action->duration);
             }
@@ -1973,7 +1971,7 @@ void sflCardApplyActions(void)
             for (j = 0; j < childCount; j++)
             {
                 child = children[j];
-                sflCardCollectLeafPos(child, panels, &panelCount);
+                sflCardCollectLeafPanels(child, panels, &panelCount);
                 sflCardBuildPosition(&position, child->index, panels[0], count);
                 gcPoseStartEaseOutTranslation(&child->posTarget, &position, action->duration);
                 child->animTimer = 0;
@@ -1985,13 +1983,13 @@ void sflCardApplyActions(void)
             break;
         }
     }
-    nodeTotal = sflCardGetNodeCount();
+    nodeTotal = sflCardCountRootNodes();
     for (i = 0; i < nodeTotal; i++)
     {
         node = sflCardFindNodeByIndex(i);
         if ((node->flags & SFL_NODE_MOTION_PENDING) == 0)
         {
-            sflCardCollectLeafPos(node, panels, &panelCount);
+            sflCardCollectLeafPanels(node, panels, &panelCount);
             sflCardBuildPosition(&position, node->index, panels[0], nodeTotal);
             gcPoseStartEaseOutTranslation(&node->posTarget, &position, work->speed);
         }
@@ -2125,14 +2123,14 @@ void sflCardRevealSelectedSilent(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     gSflCard->flags |= SFL_CARD_FLAG_SILENT_REVEAL;
-    FUN_00258140();
+    sflCardStartReturnAnim();
 }
 // FUN_002580e0
 void sflCardRevealSelected(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     gSflCard->flags &= ~(u32)SFL_CARD_FLAG_SILENT_REVEAL;
-    FUN_00258140();
+    sflCardStartReturnAnim();
 }
 
 /* Starts the turn-over of the selected card (12-frame half turn about Y) and puts the card system in state 1, where
@@ -2287,7 +2285,7 @@ void sflCardInitNodePose(SflCardNode *node)
     f32 originZ;
 
 
-    originPair = sSflCardDrawFrameOriginInit[0];
+    originPair = sSflCardRotationAxisXY[0];
     originZ = DAT_0068eab8[0];
     *(u64 *)local.origin = originPair;
     local.origin[2] = originZ;
@@ -2299,18 +2297,18 @@ void sflCardInitNodePose(SflCardNode *node)
         {
         case SFL_CARD_SUIT:
             sflDataSetupFramePanel(&node->panel);
-            pscModelSetSuitSpriteId(&node->panel, node->header.data.blank.majorId, node->header.data.blank.minorId);
+            pscModelSetSuitSpriteId(&node->panel, node->header.data.suitCard.suit, node->header.data.suitCard.rank);
             break;
         case SFL_CARD_PERSONA:
             sflDataSetupLayoutPanel(&node->panel);
-            pscModelSetPersonaSpriteId(&node->panel, node->header.data.card.id);
+            pscModelSetPersonaSpriteId(&node->panel, node->header.data.personaCard.id);
             if ((node->flags & SFL_NODE_LEVEL_LOCKED) != 0)
             {
                 pscModelSetPersonaSpriteLocked(&node->panel);
             }
             if ((node->flags & SFL_NODE_RANGE_CARD_MARK) != 0)
             {
-                pscModelSetPersonaSpriteRange(&node->panel);
+                pscModelMarkPersonaSpriteRangeCard(&node->panel);
             }
             break;
         case SFL_CARD_BLANK:
@@ -2360,7 +2358,7 @@ void sflCardInitNodePose(SflCardNode *node)
     gcPoseSetRandomPositionParams(&node->posRandom, 3.0f, 0x3c, 6.0f);
     gcPoseRegister(&node->posRandom);
     gcPoseStart(&node->posRandom);
-    gcPoseSetCompositePositionMode(&node->posSum);
+    gcPoseSetSumPositionMode(&node->posSum);
     func_002503f0(&node->posSum, 0, &node->posTarget);
     func_002503f0(&node->posSum, 1, &node->posRandom);
     gcPoseRegister(&node->posSum);
@@ -2393,7 +2391,7 @@ void sflCardSkipShuffle(void)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
     work->timer = 0;
     work->cursorIndex = 0;
     work->state = SFL_CARD_STATE_SKIP;
@@ -2523,9 +2521,9 @@ void sflCardShuffleCards(void)
 
         gcPoseStopTranslation(&targetNode->posTarget);
         gcPoseSetPosition(&targetNode->posTarget, &transformed);
-        gcPoseStopMotion(&targetNode->rotMotion);
+        gcPoseStopRotationMotion(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);
-        gcPoseSampleRandomRotation(&targetNode->rotRandom);
+        gcPoseSampleRandomRotationEndpoints(&targetNode->rotRandom);
         gcPoseSetRandomPositionScale(&targetNode->posRandom, 1.0f);
         gcPoseSetRandomRotationScale(&targetNode->rotRandom, 1.0f);
     }
@@ -2593,7 +2591,6 @@ void sflCardExpandRootNode(SflCardNode *node)
  * (nd2145), 204B over. optimization_level 3 measures 2516B/2656
  * (nd1915) and preserves link layout; real repair needs retail frame
  * comparison, ordered helper call census, and the ABS_f32 stub sweep. */
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_00259190
 void sflCardCollectChildNodes(SflCardNode *owner, SflCardNode **outNodes, s32 *outCount)
 {
@@ -2678,10 +2675,10 @@ void sflCardReleaseStreams(void)
         switch (node->header.type)
         {
         case SFL_CARD_PERSONA:
-            gcResReleasePersonaCardTexture(node->header.data.card.id);
+            gcResReleasePersonaCardTexture(node->header.data.personaCard.id);
             break;
         case SFL_CARD_SUIT:
-            gcResReleaseSuitCardTexture(node->header.data.blank.majorId, node->header.data.blank.minorId);
+            gcResReleaseSuitCardTexture(node->header.data.suitCard.suit, node->header.data.suitCard.rank);
             break;
         }
     }
@@ -2701,7 +2698,7 @@ void sflCardStartShuffleSpin(void)
         rng = RpRandom();
         work->shuffleTargetIndex = rng % work->nodeCount;
         gcPoseStartRotation(&work->globalRotPose, &target, 3.1415927f, 9.424778f, 0x5a);
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 2, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_MOVE_LONG);
         work->timer = 0;
         work->flags |= SFL_CARD_FLAG_BUSY;
         work->state = SFL_CARD_STATE_SPIN;
@@ -2709,9 +2706,8 @@ void sflCardStartShuffleSpin(void)
     }
 }
 
-// Provisional name: either it does not draw (state / bookkeeping) or the shots missed it
 // FUN_002595c0
-u32 sflCardIsShuffleSpinning(void)
+u32 sflCardIsLastChanceSpinning(void)
 {
     K_ASSERT(gSflCard != NULL, 0xbc);
     return (gSflCard)->flags & SFL_CARD_FLAG_LAST_CHANCE_SPIN;

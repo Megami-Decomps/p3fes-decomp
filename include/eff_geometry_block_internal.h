@@ -9,10 +9,10 @@ struct RwFrame;
 
 /* Bits in the shared geometry prefix. GeometryCreatePTankBlock sets 1 | 2;
  * GeometryCreateMultiPart sets 1 | 4. Bit 4 gates setting lockedSinceLastInst.
- * EFF_GEOMETRY_KIND_FROM_SOURCE is the PTank overlay of +0x08/+0x0A: the vertexCount half = 0 and the capacity. */
-#define EFF_GEOMETRY_KIND_VISIBLE     1 // Provisional name: writers set it from visibility, but its precise draw-side effect is not established.
-#define EFF_GEOMETRY_KIND_FROM_SOURCE 2 // Provisional name: distinguishes the +0x0A capacity overlay and the PTank clone path; the original flag name is unknown.
-#define EFF_GEOMETRY_KIND_DYNAMIC     4 // Provisional name: controls geometry re-instancing; the precise scope of the dynamic update flag is unconfirmed.
+ * EFF_GEOMETRY_KIND_PTANK is the PTank overlay of +0x08/+0x0A: the vertexCount half = 0 and the capacity. */
+#define EFF_GEOMETRY_KIND_ZTEST_ENABLE     1
+#define EFF_GEOMETRY_KIND_PTANK 2
+#define EFF_GEOMETRY_KIND_MARK_MESH_DIRTY     4
 
 /* GeometryBlockCreate allocates 0x48 bytes; multipart blocks extend this prefix
  * to 0x58. Effect consumers use the low halfwords and pointer forms, while the
@@ -24,7 +24,7 @@ typedef struct EffGeometryBlock {
     s32 flags; /* +0x04 */
     union { /* tagged: kind */
         struct { s16 vertexCount; s16 triangleCount; }; /* +0x08: blocks built from counts */
-        struct { u16 unused0008; u16 capacity; } source;     /* +0x08: EFF_GEOMETRY_KIND_FROM_SOURCE blocks keep the PTank capacity at +0x0A (GeometryCreatePTankBlock stores it, the clone path passes it back) */
+        struct { u16 unused0008; u16 capacity; } source;     /* +0x08: EFF_GEOMETRY_KIND_PTANK blocks keep the PTank capacity at +0x0A (GeometryCreatePTankBlock stores it, the clone path passes it back) */
     };
     struct RwFrame *frame; /* +0x0C */
     struct RpAtomic *atomic; /* +0x10 */

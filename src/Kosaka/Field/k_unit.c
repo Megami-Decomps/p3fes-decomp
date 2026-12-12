@@ -124,7 +124,7 @@ typedef struct FldUnitNode
     } \
     else \
     { \
-        mdlLookAtDisableTarget(model); \
+        mdlLookAtRequestReturnToPose(model); \
     }
 
 #pragma opt_loop_invariants off
@@ -150,7 +150,7 @@ void K_FldUnit_ResetPcModelSlots(void)
 
     for (i = 0; i < FLDUNIT_PC_MAX; i++)
     {
-        gFldUnitsPc[i].ownsModel = 1;
+        gFldUnitsPc[i].freeModelOnDestroy = 1;
         gFldUnitsPcMdl[i].mdl = NULL;
         gFldUnitsPcMdl[i].type = 0;
         gFldUnitsPcMdl[i].id = 0;
@@ -480,7 +480,7 @@ s32 K_FldUnit_SetupPcUnits(void)
             }
             for (j = 0; j < 5; j++)
             {
-                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[i].mdl, (u16)j) == 0)
+                if (mdlPollAttachedWpnReady(gFldUnitsPc[i].mdl, (u16)j) == 0)
                 {
                     return 0;
                 }
@@ -973,7 +973,7 @@ void K_FldUnit_Destroy(FldUnit* unit)
 
     if (unit->mdl != NULL)
     {
-        if (unit->charId == 0 || unit->ownsModel == 1)
+        if (unit->charId == 0 || unit->freeModelOnDestroy == 1)
         {
             K_Misc_CreateDelayMdlFreeTask(unit->mdl);
         }
@@ -1107,7 +1107,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
         unit->genusBase = &datUnitCreatePc(PC_HERO)->base;
         unit->mdl = K_FldUnit_LoadPcModel(1);
         unit->charId = 1;
-        unit->ownsModel = 0;
+        unit->freeModelOnDestroy = 0;
         unit->aiLevel = datPersonaGetLevelByPcId(PC_HERO);
         unit->lastLevel = datGetLevel(PC_HERO);
         unit->iconTask = (KwlnTask*)K_Support_CreateFieldIconDrawTask(0, 0, KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11);
@@ -1146,7 +1146,7 @@ void K_FldUnit_CreatePcUnits(u16 entryId)
                 unit->genusBase = &datUnitCreatePc(id)->base;
                 unit->mdl = K_FldUnit_LoadPcModel(id);
                 unit->charId = id;
-                unit->ownsModel = 0;
+                unit->freeModelOnDestroy = 0;
                 unit->aiLevel = datPersonaGetLevelByPcId(id);
                 if (id == 1)
                 {
@@ -1703,7 +1703,7 @@ void K_FldUnit_ShowPcModels(void)
 /* measured: K_FldUnit_ArePcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 /* 1 unless an active party unit still has a live task in unk_17c; finished markers are cleared. */
-// Provisional name: the field markerTask is a 'Sprite/effect task marker' and nothing in the recovered code stores a task there: 'Fades' is a guess
+// Provisional name: no nonzero PC-side assignment identifies a marker
 // FUN_001d1a90
 u32 K_FldUnit_ArePcMarkerTasksDone(void)
 {
@@ -1781,7 +1781,7 @@ void K_FldUnit_ShowEcModels(void)
 /* measured: K_FldUnit_AreEcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
 /* The same for the enemy units. */
-// Provisional name: the enemy-unit twin: same remark
+// Provisional name: enemy polling does not establish marker task identity
 // FUN_001d1ce0
 u32 K_FldUnit_AreEcMarkerTasksDone(void)
 {
@@ -1923,13 +1923,13 @@ void K_FldObject_PlaceFloorObjects(void)
             }
             else
             {
-                if (work->variant == 0)
+                if (work->equipmentEffectOverride == 0)
                 {
                     datCreateEquipmentRolled(spawnId, &object->equipment);
                 }
                 else
                 {
-                    datCreateEquipmentWithRank(spawnId, 2, work->variant, &object->equipment);
+                    datCreateEquipmentWithRank(spawnId, 2, work->equipmentEffectOverride, &object->equipment);
                 }
             }
         }
@@ -2393,7 +2393,7 @@ static inline s32 K_FldUnit_LoadEcModels(void)
  * seconds), clears the enemy count, spawns the floor's enemies (count doubled and capped at 18 for the floor effects
  * 1 / 3, none for 2; the limit is shortened to 2 s per occupied cell for effects 1 / 2 / 3) ; state 1 waits for their
  * models to load and refiles the event grid; state 2 refills to the floor's minimum and, once elapsed / 30 passes the
- * limit, creates the Reaper (FLG_REAPER_SPAWNED). Returns early in the Kyoto hot spring or while paused / halted. */
+ * limit, attempts to create the Reaper (FLG_REAPER_TIMED_SPAWN_ATTEMPTED; the creator can return NULL). Returns early in the Kyoto hot spring or while paused / halted. */
 // FUN_001d32a0
 void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
 {
@@ -2495,13 +2495,13 @@ void* K_FldUnit_UpdateEnemyPopSchedulerTask(KwlnTask* task)
         {
             work->state = 1;
         }
-        if (work->limit < work->elapsed / 30 && work->limit != 0 && work->spawned == 0)
+        if (work->limit < work->elapsed / 30 && work->limit != 0 && work->spawnAttempts == 0)
         {
             RwV3d pos = Y_StParts_FindReaperSpawnPos();
 
             K_FldUnit_CreateReaper(1, &pos);
-            datSetFlag(FLG_REAPER_SPAWNED, 1);
-            work->spawned++;
+            datSetFlag(FLG_REAPER_TIMED_SPAWN_ATTEMPTED, 1);
+            work->spawnAttempts++;
             work->state = 1;
         }
         else
@@ -2534,7 +2534,7 @@ KwlnTask* K_FldUnit_CreateEnemyPopSchedulerTask(KwlnTask* parent)
     }
     task = (KwlnTask*)kwlnTaskCreateWithAutoPriority(parent, KWLN_PRIO_GAME_ROOT_BASE, sEnemyPopSchedulerTaskName,
                                     K_FldUnit_UpdateEnemyPopSchedulerTask, K_FldUnit_DestroyEnemyPopSchedulerTask, work);
-    datSetFlag(FLG_REAPER_SPAWNED, 0);
+    datSetFlag(FLG_REAPER_TIMED_SPAWN_ATTEMPTED, 0);
     return task;
 }
 
@@ -2673,7 +2673,7 @@ void K_FldUnit_SummonReaperNow(KwlnTask* task)
     spawnPos.y = y;
     spawnPos.z = z;
     K_FldUnit_CreateReaper(1, spawnPosPtr);
-    work->spawned++;
+    work->spawnAttempts++;
     work->state = 1;
 }
 #pragma pop

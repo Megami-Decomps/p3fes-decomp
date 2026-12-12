@@ -494,7 +494,6 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
 }
 #pragma opt_loop_invariants reset
 /* Draws a bar of three quads whose left and right end strips fade from transparent to the colour's alpha. */
-// Provisional name: role read from the body and callers (Draws a horizontal bar made of three quads whose end strips fade out ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4D10
 void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
 {
@@ -530,7 +529,7 @@ void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edg
   positions[6] = positions[6] + inner;
   fmGslContDrawGouraudQuad(positions, colors, &sGouraudQuadPositionIndices, sFadeBarRightColorIndices, frameColor, mode);
 }
-// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its textured ...), no retail string names it, never executed in the 96 traced runs
+// Provisional name: frame rendering is inferred solely from arguments to an empty function
 // FUN_003B4E90
 
 
@@ -544,7 +543,6 @@ void fmGslContDrawTexturedPieceNoop(void* rect, const void* resource, const void
   return;
 
 }
-// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its tiled edge ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EA0
 
 
@@ -557,7 +555,6 @@ void fmGslContDrawTiledEdgeNoop(void* bounds, void* a, void* b, u32 color, u32 e
   return;
 
 }
-// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its grid of ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EB0
 
 
@@ -570,7 +567,6 @@ void fmGslContDrawQuadGridNoop(void* rect, void* a, void* b, void* c, u32 d, u32
   return;
 
 }
-// Provisional name: role read from the body and callers (Empty function where the message-window frame draws its side quads ...), no retail string names it, never executed in the 96 traced runs
 // FUN_003B4EC0
 
 
@@ -583,7 +579,6 @@ void fmGslContDrawQuadSidesNoop(void* rect, void* a, void* b, void* c, u32 d, u3
   return;
 
 }
-// Provisional name: The original distinction of the arguments 2 and 0 is unknown
 // FUN_003B4ED0
 
 

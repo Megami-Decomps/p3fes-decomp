@@ -98,7 +98,7 @@ struct BtlMotionRate {
     s16 frameCount;
     s16 rate;
     s16 holdFrames;
-    s16 reachOffset; // Provisional name: the name is inherited from BtlUnitAnimInfo.reachOffset, which has one reader and is itself MEDIUM
+    s16 reachOffset; // Provisional name: the correspondence to BtlUnitAnimInfo.reachOffset is by layout position only, not an actual use of BtlMotionRate
     s16 blendFrames;
 };
 typedef struct BtlMotionRate BtlMotionRate;

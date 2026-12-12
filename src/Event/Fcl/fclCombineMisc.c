@@ -4,7 +4,6 @@
 
 
 
-u32 datGetScenarioMode(void);
 #include "rw/rprandom.h"
 #include "pcId.h"
 #include "GameIds/personaIds.h"
@@ -749,7 +748,7 @@ u32 fclCombineIsResultAllowed(u32 personaId)
     return result;
 }
 
-/* The persona id parameters of this and fclCombineInParty are int: fclCombinePickResultAbove/fclCombinePickResultBelow pass their u16 counter, and
+/* The persona id parameters of this and fclCombineIsExcludedId are int: fclCombinePickAtOrAboveWithTopFallback/fclCombinePickAtOrBelowWithTopFallback pass their u16 counter, and
  * retail shares the loop test's widening with these arguments while the table row index widens separately (F.15:
  * the conversion type is part of the CSE key; with u32 parameters the row index and the arguments shared one, 7 edits each). */
 static inline u32 fclCombineResultAllowed(s32 personaId)
@@ -973,12 +972,12 @@ u32 fclCombineFuseNormal(DatPersonaWork *result, u16 firstId, u16 secondId)
     level = (gPersonaTable[firstId].baseLevel + gPersonaTable[secondId].baseLevel) / 2 + 1;
     if (resultArcana == gPersonaTable[firstId].arcana &&
         resultArcana == gPersonaTable[secondId].arcana) {
-        resultId = fclCombinePickResultBelow(resultArcana, level, ingredientIds);
+        resultId = fclCombinePickAtOrBelowWithTopFallback(resultArcana, level, ingredientIds);
         if (resultId == 0) {
             return FCL_FUSE_NONE;
         }
     } else {
-        resultId = fclCombinePickResultAbove(resultArcana, level, ingredientIds);
+        resultId = fclCombinePickAtOrAboveWithTopFallback(resultArcana, level, ingredientIds);
         if (resultId == 0) {
             return FCL_FUSE_NONE;
         }
@@ -1023,7 +1022,7 @@ u32 fclCombineFuseTriangle(DatPersonaWork *persona, DatPersonaWork *first, DatPe
     inputs[2] = thirdId;
     level = (gPersonaTable[thirdId].baseLevel +
              (gPersonaTable[firstId].baseLevel + gPersonaTable[secondId].baseLevel)) / 3 + 5;
-    result = fclCombinePickResultAbove(arcana, level, inputs);
+    result = fclCombinePickAtOrAboveWithTopFallback(arcana, level, inputs);
     if (result == 0) {
         return FCL_FUSE_NONE;
     }
@@ -1191,7 +1190,6 @@ u32 fclCombineRollAccident(s32 accidentMode)
 /* Carry nonzero inherited entries absent from the accident/Wild Card replacement. A full destination can
  * return early, before rebuilding the inherited slots. Callers ignore the return and still copy bonusStats
  * and stats3, not naturalStats. */
-// Provisional name: never executed: only fusion accidents and Wild Cards call it | runev1 run, still open: what it does when reached
 // FUN_003D6E60
 s32 fclCombineCarryInheritedSkills(FclCombineResult* result, FclCombineResult* source)
 {
@@ -1264,7 +1262,7 @@ u32 fclCombineMakeAccidentPersona(FclCombineResult *output, FclCombineResult *ba
             } else if (target > 99) {
                 target = 99;
             }
-            personaId = fclCombinePickResultAbove(arcana, target, party);
+            personaId = fclCombinePickAtOrAboveWithTopFallback(arcana, target, party);
         } while (datPersonaGetHeroPersonaById(personaId) != 0);
     } while (base->persona.id == (u32)personaId);
     if ((u32)personaId == 0) {
@@ -1299,7 +1297,7 @@ u32 fclCombineMakeWildCard(FclCombineResult* result, FclCombineResult* base, u16
     }
     memset(result, 0, sizeof(FclCombineResult));
     level = datGetLevel(PC_HERO);
-    personaId = fclCombinePickResultBelow(1, level + 3, partyIds);
+    personaId = fclCombinePickAtOrBelowWithTopFallback(1, level + 3, partyIds);
     if (personaId == 0) {
         return 0;
     }
@@ -1353,7 +1351,7 @@ u32 fclCombineRollHeartItem(DatPersonaWork *persona)
         }
         persona->flags |= PERSONA_FLAG_HEART_ITEM;
         if ((RpRandom() % 65535U * 1000) / 65535U >= rate) {
-            persona->flags |= PERSONA_FLAG_HEART_ITEM_ROLLED;
+            persona->flags |= PERSONA_FLAG_HEART_ITEM_GIFT;
         }
     }
     return 0;
@@ -1569,7 +1567,7 @@ static inline s32 fclCombineIsFusable(DatPersonaTableEntry *entry)
 }
 
 /* Twelve zero-padded IDs to exclude, not the entire stock. */
-static inline s32 fclCombineInParty(u16 *ingredientIds, s32 personaId)
+static inline s32 fclCombineIsExcludedId(u16 *ingredientIds, s32 personaId)
 {
     s32 i;
 
@@ -1581,14 +1579,14 @@ static inline s32 fclCombineInParty(u16 *ingredientIds, s32 personaId)
     return 0;
 }
 
-/* measured: opt_loop_invariants on, fclCombinePickResultAbove 64 -> 0 edit instructions. */
+/* measured: opt_loop_invariants on, fclCombinePickAtOrAboveWithTopFallback 64 -> 0 edit instructions. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick the lowest eligible base level >= the threshold, excluding ingredients. Keep the first nonzero ID
  * on ties. Track top before excluding ingredients: if there is no pick and top is strictly below the threshold,
  * the fallback can return an ingredient. */
 // FUN_003D7AC0
-u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *ingredientIds)
+u16 fclCombinePickAtOrAboveWithTopFallback(u8 arcana, u8 level, u16 *ingredientIds)
 {
     u16 i;
     u16 pick = 0;
@@ -1602,7 +1600,7 @@ u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *ingredientIds)
                         top = i;
                     }
                     if (gPersonaTable[i].baseLevel >= level) {
-                        if (fclCombineInParty(ingredientIds, i) == 0) {
+                        if (fclCombineIsExcludedId(ingredientIds, i) == 0) {
                             if (pick == 0 || gPersonaTable[i].baseLevel < gPersonaTable[pick].baseLevel) {
                                 pick = i;
                             }
@@ -1626,14 +1624,14 @@ u16 fclCombinePickResultAbove(u8 arcana, u8 level, u16 *ingredientIds)
 #pragma opt_loop_invariants reset
 #pragma pop
 
-/* measured: opt_loop_invariants on, fclCombinePickResultBelow 64 -> 0 edit instructions. */
+/* measured: opt_loop_invariants on, fclCombinePickAtOrBelowWithTopFallback 64 -> 0 edit instructions. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick the highest eligible base level <= the threshold, excluding ingredients. Keep the first nonzero ID
  * on ties. As in Above, top is tracked before excluding ingredients: if there is no pick and top is strictly
  * below the threshold, the fallback can return an ingredient. Wild Card also uses this search. */
 // FUN_003D7DA0
-u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *ingredientIds)
+u16 fclCombinePickAtOrBelowWithTopFallback(u8 arcana, u8 level, u16 *ingredientIds)
 {
     u16 i;
     u16 pick = 0;
@@ -1647,7 +1645,7 @@ u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *ingredientIds)
                         top = i;
                     }
                     if (gPersonaTable[i].baseLevel <= level) {
-                        if (fclCombineInParty(ingredientIds, i) == 0) {
+                        if (fclCombineIsExcludedId(ingredientIds, i) == 0) {
                             if (pick == 0 || gPersonaTable[pick].baseLevel < gPersonaTable[i].baseLevel) {
                                 pick = i;
                             }
@@ -2484,8 +2482,8 @@ void fclCombineListBuildRecipeRows(FclList* work)
             count++;
           }
         }
-        fclCombineFuse(&item->resultPreview, spread, personaIds);
-        item->persona = &item->resultPreview;
+        fclCombineFuse(&item->recipeResultPersona, spread, personaIds);
+        item->persona = &item->recipeResultPersona;
       }
       item->panels = fclPanelStreamCreate(work);
     }

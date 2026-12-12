@@ -117,11 +117,10 @@ u32 btlOrderAppendAction2(BtlAction* action)
     *actions = action;
     return 1;
 }
-// Provisional name: runev2 bt2-mono: 6 calls in Monorail fights with oneMoreCount 0 / rageTurnsLeft 0, gBtl->flags bit 0x08 SET, action flags 0x411 / 0x401 / 0x1401 / 0x3401 (INTERRUPT clear): all returned 0 (the action walks home); none of the three skip reasons held
 // FUN_0029a3e0
 u32 btlOrderActionSkipsStartHome(BtlAction* action)
 {
-    if (action->oneMoreCount != 0 || action->rageTurnsLeft != 0)
+    if (action->oneMoreCount != 0 || action->rageActionsLeft != 0)
     {
         return 1;
     }
@@ -131,7 +130,7 @@ u32 btlOrderActionSkipsStartHome(BtlAction* action)
         return 1;
     }
 
-    if ((action->flags & BTLACTION_FLAG_INTERRUPT) == 0 &&
+    if ((action->flags & BTLACTION_FLAG_QUEUED_TURN) == 0 &&
         gBtl->order.queuedActions[BTLORDER_CURRENT] != NULL &&
         gBtl->order.queuedActions[BTLORDER_CURRENT] == action)
     {
@@ -508,10 +507,10 @@ void btlOrderRebuild(void)
 #pragma pop
 static inline void btlOrderFinishActionBody(BtlAction* action)
 {
-    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
+    if ((action->flags & BTLACTION_FLAG_QUEUED_TURN) != 0)
     {
         btlOrderRemoveAction(gBtl->order.queuedActions, BTL_MAXACTIONS, action);
-        action->flags &= ~BTLACTION_FLAG_INTERRUPT;
+        action->flags &= ~BTLACTION_FLAG_QUEUED_TURN;
     }
     else if ((gBtl->flags & BTL_FLAG_UNK08) != 0)
     {
@@ -528,11 +527,10 @@ void btlOrderFinishAction(BtlAction* action)
     btlOrderFinishActionBody(action);
 }
 
-// Provisional name: runev2 (bt2-attack / fnight / mono): 22 calls with BtlAction.flags 0x401 .. 0x449 / 0x19 / 0x419, BTLACTION_FLAG_INTERRUPT (0x4) set in none, so only the else branch (order.flags |= READY, the action stays at the front) ran; every call had oneMoreCount (+0x28) = 1 or 2, i.e. it is the call of btlActionUpdateStateEnd for an actor that has an extra turn (btlAction.c:7065-7070: oneMoreCount / rageTurnsLeft non-zero); the interrupt branch is unwitnessed
 // FUN_0029ac70
-void btlOrderFinishInterruptAction(BtlAction* action)
+void btlOrderFinishExtraTurnStep(BtlAction* action)
 {
-    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
+    if ((action->flags & BTLACTION_FLAG_QUEUED_TURN) != 0)
     {
         btlOrderFinishActionBody(action);
     }
@@ -641,7 +639,7 @@ void btlOrderUpdate(void)
     {
         if (actions[BTLORDER_CURRENT]->currState == BTLACTION_STATE_STANDBY)
         {
-            actions[BTLORDER_CURRENT]->flags |= BTLACTION_FLAG_INTERRUPT;
+            actions[BTLORDER_CURRENT]->flags |= BTLACTION_FLAG_QUEUED_TURN;
             btlActionSetState(actions[BTLORDER_CURRENT],
                               actions[BTLORDER_CURRENT]->queuedState);
             gBtl->order.turnNo++;
@@ -729,5 +727,5 @@ void btlOrderInit()
 // FUN_0029b0c0
 u32 btlOrderIsRegularTurn(BtlAction* action)
 {
-    return !((action->flags & BTLACTION_FLAG_INTERRUPT) != 0);
+    return !((action->flags & BTLACTION_FLAG_QUEUED_TURN) != 0);
 }

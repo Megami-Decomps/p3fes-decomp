@@ -27,13 +27,13 @@ typedef enum
     BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0 = 0x200, // Physical skills select placement category 0 even when unpaired.
     BTL_COMMAND_FLAG_SELECT_CAST_ANIM_24 = 0x400, // Select logical animation 24 instead of 25 during the fusion cast.
     BTL_COMMAND_FLAG_FIXED_CAMERA = 0x4000, // The command is shot from a fixed camera (btlCameraCommandHasFlag4000; the camera scripts of Megidola / Megidolaon / Morning Star / Die for Me switch on it)
-    BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION = 0x4, // Provisional name: Contact wait timing versus formation attachment not confirmed.
-    BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW = 0x10, // Provisional name: Side-view helper names are provisional (name_sources.txt:9996-97); polarity certain, precise shot uncertain.
-    BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW = 0x20, // Provisional name: Shot label rests on provisional camera helpers.
-    BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA = 0x40, // Provisional name: May skip a subset only; endpoints unclear.
-    BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION = 0x100, // Provisional name: May be specific to enemy Death.
-    BTL_COMMAND_FLAG_ALLY_CAST_CAMERA = 0x1000, // Provisional name: Purpose may be fusion-specific.
-    BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION = 0x2000, // Provisional name: Not known which prior packet is intended at every hit.
+    BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION = 0x4,
+    BTL_COMMAND_FLAG_BLOCK_OPTIONAL_SIDE_OR_RAISED_VIEW = 0x10,
+    BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW = 0x20,
+    BTL_COMMAND_FLAG_SKIP_DEFAULT_SKILL_CAMERA = 0x40,
+    BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION = 0x100,
+    BTL_COMMAND_FLAG_FUSION_TARGET_STAGING = 0x1000,
+    BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION = 0x2000,
 } BtlCommandFlag;
 
 /* How long one hit of an attack animation lasts and how long the next waits (two entries per row: first and later hits). */
@@ -54,7 +54,7 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 allowMove);
 typedef enum
 {
     BTLACTION_FLAG_UPDATE_ENABLED = 0x1, // btlActionEnableUpdate / btlActionDisableUpdate
-    BTLACTION_FLAG_INTERRUPT = 0x4, // Provisional name: This bit marks the queued action list; not all of its users are confirmed interrupts.
+    BTLACTION_FLAG_QUEUED_TURN = 0x4,
     BTLACTION_FLAG_ROUNDUP_READY = 0x8, // The all-out attack can be offered at the end of the turn (btlActionUpdateStateReady sets it when a target is knocked down or stumbles)
     BTLACTION_FLAG_STAY_HOME = 0x10, // The actor attacks from its place: btlActionInitStateMoveTarget sets it when the target is already within reach
     BTLACTION_FLAG_ESCAPED = 0x20,   // The unit escaped (btlActionUpdateStateEscape); btlCheckBattleEnd skips the action
@@ -68,7 +68,7 @@ typedef enum
     BTLACTION_ACTIVE_FINISHED = 0x2,   // btlActionUpdateStateExit ends with it: btlActionUpdateAll can unlink the action
     BTLACTION_ACTIVE_IN_BATTLE = 0x8,  // The unit is in the turn order: btlActionCreateWithUnit sets it, an escape or a boss scene that removes the unit clears it
     BTLACTION_ACTIVE_HAS_PERSONA = 0x10, // The unit has its persona unit (btlUnitInitPersona ran): the skill state picks the persona cast from it
-    BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED = 0x40, // Provisional name: May be shared more generally with One More voice requests.
+    BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED = 0x40,
 } BtlActionActiveFlag;
 
 typedef enum
@@ -140,14 +140,14 @@ typedef struct BtlTargetSelection
 typedef struct BtlActionResolution
 {
     u8 resultCount;          // 0x00. Stored result rows, not target count or weapon strikes
-    u8 hitClass;               // 0x01 // Provisional name: hit class versus number of strikes: one reader uses it as the strike loop bound, and resultCount already holds the number of results so the two must not be confused
+    u8 strikeCount;               // 0x01
     u8 resultFlags;          // 0x02
     u8 unkData3b[0x01];
     u16 hitOutcome;          // 0x04. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
     u16 hitKind;             // 0x06. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
-    u32 targetSurvived;              // 0x08. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival // Provisional name: it is set on two result paths of btlTargetCalcActionResults and the exact condition is read, not traced
+    u32 lethalResult;              // 0x08. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival
     s32 repelled;            // 0x0c. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
-    u32 unusableReason;              // 0x10 // Provisional name: runev2 fa1-* and btlTargetCalcActionResults hooks: +0xd8 was 0 in every one of ~160 calls and watcher samples; no unusable skill was chosen in any route
+    u32 skillUnusable;              // 0x10
     s16 messageId;           // 0x14. Banner selector: command text, result or failure row, or skill name (base 0x1000)
     s16 voiceEventId;        // 0x16. BtlSoundEvent for the action, or -1
 } BtlActionResolution;
@@ -164,12 +164,12 @@ struct BtlAction
     u16 state;              // 0x14
     s16 queuedState;         // 0x16. State the action is switched to when the order reaches it in STANDBY (btlOrderUpdate): REINFORCE, ASSIST or ANALYZE queued by the battle timers (btlActionUpdateTurnTimers), ROUNDUP queued by btlActionUpdateStateRoundUpMes
     u16 flags;              // 0x18. See BtlActionFlag
-    u16 activeFlags;              // 0x1a. See BtlActionActiveFlag // Provisional name: 'active' names a multi-purpose flag word whose bits mean different things, so the name is generic rather than precise
+    u16 activeFlags;              // 0x1a. See BtlActionActiveFlag
     u32 stateTimer;          // 0x1c
     u32 turnCount;           // 0x20. Turns the unit has finished (btlActionUpdateStateEnd increments it); the AI conditions TURN and TURN_O compare it, SENSEI needs 0
     s32 idleWeaponAnimTimer; // 0x24
     u8 oneMoreCount;         // 0x28
-    u8 rageTurnsLeft;               // 0x29 // Provisional name: runev2 fa1-*: 0 in all ~270 logged samples while oneMoreCount (+0x28) moved 0 / 1 / 2 / 3: no unit was raged in any route
+    u8 rageActionsLeft;               // 0x29
     s32 pad_002c;              // 0x2c
     BtlUnit* unit;           // 0x30
     u16 idleTurnCount;      // 0x34. Alternates the idle sidestep direction
@@ -178,18 +178,18 @@ struct BtlAction
     BtlTargetSelection selection; // 0x88
     BtlActionResolution resolution; // 0xc8
     BtlTargetResult results[32]; // 0xe0
-    u16 skillId;             // 0x460
+    u16 endureSkillId;             // 0x460
     u8 badStatusTurns[0x18]; // 0x462. Turns each bad status has lasted, saturating at 0xff
     u8 unkData3f[0x0a];
     union /* tagged: state */
     {
         BtlAction* roundUpLead;  // Selected party action for the all-out attack.
-        u32 movedAwayFromHome;  // 0x484
+        u32 stateLatch;  // 0x484
         u32 analyzeStep;        // 0x484. Analyze state substep
         u32 passiveSkillsFlags; // 0x484. See 'PASSIVESKILL_FLAG_*'
         u16 commandTimer;       // 0x484. Frames left in the command state
     };
-    u32 stateStep;             // 0x488 // Provisional name: the word serves four states (Command, Bad, EscapeMes, RoundUpMes); runev2 watched it over 6 routes: only 0 and 1 occur and 1 always follows 0 inside one state (UpdateBad 0 -> 1 at flips 1976 / 1977, UpdateRoundUpMes 0 -> 1 at 2838 / 2850), the Command state never reaches 1; the EscapeMes phases never ran (only UpdateEscape), so the generic 'step' may still hide per-state meanings
+    u32 stateStep;             // 0x488
     union
     {
         u32 roundUpPromptDone;         // 0x48c
@@ -198,7 +198,7 @@ struct BtlAction
     s16 roundUpTimer;        // 0x490
     u8 unkData4[0x02];
     BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
-    u32 roundUpNoSurvivors;             // 0x498. Nonzero when no selected target is still active // Provisional name: runev2 fa1-*: 0 in all 4 all-out attacks (skill ids 0x141 in 3, 0x140 in 1; never the 0x14b+n 'L' variant that a 1 selects), InitRoundUp never ran in the relent run; BtlAction.resolution.targetSurvived (itself provisional) feeds it
+    u32 roundUpNoLethalResults;             // 0x498. Nonzero when no selected target is still active
     u16 stateAfterEvt;       // 0x49c
     u32 (*evtFunc)(void);    // 0x4a0
     BtlAction* next;         // 0x4a4
@@ -210,9 +210,9 @@ typedef char BtlActionResolutionLayout[offsetof(BtlAction, resolution) == 0xC8 &
 
 #define BTLACTION_ACTIVE_REWARDED 0x20
 
-#define BTLACTION_FLAG_COMMAND_DECIDED 0x2 // Provisional name: No isolated test proving a decision rather than pending readiness.
-#define BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE 0x40 // Provisional name: Not just first summon, preset can suppress without playback.
-#define BTLACTION_FLAG_SKIP_TURN 0x8000 // Provisional name: No other writers observed outside retreat.
+#define BTLACTION_FLAG_COMMAND_DECIDED 0x2
+#define BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE 0x40
+#define BTLACTION_FLAG_SKIP_TURN 0x8000
 #define BTLACTION_FLAG_ESCAPE_CANCELLED 0x80
 #define BTLACTION_FLAG_ASSIST_READY 0x100
 #define BTLACTION_FLAG_RESET_LOOKAT_ON_END 0x200

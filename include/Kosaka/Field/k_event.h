@@ -103,7 +103,7 @@ typedef struct FldEvent
     u32 interactionLocked;          // 0x08
     u16 fldHitId;                   // 0x0c. Field hit the hero is interacting with
     u8 pad_000e[2];
-    u32 heroDeathHandled;                     // 0x10 // Provisional name: the role is read from one place (the game-over start): it may be a game-over-started latch more than 'the death was handled'
+    u32 heroDeathFadeStarted;                     // 0x10
     ResrcModelChar* heroRes;        // 0x14
     ResrcModelFld* fldHitModel;     // 0x18. Field model the active field hit animates
     ResrcModelNpc* interactableNpc; // 0x1c. Npc the player can currently interact with (in FOV and nearby)
@@ -120,7 +120,7 @@ typedef struct FldEvent
     FldCameraRuntimeCmr camera;     // 0x80. Saved while a battle runs
     s32 promptShown;                // 0xe0. 1 while an interaction prompt is shown
     s32 bgmId;                      // 0xe4
-    s32 swingEffectStarted;                     // 0xe8 // Provisional name: the role rests on two writes and one compare in the Answer swing path of scenario mode 1; whether other scenario modes use the word is unknown
+    s32 swingEffectTriggered;                     // 0xe8
     u32 weaponType;                 // 0xec
     s32 equipmentId;                // 0xf0
     u32 cameraType;                 // 0xf4

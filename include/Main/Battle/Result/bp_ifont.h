@@ -13,6 +13,6 @@ void bpIFontLayoutNumber(BpFontQuad* quads, s32 capacity, s32 value, s32 font, c
 void bpIFontLayoutNumberRight(BpFontQuad* quads, s32 capacity, s32 value, s32 font, const float* origin);
 void bpIFontLayoutNumberCentered(BpFontQuad* quads, s32 capacity, u32 value, s32 font, const float* origin);
 void bpIFontSetDigitQuad(RwIm2DVertex* quad, s32 character, s32 style);
-void* bpIFontGetTexture(s32 font);
+void* bpIFontGetAtlasRaster(s32 font);
 
 #endif

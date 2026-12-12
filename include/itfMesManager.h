@@ -5,6 +5,7 @@
 #include "itfMesFrame.h"
 #include "itfMesCmd.h"
 #include "itfMesRecords.h"
+#include "itfMesHandle.h"
 #include "h_maestro.h"
 #include "fmGslCont.h"
 
@@ -90,10 +91,10 @@ typedef struct ItfMesRow
     FrFontLineLayout* list; // 0x0c font list
     s8 state;          // 0x10
     u8 endBits;          // 0x11
-    u8 fontSlot;          // 0x12 // Provisional name: the argument is called style by the callee and the value is a glyph slot so the name follows the value and not the parameter | runev1 run, still open: other slots
+    u8 fontSlot;          // 0x12
     u8 palette;        // 0x13
     u8 effect;         // 0x14
-    u8 revealSpeed;      // 0x15 // Provisional name: the carried value is half the speed because of the shift so it is a speed code and not the speed itself | runev1 run, still open: other values (tags 0x07 / 0x3f)
+    u8 revealSpeed;      // 0x15
     s16 lineCount;     // 0x16
     s16 pageIndex;     // 0x18 index of the page (text of the record) being shown: ++ on a confirmed page, the message ends at pageCount
     u16 pageCount;     // 0x1a number of texts (pages) of the record
@@ -119,8 +120,8 @@ typedef struct ItfMesSelection
     s16 selected;      // 0x18 -1 = none
     s16 count;         // 0x1a
     u32 unused1c; // 0x1c. Only itfMesChoiceReset zeroes it and itfMesMeasureCenteredChoiceRows stores the x of the widest row here, nothing reads it
-    u32 widestRowWidth;        // 0x20 // Provisional name: only the type 3 cursor path uses it and that path never ran so the role is read from the code alone | runev1 run, still open: the type 3 path
-    s16 confirmFade;        // 0x24 // Provisional name: whether it is an alpha (fade level) or only a countdown (no draw reads it)
+    u32 widestRowWidth;        // 0x20
+    s16 confirmCountdown;        // 0x24
     s16 bindingCount;  // 0x26
     ItfMesChoiceEntry bindings[15]; // 0x28
     u8 pad_64[0x04];
@@ -142,7 +143,7 @@ typedef struct ItfMesBox
 
 typedef struct ItfMesPlacement
 {
-    u8 drawMask;        // 0x00 // Provisional name: it is a set of two draw flags and not a bool but only two bits are seen so a mask name may claim more than exists | runev1 run, still open: whether both bits are ever set together
+    u8 drawMask;        // 0x00
     u8 pad_01;
     s16 slideState;    // 0x02
     s16 slideFrame;    // 0x04
@@ -245,8 +246,7 @@ void itfMesBoxInit(ItfMesBox* box);
 ItfMesSlot* itfMesMngActivateSlot(ItfMesEntry* entry, s32 slotIndex);
 ItfMes* itfMesObjectCreate(BmdHeader* bmd);
 u32 itfMesRecordCount(BmdHeader* bmd);
-void itfMesMngDestroyHandle(s32 mesHandleIdx);
-void itfMesCreateChoiceFrameType3(ItfMes* object);
+void itfMesCreateCenteredChoiceFrame(ItfMes* object);
 void itfMesCreateChoiceFrameType4(ItfMes* object);
 void itfMesMngClearChoice(s32 windowIndex);
 void itfMesClearChoice(ItfMes* object);
@@ -338,23 +338,23 @@ s32 itfMesCmdNoop0e(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdNewLine(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdHideLabel(u32 arg, ItfMesCmdCtx* ctx);
 u32 itfMesCmdEndOrNewLine(u32 arg, ItfMesCmdCtx* ctx);
-s32 itfMesCmdSetRevealSpeedAndStep(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdSetRevealSpeedAndThreshold(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdPlayVoice(u32 arg, ItfMesCmdCtx* ctx);
-u32 itfMesCmdPlayVoiceUnconditional(u32 arg, ItfMesCmdCtx* ctx);
+u32 itfMesCmdPlayVoiceIgnoreGlyphMute(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdWaitFrames(u32 value, ItfMesCmdCtx* ctx);
-u32 itfMesCmdWaitVoiceEnd(u32 value, ItfMesCmdCtx* ctx);
+u32 itfMesCmdWaitVoiceThenFrames(u32 value, ItfMesCmdCtx* ctx);
 s32 itfMesCmdStoreTwoArguments(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdMarkPendingCommand(u32 pending, ItfMesCmdCtx* ctx);
-s32 itfMesCmdPauseFrames(u32 arg, ItfMesCmdCtx* ctx);
-u32 itfMesCmdInsertVariableWithIcon(u32 arg, ItfMesCmdCtx* ctx);
-s32 itfMesCmdInsertVariableHighlighted(u32 arg, ItfMesCmdCtx* ctx);
-s32 itfMesCmdInsertItemByCategory(u32 value, ItfMesCmdCtx* ctx);
+s32 itfMesCmdPause20Frames(u32 arg, ItfMesCmdCtx* ctx);
+u32 itfMesCmdInsertVariableWithItemIcon(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertVariablePalette3(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertItemWithCategoryIcon(u32 value, ItfMesCmdCtx* ctx);
 s32 itfMesCmdNoop23(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdNoop2a(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdNoop2b(u32 arg, ItfMesCmdCtx* ctx);
-s32 itfMesCmdInsertVariableHighlightedAlt(u32 arg, ItfMesCmdCtx* ctx);
+s32 itfMesCmdInsertVariablePalette3Alt(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdAddSocialLinkExp(u32 arg, ItfMesCmdCtx* ctx);
-void itfMesBuildFrameCorners(ItfMesFrameTask* frame);
+void itfMesBuildAndDiscardFrameCorners(ItfMesFrameTask* frame);
 void itfMesDrawChoiceCursor(ItfMes* object);
 void itfMesMeasureCenteredChoiceRows(ItfMes* object);
 u32 itfMesDrawWindowSprite(int x, int y, float depth, u8 alpha, int spriteFrame);

@@ -398,7 +398,6 @@ void K_Draw_RotatePosition(KwlnTask* positionTask, const RwV3d* axis, f32 angle)
     RwMatrixTranslate(&work->mat, &originalPos, rwCOMBINEPOSTCONCAT);
 }
 /* Drops a position marker onto the floor below it (debug position editor). */
-// Provisional name: 'SnapPositionToGround': the editor purpose; the body raycasts 800 units straight down from the marker's matrix origin and moves the marker
 // FUN_001A5000
 void K_Draw_SnapPositionToGround(KwlnTask* task)
 {

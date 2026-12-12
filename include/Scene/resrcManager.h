@@ -175,9 +175,9 @@ typedef struct ResrcType07
 {
     Resrc base;       // 0x00
     f32 fov;          // 0x100. Field of view of the camera: MT_Scene_ApplyCameraResource passes it to K_View_SetFov; MT_Scene_BeginCameraFovById animates it
-    f32 followDistance;     // 0x104 // Provisional name: one consumer: the distance-behind reading comes from the scale argument of the offset routine
+    f32 followDistance;     // 0x104
     s32 isActive;     // 0x108. 1 on the one camera resource the scene manager task applies (MT_Scene_SetActiveCameraRes)
-    u16 followResId;     // 0x10c // Provisional name: one consumer: that the resource is 'followed' is the reading of the lookup
+    u16 followResId;     // 0x10c
 } ResrcType07;
 
 // 496 bytes. Character resource. The records that hold RwMatrix members (this one, ModelNpc, LightNpc, Fld) are

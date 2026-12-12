@@ -159,7 +159,7 @@ KwlnTask* kwlnRootCreateTask()
 
     rootTask = kwlnTaskInit("rootProc", 0, kwlnRootUpdateTask, kwlnRootDestroyTask, work);
     H_Snd_LoadBankFile(HSND_BANK_COMMON_SE, 1);
-    H_Snd_LoadBankFile(HSND_BANK_BATTLE_SE, 2);
+    H_Snd_LoadBankFile(HSND_BANK_SPU_BSE, 2);
 
     return rootTask;
 }

@@ -54,7 +54,7 @@ void h_campStatusBeginFade(KwlnTask* task);
 s32 h_campStatusGetResult(KwlnTask* task);
 void h_campStatusBeginPanelClose(KwlnTask* task);
 void h_campStatusBeginPanelFade(KwlnTask* task);
-s32 h_campStatusGetPanelMode(KwlnTask* task);
+s32 h_campStatusGetPanelResult(KwlnTask* task);
 KwlnTask* h_campStatusCreatePartsTask(KwlnTask* parent, u32 priority,
                                       f32 unused, CampVec2 position, s16 mode, s16 screen);
 KwlnTask* h_campStatusCreatePanelTask(KwlnTask* parent, u32 priority,
@@ -100,7 +100,7 @@ void* h_campStatusUpdatePcStatusRootTask(KwlnTask* task)
         }
         result = work->selectedScreen == 0
                ? h_campStatusGetResult(work->child)
-               : h_campStatusGetPanelMode(work->child);
+               : h_campStatusGetPanelResult(work->child);
         if (result == -1) {
             switch (work->selectedScreen) {
             case 0:
@@ -251,7 +251,7 @@ void h_campStatusDrawHp(CampVec2 position, f32 depth, s32 pcId, s32 barOffset, s
     sprintf(nameText, sCampHpNameFormat, datPersonaGetGivenName((s16)pcId));
     // Truncate the base Y before shifting the label vertically.
     frFontDrawTextWidthScaled((s32)(125.0f + position.x), (s32)((5.0f + (s32)(43.0f + y)) - 12.0f),
-                  depth - 1.0f, inverseFade | 0xffffff00U, 10, 1, nameText, FRFONT_ALIGN_MIDDLE, 0x78);
+                  depth - 1.0f, inverseFade | 0xffffff00U, 10, 1, nameText, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
     if (barOffset != 0) {
         f32 gaugeX = (196.0f + position.x) + (f32)(76 - barOffset);
         H_Maestro_DrawFilledRect(depth - 1.0f, 0xffffff00U, gaugeX,
@@ -692,7 +692,7 @@ void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, DatPersona
     opacity = 255 - fade;
     cutoff = 255 - opacity;
     sprintf(text, sCampHpNameFormat, datPersonaGetRow(persona->id));
-    frFontDrawTextWidthScaled(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_MIDDLE, 0x74);
+    frFontDrawTextWidthScaled(111.0f + x, 122.0f + y, depth, opacity | 0xffffff00U, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x74);
     if (datPersonaGetHeartItemState(persona) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD);
@@ -956,8 +956,8 @@ void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task)
                     texture = NULL;
                 } else {
                     CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-                    if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-                        texture = textureWork->archive;
+                    if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+                        texture = textureWork->texture;
                     } else {
                         texture = NULL;
                     }
@@ -985,8 +985,8 @@ void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task)
                     texture = NULL;
                 } else {
                     CampPersonaTextureControlWork* textureWork = sCampPersonaControlTask->workData;
-                    if (textureWork->state == CAMP_PERSONA_TEXTURE_READY) {
-                        texture = textureWork->archive;
+                    if (textureWork->state == CAMP_PERSONA_TEXTURE_FINISHED) {
+                        texture = textureWork->texture;
                     } else {
                         texture = NULL;
                     }
@@ -1260,13 +1260,13 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
                 position.y = 0.0f;
                 fade = 0;
                 if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                     work->result = -1;
                 } else {
                     s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
                                   (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                     if (goRight) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->result = 1;
                     }
                 }
@@ -1300,13 +1300,13 @@ void* h_campStatusUpdatePartsTask(KwlnTask* task)
             position.y = 0.0f;
             h_campStatusDrawPanelFrame(PC_HERO, position, (s16)(255 - work->alpha));
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->result = -1;
             } else {
                 s32 goRight = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) ||
                               (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT);
                 if (goRight) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->result = 1;
                 }
             }
@@ -1593,13 +1593,13 @@ void* h_campStatusUpdatePanelTask(KwlnTask* task)
         }
         if (acceptsInput) {
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->result = -1;
             } else {
                 s32 goLeft = (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) ||
                              (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT);
                 if (goLeft) {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     work->result = 1;
                 }
             }
@@ -1666,7 +1666,7 @@ void h_campStatusBeginPanelFade(KwlnTask* task)
 }
 
 // FUN_00128030
-s32 h_campStatusGetPanelMode(KwlnTask* task)
+s32 h_campStatusGetPanelResult(KwlnTask* task)
 {
     CampStatusPanelWork* work;
 
@@ -2137,14 +2137,14 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
                     sprintf(text, "%s", gSkillNameTable[skills[slot]]);
                     frFontDrawTextWidthScaled((s32)(44.0f + position.x + (f32)(col * 190)),
                                          (s32)(4.0f + (319.0f + position.y + (f32)(row * 24))), scale,
-                                         inverseAlpha | 0x95b9ff00, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
+                                         inverseAlpha | 0x95b9ff00, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
                 } else {
                     campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN05], 0x19, 39.0f + position.x + (f32)(col * 190),
                                   332.0f + position.y + (f32)(row * 24), alpha, scale);
                     sprintf(text, "%s", gSkillNameTable[skills[slot]]);
                     frFontDrawTextWidthScaled((s32)(44.0f + position.x + (f32)(col * 190)),
                                          (s32)(4.0f + (319.0f + position.y + (f32)(row * 24))), scale,
-                                         inverseAlpha | 0x77ffcf00, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
+                                         inverseAlpha | 0x77ffcf00, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
                 }
             }
         }
@@ -2170,7 +2170,7 @@ void h_campStatusDrawEquipment(CampVec2 position, f32 scale, const CampStatPrevi
             campD8DrawSprite(parent, gCampResources[CAMP_RES_MAIN05], 0x13, 414.0f + position.x, 340.0f + position.y, alpha, scale);
             sprintf(text, "%s", gSkillNameTable[equipped[i]]);
             frFontDrawTextWidthScaled((s32)(424.0f + position.x), (s32)(4.0f + (343.0f + position.y)), scale,
-                                 inverseAlpha | 0x95b9ff00, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0x78);
+                                 inverseAlpha | 0x95b9ff00, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         }
     }
     if (count >= 7) {
@@ -2596,7 +2596,6 @@ void h_campStatusDrawSteady(CampVec2 position, f32 scale, DatPersonaWork* person
 #pragma opt_propagation off
 #pragma opt_pulloutconstants off
 #pragma opt_lifetimes on
-// Provisional name: page-state wording is the lane's reading of the body and its callers (Status panel variant with a stat bar per stat and the ...), never executed (the screen is not reached by any route)
 // FUN_0012B300
 void h_campStatusDrawStatBarsPanel(CampVec2 position, f32 scale, DatPersonaWork* persona, s32 alpha)
 {
@@ -3081,10 +3080,10 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         if (work->ready != 0) {
             u16 released = gPads[HPAD_PORT_1].btn.justPressedRepeat;
             if ((released & HPAD_BTN_CROSS) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_EQUIP_PREPARE_ITEMS;
             } else if ((released & HPAD_BTN_CIRCLE) != 0) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_EQUIP_CLOSE_CATEGORIES;
             } else {
                 s32 up = (released & HPAD_BTN_UP) != 0;
@@ -3093,7 +3092,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 }
                 if (up != 0) {
                     if (work->selectedCategory != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selectedCategory--;
                     }
                 } else {
@@ -3103,7 +3102,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                     }
                     if (down != 0) {
                         if (work->selectedCategory != EQUIPMENT_TYPE_ACCESSORY) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selectedCategory++;
                         }
                     }
@@ -3241,7 +3240,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
         itemsSideOrigin.x = 0.0f;
         itemsSideOrigin.y = (65.0f + 30.0f * (f32)work->selectedCategory) - 5.0f;
         h_permixefcStartTransition(&work->subRecords[2], GS_TRANSITION_DRAW_NONE, GS_TRANSITION_POS_EASE_OUT, GS_TRANSITION_FADE_NONE, itemsSideOrigin, position, 0, 0, 100.0f, 0, 10);
-        work->subRecords[2].fade = 0;
+        work->subRecords[2].fadeAmount = 0;
 
         position.x = 117.0f;
         position.y = 108.0f;
@@ -3287,7 +3286,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
             s32 oldMaxSp;
             s32 oldSp;
 
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_EQUIP);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_EQUIP);
             oldMaxHp = datGetMaxHp(work->pcId);
             oldHp = datGetHp(work->pcId);
             oldMaxSp = datGetMaxSp(work->pcId);
@@ -3301,7 +3300,7 @@ void* h_campStatusUpdateSoubi1DrawTask(KwlnTask* task)
                 datSetSp(work->pcId, (s16)((oldSp * datGetMaxSp(work->pcId)) / oldMaxSp));
             }
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
-            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
             work->state = CAMP_EQUIP_RETURN_TO_CATEGORIES;
         } else {
             h_campUpdatePagedCursor(work->entryCount, 5, &work->firstVisibleEntry, &work->selectedEntry);
@@ -3456,14 +3455,14 @@ void h_campEquipDrawBanner(CampEquipDrawWork* work)
     sprite->depth = work->banner->depth;
     sprite->x = work->banner->position.x + 268.0f;
     sprite->y = work->banner->position.y;
-    sprite->alphaCutoff = (u8)work->banner->fade;
+    sprite->alphaCutoff = (u8)work->banner->fadeAmount;
     campD8SetSprite(sprite, 1);
     campD8SubmitSprite(sprite);
     sprite = campD8MakeSprite(0, work->equipmentAtlas, 0x1d);
     sprite->depth = work->banner->depth;
     sprite->x = work->banner->position.x + 268.0f + 700.0f;
     sprite->y = work->banner->position.y;
-    sprite->alphaCutoff = (u8)work->banner->fade;
+    sprite->alphaCutoff = (u8)work->banner->fadeAmount;
     campD8SetSprite(sprite, 1);
     campD8SubmitSprite(sprite);
     work->banner->endPos.x -= 1.0f;
@@ -3591,53 +3590,53 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, GsT
 
         if (work->selectedCategory == 0) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 0, 28.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icons[0] * 2 + 1, 139.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                     color, 6, 1, text[0], FRFONT_ALIGN_MIDDLE, 0x78);
+                                     color, 6, 1, text[0], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             }
             campD8DrawSprite(sprite, work->equipmentAtlas, 9, 406.0f + record->position.x, 8.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 15, 507.0f + record->position.x, 8.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             digits.x = 443.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, attack, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, attack, 3);
             digits.x = 544.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, accuracy, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, accuracy, 3);
             return;
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 1, 28.0f + record->position.x, 6.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSpriteTinted(sprite, gCampResources[CAMP_RES_ICON01], icons[0] * 2, 139.0f + record->position.x, 1.0f + record->position.y,
-                      (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                      (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
         {
-            u32 color = 0xff - record->fade;
+            u32 color = 0xff - record->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                 color, 10, 1, text[0], FRFONT_ALIGN_MIDDLE, 0x78);
+                                 color, 10, 1, text[0], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 10, 406.0f + record->position.x, 8.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, work->equipmentAtlas, 16, 507.0f + record->position.x, 8.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         digits.x = 443.0f + record->position.x;
         digits.y = 15.0f + record->position.y;
         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                     0xff, 0xff, 0xff, record->fade, attack, 3);
+                     0xff, 0xff, 0xff, record->fadeAmount, attack, 3);
         digits.x = 544.0f + record->position.x;
         digits.y = 15.0f + record->position.y;
         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                     0xff, 0xff, 0xff, record->fade, accuracy, 3);
+                     0xff, 0xff, 0xff, record->fadeAmount, accuracy, 3);
         break;
     }
     case 1: {
@@ -3645,41 +3644,41 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, GsT
 
         if (work->selectedCategory == 1) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 2, 28.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icons[1] * 2 + 1, 139.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                     color, 6, 1, text[1], FRFONT_ALIGN_MIDDLE, 0x78);
+                                     color, 6, 1, text[1], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             }
             campD8DrawSprite(sprite, work->equipmentAtlas, 11, 406.0f + record->position.x, 8.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             digits.x = 443.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, defense, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, defense, 3);
             return;
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 3, 28.0f + record->position.x, 6.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSpriteTinted(sprite, gCampResources[CAMP_RES_ICON01], icons[1] * 2, 139.0f + record->position.x, 1.0f + record->position.y,
-                      (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                      (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
         {
-            u32 color = 0xff - record->fade;
+            u32 color = 0xff - record->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                 color, 10, 1, text[1], FRFONT_ALIGN_MIDDLE, 0x78);
+                                 color, 10, 1, text[1], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 12, 406.0f + record->position.x, 8.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         digits.x = 443.0f + record->position.x;
         digits.y = 15.0f + record->position.y;
         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                     0xff, 0xff, 0xff, record->fade, defense, 3);
+                     0xff, 0xff, 0xff, record->fadeAmount, defense, 3);
         break;
     }
     case 2: {
@@ -3687,73 +3686,73 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, GsT
 
         if (work->selectedCategory == EQUIPMENT_TYPE_BOOTS) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 4, 28.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icons[2] * 2 + 1, 139.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                     color, 6, 1, text[2], FRFONT_ALIGN_MIDDLE, 0x78);
+                                     color, 6, 1, text[2], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             }
             campD8DrawSprite(sprite, work->equipmentAtlas, 13, 406.0f + record->position.x, 8.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             digits.x = 443.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, evasion, 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, evasion, 3);
             return;
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 5, 28.0f + record->position.x, 6.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSpriteTinted(sprite, gCampResources[CAMP_RES_ICON01], icons[2] * 2, 139.0f + record->position.x, 1.0f + record->position.y,
-                      (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                      (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
         {
-            u32 color = 0xff - record->fade;
+            u32 color = 0xff - record->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                 color, 10, 1, text[2], FRFONT_ALIGN_MIDDLE, 0x78);
+                                 color, 10, 1, text[2], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 14, 406.0f + record->position.x, 8.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         digits.x = 443.0f + record->position.x;
         digits.y = 15.0f + record->position.y;
         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(2), 0xb, digits, (s32)record->depth,
-                     0xff, 0xff, 0xff, record->fade, evasion, 3);
+                     0xff, 0xff, 0xff, record->fadeAmount, evasion, 3);
         break;
     }
     case 3: {
         if (work->selectedCategory == EQUIPMENT_TYPE_ACCESSORY) {
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 6, 28.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icons[3] * 2 + 1, 139.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                     color, 6, 1, text[3], FRFONT_ALIGN_MIDDLE, 0x78);
+                                     color, 6, 1, text[3], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             }
             return;
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 7, 28.0f + record->position.x, 6.0f + record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSpriteTinted(sprite, gCampResources[CAMP_RES_ICON01], icons[3] * 2, 139.0f + record->position.x, 1.0f + record->position.y,
-                      (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                      (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
         {
-            u32 color = 0xff - record->fade;
+            u32 color = 0xff - record->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawTextWidthScaled((s32)(179.0f + record->position.x), (s32)(10.0f + record->position.y), record->depth,
-                                 color, 10, 1, text[3], FRFONT_ALIGN_MIDDLE, 0x78);
+                                 color, 10, 1, text[3], FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
         }
         break;
     }
     case 4: {
-        u32 color = 0xff - record->fade;
+        u32 color = 0xff - record->fadeAmount;
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
@@ -3768,20 +3767,20 @@ void h_campEquipDrawCategoryRecord(CampEquipDrawWork* work, s32 recordIndex, GsT
         sprite->depth = record->depth;
         sprite->x = record->position.x;
         sprite->y = record->position.y;
-        sprite->alphaCutoff = (u8)record->fade;
+        sprite->alphaCutoff = (u8)record->fadeAmount;
         sprite->angle = -45.0f;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
         break;
     }
     case 6:
-        campD8DrawSprite(sprite, work->effectAtlas, 0, record->position.x, record->position.y, (u8)record->fade, record->depth);
+        campD8DrawSprite(sprite, work->effectAtlas, 0, record->position.x, record->position.y, (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, work->effectAtlas, 5, (44.0f + record->position.x) - 28.0f, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP06], 0, (486.0f + record->position.x) - 28.0f, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP06], 1, (561.0f + record->position.x) - 28.0f, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         break;
     }
 }
@@ -3801,24 +3800,24 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
     switch ((u32)recordIndex) {
     case 0:
         campD8DrawSprite(sprite, work->equipmentAtlas, 0x17, record->position.x, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         break;
     case 1:
         datGetEquipmentIdx(work->pcId, work->selectedCategory);
         switch (work->selectedCategory) {
         case 0:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x12, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x15, 89.0f + record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             break;
         case 1:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x13, (44.0f + record->position.x) - 40.0f,
-                          record->position.y, (u8)record->fade, record->depth);
+                          record->position.y, (u8)record->fadeAmount, record->depth);
             break;
         case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x14, (44.0f + record->position.x) - 40.0f,
-                          record->position.y, (u8)record->fade, record->depth);
+                          record->position.y, (u8)record->fadeAmount, record->depth);
             break;
         }
         break;
@@ -3835,74 +3834,74 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
         switch (work->selectedCategory) {
         case 0:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 0, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(3.0f + (10.0f + record->position.y)), record->depth,
-                             color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentAttack(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentAttack(work->pcId, equipment), 3);
             digits.x = 525.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentAccuracy(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentAccuracy(work->pcId, equipment), 3);
             break;
         case 1:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 2, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(3.0f + (10.0f + record->position.y)), record->depth,
-                             color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentDefense(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentDefense(work->pcId, equipment), 3);
             break;
         case EQUIPMENT_TYPE_BOOTS:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 4, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(3.0f + (10.0f + record->position.y)), record->depth,
-                             color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             digits.x = 434.0f + record->position.x;
             digits.y = 15.0f + record->position.y;
             h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(1), 0xb, digits, (s32)record->depth,
-                         0xff, 0xff, 0xff, record->fade, datGetEquipmentEvasion(work->pcId, equipment), 3);
+                         0xff, 0xff, 0xff, record->fadeAmount, datGetEquipmentEvasion(work->pcId, equipment), 3);
             break;
         case EQUIPMENT_TYPE_ACCESSORY:
             campD8DrawSprite(sprite, work->equipmentAtlas, 0x18, record->position.x, record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, work->equipmentAtlas, 6, 19.0f + record->position.x, 6.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + 1, 130.0f + record->position.x, 1.0f + record->position.y,
-                          (u8)record->fade, record->depth);
+                          (u8)record->fadeAmount, record->depth);
             {
-                u32 color = 0xff - record->fade;
+                u32 color = 0xff - record->fadeAmount;
                 color |= 0xffffff00u;
                 frFontDrawText((s32)(170.0f + record->position.x), (s32)(3.0f + (10.0f + record->position.y)), record->depth,
-                             color, 6, 1, text, FRFONT_ALIGN_MIDDLE, 0);
+                             color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             }
             break;
         }
@@ -3922,7 +3921,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
         s32 row;
 
         campD8DrawSprite(sprite, work->equipmentAtlas, 0x27, 483.0f + record->position.x,
-                      1.0f + record->position.y, (u8)record->fade, record->depth);
+                      1.0f + record->position.y, (u8)record->fadeAmount, record->depth);
         overflow = work->entryCount - 5;
         if (overflow > 0) {
             thumbY = (work->firstVisibleEntry * 90) / overflow;
@@ -3930,7 +3929,7 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
             thumbY = 0;
         }
         campD8DrawSprite(sprite, work->equipmentAtlas, 0x28, 483.0f + record->position.x,
-                      3.0f + record->position.y + (f32)thumbY, (u8)record->fade, record->depth);
+                      3.0f + record->position.y + (f32)thumbY, (u8)record->fadeAmount, record->depth);
         equipment = datGetEquipmentIdx(work->pcId, work->selectedCategory);
         switch (work->selectedCategory) {
         case 0:
@@ -3990,27 +3989,27 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
                 if (selected == row) {
                     rowY = row * 26;
                     campD8DrawSprite(sprite, work->equipmentAtlas, 0x25, record->position.x, record->position.y + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                     campD8DrawSprite(sprite, work->equipmentAtlas, 0x26, 470.0f + record->position.x, record->position.y + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                 }
                 if (iconOffset == 0) {
                     rowY = row * 26;
                     campD8DrawSpriteTinted(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.x, (record->position.y - 5.0f) + (f32)rowY,
-                                  (u8)record->fade, 0x20, 0x43, 0x78, record->depth);
+                                  (u8)record->fadeAmount, 0x20, 0x43, 0x78, record->depth);
                 } else {
                     rowY = row * 26;
                     campD8DrawSprite(sprite, gCampResources[CAMP_RES_ICON01], icon * 2 + iconOffset,
                                   13.0f + record->position.x, (record->position.y - 5.0f) + (f32)rowY,
-                                  (u8)record->fade, record->depth);
+                                  (u8)record->fadeAmount, record->depth);
                 }
                 {
-                    u32 color = 0xff - record->fade;
+                    u32 color = 0xff - record->fadeAmount;
                     color |= 0xffffff00u;
                     frFontDrawText((s32)(53.0f + record->position.x), (s32)((9.0f + record->position.y + (f32)rowY) - 2.0f),
                                  record->depth, color, (s8)textMode, 1,
-                                 text, FRFONT_ALIGN_MIDDLE, 0);
+                                 text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
                 }
                 switch (work->selectedCategory) {
                 case 0: {
@@ -4023,19 +4022,19 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
                         blue = 0xff;
                     } else if (value > oldAttack) {
                         campD8DrawSprite(sprite, work->equipmentAtlas, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(sprite, work->equipmentAtlas, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     {
                         u16 value = datGetEquipmentAccuracy(work->pcId, work->inventorySlots[work->firstVisibleEntry + row]);
                         u8 red, green, blue;
@@ -4046,19 +4045,19 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
                             blue = 0xff;
                         } else if (value > oldAccuracy) {
                             campD8DrawSprite(sprite, work->equipmentAtlas, betterTile, 49.0f + digits.x,
-                                          digits.y - 3.0f, (u8)record->fade, record->depth);
+                                          digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                             red = betterRed;
                             green = betterGreen;
                             blue = betterBlue;
                         } else {
                             campD8DrawSprite(sprite, work->equipmentAtlas, worseTile, 49.0f + digits.x,
-                                          digits.y - 3.0f, (u8)record->fade, record->depth);
+                                          digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                             red = 0xff;
                             green = 0xff;
                             blue = 0xff;
                         }
                         h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                     red, green, blue, record->fade, value, 3);
+                                     red, green, blue, record->fadeAmount, value, 3);
                     }
                     break;
                 }
@@ -4073,19 +4072,19 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
                         blue = 0xff;
                     } else if (value > oldDefense) {
                         campD8DrawSprite(sprite, work->equipmentAtlas, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(sprite, work->equipmentAtlas, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     break;
                 }
                 case EQUIPMENT_TYPE_BOOTS: {
@@ -4099,19 +4098,19 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
                         blue = 0xff;
                     } else if (value > oldEvasion) {
                         campD8DrawSprite(sprite, work->equipmentAtlas, betterTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = betterRed;
                         green = betterGreen;
                         blue = betterBlue;
                     } else {
                         campD8DrawSprite(sprite, work->equipmentAtlas, worseTile, 49.0f + digits.x,
-                                      digits.y - 3.0f, (u8)record->fade, record->depth);
+                                      digits.y - 3.0f, (u8)record->fadeAmount, record->depth);
                         red = 0xff;
                         green = 0xff;
                         blue = 0xff;
                     }
                     h_campDrawSpriteNumber(H_Maestro_GetCampFontSpritePack(font), 0xb, digits, (s32)record->depth,
-                                 red, green, blue, record->fade, value, 3);
+                                 red, green, blue, record->fadeAmount, value, 3);
                     break;
                 }
                 }
@@ -4124,14 +4123,14 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
         sprite->depth = record->depth;
         sprite->x = record->position.x;
         sprite->y = record->position.y;
-        sprite->alphaCutoff = (u8)record->fade;
+        sprite->alphaCutoff = (u8)record->fadeAmount;
         sprite->angle = -45.0f;
         campD8SetSprite(sprite, 1);
         campD8SubmitSprite(sprite);
         break;
     }
     case 6: {
-        u32 color = 0xff - record->fade;
+        u32 color = 0xff - record->fadeAmount;
 
         /* Item word for the message renderer: id in the low half, effect in the high half. The pack macro masks
          * both halves, which is what makes b210 call the id getter before the effect getter (nd 44 without the low mask). */
@@ -4144,13 +4143,13 @@ void h_campEquipDrawItemRecord(CampEquipDrawWork* work, s32 recordIndex, GsTrans
         break;
     }
     case 7:
-        campD8DrawSprite(sprite, work->effectAtlas, 0, record->position.x, record->position.y, (u8)record->fade, record->depth);
+        campD8DrawSprite(sprite, work->effectAtlas, 0, record->position.x, record->position.y, (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, work->effectAtlas, 6, (44.0f + record->position.x) - 28.0f, record->position.y,
-                      (u8)record->fade, record->depth);
+                      (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP06], 2, ((486.0f + record->position.x) - 28.0f) - 30.0f,
-                      record->position.y, (u8)record->fade, record->depth);
+                      record->position.y, (u8)record->fadeAmount, record->depth);
         campD8DrawSprite(sprite, gCampResources[CAMP_RES_HELP06], 1, (561.0f + record->position.x) - 28.0f,
-                      record->position.y, (u8)record->fade, record->depth);
+                      record->position.y, (u8)record->fadeAmount, record->depth);
         break;
     }
 }
@@ -4403,13 +4402,13 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             u16 pressed = gPads[HPAD_PORT_1].btn.justPressed;
 
             if (pressed & HPAD_BTN_CROSS) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_DETAIL_OPEN;
             } else if (pressed & HPAD_BTN_SQUARE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_DISCARD_PROMPT;
             } else if (pressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_PERSONA_LIST_CLOSE;
             } else {
                 u32 up = true;
@@ -4419,7 +4418,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                 }
                 if (up) {
                     if (previous != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected--;
                     } else {
                         u32 wrap = (pressed & HPAD_BTN_UP) != 0;
@@ -4427,7 +4426,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                             wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP) != 0;
                         }
                         if (wrap && work->personaCount != 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected = work->personaCount - 1;
                         }
                     }
@@ -4439,7 +4438,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                     if (down) {
                         s16 count = work->personaCount;
                         if (previous != count - 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected++;
                         } else {
                             u32 wrap = (pressed & HPAD_BTN_DOWN) != 0;
@@ -4447,7 +4446,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                                 wrap = (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN) != 0;
                             }
                             if (wrap && count != 1) {
-                                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                                 work->selected = 0;
                             }
                         }
@@ -4596,20 +4595,20 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
             work->previous = work->selected;
             pressed = gPads[HPAD_PORT_1].btn.justPressed;
             if (pressed & HPAD_BTN_CROSS) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 work->state = CAMP_PERSONA_EQUIP_PROMPT;
             } else if (pressed & HPAD_BTN_CIRCLE) {
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 work->state = CAMP_PERSONA_DETAIL_CLOSE;
             } else {
                 /* Both endpoint paths recheck the trigger (001324f0/00132580). */
                 u32 previousRequested = pressed & HPAD_BTN_L1;
                 if (previousRequested != 0) {
                     if (work->selected != 0) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected--;
                     } else if (previousRequested != 0 && work->personaCount != 1) {
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                         work->selected = work->personaCount - 1;
                     }
                 } else {
@@ -4617,10 +4616,10 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
                     if (nextRequested != 0) {
                         s16 count = work->personaCount;
                         if (work->selected != count - 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected++;
                         } else if (nextRequested != 0 && count != 1) {
-                            sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                            H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                             work->selected = 0;
                         }
                     }
@@ -4721,7 +4720,7 @@ void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task)
         if (nmMesWindowCurrentOpenState() == 0) {
             switch (nmMesWindowGetCurrentChoice()) {
             case 0:
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, 2, HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 2, HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD);
                 datPersonaSetEquippedHeroPersona(work->heroPersonaIdx[work->selected]);
                 h_campReplacePersonaTextureControlResource(datGetPersonaId(PC_HERO));
                 break;

@@ -32,10 +32,8 @@
 #include "pcId.h"
 #include "GameIds/socialLinkIds.h"
 // Only comuTimerStepRunPendingEventThenField2 phase 0 stores zero here, nothing reads it.
-// Provisional name: the role of the original variable is not shown
-extern u32 gComuTimerUnusedWord;
+extern u32 gComuTimerInitZeroWord;
 extern u32 datIsSocialLinkIdValid(s16 socialLink);
-extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 datSocialLinkLevelIsNotZero(s16 socialLink);
 extern void datSetSocialLinkLevel(s16 socialLink,s8 level);
 extern s8 datGetSocialLinkProgress(s16 socialLink);
@@ -333,7 +331,6 @@ const u8* Comu_GetGiftThresholds(void)
   return gComuTable.giftThresholds;
 
 }
-// Provisional name: runev2 forced live call (FORCED reachability only: gdb call on fixture gf-24308-Save0-1-31): returns 90 (0x5a), the u16 at data[0x89] of the live table; its use as the cancelled-plan penalty (HanDenwa case 24 -> datSubtractSocialLinkDaysToReverse) was not run
 // FUN_003BDBB0
 
 
@@ -383,10 +380,9 @@ void Comu_ApplyRomanceJealousy(s32 socialLink)
 }
 #pragma pop
 
-// Provisional name: what the lists hold (dates?) and that comuTimerFindSchoolSceneEvent reads them for the school-morning scene
 // FUN_003BDD40
 
-const ComuOutingAgenda* Comu_GetOutingAgenda(void)
+const ComuOutingAgenda* Comu_GetSchoolMorningSceneAgenda(void)
 {
   return &gComuTable.outings;
 }
@@ -459,7 +455,6 @@ void Comu_AdvanceReverseCountdowns(void)
 {
   /* This caller uses the s32 ABI; the settled callers above intentionally materialize long arguments. */
   extern s32 datIsSocialLinkReversedOrPending(s32 socialLink);
-  extern s8 FUN_0016dba0(s16 socialLink);
   extern s16 datGetSocialLinkDaysToReverse(s32 socialLink);
   extern void datSetSocialLinkReversedFlag(s32 socialLink,s32 enabled);
 
@@ -482,7 +477,7 @@ void Comu_AdvanceReverseCountdowns(void)
 
          ((flag = datIsSocialLinkBroken(linkId)) != 1)) &&
 
-        ((kind = FUN_0016dba0((short)linkId)) != '\n')) {
+        ((kind = datGetSocialLinkLevel((short)linkId)) != '\n')) {
 
       datSubtractSocialLinkDaysToReverse(linkId,1);
 
@@ -525,7 +520,7 @@ u32 Comu_GetLinkEventKind(s32 socialLink)
   }
   reached = datHasPendingSocialLinkRankUp(socialLink);
   if (reached == 1) {
-    reached = Comu_RankRecordPending(socialLink, maxLevel + 1);
+    reached = Comu_IsRankRecordFlagClear(socialLink, maxLevel + 1);
     if (reached == 1) {
       return COMU_EVENT_RANKUP_RECORD;
     }
@@ -534,11 +529,10 @@ u32 Comu_GetLinkEventKind(s32 socialLink)
   return COMU_EVENT_HANGOUT;
 }
 
-// Provisional name: runev2 forced live calls (FORCED reachability only) for links 1..23: 100 for links 1, 6, 7, 8, 10, 11, 12, 13, 14, 17, 18, 19, 23 and 0 for 2-5, 9, 15, 16, 20-22 (only 0 and 100 occur); that 100 means 'has a mail reply' in the reversed-link mail sequence is unwitnessed (comuTimerUpdateRevMailSeqTask state 6 not run)
 // FUN_003BDFC0
 
 
-u8 Comu_GetLinkRevMailFlag(int linkId)
+u8 Comu_GetLinkTable7EValue(int linkId)
 
 
 
@@ -563,9 +557,8 @@ u8 Comu_GetLinkRevMailFlag(int linkId)
 /* Adds the extra link scene of a hang-out: finds the availability row (ComuTable.requirements) of the given link and,
  * when it is a romance link with rank >= the row's minimum and neither reversed nor broken, copies its spot record
  * into the candidate and stores the link id; returns 1 when added. */
-// Provisional name: never ran, and the retail table never fills the spot link (every ComuSasoiRankRow.spotLink is 0): a dead feature in retail data
 // FUN_003BE020
-u32 Comu_FillSpotLink(s32 unused, ComuSasoiCandidate* candidate, u32 socialLink)
+u32 Comu_TryFillSpotLinkPrompt(s32 unused, ComuSasoiCandidate* candidate, u32 socialLink)
 {
     ComuRequirementRow* requirements;
     s32 count;
@@ -605,7 +598,6 @@ u32 Comu_FillSpotLink(s32 unused, ComuSasoiCandidate* candidate, u32 socialLink)
     return 0;
 }
 
-// Provisional name: never ran, unused in retail data (promptCount == 3 never occurs)
 // FUN_003BE1A0
 
 u32 Comu_HasSpotLink(ComuSasoiCandidate* record)
@@ -616,9 +608,8 @@ u32 Comu_HasSpotLink(ComuSasoiCandidate* record)
 /* Measured: opt_loop_invariants on lifts the field index scale out of the record scan (nd 111 -> 0). */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: what the record flags mean ('unseen' flag of the rank about to be reached), ran at rank-up flows without a value check
 // FUN_003BE1C0
-u32 Comu_RankRecordPending(u32 id, s32 fieldIndex)
+u32 Comu_IsRankRecordFlagClear(u32 id, s32 fieldIndex)
 {
   s32 count;
   s32 i;
@@ -714,7 +705,7 @@ u32 Comu_BuildEventCandidate(s32 advance, s32* choice, u32 comuId, u32 kind, Com
         candidate->prompts[0] = row->prompts[0];
         candidate->prompts[1] = row->prompts[1];
         if (row->spotLink != 0) {
-            if (Comu_FillSpotLink(comuId, candidate, row->spotLink) == 1) {
+            if (Comu_TryFillSpotLinkPrompt(comuId, candidate, row->spotLink) == 1) {
                 count++;
             }
         }
@@ -838,7 +829,7 @@ u32 Comu_BuildLinkEventCandidate(s32 socialLink, ComuSasoiCandidate* candidate)
       else {
         reached = datHasPendingSocialLinkRankUp(socialLink);
         if (reached == 1) {
-          reached = Comu_RankRecordPending(socialLink, maxLevel + 1);
+          reached = Comu_IsRankRecordFlagClear(socialLink, maxLevel + 1);
           if (reached == 1) {
             kind = COMU_EVENT_RANKUP_RECORD;
           }
@@ -939,7 +930,6 @@ void Comu_MarkLinkCalled(int linkId)
 /* measured: Comu_CollectCallLinks matches only with auto_inline on here (the call form leaves nd 8); retail carries this body (K_Assert line 0x42b) inline in Comu_CollectCallLinks, and Comu_IsLinkCalled keeps its own copy. */
 #pragma push
 #pragma auto_inline on
-// Provisional name: that flag bank 0x9d0 means 'already called' (named from its two callers and the forced-night runs) | runev1 run, still open: that bank 0x9d0 means 'already called'
 // FUN_003BEBD0
 u8 Comu_IsLinkCalled(int socialLink)
 {
@@ -983,7 +973,6 @@ void Comu_ClearLinkCalledFlags(void)
 /* Lists the links that may phone the hero today: for every dated schedule row of today whose rank window contains the
  * link's rank (rank 9 only when no rank-up is pending), that was not flagged as already called and may invite,
  * appends the link id to links[]; returns the count (0 when no free holiday is left). */
-// Provisional name: run (c2-dayse / c2-dayja): returns count 1 with links[0] = 6 on 9/12 t7 and the invitation of link 6 is committed the same evening (event_248 filled at flip 7842, appointment 9/13), link 8 on 1/15 -> invited 1/16 for 1/17; 0 on days without a scheduled row; that the invitation reaches the hero as a phone 'call' (the word of the name) is not shown on screen
 // FUN_003BECA0
 s32 Comu_CollectCallLinks(u32* links)
 {
@@ -1007,7 +996,7 @@ s32 Comu_CollectCallLinks(u32* links)
     eventDay = 0;
     month = clndGetCurrentMonth();
     day = clndGetCurrentDay();
-    if (comuSasoiPickNextFreeHoliday(&eventMonth, &eventDay) == 0) {
+    if (comuSasoiGetNextHolidayIfFree(&eventMonth, &eventDay) == 0) {
         return 0;
     }
     for (i = 0; i < scheduleCount; i++) {
@@ -1241,7 +1230,6 @@ u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 end
 
 /* Task step: runs the pending social event record (event_1e4) until it is done, waits two frames, then requests
  * ADMINI_SEQ_FIELD2 with event 0x35d (variant 1) and stops when the sequence is idle. */
-// Provisional name: never ran, the 'then Field2' sequence (event 0x35d variant 1) is read from the body
 // FUN_003BF370
 void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
 {
@@ -1259,7 +1247,7 @@ void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
 
   switch (phase) {
   case COMU_PENDING_PHASE_INIT:
-    gComuTimerUnusedWord = 0;
+    gComuTimerInitZeroWord = 0;
     state->phase = 1;
     break;
   case COMU_PENDING_PHASE_RUN_EVENT:

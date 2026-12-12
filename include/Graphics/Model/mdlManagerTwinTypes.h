@@ -25,7 +25,7 @@ typedef struct MdlAnimResourceEntry
 /* Animation resource table shared by the controls that reference it. */
 typedef struct MdlAnimResource {
     MdlAnimResourceEntry* entries;
-    u32 dictionary; // Provisional name: copy-only at the view level: nothing reads it through MdlAnimResource
+    u32 dictionary;
     void* uvMaterials;
     u16 count;
     u16 references;

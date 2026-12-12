@@ -34,8 +34,8 @@ extern u16 datGetPhysicalCondition(s16 pcId);
 extern void datAddSocialLinkProgress(s16 socialLink);
 extern void datSetSocialLinkLastMetDay(s16 socialLink, s16 day);
 extern void datClearPendingComuEvent(void);
-extern void datCancelScheduledComuEvent(void);
-extern s32 datIsComuEventRecordValid(const ComuSasoiPrompt* prompt);
+extern void datCancelSecondComuEvent(void);
+extern s32 datComuPromptHasData(const ComuSasoiPrompt* prompt);
 extern u32 evtGetCutFlag(s32 index);
 extern void datClearComuEventBits(void);
 extern void datApplyPendingSocialLinkRankUp(s32 socialLink);
@@ -191,7 +191,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (datIsComuEventRecordValid(&record->prompts[1]) == 1)
+                    if (datComuPromptHasData(&record->prompts[1]) == 1)
                     {
                         if (datIsPendingComuEventMode1() == 1)
                         {
@@ -254,7 +254,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (datIsComuEventRecordValid(&record->prompts[1]) == 1)
+                    if (datComuPromptHasData(&record->prompts[1]) == 1)
                     {
                         s32 mode = evtGetCutFlag(COMU_CUT_RANKUP_BRANCH);
 
@@ -264,7 +264,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                         }
                         else if (mode == 1)
                         {
-                            if (datIsComuEventRecordValid(&record->prompts[2]) == 1)
+                            if (datComuPromptHasData(&record->prompts[2]) == 1)
                             {
                                 record->step = 2;
                             }
@@ -284,7 +284,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     }
                     break;
                 case 1:
-                    if (datIsComuEventRecordValid(&record->prompts[2]) == 1)
+                    if (datComuPromptHasData(&record->prompts[2]) == 1)
                     {
                         record->step = 2;
                     }
@@ -294,7 +294,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     }
                     break;
                 case 2:
-                    if (datIsComuEventRecordValid(&record->prompts[3]) == 1)
+                    if (datComuPromptHasData(&record->prompts[3]) == 1)
                     {
                         record->step = 3;
                     }
@@ -330,7 +330,7 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                 switch (step)
                 {
                 case 0:
-                    if (datIsComuEventRecordValid(&record->prompts[1]) == 0)
+                    if (datComuPromptHasData(&record->prompts[1]) == 0)
                     {
                         K_Assert(__FILE__, 0x199);
                     }
@@ -377,8 +377,8 @@ u32 comuEventExecStep(ComuSasoiCandidate* record, s32* answerCount, s32 allowAns
                     {
                         K_Assert(__FILE__, 0x1ca);
                     }
-                    datStampSocialLinkMeetDate(activeLink);
-                    datCancelScheduledComuEvent();
+                    datStampSocialLinkCancellationDate(activeLink);
+                    datCancelSecondComuEvent();
                 }
                 if (comuSasoiCommitInvitation() == 0)
                 {

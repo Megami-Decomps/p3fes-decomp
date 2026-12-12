@@ -77,7 +77,7 @@ void bseCancelSelection(void)
 
     K_ASSERT(gBseMainWork != NULL, 0x1e);
     work = gBseMainWork;
-    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
     work->flags |= BSE_FLAG_CANCELLED;
     work->flags &= ~1u;
 }

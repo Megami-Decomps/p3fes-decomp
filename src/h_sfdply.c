@@ -76,20 +76,20 @@ typedef struct HSfdDecodeSlot
     HCdvd* request;
     s16 fileIndex;
     s16 index;
-    s32 queueHandle;       // 0x0C
+    s32 hdBdHandle;       // 0x0C
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
-    u32 inputSize;         // 0x20
+    u32 hdSize;         // 0x20
     void* bdAddress;       // 0x24
-    u32 intermediateSize;  // 0x28
+    u32 bdSize;  // 0x28
     void* sqAddress;       // 0x2C
-    u32 outputSize;        // 0x30
+    u32 sqSize;        // 0x30
     void* hdSource;        // 0x34
     void* bdSource;        // 0x38
     void* sqSource;        // 0x3C
-    void* completion;      // 0x40
+    void* synthSqLinkHandle;      // 0x40
 } HSfdDecodeSlot;
 
 struct HSfdQueueSlot
@@ -105,7 +105,7 @@ struct HSfdAsyncEntry
     HSfdAsyncEntry** queue; // 0x04. The link that points at this entry
     RwStream* source;
     RpClump* clump;
-    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
+    void* world;
     void* resultE;
     void* resultF;
     void* resultG;
@@ -121,10 +121,10 @@ struct HSfdAsyncEntry
     void* result1;
     u32 byteCount;
     void* buffer;
-    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
+    void* uvAnimDictionary;
     void* result3;
     void* textureDictionary;
-    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
+    s16 workerWaitFrames;
     u16 padding1D2;
     void* result5;
 };
@@ -227,8 +227,7 @@ extern s32 func_005042a0(s32 threadId, void* arg);
 extern s32 FUN_0050d3a0(void);
 extern void func_005030f0(s32 threadId);
 
-static s32 sSfdResumePending;
-static s32 sSfdResumeThreadId;
+extern s32 sHsfdAsyncInitialized;
 extern void func_004b6350(void);
 extern void FUN_004b7630(void* dictionaryDescriptor);
 
@@ -796,7 +795,6 @@ KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId)
     return task;
 }
 
-// Provisional name: role read from the body and callers (Creates the movie player task for the staff roll (starts movie `id` ...)
 // FUN_0010BCE0
 KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id)
 {
@@ -904,12 +902,12 @@ void hsfdAsyncSuspendWorker(void)
     EeThreadStatus threadStatus;
 
     wasEnabled = func_0050d3f0();
-    if (sSfdResumePending != 0)
+    if (sHsfdAsyncInitialized != 0)
     {
-        func_00503060(sSfdResumeThreadId, &threadStatus);
+        func_00503060(sSfdThreadIds[0], &threadStatus);
         if ((threadStatus.status != 0xc) && (threadStatus.status != 8))
         {
-            func_005030d0(sSfdResumeThreadId);
+            func_005030d0(sSfdThreadIds[0]);
         }
     }
     if (wasEnabled == 0)
@@ -924,18 +922,15 @@ void hsfdAsyncResumeWorker(void)
     s32 wasEnabled;
 
     wasEnabled = func_0050d3f0();
-    if (sSfdResumePending != 0)
+    if (sHsfdAsyncInitialized != 0)
     {
-        func_005030f0(sSfdResumeThreadId);
+        func_005030f0(sSfdThreadIds[0]);
     }
     if (wasEnabled == 0)
     {
         FUN_0050d3a0();
     }
 }
-
-// Provisional name: the name states the writer's meaning; no reader confirms that the word is a ready flag
-extern s32 sHsfdAsyncInitialized;
 
 /* Initialises the async resource loader: clears the 256 request entries and creates and starts the worker thread of
  * the queue. */
@@ -1047,7 +1042,7 @@ HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char*
             entry->cacheName[0] = '\0';
             entry->resultH = animationParam;
             entry->result3 = result3;
-            entry->waitFrames = 0;
+            entry->workerWaitFrames = 0;
             if (cacheName != NULL)
             {
                 strcpy(entry->cacheName, cacheName);
@@ -1123,7 +1118,7 @@ void* hsfdAsyncTakeResult(HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourc
                 result = entry->resultG;
                 break;
             case HSFD_ASYNC_ANIMATION:
-                result = entry->animation;
+                result = entry->uvAnimDictionary;
                 if (sourceStream != NULL)
                     *sourceStream = entry->source;
                 break;
@@ -1221,7 +1216,7 @@ void hsfdAsyncStepQueue(void)
                         }
                         break;
                     case HSFD_ASYNC_STATE_WORKER:
-                        entry->waitFrames++;
+                        entry->workerWaitFrames++;
                         break;
                     case HSFD_ASYNC_STATE_DONE:
                         entry = entry->next;
@@ -1295,7 +1290,7 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                         queueSlot->entry->resultG = func_0048d960(queueSlot->entry->name);
                         break;
                     case HSFD_ASYNC_ANIMATION:
-                        queueSlot->entry->animation = func_004b79d0((u32)queueSlot->entry->resultH,
+                        queueSlot->entry->uvAnimDictionary = func_004b79d0((u32)queueSlot->entry->resultH,
                                                        queueSlot->entry->source);
                         break;
                     case HSFD_ASYNC_TEXTURE_DICTIONARY:

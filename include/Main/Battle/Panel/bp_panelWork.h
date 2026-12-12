@@ -92,10 +92,10 @@ typedef struct BcmPanelOverlayEntry
 typedef struct BcmPanelOverlay
 {
     BcmPanelOverlayEntry entries[5]; // 0x000
-    s32 progress;                    // 0x550
+    s32 totalRows;                    // 0x550
     s32 selected;                     // 0x554
     s32 offset;                      // 0x558
-    s32 count;                       // 0x55c
+    s32 shownRows;                       // 0x55c
     struct FrFontLineLayout *detailLabel;       // 0x560
     struct FrFontLineLayout *detailDescription; // 0x564
     u8 pad_0568[8];                              // 0x568
@@ -186,14 +186,14 @@ typedef struct BcmPanel
     BcmPanelSlot slotsE[3]; // 0x65f0
     struct FrFontLineLayout* ownedLayout;          // 0x68f0
     u32 skillIconIndex;    // 0x68f4. Index returned by datGetSkillIconIndex for the highlighted usable skill / skill-card row; the draw uses atlas 6 frame (index + 0x20).
-    u32 skillIconVisible;          // 0x68f8 // Provisional name: 'visible' is the reading of one drawing function, the flag is set only when the highlighted item is usable
+    u32 skillIconVisible;          // 0x68f8
     u8 pad_68fc[4];        // 0x68fc
     BcmPanelSlot slot6900; // 0x6900
     BcmPanelSlot slot6a00; // 0x6a00
     BcmPanelSlot slot6b00; // 0x6b00
     BcmPanelSlot slot6c00; // 0x6c00
     BcmPanelSingle single; // 0x6d00
-    u32 extraRowCount;          // 0x7210 // Provisional name: only the operation list stores a nonzero value, so 'extra rows' is the reading of one list
+    u32 extraRowCount;          // 0x7210
     f32 weight;            // 0x7214
 } BcmPanel;
 

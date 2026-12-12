@@ -19,9 +19,9 @@
 #include "Scene/mt_sceneFunc.h"
 #include "Event/mt_evtMisc.h"
 #include "itfMesRecords.h"
+#include "itfMesHandle.h"
 #include "itfMesIds.h"
 
-void FUN_003a3060(s32 stream);
 
 extern u8 *comuGetEventPlaceName(u32 placeId);
 extern u8 *comuDataGetUltimatePersonaName(int socialLink);
@@ -31,10 +31,8 @@ void itfMesMngReleaseRowText(s32 windowIndex, s32 releaseLabel);
 void itfMesMngClearFlagBits(s32 windowIndex, u32 mask);
 extern u8 *comuGetLinkTitle(int socialLink);
 extern u8 *h_campGetSocialLinkTitle(s32 socialLink, s32 rank);
-extern s8 FUN_0016dba0(s16 socialLink);
 extern u32 itfMesMngGetRecordCount(int windowIndex);
 extern void itfMesMngSetVariable(); // unprototyped in retail callers (arguments keep their own widths)
-extern s8 datGetSocialLinkLevel(s16 socialLink);
 extern u32 itfMesMngGetRecordKind(int windowIndex, int recordIndex);
 
 #ifndef CONCAT44
@@ -117,7 +115,7 @@ void evtMessageWindowClose(EvtMessageWindow* window)
 {
   if (evtMessageWindowOpenTest(window)) {
     evtMessageWindowResetTyped(window);
-    FUN_003a3060(window->handle);
+    itfMesMngDestroyHandle(window->handle);
     window->opened = 0;
     memset(window,0,sizeof(EvtMessageWindow));
   }
@@ -399,7 +397,7 @@ s32 evtMessageWindowGetResult(EvtMessageWindow* window)
 }
 /* Polls the card-effect texture loads; true when all textures arrived. */
 // FUN_0039F850
-u32 evtMessageCardTexturesReady(EvtMessageWork* work)
+u32 evtMessagePollCardTextures(EvtMessageWork* work)
 {
   u32 ready;
   s32 i;
@@ -498,7 +496,6 @@ void evtMessageFreezeSceneModels(void)
 }
 
 /* Draws the card split in two halves moving apart. */
-// Provisional name: 'CardSplit': the two card halves moving apart, never ran (the card effect branch)
 // FUN_0039FBD0
 void evtMessageDrawCardSplit(EvtMessageWork* work)
 {
@@ -605,7 +602,7 @@ void evtMessageDrawCardFlip(EvtMessageWork* work, f32* angle, s32 frame, u32* te
     uv1[0] = 1.0f;
     uv1[1] = 0.640625f;
     color.a = (u8)(128.0f * (1.0f - flip));
-    evtDrawTexturedRect2D(position, size, uv0, uv1, texture, &color, 4.0f, card->depth, 0);
+    evtDrawTexturedRect2D(position, size, uv0, uv1, texture, &color, 4.0f, card->rotationZDegrees, 0);
     *angle = 1.6363636f * frame;
 }
 /* measured: evtMessageUpdateCardEffDrawProcTask opt_loop_invariants on: nd 2 -> 0 (the flipFrame address is formed turn + i * 4 once per iteration). */
@@ -649,13 +646,13 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
                 drawSize.y = 164.0f;
                 position.x = 320.0f - drawSize.x / 2.0f;
                 position.y = 96.0f;
-                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[0], &color, 5.0f, card->depth, 0);
+                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[0], &color, 5.0f, card->rotationZDegrees, 0);
             } else {
                 drawSize.x = (f32)(cardWidth * sin(3.1415927f * ((card->angle - 90.0f) / 180.0f)));
                 drawSize.y = 164.0f;
                 position.x = 320.0f - drawSize.x / 2.0f;
                 position.y = 96.0f;
-                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[1], &color, 5.0f, card->depth, 0);
+                evtDrawTexturedRect2D(&position.x, &drawSize.x, &uv0.x, &uv1.x, (u32*)work->textures[1], &color, 5.0f, card->rotationZDegrees, 0);
             }
             turn = &work->card;
             for (i = 0; i < 1; i++) {
@@ -682,7 +679,6 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
 #pragma pop
 /* The card effect's scene effect: the camera's world matrix places it 800 units ahead and 240 (85 for kind 3) units below the view,
  * facing the camera's rotation; kind 6 clears the effect colour's alpha. */
-// Provisional name: 'CardSceneEffect': the EPL effect created in front of the camera is the card effect's; the debug print of camera / light vectors is incidental
 // FUN_003A05B0
 void evtMessageCreateCardSceneEffect(EvtMessageWork* work, s32 kind)
 {
@@ -790,7 +786,6 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
 #pragma pop
 
 /* Runs the card effect's acknowledgement text windows; true when the last one is done. */
-// Provisional name: 'CardDialog': the dialog / effect boundary of the card effect's text windows
 // FUN_003A0B50
 u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
 {
@@ -804,7 +799,7 @@ u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
       *dialogPhase = 1;
       break;
     case 1:
-      if (FUN_0016dba0(work->eventNo) == SOCIAL_LINK_MAX_LEVEL) {
+      if (datGetSocialLinkLevel(work->socialLinkId) == SOCIAL_LINK_MAX_LEVEL) {
         *dialogPhase = 7;
       }
       else {
@@ -863,7 +858,7 @@ u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
     }
     break;
   case 0xb:
-    messageIndex = work->eventNo * 2 + 6;
+    messageIndex = work->socialLinkId * 2 + 6;
     evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
     *dialogPhase = 0xc;
     break;
@@ -873,7 +868,7 @@ u32 evtMessageUpdateCardDialog(EvtMessageWork* work)
     }
     break;
   case 0xd:
-    messageIndex = work->eventNo * 2 + 7;
+    messageIndex = work->socialLinkId * 2 + 7;
     evtMessageWindowRequest(&work->windowB, messageIndex, -1, -1);
     *dialogPhase = 0xe;
     break;

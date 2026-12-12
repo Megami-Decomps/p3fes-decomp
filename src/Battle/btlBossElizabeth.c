@@ -170,7 +170,7 @@ static inline u32 btlBossCheck1B4(void)
     return 1;
 }
 
-/* Removing this worsens btlBossHasPartnerUnit (nd2 -> nd85) - measured W161. */
+/* Removing this worsens btlBossGetVoicePoseVariant (nd2 -> nd85) - measured W161. */
 // FUN_002F8EB0
 s16 btlBossGetAttackAnimationByElement(BtlUnit* unit, s16 index)
 {
@@ -223,9 +223,8 @@ extern const BossSkillAnimationRow* gBossCommandAnimRows; /* 007CE4A4: command r
 /* Measured: hoist the command comparison and slot constants out of the row scan (nd 174 without). */
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002F8FD0
-s16 btlBossGetCommandAnimation(BtlUnit* unit, s16 command)
+s16 btlBossGetCommandAnimationOverride(BtlUnit* unit, s16 command)
 {
     Battle* battle = gBtl;
     u16 animation;
@@ -401,9 +400,8 @@ s16 btlBossGetCommandAnimation(BtlUnit* unit, s16 command)
 #pragma pop
 
 /* Boss override: the animation state for the Hermit / Hanged Man. */
-// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002F9560
-s16 btlBossGetStateAnimation(BtlUnit* unit, u16* flags)
+s16 btlBossGetIdleBlendOverride(BtlUnit* unit, u16* flags)
 {
     s16 result;
     u16 encounterId;
@@ -1101,7 +1099,7 @@ void btlBossOnUnitLoad(void)
             switch (unit->charId)
             {
             case CHAR_HERMIT:
-                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_COLOR_SCALE;
+                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA;
                 gBtl->bossSlots[2].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
                 break;
@@ -1121,7 +1119,7 @@ void btlBossOnUnitLoad(void)
             switch (unit->charId)
             {
             case CHAR_NYX_AVATAR:
-                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_COLOR_SCALE;
+                unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA;
                 gBtl->bossSlots[3].value = 0;
                 unit->mdl->runtimeData.cueState.tint.a = 0;
                 break;
@@ -1160,9 +1158,8 @@ void btlBossOnUnitLoad(void)
 
 
 
-// Provisional name: 'ReorderTurnOrder' (party first, head action kept in front): the body is two btlOrder calls; the boss-opening role is the caller's
 // FUN_002fac80
-void btlBossReorderTurnOrder(void)
+void btlBossSetPartyFirstOpeningOrder(void)
 {
     btlOrderMoveGenusFirst(0);
     btlOrderMoveActionToFront(gBtl->actionList.head);
@@ -1778,9 +1775,8 @@ BtlActorGeometry* btlBossGetAnimRecordBounds(BtlUnit* unit)
 }
 
 /* Camera distance margin to keep around a boss unit (-1 when none). */
-// Provisional name: runev2 forced boss runs (FORCED reachability only), eax read as float bits: mode-4 returns 306.0 (0x1a0), 220.0 (0x1a1), 240.0 (0x1a2), 325.0 (0x1a3), 240.0 (0x1a4; 305.0 in mode 0xb), 363.0 (0x1a5), 327.5 (0x1a6), which fit sphereRadius * scale + 100..200 of the body; 0 for the other encounters, where the body (btlBossElizabeth.c:1783-1858) returns -1.0f (a float result is not in eax, so the eax capture cannot show the -1.0f); the margin's use in the camera was not traced
 // FUN_002FC5D0
-f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode)
+f32 btlBossGetAnimReachTargetOffset(const BtlUnit* actor, const BtlUnit* target, u16 mode)
 {
     if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0) {
         return -1.0f;
@@ -1860,7 +1856,6 @@ f32 btlBossGetCameraMargin(const BtlUnit* actor, const BtlUnit* target, u16 mode
 /* Recovered battle-misc harvest: 0x002FCAA0-0x002FED10 */
 /* For a matching encounter and enemy character, copy boss formation slots 0-2 into the three cast-effect outputs
  * and return 1. Otherwise return 0 without touching the outputs. */
-// Provisional name: runev2 forced boss runs (FORCED reachability only): returns 1 in exactly 0x1a7 (TAKAYA_JIN), 0x1a9 (CHIDORI), 0x1aa (JIN), 0x1ab (TAKAYA) and 0x1ae (ELIZABETH) and 0 in the other forced Journey encounters; the body (btlBossElizabeth.c:1866) returns 1 with gBtl->bossSlots[0..2] only when the acting unit is the boss and also has cases for METIS and 1B0-1B3 (Answer, not reached); what the three slots hold was not logged
 // FUN_002FCAA0
 u32 btlBossGetSkillFormationSlots(BtlAction* action, struct BtlFormationState** outSlots)
 {
@@ -2240,9 +2235,8 @@ struct BtlFormationState* btlBossGetAttackFormation(BtlAction* action)
 }
 
 /* skillId, outcome, hitKind and options are never read: the call at 002d6c74 (btlTargetCalcActionResults) sets $a2..$a5 as well. */
-// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FD220
-u32 btlBossOverrideHitResult(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
+u32 btlBossCheckHermitKnockDownFallback(BtlAction* action, BtlAction* target, u16 skillId, u16 outcome, u16 hitKind, u32 options)
 {
     u32 encounterResult;
     u32 result;
@@ -2489,9 +2483,8 @@ void btlBossDisablePanelCommands(void)
 }
 
 /* BtlCore2 W419 negative: fd8a0 direct action->unit expressions held nd43 at 716/720B; retain cached data local. */
-// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FD8A0
-void btlBossOnActionIdle(BtlAction* action)
+void btlBossUpdateIdleWeaponAnim(BtlAction* action)
 {
     BtlUnit* data;
 
@@ -2680,9 +2673,9 @@ s32 btlBossActionIsStationary(BtlAction* action, BtlUnit* unit)
         if ((gBtlCharRecords[unit->charId].flags & 1) != 0)
         {
             return !btlCommandIsMovement(unit, (s32)((s16*)&action->target)[27],
-                                 btlActionHasNoTargetClass(action));
+                                 btlActionUsesSingleTargetKind(action));
         }
-        if (btlActionHasNoTargetClass(action) == 0 &&
+        if (btlActionUsesSingleTargetKind(action) == 0 &&
             (gBtlCharRecords[unit->charId].flags & 0x20) != 0)
         {
             return 1;
@@ -2742,11 +2735,10 @@ u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second)
     return first->genus == second->genus;
 }
 
-// Provisional name: run (9 forced encounters, 2 calls each): the output keeps the unit's X / Y and moves Z by +(radius * scale + 200) from the cell position (0x1a0 z -400 -> -44, 0x1a3 -300 -> +75, 0x1aa -300 -> -50), toward the party side (the bosses stand at negative Z); that this is 'in front of' the unit (its facing) and not just 'toward the party' was not checked
 // FUN_002FDDB0
 
 
-void btlBossGetFrontPosition(BtlUnit* unit, RwV3d* position)
+void btlBossGetPositiveZOffsetPosition(BtlUnit* unit, RwV3d* position)
 {
     position->x = (f32)(unit->cellX * 25 - 0x6d6);
     position->y = unit->pos.y;
@@ -2775,9 +2767,8 @@ u32 btlBossGetMovePosition(BtlAction* action, f32* position)
     }
 }
 
-// Provisional name: 'SelectActionPacket': Erebus form -> packet update function; the packets themselves not identified | runev1 run, still open: which param/encounter returns a function
 // FUN_002FDED0
-BtlPacketUpdateFunc btlBossSelectActionPacket(s16 skillId)
+BtlPacketUpdateFunc btlBossSelectActionPacketCallback(s16 skillId)
 {
     BtlPacketUpdateFunc result;
     BtlPacketUpdateFunc caseResult;
@@ -2805,7 +2796,7 @@ BtlPacketUpdateFunc btlBossSelectActionPacket(s16 skillId)
         case SKILL_PRIMAL_DARKNESS:
         case SKILL_PRIMAL_DARKNESS_127:
         case SKILL_PRIMAL_DARKNESS_128:
-            caseResult = btlBossUpdateResetFadePacket1B4;
+            caseResult = btlBossUpdateErebusFadeResetPacket;
             break;
         default:
             caseResult = 0;
@@ -2838,9 +2829,8 @@ u8 btlBossIsNotErebusBattle(void)
 }
 
 /* Whether the camera should treat the action as Erebus's single-target special. */
-// Provisional name: the override branches are taken only in encounters that crash in this setup (0x1af-0x1b4)
 // FUN_002FDFE0
-u32 btlBossIsErebusSingleTargetSpecial(BtlCamera* camera)
+u32 btlBossIsErebusPhysicalTargetException(BtlCamera* camera)
 {
     BtlAction* action;
     BtlAction* targetAction;
@@ -2921,7 +2911,6 @@ typedef struct BtlBossCamera {
 #pragma opt_propagation off
 /* Draw the display raster as a tinted quad with the supplied filter, blend and test modes. Scale 0 covers 640 by
  * 448 pixels; other scales center it at (319.5, 223.5). Unbind the raster afterward. */
-// Provisional name: runev2 forced boss runs (FORCED reachability only): 4 calls at flip 1526 in all 15 forced runs (the encounter's intro fade: arguments (1.0, 7cc970, 0x44) and (1.0333, ffffd558, 0x44)), not boss-specific; no picture, so 'full-screen quad versus circular fan' is not decided
 // FUN_002FE0B0
 void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 testMode, RwTextureFilterMode textureFilter)
 {
@@ -3061,7 +3050,6 @@ void btlScreenFadeDrawQuad(float scale, const RwRGBA* color, s32 blendMode, s32 
    vertex/draw path 0x2feb70-0x2fecbc. */
 enum { BOSS_FAN_RIM_SEGMENTS = 40 };
 
-// Provisional name: a triangle fan with centre and edge colours around 40 rim points is a circular fade shape by shape only, its fade-task use was not re-read
 // FUN_002FE780
 void btlScreenFadeDrawFan(f32 scale, const RwRGBA* centerColor, const RwRGBA* edgeColor, s32 blendMode, s32 testMode)
 {

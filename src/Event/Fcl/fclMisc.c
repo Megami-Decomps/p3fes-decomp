@@ -4,7 +4,6 @@
 
 
 u32 itfMesMngGetFlags(s32 handle);
-s32 FUN_0017d800(void);
 
 
 
@@ -129,8 +128,7 @@ extern void H_Chrdsp_SetDrawMiddleLayer(s16 slot, u32 enable);
 extern void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable);
 extern char sBankNoFmt[]; /* BankNo:%d\n */
 
-// Provisional name: 'light': read from the use in the PS model render
-extern RtQuat sPsModelLightRotationDefault;
+extern RtQuat sPsModelLightRotationInitializer;
 static const RwV3d sFclMiscAssistAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
 static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one fclMiscShowMessage drives). */
@@ -139,7 +137,6 @@ extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priori
 extern FclAssistManager* gFclAssistManager;
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-extern void FUN_004c31b0(f32 angle, void *matrix, void *axis, s32 combineOp);
 
 
 
@@ -226,7 +223,7 @@ u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
       if (pending->index == 0) {
         sprintf(name,"facility/i_jmes01.spr");
       } else {
-        loaded = FUN_0017d800();
+        loaded = datGetScenarioMode();
         if (loaded != 0) {
         if (pending->index == 1) {
           sprintf(name,"facility/i_jmes_b03.spr",pending->index);
@@ -329,7 +326,7 @@ void fclMiscCreateMsgAssistTask(void)
   gFclAssistManager = work;
   FclMiscHandleReset(handle);
   /* MsgAssist uses the global manager, not the incoming task. A hold or error can skip this draw-band task. */
-  FUN_00194b20(0, "MsgAssist", KWLN_PRIO_ETC_DRAW, fclMiscUpdateMsgAssistTask, 0, 0);
+  kwlnTaskCreate(0, "MsgAssist", KWLN_PRIO_ETC_DRAW, fclMiscUpdateMsgAssistTask, 0, 0);
 }
 
 
@@ -337,7 +334,7 @@ void fclMiscCreateMsgAssistTask(void)
 
 /* Per-frame update of the message assist manager (queued message windows and their sprite sets). */
 // FUN_003C89A0
-u32 fclMiscUpdateMsgAssistTask(void)
+void* fclMiscUpdateMsgAssistTask(KwlnTask* task)
 {
     FclAssistManager* work;
     NmNode* node;
@@ -380,7 +377,7 @@ u32 fclMiscUpdateMsgAssistTask(void)
         }
     }
     fclMiscUpdateSlotLoads(work);
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 /* measured: 003c8b50 nd 8 -> 0 with opt_propagation off */
 #pragma push
@@ -418,7 +415,7 @@ u32 fclMiscUpdateRequest(FclAssistManager* work, FclMiscRequest* request)
         request->flags &= ~1;
         {
             NmMesWindow* handle = &request->handle;
-            fclMiscOpenRequestMessage(handle, request->slotIndex, request->messageIndex);
+            fclMiscOpenAssistRequestMessage(handle, request->slotIndex, request->messageIndex);
         }
     }
     fclMiscUpdateHandle(&request->handle);
@@ -505,11 +502,10 @@ void fclMiscSetDoneFlag(void)
 {
   gFclAssistManager->flags |= FCL_ASSIST_DRAIN;
 }
-// Provisional name: the name covers the request list only: fclMiscPruneLists also prunes the pending slot list (slots without a sprite)
 // FUN_003C8F40
 
 
-void fclMiscPruneRequests(void)
+void fclMiscPruneAssistLists(void)
 
 
 
@@ -591,7 +587,7 @@ void fclMiscReleaseHandle(NmMesWindow *window)
     fclMiscCloseHandle(window);
 
     if (window->handle >= 0) {
-        FUN_003a3060(window->handle);
+        itfMesMngDestroyHandle(window->handle);
         window->handle = -1;
         window->openState = 0;
         window->paused = 0;
@@ -599,11 +595,10 @@ void fclMiscReleaseHandle(NmMesWindow *window)
 }
 /* Open record messageIndex of the request's BMD on this handle's window and route it to assistSlot. An
  * invalid handle does nothing. */
-// Provisional name: never executed: the role is read from the caller fclMiscUpdateRequest only
 // FUN_003C9290
 
 
-u32 fclMiscOpenRequestMessage(NmMesWindow* handle, u32 assistSlot, u32 messageIndex)
+u32 fclMiscOpenAssistRequestMessage(NmMesWindow* handle, u32 assistSlot, u32 messageIndex)
 {
   if (handle->handle < 0) {
     return 0;
@@ -685,7 +680,6 @@ u32 fclMiscCloseHandle(NmMesWindow *window)
     }
     return result;
 }
-// Provisional name: window preset 6 (ITF_MES_WINDOW_POPUP) is named by the enum author; "popup" may not be the game word
 // FUN_003C94E0
 u32 fclMiscCreatePopupWindow(BmdHeader* bmd)
 {
@@ -804,9 +798,9 @@ KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 fadeInFrames, u16 fa
       work->fadeOutFrames = 1;
     }
     work->status = -1;
-    task = FUN_00194b20(parent, "psStatus", 10, psStatusUpdateTask, psStatusDestroyTask, work);
-    FUN_00194b20(task, "psStatusDrawLow", 0x1070, psStatusUpdateDrawLowTask, 0, work);
-    FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, psStatusUpdateDrawHighTask, 0, work);
+    task = kwlnTaskCreate(parent, "psStatus", KWLN_PRIO_GAME_ROOT_BASE, psStatusUpdateTask, psStatusDestroyTask, work);
+    kwlnTaskCreate(task, "psStatusDrawLow", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_12, psStatusUpdateDrawLowTask, 0, work);
+    kwlnTaskCreate(task, "psStatusDrawHigh", KWLN_PRIO_ETC_DRAW_MINUS_21, psStatusUpdateDrawHighTask, 0, work);
     work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_2D_DRAW_PRE_END_PLUS_25, 0.0f, 0, -1);
     printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x67c);
     printf("psStatusStart\n");
@@ -1037,7 +1031,7 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
 #pragma push
 #pragma opt_propagation off
 // FUN_003CA230
-u32 psStatusUpdateTask(KwlnTask *task)
+void* psStatusUpdateTask(KwlnTask *task)
 {
     FclMiscScreenWork *work = kwlnTaskGetWorkData(task);
 
@@ -1119,12 +1113,12 @@ u32 psStatusUpdateTask(KwlnTask *task)
         }
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 #pragma opt_propagation reset
 #pragma pop
 // FUN_003CA610
-u32 psStatusUpdateDrawLowTask(KwlnTask* task)
+void* psStatusUpdateDrawLowTask(KwlnTask* task)
 {
     FclMiscScreenWork* work;
 
@@ -1132,10 +1126,10 @@ u32 psStatusUpdateDrawLowTask(KwlnTask* task)
     if ((work->flags & PS_STATUS_VISIBLE) != 0 && work->preview.persona.id != 0) {
         work->drawLowCallback(work);
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 // FUN_003CA660
-u32 psStatusUpdateDrawHighTask(KwlnTask* task)
+void* psStatusUpdateDrawHighTask(KwlnTask* task)
 {
     FclMiscScreenWork* work;
 
@@ -1143,7 +1137,7 @@ u32 psStatusUpdateDrawHighTask(KwlnTask* task)
     if ((work->flags & PS_STATUS_VISIBLE) != 0 && work->preview.persona.id != 0) {
         work->drawHighCallback(work);
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 // FUN_003CA6B0
 
@@ -1312,9 +1306,8 @@ void psStatusDrawTabStrip(FclMiscScreenWork *work)
 }
 #pragma opt_loop_invariants reset
 #pragma pop
-// Provisional name: which sprite sheet spriteC is (number / text sheet of the pss pack) is unread
 // FUN_003CB050
-void psStatusDrawTextGlyph(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index, s32 line, s32 lineCount, void *userData)
+void psStatusDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 unusedColor, s32 align, s32 index, s32 line, s32 lineCount, void *userData)
 {
     FclMiscScreenWork *work = userData;
     s32 offset;
@@ -1411,9 +1404,9 @@ static inline void fclMiscDrawSocialLinkBonus(FclMiscScreenWork *work)
         s16 rank = datGetSocialLinkLevel(datFindSocialLinkByArcana(gPersonaTable[personaId].arcana));
         psStatusDrawSprite(0x169, 0xc9, 0.0f, work->drawAlpha | -0x100, 0, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteC);
         sprintf(text, sFclStatusRankFormat, rank);
-        fclDrawSpriteDrawNumberText(0x20e, 0xc7, 0.0f, work->drawAlpha | -0x100, 0, text, 0, 0x17, psStatusDrawTextGlyph, work);
+        fclDrawSpriteDrawNumberText(0x20e, 0xc7, 0.0f, work->drawAlpha | -0x100, 0, text, 0, 0x17, psStatusDrawNumberGlyph, work);
         sprintf(text, sFclStatusBonusFormat, work->preview.bonusExperience);
-        fclDrawSpriteDrawNumberText(0x264, 0xfc, 0.0f, work->drawAlpha | -0x100, 1, text, 1, 0x1b, psStatusDrawTextGlyph, work);
+        fclDrawSpriteDrawNumberText(0x264, 0xfc, 0.0f, work->drawAlpha | -0x100, 1, text, 1, 0x1b, psStatusDrawNumberGlyph, work);
     }
 }
 
@@ -1584,16 +1577,16 @@ void psStatusDrawHighShuffle(FclMiscScreenWork *work)
 // FUN_003CDA00
 
 
-u32 psModelDummyUpdateTask(KwlnTask* task)
+void* psModelDummyUpdateTask(KwlnTask* task)
 {
   Model* model;
 
   model = kwlnTaskGetWorkData(task);
   if (mdlStreamRead(model) != 0) {
     mdlDestroy(model);
-    return 0xffffffff;
+    return KWLNTASK_STOP;
   }
-  return 0;
+  return KWLNTASK_CONTINUE;
 }
 // W447 argument-materialisation ordering: scoped handle/firstArg locals preserve retail's lhu, zero, pointer setup for both calls.
 
@@ -1612,12 +1605,12 @@ KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind)
   memset(work,0,0x100);
   work->personaId = 0;
   work->state = 1;
-  FUN_004c31b0(180.0f,&work->matrix40,&translation,0);
+  RwMatrixRotate(&work->matrix40, &translation, 180.0f, rwCOMBINEREPLACE);
   RwMatrixTranslate(&work->matrix40,&rotation,rwCOMBINEPOSTCONCAT);
   work->color = color;
   datPsModelGetAmbientColor(0, (u16)work->personaId, &work->ambientColor);
   datPsModelGetDirectionalColor(0, (u16)work->personaId, &work->directionalColor);
-  return FUN_00194b20(parent,"psModel",0x147c,
+  return kwlnTaskCreate(parent,"psModel",KWLN_PRIO_3D_ON_2D_DRAW_BEGIN_MINUS_1,
                 psModelUpdateTask,psModelDestroyTask,work);
 }
 #pragma opt_propagation reset
@@ -1820,7 +1813,7 @@ extern u32 datGetPersonaModelKind(u32 id);
  * State 1-3 destroy the old model and stream the new one (mdlCreateAndResolvePath(0xb, personaId)), then state 4
  * steps the colour and the two light fades and calls psModelRender to draw. */
 // FUN_003CE2A0
-s32 psModelUpdateTask(KwlnTask *task)
+void* psModelUpdateTask(KwlnTask *task)
 {
     FclMiscEffectWork *work = kwlnTaskGetWorkData(task);
     u8 scratch[8] = {0}; /* retail zero-fills an 8-byte local here; nothing reads it */
@@ -1897,7 +1890,7 @@ s32 psModelUpdateTask(KwlnTask *task)
         }
         break;
     }
-    return 0;
+    return KWLNTASK_CONTINUE;
 }
 extern RwCamera* RwCameraSetViewOffset(RwCamera* camera, const RwV2d* offset);
 #include "Main/datPsModel.h"
@@ -1927,7 +1920,7 @@ s32 psModelRender(FclMiscEffectWork *work)
     directionalColor = kwlnGetDirectionalLight()->color;
     cameraOffset = kwlnGetMainCamera()->viewOffset;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    quat = sPsModelLightRotationDefault;
+    quat = sPsModelLightRotationInitializer;
     axis = sFclMiscAssistAxis;
     {
         RwV3d offset = {0};
@@ -1992,7 +1985,7 @@ void psModelDestroyTask(KwlnTask* task)
         if (mdlStreamRead(work->child) != 0) {
             mdlDestroy(work->child);
         } else {
-            FUN_00194b20(0, "psModel_dummy", 0x147c, psModelDummyUpdateTask, 0, work->child);
+            kwlnTaskCreate(0, "psModel_dummy", KWLN_PRIO_3D_ON_2D_DRAW_BEGIN_MINUS_1, psModelDummyUpdateTask, 0, work->child);
         }
     }
     RwFree(work);

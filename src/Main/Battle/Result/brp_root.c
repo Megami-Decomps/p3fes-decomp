@@ -58,7 +58,7 @@ void brpRootDestroy(void)
     brpPersonaClearStateBit2();
     brpSeqShutdown();
     brResShutdown();
-    brLvpnlShutdown();
+    brLvpnlClearWork();
     brpPersonaShutdown();
     brpParamShutdown();
     kwlnTaskDestroyWithHierarchy(work->growTask);
@@ -67,9 +67,8 @@ void brpRootDestroy(void)
     gBrpRootWork = NULL;
 }
 
-// Provisional name: ran 10 times in the Velvet Room fusion routes, only while task `persona grow` exists, each within 3 flips after a Cross press: it is called several times within one grow display (once per persona step: fclCombine.c:1164 passes levelUpScene.param), so it starts a sequence step (level panel, brpSeqStart, param panel, EVE_530.ADX), not the display once
 // FUN_002755d0
-void brpRootStart(const BrpSeqParam *param)
+void brpRootStartPersonaGrowth(const BrpSeqParam *param)
 {
     BrpRootWork *work;
     OP_MATCH_ASSERT(gBrpRootWork != NULL, 0x46);
@@ -123,9 +122,8 @@ void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task)
 
 /* Validate a persona-grow resource pack (count must be 3) and hand its entries to the result resource module: entry 0
  * is copied (brResCopyData), entries 1 and 2 are the two icon textures (brResSetIconTexture slot 0 / 1). */
-// Provisional name: hands the three entries of a resource pack to brResCopyData / brResSetIconTexture; 'persona grow' driver reading; ran in vfuse/vspec only
 // FUN_002757e0
-void brpRootLoadResources(BrpResourceHeader* resource)
+void brpRootLoadResourcePack(BrpResourceHeader* resource)
 {
     BrpResourceHeader *header;
     u8 *data;
@@ -161,7 +159,6 @@ void brpRootLoadResources(BrpResourceHeader* resource)
 /* Set up the persona-grow display for persona `personaId` under task `statusTask`: open the persona model, add the persona's
  * skills to the skill list, show the next unknown skill and the level it unlocks at, set the five stats (value,
  * number, gain 0) and build the parameter panel. */
-// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the panel body is absent and the run crashed after 17 of 29 shots, so the function is needed for the growth display, but the ablation is not clean (later calls use its state) and which of its parts (persona model, skill rows, next skill, stats) shows is not separated
 // FUN_002758e0
 void brpRootSetupPersonaDisplay(struct KwlnTask *statusTask, u16 personaId)
 {

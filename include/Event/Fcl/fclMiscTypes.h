@@ -12,9 +12,9 @@ typedef struct Model Model;
 
 typedef enum PsStatusLabelMode
 {
-    PS_LABEL_MODE_COMBINE_CONFIRM = 0x2, // Provisional name: The mode is named for its caller, not verified artwork
-    PS_LABEL_MODE_BOOK_DETAIL = 0x3, // Provisional name: The mode is named for its caller, not verified artwork
-    PS_LABEL_MODE_BOOK_REGISTER = 0x4, // Provisional name: The mode is named for its caller, not verified artwork
+    PS_LABEL_MODE_COMBINE_CONFIRM = 0x2,
+    PS_LABEL_MODE_BOOK_DETAIL = 0x3,
+    PS_LABEL_MODE_BOOK_REGISTER = 0x4,
 } PsStatusLabelMode;
 
 /* Sets/clears the screen flag bits of a menu task (fclMisc.c). */
@@ -33,7 +33,6 @@ void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames);
 void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB);
 /* Retail kwlnTaskCreate(parent, name, priority, update, destroy, workData). The scheduler passes the task,
  * not workData. Zero keeps update; nonzero replaces it. On a running task -1 requests hierarchy destruction. */
-KwlnTask* FUN_00194b20();
 KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 void psModelSetPlacementGroup(KwlnTask* task, u16 value);
 
@@ -72,7 +71,7 @@ typedef struct FclMiscEffectRecord
 
 typedef struct FclMiscEffectWork
 {
-    u16 placementGroup;                 // 0x00. Record group of the effect table // Provisional name: the lookup is a Persona table keyed by group and the group may be a screen layout id and not a model group
+    u16 placementGroup;                 // 0x00. Record group of the effect table
     u8 pad_02[2];              // 0x02
     u32 flags;                 // 0x04. Bit 0: running; bits 16+: sub-flags
     u32 state;                 // 0x08
@@ -109,7 +108,7 @@ typedef struct FclMiscRequest
     NmMesWindow handle; // 0x10
     s32 messageIndex;    // 0x20. Record index of the message resource
     s32 argB;            // 0x24
-    struct BmdHeader *bmd; // 0x28 // Provisional name: it is only seen as a message file pointer so it could also be another resource of the request
+    struct BmdHeader *bmd; // 0x28
     s32 slotIndex;       // 0x2c
 } FclMiscRequest;
 
@@ -125,7 +124,7 @@ typedef struct FclMiscScreenWork
     s16 fadeInFrames;   // 0x0c
     s16 fadeOutFrames;  // 0x0e
     s16 fadeFrame;      // 0x10
-    s16 drawAlpha;      // 0x12 // Provisional name: the old name said colour and the low byte use is the only reading so a draw with a colour in the high bytes would contradict it
+    s16 drawAlpha;      // 0x12
     s16 slideFrames;    // 0x14
     s16 slideFrame;     // 0x16
     u32 personaTint;    // 0x18. RGBA tint of the Persona display task (its low byte is replaced by the fade alpha)

@@ -232,7 +232,7 @@ extern s32 printf(const char *, ...);
 extern void brPanelDraw(void);
 extern void brpParamDraw(void);
 extern void brLvpnlDraw(void);
-extern void brLvpnlShutdown(void);
+extern void brLvpnlClearWork(void);
 extern void brpPersonaShutdown(void);
 extern void brpParamShutdown(void);
 extern void brLvpnlCreate(void);
@@ -266,7 +266,7 @@ extern void datSetMoney(u32 money);
 extern void sflResRequestTutorialArchive(void);
 
 
-void brRootApplyHeroExperience(KwlnTask *task);
+void brRootDistributeBattleExperience(KwlnTask *task);
 
 
 
@@ -423,7 +423,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 
             if ((work->flags & BR_ROOT_FLAG_SHUFFLE) != 0)
             {
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_FADE_OUT);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_FADE_OUT);
                 sflRootBeginCardFadeOut(work->cardTask);
             }
             else
@@ -460,7 +460,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
         case BR_ROOT_STATE_WAIT_BEGIN_RESULT:
             break;
 
-        case BR_ROOT_STATE_ARCHIVES:
+        case BR_ROOT_STATE_WAIT_SHUFFLE_AND_BASE_ARCHIVE:
             if (brRootIsCardActive(work->cardTask) != 0)
             {
                 break;
@@ -477,7 +477,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             }
             else
             {
-                work->state = BR_ROOT_STATE_REWARD_SHOWN;
+                work->state = BR_ROOT_STATE_WAIT_REWARD_PANEL_SLIDE;
             }
             break;
 
@@ -494,13 +494,13 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 brResRequestLvhArchive();
             }
-            work->state = BR_ROOT_STATE_REWARD_SHOWN;
+            work->state = BR_ROOT_STATE_WAIT_REWARD_PANEL_SLIDE;
             break;
 
-        case BR_ROOT_STATE_REWARD_SHOWN:
+        case BR_ROOT_STATE_WAIT_REWARD_PANEL_SLIDE:
             if (brPanelIsSliding() == 0)
             {
-                brRootDestroyCardTask(task);
+                brRootDestroyShuffleRootTaskHierarchy(task);
                 brRootStartRewardPhase(task);
             }
             break;
@@ -559,8 +559,8 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     nmMesWindowOpenCurrent(brResGetBuffer(1));
                     work->subMode3c = 2;
-                    work->sixthPersonaSkillIdx = 0;
-                    id = work->sixthPersonaSkills[work->sixthPersonaSkillIdx];
+                    work->fuukaSkillIdx = 0;
+                    id = work->fuukaSkills[work->fuukaSkillIdx];
                     nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                     if (gBtl != NULL)
                     {
@@ -596,8 +596,8 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         break;
                     }
                     nmMesWindowCloseCurrent(1);
-                    value = work->sixthPersonaSkillIdx;
-                    nmMesWindowSetCurrentValue(0, work->sixthPersonaSkills[value], ITF_MES_VAR_SKILL_NAME);
+                    value = work->fuukaSkillIdx;
+                    nmMesWindowSetCurrentValue(0, work->fuukaSkills[value], ITF_MES_VAR_SKILL_NAME);
                     nmMesWindowRequestCurrentMessage(BR_FUKA_MSG_GETSKILL_SYSTEM);
                     work->subState38 = 2;
                     break;
@@ -613,10 +613,10 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         break;
                     }
                     nmMesWindowCloseCurrent(1);
-                    value = ++work->sixthPersonaSkillIdx;
-                    if (value < work->sixthPersonaSkillCount)
+                    value = ++work->fuukaSkillIdx;
+                    if (value < work->fuukaSkillCount)
                     {
-                        id = work->sixthPersonaSkills[value];
+                        id = work->fuukaSkills[value];
                         nmMesWindowSetCurrentValue(0, id, ITF_MES_VAR_SKILL_NAME);
                         if (gBtl != NULL)
                         {
@@ -762,7 +762,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowCloseCurrent(0);
                     nmMesWindowSetCurrentValue(0, datPersonaGetHeroStockCapacity() & 0xffff, ITF_MES_VAR_NUMBER);
                     nmMesWindowRequestCurrentMessage(BR_MSG_PLAYER_BUFFADD1);
-                    sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_RESULTS, 0);
+                    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_RESULTS, 0);
                     work->phase = 3;
                     break;
 
@@ -820,10 +820,10 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     nmMesWindowOpenCurrent(brResGetBuffer(0));
                     work->subMode3c = 1;
-                    work->learnedSkillIdx = 0;
+                    work->levelUpPersonaIndex = 0;
                     nmMesWindowSetCurrentString(
                         0, datPersonaGetRow(
-                               work->learnedPersonaIds[work->learnedSkillIdx]));
+                               work->levelUpPersonaIds[work->levelUpPersonaIndex]));
                     nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
                     work->selection = 1;
                     break;
@@ -870,11 +870,11 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     {
                         K_Assert("br_root.c", 0x3f3);
                     }
-                    brPersonaLoad(work->learnedPersonaIds[work->learnedSkillIdx]);
+                    brPersonaLoad(work->levelUpPersonaIds[work->levelUpPersonaIndex]);
                     work->subMode3c = 3;
                     entry.param.unitId = 0;
-                    entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
-                    entry.resource = brPersonaGetResource();
+                    entry.param.personaId = work->levelUpPersonaIds[work->levelUpPersonaIndex];
+                    entry.resource = brPersonaGetStatusTask();
                     brpSeqStart(&entry.param);
                     brpPersonaOpen(entry.resource, entry.param.personaId);
                     work->flags |= BR_ROOT_FLAG_PERSONA_BACKDROP;
@@ -921,15 +921,15 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     {
                         break;
                     }
-                    value = ++work->learnedSkillIdx;
-                    if (value < work->learnedPersonaCount)
+                    value = ++work->levelUpPersonaIndex;
+                    if (value < work->levelUpPersonaCount)
                     {
                         brpParamReleaseTexts();
                         entry.param.unitId = 0;
-                        entry.param.personaId = work->learnedPersonaIds[work->learnedSkillIdx];
-                        entry.resource = brPersonaGetResource();
+                        entry.param.personaId = work->levelUpPersonaIds[work->levelUpPersonaIndex];
+                        entry.resource = brPersonaGetStatusTask();
                         brpSeqStart(&entry.param);
-                        brPersonaSetPersona(work->learnedPersonaIds[work->learnedSkillIdx]);
+                        brPersonaSetPersona(work->levelUpPersonaIds[work->levelUpPersonaIndex]);
                         work->selection = 4;
                     }
                     else
@@ -1050,7 +1050,7 @@ void brRootShutdownSubsystems(KwlnTask *task)
     brPanelShutdown();
     brResShutdown();
     brpSeqShutdown();
-    brLvpnlShutdown();
+    brLvpnlClearWork();
     brpPersonaShutdown();
     brpParamShutdown();
     if ((work->flags & BR_ROOT_FLAG_HAS_CARD_TASK) != 0) {
@@ -1060,9 +1060,8 @@ void brRootShutdownSubsystems(KwlnTask *task)
 }
 
 
-// Provisional name: wrapper role: destroys the Shuffle Time card task through the generic task-hierarchy wrapper
 // FUN_001f0a60
-void brRootDestroyCardTask(KwlnTask *task)
+void brRootDestroyShuffleRootTaskHierarchy(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     brRootDestroyTaskHierarchy(work->cardTask);
@@ -1099,14 +1098,14 @@ void brRootInitFromBattleResult(KwlnTask *task, const BtlResult *params)
     }
     work->entryCount = params->rewardCount;
     for (i = 0; i < (s32)params->rewardCount; i++) {
-        work->entries[i].id = params->rewards[i].personaId;
+        work->entries[i].id = params->rewards[i].dropItemId;
         work->entries[i].value = params->rewards[i].count;
     }
     work->baseExperience = params->baseExperience;
-    work->partyCount = params->aliveCount;
-    work->expScaleMode = params->unitCount;
-    printf("num_unit %d\n", work->partyCount);
-    printf("num_unit_dead %d\n", work->expScaleMode);
+    work->alivePartyCount = params->aliveCount;
+    work->expUnitCount = params->unitCount;
+    printf("num_unit %d\n", work->alivePartyCount);
+    printf("num_unit_dead %d\n", work->expUnitCount);
     work->partyIdCount = 0;
     for (j = 0; j < (s32)params->aliveCount; j++) {
         u16 id = params->aliveIds[j];
@@ -1116,10 +1115,10 @@ void brRootInitFromBattleResult(KwlnTask *task, const BtlResult *params)
         work->partyIds[work->partyIdCount] = id;
         work->partyIdCount = work->partyIdCount + 1;
     }
-    work->rewardCategory = params->encountId;
+    work->encountId = params->encountId;
     work->cardParams.level = params->maxLevel;
     work->cardParams.enemyLevel = params->levelSum;
-    work->cardParams.requestCode = params->encountId;
+    work->cardParams.encountId = params->encountId;
     work->cardParams.killCount = params->killCount;
     work->cardParams.flags = 0;
     if ((params->flags & 2) != 0) {
@@ -1208,15 +1207,14 @@ void brRootDispatchPostExp(KwlnTask *task)
     }
 }
 
-// Provisional name: The cleared bit may cover more than pending Fuuka skills.
 // FUN_001f0eb0
 void brRootApplyFuukaLearnedSkills(KwlnTask *task)
 {
     BrRootWork *work = (BrRootWork *)task->workData;
     s32 i;
     DatPersonaWork *persona = datPersonaGetByPcId(PC_FUUKA);
-    for (i = 0; i < work->sixthPersonaSkillCount; i++) {
-        u16 *skill = &work->sixthPersonaSkills[i];
+    for (i = 0; i < work->fuukaSkillCount; i++) {
+        u16 *skill = &work->fuukaSkills[i];
         datPersonaSetSkill(persona, *skill);
     }
     work->flags &= ~0x400000u;
@@ -1291,8 +1289,8 @@ void brRootStartPersonaLevelUpMessage(KwlnTask *task)
         work->requestFlags |= BR_ROOT_RES_LEVEL;
         work->selection = 0;
     } else {
-        work->learnedSkillIdx = 0;
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->learnedPersonaIds[work->learnedSkillIdx]));
+        work->levelUpPersonaIndex = 0;
+        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->levelUpPersonaIds[work->levelUpPersonaIndex]));
         nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
         work->selection = 1;
     }
@@ -1310,21 +1308,21 @@ void *brRootClosePersonaLevelUpDisplay(KwlnTask *task)
 }
 
 /* Compute the experience of the battle (per-unit share, percent bonus, level adjustment) and apply it.
- * Ratio = baseExperience (x expRewardPercent / 100 when flag 2 is clear) / expScaleMode (unit count): 0 -> 0, below 1
+ * Ratio = baseExperience (x expRewardPercent / 100 when flag 2 is SET) / expUnitCount (living and dead PCs of the encounter): 0 -> 0, below 1
  * -> 1, else truncated into expAmount, then adjustedExperience = brDataAdjustExperience(hero level, enemy level,
- * expAmount, rewardCategory, ... */
+ * expAmount, encountId, ... */
 // FUN_001f1240
-void brRootCalcExperienceReward(KwlnTask *task)
+void brRootCalculateAndApplyExperience(KwlnTask *task)
 {
     BrRootWork* work = task->workData;
     f32 ratio;
 
     K_ASSERT((~work->flags & 0x20000) != 0, 0x603);
     if (((~work->flags) & 2) != 0) {
-        ratio = (f32)work->baseExperience / (f32)work->expScaleMode;
+        ratio = (f32)work->baseExperience / (f32)work->expUnitCount;
     } else {
         ratio = ((f32)work->baseExperience * (f32)work->expRewardPercent / 100.0f) /
-                (f32)work->expScaleMode;
+                (f32)work->expUnitCount;
     }
     if (ratio == 0.0f) {
         work->expAmount = 0;
@@ -1335,9 +1333,9 @@ void brRootCalcExperienceReward(KwlnTask *task)
     }
     work->rewardEnemyLevel = work->cardParams.enemyLevel;
     work->adjustedExperience = brDataAdjustExperience(datGetLevel(PC_HERO), work->rewardEnemyLevel,
-                                           work->expAmount, work->rewardCategory,
-                                           work->expScaleMode);
-    brRootApplyHeroExperience(task);
+                                           work->expAmount, work->encountId,
+                                           work->expUnitCount);
+    brRootDistributeBattleExperience(task);
     work->flags |= BR_ROOT_FLAG_EXPERIENCE_APPLIED;
 }
 
@@ -1354,12 +1352,12 @@ static inline s32 brRootFindSkill(const u16* skills, s32 count, u16 skillId)
 }
 
 #pragma push
-/* measured: brRootApplyHeroExperience nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
+/* measured: brRootDistributeBattleExperience nd 57 -> 39 with opt_loop_invariants on: retail keeps the scanned skill id in a register across each scan loop. */
 #pragma opt_loop_invariants on
 /* Apply experience and detect a hero level change. Queue each Persona that can level up,
  * even if it learns no skill. Fuuka's new skills are collected separately. */
 // FUN_001f13b0
-void brRootApplyHeroExperience(KwlnTask* task)
+void brRootDistributeBattleExperience(KwlnTask* task)
 {
     BrRootWork* work = (BrRootWork*)task->workData;
     u32 heroPersonaId;
@@ -1403,7 +1401,7 @@ void brRootApplyHeroExperience(KwlnTask* task)
             work->flags |= BR_ROOT_FLAG_STOCK_EXPANDED;
         }
     }
-    work->learnedPersonaCount = 0;
+    work->levelUpPersonaCount = 0;
     heroPersonaId = datPersonaGetByPcId(PC_HERO)->id;
     count = datPersonaCountHeroPersonas() & 0xffff;
     for (i = 0; i < count; i++) {
@@ -1411,21 +1409,21 @@ void brRootApplyHeroExperience(KwlnTask* task)
         K_ASSERT(persona != NULL, 0x665);
         if (persona->id == heroPersonaId) {
             datPersonaAddExp(persona, brDataAdjustExperience(persona->level, work->rewardEnemyLevel, work->expAmount,
-                                                    work->rewardCategory, work->expScaleMode));
+                                                    work->encountId, work->expUnitCount));
         } else {
             skills = datPersonaGetSkills(persona);
             skillCount = datPersonaCountValidSkills(persona);
             if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_3) < skillCount) {
                 datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, SKILL_GROWTH_3,
-                                                        work->rewardCategory, work->expScaleMode));
+                                                        work->encountId, work->expUnitCount));
             } else {
                 if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_2) < skillCount) {
                     datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount, SKILL_GROWTH_2,
-                                                            work->rewardCategory, work->expScaleMode));
+                                                            work->encountId, work->expUnitCount));
                 } else {
                     if (brRootFindSkill(skills, skillCount, SKILL_GROWTH_1) < skillCount) {
                         datPersonaAddExp(persona, brDataAdjustPersonaExperience(persona->level, work->rewardEnemyLevel, work->expAmount,
-                                                                SKILL_GROWTH_1, work->rewardCategory, work->expScaleMode));
+                                                                SKILL_GROWTH_1, work->encountId, work->expUnitCount));
                     }
                 }
             }
@@ -1436,45 +1434,45 @@ void brRootApplyHeroExperience(KwlnTask* task)
         levelUpPersona = datPersonaGetHeroPersona((s16)k);
         K_ASSERT(levelUpPersona != NULL, 0x6ac);
         if (datPersonaCanLevelUp(levelUpPersona) != 0) {
-            work->learnedPersonaIds[learned] = levelUpPersona->id;
+            work->levelUpPersonaIds[learned] = levelUpPersona->id;
             learned++;
         }
     }
-    work->learnedPersonaCount = learned;
+    work->levelUpPersonaCount = learned;
     if (learned != 0) {
         work->flags |= BR_ROOT_FLAG_PERSONA_LEVEL_UP;
     }
     for (m = 0; m < work->partyIdCount; m++) {
         brfAddFriendExperience(work->partyIds[m],
                           brDataAdjustExperience(datGetLevel(work->partyIds[m]), work->rewardEnemyLevel, work->expAmount,
-                                        work->rewardCategory, work->expScaleMode));
+                                        work->encountId, work->expUnitCount));
     }
     if (datGetFlag(FLG_NAVI_FUUKA) != 0) {
         sixthPersona = datPersonaGetByPcId(PC_FUUKA);
         K_ASSERT(sixthPersona != NULL, 0x6c9);
         datPersonaAddExp(sixthPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
-                                                work->rewardCategory, work->expScaleMode));
+                                                work->encountId, work->expUnitCount));
         if (datPersonaCanLevelUp(sixthPersona) != 0) {
-            datPersonaRollLevelUps(sixthPersona, &work->sixthPersonaBonus);
+            datPersonaRollLevelUps(sixthPersona, &work->fuukaLevelUps);
             entries = gDatPersonaPartyLearnTable[sixthPersona->id - 0xc0].skills;
-            brDataFindLearnRange(entries, 0x20, sixthPersona->level, work->sixthPersonaBonus.levelsGained, &firstSkill, &skillTotal);
-            work->sixthPersonaSkillCount = 0;
+            brDataFindLearnRange(entries, 0x20, sixthPersona->level, work->fuukaLevelUps.levelsGained, &firstSkill, &skillTotal);
+            work->fuukaSkillCount = 0;
             skill = &entries[firstSkill];
             for (n = 0; n < skillTotal; n++, skill++) {
                 switch (skill->type) {
                 case PERSONA_LEARN_SKILL:
-                    work->sixthPersonaSkills[work->sixthPersonaSkillCount] = skill->skillId;
-                    work->sixthPersonaSkillCount++;
+                    work->fuukaSkills[work->fuukaSkillCount] = skill->skillId;
+                    work->fuukaSkillCount++;
                     break;
                 }
             }
-            datPersonaApplyLevelUps(sixthPersona, &work->sixthPersonaBonus);
-            if (work->sixthPersonaSkillCount != 0) {
+            datPersonaApplyLevelUps(sixthPersona, &work->fuukaLevelUps);
+            if (work->fuukaSkillCount != 0) {
                 work->flags |= BR_ROOT_FLAG_FUUKA_SKILLS;
             }
         }
     }
-    if (work->learnedPersonaCount != 0) {
+    if (work->levelUpPersonaCount != 0) {
         work->nextMode = 3;
     } else if ((work->flags & BR_ROOT_FLAG_HERO_LEVEL_UP) != 0) {
         work->nextMode = 2;
@@ -1531,7 +1529,7 @@ void brRootBeginResult(KwlnTask* task)
         brRootInitShuffleCamera(work->cardTask);
         brResRequestBaseArchive();
         work->flags |= BR_ROOT_FLAG_HAS_CARD_TASK;
-        work->state = BR_ROOT_STATE_ARCHIVES;
+        work->state = BR_ROOT_STATE_WAIT_SHUFFLE_AND_BASE_ARCHIVE;
     } else {
         work = (BrRootWork*)task->workData;
         work->subState28 = 0;
@@ -1541,7 +1539,6 @@ void brRootBeginResult(KwlnTask* task)
     root->flags |= BR_ROOT_FLAG_ACTIVE;
 }
 
-// Provisional name: 'Destroy' = clears gBrRoot and the task hierarchy at the end of the result state
 // FUN_001f1c20
 void brRootDestroyBattleResult(KwlnTask *task)
 {
@@ -1549,7 +1546,6 @@ void brRootDestroyBattleResult(KwlnTask *task)
     kwlnTaskDestroyWithHierarchy(task);
 }
 
-// Provisional name: an asserted inline accessor retail emits out of line (tree comment in 0x001f1f40); 'Get work' only
 // FUN_001f1c50
 inline BrRootWork* brRootGetWork(void)
 {
@@ -1562,7 +1558,6 @@ inline BrRootWork* brRootGetWork(void)
 #pragma push
 #pragma opt_common_subs off
 #pragma opt_propagation off
-// Provisional name: 'Show' = computes the experience and starts the reward panel (brPanelSetRewards / 00236280): the order of the two steps and the three {type,id,value} triples are not named | runev1 run, still open: what it draws (the flow breaks)
 // FUN_001F1C90
 void brRootShowRewardPanel(KwlnTask* task)
 {
@@ -1573,7 +1568,7 @@ void brRootShowRewardPanel(KwlnTask* task)
     u32 flags;
     BrRootEntry* source;
 
-    brRootCalcExperienceReward(task);
+    brRootCalculateAndApplyExperience(task);
     params[0] = 0;
     params[11] = rootWork->adjustedExperience;
     params[10] = rootWork->entryCount;
@@ -1602,14 +1597,14 @@ void brRootShowRewardPanel(KwlnTask* task)
     if ((flags & 2) == 0 && (flags & 8) != 0) {
         brResRequestLvhArchive();
     }
-    brPanelSetRewards(params);
+    brPanelSetExperienceAndItems(params);
     brPanelStartSlideIn();
     rootWork->flags |= BR_ROOT_FLAG_REWARD_PANEL_SHOWN;
 }
 #pragma pop
 
 // FUN_001f1df0
-void brRootGetPartyIds(u16* outIds, s32* count)
+void brRootGetHeroAndSurvivingAllyIds(u16* outIds, s32* count)
 {
     s32 i;
     BrRootWork* root;
@@ -1638,7 +1633,6 @@ void brRootRequestFuukaLevelArchive(KwlnTask *task)
     work->state = 9;
 }
 
-// Provisional name: Prefetch is the only known use, not necessarily the full scope of the readiness check.
 // FUN_001F1F40
 u32 brRootCanPrefetchFieldArchives(void)
 {
@@ -1691,7 +1685,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     work = (BrCardWork*)RwMalloc(sizeof(BrCardWork), rwMEMHINTDUR_GLOBAL);
     gBrCard = work;
     work->flags = 0;
-    work->selectionStartDelay = 0;
+    work->selectionStartCounter = 0;
     task = kwlnTaskCreateWithAutoPriority(NULL, KWLN_PRIO_GAME_ROOT_BASE, "shuffle root", brRootUpdateShuffleRootTask, brRootDestroyShuffleRootTask, work);
     drawTaskA = kwlnTaskInitEx("shuffle root draw 0", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, 1, 2, brRootUpdateShuffleRootDraw0Task, NULL, work);
     work->groundTask = drawTaskA;
@@ -1719,7 +1713,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     sflPselOverlayInit(&work->overlay);
     sflCountInit(&work->countWork);
     sflPersonaInit(&work->personaWork);
-    work->reservedEntryCount = 0;
+    work->reshuffleCount = 0;
     sflRootStoreSetupParams(task, params);
     work->state = BR_CARD_STATE_NONE;
     sflRootBuildCardList(task);
@@ -1769,7 +1763,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             sflCardBeginRender();
-            if (work->reservedEntryCount == 0)
+            if (work->reshuffleCount == 0)
             {
                 nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
                 sflGroundStartFlash();
@@ -1841,14 +1835,14 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            work->selectionStartDelay = 0;
+            work->selectionStartCounter = 0;
             work->state = 10;
             break;
 
-        case BR_CARD_STATE_DELAY_SELECTION:
-            if (work->selectionStartDelay < 0)
+        case BR_CARD_STATE_START_SELECTION:
+            if (work->selectionStartCounter < 0)
             {
-                work->selectionStartDelay = work->selectionStartDelay + 1;
+                work->selectionStartCounter = work->selectionStartCounter + 1;
             }
             else
             {
@@ -1875,15 +1869,15 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             sflRootAdvancePickCounter();
             sflCardConfirmSelection();
             node = sflCardGetCurrentNode();
-            sflPanelClearFlag8();
+            sflPanelClearAwaitingPick();
             nmMesWindowCloseCurrent(0);
             work->flags &= ~BR_CARD_FLAG_SHUFFLING;
             work->flags &= ~0x200;
-            if (work->reservedEntryCount < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
+            if (work->reshuffleCount < 7 && datGetFlag(FLG_SHUFFLE_DOUBLE_DRAW) != 0)
             {
                 chance = RpRandom() % 100;
-                printf("double : [%d<%d]\n", chance, gBrCardDoubleDrawChance[work->reservedEntryCount]);
-                if (chance < gBrCardDoubleDrawChance[work->reservedEntryCount])
+                printf("double : [%d<%d]\n", chance, gBrCardDoubleDrawChance[work->reshuffleCount]);
+                if (chance < gBrCardDoubleDrawChance[work->reshuffleCount])
                 {
                     work->flags |= BR_CARD_FLAG_DOUBLE_DRAW;
                 }
@@ -1928,7 +1922,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                         break;
                 }
             }
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0, HSND_BSE_GROUP_CARDS, 1);
+            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, 1);
             if (doubled != 0)
             {
                 work->state = 0xd;
@@ -1946,7 +1940,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 0xf, HSND_BSE_GROUP_CARDS, HSND_BSE_LAST_CHANCE_OR_DOUBLE_UP);
+            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0xf, HSND_BSE_GROUP_CARDS, HSND_BSE_LAST_CHANCE_OR_DOUBLE_UP);
             sflPanelStartLastChanceGlow();
             sflGroundStartLastChanceRibbons();
             nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_LASTCHK);
@@ -1994,7 +1988,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                     switch (shownNode->header.type)
                     {
                         case SFL_CARD_PERSONA:
-                            if (sflCardIsLevelLocked(shownNode) == 0 && sflRootHasHeroPersona(shownNode->header.data.card.id) == 0)
+                            if (sflCardIsLevelLocked(shownNode) == 0 && sflRootHasHeroPersona(shownNode->header.data.personaCard.id) == 0)
                             {
                                 brRewardRegisterEntry(&shownNode->header);
                             }
@@ -2005,7 +1999,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                     }
                     break;
                 case SFL_CARD_BLANK:
-                    brRewardDiscardPending();
+                    sflResultClearRewardCounts();
                     break;
             }
             if (sflCardIsCursed(shownNode) != 0)
@@ -2027,8 +2021,8 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             sflPanelStartDoubleUpGlow();
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 2, HSND_BSE_GROUP_CARDS, HSND_BSE_LAST_CHANCE_OR_DOUBLE_UP);
-            if (work->reservedEntryCount == 0)
+            H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 2, HSND_BSE_GROUP_CARDS, HSND_BSE_LAST_CHANCE_OR_DOUBLE_UP);
+            if (work->reshuffleCount == 0)
             {
                 sflGroundStartDoubleUpRibbons();
             }
@@ -2084,7 +2078,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            work->reservedEntryCount = work->reservedEntryCount + 1;
+            work->reshuffleCount = work->reshuffleCount + 1;
             sflCardStopSelection();
             sflCardEndRender();
             sflCardResetAllNodes();
@@ -2120,7 +2114,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case BR_CARD_STATE_WAIT_LAST_CHANCE_SPIN:
-            if (sflCardIsShuffleSpinning() != 0)
+            if (sflCardIsLastChanceSpinning() != 0)
             {
                 break;
             }
@@ -2193,8 +2187,8 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     sflCountUpdate();
     sflCursorUpdate();
     sflPanelUpdate();
-    gcPoseAdvanceAll();
-    gcPoseUpdateAll();
+    gcPoseAdvanceAllOneFrame();
+    gcPoseEvaluateAll();
     sflCameraUpdate();
     sflCardUpdate();
     sflGroundUpdate();
@@ -2409,7 +2403,6 @@ u32 brRootIsCardActive(KwlnTask* task)
 
 /* Retail request completion and all thirteen top-level runtime states are
  * reconstructed, including the nested result and persona resource flows. */
-// Provisional name: a bare wrapper of kwlnTaskDestroyWithHierarchy: any caller could use it; the br prefix only marks the unit
 // FUN_001f30d0
 void brRootDestroyTaskHierarchy(KwlnTask *task)
 {
@@ -2427,7 +2420,7 @@ void brRootInitShuffleCamera(KwlnTask* task)
 
     RwCameraSetNearClipPlane(kwlnGetMainCamera(), 1.0f);
     gcResRequestMiscCardTexture();
-    work->reservedEntryCount = 0;
+    work->reshuffleCount = 0;
     position.x = 0.0f;
     position.y = 100.0f;
     position.z = 0.0f;

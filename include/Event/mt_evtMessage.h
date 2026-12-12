@@ -57,7 +57,7 @@ typedef struct EvtMessageCard
     s32 slide;          // 0x0c
     u8 pad_0010[4];
     f32 angle;          // 0x14
-    f32 depth;          // 0x18
+    f32 rotationZDegrees;          // 0x18
     RwRGBA tint;        // 0x1c
     s32 pad_0020;         // 0x20
     s32 shown;          // 0x24
@@ -77,13 +77,13 @@ typedef char EvtMessageCardSizeCheck[(sizeof(EvtMessageCard) == 0x4c) ? 1 : -1];
 typedef struct EvtMessageWork
 {
     s32 phase;                // 0x00
-    s16 eventNo;              // 0x04: event number, also used as a message index
+    s16 socialLinkId;              // 0x04: event number, also used as a message index
     u8 pad_0006[2];             // 0x06
     u32 kind;                 // 0x08. Card effect kind, 0..3
     u16 actorId;              // 0x0c. Scene actor the effect attaches to
     u8 pad_000e[2];             // 0x0e
     struct HCdvd* handle10;   // 0x10
-    struct HCdvd* textureArchives[2]; // 0x14
+    struct HCdvd* textureFileRequests[2]; // 0x14
     EvtMessageWindow windowA; // 0x1c
     EvtMessageWindow windowB; // 0x3c
     BmdHeader* data5c;        // 0x5c
@@ -93,7 +93,7 @@ typedef struct EvtMessageWork
     void* effectFiles[7];     // 0x74: the .EPL effect files loaded for the running message box
     struct KwlnTask* task90; // 0x90: task that drives the message box
     EvtMessageCard card;      // 0x94
-    s16 cueId;                // 0xe0. Sound cue restarted when the effect ends, -1 stops the BGM
+    s16 savedBgmId;                // 0xe0. Sound cue restarted when the effect ends, -1 stops the BGM
     u8 pad_00e2[2];             // 0xe2
     s32 sceneResourceCount;  // 0xe4
     EvtMessageResState* resStates; // 0xe8: one entry per scene character resource (sceneResourceCount)
@@ -145,9 +145,9 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_LOAD_ARCANA_TEXTURE = 4,
     EVT_CARD_PHASE_WAIT_TEXTURES = 5,
     EVT_CARD_PHASE_OPEN_INTRO = 6,
-    EVT_CARD_PHASE_ADVANCE_TO_FLASH = 7, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
-    EVT_CARD_PHASE_DELAY_BEFORE_FLASH = 8, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
-    EVT_CARD_PHASE_ADVANCE_AFTER_DELAY = 9, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
+    EVT_CARD_PHASE_ADVANCE_TO_FLASH = 7,
+    EVT_CARD_PHASE_ALT_PRE_FLASH = 8,
+    EVT_CARD_PHASE_ALT_ADVANCE_TO_FLASH = 9,
     EVT_CARD_PHASE_FLASH = 10,
     EVT_CARD_PHASE_SLIDE_IN = 11,
     EVT_CARD_PHASE_START_REVEAL = 12,
@@ -159,7 +159,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_CARD_DIALOG = 19,
     EVT_CARD_PHASE_SELECT_OUTCOME = 20,
     EVT_CARD_PHASE_REVERSE_TINT = 21,
-    EVT_CARD_PHASE_DEPTH_ONLY = 22, // Provisional name: Depth operations are visible; no independent entry or reason for this separate phase is established.
+    EVT_CARD_PHASE_ROTATE_ONLY = 22,
     EVT_CARD_PHASE_START_BREAK = 23,
     EVT_CARD_PHASE_SPLIT = 24,
     EVT_CARD_PHASE_FADE_BROKEN = 25,
@@ -167,7 +167,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_FADE_OUT = 27,
     EVT_CARD_PHASE_ATTACH_ACTOR_FX = 28,
     EVT_CARD_PHASE_WAIT_ACTOR_FX = 29,
-    EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT = 30, // Provisional name: The branch advances toward slide-out but a visible or required frame delay is unproven.
+    EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT = 30,
     EVT_CARD_PHASE_SLIDE_OUT = 31,
     EVT_CARD_PHASE_SHOW_RESULT = 32,
     EVT_CARD_PHASE_WAIT_RESULT = 33,

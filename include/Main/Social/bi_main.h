@@ -15,7 +15,7 @@ void biSlotSetMultiHitTiming(BiSlot* slot, u32 leftValue, u32 rightValue);
 
 BiSlot* biMainAllocSlot(void);
 
-void biSlotEnableGlyphOverlay(BiSlot* slot);
+void biSlotEnableExtraGlyphQuads(BiSlot* slot);
 
 void biSlotSetUnit(BiSlot* slot, u32 unitId);
 

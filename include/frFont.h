@@ -29,7 +29,7 @@ extern s16 gFrFontGlyphFlags;               // 007cd500. Default flags of a glyp
 extern s32 gFrFontWidthScale;               // 007ce638. Glyph width and advance scale out of 128 while positive
 extern s32 gFrFontHeightScale;              // 007ce63c. Glyph height scale out of 128 while positive
 
-/* Message pause timer (007ce634): the itf message command itfMesCmdPauseFrames sets it to 0x14, the glyph counter decrements it and counts no glyphs while it is above 0 */
+/* Message pause timer (007ce634): the itf message command itfMesCmdPause20Frames sets it to 0x14, the glyph counter decrements it and counts no glyphs while it is above 0 */
 extern s32 gFrFontPauseFrames;
 
 /* Extra spacing a new font line is given (007cd4ec, read as a byte; nothing writes it) and the message line pitch in units of 8 (007cd4f0, 0x19 after frFontResetLineSpacing) */

@@ -149,7 +149,6 @@ void brpResRequestBirthArchive(void)
     work->flags |= BRP_RES_BIRTH_ARCHIVE;
 }
 
-// Provisional name: ran once in the forced run (flip 11225, returns 0 one flip before brpBirthIsLoading goes 2 -> 0); only the 'done' sample was logged, the busy sample (1) of the earlier polls was not
 // FUN_0024bed0
 u32 brpResIsBirthArchiveLoading(void)
 {
@@ -182,7 +181,6 @@ void brpResRequestCombineMessages(void)
     work->flags |= BRP_RES_COMBINE_MESSAGES;
 }
 
-// Provisional name: never ran; returns flags & 2, set by the request and cleared by brpResUpdate when the file is copied: true while LOADING (brpBirthUpdate state 10 opens the window when it is 0)
 // FUN_0024c040
 u32 brpResIsCombineMessagesLoading(void)
 {

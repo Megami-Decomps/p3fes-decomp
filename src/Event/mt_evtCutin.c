@@ -7,7 +7,6 @@
  */
 
 extern void mtMiscEndKoma(s32 slot);
-extern s32 FUN_003b5cf0(void);
 
 /* Script command 182: plays a koma cut-in in a slot and waits until it is finished. */
 // FUN_003971A0
@@ -126,7 +125,7 @@ void evtCutinDeleteHaitiNpcs(void)
     u16 resId;
     s32 i;
 
-    if (FUN_003b5cf0() == 0)
+    if (MT_Scene_GetScene() == 0)
     {
         return;
     }
@@ -430,9 +429,9 @@ u32 evtCutinGetSequenceQuad(EvtEventWork* work, s32 subIndex, s32* outA, s32* ou
     index = work->slots.load.sequenceIndex;
     table = data->cutinTable;
     entries = table->entries;
-    *outA = entries[index].komaPacks[subIndex].a;
-    *outB = entries[index].komaPacks[subIndex].b;
-    *outC = entries[index].komaPacks[subIndex].c;
-    *outD = entries[index].komaPacks[subIndex].d;
+    *outA = entries[index].komaPackSelectors[subIndex].a;
+    *outB = entries[index].komaPackSelectors[subIndex].b;
+    *outC = entries[index].komaPackSelectors[subIndex].c;
+    *outD = entries[index].komaPackSelectors[subIndex].d;
     return 1;
 }

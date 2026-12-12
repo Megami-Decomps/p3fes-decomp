@@ -7,7 +7,7 @@
 
 #define FLG_SEES_INVITATION_TRIGGERED           21   // idx 0 (1 << 21). Set before calling the invitation event (129/1).
 #define FLG_EVENT_APR_21_STARTED                36   // idx 1 (1 << 4). set when the calendar starts the April 21 event (event 0x8d) after the morning timer
-#define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc fclShopPartyListFill drops the pc 9 slot from the shop party list
+#define FLG_SHINJIRO_DEAD                       168  // idx 5 (1 << 8). Shinjiro is gone: fclShopMisc fclShopFillEquipmentMemberList drops the pc 9 slot from the shop party list
 #define FLG_EVENT_APR_27_STARTED                266  // idx 8 (1 << 10). set when the calendar starts the April 27 event (event 0x6f) after the morning timer
 #define FLG_NAVI_FUUKA                          320  // idx 10 (1 << 0). Fuuka is the battle navigator (bpMiscGetSupportKind 1)
 #define FLG_NAVI_MITSURU                        321  // idx 10 (1 << 1). Mitsuru is the battle navigator (bpMiscGetSupportKind 0); exclusive with FLG_NAVI_FUUKA
@@ -114,7 +114,7 @@
 #define FLG_FUSION_MESSIAH_UNLOCKED             4834 // idx 151 (1 << 2). Journey: f026_050_init phase 2, if 0xc58 clear, sets 0x12e2 before raising link 29. Also imported/carried; not a rank test. See docs/data-tables.md.
 #define FLG_ORACLE_USED                         4864 // idx 152 (1 << 0). set when the support's Oracle action ran (btlActionInitStateAssist); the command menu then marks Oracle as spent
 #define FLG_BTL_FUSION_SPELL_MESSAGE_SEEN       4865 // idx 152 (1 << 1). the first fusion-spell message (the hero's name) was shown: bpe_main.c opens it only while this is clear, then sets it
-#define FLG_BATTLE_TUTORIAL_BASIC_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
+#define FLG_BATTLE_TUTORIAL_ORGIA_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
 #define FLG_BATTLE_TUTORIAL_1_SEEN              4871 // idx 152 (1 << 7). battle tutorial 1 (Tartarus tutorial shadow 1) was shown
 #define FLG_BATTLE_TUTORIAL_2_SEEN              4872 // idx 152 (1 << 8). battle tutorial 2 (Tartarus tutorial shadow 2) was shown
 #define FLG_BATTLE_TUTORIAL_3_SEEN              4873 // idx 152 (1 << 9). battle tutorial 3 (Tartarus tutorial shadow 3) was shown
@@ -152,22 +152,22 @@
 #define FLG_CLND_HIDE_MOON_COUNTDOWN            5152 // idx 161 (1 << 0). clndDrawDayParts draws the days-until-full-moon digits only while it is clear; the comuTable flag changes set it once, on 3/3
 #define FLG_NOW_LOADING_HIDDEN                  5153 // idx 161 (1 << 1). the NOW LOADING icon (nowLoadingDrawIcon) is drawn only while it is clear: set while a day / time change animation of the date HUD plays (clndUpdateDayPartsDrawTask) and while the Tartarus stratum transition runs (k_dungeon.c)
 #define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621
-#define FLG_REAPER_SPAWNED                      5155 // idx 161 (1 << 3). the Reaper has been created on this floor (cleared when the enemy pop scheduler starts)
+#define FLG_REAPER_TIMED_SPAWN_ATTEMPTED 5155 // idx 161 (1 << 3). the timed Reaper spawn was attempted on this floor (set by the enemy pop scheduler's timed path; the spawn itself can fail; cleared when the scheduler starts)
 #define FLG_MES_RW_ALLOC                        5156 // idx 161 (1 << 4). itfMes message objects allocate with RwMalloc instead of H_Malloc
 
-#define FLG_COMU_ANY_LINK_REVERSED             2439 // Provisional name: the reversal setter raises this bit; there is no reader in C to establish the global lifetime.
-#define FLG_COMU_ANY_LINK_BROKEN               2440 // Provisional name: the break setter raises this bit; there is no reader in C to establish the global lifetime.
+#define FLG_COMU_LINK_REVERSAL_LATCH             2439
+#define FLG_COMU_LINK_BREAK_LATCH               2440
 #define FLG_COMU_UNK_0989                      2441 // comuEventExecStep sets it on hangout step 1; a script reader is needed to know what it signals.
-#define FLG_CLND_SCHOOL_ACTIVITY_DAY           2696 // Provisional name: K_Misc_UpdateDayTypeFlags includes three holiday ranges whose activities are not all verified.
-#define FLG_CLND_DAY_OFF                       2697 // Provisional name: the complement of the morning setter's school-activity test; not the general holiday predicate.
+#define FLG_CLND_SCHOOL_ACTIVITY_DAY           2696
+#define FLG_CLND_DAY_OFF                       2697
 
 /* Flag banks addressed as base + index (or base - pcId): the aliases below are not looked up by value. */
-#define FLG_COMU_RANK_READY_BASE               1024 // Provisional name: rank flag A; set and not DONE is datHasPendingSocialLinkRankUp's predicate, but the script-side lifecycle is unknown.
-#define FLG_COMU_RANK_DONE_BASE                1040 // Provisional name: rank flag B; it excludes the rank from the pending test, but not all of its writers are identified.
+#define FLG_COMU_RANK_READY_BASE               1024
+#define FLG_COMU_RANK_DONE_BASE                1040
 #define FLG_COMU_REVERSED_BASE                 2304 // Bank of 30, indexed by link; written by datSetSocialLinkReversedFlag.
-#define FLG_COMU_PENDING_BASE                  2336 // Provisional name: the setter stamps the date; whether the bank solely queues a reversal needs a route or script reader.
+#define FLG_COMU_UWAKI_REVERSED_BASE                  2336
 #define FLG_COMU_BROKEN_BASE                   2368 // Bank of 30, indexed by link; written by datSetSocialLinkBrokenFlag.
-#define FLG_COMU_CALLED_BASE                   2512 // Provisional name: Comu_MarkLinkCalled runs from the phone task; the precise set of call outcomes that mark it is unverified.
+#define FLG_COMU_CALLED_BASE                   2512
 #define FLG_OPT_FIRST                           387  // idx 12 (1 << 3). First of the 7 option flags (FLG_OPT_VIBRATION ..): kwln.c and the options screen address them as FLG_OPT_FIRST + panel
 #define FLG_OPT_COUNT                           7    // Number of option flags starting at FLG_OPT_FIRST
 #define FLG_COMU_INVITED_BASE                   2400 // idx 75 (1 << 0). link 0..29: FLG_COMU_INVITED_BASE + link. The link already made its invitation at its current rank: comuEventExecStep sets it at the end of an invitation record and clears it when the link ranks up, comuSasoiCanInvite requires it clear (a bank of 30 flags)
@@ -202,30 +202,30 @@
 #define FLG_BOSS_1A4_CHAR115_SCENE_STARTED      5616 // idx 175 (1 << 16). Set on entry to the 1A4 character 0x115 scene, before playback.
 #define FLG_EREBUS_VOICE_SCENE_SEEN            5631 // idx 175 (1 << 31). Scene 1B4 tests then latches before first-only packet sequence.
 
-#define FLG_CAMP_COMU_INCLUDE_BUSTUP_7               26 /* idx 0 (1 << 26) */ // Provisional name: Not proof of a specific party join event.
-#define FLG_SHOP_MEMBER_152_AVAILABLE                82 /* idx 2 (1 << 18) */ // Provisional name: Only this party-list special case was found.
-#define FLG_SHOP_MENU_4_ALT_PRESET                  368 /* idx 11 (1 << 16) */ // Provisional name: Underlying progress event is unknown.
-#define FLG_SKIP_BATTLE_CONDITION_CHECK             370 /* idx 11 (1 << 18) */ // Provisional name: Single battle consumer; wider purpose not established.
-#define FLG_PARAM_UD_STAT_UPDATE                   2443 /* idx 76 (1 << 11) */ // Provisional name: The stat update sets this flag, but its lifetime is unknown.
-#define FLG_UWAKI_LINK_PENDING                     2584 /* idx 80 (1 << 24) */ // Provisional name: No setter to establish relationship status or duration.
-#define FLG_MORNING_SKIP_DAYPART_GATE              3039 /* idx 94 (1 << 31) */ // Provisional name: Exact visual change not established.
-#define FLG_BTL_KILLED_0C2                         4098 /* idx 128 (1 << 2) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
-#define FLG_BTL_KILLED_0C3                         4099 /* idx 128 (1 << 3) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
-#define FLG_BTL_KILLED_0C4                         4100 /* idx 128 (1 << 4) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
-#define FLG_BRF_EQUIPMENT_CHANGED_YUKARI           4625 /* idx 144 (1 << 17) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_AIGIS            4626 /* idx 144 (1 << 18) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_MITSURU          4627 /* idx 144 (1 << 19) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_JUNPEI           4628 /* idx 144 (1 << 20) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_AKIHIKO          4630 /* idx 144 (1 << 22) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_KEN              4631 /* idx 144 (1 << 23) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_SHINJIRO_OR_METIS 4632 /* idx 144 (1 << 24) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BRF_EQUIPMENT_CHANGED_KOROMARU         4633 /* idx 144 (1 << 25) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
-#define FLG_BLOCK_AF_PACK_CREATE                   5120 /* idx 160 (1 << 0) */ // Provisional name: Only the AF pack path tests it; no setter is known.
-#define FLG_BTL_LIST_MENU_OPEN_1409                5129 /* idx 160 (1 << 9) */ // Provisional name: Both toggled together; no separate meaning established.
-#define FLG_BTL_LIST_MENU_OPEN_140C                5132 /* idx 160 (1 << 12) */ // Provisional name: Both toggled together; no separate meaning established.
+#define FLG_CAMP_COMU_INCLUDE_AKIHIKO_BUSTUP               26 /* idx 0 (1 << 26) */
+#define FLG_SHOP_MITSURU_AVAILABLE                82 /* idx 2 (1 << 18) */
+#define FLG_ANTIQUE_SHOP_WEAPON_FUSION_AVAILABLE                  368 /* idx 11 (1 << 16) */
+#define FLG_SKIP_BATTLE_CONDITION_CHECK             370 /* idx 11 (1 << 18) */
+#define FLG_PARAM_UD_STAT_GAIN_REQUESTED                   2443 /* idx 76 (1 << 11) */
+#define FLG_COMU_REVERSAL_SIGNALED                     2584 /* idx 80 (1 << 24) */
+#define FLG_MORNING_DATE_MESSAGE_ENABLED              3039 /* idx 94 (1 << 31) */
+#define FLG_BTL_KILLED_0C2                         4098 /* idx 128 (1 << 2) */
+#define FLG_BTL_KILLED_0C3                         4099 /* idx 128 (1 << 3) */
+#define FLG_BTL_KILLED_0C4                         4100 /* idx 128 (1 << 4) */
+#define FLG_BRF_EQUIPMENT_CHANGED_YUKARI           4625 /* idx 144 (1 << 17) */
+#define FLG_BRF_EQUIPMENT_CHANGED_AIGIS            4626 /* idx 144 (1 << 18) */
+#define FLG_BRF_EQUIPMENT_CHANGED_MITSURU          4627 /* idx 144 (1 << 19) */
+#define FLG_BRF_EQUIPMENT_CHANGED_JUNPEI           4628 /* idx 144 (1 << 20) */
+#define FLG_BRF_EQUIPMENT_CHANGED_AKIHIKO          4630 /* idx 144 (1 << 22) */
+#define FLG_BRF_EQUIPMENT_CHANGED_KEN              4631 /* idx 144 (1 << 23) */
+#define FLG_BRF_EQUIPMENT_CHANGED_SHINJIRO_OR_METIS 4632 /* idx 144 (1 << 24) */
+#define FLG_BRF_EQUIPMENT_CHANGED_KOROMARU         4633 /* idx 144 (1 << 25) */
+#define FLG_BLOCK_AF_PACK_CREATE                   5120 /* idx 160 (1 << 0) */
+#define FLG_BTL_LIST_MENU_OPEN_1409                5129 /* idx 160 (1 << 9) */
+#define FLG_BTL_LIST_MENU_OPEN_140C                5132 /* idx 160 (1 << 12) */
 /* 0x141e: datApplySaveChunk can restore it; datClearFlagAll clears it. No specific retail setter or
  * clear found. Clearing alone does not replay an active ID (see docs/engine-audio.md). */
-#define FLG_SKIP_BGM_CHANNEL_START                 5150 /* idx 160 (1 << 30) */ // Provisional name: No specific producer found to establish the intended lifetime.
+#define FLG_SKIP_BGM_CHANNEL_START                 5150 /* idx 160 (1 << 30) */
 
 #define FLG_MAX 5632
 
@@ -261,6 +261,6 @@ typedef char FlgMaskCheck[(FLG_MASK_PERSONA_STOCK_9 == FLG_MASK(FLG_PERSONA_STOC
                            FLG_MASK_DIFFICULTY_EASY == FLG_MASK(FLG_DIFFICULTY_EASY) && FLG_MASK_DIFFICULTY_HARD == FLG_MASK(FLG_DIFFICULTY_HARD)) ? 1 : -1];
 
 /* Bit of gGlobalWork.flags[0x4c]; no separate flag index is defined. */
-#define FLG_MASK_COMU_HERO_CONDITION_FORCED (1 << 10) // Provisional name: The caller discards the test result; the full role of this condition flag is unknown.
+#define FLG_MASK_COMU_HERO_CONDITION_SET_BY_EVENT (1 << 10)
 
 #endif

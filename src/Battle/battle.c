@@ -60,7 +60,6 @@ void btlEffectReleaseAllNodes(void);
 void btlReleaseSoundBank(void);
 void btlSupportTeardownNoop(void);
 void btlBossReleasePak(void);
-void itfMesMngDestroyHandle(s32 mesHandleIdx);
 extern u8 gBtlResPool[];
 /* One battle resource-pack description: the retail and scenario file names,
  * followed by the destinations the unpacked blobs are copied to. */

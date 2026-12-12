@@ -114,14 +114,14 @@ typedef struct MdlMatAnimSearch {
     MdlMatAnimCollector *collector;
     const char *name;
 } MdlMatAnimSearch;
-void mdlFileEffectListClear(u32 *list);
+void mdlEffectListInitHead(u32 *list);
 void mdlEffectListReleaseNodes(u32 *list);
 void mdlEffectListReleaseHandles(u32 *list);
 /* All three retail callers pass the owning model, but this updater does not read it. */ void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
 void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
-int mdlFileSelectCacheSlot(u16 type, u16 id);
+int mdlCueSelectBankSlot(u16 type, u16 id);
 void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id);
 u32 mdlCueOwnerPoll(MdlCueOwner *owner);
 static s32 mdlFindTrackKeyIndex(MdlFileTrack *track, f32 sampleTime);
@@ -138,7 +138,7 @@ void mdlReleaseU16Ref(MdlMatAnimCollector *wrapper);
 MdlMatAnimCollector *mdlRetainU16Ref(MdlMatAnimCollector *wrapper);
 void mdlAppendU32Entry(MdlMatAnimCollector *list, RpMaterial *material);
 extern u64 H_Snd_StartMemoryStream();
-/* Retail view (config/retail_view_allowlist.txt): mdlEffectListDrawInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
+/* Retail view (config/retail_view_allowlist.txt): mdlEffectListFlushInLayer hands its incoming word to mdlEffectFlushInLayer unnarrowed. */
 extern void mdlEffectFlushInLayer(void *effect, s32 layer);
 extern u32 AfPackCreate(u32 resource, u32 owner);
 extern void mdlDraw(Model* mdl);
@@ -158,7 +158,7 @@ extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
 #include "rw/rwResourceStream.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern void AfPackMarkDirty();
-extern void AfPackNoop();
+extern void AfPackOnAttachmentLoopNoop();
 extern void AfPackSetColor();
 typedef struct MdlShortVec8 {
     short values[8];
@@ -184,8 +184,7 @@ typedef struct MdlNpcModelRemap {
 extern MdlNpcModelRemap gMdlNpcModelRemaps[4];
 /* Retail 0x69af00: 190 ascending NPC model IDs. Days 57..178 select the decimal n%05da path, other days
  * n%05db. The path formatter does not try the other file if one is missing. */
-// Provisional name: the name states the content (NPC model ids); an earlier proposal named the role instead (the ids that have a seasonal pair of files)
-extern u16 gMdlNpcModelIds[0xbe];
+extern u16 gMdlSeasonalNpcModelIds[0xbe];
 void mdlFileFormatNpcModelPath(char* dst,u16 id);
 u32 mdlFileDecodePcModelId(int type,int id,int *outPcId,int *outVariant);
 void mdlFileResolveNpcModelPath(char* dst,u16 id);
@@ -193,20 +192,19 @@ u32 mdlFileFormatModelPath(u16 type,u16 id,char* dst);
 
 /* ---- plausible declarations ---- */
 extern void *uttmxCreateRasterFromTmx(const TmxHeader *image);
-extern void sdkSndStartStream(s16 bank, s16 cueSlot, s16 setNumber, s16 sequenceNumber);
-extern s32 H_Snd_IsChannelPlaying(s16 channel);
+extern void H_Snd_PlaySeCue(s16 bank, s16 cueSlot, s16 setNumber, s16 sequenceNumber);
+extern s32 H_Snd_IsAuxStreamActive(s16 channel);
 extern void H_Snd_StopSeCue(s16 bankSlot, s16 cueSlot);
 /* Retail 0x69b0d0: 11 halfwords. Decode party placeholders 60000..60399 before category lookup. */
-// Provisional name: an earlier proposal called it gMdlPcNpcModelIds (the NPC model id of each party member): category vs party member wording
 extern const u16 gMdlNpcCategoryModelIds[];
 typedef struct MdlCacheSlot {
-    u32 lastUse; /* +0x0 */
+    u32 insertionStamp; /* +0x0 */
     u16 type; /* +0x4 */
     u16 id; /* +0x6 */
 } MdlCacheSlot;
 extern MdlCacheSlot gMdlCueCacheSlots[3];
-u32 mdlEffectListAddSharedNode(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
-void mdlCueOwnerStartStream(MdlCueOwner *owner, u16 a, u16 b, u16 c);
+u32 mdlEffectListPrependSharedData(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
+void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 a, u16 b, u16 c);
 
 
 /* measured: mdlFileFormatNpcModelPath nd 299 -> 0 with opt_loop_invariants on (the remap and table loops keep their bases in registers). */
@@ -239,11 +237,11 @@ void mdlFileFormatNpcModelPath(char* dst, u16 id)
     seasonal = 0;
     modelId = mdlNpcRemapModel(id);
     for (index = 0; index < 0xbe; index++) {
-        if (modelId == gMdlNpcModelIds[index]) {
+        if (modelId == gMdlSeasonalNpcModelIds[index]) {
             seasonal = 1;
             break;
         }
-        if (gMdlNpcModelIds[index] > modelId) {
+        if (gMdlSeasonalNpcModelIds[index] > modelId) {
             break;
         }
     }
@@ -305,7 +303,7 @@ u32 mdlFileDecodePcModelId(int type, int id, int* outPcId, int* outVariant)
 
 /* The party member models of type 1 (BTLCHAR: battle and field party) use mdlFileAttachBtlCharWeapons. */
 /* measured: mdlFileAttachPcNpcWeapons nd 34 -> 0 with opt_propagation off (the pair cases widen the weapon id once for the left-hand sum and again for the path
- * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes mdlFileAttachWeaponsForPcModel's argument setup (see mdlFile.h). */
+ * argument, as retail does). Old-style definition on purpose: a prototype in scope here changes mdlFileTryAttachPcNpcWeapons's argument setup (see mdlFile.h). */
 #pragma push
 #pragma opt_propagation off
 /* On a type-5 NPC model, attach the supported member's equipped weapon to slot 3 (helper 500). Aigis, Akihiko and
@@ -481,7 +479,7 @@ u32 pcId;
 
 
 /* The weapon category of a type 5 model that the model tables do not list: its place in the ten listed ids
- * (46, 96, 146, 196, 246, 346, 396, 446, 497, 998; 0x0069b190), 9 for the last. Retail expands this into mdlFileAttachWeaponsForPcModel and walks
+ * (46, 96, 146, 196, 246, 346, 396, 446, 497, 998; 0x0069b190), 9 for the last. Retail expands this into mdlFileTryAttachPcNpcWeapons and walks
  * twenty entries of the ten: it copies the ten ids to its frame (sp+0x20, five word copies from 0x0069b190) and the loop reads sp+0x20+2*i for i < 20,
  * so entries 10..19 are the frame words behind the array (0x34 unused, variant at 0x38, category at 0x3c, the caller's frame from 0x40). An id the list does not
  * hold finds nothing unless such a word happens to equal it. The ten-entry array is the shape that matches, so it stays; a port must give the walk real
@@ -514,9 +512,8 @@ static inline u32 mdlFileFindListedCategory(Model* mdl, s32* category)
     return 0;
 }
 
-// Provisional name: the verb / noun is the lane's wording for: If the model is a party member's field model, attach its equipped ..., no P3 string names the step
 // FUN_0031BE80
-u32 mdlFileAttachWeaponsForPcModel(Model* mdl)
+u32 mdlFileTryAttachPcNpcWeapons(Model* mdl)
 {
     s32 category;
     s32 variant;
@@ -774,7 +771,6 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
 /* mdlEffectUpdateScreenSprite is also called with its first argument passed through. */
 // Typed aliases preserve the floating-point ABI used by the particle update routine.
 
-// Provisional name: the verb / noun is the lane's wording for: Request the sound cue data (voice / SE bank) of a model, always ..., no P3 string names the step, never ran in the 96 traced runs
 // FUN_0031C7E0
 u32 mdlFileRequestModelCue(Model *model)
 {
@@ -790,8 +786,7 @@ typedef struct MdlPathTable
     const char* const* names;
     s32 count;
 } MdlPathTable;
-// Provisional name: an earlier proposal called it gMdlTypeNameTables: whether it is a path table or a table of type-name lists is a wording choice
-extern MdlPathTable gMdlPathTables[];
+extern MdlPathTable gMdlRelativePathTables[];
 
 /* Builds the model file path of a model type and id (the battle character files also select the outfit variant from the equipped weapon,
  * and the scenario mode picks the form without equipment). Types without a case read the name table. */
@@ -1098,7 +1093,7 @@ u32 mdlFileFormatModelPath(u16 type, u16 id, char* dst)
         sprintf(dst, "%sfacilityp/fp%03X.RMD", MODEL_PATH, id);
         break;
     default:
-        sprintf(dst, "%s%s", MODEL_PATH, gMdlPathTables[type].names[id]);
+        sprintf(dst, "%s%s", MODEL_PATH, gMdlRelativePathTables[type].names[id]);
         break;
     }
     return 1;
@@ -1186,7 +1181,7 @@ u32 mdlEffectListCreate(void)
     u32 list;
 
     list = (u32)RwMalloc(4, 0x40000);
-    mdlFileEffectListClear((u32 *)list);
+    mdlEffectListInitHead((u32 *)list);
     return list;
 }
 
@@ -1194,15 +1189,15 @@ u32 mdlEffectListCreate(void)
 
 
 // FUN_0031D700
-u32 mdlEffectListCopy(MdlEffectListNode **source)
+u32 mdlEffectListCopyReversedShared(MdlEffectListNode **source)
 {
     u32 copy;
     MdlEffectListNode *node;
 
     copy = (u32)RwMalloc(4, 0x40000);
-    mdlFileEffectListClear((u32 *)copy);
+    mdlEffectListInitHead((u32 *)copy);
     for (node = *source; node != 0; node = node->next) {
-        mdlEffectListAddSharedNode((MdlEffectListNode **)copy, node, node->matrixIndex);
+        mdlEffectListPrependSharedData((MdlEffectListNode **)copy, node, node->matrixIndex);
     }
     return copy;
 }
@@ -1222,7 +1217,7 @@ void mdlEffectListDestroy(u32 *list)
 
 
 // FUN_0031D7D0
-void mdlFileEffectListClear(u32 *list)
+void mdlEffectListInitHead(u32 *list)
 {
     *list = 0;
 }
@@ -1269,7 +1264,7 @@ MdlEffectListNode* mdlEffectListAddData(MdlEffectListNode** list, const void* so
 
 
 // FUN_0031D900
-u32 mdlEffectListAddSharedNode(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex)
+u32 mdlEffectListPrependSharedData(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex)
 {
     MdlEffectListNode *node;
 
@@ -1327,9 +1322,8 @@ void mdlEffectListUpdatePoses(MdlEffectListNode** list, Model* model)
     }
 }
 
-// Provisional name: the verb / noun is the lane's wording for: Draw every effect of an effect list in the given effect layer, no P3 string names the step
 // FUN_0031DC80
-void mdlEffectListDrawInLayer(u8 **list, s32 mode)
+void mdlEffectListFlushInLayer(u8 **list, s32 mode)
 {
     void *payload;
     MdlEffectListNode *node;
@@ -1353,7 +1347,7 @@ void mdlEffectListCallFlagged(u32 *list, s16 unusedIndex)
 
     if ((node->handle != 0) && ((node->data->flags & 1) != 0)) {
 
-      mdlEffectStart(node->handle);
+      mdlEffectReset(node->handle);
     }
 
 
@@ -1542,16 +1536,15 @@ void mdlAttachmentMarkDirty(u8 *attachment, void *model)
 
 
 
-// Provisional name: 'OnLoop' rests on its single caller mdlAnimSlotLoopCallback (the loop-restart path), and the callee it calls (AfPackNoop) is an empty reserved hook, so what an attachment does when its animation loops is not witnessed
 // FUN_0031E210
 /* All three retail callers pass the owning model, but this updater does not read it. */
-void mdlAttachmentOnLoop(u8 *attachment, void *model)
+void mdlAttachmentOnLoopHook(u8 *attachment, void *model)
 {
     u8 *effect;
 
     effect = (u8 *)((MdlFileAttachment *)attachment)->handle;
     if (effect != NULL) {
-        AfPackNoop(effect);
+        AfPackOnAttachmentLoopNoop(effect);
     }
 }
 
@@ -1616,13 +1609,13 @@ u32 mdlReadResourceHeaderWord(u32* resource)
 
 
 
-/* measured: mdlFileSelectCacheSlot nd 86 -> 18 with opt_loop_invariants on (the slot table base is hoisted in front of
+/* measured: mdlCueSelectBankSlot nd 86 -> 18 with opt_loop_invariants on (the slot table base is hoisted in front of
  * each loop) and 18 -> 0 with opt_lifetimes on (the one counter of the two loops takes a register per loop). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 // FUN_0031E310
-int mdlFileSelectCacheSlot(u16 type, u16 id)
+int mdlCueSelectBankSlot(u16 type, u16 id)
 {
     u16 i;
     s32 victim;
@@ -1636,12 +1629,12 @@ int mdlFileSelectCacheSlot(u16 type, u16 id)
     victim = -1;
     oldest = victim;
     for (i = 0; i < 3U; i++) {
-        if (gMdlCueCacheSlots[i].lastUse < oldest) {
-            oldest = gMdlCueCacheSlots[i].lastUse;
+        if (gMdlCueCacheSlots[i].insertionStamp < oldest) {
+            oldest = gMdlCueCacheSlots[i].insertionStamp;
             victim = i;
         }
     }
-    gMdlCueCacheSlots[victim].lastUse = ++gMdlCueCacheUseCounter;
+    gMdlCueCacheSlots[victim].insertionStamp = ++gMdlCueCacheUseCounter;
     gMdlCueCacheSlots[victim].type = type;
     gMdlCueCacheSlots[victim].id = id;
     return victim + 3;
@@ -1651,7 +1644,6 @@ int mdlFileSelectCacheSlot(u16 type, u16 id)
 
 
 
-// Provisional name: 'AltVariant' is read from the second voice / model file names (bc%03Xa.acx, the *_c9 outfit) selected by this test and from the gMdlVoiceUnlockFlags table, the story meaning of the flags is not read
 // FUN_0031E420
 u32 mdlFileIsAltVariantUnlocked(u16 type, u16 id)
 {
@@ -1773,7 +1765,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
                     cue->mode = 2;
                     owner->cue = cue;
                 }
-                owner->cue->channel = mdlFileSelectCacheSlot(type, id);
+                owner->cue->fileDataOrBankSlot = mdlCueSelectBankSlot(type, id);
                 sprintf(path, "%senemy/em%03X.se", gModelPathPrefix, id);
                 owner->cue->request = H_Cdvd_Request(path, 1);
                 owner->cue->flags |= MDL_CUE_REQUESTED;
@@ -1797,7 +1789,6 @@ typedef struct MdlCueBankHeader {
 #pragma push
 #pragma opt_lifetimes on
 /* Set a model's sound cue data from a loaded file (copy for voices, bank upload for enemy SE). */
-// Provisional name: the verb / noun is the lane's wording for: Set a model's sound cue data from a loaded file (copy for voices ..., no P3 string names the step
 // FUN_0031E8D0
 void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 size)
 {
@@ -1824,7 +1815,7 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
             }
             cue = owner->cue;
             copy = RwMalloc(size, 0x40000);
-            cue->channel = (s32)copy;
+            cue->fileDataOrBankSlot = (s32)copy;
             memcpy(copy, data, size);
             owner->cue->flags &= (0xffff & ~MDL_CUE_REQUESTED);
             owner->cue->flags |= MDL_CUE_READY;
@@ -1840,7 +1831,7 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
                 owner->cue = cue;
             }
             owner->cue->request = 0;
-            owner->cue->channel = mdlFileSelectCacheSlot(type, id);
+            owner->cue->fileDataOrBankSlot = mdlCueSelectBankSlot(type, id);
             source = data;
             for (chunkIndex = 0; chunkIndex < 3; chunkIndex++) {
                 memcpy(&header, source, sizeof(header));
@@ -1849,7 +1840,7 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
                 chunkSize[chunkIndex] = header.size;
                 source = payload + ((header.size + 0x3f) / 64) * 0x40;
             }
-            H_Snd_LoadBankFromMemory((s16)owner->cue->channel, chunkData[0], chunkSize[0], chunkData[1], chunkSize[1],
+            H_Snd_LoadBankFromMemory((s16)owner->cue->fileDataOrBankSlot, chunkData[0], chunkSize[0], chunkData[1], chunkSize[1],
                                chunkData[2], chunkSize[2]);
             owner->cue->flags |= MDL_CUE_BANK_LOAD_STARTED;
             owner->cue->flags |= MDL_CUE_REQUESTED;
@@ -1894,7 +1885,7 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                 fileSize = request->request.fileSize;
                 fileData = request->request.fileMemory;
                 copy = RwMalloc(fileSize, 0x40000);
-                loaded->channel = (s32)copy;
+                loaded->fileDataOrBankSlot = (s32)copy;
                 memcpy(copy, fileData, fileSize);
                 if (owner->cue->request != 0) {
                     H_Cdvd_Destroy(owner->cue->request);
@@ -1913,10 +1904,10 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner)
                 data0 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_HD, &size0);
                 data1 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_BD, &size1);
                 data2 = H_Cdvd_ArchiveGetFile(owner->cue->request, HSND_BANK_FILE_SQ, &size2);
-                H_Snd_LoadBankFromMemory((s16)owner->cue->channel, data0, size0, data1, size1, data2, size2);
+                H_Snd_LoadBankFromMemory((s16)owner->cue->fileDataOrBankSlot, data0, size0, data1, size1, data2, size2);
                 owner->cue->flags |= MDL_CUE_BANK_LOAD_STARTED;
             } else {
-                if (H_Snd_IsBankSlotReady((s16)cue->channel) == 0) {
+                if (H_Snd_IsBankSlotReady((s16)cue->fileDataOrBankSlot) == 0) {
                     return 0;
                 }
                 if (owner->cue->request != 0) {
@@ -1961,8 +1952,8 @@ void mdlCueOwnerInit(MdlCueOwner *owner)
 {
     owner->cue = 0;
     owner->startDelay = -1;
-    owner->rampDelay = -1;
-    owner->rampActive = -1;
+    owner->seCueDelay = -1;
+    owner->lastSeBankSlot = -1;
     owner->flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
 }
 
@@ -1979,8 +1970,8 @@ void mdlCueRelease(MdlCue **slot)
         if (--cue->references == 0) {
             switch (cue->mode) {
             case 1:
-                if (cue->channel != 0) {
-                    RwFree((void *)(cue->channel));
+                if (cue->fileDataOrBankSlot != 0) {
+                    RwFree((void *)(cue->fileDataOrBankSlot));
                 }
                 break;
             }
@@ -1995,14 +1986,13 @@ void mdlCueRelease(MdlCue **slot)
 
 
 /* The row comes from the weapon table (protagonist), the character table or the enemy table. */
-/* measured: mdlCueOwnerStartAnimCue nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
+/* measured: mdlCueOwnerScheduleAnimCue nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
 #pragma push
 #pragma opt_loop_invariants on
 /* Schedule the animation slot's optional stream and ramp on the cue owner, adding the blend delay in frames.
  * Without a matching mode-2 row, slots 4 and 5 can still request a ramp. */
-// Provisional name: the verb / noun is the lane's wording for: On an animation change, schedule the model's sound cue for that ..., no P3 string names the step
 // FUN_0031EF80
-void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
+void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
 {
     MdlCue* cue;
     MdlCueRow* row;
@@ -2061,27 +2051,27 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                         count++;
                     }
                 }
-                if (count > 0 && (slot != 2 || owner->slot != slot || H_Snd_IsChannelPlaying(3) == 0))
+                if (count > 0 && (slot != 2 || owner->lastCueAnimId != slot || H_Snd_IsAuxStreamActive(3) == 0))
                 {
-                    owner->startType = 3;
+                    owner->streamChannel = 3;
                     owner->startDelay = row->delay + delay;
                     owner->startId = row->ids[datCalcRand(count)];
-                    owner->startData = (void*)owner->cue->channel;
+                    owner->startData = (void*)owner->cue->fileDataOrBankSlot;
                 }
             }
-            if (row->flags != -1)
+            if (row->packedSeCue != -1)
             {
-                owner->rampFrom = !(row->flags & MDL_CUE_ROW_USE_COMMON_BANK);
-                owner->rampTo = 0xb;
-                owner->rampDelay = row->rampDelay + delay;
-                owner->rampTime = (row->flags >> 16) & 0xfff;
-                owner->rampFlags = row->flags;
+                owner->seBankSlot = !(row->packedSeCue & MDL_CUE_ROW_USE_COMMON_BANK);
+                owner->seCueSlot = 0xb;
+                owner->seCueDelay = row->seCueDelay + delay;
+                owner->seSetNumber = (row->packedSeCue >> 16) & 0xfff;
+                owner->seSequenceNumber = row->packedSeCue;
             }
             else
             {
-                owner->rampDelay = -2;
+                owner->seCueDelay = -2;
             }
-            owner->slot = slot;
+            owner->lastCueAnimId = slot;
             return;
         case 2:
             if (cue->type == 2)
@@ -2100,73 +2090,73 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                                 count++;
                             }
                         }
-                        if (count > 0 && (slot != 2 || owner->slot != slot || H_Snd_IsChannelPlaying(4) == 0))
+                        if (count > 0 && (slot != 2 || owner->lastCueAnimId != slot || H_Snd_IsAuxStreamActive(4) == 0))
                         {
-                            owner->startType = 4;
+                            owner->streamChannel = 4;
                             owner->startDelay = row->delay + delay;
                             owner->startId = row->ids[datCalcRand(count)];
                             owner->startData = btlBossGetFirstPakFile();
                         }
                     }
-                    if (row->flags != -1)
+                    if (row->packedSeCue != -1)
                     {
-                        if (row->flags & MDL_CUE_ROW_USE_COMMON_BANK)
+                        if (row->packedSeCue & MDL_CUE_ROW_USE_COMMON_BANK)
                         {
-                            owner->rampFrom = 0;
+                            owner->seBankSlot = 0;
                         }
-                        else if (row->flags & MDL_CUE_ROW_USE_BATTLE_BANK)
+                        else if (row->packedSeCue & MDL_CUE_ROW_USE_SPU_BSE_BANK)
                         {
-                            owner->rampFrom = 1;
+                            owner->seBankSlot = 1;
                         }
-                        else if (row->flags & MDL_CUE_ROW_USE_CACHED_BANK)
+                        else if (row->packedSeCue & MDL_CUE_ROW_USE_CACHED_BANK)
                         {
-                            owner->rampFrom = owner->cue->channel;
+                            owner->seBankSlot = owner->cue->fileDataOrBankSlot;
                         }
-                        switch (owner->cue->channel)
+                        switch (owner->cue->fileDataOrBankSlot)
                         {
                         case MDL_CUE_BANK_CACHE_0:
-                            owner->rampTo = 1;
+                            owner->seCueSlot = 1;
                             break;
                         case MDL_CUE_BANK_CACHE_1:
-                            owner->rampTo = 2;
+                            owner->seCueSlot = 2;
                             break;
                         case MDL_CUE_BANK_CACHE_2:
-                            owner->rampTo = 3;
+                            owner->seCueSlot = 3;
                             break;
                         }
-                        owner->rampDelay = row->rampDelay + delay;
-                        owner->rampTime = (row->flags >> 16) & 0xfff;
-                        owner->rampFlags = row->flags;
+                        owner->seCueDelay = row->seCueDelay + delay;
+                        owner->seSetNumber = (row->packedSeCue >> 16) & 0xfff;
+                        owner->seSequenceNumber = row->packedSeCue;
                     }
                     else
                     {
-                        owner->rampDelay = -2;
+                        owner->seCueDelay = -2;
                     }
-                    owner->slot = slot;
+                    owner->lastCueAnimId = slot;
                     return;
                 }
             }
             if (slot == 4 || slot == 5)
             {
-                if (H_Snd_IsBankSlotReady((s16)owner->cue->channel) != 0)
+                if (H_Snd_IsBankSlotReady((s16)owner->cue->fileDataOrBankSlot) != 0)
                 {
-                    owner->rampFrom = owner->cue->channel;
-                    owner->rampDelay = delay;
-                    owner->rampTime = 0;
-                    owner->rampFlags = slot - 4;
-                    switch (owner->cue->channel)
+                    owner->seBankSlot = owner->cue->fileDataOrBankSlot;
+                    owner->seCueDelay = delay;
+                    owner->seSetNumber = 0;
+                    owner->seSequenceNumber = slot - 4;
+                    switch (owner->cue->fileDataOrBankSlot)
                     {
                     case MDL_CUE_BANK_CACHE_0:
-                        owner->rampTo = 1;
+                        owner->seCueSlot = 1;
                         break;
                     case MDL_CUE_BANK_CACHE_1:
-                        owner->rampTo = 2;
+                        owner->seCueSlot = 2;
                         break;
                     case MDL_CUE_BANK_CACHE_2:
-                        owner->rampTo = 3;
+                        owner->seCueSlot = 3;
                         break;
                     }
-                    owner->slot = slot;
+                    owner->lastCueAnimId = slot;
                 }
             }
             break;
@@ -2179,7 +2169,6 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
 #pragma push
 #pragma opt_propagation off
 /* Per-frame update of a model's sound cue: finish loading, fire the delayed start and the ramp. */
-// Provisional name: the verb / noun is the lane's wording for: Per-frame update of a model's sound cue: finish loading, fire the ..., no P3 string names the step
 // FUN_0031F5C0
 void mdlCueOwnerUpdate(MdlCueOwner *owner)
 {
@@ -2187,29 +2176,29 @@ void mdlCueOwnerUpdate(MdlCueOwner *owner)
     if ((owner->cue != 0) && ((owner->cue->flags & MDL_CUE_READY) != 0)) {
         if (owner->startDelay >= 0) {
             if (owner->startDelay == 0) {
-                H_Snd_StartMemoryStream(owner->startType, owner->startData, owner->startId);
+                H_Snd_StartMemoryStream(owner->streamChannel, owner->startData, owner->startId);
                 owner->startDelay = -1;
             } else {
                 owner->startDelay--;
             }
         }
-        if (owner->rampDelay >= 0) {
-            if (owner->rampDelay == 0) {
-                s16 rampTo = owner->rampTo;
-                s16 rampTime = owner->rampTime;
-                s16 rampFlags = owner->rampFlags;
-                sdkSndStartStream(owner->rampFrom, rampTo, rampTime, rampFlags);
-                owner->rampActive = owner->rampFrom;
-                owner->rampDelay = -1;
+        if (owner->seCueDelay >= 0) {
+            if (owner->seCueDelay == 0) {
+                s16 rampTo = owner->seCueSlot;
+                s16 rampTime = owner->seSetNumber;
+                s16 rampFlags = owner->seSequenceNumber;
+                H_Snd_PlaySeCue(owner->seBankSlot, rampTo, rampTime, rampFlags);
+                owner->lastSeBankSlot = owner->seBankSlot;
+                owner->seCueDelay = -1;
             } else {
-                owner->rampDelay--;
+                owner->seCueDelay--;
             }
-        } else if (owner->rampDelay == -2) {
-            if (owner->rampActive >= 0) {
-                H_Snd_StopSeCue(owner->rampActive, owner->rampTo);
-                owner->rampActive = -1;
+        } else if (owner->seCueDelay == -2) {
+            if (owner->lastSeBankSlot >= 0) {
+                H_Snd_StopSeCue(owner->lastSeBankSlot, owner->seCueSlot);
+                owner->lastSeBankSlot = -1;
             }
-            owner->rampDelay = -1;
+            owner->seCueDelay = -1;
         }
     }
 }
@@ -2218,15 +2207,14 @@ void mdlCueOwnerUpdate(MdlCueOwner *owner)
 
 
 
-// Provisional name: the verb / noun is the lane's wording for: Start the model cue's sound stream with the given parameters, no P3 string names the step, never ran in the 96 traced runs
 // FUN_0031F6D0
-void mdlCueOwnerStartStream(MdlCueOwner *owner, u16 a, u16 b, u16 c)
+void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 a, u16 b, u16 c)
 {
     MdlCue *cue;
 
     cue = owner->cue;
     if ((cue != 0) && ((cue->flags & MDL_CUE_READY) != 0) && ((cue->flags & MDL_CUE_BANK_READY) != 0)) {
-        sdkSndStartStream(cue->channel, a, b, c);
+        H_Snd_PlaySeCue(cue->fileDataOrBankSlot, a, b, c);
     }
 }
 
@@ -2660,9 +2648,8 @@ static inline MdlMatAnimNode *mdlMatAnimFindNodeByTable(MdlMatAnimNode **list, M
 }
 
 /* Apply the blend of two material-animation track lists to the model's materials. */
-// Provisional name: the verb / noun is the lane's wording for: Apply the blend of two material-animation track lists to the model's ..., no P3 string names the step
 // FUN_003204A0
-void mdlMatAnimBlendLists(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
+void mdlMatAnimBlendListByTable(MdlMatAnimNode **list, f32 scale1, f32 scale2, f32 scale3)
 {
     MdlMatAnimNode *node;
     MdlMatAnimNode *other;

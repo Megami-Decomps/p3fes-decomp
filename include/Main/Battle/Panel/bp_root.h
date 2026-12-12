@@ -28,7 +28,7 @@ typedef struct BpRootWork
     u32 flags;                  // 0x00000
     u32 unused0004; // 0x00004. written only by bpRootCreateTasks (zeroed once)
     KwlnTask* drawTask;         // 0x00008
-    u32 selectionMode;                   // 0x0000c // Provisional name: 'selection mode' is the reading of one request function
+    u32 targetSelectionMode;                   // 0x0000c
     u32 analyzeUnitId;          // 0x00010
     u8 pad_0014[0xc];             // 0x00014
     BcmWork command;           // 0x00020
@@ -46,24 +46,24 @@ typedef struct BpRootWork
     BpeWork tutorialMessage;         // 0x32f20
     BasWork basWork;            // 0x32f30. basInit(&basWork) stores it in gBasMainWork
     u8 pad_32f38[8];            // 0x32f38
-    BaiEffectWork introEffect; // 0x32f40 // Provisional name: runev2p-bai: baiMainDraw patched to ret leaves all shots identical (intro shots +6 / +20 / +50 flips after the battle starts and all later): the intro effect is not visible there (it plays before them or baiMainDraw does not draw it)
-    s32 introMode;              // 0x33310 // Provisional name: 'intro mode' follows the setter's name and the effect's use
+    BaiEffectWork introEffect; // 0x32f40
+    s32 introMode;              // 0x33310
     BpTutWork tutWork;          // 0x33314
     BpTutaWork tutaWork;        // 0x33328
-    BpoVoiceWork turnPopup; // 0x33340 // Provisional name: runev2p-bto: bpoDraw patched to ret leaves all 9 shots identical (no popup at a unit's turn start appears in the base shots either)
-    BpdPanelWork downMarkers;     // 0x33650 // Provisional name: runev2p-btd: bpdDraw patched to ret changes none of 11 shots (9 Skill / attack shots, 2 All-Out prompt shots); but bpdDraw draws only while bpRootEnableDownMarkers is on (the command and target states re-enable it, confirm disables it: btlAction.c:1536 / 1688 / 1605 / 1795) and a unit is DOWN (bpd_main.c:154, bpdUpdate), which none of those shots had; the orange '!!' over the downed foe at the All-Out prompt is therefore not bpdDraw's output (it is drawn elsewhere) and the ablation did not test the name
+    BpoVoiceWork turnPopup; // 0x33340
+    BpdPanelWork downMarkers;     // 0x33650
     BpDialogWork dialog;       // 0x341b0. Work area of the yes/no dialog (bpDialogInit stores it in gBpDialogWork; 0x530 bytes)
     BpRushWork rush;          // 0x346e0. Work area of the rush panel (bpRushInit installs it in gBpRushWork)
     BpPersonaWork persona;      // 0x34f00
     u8 pad_34f0c[4];            // 0x34f0c
-    u8 endScreen[0x120];        // 0x34f10
+    u8 selectMarker[0x120];        // 0x34f10
 } BpRootWork;
 
 typedef char BpRootWork_size_must_be_0x35030[sizeof(BpRootWork) == 0x35030 ? 1 : -1];
 typedef char BpRootSupportOffset[offsetof(BpRootWork, autoSupport) == 0x77e0 ? 1 : -1];
 typedef char BpRootPartyOffset[offsetof(BpRootWork, partyPanels) == 0xbf40 ? 1 : -1];
 typedef char BpRootWork_persona_at_0x34f00[offsetof(BpRootWork, persona) == 0x34f00 ? 1 : -1];
-typedef char BpRootWork_endScreen_at_0x34f10[offsetof(BpRootWork, endScreen) == 0x34f10 ? 1 : -1];
+typedef char BpRootWork_endScreen_at_0x34f10[offsetof(BpRootWork, selectMarker) == 0x34f10 ? 1 : -1];
 
 /* The assignment tactic and support Analyze requests pass through bseRequestSelection.
  * These modes select result flags, not the battle command or the command task state. */
@@ -99,8 +99,8 @@ typedef struct BpRootEffectDesc
     u32 flags;      // 0x08
     u32 unused000c; // 0x0c. written only by btlFormationUpdate050aPacket (the attacker unit id); the effect consumer never reads it
     u32 unitId;     // 0x10
-    s32 level;      // 0x14
-    u32 countArg;   // 0x18
+    s32 resultCount;      // 0x14
+    u32 resultIndex;   // 0x18
 } BpRootEffectDesc;
 
 typedef char BpRootEffectDesc_size_must_be_0x1c[sizeof(BpRootEffectDesc) == 0x1c ? 1 : -1];
@@ -171,15 +171,15 @@ void bpRootEnableWaitCommand(void);
 void bpRootEnableOperationCommand(void);
 void bpRootGetCommandResult(BpRootCommandResult* result);
 void bpRootClearRushSecondaryHideRequest(void);
-u32 bpRootReturn0(void);
+u32 bpRootReturnZeroStub(void);
 void bpRootHidePartyPanelsForAction(void);
 void bpRootShowPartyPanelsAfterAction(void);
 u32 bpRootIsInputReady(void);
 void bpRootRequestSelection(u32 mode);
 void bpRootRequestAnalyze(u32 unitId);
 void bpRootBeginTargetSelection(s32 id);
-void bpRootShowSelectCursor(void);
-void bpRootHideSelectCursor(void);
+void bpRootShowSelectIndicator(void);
+void bpRootHideSelectIndicator(void);
 void bpRootEndCommandInput(void);
 u32 bpRootHasCommandResult(void);
 void bpRootStartFusionSpellMessage(void);

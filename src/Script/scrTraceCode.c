@@ -888,7 +888,7 @@ static u32 CodeFunc_IF(ScrData* scr)
 /* Runs the current script: fetches each instruction, dispatches its opcode through the handler table and loops until
  * a handler asks to stop (wait, end, a command that is not done). */
 // FUN_0035ebf0
-u32 scrTraceCode(ScrData* scr)
+u32 scrExecuteUntilYieldOrStop(ScrData* scr)
 {
     s16 opCode;
     u32 codeFuncRet;
@@ -1113,7 +1113,7 @@ typedef struct
 
 
 
-/* Removing this loses scrComuFindBestForwardLink (MATCH nd0 -> MISMATCH nd16) - measured W161. */
+/* Removing this loses scrComuFindBestSeesGirlLinkSlot (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 #pragma optimization_level 2
 
 // 28 bytes. Payload for adminiChangeSeq(ADMINI_SEQ_COMU_EVENT?)
@@ -1132,7 +1132,7 @@ typedef struct
 
 
 
-/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuSetDayEventValue (MATCH nd0 -> MISMATCH nd7) - measured W161. */
+/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 
 
 

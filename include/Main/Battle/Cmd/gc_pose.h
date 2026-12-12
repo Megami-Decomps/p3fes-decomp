@@ -6,7 +6,7 @@
 
 /* Shared by the position and general pose controllers. */
 #define GC_POSE_DIRTY 0x2
-#define GC_POSE_STARTED 0x1 // Provisional name: Start is inferred from queue and setter order; the clock boundary is unconfirmed.
+#define GC_POSE_STARTED 0x1
 
 /* Position branch of GcPoseState. */
 typedef enum GcPositionMode
@@ -212,8 +212,8 @@ void gcPoseSetPosition(GcPosePositionController* pose, const RwV3d* position);
 void gcPoseRegister(void* node);
 RwV3d* gcPoseGetVectorPtr(void* pose);
 void gcPoseGetRotation(GcPoseController *pose, RtQuat *rotation);
-void gcPoseAdvanceAll(void);
-void gcPoseUpdateAll(void);
+void gcPoseAdvanceAllOneFrame(void);
+void gcPoseEvaluateAll(void);
 void gcPoseShutdown(void);
 void gcPoseSetMotionRotationMode(GcPoseController* pose);
 void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale);
@@ -224,12 +224,12 @@ void gcPoseSetVector(GcPoseVectorController* pose, const RwV3d* position);
 void gcPoseSetRandomPositionParams(GcPosePositionController* pose, f32 first, s32 value, f32 fourth);
 void gcPoseSetRandomPositionScale(GcPosePositionController* pose, f32 value);
 void gcPoseSetRandomPositionMode(GcPosePositionController* pose);
-void gcPoseSetCompositePositionMode(GcPosePositionController* pose);
+void gcPoseSetSumPositionMode(GcPosePositionController* pose);
 void gcPoseSetTranslationPositionMode(GcPosePositionController* pose);
 void gcPoseSetCompositeRotationMode(GcPoseController* pose);
 void gcPoseSetRandomRotationMode(GcPoseController* pose);
 void gcPoseSetCompositeRotationSource(GcPoseController* pose, s32 element, GcPoseController* value);
-void gcPoseSampleRandomRotation(GcPoseController* pose);
+void gcPoseSampleRandomRotationEndpoints(GcPoseController* pose);
 void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation);
 void gcPoseSetFixedVectorMode(GcPoseVectorController* pose);
 /* The three translation starters take a position controller (the asserts want type 0 and mode 3) and the frame count unsigned: callers pass
@@ -252,8 +252,8 @@ void gcPoseStopTranslation(GcPosePositionController* pose);
 void gcPoseStartLinearTranslation(GcPosePositionController* pose, RwV3d* target, int frames);
 u32 gcPoseIsTranslating(GcPosePositionController* pose);
 
-void gcPoseStopMotion(GcPoseController *pose);
+void gcPoseStopRotationMotion(GcPoseController *pose);
 
-u32 gcPoseIsMoving(GcPoseController *pose);
+u32 gcPoseIsRotating(GcPoseController *pose);
 
 #endif

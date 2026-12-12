@@ -11,6 +11,7 @@
 #include "datCalendar.h"
 #include "comuSasoiData.h"
 #include "Main/datSocialLink.h"
+#include "Main/datScenario.h"
 #include "pcId.h"
 #include "GameIds/arcanaIds.h"
 #include "GameIds/socialLinkIds.h"
@@ -109,8 +110,7 @@ typedef struct DatPc
     DatPersonaWork persona;
     u32 slotFlags[8];                // 0x110. Bit 0 per equipment slot
     DatEquipment savedEquipments[4]; // 0x130
-    DatEquipment altEquipments[4];   // 0x180
-    u8 unused1d0[0x140];
+    DatEquipment altEquipments[20];  // 0x180. Collected equipment: 20 slots cleared and saved; datCountEquipments checks only the first four
     DatPcEquipPair equipPairs[20];   // 0x310. Item counts of the pc id in the 0x100.. range, searched by id, a zero id is a free slot
     u32 equipPresetLevel;            // 0x360. Level at which the member's preset equipment was last applied (set at game init, raised by the friend equipment update)
 } DatPc;
@@ -157,7 +157,7 @@ typedef struct DatGlobal
     DatPairCounter pairCounters[0x20]; // 0083a734
     FclShopStockResult shopStockHistory[18]; // 0083a834. Nine current/previous pairs
     u32 charIdBits[11];             // 0083a8c4. One bit per character id (0..351): datSetCharIdBit sets it, datClearCharIdBit clears it
-    u32 personaSlotBits[0x6a];      // 0083a8f0. One bit per persona (0x150) and slot (10): index persona * 10 + slot
+    u32 knownAffinityBits[0x6a];      // 0083a8f0. One bit per persona (0x150) and slot (10): index persona * 10 + slot
 } DatGlobal;
 
 typedef char DatGlobal_shopStockHistory_at_0x4634[
@@ -182,7 +182,7 @@ typedef struct DatWeaponRecord
     s16 rankScaleTable; // 0x1c. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
     u16 attr;         // 0x1e. Same word as DatCalcWeapon.attr
     u16 upgradeRating; // 0x20
-    u16 equipMask;    // 0x22. Party members that can equip it: bit 0x20 << (pcId - 1) (0x20 hero, 0x40 Yukari, 0x80 Aigis, 0x100 Mitsuru, 0x200 Junpei, 0x400 Fuuka, 0x800 Akihiko, 0x1000 Ken, 0x2000 Shinjiro / Metis, 0x4000 Koromaru); bit 0x2 is set on 12 weapon rows. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u16 equipMask;    // 0x22. Party members that can equip it: bit 0x20 << (pcId - 1) (0x20 hero, 0x40 Yukari, 0x80 Aigis, 0x100 Mitsuru, 0x200 Junpei, 0x400 Fuuka, 0x800 Akihiko, 0x1000 Ken, 0x2000 Shinjiro / Metis, 0x4000 Koromaru); bit 0x2 is set on 12 weapon rows. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemMessageTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
     s32 tradeValue;   // 0x24. Value the trade-in shops read (fclShopTradePrice)
 } DatWeaponRecord;
 
@@ -199,7 +199,7 @@ typedef struct DatArmorRecord
     u32 price;        // 0x10. Price before the effect multiplier and the rank scale (the shop reads it as FclShopArmorPricing.price)
     s16 rankScaleTable; // 0x14. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
     u16 upgradeRating; // 0x16
-    u16 equipMask;    // 0x18. Party members that can equip it (same bits as DatWeaponRecord.equipMask): ids 1..7 one member each, 0x3a20 the five male members, 0x540 the three human girls, 0x3f60 everybody who fights with armor. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u16 equipMask;    // 0x18. Party members that can equip it (same bits as DatWeaponRecord.equipMask): ids 1..7 one member each, 0x3a20 the five male members, 0x540 the three human girls, 0x3f60 everybody who fights with armor. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemMessageTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
     u8 pad_1a[2];     // 0x1a. Alignment gap before tradeValue
     s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatArmorRecord;
@@ -217,7 +217,7 @@ typedef struct DatFootwearRecord
     u32 price;        // 0x10. Price before the effect multiplier and the rank scale (the shop builds footwear through FclShopArmorPricing: price at +0x10)
     s16 rankScaleTable; // 0x14. Row of gDatRankScaleTable that scales the price (the shop passes it to datGetRankScale)
     u16 upgradeRating; // 0x16
-    u16 equipMask;    // 0x18. Party members that can wear it (see DatWeaponRecord.equipMask). Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u16 equipMask;    // 0x18. Party members that can wear it (see DatWeaponRecord.equipMask). Bits 0x4, 0x8 and 0x10 are what fclShopGetItemMessageTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
     u8 pad_1a[2];     // 0x1a. Alignment gap before tradeValue
     s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatFootwearRecord;
@@ -234,7 +234,7 @@ typedef struct DatAccessoryRecord
     u8 pad_0e[0x02];  // 0x0e. Alignment gap before price (0 in all 150 rows)
     u32 price;        // 0x10. Price (the shop builds accessories through FclShopAccessoryPricing: price at +0x10)
     u16 upgradeRating; // 0x14
-    u16 equipMask;    // 0x16. Party members that can wear it (see DatWeaponRecord.equipMask); bit 0x2 is set on every row, unexplained. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
+    u16 equipMask;    // 0x16. Party members that can wear it (see DatWeaponRecord.equipMask); bit 0x2 is set on every row, unexplained. Bits 0x4, 0x8 and 0x10 are what fclShopGetItemMessageTier tests (FclShop*Def.tierFlags): none of them is set in any shipped row.
     u8 pad_18[4];     // 0x18. Alignment gap before skillId (0 in all 150 rows)
     u32 skillId;      // 0x1c
     s32 tradeValue;   // 0x20. Value the trade-in shops read (0 in all 150 rows)
@@ -338,38 +338,44 @@ extern DatGlobal gGlobalWork;
  * Yukari's HP/SP are at 0x83401c/0x83401e. */
 typedef char DatPc_size_364[sizeof(DatPc) == 0x364 ? 1 : -1];
 typedef char DatPc_unit_at_4[offsetof(DatPc, unit) == 4 ? 1 : -1];
-/* Wire spans cross member boundaries. Preserve the six opaque bytes and padding before equipmentsIdx,
- * and the entire unused1d0 range following altEquipments. */
+/* The unit span includes the six opaque bytes and padding before equipmentsIdx.
+ * The alternate equipment chunk covers all 20 records up to (but not including) equipPairs. */
 #define DAT_SAVE_PC_UNIT_SPAN 0x50
 #define DAT_SAVE_PC_ALT_SPAN  0x190
 typedef char DatPc_unit_span[offsetof(DatPc, equipmentsIdx) - offsetof(DatPc, unit) == DAT_SAVE_PC_UNIT_SPAN ? 1 : -1];
 typedef char DatPc_alt_span[offsetof(DatPc, equipPairs) - offsetof(DatPc, altEquipments) == DAT_SAVE_PC_ALT_SPAN ? 1 : -1];
+typedef char DatPc_equipment_size_14[sizeof(DatEquipment) == 0x14 ? 1 : -1];
+typedef char DatPc_alt_at_180[offsetof(DatPc, altEquipments) == 0x180 ? 1 : -1];
+typedef char DatPc_pairs_at_310[offsetof(DatPc, equipPairs) == 0x310 ? 1 : -1];
+typedef char DatPc_preset_at_360[offsetof(DatPc, equipPresetLevel) == 0x360 ? 1 : -1];
 typedef char DatUnit_hp_at_8[offsetof(DatUnit, hp) == 8 ? 1 : -1];
 typedef char DatUnit_sp_at_a[offsetof(DatUnit, sp) == 0xa ? 1 : -1];
 extern DatPc gPcs[PC_MAX];
 extern DatPc gPartyPcs[10]; // 00834010. The ten party records (pcId 2..11); gPcs is this array biased by two entries
+typedef char DatPc_alt_size[sizeof(gPartyPcs[0].altEquipments) == DAT_SAVE_PC_ALT_SPAN ? 1 : -1];
 // pcId -1: the shared equipment bag, 20 slots (the 400 byte save chunk). Sits in the unused PC slot 1.
 #define DAT_EQUIPMENT_STOCK_SIZE 20
 extern DatEquipment gEquipmentStock[DAT_EQUIPMENT_STOCK_SIZE];
 
 s32 datGetPersonaArrivalMessage(u32 personaId);
 void datSetScenarioMode(u32 scenario);
-u32 datGetScenarioMode(void);
 /* Builds the memory-card save image of the game (header, persistent block, party records, checksum chunk); *outSize receives the used size. */
 void* datBuildSaveImage(u32 saveType, s32* outSize);
 /* Applies a loaded save image to the game state / checks its chunks and checksum. */
 void datApplySaveImage(u32 saveType, void* stream, s32 streamSize);
+/* Accepts a save image for mc.c: not a bounds or schema check. Types below 3 only need the minimum size (0x1000); from type 3 it walks the
+ * chunk headers and compares the low byte of the body byte sum with the stored checksum byte. */
 s32 datVerifySaveImage(u32 saveType, const void* stream, s32 streamSize);
 u32 datGetPersonaModelKind(u32 id);
 
 u16 datGetMaxSp(s16 pcId);
 u16 datGetItemCount(s16 pcId, s16 itemId);
 void datSetItemCount(s16 pcId, s16 itemId, u16 count);
-void* datGetSkillCardRecord(s16 itemId);
+void* datGetConsumableRecord(s16 itemId);
 void* datGetItemRecord(s16 itemId, s32* category);
 /* Facility text forwarded without changing its seven integer arguments. */
-void datDrawRequestHelpText(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
-void datDrawRequestHelpTextNoAlloc(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
+void datDrawRequestTitle(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
+void datDrawRequestDescription(s32 x, s32 y, s32 depth, s32 color, s32 style, s32 effect, s32 slot);
 const char* datGetItemName(s16 id, s16 rank);
 void datInitDefaultOptions(void);
 void datClearAuxData(void);
@@ -478,7 +484,7 @@ u16 datGetEquipPairId(s16 pcId, s16 index);
 s16 datGetEquipPairValue(s16 pcId, s16 index);
 void datSetEquipPairId(s16 pcId, s16 index, u16 value);
 void datSetEquipPairValue(s16 pcId, s16 index, s16 value);
-void datCancelScheduledComuEvent(void);
+void datCancelSecondComuEvent(void);
 void datPsModelLoadTable(void);
 u16 datGetBaseMaxSp(s16 pcId);
 u8 datGetPendingComuEventStep(void);
@@ -548,7 +554,7 @@ void datSetAffinityKnown(u16 charId, u16 element, s32 known);
 
 int datIsAffinityKnown(u16 charId, u16 element);
 
-u32 datIsFullHealSkill(u16 id);
+u32 datIsMaxPercentFullHealSkill(u16 id);
 
 void datSetNewGameCycle(u32 value);
 

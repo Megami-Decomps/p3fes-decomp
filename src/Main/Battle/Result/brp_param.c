@@ -190,7 +190,6 @@ static inline u8 brpParamLerpByte(f32 from, f32 to, f32 t)
 #pragma push
 #pragma opt_lifetimes on
 /* Draws the result parameter panel: the stat list, the label fade, the entry bars and the cursor. */
-// Provisional name: runev2p-bab (FORCED reachability only): patched to ret the same 73,048 px vanish as with brpParamCreate patched (first hit flip 2220, together with Create), so the layout part is not separated from Create; it runs per flip (628 flips in the older run) but placement versus per-stat-gain animation is not told apart
 // FUN_002771F0
 void brpParamLayout(void)
 {
@@ -589,7 +588,7 @@ void brpParamDraw(void)
             }
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
             for (i = 0; i < 2; i++) {
                 RwIm2DRenderTriangle(work->draw[i], 4, 0, 1, 2);
                 RwIm2DRenderTriangle(work->draw[i], 4, 0, 2, 3);
@@ -610,7 +609,7 @@ void brpParamDraw(void)
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 2, 3);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(2));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(2));
             for (j = 0; j < 2; j++) {
                 item = entry->draw[j];
                 RwIm2DRenderTriangle(item, 4, 0, 1, 2);

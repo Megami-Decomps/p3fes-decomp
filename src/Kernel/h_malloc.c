@@ -205,7 +205,6 @@ typedef void* (*HmallocAllocator)(u32, u32, u32);
 typedef void (*HmallocReleaser)(void*);
 typedef s32 (*HmallocStepCallback)(void);
 
-// Provisional name: size and exact packet layout (head + one block per 16-pixel column + end tag)
 extern u8 gMovieUploadDmaChain[];
 #define HMALLOC_ENGINE_ALLOC(count, size, flags) \
     RwCalloc((count), (size), (flags))
@@ -494,25 +493,25 @@ static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
     {
         case 0:
             work->resourceA = H_Cdvd_Request((void*)"event/AEGIS_itemtbl.bin", 0);
-            work->secondRequest = H_Cdvd_Request((void*)"event/AEGIS_seq.bin", 0);
+            work->scenarioSeqRequest = H_Cdvd_Request((void*)"event/AEGIS_seq.bin", 0);
             work->state += 1;
             break;
         case 1:
             if (H_Cdvd_IsFileLoaded(work->resourceA) == 1 &&
-                H_Cdvd_IsFileLoaded(work->secondRequest) == 1)
+                H_Cdvd_IsFileLoaded(work->scenarioSeqRequest) == 1)
             {
                 resource = work->resourceA;
                 fileSize = resource->request.fileSize;
                 destination = gItemTblFile;
                 memcpy(destination, resource->request.fileMemory, fileSize);
-                resource = work->secondRequest;
+                resource = work->scenarioSeqRequest;
                 fileSize = resource->request.fileSize;
                 destination = &gCalendarScenarioTable;
                 memcpy(destination, resource->request.fileMemory, fileSize);
                 H_Cdvd_Destroy(work->resourceA);
                 work->resourceA = NULL;
-                H_Cdvd_Destroy(work->secondRequest);
-                work->secondRequest = NULL;
+                H_Cdvd_Destroy(work->scenarioSeqRequest);
+                work->scenarioSeqRequest = NULL;
                 datParseItemTblFile();
                 return KWLNTASK_STOP;
             }
@@ -533,10 +532,10 @@ static void hmallocDestroyGojitudanItemTblDataReadTask(KwlnTask* task)
         H_Cdvd_Destroy(work->resourceA);
         work->resourceA = NULL;
     }
-    if (work->secondRequest != NULL)
+    if (work->scenarioSeqRequest != NULL)
     {
-        H_Cdvd_Destroy(work->secondRequest);
-        work->secondRequest = NULL;
+        H_Cdvd_Destroy(work->scenarioSeqRequest);
+        work->scenarioSeqRequest = NULL;
     }
     HMALLOC_ENGINE_FREE(work);
 }

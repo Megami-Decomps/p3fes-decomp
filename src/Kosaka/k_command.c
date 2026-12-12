@@ -35,6 +35,7 @@
 #include "Kosaka/k_support.h"
 #include "Scene/mt_sceneFunc.h"
 #include "Event/Fcl/fclMiscTypes.h"
+#include "Event/Fcl/fclMisc.h"
 #include "Event/mt_misc.h"
 #include "h_pad.h"
 #include "Main/Battle/Data/datUnit.h"
@@ -49,9 +50,8 @@
 #include "hsndIds.h"
 
 void fclMiscCancelActiveMessage();
-void fclMiscSetDoneFlag();
 extern void* datHasSavedEquipment(u16 pcId, s32 slot);
-extern void datClearSavedEquipment(s32 value, s32 slot);
+extern void datClearSavedEquipmentSlot(s32 value, s32 slot);
 extern DatEquipment* datGetEquipmentPtr(s16 pcId, s32 equipmentIdx);
 extern u8 H_Snd_PlayFile(s16 channel, const char* name);
 extern void Y_TimeLimit_Stop(void);
@@ -67,7 +67,6 @@ static s32 sCmdTimeLimitFrame; // 007ce270
 extern void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames);
 extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void fclMiscCancelActiveMessage(void);
-extern void fclMiscSetDoneFlag(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 K_FldUnit_ArePcMarkerTasksDone(void);
 extern u32 K_FldUnit_AreEcMarkerTasksDone(void);
@@ -801,7 +800,7 @@ u32 K_Cmd_GET_FIELD_OBJECT_KIND()
 }
 
 // FUN_001C3950
-u32 K_Cmd_GET_FIELD_OBJECT_ACTIVE()
+u32 K_Cmd_GET_FIELD_OBJECT_MODEL_INDEX()
 {
     FldObject* object;
 
@@ -835,7 +834,7 @@ u32 K_Cmd_GET_FIELD_OBJECT_TYPE()
 }
 
 // FUN_001C3A10
-u32 K_Cmd_GET_FIELD_OBJECT_VARIANT()
+u32 K_Cmd_GET_FIELD_OBJECT_EQUIPMENT_RANK()
 {
     FldObject* object;
     FldObjectWork* work;
@@ -876,20 +875,20 @@ u32 K_Cmd_GET_FIELD_OBJECT_COUNT()
 }
 
 // FUN_001C3AD0
-u32 K_Cmd_RESET_FIELD_OBJECT()
+u32 K_Cmd_DESTROY_FIELD_OBJECT()
 {
     K_FldObject_Destroy(gFldScriptObject);
     return true;
 }
 
-/* measured: FUN_001C3B00 is nd 8 without opt_propagation off. */
+/* measured: K_Cmd_COLLECT_FIELD_OBJECT is nd 8 without opt_propagation off. */
 #pragma push
 #pragma opt_propagation off
 /* Script command: gives the player the pickup object the script is handling: equipment goes into the first free slot
  * of the shared stock (K_ASSERT when its 20 slots are full), an item adds its count to the stock (at most 99), and
  * the cash object (type 4021) only returns 1. */
 // FUN_001C3B00
-u32 K_Cmd_ADD_FIELD_OBJECT()
+u32 K_Cmd_COLLECT_FIELD_OBJECT()
 {
     FldObject* object;
     FldObjectWork* work;
@@ -1584,7 +1583,7 @@ u32 K_Cmd_MOVE_SAVED_EQUIPMENT_TO_STOCK()
         }
         datSetEquipmentRecord(-1, (s16)stockSlot, savedEquipment);
         value = scrGetIntPara(0);
-        datClearSavedEquipment(value, itemIndex);
+        datClearSavedEquipmentSlot(value, itemIndex);
     }
 
     return true;
@@ -1779,7 +1778,7 @@ u32 K_Cmd_PLAY_COMMON_SE()
     default:
         break;
     }
-    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)mappedMode, (s16)command, (s16)pan);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, (s16)mappedMode, (s16)command, (s16)pan);
     return true;
 }
 
@@ -1791,7 +1790,7 @@ u32 K_Cmd_PLAY_BATTLE_BANK_SE_8()
 
     pan = scrGetIntPara(1);
     variant = scrGetIntPara(0);
-    sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, (s16)variant, (s16)pan);
+    H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 8, (s16)variant, (s16)pan);
     return true;
 }
 
@@ -1835,7 +1834,7 @@ u32 K_Cmd_QUEUE_SOUND()
 
     id = (s16)scrGetIntPara(0);
     unused = (s16)scrGetIntPara(1);
-    hsndQueueSound(id, unused);
+    H_Snd_RequestBgm(id, unused);
     return true;
 }
 
@@ -2074,7 +2073,7 @@ u32 K_Cmd_END_STATUS_CHECK()
             }
             for (weapon = 0; weapon < 5; weapon++)
             {
-                if (mdlAttachedWpnIsLoaded(gFldUnitsPc[slot].mdl, weapon) == false)
+                if (mdlPollAttachedWpnReady(gFldUnitsPc[slot].mdl, weapon) == false)
                 {
                     valid = false;
                     break;
@@ -2115,7 +2114,7 @@ u32 K_Cmd_END_STATUS_CHECK()
         (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
         (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
     {
-        datCalcInitializeCharacters();
+        datCalcRestoreAllPcVitals();
     }
     return true;
 }
@@ -2130,7 +2129,7 @@ u32 K_Cmd_START_TIME_LIMIT_CHECK()
     sCmdTimeLimitFrame = 0;
     if (Y_TimeLimit_GetSeconds() == false)
     {
-        mtMiscPlayEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
+        mtMiscPlayOrStopEventAdx(0, 0x87, HSND_CHANNEL_EVENT_ADX);
         sCmdTimeLimitStage = 1;
     }
     return true;

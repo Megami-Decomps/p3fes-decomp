@@ -202,8 +202,7 @@ typedef u8 undefined1; typedef u16 undefined2; typedef u32 undefined4; typedef u
 typedef u8 undefined; typedef u32 uint3;
 typedef u64 (*code)();
 #define CONCAT44(a, b) ((((u64)(u32)(a)) << 32) | (u32)(b))
-// Provisional name: 'Duration' is one s16 read as frames at 30 fps while the other words of the table are not decoded
-extern s16 gBtlBossCameraAttackSet2Duration[];
+extern s16 gBtlBossCameraAttackSet2Frames[];
 extern RwV3d gBtlBossCameraAttackSet2StartPos[];
 extern RwV3d gBtlBossCameraAttackSet2StartLook;
 extern RwV3d gBtlBossCameraAttackSet2EndPos[];
@@ -221,8 +220,8 @@ extern void bpRootSetSelectCursorPosition();
 extern u32 btlActionShouldMoveToTarget(BtlAction* action);
 extern u32 btlOrderRemoveActionAll(BtlAction* action);
 extern s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit* unit);
-/* Old-style on purpose (measured, btlBossCameraInitStateCommand/btlBossCameraInitStateTarget nd 1 each): retail masks btlBossHasPartnerUnit's result to 16 bits where the u8 prototype of btlBoss.c masks to 8. */
-extern u32 btlBossHasPartnerUnit();
+/* Old-style on purpose (measured, btlBossCameraInitStateCommand/btlBossCameraInitStateTarget nd 1 each): retail masks btlBossGetVoicePoseVariant's result to 16 bits where the u8 prototype of btlBoss.c masks to 8. */
+extern u32 btlBossGetVoicePoseVariant();
 /* Old-style on purpose: retail calls btlCameraUpdateStateSkillReciteP without the camera argument (the btlCamera.h prototype rejects that call). */
 extern void btlCameraUpdateStateSkillReciteP();
 extern void btlCameraUpdateStateAttackDownP(int camera);
@@ -237,7 +236,7 @@ u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera);
 u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera);
 /* old-style split: datCalc.h declares u8 datCalcIsFusionSpell; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
-u32 btlVoiceUpdatePlayPacket(void* workData);
+u32 btlVoiceUpdatePlayChannel4Packet(void* workData);
 u32 btlVoiceCreatePlayPacket(u16 voiceId);
 u32 btlVoiceUpdateIdPacket(void* workData);
 u32 btlVoiceUpdatePlayChannelPacket(void* workData);
@@ -255,7 +254,7 @@ void btlVoiceInitPerEfect2Packet(void* workData);
 u32 btlVoiceUpdatePerEfect2Packet(void* workData);
 u32 btlVoiceUpdatePerEfect2EndPacket(void* workData);
 BtlPacket* btlVoiceCreatePerEfect2EndPacket(void);
-u32 btlVoiceUpdateEndMovie2Packet(void* work);
+u32 btlVoiceUpdateDestroyPerEfect2Packet(void* work);
 void btlVoiceInitMixRaidPacket(void* workData);
 u32 btlVoiceUpdateMixRaidPacket(void* workData);
 u32 btlVoiceUpdateMixRaidPlayPacket(void* workData);
@@ -264,7 +263,7 @@ u32 btlVoiceUpdateEscEfectPacket(void* workData);
 u32 btlVoiceUpdateEscEfectPlayPacket(void* workData);
 u32 btlVoiceUpdateEscEfectEndPacket(void* workData);
 void btlVoiceSetSceneAction(BtlAction* action);
-f32 btlBossCameraGetAttackPoses(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos);
+f32 btlBossCameraGetAttackFraming(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos);
 void btlBossCameraBuildAttackFrames(BtlCamera* camera, float duration);
 void btlBossCameraBuildSkillExecEcFrames(BtlCamera* camera);
 int btlBossCheck1A0(void);
@@ -291,9 +290,9 @@ void btlBossOnUnitLoad1A8(void);
 int btlBossCheck1A8(void);
 void btlBossUpdateUnit1A8(BtlUnit* unit);
 u32 btlGetBossFlag(void);
-u32 btlBoss1A8UpdateStatueOffPacket(void* data);
+u32 btlBossUpdateDeactivateSummonerPacket(void* data);
 u32 btlBoss1A8UpdateStatueOnPacket(void* data);
-void btlBoss1A8SummonSceneAInit(BtlAction* action);
+void btlBossSummonSceneAInit(BtlAction* action);
 typedef struct
 {
   u8 pad_00[0xe0];
@@ -352,9 +351,8 @@ BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 selecto
  
 
 
-// Provisional name: 'Play': plays a voice id on channel 4 via H_Snd_StartAfsTrack (MEDIUM in the sys lane)
 // FUN_002e2c70
-u32 btlVoiceUpdatePlayPacket(void* workData)
+u32 btlVoiceUpdatePlayChannel4Packet(void* workData)
 {
     u16 * work = workData;
   H_Snd_StartAfsTrack(gBtl->voicePlayback.bank,4,*work);
@@ -362,7 +360,6 @@ u32 btlVoiceUpdatePlayPacket(void* workData)
 }
 
 /* W367 pragma probe: opt_common_subs off nd 1127 -> 1122; on nd 1127; object 2100/2112. The loop-invariants + common-subs pair also measured nd1122. */
-// Provisional name: 'Play': see the update
 // FUN_002e2cb0
 u32 btlVoiceCreatePlayPacket(u16 voiceId)
 
@@ -370,7 +367,7 @@ u32 btlVoiceCreatePlayPacket(u16 voiceId)
   BtlPacket* packet;
 
   packet = btlPacketCreate(BTLVOICE_PACKET_PLAY, 2);
-  packet->updateFunc = btlVoiceUpdatePlayPacket;
+  packet->updateFunc = btlVoiceUpdatePlayChannel4Packet;
   *(u16*)packet->workData = voiceId;
   return (u32)packet;
 }
@@ -391,7 +388,7 @@ void btlVoiceStopAnalyzeVoice(void)
   return;
 }
 
-/* Load the id-voice AFS archive v451001 (idBank 4) or v452001 (idBank 5) with H_Snd_CreateStreamTask
+/* Load the id-voice AFS archive v451001 (idBank 4) or v452001 (idBank 5) with H_Snd_CreateAfsLoadTask
  * (0x10a770) and poll the task unless the boot preload set gBtlVoiceAfsLoaded. Nothing plays here.
  * btlVoiceLoadAfs preloads v450001/v451001/v452001 into AFS partitions 3/4/5 at boot; SCENESET registers
  * the packets that check the preload. */
@@ -419,7 +416,7 @@ u32 btlVoiceUpdateIdPacket(void* workData)
     }
     if (gBtlVoiceAfsLoaded == 0) {
       gBtl->voicePlayback.idBuffer = 0;
-      task = H_Snd_CreateStreamTask(gBtl->btlTask,
+      task = H_Snd_CreateAfsLoadTask(gBtl->btlTask,
                                     gBtl->voicePlayback.idBank,
                                     gBtl->voicePlayback.idBuffer,
                                     2, code, 1);
@@ -432,7 +429,7 @@ u32 btlVoiceUpdateIdPacket(void* workData)
   if (work->streamTask != NULL) {
     if ((gBtl->voicePlayback.idFlags & BTLVOICE_PLAYBACK_ID_LOADED) != 0) {
       result = 1;
-    } else if (H_Snd_StreamTaskIsFinished(work->streamTask) != 0) {
+    } else if (H_Snd_PollAndDestroyCompletedAfsLoad(work->streamTask) != 0) {
       gBtl->voicePlayback.idFlags =
           gBtl->voicePlayback.idFlags | BTLVOICE_PLAYBACK_ID_LOADED;
       result = 1;
@@ -461,7 +458,6 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
 }
 
 /* Removing this loses btlBossEnemyDead1A9 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
-// Provisional name: runev2 noop1-*: called at flip 1533, the first update after battle creation, returning 1; the module word 'btlVoice' still rests on call position only
 // FUN_002e2f20
 void btlVoiceUpdateNoop(void)
 
@@ -500,7 +496,6 @@ void btlVoiceFreePlaybackBuffers(void)
 }
 
 /* Removing this loses btlBossEnemyDead1AA (MATCH nd0 -> MISMATCH nd14) - measured W161. */
-// Provisional name: runev2 forced boss run (FORCED reachability only): one update call in the Nyx encounter (0x1ad, flip 4824) returned 0 (still waiting); the finish was not seen
 // FUN_002e3010
 u32 btlVoiceUpdatePlayChannelPacket(void* workData)
 {
@@ -512,14 +507,13 @@ u32 btlVoiceUpdatePlayChannelPacket(void* workData)
     work->state = 1;
   }
   if ((work->flags & 1) != 0) {
-    status = H_Snd_IsChannelPlaying((s16)work->channel);
+    status = H_Snd_IsAuxStreamActive((s16)work->channel);
     if (status == 1) {
       return 0;
     }
   }
   return 1;
 }
-// Provisional name: runev2 forced boss run (FORCED reachability only): created once in the Nyx encounter (0x1ad, flip 4690) with arguments (4, 2, 0x182); what the arguments mean (bank / cue / channel) is not decoded
 // FUN_002e30a0
 BtlPacket* btlVoiceCreatePlayChannelPacket(u16 bank, u16 channel, u16 voiceId, u16 flags)
 {
@@ -926,7 +920,7 @@ u32 btlVoiceUpdatePerEfect2EndPacket(void* workData)
     work->state = 1;
   }
   else {
-    endFrame = h_perefect2GetPerEfect2WaitFrames(gBtl->voiceMovie2);
+    endFrame = h_perefect2GetPerEfect2EndFrame(gBtl->voiceMovie2);
     if (endFrame <= work->frame + 0xc) {
       gBtl->voiceMovie2 = 0;
       return 1;
@@ -951,9 +945,8 @@ BtlPacket* btlVoiceCreatePerEfect2EndPacket(void)
   work->frame = 0;
   return packet;
 }
-// Provisional name: 'EndMovie2': destroys voiceMovie2 (the PerEfect2 movie task); the numbering 2 is the field's
 // FUN_002e3cd0
-u32 btlVoiceUpdateEndMovie2Packet(void* work)
+u32 btlVoiceUpdateDestroyPerEfect2Packet(void* work)
 
 {
   kwlnTaskDestroyWithHierarchy(gBtl->voiceMovie2);
@@ -961,7 +954,6 @@ u32 btlVoiceUpdateEndMovie2Packet(void* work)
   return 1;
 }
 
-// Provisional name: 'EndMovie2': see the update
 // FUN_002e3d10
 BtlPacket* btlVoiceCreateEndMovie2Packet(void)
 {
@@ -969,7 +961,7 @@ BtlPacket* btlVoiceCreateEndMovie2Packet(void)
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_ENDMOVIE2,0);
   packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
-  packet->updateFunc = btlVoiceUpdateEndMovie2Packet;
+  packet->updateFunc = btlVoiceUpdateDestroyPerEfect2Packet;
   /* retail returns the packet: v0 still holds it at jr $31 */
     return packet;
 }
@@ -1268,7 +1260,6 @@ u32 btlVoiceUpdateActionEndEvent(void)
   return result;
 }
 
-// Provisional name: 'UnusableReason': the reason codes (message ids) are not decoded
 // FUN_002e4430
 u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 unusedItemMode)
 {
@@ -1281,7 +1272,7 @@ u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 unusedI
     if ((entry->flags & BTL_SKILL_FLAG_CHECK_USEFUL) == 0)
         return 0;
     value = entry->targetStatusExclusionMask;
-    btlTargetSelectionCollectUnits(action, &target, entry->targetKind, entry->targetRange, value);
+    btlTargetSelectionCollectUnits(action, &target, entry->targetKind, entry->targetFilterFlags, value);
     if (target.count == 0)
         return 2;
     switch (gBtlSkillTable[skillId].specialRule)
@@ -1294,7 +1285,6 @@ u32 btlSkillGetUnusableReasonCommand(BtlAction* action, s32 skillId, u32 unusedI
     return 0;
 }
 /* Reason code why a skill is useless on the selected targets (buffs already active, no effect), 0 when usable. */
-// Provisional name: 'UnusableReason': the condition-bit tests against targets are read from the body only
 // FUN_002e4520
 u32 btlSkillGetUnusableReasonTargets(BtlAction* action, u32 skillId, u32 value)
 {
@@ -1369,9 +1359,8 @@ u32 btlSkillGetUnusableMessageId(u16 id)
 }
 
 /* `options` is never read: the call at 002d74ec (btlTargetCalcActionResults) sets $a2 from the action's option word. */
-// Provisional name: 'UnusableReason': the buff-aware variant; semantics of the bit loops not decoded
 // FUN_002e47a0
-u32 btlSkillGetUnusableReasonTargetsBuffed(BtlAction* action, s32 skillId, u32 options)
+u32 btlSkillGetAllTargetsBuffReason(BtlAction* action, s32 skillId, u32 options)
 {
     BtlSkillData* entry;
     u32 flags;
@@ -1412,9 +1401,8 @@ u32 btlSkillGetUnusableReasonTargetsBuffed(BtlAction* action, s32 skillId, u32 o
 }
 
 /* Reason code when the acting unit already has the skill's buffs. */
-// Provisional name: 'UnusableReason': the self variant; semantics not decoded
 // FUN_002e4910
-u32 btlSkillGetUnusableReasonSelfBuffed(BtlAction* action, s32 skillId, u32 value)
+u32 btlSkillGetTargetBuffReason(BtlAction* action, s32 skillId, u32 value)
 {
     BtlSkillData* entry;
     u32 flags;
@@ -1675,7 +1663,7 @@ void btlBossCameraInitStateSkillReciteE(BtlCamera* camera)
         if (closeUp == 0) {
             center.y = 0.0f + center.y + 0.25f * (unit->height * unit->scale);
         }
-        if (btlActionHasNoTargetClass(camera->action) != 0) {
+        if (btlActionUsesSingleTargetKind(camera->action) != 0) {
             btlUnitGetSphereWorldCenter(camera->action->target.targetedActions[0]->unit, &targetCenter);
         } else {
             btlUnitGetGroupBounds(btlTargetGetGenusMask(&camera->action->target) & 0xffff, 1, &targetCenter, NULL, NULL, 1);
@@ -2002,9 +1990,8 @@ void btlBossCameraInitStateMoveTarget(BtlCamera *camera)
 }
 
 /* Boss attack camera: compute the actor and target focus points and their distance. */
-// Provisional name: runev2 forced boss encounters (FORCED reachability only: the encounter id is substituted at the first field encounter, the boss camera code then runs unmodified): called in 13 of 15 forced encounters in camera state 0xa ATTACK_SHORT (sub-states 0 / 2), returning a float distance (134.0 at 0x1a0, 191.1 at 0x1a5); which pose-table entry the 205-line selector picks per boss and the key frames were not logged
 // FUN_002e6130
-f32 btlBossCameraGetAttackPoses(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos)
+f32 btlBossCameraGetAttackFraming(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* toPos)
 {
   u16 charId;
   f32 distance;
@@ -2211,7 +2198,6 @@ f32 btlBossCameraGetAttackPoses(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d* 
 }
 
 /* Frames the actor/target pair from the side; a zero duration snaps the camera there. */
-// Provisional name: runev2 forced boss encounters (FORCED reachability only): called together with btlBossCameraGetAttackPoses in the same flips (13 encounters, camera state 0xa ATTACK_SHORT) and returned 5; the key frames it built were not dumped
 // FUN_002e6a20
 void btlBossCameraBuildAttackFrames(BtlCamera *camera, f32 duration)
 {
@@ -2257,7 +2243,7 @@ void btlBossCameraBuildAttackFrames(BtlCamera *camera, f32 duration)
     action = camera->action;
     actor = action->unit;
     target = action->target.targetedActions[0]->unit;
-    framingScale = btlBossCameraGetAttackPoses(actor, target, &actorPosition, &targetPosition);
+    framingScale = btlBossCameraGetAttackFraming(actor, target, &actorPosition, &targetPosition);
     actorRadius = actor->sphereRadius * actor->scale;
     targetRadius = target->sphereRadius * target->scale;
     geometry.horizontal.x = camera->pose.pos.x - actorPosition.x;
@@ -2390,7 +2376,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
   BtlUnit* unit;
   u16 targetMask;
   
-  gBtl->bossCameraFallback = 0;
+  gBtl->useRegularAttackShortCamera = 0;
   unit = camera->action->unit;
   targetMask = btlTargetGetGenusMask(&camera->action->target);
   if (unit->genus == UNIT_GENUS_PC) {
@@ -2401,7 +2387,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
     }
     else {
       btlCameraInitStateAttackShort(camera);
-      gBtl->bossCameraFallback = 1;
+      gBtl->useRegularAttackShortCamera = 1;
     }
   }
   else if ((targetMask & 2) == 0) {
@@ -2410,7 +2396,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
     }
     else {
       btlCameraInitStateAttackShort(camera);
-      gBtl->bossCameraFallback = 1;
+      gBtl->useRegularAttackShortCamera = 1;
     }
   }
   return;
@@ -2420,7 +2406,7 @@ void btlBossCameraInitStateAttackShort(BtlCamera* camera)
 void btlBossCameraUpdateStateAttackShort(BtlCamera* camera)
 {
   if (camera->action != NULL && (camera->action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) {
-    if (gBtl->bossCameraFallback == 1) {
+    if (gBtl->useRegularAttackShortCamera == 1) {
       btlCameraUpdateStateAttackShort((int)camera);
     }
   }
@@ -2622,7 +2608,7 @@ void btlBossCameraUpdateStateAttackSlip(BtlCamera* camera)
   BtlAction* action = camera->action;
 
   if ((action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && action->unit->genus != UNIT_GENUS_PC) &&
-      (action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && gBtl->bossCameraFallback == 1)) {
+      (action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0 && gBtl->useRegularAttackShortCamera == 1)) {
     btlCameraUpdateStateAttackShort((int)camera);
   }
 }
@@ -2749,7 +2735,6 @@ void btlBossCameraInitStateSkillExecPc(BtlCamera *camera)
 #pragma push
 #pragma opt_scalarize off
 /* Build the boss SKILL_EXEC_EC camera key frames. */
-// Provisional name: 'SkillExecEc': boss SKILL_EXEC_EC frames; 122 lines, tail skimmed | runev1 run, still open: the key frames; 'Ec' = enemy side
 // FUN_002e7db0
 void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
 {
@@ -2998,7 +2983,7 @@ void btlBossCameraUpdateStateSkillExecEc(BtlCamera* camera)
 }
 
 /* Boss camera COMMAND init: builds the command view key frames (look-at poses, crossfade) and chooses between two
- * poses with btlBossHasPartnerUnit (partner unit) and the actor's status. */
+ * poses with btlBossGetVoicePoseVariant (partner unit) and the actor's status. */
 // FUN_002e8820
 void btlBossCameraInitStateCommand(BtlCamera *camera)
 {
@@ -3024,7 +3009,7 @@ void btlBossCameraInitStateCommand(BtlCamera *camera)
         break;
     }
 
-    voiceVariant = btlBossHasPartnerUnit();
+    voiceVariant = btlBossGetVoicePoseVariant();
     for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != 0; unit = unit->next) {
         if ((unit->flags3 & BTLUNIT_FLAG3_IN_BATTLE) != 0 && unit->datUnit != 0 &&
             datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) {
@@ -3054,7 +3039,7 @@ void btlBossCameraInitStateCommand(BtlCamera *camera)
 }
 
 /* Boss camera TARGET init: builds the target view key frames from the target genus mask and chooses a pose with
- * btlBossHasPartnerUnit (partner unit). */
+ * btlBossGetVoicePoseVariant (partner unit). */
 // FUN_002e8a40
 void btlBossCameraInitStateTarget(BtlCamera* camera)
 {
@@ -3080,7 +3065,7 @@ void btlBossCameraInitStateTarget(BtlCamera* camera)
         break;
     }
 
-    voiceVariant = btlBossHasPartnerUnit();
+    voiceVariant = btlBossGetVoicePoseVariant();
     unitType = btlEffectCollectGenusMask(&camera->action->selection);
     btlCameraKeyFrameCopy(&work.start, &camera->pose);
 
@@ -3215,7 +3200,7 @@ void btlBossCameraInitStateAttackSet2(void)
   work.start.pos = gBtlBossCameraAttackSet2StartPos[0];
   btlCameraLookAtQuat(&work.end.rot, gBtlBossCameraAttackSet2EndPos, &gBtlBossCameraAttackSet2EndLook, &gBtlAxisY);
   work.end.pos = gBtlBossCameraAttackSet2EndPos[0];
-  duration = (float)gBtlBossCameraAttackSet2Duration[0] / 30.0f;
+  duration = (float)gBtlBossCameraAttackSet2Frames[0] / 30.0f;
   btlMainCurveSetPoses(&gBtl->camera.curve, &work.start, &work.end, 1);
   btlCameraSetCurveDuration(&gBtl->camera, duration);
 }
@@ -4866,7 +4851,7 @@ u32 btlBoss1A6QueueAttackScene(BtlAction* action, s16 selection)
     s32 result;
 
     gBtl->voiceFadeDelay = selection;
-    result = datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DIZZY);
+    result = datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_PANIC);
     if (result == 0)
     {
         btlVoiceQueueScene(btlVoiceResetFadeElapsed, btlBossVoiceScene1A6AttackUpdate, action);
@@ -5069,7 +5054,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     gBtl->unk_b64w = 0;
     stack.floats3[0] = 405;
     stack.floats3[1] = 347;
-    bpRootShowSelectCursor();
+    bpRootShowSelectIndicator();
     bpRootSetSelectCursorPosition(stack.floats3);
     break;
   case 1:
@@ -5090,7 +5075,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
   case 2:
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
       gBtl->voiceFadeDuration = 3;
-      bpRootHideSelectCursor();
+      bpRootHideSelectIndicator();
       packet = btlSoundCreateCueQueuePacket(1);
       btlPacketRegister(packet, 1);
     }
@@ -6206,24 +6191,22 @@ void btlBossUpdateUnit1A8(BtlUnit* unit)
     }
 }
 
-u32 btlBoss1A8SummonSceneAUpdate(BtlAction* action);
-void btlBoss1A8SummonSceneBInit(BtlAction* action);
-u32 btlBoss1A8SummonSceneBUpdate(BtlAction* action);
-// Provisional name: run: called once (flip 1780) in the forced 0x1a8 run and in none of the other eight forced boss runs (0x1a0, 0x1a4-0x1aa, 0x1ac); the only caller is the generic AI command (btlAIScript.c:5524) for the summon skills 0x68 / 0x132 so the scene is not gated by encounter in the code; a boss that never cast the summon skill in a short run proves nothing about 1A8-only
+u32 btlBossSummonSceneAUpdate(BtlAction* action);
+void btlBossSummonSceneBInit(BtlAction* action);
+u32 btlBossSummonSceneBUpdate(BtlAction* action);
 // FUN_002efc90
-void btlBoss1A8QueueSummonSceneA(BtlAction* action)
+void btlBossQueueSummonSceneA(BtlAction* action)
 
 {
-  btlVoiceQueueScene(btlBoss1A8SummonSceneAInit, btlBoss1A8SummonSceneAUpdate, action);
+  btlVoiceQueueScene(btlBossSummonSceneAInit, btlBossSummonSceneAUpdate, action);
   return;
 }
 
-// Provisional name: '1A8 SummonSceneB': attribution to encounter 0x1a8 by layout and the sibling scene A (witnessed in the forced 0x1a8 run); scene B itself (skill 0x133) did not run
 // FUN_002efcd0
-void btlBoss1A8QueueSummonSceneB(BtlAction* action)
+void btlBossQueueSummonSceneB(BtlAction* action)
 
 {
-  btlVoiceQueueScene(btlBoss1A8SummonSceneBInit, btlBoss1A8SummonSceneBUpdate, action);
+  btlVoiceQueueScene(btlBossSummonSceneBInit, btlBossSummonSceneBUpdate, action);
   return;
 }
 
@@ -6234,9 +6217,8 @@ u32 btlGetBossFlag(void)
   return gBtl->bossFlag;
 }
 
-// Provisional name: 'StatueOff': the Statue on/off pair's on-variant ran in the forced 0x1a8 run, the off-variant did not
 // FUN_002efd20
-u32 btlBoss1A8UpdateStatueOffPacket(void* data)
+u32 btlBossUpdateDeactivateSummonerPacket(void* data)
 
 {
   BtlUnit* unit = data;
@@ -6273,14 +6255,13 @@ u32 btlBoss1A8UpdateStatueOnPacket(void* data)
   return 1;
 }
 
-/* measured: btlBoss1A8SummonSceneAInit nd 52 -> 0 with opt_loop_invariants on + opt_lifetimes on and the declaration order below; `(s16)summonId` is kept as its own value because retail re-extends the id once (asm 0x2EFE9C) and reuses it for the compare and for btlUnitInitFromCharId. */
+/* measured: btlBossSummonSceneAInit nd 52 -> 0 with opt_loop_invariants on + opt_lifetimes on and the declaration order below; `(s16)summonId` is kept as its own value because retail re-extends the id once (asm 0x2EFE9C) and reuses it for the compare and for btlUnitInitFromCharId. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Init of summon voice scene A. */
-// Provisional name: run: called once (flip 1785, five flips after the queue call, same action) in the forced 0x1a8 run only; same open point as btlBoss1A8QueueSummonSceneA (the 1A8 infix rests on this one encounter)
 // FUN_002efe50
-void btlBoss1A8SummonSceneAInit(BtlAction* action)
+void btlBossSummonSceneAInit(BtlAction* action)
 {
     BtlAction* summonAction;
     u16 skillId;
@@ -6341,7 +6322,7 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
     packet->parentUID = animPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    btlBossGetFrontPosition(action->unit, &position);
+    btlBossGetPositiveZOffsetPosition(action->unit, &position);
     packet = btlUnitCreateRotatePacket(action->unit, &position, 0);
     packet->waitType = 4;
     packet->parentUID = animPacket->uid;
@@ -6454,9 +6435,8 @@ void btlBoss1A8SummonSceneAInit(BtlAction* action)
 }
 #pragma pop
 
-// Provisional name: run: one call (flip 1786) returning 1 in the forced 0x1a8 run only; body waits for the action's packets (btlPacketFindFirstByActionUID) and releases the selected units when none are left; same open point as the queue function
 // FUN_002f0580
-u32 btlBoss1A8SummonSceneAUpdate(BtlAction* action)
+u32 btlBossSummonSceneAUpdate(BtlAction* action)
 {
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
@@ -6467,14 +6447,13 @@ u32 btlBoss1A8SummonSceneAUpdate(BtlAction* action)
     return 1;
 }
 
-/* measured: btlBoss1A8SummonSceneBInit nd 1417 -> 109 edits with opt_lifetimes on (each packet its own register); opt_loop_invariants on is needed for the last edit (1 without it); then 0 with the sign-extending `(s16)` load of the specific id and the declaration order below. */
+/* measured: btlBossSummonSceneBInit nd 1417 -> 109 edits with opt_lifetimes on (each packet its own register); opt_loop_invariants on is needed for the last edit (1 without it); then 0 with the sign-extending `(s16)` load of the specific id and the declaration order below. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
 /* Init of summon voice scene B. */
-// Provisional name: '1A8 SummonSceneB': see btlBoss1A8QueueSummonSceneB
 // FUN_002f05f0
-void btlBoss1A8SummonSceneBInit(BtlAction* action)
+void btlBossSummonSceneBInit(BtlAction* action)
 {
     BtlAction* other;
     BtlUnit* summonUnit;
@@ -6527,7 +6506,7 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
     packet->parentUID = animPacket->uid;
     packet->actionUID = actionUID;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
-    btlBossGetFrontPosition(action->unit, &position);
+    btlBossGetPositiveZOffsetPosition(action->unit, &position);
     packet = btlUnitCreateRotatePacket(action->unit, &position, 0);
     packet->waitType = 4;
     packet->parentUID = animPacket->uid;
@@ -6611,7 +6590,7 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
     formPacket->parentUID = modelPacket->uid;
     formPacket->actionUID = actionUID;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    packet = btlPacketCreateCallbackPacket(btlBoss1A8UpdateStatueOffPacket, action->unit);
+    packet = btlPacketCreateCallbackPacket(btlBossUpdateDeactivateSummonerPacket, action->unit);
     packet->waitType = 5;
     packet->parentUID = formPacket->uid;
     packet->preUpdateDelay = 0x78;
@@ -6666,9 +6645,8 @@ void btlBoss1A8SummonSceneBInit(BtlAction* action)
 }
 #pragma pop
 
-// Provisional name: '1A8 SummonSceneB': see btlBoss1A8QueueSummonSceneB
 // FUN_002f0e30
-u32 btlBoss1A8SummonSceneBUpdate(BtlAction* action)
+u32 btlBossSummonSceneBUpdate(BtlAction* action)
 {
     if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
@@ -7253,9 +7231,8 @@ void btlBossPlaceUnits1AC(void)
   return;
 }
 
-// Provisional name: 'StartBuff': adds status 0x4000000 and a boss-slot mark; what the status is is unknown; never ran
 // FUN_002F23D0
-u32 btlBoss1ACUpdateStartBuffPacket(void* data)
+u32 btlBossUpdateStartMoonlessGownPacket(void* data)
 {
   BtlUnit* unit = data;
   datCalcAddBuffLevelsByMask(unit->datUnit, DAT_BUFFMASK_MOONLESS_GOWN, 1);
@@ -7264,9 +7241,8 @@ u32 btlBoss1ACUpdateStartBuffPacket(void* data)
 }
 
 /* Removing this loses btlBossEnemyDead1A2 (MATCH nd0 -> MISMATCH nd14) - measured W161. */
-// Provisional name: 'EndBuff': clears buff 0xb and the mark; never ran
 // FUN_002F2410
-u32 btlBoss1ACUpdateEndBuffPacket(void* data)
+u32 btlBossUpdateClearMoonlessGownPacket(void* data)
 {
   BtlUnit* unit = data;
   datCalcClearBuff(unit->datUnit, DAT_BUFF_MOONLESS_GOWN);
@@ -7331,7 +7307,7 @@ extern const RwV3d gBtlVoiceCam66StartPos;
 extern const RwV3d gBtlVoiceCam66StartAt;
 extern const RwV3d gBtlVoiceCam66EndPos;
 extern const RwV3d gBtlVoiceCam66EndAt;
-/* measured: btlBossVoiceScene1ACAInit 35 -> 33 edits with opt_loop_invariants on + opt_lifetimes on, then 0 with the declaration order below; btlBoss1ACUpdateStartBuffPacket takes void* (packet callback). */
+/* measured: btlBossVoiceScene1ACAInit 35 -> 33 edits with opt_loop_invariants on + opt_lifetimes on, then 0 with the declaration order below; btlBossUpdateStartMoonlessGownPacket takes void* (packet callback). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -7391,7 +7367,7 @@ void btlBossVoiceScene1ACAInit(BtlAction* action)
     messagePacket->preUpdateDelay = 0x9b;
     messagePacket->actionUID = action->uid;
     btlPacketRegister(messagePacket, BTLPACKET_TYPE_2D);
-    packet = btlPacketCreateCallbackPacket(btlBoss1ACUpdateStartBuffPacket, unit);
+    packet = btlPacketCreateCallbackPacket(btlBossUpdateStartMoonlessGownPacket, unit);
     packet->waitType = 5;
     packet->parentUID = messagePacket->uid;
     packet->actionUID = action->uid;
@@ -7478,7 +7454,7 @@ void btlBossVoiceScene1ACBInit(BtlAction* action)
   btlPacketRegister(packet, BTLPACKET_TYPE_2D);
   {
     BtlPacket* waitPacket;
-    waitPacket = btlPacketCreateCallbackPacket(btlBoss1ACUpdateEndBuffPacket, unit);
+    waitPacket = btlPacketCreateCallbackPacket(btlBossUpdateClearMoonlessGownPacket, unit);
     waitPacket->waitType = 5;
     waitPacket->parentUID = packet->uid;
     waitPacket->actionUID = action->uid;
@@ -9045,7 +9021,6 @@ void btlBossEnemyDead1B4(void)
 #pragma opt_loop_invariants off
 
 /* Boss OWN camera: use the fixed Erebus camera poses (random order), 0 for other units. */
-// Provisional name: OWN-frames hook of the Erebus charId only; never ran
 // FUN_002F6330
 u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera)
 {
@@ -9259,9 +9234,8 @@ u32 btlBossVoiceScene1B4Update(BtlAction* action)
     return result;
 }
 
-// Provisional name: '1B4': resets the boss fade timing; attribution from its caller btlBossAdjustResult1B4; never ran
 // FUN_002f6bc0
-u32 btlBossUpdateResetFadePacket1B4(void* workData)
+u32 btlBossUpdateErebusFadeResetPacket(void* workData)
 {
     gBtl->bossSlots[3].value = 0;
     gBtl->voiceFadeDelay = 0x28;
@@ -9382,7 +9356,7 @@ void btlBossInitEncounter(void)
   case BTLENCOUNT_COWARDLY_MAYA:
     gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
-    gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA;
+    gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA_PATH;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_CAMERAS;
     gBtl->bossScriptData = gBtlBossScripts;

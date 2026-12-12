@@ -45,15 +45,15 @@ typedef struct BcmPersonaRow
 typedef struct BcmWork
 {
     u32 flags;                     // 0x0000
-    u32 pendingDestroy;            // 0x0004. Teardowns waiting for the panel transition to end: bit 1 skill list (bcmDestroySkillList), 2 command resources (bcmDestroyCommandResources), 4 bcmDestroyOperationList; set by bcmFinishPanelTransition / bcmCommitTactics, bcmUpdate acts on each bit and clears it once bcmPanelIsTransitioning() is 0; the input state waits for 0
-    u32 tutorialFlags;             // 0x0008. Tutorials pending when the command input begins (bcmBeginCommandInput): 1 a fusion spell message is to be shown (bcmIsFusionSpellMessagePending), 2 tactics (bcmIsTacticsTutorialPending), 4 basic (bcmCanStartBasicTutorial); bcmUpdate reads it again when a tutorial ends
-    u32 availableCommands;          // 0x000C. Bit mask of the command buttons the wheel offers this turn, one bit per button (0x20 attack, 1 skill, 2 item, 4 persona, 8, 0x10 escape, 0x40 wait); set while the command's panelFlags bit is clear (bcmCheckAttackCommandUsable, bcmCheckEscapeCommandUsable, bcmCheckWaitCommandUsable and the list builders), read by the button loop in bcmUpdate and by the L1 (needs 4) and Square (needs 0x40) shortcuts
+    u32 pendingDestroy;            // 0x0004. Teardowns waiting for the panel transition to end: bit 1 skill list (bcmDestroySkillList), 2 shown item list text (bcmDestroyItemList: text release may be deferred), 4 bcmDestroyOperationList; set by bcmFinishPanelTransition / bcmCommitTactics, bcmUpdate acts on each bit and clears it once bcmPanelIsTransitioning() is 0; the input state waits for 0
+    u32 tutorialFlags;             // 0x0008. Tutorials pending when the command input begins (bcmBeginCommandInput): 1 a fusion spell message is to be shown (bcmIsFusionSpellMessagePending), 2 the Tartarus battle-basics tutorials (bcmIsTartarusTutorialPending), 4 the Orgia Mode tutorial (bcmCanStartOrgiaTutorial; the seen flag is set when it starts, not when it ends); bcmUpdate reads it again when a tutorial ends
+    u32 availableCommands;          // 0x000C. Bit mask of the command buttons the wheel offers this turn, one bit per button (0x20 attack, 1 skill, 2 item, 4 operation (Tactics), 8 persona, 0x10 escape, 0x40 wait); set while the command's panelFlags bit is clear (bcmCheckAttackCommandUsable, bcmCheckEscapeCommandUsable, bcmCheckWaitCommandUsable and the list builders), read by the button loop in bcmUpdate and by the L1 (needs 4) and Square (needs 0x40) shortcuts
     u32 state;                     // 0x0010
     u32 personaSubState;           // 0x0014. Sub-state of the persona list (menu state 3): 0 the list, 1 the persona's detail page.
     u32 supportSubState;           // 0x0018. Sub-state of the Support list (menu state 6): 0 choosing, 1 waiting for the Analyze target selection, 2 analysis requested, 3..8 message phases, 9 closing (bcmCloseSupportList sets it).
     u32 tacticsSubState;           // 0x001C. Sub-state of the tactics overlay (menu state 5): 0 choosing, 1 waiting for an Assign Target selection, 2 closing.
     u32 supportKind;                // 0x0020. Kind of the support character, bpMiscGetSupportKind(): 0 and 1 are the two support characters (flags 0x141 / 0x140), 2 none (no Support list); 1 adds the Oracle row to the Support list
-    s32 commandMessageIndex;                  // 0x0024
+    s32 wheelIndex;                  // 0x0024
     BcmRow rows[8];                // 0x0028
     u8 pad_0068[8];                // 0x0068
     s32 rowShown;                  // 0x0070. Rows of the skill list that are shown, min(rowTotal, 4) (rowList.shown)
@@ -69,18 +69,18 @@ typedef struct BcmWork
     s32 personaShown;              // 0x02D8
     s32 personaCount;              // 0x02DC
     BcmActionEntry operationRows[6];     // 0x02E0
-    BcmHandlePair operationLabels[6];  // 0x0370 // Provisional name: the label pair per row is read from one creator and one destroyer
+    BcmHandlePair operationLabels[6];  // 0x0370
     u8 pad_03a0[8];                // 0x03A0
-    s32 operationTotal;               // 0x03A8 // Provisional name: the Total / Shown family and 'operation' are the reading, the list is the Tactics member list
-    s32 operationShown;           // 0x03AC // Provisional name: the family name follows operationTotal, the visible-row limit of 7 is read from one function
+    s32 operationTotal;               // 0x03A8
+    s32 operationShown;           // 0x03AC
     u32 tacticIds[10];             // 0x03B0. Tactic ids 1..10 of the Tactics list, one per row (bcmCreateTacticsList); the id minus 1 indexes sBcmTacticNames
     struct FrFontLineLayout* tacticLabels[10]; // 0x03D8
     s32 tacticsShown;              // 0x0400. Tactics rows shown, min(tacticsTotal, 4) (bcmCreateTacticsList; tacticsList.shown)
     s32 tacticsTotal;              // 0x0404. Tactics in total (bcmCreateTacticsList; tacticsList.total)
     s32 supportTypes[3];            // 0x0408. Row types of the Support list: 0 Analyze, 1 Request Help, 2 Oracle (bcmCreateSupportList)
     struct FrFontLineLayout* supportLabels[3];  // 0x0414
-    s32 targetTotal;               // 0x0420. Targets in total (bcmCreateSupportList; supportList.total)
-    s32 targetShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (supportList.shown)
+    s32 supportTotal;               // 0x0420. Targets in total (bcmCreateSupportList; supportList.total)
+    s32 supportShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (supportList.shown)
     u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); bcmConfirmTacticTarget copies it into BcmActionEntry.selection
     u8 pad_042c[4];                // 0x042C
     BcmPanel panel;                // 0x0430
@@ -107,15 +107,15 @@ typedef struct BcmWork
 extern BcmWork* gBcmWork;
 void bcmInit(BcmWork* work);
 
-u32 bcmIsItemUsable(u32 id);
+u32 bcmShouldShowSkillIcon(u32 id);
 void bcmInitCommandPanelEntries(BpListWork* panel);
 void bcmFinishPanelTransition(void);
 void bcmDisableSkillCommand(void);
 void bcmEnableAttackCommand(void);
 void bcmDestroyOwnedResourceThunk(void);
-void bcmDestroyCommandResources(void);
-void bcmStartTacticsTutorial(void);
-void bcmStartBasicTutorial(void);
+void bcmDestroyItemList(void);
+void bcmStartTartarusTutorial(void);
+void bcmStartOrgiaTutorial(void);
 void bcmDestroyOwnedResourceImpl(void);
 void bcmPlayRandomPartyVoice(void);
 void bcmDestroy(void);
@@ -136,8 +136,8 @@ void bcmEnableEscapeCommand(void);
 void bcmEnableWaitCommand(void);
 void bcmEnableOperationCommand(void);
 u32 bcmIsFusionSpellMessagePending(void);
-u32 bcmIsTacticsTutorialPending(void);
-u32 bcmCanStartBasicTutorial(void);
+u32 bcmIsTartarusTutorialPending(void);
+u32 bcmCanStartOrgiaTutorial(void);
 void bcmDestroyOwnedResource(void);
 void bcmSetPanelFadeOutRequest(void);
 void bcmClearPanelFadeOutRequest(void);

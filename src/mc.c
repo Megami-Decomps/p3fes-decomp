@@ -108,13 +108,13 @@ static inline s32 mcMenuRowFlag(u32 index)
     return rows[index].info >> 16;
 }
 
-/* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by mcDrawListArrows and
+/* Payload of the pose nodes of kinds 3 to 5 (FclPanelNode.value_storage): three halfword counters, the first stepped by mcDrawListEdgeIndicators and
  * mcDrawAnimatedRotatedSpritePair, the second by mcDrawPanelNode's kind 4, and the pair of selection pulses. */
 typedef struct McPosePayload
 {
     s16 frame;                      /* 0x00 */
-    s16 headFadeFrames;                     /* 0x02 */ // Provisional name: the same halfword is reused by mcDrawPanelNode (kind 4) as a wrap-at-50 counter nothing reads, so the field needs a per-node-kind union spelling
-    s16 tailFadeFrames;                     /* 0x04 */ // Provisional name: wording only: which end the arrow marks
+    s16 headFadeFrames;                     /* 0x02 */ // Provisional name: only the arrow view is a head fade; the label uses a cycling phase
+    s16 tailFadeFrames;                     /* 0x04 */
 } McPosePayload;
 
 /* Work object of the window's list context, created by nmListAllocContext with a work size of 0x28. */
@@ -148,7 +148,7 @@ typedef struct McSaveSlot
     u8 cycleCount;                  /* 0x0a New Game+ cycle count; the mark sprite 0x32 when non-zero */
     u8 unused000b;                  /* 0x0b: the DatSaveHeader byte nothing writes (non-zero in 1 of 24 retail saves) */
     u8 firstName[0x12];             /* 0x0c: DatSaveHeader.firstName, the first half of the hero's name (no slot draw reads it) */
-    u8 secondName[0x12];                  /* 0x1e */ // Provisional name: existing name `name` is not wrong; which vocabulary wins belongs to the persona-data lane
+    u8 secondName[0x12];                  /* 0x1e */
     u8 fldMajor;                    /* 0x30 field major id of the saved place (McLocationRow.major) */
     u8 fldMinor;                    /* 0x31 field minor id (McLocationRow.minor) */
     s16 checksum;                   /* 0x32 byte sum of the first 0x32 bytes of the record (DatSaveHeader.checksum) */
@@ -236,7 +236,7 @@ void mcStartOperation(McWindowWork* work, s32 operation);
 s32 mcStepPrepareSlotOperation(McWindowWork* work);
 s32 mcStepCheckOperation(McWindowWork* work);
 void mcDrawPanelNode(FclPanelStream* stream, void* payload, void* context);
-void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
+void mcDrawListEdgeIndicators(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node);
 void mcDrawSlotNumberGlyph(u32 x, u32 y, u8 alpha, s32 index);
 void mcDrawSaveSlotRowCompact(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
 void mcDrawSaveSlotRow(s32 x, s32 y, s32 alpha, NmContext* context, NmNode* node, s32 selected);
@@ -334,7 +334,7 @@ s32 mcStepCheckOperation(McWindowWork* work)
                 case H_MEMCARD_RESULT_NOT_PS2_CARD:
                 case H_MEMCARD_RESULT_IO_ERROR:
                 case H_MEMCARD_RESULT_ERROR_NEG4:
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x2d9, "MEMCARD_ERROR %d\n", result);
                     work->step = 10;
@@ -399,7 +399,7 @@ s32 mcStepPrepareSlotOperation(McWindowWork* work)
                     break;
                 case H_MEMCARD_RESULT_NOT_PS2_CARD:
                 case H_MEMCARD_RESULT_ERROR_NEG4:
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case H_MEMCARD_RESULT_ERROR_NEG9:
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     MC_LOG_VALUE(0x318, "MEMCARD_ERROR %d\n", 0);
@@ -457,7 +457,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case H_MEMCARD_RESULT_NOT_PS2_CARD:
                 case H_MEMCARD_RESULT_IO_ERROR:
                 case H_MEMCARD_RESULT_ERROR_NEG4:
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case H_MEMCARD_RESULT_NO_SPACE:
                 case H_MEMCARD_RESULT_ERROR_NEG7:
                     break;
@@ -484,7 +484,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
                 case H_MEMCARD_RESULT_CREATING_FOLDER:
                     mcShowMessage(work->listTask, MC_MSG_SAVING);
                     break;
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                     MC_LOG_VALUE(0x353, "MEMCARD_ERROR %d\n", status);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
                     work->step = 10;
@@ -526,7 +526,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (error = H_Memcard_CheckCard())
             {
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x380, "MEMCARD_ERROR %d\n", error);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
@@ -552,7 +552,7 @@ s32 mcStepSaveOperation(McWindowWork* work)
             }
             switch (error = H_Memcard_CheckCard())
             {
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x39b, "MEMCARD_ERROR %d\n", error);
                     mcShowMessage(work->listTask, MC_MSG_NO_CARD);
@@ -645,7 +645,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
             {
                 case H_MEMCARD_RESULT_BUSY:
                     break;
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case 3:
                     MC_LOG_VALUE(0x3eb, "MEMCARD_ERROR %d\n", status);
                     return 4;
@@ -691,7 +691,7 @@ s32 mcStepLoadOperation(McWindowWork* work)
                         work->step = 20;
                     }
                     break;
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                 case H_MEMCARD_RESULT_IO_ERROR:
                 default:
                     MC_LOG(0x407, "MEMCARD_LOAD ERROR\n");
@@ -784,11 +784,11 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
     nmCmdListUpdate(work->list);
     if (nmCmdListGetMovedDown(work->list) != 0 || nmCmdListGetMovedUp(work->list) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(work->list) != 0 || nmCmdListWasPagedUp(work->list) != 0)
     {
-        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
     }
     switch (work->phase)
     {
@@ -838,17 +838,17 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 {
                     work->phase = 7;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else if (mcIsCurrentSlotUsed(work) != 0)
                 {
                     work->phase = 12;
                     nmCmdListLockInput(work->list);
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                 }
                 else
                 {
-                    sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
                 }
             }
             else if (nmCmdListIsCancelled(work->list) != 0)
@@ -856,7 +856,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                 mcPlayWindowPanelMotion(work, MC_MOTION_LIST_GROUP, 1);
                 mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
                 work->phase = 1;
-                sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
                 break;
             }
             status = H_Memcard_CheckCard();
@@ -868,7 +868,7 @@ s32 mcUpdateWindowSequence(McWindowWork* work)
                     break;
                 case 3:
                 case H_MEMCARD_RESULT_ERROR_NEG4:
-                case H_MEMCARD_RESULT_CARD_ERROR:
+                case H_MEMCARD_RESULT_CARD_INFO_OR_LOOKUP_ERROR:
                     work->phase = 2;
                     nmCmdListLockInput(work->list);
                     mcPlayWindowPanelMotion(work, MC_MOTION_SAVE_LOAD_LABEL, 1);
@@ -1096,9 +1096,8 @@ u32 mcIsCurrentSlotUsed(McWindowWork* work)
 
 /* Draws the slot list's scroll arrows (sprites 6-9) with a 50-frame pulse, dimming the one at the end of the list
  * the cursor is on. */
-// Provisional name: run (f6-pol and the other shop runs, title memory-card window): 15 distinct calls over flips 550-600+ with arguments (0, 0, phase) where the phase climbs 0x19, 0x33, 0x4c, 0x66 ... (+0x1a per flip, a ramp), so it is drawn every flip with a pulsing counter; the arrows' dimming at a list end was not seen (cursor never at an end) and no shot was paired
 // FUN_0041ECA0
-void mcDrawListArrows(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
+void mcDrawListEdgeIndicators(s32 x, s32 y, s32 alpha, McWindowWork* work, FclPanelNode* node)
 {
     McPosePayload* payload;
     NmNode* edge;
@@ -1420,7 +1419,6 @@ void mcDrawListItem(s32 x, s32 y, u32 alpha, void* contextArg, void* nodeArg)
 
 /* Panel stream draw callback of the window: draws the panel by its id (frame bars, mode texts, list arrows,
  * rotated sprite pairs) from the node's animated position and alpha. */
-// Provisional name: run: 6 calls at flips 514-549 (title LOAD GAME / NEW GAME second list: window context 0x112c998, panel nodes 0x1164a18 / 0x1164b58 / 0x1164cd8 / 0x1164d58) at the same flips as mcDrawListArrows; which node is the frame, the mode text or the arrows was not paired with a shot of the memory-card window
 // FUN_0041FF50
 void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
 {
@@ -1471,7 +1469,7 @@ void mcDrawPanelNode(FclPanelStream* stream, void* nodeArg, void* context)
             case MC_PANEL_LIST_ARROWS:
                 if ((work->flags & MC_WIN_BACK_PASS) == 0)
                 {
-                    mcDrawListArrows(x, y, alpha, work, node);
+                    mcDrawListEdgeIndicators(x, y, alpha, work, node);
                 }
                 break;
             case MC_PANEL_SAVE_LOAD_LABEL:
@@ -1774,24 +1772,24 @@ s32 mcStepMessageNode(McListWork* work, McNodeWork* node)
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= MC_NODE_FINISHING;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     }
                     break;
                 case MC_MSGKIND_YES_NO:
                     if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_LEFT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_LEFT) != 0)
                     {
                         node->choice = 0;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_RIGHT) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_RIGHT) != 0)
                     {
                         node->choice = 1;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
                     }
                     else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)
                     {
                         node->flags |= MC_NODE_FINISHING;
-                        sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
+                        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
                     }
                     break;
             }

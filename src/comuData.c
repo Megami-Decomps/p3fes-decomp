@@ -23,8 +23,8 @@ typedef struct ComuLinkTypeRow
     u16 resourceId;
 } ComuLinkTypeRow;
 extern ComuLinkTypeRow gComuLinkTypeTable[];
-// Provisional name: what the strings mean for a link pair (the accessor is named pair entry)
-extern u8 * gComuLinkPairNames[];
+/* Biased base at gComuLinkTitles + 2 pointers. Link IDs 6..11 on both axes put (6, 6) at 0x006a3990. */
+extern u8 * gComuUwakiPairTextBase[];
 extern u8 * gComuBlankText;
 extern u8 * gComuUltimatePersonaNames[];
 extern u8 * gComuNextMeetingDayStrings[8]; // 0x6a3be0: next Sunday .. next Saturday (weekday order), then tomorrow
@@ -88,7 +88,7 @@ u8 * comuDataGetLinkPairEntry(int secondLink,int firstLink)
   if (datIsRomanceSocialLink((s16)firstLink) == 0) {
     K_Assert("comuData.c", 0x32);
   }
-  row = &gComuLinkPairNames[firstLink * 6];
+  row = &gComuUwakiPairTextBase[firstLink * 6];
   return row[secondLink];
 }
 
@@ -228,7 +228,6 @@ u8 * comuDataGetUltimatePersonaName(int socialLink)
 
 
 }
-// Provisional name: never ran, 'blank text' is inferred from the HanDenwa caller that clears three message slots with it
 // FUN_003C43F0
 
 

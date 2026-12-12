@@ -189,8 +189,7 @@ typedef struct BtlEncounterChoiceTable
 } BtlEncounterChoiceTable;
 
 extern BtlEncounterChoiceTable gBtlAnalyzeLinesMitsuru;
-// Provisional name: ids 246 to 273 decode (as BVP indices) to 'enemies left' lines of BSV402, so they are not BVP record indices, and the quoted example 'Huh!? You want to cancel Oracle?' is record 179, a support-cancel line and not an analysis line
-extern BtlEncounterChoiceTable gBtlAnalyzeLinesFuuka;
+extern BtlEncounterChoiceTable gBtlAnalyzeLinesNonMitsuru;
 
 /* The Analyze rows are read in place (table->rows[i]...), so the compiler forms each row address again after
  * every branch as retail does. */
@@ -229,7 +228,7 @@ u32 btlVoiceSelectAnalyzeLine(BtlUnit* unit)
     }
     else
     {
-        table = &gBtlAnalyzeLinesFuuka;
+        table = &gBtlAnalyzeLinesNonMitsuru;
     }
     matched = 0;
     count = 0;
@@ -330,7 +329,7 @@ u32 btlActionRollEntersBadState(BtlAction* action)
         return 1;
     }
     if (datCalcChkBadStatus(datUnit,
-                            (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_DIZZY |
+                            (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DISTRESS | UNIT_BADSTATUS_PANIC |
                              UNIT_BADSTATUS_FEAR | UNIT_BADSTATUS_RAGE | UNIT_BADSTATUS_FREEZE |
                              UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA | UNIT_BADSTATUS_OVERHEAT |
                              UNIT_BADSTATUS_DOWN)) == 0)
@@ -360,7 +359,7 @@ u32 btlActionRollEntersBadState(BtlAction* action)
 u32 btlActionIsPoisoned(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
-    if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
+    if ((action->flags & BTLACTION_FLAG_QUEUED_TURN) != 0)
     {
         return 0;
     }
@@ -406,8 +405,8 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
             graceTurn = 1;
             skillsApply = 1;
             break;
-        case UNIT_BADSTATUS_DIZZY:
-            chance = datScriptRunFormula(DATFORMULA_RECOVER_DIZZY, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_DIZZY);
+        case UNIT_BADSTATUS_PANIC:
+            chance = datScriptRunFormula(DATFORMULA_RECOVER_PANIC, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_PANIC);
             turns = 3;
             graceTurn = 1;
             skillsApply = 1;
@@ -419,7 +418,7 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
             skillsApply = 1;
             break;
         case UNIT_BADSTATUS_RAGE:
-            if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
+            if (action->oneMoreCount == 0 && action->rageActionsLeft == 0)
             {
                 chance = datScriptRunFormula(DATFORMULA_RECOVER_RAGE, unit->datUnit, unit->datUnit, 0, UNIT_BADSTATUS_RAGE);
                 turns = 4;
@@ -636,7 +635,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
         break;
     case UNIT_BADSTATUS_DISTRESS:
         break;
-    case UNIT_BADSTATUS_DIZZY:
+    case UNIT_BADSTATUS_PANIC:
         break;
     case UNIT_BADSTATUS_FEAR:
         switch (action->target.commandId)
@@ -653,7 +652,7 @@ s32 btlActionGetBadStatusCommandMessageId(BtlAction* action)
         }
         break;
     case UNIT_BADSTATUS_RAGE:
-        if (action->oneMoreCount == 0 && action->rageTurnsLeft == 0)
+        if (action->oneMoreCount == 0 && action->rageActionsLeft == 0)
             result = 0x12;
         break;
     case UNIT_BADSTATUS_FREEZE:
@@ -716,7 +715,7 @@ s32 btlActionGetBadStatusCureMessageId(BtlAction* action)
     {
         case UNIT_BADSTATUS_CHARM: result = 0x28; break;
         case UNIT_BADSTATUS_DISTRESS: result = 0x2a; break;
-        case UNIT_BADSTATUS_DIZZY: result = 0x2c; break;
+        case UNIT_BADSTATUS_PANIC: result = 0x2c; break;
         case UNIT_BADSTATUS_FEAR: result = 0x2e; break;
         case UNIT_BADSTATUS_RAGE: result = 0x30; break;
         case UNIT_BADSTATUS_FREEZE: result = 0x32; break;
@@ -802,7 +801,6 @@ void btlSoundUpdate(void)
 #pragma pop
 #pragma opt_loop_invariants reset
 
-// Provisional name: What the hook released before it became empty is unknown; name states only position and empty body
 // FUN_002dcd20
 void btlSupportTeardownNoop(void)
 {
@@ -885,7 +883,7 @@ void btlSoundInitChannelCuePacket(void* workData)
     if (gBtl->sound.slot[work->slot].soundId != work->soundId ||
         gBtl->sound.slot[work->slot].param != work->param)
     {
-        H_Snd_StopSeCue(HSND_BANK_BATTLE_SE, (s16)work->slot);
+        H_Snd_StopSeCue(HSND_BANK_SPU_BSE, (s16)work->slot);
     }
 }
 
@@ -901,7 +899,7 @@ u32 btlSoundUpdateChannelCuePacket(void* workData)
     if (gBtl->sound.slot[channel].soundId != expectedCue ||
         gBtl->sound.slot[channel].param != work->param)
     {
-        sdkSndStartStream(HSND_BANK_BATTLE_SE, (s16)channel, (s16)expectedCue, (s16)work->param);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, (s16)channel, (s16)expectedCue, (s16)work->param);
         gBtl->sound.slot[work->slot].soundId = work->soundId;
         gBtl->sound.slot[work->slot].param = work->param;
         gBtl->sound.slot[work->slot].age = 0;
@@ -937,7 +935,7 @@ void btlSoundStopChannel(void* workData)
 u32 btlSoundPlayCue(void* workData)
 {
     BtlSoundCueWork* work = workData;
-    sdkSndStartStream(HSND_BANK_COMMON_SE, (s16)work->channel, (s16)work->cue, (s16)work->variant);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, (s16)work->channel, (s16)work->cue, (s16)work->variant);
     return 1;
 }
 
@@ -1052,7 +1050,7 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
 }
 
 /* Recovered battle-misc harvest: 0x002DD8E0-0x002E2A60 */
-/* sdkSndStartStream(bank, cueSlot, setNumber, sequenceNumber). State 0 (cast): (2, 4, 0, 0), not throttled
+/* H_Snd_PlaySeCue(bank, cueSlot, setNumber, sequenceNumber). State 0 (cast): (2, 4, 0, 0), not throttled
  * here. State 1 (ordinary hit): (2, nextHitCueSlot, 0, 1) only if sound.age == -1, then set age to 0 and
  * advance the slot. Otherwise drop the request. btlSoundUpdate expires sound.age and each slot age after
  * three updates. */
@@ -1065,13 +1063,13 @@ u32 btlSoundUpdateCueQueuePacket(void* workData)
     switch (state)
     {
     case 0:
-        sdkSndStartStream(HSND_BANK_DYNAMIC, 4, 0, (s16)state);
+        H_Snd_PlaySeCue(HSND_BANK_DYNAMIC, 4, 0, (s16)state);
         break;
     case 1:
         if (gBtl->sound.age == -1)
         {
             u16 nextState;
-            sdkSndStartStream(HSND_BANK_DYNAMIC, (s16)gBtl->sound.nextHitCueSlot, 0, (s16)state);
+            H_Snd_PlaySeCue(HSND_BANK_DYNAMIC, (s16)gBtl->sound.nextHitCueSlot, 0, (s16)state);
             gBtl->sound.age = 0;
             nextState = ++(gBtl->sound.nextHitCueSlot);
             if (nextState >= 9)
@@ -1121,7 +1119,6 @@ BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
     return packet;
 }
 
-// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 1 encounter (0x1a6: 3 calls, flips 2430 / 2817) returning 1 (done); the cue kind / stream data meanings were not decoded (only floats / pointers captured)
 // FUN_002dd720
 u32 btlSoundUpdateStreamCuePacket(void* workData)
 {
@@ -1132,7 +1129,6 @@ u32 btlSoundUpdateStreamCuePacket(void* workData)
     return 1;
 }
 
-// Provisional name: run (forced 0x1a6): 6 calls with (3, 0x1546240 = btlBossGetFirstPakFile(), 0 / 1 / 2), each returns a packet pointer; the callers in btlVoice.c pass channel 3, boss pak file 0 and a parameter 0, 1, 2 or 4 (a stream id or cue step), so the meaning of the parameter is unnamed and only boss scenes create it
 // FUN_002dd760
 BtlPacket* btlSoundCreateStreamCuePacket(u16 channel, void* streamData, u32 parameter)
 {
@@ -1147,7 +1143,6 @@ BtlPacket* btlSoundCreateStreamCuePacket(u16 channel, void* streamData, u32 para
     return packet;
 }
 
-// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 2 encounters (0x1a4 flip 3334, 0x1a6 flips 1634 / 1702) returning 1; the model cue stream started was not decoded
 // FUN_002dd7d0
 u32 btlSoundUpdateUnitCuePacket(void* workData)
 {
@@ -1157,12 +1152,11 @@ u32 btlSoundUpdateUnitCuePacket(void* workData)
     {
         return 1;
     }
-    mdlCueOwnerStartStream(&unit->mdl->runtimeData.cueState.owner,
+    mdlCueOwnerPlayBankCue(&unit->mdl->runtimeData.cueState.owner,
                  work->arg0, work->arg1, work->arg2);
     return 1;
 }
 
-// Provisional name: run (forced 0x1a6, flip 1203): 4 calls (unit 0x116f330, 0xa, 0, 6) and (unit, 0xc, 0, 7), each returns a packet; callers in btlVoice.c also pass (units[0], 0xe, 0, 3) and (other, 10, 0, 7): the three u16 words are unnamed (cue id, ?, slot) and the update function was not decoded
 // FUN_002dd830
 BtlPacket* btlSoundCreateUnitCuePacket(BtlUnit* unit, u16 a, u16 b, u16 c)
 {
@@ -1178,9 +1172,8 @@ BtlPacket* btlSoundCreateUnitCuePacket(BtlUnit* unit, u16 a, u16 b, u16 c)
     return packet;
 }
 
-// Provisional name: runev2 forced boss runs (FORCED reachability only): the packet update ran in 8 encounters (0x1a0, 0x1a4, 0x1a7, 0x1a9, 0x1aa, 0x1ab, 0x1ad, 0x1ae), once each, returning 1; the meaning of bit 0x20 of the cue-owner flags is not decoded and the flags were not logged
 // FUN_002DD8B0 (retail callback; no standalone inventory marker)
-u32 btlSoundUpdateSetCueFlag20Packet(void* workData)
+u32 btlSoundUpdateEnableCueStartIdsPacket(void* workData)
 {
     BtlUnit** work = workData;
     BtlUnit* unit = *work;
@@ -1197,16 +1190,15 @@ BtlPacket* btlSoundCreateSetCueFlag20Packet(BtlUnit* unit)
   BtlPacket* packet;
 
   packet = btlPacketCreate(BTLSOUND_PACKET_SETCUEFLAG20, 4);
-  packet->updateFunc = btlSoundUpdateSetCueFlag20Packet;
+  packet->updateFunc = btlSoundUpdateEnableCueStartIdsPacket;
   *(BtlUnit**)packet->workData = unit;
   return packet;
 }
 
 
 
-// Provisional name: runev2 forced boss runs (FORCED reachability only): ran in 5 encounters (0x1a7, 0x1a9, 0x1aa, 0x1ab, 0x1ae) once each returning 1, e.g. 0x1a7 flip 2175, 35 flips before the SetCueFlag20 packet of the same fight; the meaning of bit 0x20 is open
 // FUN_002DD930
-u32 btlSoundUpdateClearCueFlag20Packet(void* workData)
+u32 btlSoundUpdateDisableCueStartIdsPacket(void* workData)
 {
     BtlUnit** work = workData;
     BtlUnit* unit;
@@ -1228,7 +1220,7 @@ BtlPacket* btlSoundCreateClearCueFlag20Packet(BtlUnit* unit)
   BtlPacket* packet;
 
   packet = btlPacketCreate(BTLSOUND_PACKET_CLEARCUEFLAG20, 4);
-  packet->updateFunc = btlSoundUpdateClearCueFlag20Packet;
+  packet->updateFunc = btlSoundUpdateDisableCueStartIdsPacket;
   *(BtlUnit**)packet->workData = unit;
   return packet;
 }
@@ -1275,9 +1267,8 @@ void btlVoiceLoadAfs(void)
     gBtlVoiceAfsLoaded = 1;
 }
 
-// Provisional name: runev2 tactics route: btlVoicePlayActionVoice(0x1a1) is called inside bcmPlayPartyVoiceForUnit(5,0,5,2) (a tactic confirmation) and returns 0xf01; 'action voice' for voicePlayback.bank is only the struct comment's word and the other 18 callers' ids were not seen
 // FUN_002ddba0
-void btlVoicePlayActionVoice(u32 id)
+void btlVoicePlayBattleVoiceTrack(u32 id)
 {
     H_Snd_StartAfsTrack(gBtl->voicePlayback.bank, 4, (u16)id);
 }
@@ -1563,7 +1554,6 @@ u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
 
 /* Use the action passed as roundUpTarget, not the prompt's lead, to choose the all-out attack cue. Return -1 for
  * Koromaru or any unsupported speaker. */
-// Provisional name: runev2 (bt1-attack 2942, bt1-fnight): the selector runs once per all-out attack, in the flip the all-out formation packet ends, and returned cue 0xb0 for the first member; 'Go' (what the line says) is a guess: the cue was not decoded and the selector was not run for a second member
 // FUN_002DE2A0
 u32 btlVoiceSelectRoundUpGo(BtlAction* action)
 {
@@ -2080,7 +2070,7 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
     BtlUnit* partner;
     u16 count;
 
-    if (H_Snd_IsChannelPlaying(4) == 1)
+    if (H_Snd_IsAuxStreamActive(4) == 1)
     {
         return 0xffffffff;
     }
@@ -2098,7 +2088,7 @@ u32 btlVoiceSelectOneMore(BtlAction* action)
     {
         if (datCalcIsDead(unit->datUnit, 0) == 0 &&
             datCalcChkBadStatus(unit->datUnit,
-                                (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_RAGE |
+                                (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_PANIC | UNIT_BADSTATUS_RAGE |
                                  UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA |
                                  UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_DOWN)) == 0 &&
             unit->charId != PC_HERO)
@@ -2465,9 +2455,8 @@ u32 btlVoiceSelectAttackStart(BtlAction* action)
 
 /* Return the PC's cue for reverting to free tactics after losing an assigned target. The caller changes tactics;
  * this lookup returns -1 for Koromaru and other unsupported speakers. */
-// Provisional name: 'TacticLost': read from its caller btlActionInitStateAI; never ran
 // FUN_002E0540
-u32 btlVoiceSelectTacticLost(BtlAction* action)
+u32 btlVoiceSelectAssignedTargetLost(BtlAction* action)
 {
   u32 result;
   BtlUnit* unit;
@@ -3491,9 +3480,8 @@ u32 btlVoiceSelectHealed(BtlAction* action)
 
 /* Both slightly sick and sick transitions request this same PC cue. Aigis varies by event flag, Shinjiro/Metis by
  * scenario; unsupported speakers return -1. */
-// Provisional name: 'ConditionSick': post-battle condition check; the requesting caller is not constant
 // FUN_002E1DF0
-u32 btlVoiceSelectConditionSick(BtlAction* action)
+u32 btlVoiceSelectSickCondition(BtlAction* action)
 {
     u32 soundId;
     s32 flagSet;
@@ -3541,9 +3529,8 @@ u32 btlVoiceSelectConditionSick(BtlAction* action)
 }
 /* Return the newly tired PC's cue without retesting condition. Aigis uses her event flag and Shinjiro/Metis the
  * scenario; return -1 for an unsupported speaker. */
-// Provisional name: 'ConditionTired': post-battle condition check; ran 3 flips at bact=31:END
 // FUN_002E1F10
-u32 btlVoiceSelectConditionTired(BtlAction* action)
+u32 btlVoiceSelectTiredCondition(BtlAction* action)
 {
     u32 soundId;
     s32 flagSet;
@@ -3637,9 +3624,8 @@ u32 btlVoiceSelectReinforce(BtlAction* action)
 /* Voice selector 21. */
 /* For a PC's cast message, draw one random cue from nine in scenario 0 or eight otherwise, regardless of character
  * ID. Non-PCs return -1 without rolling. */
-// Provisional name: 'StartCast': cast-message-time cue; never ran
 // FUN_002E2110
-u32 btlVoiceSelectStartCast(BtlAction* action)
+u32 btlVoiceSelectOrgiaStart(BtlAction* action)
 {
     BtlUnit* unit = action->unit;
 
@@ -3701,12 +3687,11 @@ u32 btlVoiceSelectStartCast(BtlAction* action)
  */
 
 /* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
-/* Voice selector 22. */
+/* Voice selector 22: Orgia wears off and the bad-status update requests overheat. */
 /* On the overheat request, return -1 for a non-PC. Otherwise roll once among five cues starting at 0x140 in
  * scenario 0 or 0x4ac in the other scenario. */
-// Provisional name: 'BadOverheat': cue on overheat; never ran
 // FUN_002E22A0
-u32 btlVoiceSelectBadOverheat(BtlAction* action)
+u32 btlVoiceSelectOrgiaOverheat(BtlAction* action)
 {
   u32 roll;
   u32 flagSet;
@@ -3784,7 +3769,7 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
       continue;
     }
     busy = datCalcChkBadStatus(unit->datUnit,
-                               (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_DIZZY | UNIT_BADSTATUS_RAGE |
+                               (UNIT_BADSTATUS_CHARM | UNIT_BADSTATUS_PANIC | UNIT_BADSTATUS_RAGE |
                                 UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_ORGIA |
                                 UNIT_BADSTATUS_OVERHEAT | UNIT_BADSTATUS_DEAD | UNIT_BADSTATUS_DOWN));
     if (busy != 0) {
@@ -3803,7 +3788,7 @@ u32 btlVoiceSelectChangeFormation(BtlAction* action)
   return btlVoiceSelectEnemiesLeft(it, 0, 0);
 }
 /* Voice selector 24. */
-/* Return -1 if H_Snd_IsChannelPlaying(4) returns 1 or the speaker is not Yukari or Aigis on the PC side. Yukari
+/* Return -1 if H_Snd_IsAuxStreamActive(4) returns 1 or the speaker is not Yukari or Aigis on the PC side. Yukari
  * gets 0xd7 for a roll of 50 or more, 0xd8 otherwise; Aigis always gets 0x136. */
 // FUN_002E2560
 u32 btlVoiceSelectAttackMiss(BtlAction* action)
@@ -3811,7 +3796,7 @@ u32 btlVoiceSelectAttackMiss(BtlAction* action)
   u32 result;
   BtlUnit* unit;
 
-  if (H_Snd_IsChannelPlaying(4) == 1) {
+  if (H_Snd_IsAuxStreamActive(4) == 1) {
     result = 0xffffffff;
   } else {
     unit = action->unit;
@@ -3928,7 +3913,7 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
         {
             buffer = RwMalloc(0xacc, rwMEMHINTDUR_GLOBAL);
             gBtl->voicePlayback.buffer = buffer;
-            handle = H_Snd_CreateStreamTask(
+            handle = H_Snd_CreateAfsLoadTask(
                 gBtl->btlTask,
                 gBtl->voicePlayback.bank,
                 gBtl->voicePlayback.buffer,
@@ -3942,7 +3927,7 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
         work->state = 1;
     }
     if (work->streamTask != NULL) {
-        if (H_Snd_StreamTaskIsFinished(work->streamTask) != 0) {
+        if (H_Snd_PollAndDestroyCompletedAfsLoad(work->streamTask) != 0) {
             gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
             return 1;
         }
@@ -3994,7 +3979,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
     request->state = 1;
   }
   else {
-    status = H_Snd_IsChannelPlaying(4);
+    status = H_Snd_IsAuxStreamActive(4);
     if (status != 1) {
       if ((action != 0) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)) {
         action->unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
@@ -4546,4 +4531,4 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
 
 
 
-/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeUnitId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */
+/* W322 probe: btlAICommandScriptFindLowestHpPcInRangeActionId with opt_loop_invariants on improved normalized_diff 190 -> 188 (object 472/480). */

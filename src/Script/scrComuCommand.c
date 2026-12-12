@@ -48,14 +48,14 @@ const char* h_campGetCourageLevelString(short idx);
 void itfMesMngSetVariableValue(int windowIndex, ...);
 void itfMesMngSetVariable(int windowIndex, ...);
 ComuDayEvent* Comu_GetDayEvent(int index);
-void mtMiscPlayEventAdx(int handle, int id, int slot);
+void mtMiscPlayOrStopEventAdx(int handle, int id, int slot);
 void datPersonaCollectInnateSkills(u16 personaId, u16* skills, int* skillCount);
 u32 comuGetLinkTitle(s32 socialLink);
 int Comu_CollectCallLinks(void* links);
 u16* Comu_ListArcanaPersonas(int socialLink, int *count);
 void mtMiscStopSoundChannel(int channel, int fadeFrames);
 void datAddSocialLinkExp(short socialLink, int amount);
-/* Old-style on purpose: the retail call in scrComuSetDayEventValue evaluates its arguments in K&R order (the two gp loads, then the
+/* Old-style on purpose: the retail call in scrComuRegisterShoppingOrder evaluates its arguments in K&R order (the two gp loads, then the
  * prices[slot] load before the slot move); the prototype in datSocialLink.h reorders them (nd 17). */
 void datRegisterDayEvent();
 
@@ -94,7 +94,7 @@ typedef struct {
   int *head;
   int *tail;
 } MtEvtNodeList;
-float evtCommandParamF32(int param);
+float evtDecodeMoveSpeed(int param);
 
 void evtMenuClearSlots(void);
 
@@ -117,7 +117,7 @@ u32 scrComuIsSocialLinkOpen(void)
 /* Script command: among the six romance links (ids 6..11) that are open and neither reversed / pending nor broken,
  * finds the one with the highest rank and returns its 1-based position in that list (0 when there is none). */
 // FUN_0035f210
-u32 scrComuFindBestReverseLink(void)
+u32 scrComuFindBestRomanceLinkSlot(void)
 {
     s16 links[6];
     int i;
@@ -146,12 +146,12 @@ u32 scrComuFindBestReverseLink(void)
     return 1;
 }
 
-/* measured: scrComuFindBestForwardLink nd 16 -> 0 */
+/* measured: scrComuFindBestSeesGirlLinkSlot nd 16 -> 0 */
 #pragma optimization_level 1
-/* Script command: same search as scrComuFindBestReverseLink over the four forward link ids stored in the table at
+/* Script command: same search as scrComuFindBestRomanceLinkSlot over the four forward link ids stored in the table at
  * 007cca60; returns the 1-based position of the highest-ranked usable link, or 0. */
 // FUN_0035f360
-u32 scrComuFindBestForwardLink(void)
+u32 scrComuFindBestSeesGirlLinkSlot(void)
 {
     s16 links[4];
     int i;
@@ -291,7 +291,7 @@ u32 scrComuContinueEventSequence(void)
  * adminiChangeSeq(ADMINI_SEQ_FIELD2, req) and returns 0; returns 1 at once when there is none; later calls wait until
  * the sequence has ended. */
 // FUN_0035f7a0
-u32 scrComuEndActiveLink(void)
+u32 scrComuRunScheduledSchoolScene(void)
 {
     int result;
     ScrComuEventReq req;
@@ -457,7 +457,7 @@ u32 scrComuGetEquippedPersonaId(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_0035fdb0
-u32 scrComuStartDayEventForLink(void)
+u32 scrComuPrepareTodayShoppingOffer(void)
 {
     int linkId;
     ComuDayEvent* event;
@@ -518,7 +518,7 @@ u32 scrComuGetDayEventValue(void)
 
 
 // FUN_00360020
-u32 scrComuSetDayEventValue(void)
+u32 scrComuRegisterShoppingOrder(void)
 {
     int slot;
     ComuDayEvent* event;
@@ -531,7 +531,7 @@ u32 scrComuSetDayEventValue(void)
 }
 #pragma optimization_level 2
 
-/* Removing this loses scrComuFindBestForwardLink (MATCH nd0 -> MISMATCH nd16) - measured W161. */
+/* Removing this loses scrComuFindBestSeesGirlLinkSlot (MATCH nd0 -> MISMATCH nd16) - measured W161. */
 // FUN_00360090
 u32 scrComuFindDueDayEvent(void)
 {
@@ -557,7 +557,7 @@ u32 scrComuFindDueDayEvent(void)
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
 // FUN_00360110
-u32 scrComuGetLinkProgressCount(void)
+u32 scrComuFormatShoppingDeliveryItems(void)
 {
     int i;
     int progress;
@@ -575,7 +575,7 @@ u32 scrComuGetLinkProgressCount(void)
     event = Comu_GetDayEvent(eventId);
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x25e);
-    progress = linkBlock->eventProgress[eventId];
+    progress = linkBlock->dayEventPriceIndex[eventId];
     for (i = 0; i < progress + 2; i++) {
         linkSlot = &event->entryIds[i];
         linkId = *linkSlot;
@@ -592,7 +592,7 @@ u32 scrComuGetLinkProgressCount(void)
 }
 
 // FUN_00360250
-u32 scrComuRestartLinkEvent(void)
+u32 scrComuClaimShoppingDelivery(void)
 {
     datGetSocialLinkBlock();
     datClaimDayEventRewards(sScrComuDueDayEventSlot);
@@ -614,7 +614,7 @@ u32 scrComuGetSocialLinkLevel(void)
     return 1;
 }
 
-// Provisional name: the word 'Pending' (callee datIsSocialLinkReversedOrPending reads flag banks 0x900 and 0x920, the scripts only show that a REVERSED link gates the invitation and the break-up scenes)
+// Provisional name: second flag bank need not mean a pending reversal
 // FUN_00360300
 u32 scrComuIsLinkReversedOrPending(void)
 {
@@ -702,7 +702,7 @@ u32 scrComuRaiseSocialLinkLevel(void)
     return 1;
 }
 
-/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuSetDayEventValue (MATCH nd0 -> MISMATCH nd7) - measured W161. */
+/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 // FUN_00360640
 u32 scrComuSetLinkReversed(void)
 {
@@ -741,7 +741,7 @@ u32 scrComuSetLinkBroken(void)
     return 1;
 }
 // FUN_003607a0
-u32 scrComuGetLinkArcana(void)
+u32 scrComuSetLinkSummaryMessageVars(void)
 {
     int socialLink;
     int handle;
@@ -814,7 +814,7 @@ u32 scrComuStartRevMailSeq(void)
 }
 
 // FUN_00360ab0
-u32 scrComuReadNameResult(void)
+u32 scrComuHasInvitationCandidates(void)
 {
     int result;
     u8 buf[128];
@@ -867,7 +867,7 @@ u32 scrComuFindLinkPersona(void)
 }
 
 // FUN_00360c50
-u32 scrComuPlayCue(void)
+u32 scrComuControlEventAdx(void)
 {
     int op;
     int channel;
@@ -878,7 +878,7 @@ u32 scrComuPlayCue(void)
     soundId = scrGetIntPara(2);
     switch (op) {
     case 0:
-        mtMiscPlayEventAdx(0, soundId, channel + 3);
+        mtMiscPlayOrStopEventAdx(0, soundId, channel + 3);
         break;
     case 1:
         mtMiscStopSoundChannel(channel + 3, 0);
@@ -903,7 +903,7 @@ u32 scrComuStartEntryList(void)
  * level and name, blanks variables 2..4, then fills them with the names of the skills the persona starts with
  * (datPersonaCollectInnateSkills) and advances the list index. */
 // FUN_00360d40
-u32 scrComuGetPersonaSkills(void)
+u32 scrComuFormatNextPersonaAndInnateSkills(void)
 {
     int personaId;
     int blankSkillIdx;

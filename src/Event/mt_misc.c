@@ -23,6 +23,7 @@
 #include "nmCmdList.h"
 #include "Graphics/Effect/effMisc.h"
 #include "Scene/mt_sceneFunc.h"
+#include "Scene/mt_scene.h"
 #include "Event/mt_evtIds.h"
 
 /* ---- canonical prototypes for functions the parts define (build/protos.py) ---- */
@@ -35,7 +36,6 @@ void* dds3GetProcessWorkData(KwlnTask* task);
 // frame target is available).
 
 /* The cut-in slot helpers take a u16 resource id and either report or release it. */
-extern s32 MT_Scene_GetRes(u16 resTypeId);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 
 // Real prototypes of the resource helpers the slot functions call.
@@ -68,8 +68,7 @@ typedef u32 int3;
 #endif
 extern RwV4d sFunctionCurveDefaultX[]; // curve control points (unsized: retail uses lui)
 extern RwV4d sFunctionCurveDefaultY[];
-// Provisional name: the name word 'sFunctionCurveTexts' (role read from the readers; no string or table witness beyond record 0, and the count of records is unknown)
-extern EvtCurveTextRecord sFunctionCurveTexts[]; // curve + three menu strings
+extern EvtCurveTextRecord sFunctionCurvePreview[]; // curve + three menu strings
 extern RwIm2DVertex gEvtDebugQuad[5];
 
 #ifndef CONCAT44
@@ -179,7 +178,7 @@ void mtMiscLerpMotionMatrix(s32 enabled, f32 t, EvtMotionMatrix* from, EvtMotion
     angles.x = delta.x * t + from->rows[1][0];
     angles.y = delta.y * t + from->rows[1][1];
     angles.z = delta.z * t + from->rows[1][2];
-    MT_Scene_WrapAngles(&angles);
+    MT_Scene_WrapAngles(&angles.x);
     out->rows[1][0] = angles.x;
     out->rows[1][1] = angles.y;
     out->rows[1][2] = angles.z;
@@ -494,7 +493,6 @@ void evtSceneSourceRelease(EvtSceneSource* source, EvtMessageWindow* messageWind
     }
     return;
 }
-// Provisional name: 'DefaultPm1': the stand-in PM1 table (copies the 0x20-byte default sDefaultPmd1Header into a pool block) used when an event has no PM1 file
 // FUN_00394CE0
 EvtMovieFile* evtPMCreateDefaultPm1(EvtMovieFile** outTable)
 {
@@ -601,7 +599,6 @@ s32 datIsFlagSet(s32 bit)
     return (s32)(datGetFlag(bit) != 0);
 }
 
-// Provisional name: a thin forwarder: the name rests on the callee effMiscRandRange(NULL, max); the sibling evtPickWeightedIndex's comment quotes mtMiscRandomRange(100)
 // FUN_00395200
 s32 mtMiscRandomRange(s32 max)
 {
@@ -619,18 +616,17 @@ u32 mtMiscRandomPercentBelow(s32 percent)
 /* Retail calls H_Snd_PlayBgm (0x1099d0) with cueId and 1. Event callers have both word and halfword views.
  * The result here is always zero. */
 // FUN_00395270
-u32 mtMiscPlayCue(s16 cueId)
+u32 mtMiscRequestBgm(s16 cueId)
 {
     FUN_001099d0(cueId, 1);
 
     return 0;
 }
 
-// Provisional name: The intended behaviour of ADX_BGM mode 3 is unknown
 // FUN_003952a0
 
 
-void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 bgmNo)
+void mtMiscAdxBgmTransNoop(u32 majorNo, u32 bgmNo)
 
 
 
@@ -640,11 +636,10 @@ void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 bgmNo)
 
 }
 
-// Provisional name: The purpose of mode 1 before it became a stub is unknown
 // FUN_003952b0
 
 
-s32 mtMiscAdxBgmMode1ReturnZero(s32 majorNo, s32 id)
+s32 mtMiscAdxBgmFadeInReturnZero(s32 majorNo, s32 id)
 
 
 
@@ -654,11 +649,10 @@ s32 mtMiscAdxBgmMode1ReturnZero(s32 majorNo, s32 id)
 
 }
 
-// Provisional name: Whether the omitted per-entry action was playback, cancellation or release is unknown
 // FUN_003952c0
 
 
-u32 mtMiscQueuedSoundNoop(void)
+u32 mtMiscQueuedSoundReturnZero(void)
 
 
 
@@ -669,7 +663,7 @@ u32 mtMiscQueuedSoundNoop(void)
 }
 
 // FUN_003952D0
-u32 mtMiscPlayEventAdx(u32 handle,int id,s16 slot)
+u32 mtMiscPlayOrStopEventAdx(u32 handle,int id,s16 slot)
 {
     char name[32];
     if (id == 0) {
@@ -712,7 +706,6 @@ void mtMiscCreateFrameVarTask(KwlnTask* parent)
     return;
 }
 
-// Provisional name: The omitted release responsibility is unknown
 // FUN_00395420
 
 
@@ -726,7 +719,6 @@ void mtMiscEventReleaseNoop(void)
 
 }
 
-// Provisional name: 'RequestBustUp': the packed id (group << 16
 // FUN_00395430
 void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 low)
 {
@@ -748,7 +740,6 @@ void mtMiscRequestBustUp(EvtEventWork* work, s32 mode, s32 high, s32 mid, s32 lo
     work->flags |= EVT_FLAG_BUSTUP_BUSY;
 }
 
-// Provisional name: 'DismissBustUp': bank slot close by channel (0x400, +0x100 for channel 1); the bust-up meaning is the caller's node kind and the applied flag
 // FUN_003954E0
 void mtMiscDismissBustUp(int channel)
 {
@@ -872,9 +863,8 @@ void mtMiscDrawDebugAxes(EvtEventWork* work)
   }
 }
 
-// Provisional name: 'RequestResourceAxes': debug axes request (pairs with evtDrawResourceAxes) | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00395910
-void mtMiscRequestResourceAxes(EvtEventWork* work)
+void mtMiscRequestType08ResourceAxes(EvtEventWork* work)
 {
     if (work != NULL) {
         work->resAxisRequest = 1;
@@ -1021,7 +1011,7 @@ void mtMiscDrawCurvePreview(EvtEventWork* work)
 
   curveA = sFunctionCurveDefaultX[0];
   curveB = sFunctionCurveDefaultY[0];
-  curveC = sFunctionCurveTexts[0].curve;
+  curveC = sFunctionCurvePreview[0].curve;
 
   curve = work->activeFunctionCurve;
 
@@ -1049,14 +1039,14 @@ void mtMiscDrawCurvePreview(EvtEventWork* work)
     firstText = curveA.y;
     secondText = curveB.y;
 
-    evtMenuDrawText(0x24, 0x48, 7.0f, 0, sFunctionCurveTexts[0].text1, firstText, secondText);
+    evtMenuDrawText(0x24, 0x48, 7.0f, 0, sFunctionCurvePreview[0].text1, firstText, secondText);
 
     firstText = curveA.z;
     secondText = curveB.z;
 
-    evtMenuDrawText(0x24, 0x54, 7.0f, 0, sFunctionCurveTexts[0].text2, firstText, secondText);
+    evtMenuDrawText(0x24, 0x54, 7.0f, 0, sFunctionCurvePreview[0].text2, firstText, secondText);
 
-    evtMenuDrawText(0x24, 0x60, 7.0f, 0, sFunctionCurveTexts[0].text3);
+    evtMenuDrawText(0x24, 0x60, 7.0f, 0, sFunctionCurvePreview[0].text3);
 
     drawPosition.x = 36.0f;
     drawPosition.y = 72.0f;
@@ -1090,9 +1080,8 @@ void mtMiscRequestCurvePreview(EvtEventWork* work, const RwV4d* curve)
     work->activeFunctionCurve = curve;
 }
 
-// Provisional name: 'RequestEffectAtPosition': which effect (a polygon-movie marker raised by 1.2 x scale)
 // FUN_00396270
-void mtMiscRequestEffectAtPosition(f32 scale, EvtEventWork* work, RwV3d* position)
+void mtMiscRequestSphereMarker(f32 scale, EvtEventWork* work, RwV3d* position)
 {
   RwV3d offset;
 
@@ -1123,7 +1112,7 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
     mtMiscDrawDebugQuad(work);
     mtMiscDrawDebugAxes(work);
     if (work->resAxisRequest == 1) {
-      evtDrawResourceAxes();
+      evtDrawType08ResourceAxes();
       work->resAxisRequest = 0;
     }
     if (work->effectPending == 1) {
@@ -1300,7 +1289,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
   void* lookupResult;
 
   if (((slotIndex < 0x10) && (entryIndex < table->count)) &&
-      (FUN_003b5cf0() != 0)) {
+      (MT_Scene_GetScene() != 0)) {
     oldResourceId = table->slots[slotIndex];
     if (oldResourceId != 0) {
       if (MT_Scene_GetRes(oldResourceId) != 0) {
@@ -1326,13 +1315,13 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
 // FUN_003968A0
 s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex)
 {
-    int sceneObject;
+    MtScene* sceneObject;
 
     if (slotIndex >= 0x10) {
         return 0;
     }
 
-    sceneObject = FUN_003b5cf0();
+    sceneObject = MT_Scene_GetScene();
 
     if (sceneObject == 0) {
         return 0;
@@ -1347,7 +1336,7 @@ s32 mtMiscGetSlotRes(const EvtEffectTable* table, int slotIndex)
 void mtMiscClearSlotRes(EvtEffectTable* table, int slotIndex)
 {
     u16 oldResourceId;
-    if ((slotIndex < 0x10) && (FUN_003b5cf0() != 0)) {
+    if ((slotIndex < 0x10) && (MT_Scene_GetScene() != 0)) {
         oldResourceId = table->slots[slotIndex];
         if (oldResourceId != 0) {
             if (MT_Scene_GetRes(oldResourceId) != 0) {
@@ -1369,7 +1358,7 @@ void mtMiscClearAllSlotRes(EvtEffectTable* table)
     u16 oldResourceId;
 
     for (slotIndex = 0; slotIndex < 0x10; slotIndex = slotIndex + 1) {
-        if ((slotIndex < 0x10) && (FUN_003b5cf0() != 0)) {
+        if ((slotIndex < 0x10) && (MT_Scene_GetScene() != 0)) {
             slot = &table->slots[slotIndex];
             oldResourceId = *slot;
             if (oldResourceId != 0) {

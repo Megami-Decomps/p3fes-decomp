@@ -100,7 +100,7 @@ typedef struct NmScroll
 typedef struct NmManager
 {
     u32 flags;               // 0x00
-    s16 fadeFrame;               // 0x04: frame the running fade has counted to // Provisional name: the rename only adds a word to a counter whose use is already clear from the fade code
+    s16 fadeFrame;               // 0x04: frame the running fade has counted to
     s16 fadeInFrames;        // 0x06
     s16 fadeOutFrames;       // 0x08
     s16 state;               // 0x0a: fade state (0 idle, 1-2 in, 3-4 out, 5 shown)
@@ -156,7 +156,7 @@ typedef char NmManagerSizeCheck[(sizeof(NmManager) == 0x48) ? 1 : -1];
 /* Sequence list membership and retirement, not the result flags in the task work. */
 typedef enum NmObjectFlags
 {
-    NM_OBJECT_FORCE_FINISH = 0x1, // Provisional name: No writer of the object bit is known
+    NM_OBJECT_FORCE_FINISH = 0x1,
     NM_OBJECT_DELAYED  = 0x4,
     NM_OBJECT_FINISHED = 0x8
 } NmObjectFlags;

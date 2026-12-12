@@ -128,7 +128,7 @@ void bcmPanelOpen(u32 selection)
         frame = bpTexGetFrame(texture, i + 0x14);
         bpTexSetQuadFrame(panel->slotsG[i].vertices, frame);
     }
-    bcmPanelInitHintIconQuads();
+    bcmPanelInitFooterQuads();
     panel->curSel = selection;
     panel->prevSel = 0xffffffff;
     panel->curTab = 0;
@@ -199,7 +199,7 @@ void bcmPanelDraw(void)
     atlas = bpResGetTexture(0);
     K_ASSERT((panel->flags & 1) != 0, 0x151);
     opacity = panel->weight;
-    bcmPanelDrawHints();
+    bcmPanelLayoutFooter();
     switch (panel->mode) {
     case 1:
     case BCM_PANEL_MODE_CURSOR_UP:
@@ -941,11 +941,10 @@ void bcmPanelDraw(void)
 #pragma pop
 
 /* Draw the texts of the command panel (the pass after bcmPanelDraw's quads).
- * Text pass of the panel: per flags2 layout calls the label/number drawing helpers (bcmPanelDrawListFrameQuads, bcmPanelDrawHintTexts,
+ * Text pass of the panel: per flags2 layout calls the label/number drawing helpers (bcmPanelDrawListFrameQuads, bcmPanelDrawHintsAndDescription,
  * bcmPanelDrawSkillTexts, bcmPanelDrawItemTexts, bcmPanelDrawPersonaTexts, bcmPanelDrawOperationTexts). */
-// Provisional name: the pass also draws quads (name says Texts only; it is the render pass after bcmPanelDraw's layout pass)
 // FUN_00221B60
-void bcmPanelDrawTexts(void)
+void bcmPanelRender(void)
 {
     BcmPanel* work;
     void* texture;
@@ -970,7 +969,7 @@ void bcmPanelDrawTexts(void)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (1));
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (0));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (1));
-    bcmPanelDrawHintTexts();
+    bcmPanelDrawHintsAndDescription();
 
     {
         frame = bpTexGetFrame(texture, 0x10);
@@ -2265,7 +2264,7 @@ void bcmPanelDrawPersonaTexts(void)
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
 
-        texture = bpIFontGetTexture(1);
+        texture = bpIFontGetAtlasRaster(1);
         (*setRecordState)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -2377,15 +2376,15 @@ void bcmPanelRefreshOverlay(void)
     work = sBcmPanel;
     table0 = bpResGetTexture(0);
     overlay0 = &work->overlay;
-    for (i = 0; i < overlay0->count; ++i) {
+    for (i = 0; i < overlay0->shownRows; ++i) {
         resource = bpTexGetFrame(table0, 0x29);
         overlayI = overlay0->entries + i;
         bpTexSetQuadFrame(overlayI->slot.vertices, resource);
     }
     frame = bpTexGetFrame(table0, 0x1d);
     {
-        s32 count = overlay0->count;
-        s32 progress = overlay0->progress;
+        s32 count = overlay0->shownRows;
+        s32 progress = overlay0->totalRows;
         if (count < progress) {
             value = (f32)overlay0->offset;
             scale = 55.0f;
@@ -2485,7 +2484,7 @@ void bcmPanelDrawOverlayList(void)
 
     i = 0;
     rowAlpha = panelAlpha;
-    for (; i < overlay->count; ++i) {
+    for (; i < overlay->shownRows; ++i) {
         entry = &overlay->entries[i];
         rowLabel = entry->label;
 
@@ -2618,7 +2617,7 @@ void bcmPanelDrawOverlayTexts(void)
     RwIm2DRenderTriangle(work->slot4530.vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->slot4530.vertices, 4, 0, 2, 3);
 
-    for (i = 0; i < overlay0->count; ++i) {
+    for (i = 0; i < overlay0->shownRows; ++i) {
         overlayI = overlay0->entries + i;
         frFontDrawListEx(overlayI->label, 1, 0);
 
@@ -2632,7 +2631,7 @@ void bcmPanelDrawOverlayTexts(void)
         RwIm2DRenderTriangle(overlayI->slot.vertices, 4, 0, 2, 3);
     }
 
-    if (overlay0->count < overlay0->progress) {
+    if (overlay0->shownRows < overlay0->totalRows) {
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
 
@@ -3804,7 +3803,7 @@ void bcmPanelDrawSkillTexts(void)
         }
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(1));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->cost[0].vertices, 4, 0, 1, 2);
@@ -3842,7 +3841,7 @@ void bcmPanelDrawSkillTexts(void)
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(record->icon.vertices, 4, 0, 2, 3);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetTexture(1));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpIFontGetAtlasRaster(1));
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
         RwIm2DRenderTriangle(record->cost[0].vertices, 4, 0, 1, 2);
@@ -4151,7 +4150,7 @@ void bcmPanelDrawItemTexts(void)
 
         /* The numeric atlas reuses the slot acquired for this row's icon. */
         setNumberTexture = setRowTexture;
-        texture = bpIFontGetTexture(1);
+        texture = bpIFontGetAtlasRaster(1);
         (*setNumberTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4186,7 +4185,7 @@ void bcmPanelDrawItemTexts(void)
         RwIm2DRenderTriangle(detail->icon.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(detail->icon.vertices, 4, 0, 2, 3);
 
-        texture = bpIFontGetTexture(1);
+        texture = bpIFontGetAtlasRaster(1);
         (*setDetailTexture)(rwRENDERSTATETEXTURERASTER, texture);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
@@ -4223,9 +4222,8 @@ u32 bcmPanelIsOverlayAnimating(void)
     return sBcmPanel->flags & BCM_PANEL_FLAG_OVERLAY_ANIMATING;
 }
 
-// Provisional name: 'hint icon' reading of atlas frames 0x3e..0x40 (button hints) is from pictures only
 // FUN_0022B580
-void bcmPanelInitHintIconQuads(void)
+void bcmPanelInitFooterQuads(void)
 {
     BcmPanel* panel;
     void*table;
@@ -4243,9 +4241,8 @@ void bcmPanelInitHintIconQuads(void)
 
 #pragma push
 #pragma opt_loop_invariants on
-// Provisional name: 'Hints' = the three bottom icons are button hints (also lays out the description label)
 // FUN_0022B630
-void bcmPanelDrawHints(void)
+void bcmPanelLayoutFooter(void)
 {
     BcmPanel* work;
     void* commandAtlas;
@@ -4409,9 +4406,8 @@ void bcmPanelDrawHints(void)
 // Previous body was a wrong-helper stub unrelated to retail (720B window).
 // Rewritten from disasm: retail draws 3 rects (2 sharing a resource fetch)
 // with a shared alpha255=255*weight computed once and reused, matching
-// Provisional name: 'HintTexts': one pass that renders the hint icons, the description label and the skill icon
 // FUN_0022BCF0
-void bcmPanelDrawHintTexts(void)
+void bcmPanelDrawHintsAndDescription(void)
 {
     BcmPanel* work;
     void*table6;

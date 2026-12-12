@@ -2959,7 +2959,7 @@ u32 K_Cmd_CHANGE_FIELD(void)
 {
     FieldSequenceData data;
 
-    clndAbortAction();
+    clndStopActionTask();
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
@@ -2972,14 +2972,13 @@ u32 K_Cmd_CHANGE_FIELD(void)
 }
 
 /* W377: opt_loop_invariants on improves K_FldDungeon_GenerateLayout (nd439 -> nd431; object 1132/1136). */
-// Provisional name: 'ClearVariant': sets MtScene.unk_14 (field variant) to -1 first then behaves like CHANGE_FIELD (cmd 33); one script user, never ran
 // FUN_001C20B0
 u32 K_Cmd_CHANGE_FIELD_CLEAR_VARIANT(void)
 {
     FieldSequenceData data;
 
     gMtScene->fieldVariant = -1;
-    clndAbortAction();
+    clndStopActionTask();
     memset(&data, 0, sizeof(data));
     data.majorId = (u16)scrGetIntPara(0);
     data.minorId = (u16)scrGetIntPara(1);
@@ -3057,7 +3056,7 @@ u32 K_Cmd_CHANGE_DUNGEON_FLOOR(void)
 {
     SeqDungeon data;
 
-    clndAbortAction();
+    clndStopActionTask();
     data.floor = (u32)scrGetIntPara(0);
     data.entryId = 0;
     if (data.floor == 1)
@@ -3080,7 +3079,7 @@ u32 K_Cmd_CHANGE_DUNGEON_FLOOR_AT_ENTRY(void)
     s32 i;
     KwlnTask* task;
 
-    clndAbortAction();
+    clndStopActionTask();
     data.floor = (u32)scrGetIntPara(0);
     data.entryId = (u32)scrGetIntPara(1);
     if (data.floor == 1)

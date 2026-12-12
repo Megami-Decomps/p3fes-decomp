@@ -210,7 +210,7 @@ class Replacer(unittest.TestCase):
     def test_camp_config_field_rules_still_only_name_confirm(self):
         family = E.FAMILIES["campconfigrow"]
         self.assertEqual(family.all_names["CAMP_CONFIG_ROW_AUTO_ADVANCE"], 2)
-        self.assertEqual(family.all_names["CAMP_CONFIG_ROW_MENU_REVERSE"], 5)
+        self.assertEqual(family.all_names["CAMP_CONFIG_ROW_BATTLE_WHEEL_DIRECTION"], 5)
         src = "if (work->configRow == 2 || work->configRow == 7) work->configRow = 5;"
         rules = [r for r in E.RULES if r["name"] in ("campconfigrow-cmp", "campconfigrow-assign")]
         got = {s: E.replacement(r, r["family"], r["kind"], s)
@@ -584,8 +584,8 @@ class Replacer(unittest.TestCase):
         self.assertEqual(sorted(E.parse_enum("include/Kernel/Kwln/kwlnTask.h", "KwlnTaskScope").values()), [0, 1, 2, 3])
         self.assertEqual(sorted(E.FAMILIES["kwlnprio"].by_value), [
             5, 10, 14, 15, 16, 20, 100, 110, 1034, 2068, 2069, 2071, 2081, 2083, 2084, 2095, 2097, 2098, 2109, 3133,
-            4167, 4168, 4169, 4170, 4171, 4172, 4173, 4174, 4182, 4183, 4184, 4185, 4186, 4196, 4197, 4207, 5231, 5241, 5242,
-            5243, 5245, 5256, 5266, 5276, 6310, 6311, 6315, 6320, 6321, 6322, 6323, 6324, 6325, 6326, 6327, 6334, 6335,
+            4167, 4168, 4169, 4170, 4171, 4172, 4173, 4174, 4182, 4183, 4184, 4185, 4186, 4196, 4197, 4207, 4208, 5231, 5241, 5242,
+            5243, 5244, 5245, 5256, 5266, 5276, 6310, 6311, 6314, 6315, 6320, 6321, 6322, 6323, 6324, 6325, 6326, 6327, 6334, 6335,
             6336, 6337, 7359, 7364, 7369, 7378, 7379, 7380, 7381, 7382, 7383, 7384, 7396, 7407])
         self.assertEqual(E.FAMILIES["kwlnprio"].name_of(4184), "KWLN_PRIO_FIELD_ICON_MODE_1")  # K_Support_CreateFieldIconDrawTask:2
         self.assertEqual(E.FAMILIES["kwlnprio"].name_of(7378), "KWLN_PRIO_ETC_DRAW_END_MINUS_1")  # H_Maestro_CreateTask:1
@@ -671,7 +671,7 @@ class Replacer(unittest.TestCase):
         bcm = "include/Main/Battle/Cmd/bcm_ids.h"
         states = E.parse_enum(bcm, "BcmMenuState")
         self.assertEqual([states["BCM_STATE_" + suffix] for suffix in
-                          ("FUSION_SPELL_MESSAGE", "TACTICS_TUTORIAL", "BASIC_TUTORIAL")], [9, 10, 11])
+                          ("FUSION_SPELL_MESSAGE", "TARTARUS_TUTORIAL", "ORGIA_TUTORIAL")], [9, 10, 11])
         self.assertEqual(E.parse_enum(bcm, "BcmWheelEntry")["BCM_WHEEL_OPERATION"], 3)
         self.assertEqual(E.FAMILIES["btlcommand"].name_of(13), "BTL_COMMAND_RUSH")
         self.assertEqual(E.FAMILIES["r2maestroprio"].name_of(0x18bd), "KWLN_PRIO_MAESTRO_18BD")

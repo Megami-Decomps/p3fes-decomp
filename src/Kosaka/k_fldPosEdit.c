@@ -27,8 +27,8 @@ enum FldPosCreateState {
 
 /* FieldPlaceWork.state. */
 enum FldPosListState {
-    FLD_POS_LIST_ADVANCE = 2, // Provisional name: The extra frame or edit step is not independently labeled.
-    FLD_POS_LIST_EDIT = 3, // Provisional name: The extra frame or edit step is not independently labeled.
+    FLD_POS_LIST_ADVANCE = 2,
+    FLD_POS_LIST_EDIT = 3,
     FLD_POS_LIST_MOVE = 4,
     FLD_POS_LIST_CONFIRM_DELETE = 5,
     FLD_POS_LIST_STOP = 6,

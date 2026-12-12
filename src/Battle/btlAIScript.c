@@ -382,7 +382,7 @@ s32 btlAICommandPickItemOfElement(BtlAction* action, BtlAction* target, s16 cate
                     skillId = datGetItemSlotId(personaId, slot);
                     if (skillId > 4000 && skillId < 0x1080)
                     {
-                        skillIndex = datCalcGetSkillCardSkillId(skillId);
+                        skillIndex = datCalcGetConsumableSkillId(skillId);
                         if (skillIndex > 0 && skillIndex < 0x1d0)
                         {
                             skillCategory = datCalcGetSkillAttribute(unit->datUnit, skillIndex);
@@ -473,7 +473,7 @@ BtlAction *btlAICommandPickTargetByInjury(BtlAction *action)
         case UNIT_BADSTATUS_DISTRESS:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 20.0f);
             break;
-        case UNIT_BADSTATUS_DIZZY:
+        case UNIT_BADSTATUS_PANIC:
             *score = (s16)(s32)btlEffectAddFloatFirst((f32)(s32)*score, 30.0f);
             break;
         case UNIT_BADSTATUS_FEAR:
@@ -828,7 +828,7 @@ u32 btlAICommandScriptSetItemAction(void)
     if (skillId >= 0) {
         action->target.commandId = BTL_COMMAND_ITEM;
         action->target.itemId = skillId;
-        action->target.specificId = datCalcGetSkillCardSkillId((u16)skillId);
+        action->target.specificId = datCalcGetConsumableSkillId((u16)skillId);
     } else {
         btlAICommandSetCommandFromWord(action, &action->target, BTLAI_ACTION_WAIT);
     }
@@ -4152,9 +4152,8 @@ u32 btlAICommandScriptSwitchAffinity(void)
     return 1;
 }
 
-// Provisional name: 'Set': value 0 sets and any other value clears bit 0x10 of DatUnit.flags; the bit's meaning is unknown
 // FUN_002CD8C0
-u32 btlAICommandScriptSetUnitFlag10(void)
+u32 btlAICommandScriptSetKnockdownAllowed(void)
 {
     DatUnit* datUnit;
     u16 value;
@@ -4172,9 +4171,8 @@ u32 btlAICommandScriptSetUnitFlag10(void)
     return 1;
 }
 
-// Provisional name: 'Set': value 0 sets and any other clears bit 0x20 of DatUnit.flags; the bit's meaning is unknown
 // FUN_002CD940
-u32 btlAICommandScriptSetUnitFlag20(void)
+u32 btlAICommandScriptSetStumbleAllowed(void)
 {
     DatUnit* datUnit;
     u16 value;
@@ -4193,19 +4191,18 @@ u32 btlAICommandScriptSetUnitFlag20(void)
 }
 
 // FUN_002CD9C0
-u32 btlAICommandScriptSetCommandOverride(void)
+u32 btlAICommandScriptSetItemDropOverride(void)
 {
     BtlAction *action;
 
     action = scrGetUserData();
-    action->target.rewardPersonaId = scrGetIntPara(0);
-    action->target.rewardPersonaChance = scrGetIntPara(1);
+    action->target.dropOverrideItemId = scrGetIntPara(0);
+    action->target.dropOverrideChance = scrGetIntPara(1);
     return 1;
 }
 
-// Provisional name: 'AffinityId': datUnit->id2 is the row index of the element-affinity table (datCalc.c:3110 iGpffffb724[unit->id2]) and is written by btlAICommandScriptSwitchAffinity; but btlVoice also uses id2 as the voice character id
 // FUN_002CDA10
-u32 btlAICommandScriptGetAffinityId(void)
+u32 btlAICommandScriptGetAffinityRowId(void)
 {
     BtlAction* action;
 
@@ -4341,9 +4338,8 @@ s32 btlAICommandScriptAverageOppLevel(void) {
 }
 #pragma pop
 
-// Provisional name: 'SkillElement': returns datCalcGetSkillAttribute; whether the attribute is exactly the element enum is read from the callee name
 // FUN_002CDED0
-u32 btlAICommandScriptGetSkillElement(void)
+u32 btlAICommandScriptGetEffectiveSkillElement(void)
 {
     s16 id;
     s16 result;
@@ -4509,9 +4505,8 @@ u32 btlAICommandSetTarget(void)
     return 1;
 }
 
-// Provisional name: 'BySide': side 0/1 mapped to masks 1/2 of btlActionFindByCharIdAndStatus (absolute genus bits); the unit id returned is the action id
 // FUN_002CE440
-u32 btlAICommandScriptGetUnitIdBySide(void)
+u32 btlAICommandScriptGetActionIdBySideAndCharId(void)
 {
     u16 side;
     u16 id;
@@ -4529,7 +4524,7 @@ u32 btlAICommandScriptGetUnitIdBySide(void)
         break;
     }
     /* Tagging requires a valid context. Masking -1 at the consumer would give the excluded ID 0x0fffffff. */
-    scrSetIntReturnVal(context->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(context->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
@@ -4554,7 +4549,7 @@ u32 btlAICommandScriptPickLowestHpEc(void)
             }
         }
     }
-    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
@@ -4574,7 +4569,7 @@ u32 btlAICommandScriptFindWeakUnitId(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             if ((selector & 0xe) != 0) {
                 selectedUnit = btlAICommandPickTargetByInjury(action);
@@ -4582,7 +4577,7 @@ u32 btlAICommandScriptFindWeakUnitId(void)
                 offset = datCalcRand(action->target.targetedCount);
                 selectedUnit = action->target.targetedActions[offset];
             }
-            scrSetIntReturnVal(selectedUnit->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(selectedUnit->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4601,10 +4596,10 @@ u32 btlAICommandPickWeakCandidateGated(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_WEAK, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             offset = datCalcRand(action->target.targetedCount);
-            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4623,10 +4618,10 @@ u32 btlAICommandPickWeakCandidate(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_WEAK_DOWN, 0, btlCond_MYWEAK) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             offset = datCalcRand(action->target.targetedCount);
-            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4645,10 +4640,10 @@ u32 btlAICommandPickNormalCandidate(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             offset = datCalcRand(action->target.targetedCount);
-            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4667,10 +4662,10 @@ u32 btlAICommandPickNormalCandidateGated(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, UNIT_BADSTATUS_DOWN, BTLAI_SELECT_NOMAL, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             offset = datCalcRand(action->target.targetedCount);
-            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4689,10 +4684,10 @@ u32 btlAICommandPickNormalCandidateAlt(void)
     selector = scrGetIntPara(0);
     if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL_DOWN, 0, btlCond_MYNOMAL) == 1) {
         if (action->target.targetedCount == 1) {
-            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[0]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         } else {
             offset = datCalcRand(action->target.targetedCount);
-            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(action->target.targetedActions[offset]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4729,7 +4724,7 @@ u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void)
         } else {
             selected = formation->actionList.head;
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -4762,7 +4757,7 @@ u32 btlAICommandScriptFindOppWithoutHojoUnitId(void)
         if (selected == NULL) {
             selected = candidates[datCalcRand(count)];
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -4824,7 +4819,7 @@ u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
     }
     if (selectedCount > 0) {
         value = datCalcRand(selectedCount);
-        scrSetIntReturnVal(selected[value]->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected[value]->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -4870,7 +4865,7 @@ u32 btlAICommandScriptFindHighestLevelNomalUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -4905,7 +4900,7 @@ u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void)
             scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
         } else {
             candidate = selected[datCalcRand(selectedCount)];
-            scrSetIntReturnVal(candidate->id | BTLAI_RETURN_ACTION_ID_TAG);
+            scrSetIntReturnVal(candidate->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
         }
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
@@ -4953,7 +4948,7 @@ u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void)
             }
             selectedUnit = selected[datCalcRand(selectedCount)];
         }
-        scrSetIntReturnVal(selectedUnit->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selectedUnit->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5014,7 +5009,7 @@ u32 btlAICommandScriptFindLowestHpWeakUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5053,7 +5048,7 @@ u32 btlAICommandScriptFindLowestHpWeakStUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5091,7 +5086,7 @@ u32 btlAICommandScriptFindLowestHpWeakDwUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5194,7 +5189,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
             }
         }
     }
-    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
@@ -5229,7 +5224,7 @@ u32 btlAICommandScriptFindLowestHpNomalUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5268,7 +5263,7 @@ u32 btlAICommandScriptFindLowestHpNomalStUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5307,7 +5302,7 @@ u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void)
                 }
             }
         }
-        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     } else {
         scrSetIntReturnVal(BTLAI_SEARCH_NOT_FOUND);
     }
@@ -5316,9 +5311,8 @@ u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void)
 
 /* AI script command: return the unit id of the selected target if it is an enemy unit, else a random living enemy
  * unit. */
-// Provisional name: 'SelectedOrRandom': the selected target of the head action vs a random enemy; never ran, read from the body
 // FUN_002CFEB0
-u32 btlAICommandScriptFindSelectedOrRandomEcUnitId(void)
+u32 btlAICommandScriptFindSelectedOrRandomEcActionId(void)
 {
     BtlAction* selected;
     BtlAction* candidate;
@@ -5341,7 +5335,7 @@ u32 btlAICommandScriptFindSelectedOrRandomEcUnitId(void)
         }
         selected = candidates[datCalcRand(selectedCount)];
     }
-    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
@@ -5388,7 +5382,7 @@ u32 btlAICommandScriptFindElementTargetIsWeakTo(void)
     return 1;
 }
 
-/* AI script command: as btlAICommandScriptFindSelectedOrRandomEcUnitId (the selected target if it is an enemy unit, else a random living enemy unit)
+/* AI script command: as btlAICommandScriptFindSelectedOrRandomEcActionId (the selected target if it is an enemy unit, else a random living enemy unit)
  * for the current head action's selection. */
 // FUN_002D0150
 u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
@@ -5415,7 +5409,7 @@ u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
         }
         selected = candidates[datCalcRand(selectedCount)];
     }
-    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(selected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
@@ -5455,17 +5449,16 @@ u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
         }
     }
     if (preferredSelected != NULL)
-        scrSetIntReturnVal(preferredSelected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(preferredSelected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     else
-        scrSetIntReturnVal(fallbackSelected->id | BTLAI_RETURN_ACTION_ID_TAG);
+        scrSetIntReturnVal(fallbackSelected->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
     return 1;
 }
 
 /* COMM 343: minimum absolute HP, inclusive maximum percent, optional status mask.
  * Return the tagged id of the eligible PC action with lowest absolute HP, or -1. */
-// Provisional name: 'InRange': the HP range test and the 3 parameters are read from the body only; never ran
 // FUN_002D03E0
-u32 btlAICommandScriptFindLowestHpPcInRangeUnitId(void)
+u32 btlAICommandScriptFindLowestHpPcInRangeActionId(void)
 {
   u32 storedHp;
   u32 maximumHp;
@@ -5513,7 +5506,7 @@ u32 btlAICommandScriptFindLowestHpPcInRangeUnitId(void)
     bestHp = hp;
   }
   if (best != NULL) {
-    scrSetIntReturnVal(best->id | BTLAI_RETURN_ACTION_ID_TAG);
+    scrSetIntReturnVal(best->id | BTLAI_RETURN_ACTION_ID_SIGN_BIT);
   } else {
     scrSetIntReturnVal(-1);
   }
@@ -5535,11 +5528,11 @@ u32 btlAICommandScriptSetSummonSkillAction(void)
     case SKILL_SUMMON_132:
     case SKILL_SUMMON:
         action->target.commandId = BTL_COMMAND_WAIT_08;
-        btlBoss1A8QueueSummonSceneA(action);
+        btlBossQueueSummonSceneA(action);
         break;
     case SKILL_SUMMON_133:
         action->target.commandId = BTL_COMMAND_WAIT_08;
-        btlBoss1A8QueueSummonSceneB(action);
+        btlBossQueueSummonSceneB(action);
         break;
     default:
         action->target.commandId = BTL_COMMAND_SUMMON;
@@ -5555,9 +5548,8 @@ u32 btlAICommandScriptSetSummonSkillAction(void)
     return 1;
 }
 
-// Provisional name: queues the Chariot + Justice extra-unit (char 0x115) voice scene (the pair btlBossElizabeth.c queues for that unit) and sets commandId WAIT_08; which boss script uses command 329 is unknown and it never ran
 // FUN_002D06E0
-u32 btlAICommandScriptQueueBoss1A4Char115Scene(void)
+u32 btlAICommandScriptQueueBoss1A4Char115SceneAndWait(void)
 {
     BtlAction* action;
 

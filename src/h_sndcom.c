@@ -81,20 +81,20 @@ typedef struct HSfdDecodeSlot
     HCdvd* request;
     s16 fileIndex;
     s16 index;
-    s32 queueHandle;       // 0x0C
+    s32 hdBdHandle;       // 0x0C
     s32 outputHandle;      // 0x10
     s32 decodeHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
-    u32 inputSize;         // 0x20
+    u32 hdSize;         // 0x20
     void* bdAddress;       // 0x24
-    u32 intermediateSize;  // 0x28
+    u32 bdSize;  // 0x28
     void* sqAddress;       // 0x2C
-    u32 outputSize;        // 0x30
+    u32 sqSize;        // 0x30
     void* hdSource;        // 0x34
     void* bdSource;        // 0x38
     void* sqSource;        // 0x3C
-    s32 completion;        // 0x40
+    s32 synthSqLinkHandle;        // 0x40
 } HSfdDecodeSlot;
 struct HSfdQueueSlot
 {
@@ -108,7 +108,7 @@ struct HSfdAsyncEntry
     HSfdQueueSlot* queue;
     RwStream* source;
     void* clump;
-    void* world; // Provisional name: the vendor reader func_00490050 is not named, so `world` rests on the callers
+    void* world;
     void* resultE;
     void* resultF;
     void* resultG;
@@ -124,10 +124,10 @@ struct HSfdAsyncEntry
     void* result1;
     s32 byteCount;
     void* buffer;
-    void* animation; // Provisional name: the vendor function func_004b79d0 is not named, so `animation` rests on the requesters
+    void* uvAnimDictionary;
     void* result3;
     void* textureDictionary;
-    s16 waitFrames; // Provisional name: a counter nothing reads: the unit (frames) is read from the increment
+    s16 workerWaitFrames;
     u16 padding1D2;
     void* result5;
     u32 padding1D8;
@@ -139,7 +139,7 @@ typedef struct HSfdQueueEntry
     u8 pad_0008[0x1d0];
 } HSfdQueueEntry;
 /* Six 0x44-byte slots at 0x00833710 (s32 completion at +0x40), directly after the 16-entry sSndCueTable at
- * 0x00833650. sSfdCueTable at 0x008338b0, passed to FUN_0051d5b0 with stride 0x20, is a separate object. */
+ * 0x00833650. The separate table at 0x008338b0 is allocator work, not cue slots. */
 static HSfdDecodeSlot sSfdDecodeSlots[HSFD_DECODE_SLOTS];
 typedef struct HSfdCueEntry
 {
@@ -149,7 +149,7 @@ typedef struct HSfdCueEntry
     s32 token;
 } HSfdCueEntry;
 /* 16 cues of 12 bytes at 0x00833650. H_SndCom_StopCue and H_SndCom_PlayCue index by cue slot
- * (sdkSndStartStream argument 2, which reaches 15). */
+ * (H_Snd_PlaySeCue argument 2, which reaches 15). */
 static HSfdCueEntry sSndCueTable[16];
 /* sSndBankFilePaths at 0x005d53a0: three 12-byte {hd, bd, sq} triples by H_Snd_LoadBankFile file index.
  * kwlnRootCreateTask requests only 1 (sound/spu/comse.*, bank slot 0) and 2 (sound/spu/bse.*, slot 1);
@@ -189,20 +189,27 @@ extern void FlushCache(s32 mode);
 
 
 extern u32 FUN_00512868(void);
-extern u32 FUN_0051d5b0(u32 base, u32 stride, u32 count);
+extern u32 FUN_0051d5b0(u32 base, u32 count, u32 mode);
 extern u64 FUN_0051da48(u32 value);
 extern u64 FUN_0051da50(u64 size);
 extern u32 FUN_0051d6f8(s32 size);
-/* 0x00833698 = sSndCueTable[6].active (0x00833650 + 6 * 12). H_SndCom_InitBankSlots clears that word. */
+/* 0x00833698 = sSndCueTable[6].active (0x00833650 + 6 * 12). H_SndCom_Init clears that word. */
 extern s32 gSfdUnusedWord[];
-static HSfdCueEntry sSfdCueTable[8];
+/* FUN_0051d5b0 clears count + 1 records. FUN_0051d6f8 splits and links blocks in this table. */
+typedef struct HSndAllocBlock
+{
+    u32 addressAndFlags; // 0x00
+    u32 size;            // 0x04
+    u32 nextAddress;     // 0x08, EE address
+} HSndAllocBlock;
+typedef char HSndAllocBlockSizeCheck[(sizeof(HSndAllocBlock) == 0xc) ? 1 : -1];
+static HSndAllocBlock sSfdCueTable[33]; // 0x008338b0, 0x18c bytes
 /* measured: retail hoists the slot base out of the six-slot loop. */
 #pragma opt_loop_invariants on
 /* Initialises the sound-bank system: the IOP commands, the cue table and the six bank slots with their upload
  * buffers. */
-// Provisional name: Init also performs the IOP sound-library calls, not only the slot reset; Bank rests on H_SndCom_UpdateBankSlots reading the same slot table
 // FUN_0010CAC0
-void H_SndCom_InitBankSlots(void)
+void H_SndCom_Init(void)
 {
     s16 i;
     s16 j;
@@ -323,7 +330,7 @@ void H_SndCom_UpdateBankSlots(void)
                 H_SndCom_TransferToIop(address, sIopTransferStagingBuffer, size);
                 H_Cdvd_Destroy(sSfdDecodeSlots[i].request);
                 sSfdDecodeSlots[i].hdAddress = address;
-                sSfdDecodeSlots[i].inputSize = size;
+                sSfdDecodeSlots[i].hdSize = size;
                 sSfdDecodeSlots[i].request = NULL;
                 sSfdDecodeSlots[i].state = 4;
             }
@@ -348,7 +355,7 @@ void H_SndCom_UpdateBankSlots(void)
                 }
                 destination = sSfdDecodeSlots[i].bdAddress;
                 remaining = size;
-                sSfdDecodeSlots[i].intermediateSize = remaining;
+                sSfdDecodeSlots[i].bdSize = remaining;
                 do
                 {
                     if (remaining > 0x1000)
@@ -391,21 +398,21 @@ void H_SndCom_UpdateBankSlots(void)
                 H_SndCom_TransferToIop(address, source, size);
                 H_Cdvd_Destroy(sSfdDecodeSlots[i].request);
                 sSfdDecodeSlots[i].sqAddress = address;
-                sSfdDecodeSlots[i].outputSize = size;
+                sSfdDecodeSlots[i].sqSize = size;
                 sSfdDecodeSlots[i].request = NULL;
-                if ((sSfdDecodeSlots[i].queueHandle = func_0051dc70(HSND_BANK_CMD_REGISTER_HD_BD, -1, sSfdDecodeSlots[i].hdAddress, sSfdDecodeSlots[i].inputSize, sSfdDecodeSlots[i].bdAddress, sSfdDecodeSlots[i].intermediateSize)) < 0)
+                if ((sSfdDecodeSlots[i].hdBdHandle = func_0051dc70(HSND_BANK_CMD_REGISTER_HD_BD, -1, sSfdDecodeSlots[i].hdAddress, sSfdDecodeSlots[i].hdSize, sSfdDecodeSlots[i].bdAddress, sSfdDecodeSlots[i].bdSize)) < 0)
                 {
                     K_Assert("h_sndcom.c", 0x1ae);
                 }
-                if ((sSfdDecodeSlots[i].outputHandle = func_0051dc70(HSND_BANK_CMD_LOAD_SYNTH_BANK, -1, sSfdDecodeSlots[i].queueHandle, 0)) < 0)
+                if ((sSfdDecodeSlots[i].outputHandle = func_0051dc70(HSND_BANK_CMD_LOAD_SYNTH_BANK, -1, sSfdDecodeSlots[i].hdBdHandle, 0)) < 0)
                 {
                     K_Assert("h_sndcom.c", 0x1b3);
                 }
-                if ((sSfdDecodeSlots[i].decodeHandle = func_0051ddf0(0, -1, sSfdDecodeSlots[i].sqAddress, sSfdDecodeSlots[i].outputSize)) < 0)
+                if ((sSfdDecodeSlots[i].decodeHandle = func_0051ddf0(0, -1, sSfdDecodeSlots[i].sqAddress, sSfdDecodeSlots[i].sqSize)) < 0)
                 {
                     K_Assert("h_sndcom.c", 0x1b7);
                 }
-                sSfdDecodeSlots[i].completion = func_0051ddf0(5, sSfdDecodeSlots[i].outputHandle, sSfdDecodeSlots[i].decodeHandle);
+                sSfdDecodeSlots[i].synthSqLinkHandle = func_0051ddf0(5, sSfdDecodeSlots[i].outputHandle, sSfdDecodeSlots[i].decodeHandle);
                 sSfdDecodeSlots[i].state = sSfdDecodeSlots[i].status = 1;
             }
             break;
@@ -416,7 +423,7 @@ void H_SndCom_UpdateBankSlots(void)
                 void* address;
 
                 source = sSfdDecodeSlots[i].hdSource;
-                size = sSfdDecodeSlots[i].inputSize;
+                size = sSfdDecodeSlots[i].hdSize;
                 address = func_0050b690(0, size, 0);
                 if (address == NULL)
                 {
@@ -424,7 +431,7 @@ void H_SndCom_UpdateBankSlots(void)
                 }
                 H_SndCom_TransferToIop(address, source, size);
                 sSfdDecodeSlots[i].hdAddress = address;
-                sSfdDecodeSlots[i].inputSize = size;
+                sSfdDecodeSlots[i].hdSize = size;
             }
             {
                 s32 remaining;
@@ -433,7 +440,7 @@ void H_SndCom_UpdateBankSlots(void)
                 u8* destination;
 
                 source = sSfdDecodeSlots[i].bdSource;
-                size = sSfdDecodeSlots[i].intermediateSize;
+                size = sSfdDecodeSlots[i].bdSize;
                 address = func_0050b690(0, 0x10000, 0);
                 if (address == NULL)
                 {
@@ -466,7 +473,7 @@ void H_SndCom_UpdateBankSlots(void)
                 void* address;
 
                 source = sSfdDecodeSlots[i].sqSource;
-                size = sSfdDecodeSlots[i].outputSize;
+                size = sSfdDecodeSlots[i].sqSize;
                 address = func_0050b690(0, size, 0);
                 if (address == NULL)
                 {
@@ -475,10 +482,10 @@ void H_SndCom_UpdateBankSlots(void)
                 H_SndCom_TransferToIop(address, source, size);
                 sSfdDecodeSlots[i].sqAddress = address;
             }
-            sSfdDecodeSlots[i].queueHandle = func_0051dc70(HSND_BANK_CMD_REGISTER_HD_BD, -1, sSfdDecodeSlots[i].hdAddress, sSfdDecodeSlots[i].inputSize, sSfdDecodeSlots[i].bdAddress, sSfdDecodeSlots[i].intermediateSize);
-            sSfdDecodeSlots[i].outputHandle = func_0051dc70(HSND_BANK_CMD_LOAD_SYNTH_BANK, -1, sSfdDecodeSlots[i].queueHandle, 0);
-            sSfdDecodeSlots[i].decodeHandle = func_0051ddf0(0, -1, sSfdDecodeSlots[i].sqAddress, sSfdDecodeSlots[i].outputSize);
-            sSfdDecodeSlots[i].completion = func_0051ddf0(5, sSfdDecodeSlots[i].outputHandle, sSfdDecodeSlots[i].decodeHandle);
+            sSfdDecodeSlots[i].hdBdHandle = func_0051dc70(HSND_BANK_CMD_REGISTER_HD_BD, -1, sSfdDecodeSlots[i].hdAddress, sSfdDecodeSlots[i].hdSize, sSfdDecodeSlots[i].bdAddress, sSfdDecodeSlots[i].bdSize);
+            sSfdDecodeSlots[i].outputHandle = func_0051dc70(HSND_BANK_CMD_LOAD_SYNTH_BANK, -1, sSfdDecodeSlots[i].hdBdHandle, 0);
+            sSfdDecodeSlots[i].decodeHandle = func_0051ddf0(0, -1, sSfdDecodeSlots[i].sqAddress, sSfdDecodeSlots[i].sqSize);
+            sSfdDecodeSlots[i].synthSqLinkHandle = func_0051ddf0(5, sSfdDecodeSlots[i].outputHandle, sSfdDecodeSlots[i].decodeHandle);
             sSfdDecodeSlots[i].state = sSfdDecodeSlots[i].status = 1;
         }
         break;
@@ -526,9 +533,9 @@ void H_SndCom_RequestBankMemory(s16 bankSlot, s16 fileIndex, void* hdData, u32 d
     sSfdDecodeSlots[bankSlot].hdSource = hdData;
     sSfdDecodeSlots[bankSlot].bdSource = bdData;
     sSfdDecodeSlots[bankSlot].sqSource = sqData;
-    sSfdDecodeSlots[bankSlot].inputSize = data0Size;
-    sSfdDecodeSlots[bankSlot].intermediateSize = data1Size;
-    sSfdDecodeSlots[bankSlot].outputSize = data2Size;
+    sSfdDecodeSlots[bankSlot].hdSize = data0Size;
+    sSfdDecodeSlots[bankSlot].bdSize = data1Size;
+    sSfdDecodeSlots[bankSlot].sqSize = data2Size;
 }
 
 /* Scoped loop-invariant pragma measured W330: without nd113, with nd106 (obj 184/192). */
@@ -546,10 +553,10 @@ void H_SndCom_ReleaseBankSlot(s16 bankSlot)
     }
     if (sSfdDecodeSlots[bankSlot].status != 0)
     {
-        FUN_0051deb0(5, (void*)sSfdDecodeSlots[bankSlot].completion);
+        FUN_0051deb0(5, (void*)sSfdDecodeSlots[bankSlot].synthSqLinkHandle);
         FUN_0051deb0(0, (void*)sSfdDecodeSlots[bankSlot].decodeHandle);
         FUN_0051dd48(5, (void*)sSfdDecodeSlots[bankSlot].outputHandle);
-        FUN_0051dd48(3, (void*)sSfdDecodeSlots[bankSlot].queueHandle);
+        FUN_0051dd48(3, (void*)sSfdDecodeSlots[bankSlot].hdBdHandle);
         sSfdDecodeSlots[bankSlot].status = 0;
         func_0050b710(sSfdDecodeSlots[bankSlot].hdAddress);
         func_0050b710(sSfdDecodeSlots[bankSlot].sqAddress);

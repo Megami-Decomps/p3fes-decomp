@@ -39,7 +39,7 @@ void fclSpritePackInit(const FclShopSpritePackFile *file, struct HCdvd *request)
 void fclSpritePackDestroy(void);
 u32 fclSpritePackLoadCurrent(void);
 u32 fclSpritePackLoadSets(FclShopSpritePack *pack);
-const FclShopSpritePackFile* fclShopGetSpritePackFile(s32 curveKind);
+const FclShopSpritePackFile* fclGetSpritePackFile(s32 curveKind);
 const FclShopSpritePackFile* fclMcGetSpritePackFile(void);
 extern const FclShopSpritePackFile gMcSpritePackFile; /* 006a99c0: the tenth pack file, after the nine shop packs */
 

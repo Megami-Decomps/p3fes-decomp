@@ -85,13 +85,13 @@ extern u32 MT_Scene_BeginResRotateById(u16 resId, RwV3d* rotation, u32 duration,
 extern u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 listIndex, u32 helperName);
 extern void evtCustomEventDetachModel(Model* mdl, s32 index);
 extern void evtCustomEventDetachAllModels(Model* mdl);
-extern f32 evtCommandParamF32(s32 param);
+extern f32 evtDecodeMoveSpeed(s32 param);
 extern u8 MT_Scene_BeginResMove(Resrc* res, RwV3d* target, f32 speed);
 extern u32 MT_Scene_GetSegmentHeadingAngle(RwV3d* start, RwV3d* end, f32* headingOutput);
 extern u8 MT_Scene_BeginResRotate(Resrc* res, RwV3d* target, u32 duration, u8 mode);
 extern void mdlLookAtSetBlendRotFactor(Model* mdl, f32 blendRotFactor);
-extern void mdlLookAtSetTargetPosXYZCS(Model* mdl, const RwV3d* target);
-extern void mdlLookAtDisableTarget(Model* mdl);
+extern void mdlLookAtSetDirection(Model* mdl, const RwV3d* target);
+extern void mdlLookAtRequestReturnToPose(Model* mdl);
 extern u32 mdlLookAtIsActive(Model* mdl);
 extern u32 MT_Scene_BeginResPathAnimById(u16 resId, ResrcPathBlock* path, f32 speed, u32 loop);
 extern u32 evtMessageChildGetValue(EvtEventWork* work, const EvtChildNode* child, u32* outValue, u32* outKind);
@@ -156,39 +156,29 @@ extern const EvtPosition65430 sEvtDefaultUnitScale; // retail (1, 1, 1) at 0x69d
 extern s8 gEvtFieldKinds[][12];
 KwlnTask* K_VPad_CreateFieldEditorTask(KwlnTask* parent);
 void evtEditResizeTimeline(EvtEventWork* work, s32 delta, s32 firstFrame);
-void evtEditInsertFrames(EvtEventWork* work, s32 frame, s32 delta);
-void evtEditShiftJumpFrames(EvtEventWork* work, s32 from, s32 delta);
+void evtEditAdjustCrossingSpans(EvtEventWork* work, s32 frame, s32 delta);
+void evtEditShiftAuxiliaryFrames(EvtEventWork* work, s32 from, s32 delta);
 void evtStartNpcLoad(EvtEventWork* work, void* (*update)(KwlnTask* task));
 void evtLightBurstRelease(struct EvtLightBurst* burst);
 KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 subVariantId, u32 useAllocatedTables);
 u32 evtCutinGetSequenceIndex(EvtEventWork* work);
 void evtWorkReset(EvtEventWork* work);
-// Provisional name: the name word 'gEvtMotionLerpResult' (role read from the writer / readers); only the SLIGHT output was verified, the other 0x958470.. blocks are separate words
 extern EvtMotionMatrix gEvtMotionLerpResult;
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtBlur2ParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtMBlurParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtFilterParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtMFilterParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtDBlurParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtRBlurParamBlock[];
-// Provisional name: nothing in the retail executable ever writes the block (bss), so the test is constant and the flag word is always 0; the "ParamBlock" wording and the size are inferred from the owned-block pairing and the address spacing
-extern u32 sEvtHBlurParamBlock[];
+extern u32 sEvtBlur2ParamWord[];
+extern u32 sEvtMBlurParamWord[];
+extern u32 sEvtFilterParamWord[];
+extern u32 sEvtMFilterParamWord[];
+extern u32 sEvtDBlurParamWord[];
+extern u32 sEvtRBlurParamWord[];
+extern u32 sEvtHBlurParamWord[];
 void mtMiscDestroyKomaSlot(s32 slot);
 u32 mtMiscGetKomaState(s32 slot);
 u32 mtMiscShowKoma(s32 slot);
 void mtMiscEndKoma(s32 slot);
 s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32 packD);
 void MT_Scene_ClearActiveCameraRes(void);
-void evtCustomEventDetachAllNpcModels(void);
-// Provisional name: what model type 0 / id 2 is (not in the MODEL_TYPE enum list shown); the name follows the flag that loads it
+void evtCustomEventDetachAllNpcAttachments(void);
 extern Model* sEvtPcControlModel;
-// Provisional name: same as the model pointer: the role is the PC CONTROL model's scene resource id
 extern u16 sEvtPcControlModelResId;
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
@@ -916,7 +906,6 @@ int evtFindOrAddShortName(const char* name, EvtEventWork* work)
 }
 
 
-// Provisional name: the name states only the call position: the byte (a slot number?) and why only these kinds have a hook are the caller's conditions; a BED variant exists (evtMenuBeforeDeleteBedChildNoop)
 // FUN_00362100
 
 
@@ -931,7 +920,6 @@ void evtMenuBeforeDeleteChildNoop(s32 value, EvtEventWork* work)
 }
 
 
-// Provisional name: Why the BED kind has its own pre-delete slot is not known
 // FUN_00362110
 
 
@@ -1067,7 +1055,6 @@ EvtChildNode* evtWorkFindPrevCameraChild(EvtEventWork* work)
 
 /* Debug frame stepping of the event player while stopped: pad buttons move the current frame by 1 / 10 / 100 or to
  * the previous / next child. */
-// Provisional name: 'StepFrameByPad': which pad masks step 1 / 10 / 100 frames or jump to the previous / next child key | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00362390
 void evtMainStepFrameByPad(EvtEventWork* work)
 {
@@ -1145,7 +1132,6 @@ void evtMainStepFrameByPad(EvtEventWork* work)
 
 
 /* Simple camera fly step used by the editor pages: stick moves / turns the editor camera resource. */
-// Provisional name: 'FlyCameraStep': the editor camera is resource 0x1e59 (camera mode 1) | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_003625E0
 void evtMenuFlyCameraStep(EvtEventWork* unused)
 {
@@ -1339,7 +1325,6 @@ void evtMenuUpdateDebugCamera(EvtEventWork* unused)
     }
 }
 
-// Provisional name: 'ToggleCameraMode': flips the editor's camera-resource pair 0x1e58 / 0x1e59 through evtGetCameraMode / evtSetCameraMode | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_00362F20
 void evtMainToggleCameraMode(EvtEventWork* work)
 {
@@ -1394,7 +1379,7 @@ void evtMainFormatMemoryTotalIfPaused(EvtEventWork* work)
  * 0x3631e8 (inside evtMainPlayInstantChild, node kind 41) sets only $a0 (`daddu $4,$18,$0`) and leaves $a1 as the command pointer received by
  * evtMainPlayInstantChild itself, so the callee still sees the right second argument. A prototyped call would add a `daddu $5,$19,$0`. */
 extern u32 evtCustomEventStart();
-extern u32 mtMiscPlayCue(s32 cueId);
+extern u32 mtMiscRequestBgm(s32 cueId);
 extern u32 mtMiscStopSoundChannel(s16 channel, int fadeFrames);
 extern u8* comuGetEventPlaceName(u32 placeId);
 extern u8* comuGetLinkShortName(s32 socialLink);
@@ -1439,14 +1424,14 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
             printf("play AdxSe start frame=%d\n", frame);
             switch (child->payload.kindAdxSe.byte02) {
             case EVT_ADXSE_PLAY_CH0:
-                mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, HSND_CHANNEL_EVENT_ADX);
+                mtMiscPlayOrStopEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, HSND_CHANNEL_EVENT_ADX);
                 printf("play adx se %d\n", child->payload.kindAdxSe.half00);
                 return;
             case EVT_ADXSE_STOP_CH0:
                 mtMiscStopSoundChannel(3, child->payload.kindAdxSe.half00);
                 return;
             case EVT_ADXSE_PLAY_CH1:
-                mtMiscPlayEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, EVT_ADXSE_CHANNEL_SECH1);
+                mtMiscPlayOrStopEventAdx(evtGetMajorNo(work), child->payload.kindAdxSe.half00, EVT_ADXSE_CHANNEL_SECH1);
                 return;
             case EVT_ADXSE_STOP_CH1:
                 mtMiscStopSoundChannel(4, child->payload.kindAdxSe.half00);
@@ -1459,10 +1444,10 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
         if (frame == child->start) {
             switch (child->payload.kindSpuSe.byte00) {
             case 0:
-                sdkSndStartStream(HSND_BANK_BATTLE_SE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
+                H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
                 return;
             case 1:
-                sdkSndStartStream(HSND_BANK_COMMON_SE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
+                H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, child->payload.kindSpuSe.byte01, child->payload.kindSpuSe.byte02, child->payload.kindSpuSe.byte03);
                 return;
             }
         }
@@ -1474,16 +1459,16 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
         if (paused != 1 && frame == child->start) {
             switch (child->payload.kindAdxBgm.half00) {
             case EVT_ADXBGM_PLAY:
-                mtMiscPlayCue(child->payload.kindAdxBgm.half02);
+                mtMiscRequestBgm(child->payload.kindAdxBgm.half02);
                 return;
             case EVT_ADXBGM_FADEIN:
-                mtMiscAdxBgmMode1ReturnZero(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
+                mtMiscAdxBgmFadeInReturnZero(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case EVT_ADXBGM_FADEOUT:
                 H_Snd_StopBgmFade(0x78);
                 return;
             case EVT_ADXBGM_TRANS:
-                mtMiscAdxBgmMode3Noop(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
+                mtMiscAdxBgmTransNoop(evtGetMajorNo(work), child->payload.kindAdxBgm.half02);
                 return;
             case EVT_ADXBGM_ALLSTOP:
                 H_Snd_StopBgm();
@@ -1837,10 +1822,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtBlur2ParamBlock[0] >> 24) == 0) {
-                work->blur2Active = 0;
+            if ((sEvtBlur2ParamWord[0] >> 24) == 0) {
+                work->blur2ParamHighByteSet = 0;
             } else {
-                work->blur2Active = 1;
+                work->blur2ParamHighByteSet = 1;
             }
         }
         break;
@@ -1860,10 +1845,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtMBlurParamBlock[0] >> 24) == 0) {
-                work->mblurActive = 0;
+            if ((sEvtMBlurParamWord[0] >> 24) == 0) {
+                work->mblurParamHighByteSet = 0;
             } else {
-                work->mblurActive = 1;
+                work->mblurParamHighByteSet = 1;
             }
         }
         break;
@@ -1883,10 +1868,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtDBlurParamBlock[0] >> 24) == 0) {
-                work->dblurActive = 0;
+            if ((sEvtDBlurParamWord[0] >> 24) == 0) {
+                work->dblurParamHighByteSet = 0;
             } else {
-                work->dblurActive = 1;
+                work->dblurParamHighByteSet = 1;
             }
         }
         break;
@@ -1906,10 +1891,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtRBlurParamBlock[0] >> 24) == 0) {
-                work->rblurActive = 0;
+            if ((sEvtRBlurParamWord[0] >> 24) == 0) {
+                work->rblurParamHighByteSet = 0;
             } else {
-                work->rblurActive = 1;
+                work->rblurParamHighByteSet = 1;
             }
         }
         break;
@@ -1929,10 +1914,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtHBlurParamBlock[0] >> 24) == 0) {
-                work->hblurActive = 0;
+            if ((sEvtHBlurParamWord[0] >> 24) == 0) {
+                work->hblurParamHighByteSet = 0;
             } else {
-                work->hblurActive = 1;
+                work->hblurParamHighByteSet = 1;
             }
         }
         break;
@@ -1952,10 +1937,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtFilterParamBlock[0] >> 24) == 0) {
-                work->filterActive = 0;
+            if ((sEvtFilterParamWord[0] >> 24) == 0) {
+                work->filterParamHighByteSet = 0;
             } else {
-                work->filterActive = 1;
+                work->filterParamHighByteSet = 1;
             }
         }
         break;
@@ -1975,10 +1960,10 @@ void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* activ
             toBlock = NULL;
         }
         if (fromBlock != NULL || toBlock != NULL) {
-            if ((sEvtMFilterParamBlock[0] >> 24) == 0) {
-                work->mfilterActive = 0;
+            if ((sEvtMFilterParamWord[0] >> 24) == 0) {
+                work->mfilterParamHighByteSet = 0;
             } else {
-                work->mfilterActive = 1;
+                work->mfilterParamHighByteSet = 1;
             }
         }
         break;
@@ -2265,7 +2250,7 @@ EvtChildNode* evtUnitUpdatePosChange(u32 frame, EvtNode* node)
         MT_Scene_CopyResPosition(node->resTypeId, targetId);
         break;
     case 1:
-        speed = evtCommandParamF32(best->payload.h003646d0.speed);
+        speed = evtDecodeMoveSpeed(best->payload.h003646d0.speed);
         heading = 0.0f;
         resource = (Resrc*)MT_Scene_GetRes(node->resTypeId);
         targetResource = (Resrc*)MT_Scene_GetRes((u16)targetId);
@@ -2412,7 +2397,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
         position.y = best->payload.h00364b10.position.y;
         position.z = best->payload.h00364b10.position.z;
         if (best->payload.h00364b10.moveType == 0) {
-            speed = evtCommandParamF32(best->payload.h00364b10.speed);
+            speed = evtDecodeMoveSpeed(best->payload.h00364b10.speed);
             if (MT_Scene_BeginResMoveById(node->resTypeId, &position, speed) == 1) {
                 node->word64 = best->payload.h00364b10.updateNode != 0;
                 if (best->payload.h00364b10.footstepEnable != 0) {
@@ -2437,7 +2422,7 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
     case 1:
         evtBezierPathToCurve(best->ownedPath, &curve, 0);
         if (best->payload.h00364b10.moveType == 0) {
-            speed = evtCommandParamF32(best->payload.h00364b10.speed);
+            speed = evtDecodeMoveSpeed(best->payload.h00364b10.speed);
             loop = best->payload.h00364b10.loop != 0;
             updateNode = best->payload.h00364b10.updateNode != 0;
             if (best->payload.h00364b10.footstepEnable != 0) {
@@ -2536,14 +2521,14 @@ void evtUnitUpdateKubi(u32 frame, EvtEventWork* work, EvtNode* node)
                         rotation.z = 0.0f;
                         matrix = MT_Scene_BuildResMatrix(&origin, &rotation);
                         mdlLookAtSetBlendRotFactor(mdl, blend);
-                            mdlLookAtSetTargetPosXYZCS(mdl, &matrix.at);
+                            mdlLookAtSetDirection(mdl, &matrix.at);
                         }
                     }
                 } else if (child->payload.h00364e40.operation == 1 && mdl != NULL &&
                            mdlLookAtIsActive(mdl) == 1)
                 {
                     mdlLookAtSetBlendRotFactor(mdl, 0.2f);
-                    mdlLookAtDisableTarget(mdl);
+                    mdlLookAtRequestReturnToPose(mdl);
                 }
             }
             }
@@ -2554,7 +2539,7 @@ void evtUnitUpdateKubi(u32 frame, EvtEventWork* work, EvtNode* node)
         mdlLookAtIsActive(mdl) == 1)
     {
         mdlLookAtSetBlendRotFactor(mdl, 0.2f);
-        mdlLookAtDisableTarget(mdl);
+        mdlLookAtRequestReturnToPose(mdl);
     }
 }
 #pragma pop
@@ -3496,13 +3481,13 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
 
   work->flags = work->flags & ~EVT_FLAG_QUAKE_ACTIVE;
   work->flags = work->flags & ~EVT_FLAG_BLUR_ACTIVE;
-  work->blur2Active = 0;
-  work->mblurActive = 0;
-  work->filterActive = 0;
-  work->mfilterActive = 0;
-  work->dblurActive = 0;
-  work->rblurActive = 0;
-  work->hblurActive = 0;
+  work->blur2ParamHighByteSet = 0;
+  work->mblurParamHighByteSet = 0;
+  work->filterParamHighByteSet = 0;
+  work->mfilterParamHighByteSet = 0;
+  work->dblurParamHighByteSet = 0;
+  work->rblurParamHighByteSet = 0;
+  work->hblurParamHighByteSet = 0;
   sceneLightSlotsReset();
   evtMainUpdateUnitMotions(frame, work);
   evtMainUpdateUnitNodes((s32)frame, work);
@@ -3699,7 +3684,6 @@ s32 evtMenuPosChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 }
 
 
-// Provisional name: the page identity (slot 24 of the commit table; no code pushes page id 24)
 // FUN_00367190
 s32 evtMenuControlCameraCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
@@ -3709,7 +3693,7 @@ s32 evtMenuControlCameraCommit(s32 pageResult, s16 prevPageId, EvtEventWork* men
     if (child == NULL) {
         return 0;
     }
-    child->payload.h00367190.cameraSelection = menu->fields.i[1];
+    child->payload.h00367190.packedCameraSelection = menu->fields.i[1];
     child->payload.h00367190.viewLength = menu->fields.i[2];
     evtMenuPopPage(menu);
     return 0;
@@ -3781,9 +3765,8 @@ s32 evtMenuConditionCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 }
 
 
-// Provisional name: the page identity (slot 11, the TMX sprite editor)
 // FUN_00367440
-s32 evtMenuSpriteCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
+s32 evtMenuSpritePagePop(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     evtMenuSelectedChild(menu);
     evtMenuPopPage(menu);
@@ -3794,7 +3777,6 @@ s32 evtMenuSpriteCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 /* Writes the window's values (menu->fields) into the child payload or the scene info according to the window kind
  * (menu->value16c): scene field numbers, PC control flag, use counter, bust-up, light block, effect create / move /
  * alpha, camera direct move, position / target, unit select, pad action, unit alpha / scale. */
-// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_003674B0
 s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
@@ -4377,7 +4359,7 @@ s32 evtMenuFieldObjAnimCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu
 
     child = evtMenuSelectedChild(menu);
     child->payload.h00368830.motionNo = menu->fields.i[0];
-    child->payload.h00368830.loop = menu->fields.i[1];
+    child->payload.h00368830.loopMode = menu->fields.i[1];
     child->payload.h00368830.hokanNo = menu->fields.i[2];
     child->payload.h00368830.offsetNo = menu->fields.i[3];
     child->payload.h00368830.speed = menu->fields.i[4];
@@ -4413,9 +4395,8 @@ s32 evtMenuPresentGiveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 }
 
 
-// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_003689C0
-s32 evtMenuDebugCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
+s32 evtMenuDebugPagePop(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 {
     evtMenuSelectedChild(menu);
     evtMenuPopPage(menu);
@@ -4504,10 +4485,10 @@ s32 evtMenuMessageCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     if (child == NULL) {
         return 0;
     }
-    child->payload.h00368cb0.recordAndLink = value;
+    child->payload.h00368cb0.recordAndLocalFlag = value;
     child->payload.h00368cb0.source = menu->fields.i[0];
     child->payload.h00368cb0.displayType = menu->fields.i[1];
-    if ((child->payload.h00368cb0.recordAndLink >> 0xc & 0xf) != 0) {
+    if ((child->payload.h00368cb0.recordAndLocalFlag >> 0xc & 0xf) != 0) {
         child->payload.h00368cb0.half02 = 0;
     }
     evtMenuPopPage(menu);
@@ -4734,8 +4715,8 @@ s32 evtMenuValueCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
             return 0;
         case EVT_PROJECT_ROW_MOVE_ALL:
             evtEditResizeTimeline(menu, value, menu->frame);
-            evtEditInsertFrames(menu, menu->frame, value);
-            evtEditShiftJumpFrames(menu, menu->frame, value);
+            evtEditAdjustCrossingSpans(menu, menu->frame, value);
+            evtEditShiftAuxiliaryFrames(menu, menu->frame, value);
             evtMenuPopPage(menu);
             return 0;
         case EVT_PROJECT_ROW_DEF_TABLE:
@@ -5971,8 +5952,8 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
                 MT_Scene_ClearActiveCameraRes();
                 evtCutinDeleteHaitiNpcs();
                 evtCustomEventReleaseRes();
-                evtCustomEventDetachAllNpcModels();
-                evtMenuDestroyPcModelRes();
+                evtCustomEventDetachAllNpcAttachments();
+                evtMenuDestroyCharacter0ModelRes();
                 menu->flags |= EVT_FLAG_FIELD_EDIT_GO;
             }
             evtMenuPopPage(menu);
@@ -6583,9 +6564,8 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
 
 /* Tells the menu update whether the pages below the current one stay visible (true) or only the top page runs
  * (full-screen editors). */
-// Provisional name: 'DrawsStackedPages': the set of full-screen editor states read from code | runev1 run, still open: what the editor feature does is not shown in a still
 // FUN_0036D320
-u32 evtMenuDrawsStackedPages(EvtEventWork* work)
+u32 evtMenuShouldDrawStackedPages(EvtEventWork* work)
 {
     s32 state;
     u32 result;
@@ -6668,7 +6648,6 @@ u32 evtMenuGetPageColumnShift(EvtEventWork* work)
 
 
 /* Waits for the field editor to close, then reloads the event and resumes the normal event update. */
-// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_0036D500
 void* evtMenuUpdateFieldEditorWaitState(KwlnTask* task)
 {
@@ -6727,7 +6706,7 @@ void* evtMenuUpdateState(KwlnTask* task)
     menu = dds3GetProcessWorkData(task);
     evtMenuHidePanels(menu);
     evtMainFormatMemoryTotalIfPaused(menu);
-    mtMiscRequestResourceAxes(menu);
+    mtMiscRequestType08ResourceAxes(menu);
     if (menu->flags & EVT_FLAG_FIELD_EDIT_GO) {
         menu->slots.windowTask = K_VPad_CreateFieldEditorTask(menu->slots.parentWindow);
         return evtMenuUpdateFieldEditorWaitState;
@@ -6743,7 +6722,7 @@ void* evtMenuUpdateState(KwlnTask* task)
         if (entry->menuId >= 0x30) {
             K_Assert("mt_evtMain.c", 0x2c2d);
         }
-        if (evtMenuDrawsStackedPages(menu) == 0) {
+        if (evtMenuShouldDrawStackedPages(menu) == 0) {
             if (menu->state == entry->menuId) {
                 result = evtMenuRunPage(entry->menuId, i, column, row, menu);
             }
@@ -6961,7 +6940,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         break;
     case EVT_SCENE_READ_ATTACH_EQUIPMENT:
         for (res = MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); res != NULL; res = res->next) {
-            mdlFileAttachWeaponsForPcModel(((ResrcModelNpc*)res)->mdl);
+            mdlFileTryAttachPcNpcWeapons(((ResrcModelNpc*)res)->mdl);
         }
         work->slots.load.state = 9;
     case EVT_SCENE_READ_BUILD_EFFECT_TABLE:
@@ -6994,14 +6973,14 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         work->slots.load.state = 14;
     case EVT_SCENE_READ_START_VOICE:
         if (work->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) {
-            work->slots.streamTask = H_Snd_CreateStreamTask(work->slots.parentWindow, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, evtGetMajorNo(work), evtGetMinorNo(work));
+            work->slots.streamTask = H_Snd_CreateAfsLoadTask(work->slots.parentWindow, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, evtGetMajorNo(work), evtGetMinorNo(work));
             work->slots.load.state = 15;
         } else {
             work->slots.load.state = 16;
         }
         break;
     case EVT_SCENE_READ_WAIT_STREAM:
-        if (!H_Snd_StreamTaskIsFinished(work->slots.streamTask)) {
+        if (!H_Snd_PollAndDestroyCompletedAfsLoad(work->slots.streamTask)) {
             break;
         }
         work->slots.load.state = 16;
@@ -7010,7 +6989,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         work->flags &= ~EVT_FLAG_LOAD_REQUEST;
         cue = Comu_FindEventCue(evtGetMajorNo(work), evtGetMinorNo(work), evtCutinGetSequenceIndex(work));
         if (cue != -1 && cue != 0) {
-            mtMiscPlayCue(cue);
+            mtMiscRequestBgm(cue);
         }
         if ((work->flags & EVT_FLAG_PLAY_MODE) == 0) {
             evtResourceBackupSave(work);
@@ -7427,9 +7406,8 @@ void* evtEventViewerUpdateStart(KwlnTask* task)
 }
 
 
-// Provisional name: the walked item could not be named (the cursor index persists across R2 presses)
 // FUN_0036EFB0
-void evtMenuDestroyPcModelRes(void)
+void evtMenuDestroyCharacter0ModelRes(void)
 {
     Resrc* res;
 
@@ -7459,7 +7437,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
         evtMessageWindowResetTyped(&work->messageWindow);
     }
 
-    evtClearQueuedSounds(work);
+    evtResetQueuedSoundCount(work);
     if ((work->flags & EVT_FLAG_PLAY_MODE) == 0) {
         H_Snd_StopBgm();
     }
@@ -7492,10 +7470,10 @@ void evtMainReleaseEvent(EvtEventWork* work)
         printf("fade clear \n");
     }
 
-    dds3NoopHook1();
-    dds3NoopHook2();
-    dds3NoopHook3();
-    dds3NoopHook4();
+    dds3EventReleaseNoop1();
+    dds3EventReleaseNoop2();
+    dds3EventReleaseNoop3();
+    dds3EventReleaseNoop4();
 
     while (work->nodeList != NULL) {
         node = work->nodeList;

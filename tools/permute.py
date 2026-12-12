@@ -537,7 +537,7 @@ MEMBER_CHAIN_RE = re.compile(
 def mut_comma_copy(region, open_line_local, rng):
     """Rewrite `chain.member` as `(0, chain).member`. The comma expression
     copies the aggregate before extracting the member, forcing a whole-word
-    load and retail's load order (permuter-proven: scrTraceCode 35ebf0)."""
+    load and retail's load order (permuter-proven: scrExecuteUntilYieldOrStop 35ebf0)."""
     b0, b1 = body_span(region, open_line_local)
     hits = []
     for i in range(b0, b1):

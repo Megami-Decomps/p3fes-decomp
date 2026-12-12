@@ -133,7 +133,7 @@ void K_Data_LoadDngFloorsData(u32 scenarioMode)
 void K_Data_StartSoundStreamLoad(void)
 {
     sSoundStreamWork = RwCalloc(1, 0x34c, rwMEMHINTDUR_GLOBAL);
-    sSoundStreamTask = H_Snd_CreateStreamTask(NULL, HSND_AFS_PARTITION_FIELD_BOOT, sSoundStreamWork, 2, HSND_AFS_MAJOR_FIELD, 1);
+    sSoundStreamTask = H_Snd_CreateAfsLoadTask(NULL, HSND_AFS_PARTITION_FIELD_BOOT, sSoundStreamWork, 2, HSND_AFS_MAJOR_FIELD, 1);
 }
 
 
@@ -144,7 +144,7 @@ u32 K_Data_IsSoundStreamLoaded(void)
     {
         return true;
     }
-    if (H_Snd_StreamTaskIsFinished(sSoundStreamTask) == 0)
+    if (H_Snd_PollAndDestroyCompletedAfsLoad(sSoundStreamTask) == 0)
     {
         return false;
     }
@@ -818,7 +818,6 @@ ResrcNpcTalkB* K_Data_FindActiveComuRecord(ResrcNpcTalkB* group)
 
 /* Picks the NPC's talk message: scans the condition list from its last entry and returns the value of the first entry that holds (type 1 always,
  * type 2 when story flag `param` is set, type 3 when `param` equals the NPC's social link level); 0 when none holds. */
-// Provisional name: 'Talk': the returned value feeds the talk window request while k_data.h names the table as a spawn condition list
 // FUN_001b8fd0
 u32 K_Data_SelectNpcTalkMessage(const FldNpcDef* npc, const FldNpcCondition* conditions, u32 byteSize)
 {

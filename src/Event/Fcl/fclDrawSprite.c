@@ -188,7 +188,7 @@ u32 fclShopBgAdvanceScrollStrip(FclShopBgManager *work, FclShopBgLayer *row, con
         {325, 128, 126, 0}
     };
 
-    if (fclShopHasOfferFlag() == 0) {
+    if (fclShopHasStockOfferFlag() == 0) {
         return 2;
     }
     if (event != NULL) {
@@ -294,7 +294,7 @@ u32 fclShopBgDrawScrollStrip(FclShopBgManager* work, FclShopBgLayer* row)
     s32 sprites[3] = { 0x65, 0x62, 0x56 };
     s32 i;
 
-    if (fclShopHasOfferFlag() == 0) {
+    if (fclShopHasStockOfferFlag() == 0) {
         return 2;
     }
     switch (work->mode) {

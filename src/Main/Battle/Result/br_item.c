@@ -667,7 +667,6 @@ void brItemStartStockOverBgOutro(void)
  * The expanded switch/tail reconstruction is intentional despite residual codegen differences.
 */
 /* W331: opt_propagation off shrinks brItemUpdateStockOverBg 4912 -> 4856 (window 4880); retained for window. */
-// Provisional name: 'Maestro blob' is the tree's own type name (MaestroBlobNode / MaestroOutputRecord): the record format is the tree's reading; ran 152 calls in the persona status screens
 // FUN_0025F5D0
 void maestroBlobSetQuad(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex)
 {
@@ -815,7 +814,6 @@ static inline f32 sflPselScaleAtlasChannel(u32 channel)
     return (f32)(u32)(u8)((u32)channel * 0xffu >> 7);
 }
 
-// Provisional name: runev2p-bab (FORCED reachability only: the forced birth reward brings the growth scene up): patched to ret the stat bars lose their fill length and the NEXT (Lv n) tab shrinks (12,863 px), so those quads take their edge from this function; the eight edge selectors (mode 0..7) are not separated: the growth scene calls it with mode 1 only (brp_param.c:99 / 109)
 // FUN_0025FC50
 void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32 frameIndex, u32 mode)
 {
@@ -931,7 +929,6 @@ void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32
 
 /* UV rectangle of one output record of a Maestro sprite blob.
  * UVs of an output record from its raster size and the entry rectangle, with an axis mode. */
-// Provisional name: the one-pixel strip reading of the modes and the word blob (the trees type name MaestroBlobNode); the mode argument is unnamed
 // FUN_00260430
 void maestroBlobGetEntryEdgeUv(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis)
 {
@@ -1028,7 +1025,6 @@ void maestroBlobGetEntryEdgeUv(MaestroBlobNode* sprite, s32 index, f32* uv, u32 
     }
 }
 
-// Provisional name: Maestro blob is the trees type name
 // FUN_00260900
 s32 maestroBlobGetEntryWidth(MaestroBlobNode* sprite, s32 index)
 {
@@ -1038,7 +1034,6 @@ s32 maestroBlobGetEntryWidth(MaestroBlobNode* sprite, s32 index)
     return entry->right - entry->left;
 }
 
-// Provisional name: Maestro blob is the trees type name
 // FUN_00260920
 s32 maestroBlobGetEntryHeight(MaestroBlobNode* sprite, s32 index)
 {
@@ -1048,7 +1043,6 @@ s32 maestroBlobGetEntryHeight(MaestroBlobNode* sprite, s32 index)
     return entry->bottom - entry->top;
 }
 
-// Provisional name: Maestro blob is the trees type name
 // FUN_00260940
 RwRaster* maestroBlobGetEntryRaster(MaestroBlobNode* sprite, s32 index)
 {
