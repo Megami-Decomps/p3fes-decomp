@@ -759,7 +759,7 @@ NmNode* fclCombineSpreadNodeStart(FclCombineMain* owner, s32 spread)
     if (owner != 0) {
         owner->nodes[FCL_NODE_SPREAD - 1] = node;
     }
-    work->unk_08 = spread;
+    work->unused0008 = spread;
     return node;
 }
 

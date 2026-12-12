@@ -322,6 +322,208 @@ class ObjectCreditTests(Base):
         self.assertEqual(len(problems), 3)
 
 
+class RenameMigrationTests(Base):
+    """`--rekey OLD=NEW` for tracked objects: a renamed struct type and a gp-spelled placeholder that got a registry address keep their rows."""
+    FCL = "src/Event/Fcl/fclFacility.c"
+    HDR = "include/Event/mt_evtNode.h"
+
+    def stored(self):
+        return MO.read(self.root / MO.IDENTITIES)[0]
+
+    def run_rekey(self, specs, cur, base):
+        R.write_identities(base)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.rekey(specs, cur, self.stored())
+        return rc, out.getvalue()
+
+    def test_a_type_rename_and_a_gp_placeholder_with_an_address_keep_their_credit(self):
+        base = objs(data_placeholder=[("data:name:uGpffffabec", self.FCL, 1), ("data:name:uGpffffabf4", self.FCL, 2)],
+                    field_provisional=[("field:EvtPayload00367190+0x4", self.HDR, 1)])
+        cur = objs(data_provisional=[("data:007cd8dc", self.FCL, 1), ("data:007cd8e4", self.FCL, 2)],
+                   field_provisional=[("field:EvtControlCameraCommitPayload+0x4", self.HDR, 1)])
+        fails, _w = R.compare_ids(cur, base)
+        self.assertEqual(len(fails), 3, fails)
+        self.assertTrue(any("data:007cd8dc" in f and "a rename of" in f for f in fails), fails)         # the gate points at the migration
+        self.assertTrue(any("EvtControlCameraCommitPayload+0x4" in f and "a rename of field:EvtPayload00367190+0x4" in f for f in fails), fails)
+        rc, text = self.run_rekey(["field:EvtPayload00367190+0x4=field:EvtControlCameraCommitPayload+0x4",
+                                   "data:name:uGpffffabec=data:007cd8dc", "data:name:uGpffffabf4=data:007cd8e4"], cur, base)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("the multiset of (category, owner, count) is unchanged: True", text)
+        stored = self.stored()
+        self.assertEqual(stored["data_placeholder"], {"data:007cd8dc": (self.FCL, 1), "data:007cd8e4": (self.FCL, 2)})      # owner and count kept, the category too
+        self.assertEqual(stored["field_provisional"], {"field:EvtControlCameraCommitPayload+0x4": (self.HDR, 1)})
+        self.assertEqual(R.compare_ids(cur, stored), ([], []))                                           # the transitions are credited now
+        self.assertEqual(MO.read(self.root / MO.IDENTITIES)[1], [])
+
+    def test_every_row_of_one_object_follows_the_rename(self):
+        base = objs(fn_placeholder=[("fn:name:oldFn", "src/a.c", 1)], prov_known_wrong=[("fn:name:oldFn", "src/a.c", 1)])
+        cur = objs(fn_provisional=[("fn:00100000", "src/a.c", 1)])
+        rc, text = self.run_rekey("fn:name:oldFn=fn:00100000", cur, base)
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(sorted(c for c, rows in self.stored().items() if "fn:00100000" in rows), ["fn_placeholder", "prov_known_wrong"])
+
+    def test_a_rekey_that_is_not_a_rename_is_refused_and_writes_nothing(self):
+        base = objs(data_placeholder=[("data:name:a", self.FCL, 1), ("data:name:b", self.FCL, 2)], field_provisional=[("field:S+0x4", self.HDR, 1)])
+        cur = objs(data_provisional=[("data:00100000", self.FCL, 1), ("data:00100004", self.FCL, 1)], field_provisional=[("field:T+0x4", self.HDR, 1)])
+        before = MO.dumps(base)
+        for spec, why in (("data:name:zzz=data:00100000", "not a persisted magic key or tracked object identity"),
+                          ("data:name:b=data:00100004", "not a rename"),                              # 2 sites became 1
+                          ("data:name:a=data:00200000", "the census has no object"),
+                          ("data:name:a=field:T+0x4", "same kind"),
+                          ("field:S+0x4=data:name:a", "same kind"),
+                          ("data:name:a=data:name:b", "already a tracked object"),                   # two objects are never merged
+                          ("data:name:a=data:name:a", "two different identities")):
+            rc, text = self.run_rekey(spec, cur, base)
+            self.assertEqual(rc, 1, spec)
+            self.assertIn(why, text, spec)
+            self.assertEqual((self.root / MO.IDENTITIES).read_bytes().decode("utf-8"), before, spec)
+        # one bad spec among good ones: nothing is written either
+        rc, text = self.run_rekey(["data:name:a=data:00100000", "data:name:b=data:00100004"], cur, base)
+        self.assertEqual(rc, 1, text)
+        self.assertEqual((self.root / MO.IDENTITIES).read_bytes().decode("utf-8"), before)
+
+    def test_the_magic_key_rekey_refuses_a_merge_and_a_site_count_change(self):
+        base = objs(magic_key=[("F:Old.a", self.HDR, 3), ("F:Old.b", self.HDR, 3)])
+        cur = objs(magic_key=[("F:New.a", self.HDR, 4), ("F:Old.b", self.HDR, 3)])
+        rc, text = self.run_rekey("F:Old.a=F:New.a", cur, base)
+        self.assertEqual(rc, 1, text)
+        self.assertIn("not a rename", text)
+        rc, text = self.run_rekey("F:Old.a=F:Old.b", cur, base)
+        self.assertEqual(rc, 1, text)
+        self.assertIn("already a persisted key", text)
+
+
+class CensusCorrectionTests(Base):
+    """`--migrate-census`: the gp-spelling census correction (a measurement fix): the rule counts `pbGp...` / `psGp...` now; the baseline grows by exactly those objects."""
+    FS = "src/Event/Fcl/fclShop.c"
+    FM = "src/Event/Fcl/fclShopMisc.c"
+
+    def census_raw(self):
+        raw = blank_raw()
+        raw["data_decl"] |= {(self.FS, 46, 1, "pbGpffffabe8", "extern"), (self.FM, 203, 1, "psGpffffabf0", "def"),
+                             (self.FS, 47, 1, "uGpffffabec", "extern"), (self.FM, 9, 1, "gBtl", "def")}
+        raw["data_ph_ref"] |= {(self.FM, 8923, 5, "pbGpffffabe8"), (self.FM, 8941, 5, "psGpffffabf0"), (self.FM, 8925, 5, "uGpffffabec")}
+        return raw
+
+    def gate593_files(self, raw):
+        """The committed state of gate 593: the baseline and the identities of the census under the OLD rule."""
+        with R.placeholder_rule(R.PLACEHOLDER_GATE593):
+            old = self.agg(R.raw_under_rule(raw, R.PLACEHOLDER_GATE593))
+        R.write_baseline(R.snapshot(old))
+        R.write_identities(old["identities"])
+        return old
+
+    def migrate(self, raw):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.migrate_census(types.SimpleNamespace(), raw, R.read_baseline(), MO.read(self.root / MO.IDENTITIES)[0])
+        return rc, out.getvalue()
+
+    def files(self):
+        return (R.BASELINE.read_bytes(), (self.root / MO.IDENTITIES).read_bytes())
+
+    def test_the_old_rule_misses_what_the_new_rule_counts_and_the_gate_calls_it_a_rise(self):
+        raw = self.census_raw()
+        old = self.gate593_files(raw)
+        new = self.agg(raw)
+        self.assertEqual((old["totals"]["data_placeholder"], new["totals"]["data_placeholder"]), (1, 3))
+        self.assertEqual((old["totals"]["data_ph_refs"], new["totals"]["data_ph_refs"]), (1, 3))
+        fails, _w, _b = R.compare(R.snapshot(new), R.read_baseline())
+        self.assertTrue(any("total data_placeholder" in f for f in fails), fails)
+
+    def test_the_correction_adds_exactly_the_newly_counted_objects_and_nothing_else_moves(self):
+        raw = self.census_raw()
+        old = self.gate593_files(raw)
+        base = R.read_baseline()
+        rc, text = self.migrate(raw)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("newly counted data_placeholder", text)
+        self.assertIn("pbGpffffabe8", text)
+        self.assertIn("psGpffffabf0", text)
+        self.assertNotIn("newly counted data_placeholder    src/Event/Fcl/fclShop.c:47", text)               # uGpffffabec was counted already
+        self.assertIn("identical under both rules: True", text)
+        new_base = R.read_baseline()
+        moved = {"data_placeholder": 2, "data_ph_refs": 2}
+        self.assertEqual({k: new_base["totals"][k] - base["totals"][k] for k in base["totals"] if new_base["totals"][k] != base["totals"][k]}, moved)
+        for table in ("areas", "units"):
+            rows = {e: {k: new_base[table].get(e, {}).get(k, 0) - base[table].get(e, {}).get(k, 0) for k in set(new_base[table].get(e, {})) | set(base[table].get(e, {}))
+                        if new_base[table].get(e, {}).get(k, 0) != base[table].get(e, {}).get(k, 0)} for e in set(new_base[table]) | set(base[table])}
+            self.assertEqual({e: r for e, r in rows.items() if r}, {e: r for e, r in rows.items() if r}, table)     # (the per-unit split is checked below)
+        self.assertEqual(new_base["units"][self.FS]["data_placeholder"] - base["units"][self.FS]["data_placeholder"], 1)
+        self.assertEqual(new_base["units"][self.FM]["data_placeholder"], 1)
+        ids, problems = MO.read(self.root / MO.IDENTITIES)
+        self.assertEqual(problems, [])
+        self.assertEqual(sorted(ids["data_placeholder"]), ["data:name:pbGpffffabe8", "data:name:psGpffffabf0", "data:name:uGpffffabec"])
+        self.assertEqual(ids["data_placeholder"]["data:name:uGpffffabec"], old["identities"]["data_placeholder"]["data:name:uGpffffabec"])     # the old row is as it was
+        new = self.agg(raw)
+        self.assertEqual(R.compare(R.snapshot(new), new_base, new["identities"], ids), ([], [], []))       # the gate is clean on the same tree, with nothing to spare
+
+    def test_the_renamed_objects_then_convert_through_the_rename_migration(self):
+        raw = self.census_raw()
+        self.gate593_files(raw)
+        self.assertEqual(self.migrate(raw)[0], 0)
+        ids = MO.read(self.root / MO.IDENTITIES)[0]
+        # later the two pointers get provisional names (registry addresses 007cd8d8 / 007cd8e0) and the placeholders are gone
+        later = blank_raw()
+        later["data_decl"] |= {(self.FS, 46, 1, "gFclShopStageRows", "extern"), (self.FM, 203, 1, "gFclShopSlotRows", "def"), (self.FS, 47, 1, "uGpffffabec", "extern")}
+        R.read_sources = lambda: [("gFclShopStageRows", "007cd8d8", "provisional", ""), ("gFclShopSlotRows", "007cd8e0", "provisional", "")]
+        cur = self.agg(later)
+        fails, _w = R.compare_ids(cur["identities"], ids)
+        self.assertEqual(len(fails), 2, fails)
+        self.assertTrue(all("a rename of" in f for f in fails), fails)
+        R.write_identities(ids)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.rekey(["data:name:pbGpffffabe8=data:007cd8d8", "data:name:psGpffffabf0=data:007cd8e0"], cur["identities"], MO.read(self.root / MO.IDENTITIES)[0])
+        self.assertEqual(rc, 0, out.getvalue())
+        self.assertEqual(R.compare(R.snapshot(cur), R.read_baseline(), cur["identities"], MO.read(self.root / MO.IDENTITIES)[0])[0], [])
+
+    def test_a_second_run_changes_nothing(self):
+        raw = self.census_raw()
+        self.gate593_files(raw)
+        self.assertEqual(self.migrate(raw)[0], 0)
+        before = self.files()
+        rc, text = self.migrate(raw)
+        self.assertEqual(rc, 1)
+        self.assertIn("already accepts this tree", text)
+        self.assertEqual(self.files(), before)
+
+    def test_it_refuses_a_baseline_below_the_old_rules_counts_and_a_category_outside_the_rule(self):
+        raw = self.census_raw()
+        self.gate593_files(raw)
+        snap = R.read_baseline()
+        snap["totals"]["data_placeholder"] = 0
+        R.write_baseline(snap)
+        before = self.files()
+        rc, text = self.migrate(raw)
+        self.assertEqual(rc, 1)
+        self.assertIn("not the old rule's counts of this tree", text)
+        self.assertEqual(self.files(), before)
+        self.gate593_files(raw)
+        before = self.files()
+        saved = R.PLACEHOLDER_RULE_CATEGORIES
+        R.PLACEHOLDER_RULE_CATEGORIES = tuple(c for c in saved if c != "data_ph_refs")
+        try:
+            rc, text = self.migrate(raw)
+        finally:
+            R.PLACEHOLDER_RULE_CATEGORIES = saved
+        self.assertEqual(rc, 1)
+        self.assertIn("data_ph_refs moves", text)
+        self.assertEqual(self.files(), before)
+
+    def test_a_tree_the_rule_does_not_move_is_a_no_op(self):
+        raw = blank_raw()
+        raw["data_decl"].add((self.FM, 9, 1, "gBtl", "def"))
+        raw["data_decl"].add((self.FS, 47, 1, "uGpffffabec", "extern"))
+        self.gate593_files(raw)
+        before = self.files()
+        rc, text = self.migrate(raw)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("nothing to migrate", text)
+        self.assertEqual(self.files(), before)
+
+
 class MigrationTests(Base):
     def test_migration_rewrites_only_the_magic_key_rows_and_proves_the_multiset_unchanged(self):
         raw = formula_raw(True)

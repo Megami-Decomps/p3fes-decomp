@@ -72,7 +72,7 @@ extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 extern void pscModelDraw(void *model);
 extern f32 pscModelPanelScale(void *value, f32 scale);
-extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetAxisScale(void *work, const f32 *value);
 extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16 personaId);
@@ -510,13 +510,13 @@ void brRewardPrepareEntries(void)
             scale[0] = 10.0f;
             scale[1] = 10.0f;
             scale[2] = 10.0f;
-            pscModelSetSpriteScale(&entry->panel, scale);
+            pscModelSetAxisScale(&entry->panel, scale);
             axis.x = 0.0f;
             axis.y = 1.0f;
             axis.z = 0.0f;
             RtQuatRotate(&rotation, &axis, 180.0f, rwCOMBINEREPLACE);
             pscModelSetSpriteRotation(&entry->panel, &rotation.imag.x);
-            func_0024fd80(&entry->pose);
+            gcPoseSetTranslationPositionMode(&entry->pose);
             gcPoseRegister(&entry->pose);
             gcPoseStart(&entry->pose);
         }
@@ -1936,7 +1936,7 @@ void brRewardPlaceSuitEntries(void)
             scale[0] = 10.0f;
             scale[1] = 10.0f;
             scale[2] = 10.0f;
-            pscModelSetSpriteScale(&entry->panel, scale);
+            pscModelSetAxisScale(&entry->panel, scale);
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
             pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), output);

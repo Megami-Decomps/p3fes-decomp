@@ -19,7 +19,8 @@ class PlaceholderTests(unittest.TestCase):
     def test_placeholders(self):
         for name in ("FUN_003cb100", "func_0018bc10", "DAT_00960090", "D_007CE408",
                      "PTR_s_FALSE_007ccdb8", "DAT_007e094e_y3", "gp0xffffa578", "iGpffffb924",
-                     "s_evtMenu_0069ea10", "uVar1", "iVar3", "auStack_30", "_gp"):
+                     "s_evtMenu_0069ea10", "uVar1", "iVar3", "auStack_30", "_gp",
+                     "pbGpffffabe8", "psGpffffabf0", "puGpffffb6bc", "piGpffffbd00", "bGpffffbe04"):
             self.assertTrue(N.is_placeholder(name), name)
 
     def test_real_names_are_not_placeholders(self):

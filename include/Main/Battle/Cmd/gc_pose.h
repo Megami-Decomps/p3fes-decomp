@@ -194,9 +194,18 @@ void gcPoseShutdown(void);
 void gcPoseSetMotionRotationMode(GcPoseController* pose);
 void gcPoseSetRandomRotationScale(GcPoseController *pose, float scale);
 void gcPoseProjectToScreen(float* output, const RwV3d* input);
-void gcPose0024fd10(GcPoseController* pose);
-void gcPose0024f2c0(GcPoseController* pose, f32 value);
 void gcPoseSetVector(GcPoseVectorController* pose, const RwV3d* position);
+/* Mode setters of the controllers a card scene builds: the position ones take the 0x64-byte position controller the callers keep
+ * (SflCardNode, SflCameraNode), the rotation ones the full controller. */
+void gcPoseSetRandomPositionParams(GcPosePositionController* pose, f32 first, s32 value, f32 fourth);
+void gcPoseSetRandomPositionScale(GcPosePositionController* pose, f32 value);
+void gcPoseSetRandomPositionMode(GcPosePositionController* pose);
+void gcPoseSetCompositePositionMode(GcPosePositionController* pose);
+void gcPoseSetTranslationPositionMode(GcPosePositionController* pose);
+void gcPoseSetCompositeRotationMode(GcPoseController* pose);
+void gcPoseSetRandomRotationMode(GcPoseController* pose);
+void gcPoseSetCompositeRotationSource(GcPoseController* pose, s32 element, GcPoseController* value);
+void gcPoseSampleRandomRotation(GcPoseController* pose);
 void gcPoseSetRotation(GcPoseController* pose, RtQuat* rotation);
 void gcPoseSetFixedVectorMode(GcPoseVectorController* pose);
 /* The three translation starters take a position controller (the asserts want type 0 and mode 3) and the frame count unsigned: callers pass

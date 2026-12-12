@@ -2,12 +2,9 @@
 # `check name addr`. A debt list, not an approval: it may only shrink (a finding that is not here fails
 # the gate; a line whose finding is gone is reported, `name_truth.py --prune-stale` deletes it).
 # The p4-* checks need the Persona 4 checkout; the gate skips them when it is absent.
-outlier K_ClumpLookAtBasis 001a1210
-outlier btlUnitResourceClearFlag 002bbbc0
 outlier btlActionFindByCharIdAndStatus 002c0e30
 outlier btlAICommandAnySideUnitMatches 002c1080
 outlier effMiscMatrixToQuatVU 00329ed0
 p4-weak btlCond_MORE 002c25d0
-reason bcmDestroyOwnedResourceCallback 00201ad0
 role K_Clump_CreateMetricsDrawTask 001a7020
 witness LSC_Create 0055d2a0

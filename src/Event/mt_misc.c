@@ -651,7 +651,7 @@ u32 mtMiscPlayCue(s16 cueId)
 // FUN_003952a0
 
 
-void mtMiscAdxBgmMode3Noop(u32 arg0, u32 arg1)
+void mtMiscAdxBgmMode3Noop(u32 majorNo, u32 arg1)
 
 
 
@@ -665,7 +665,7 @@ void mtMiscAdxBgmMode3Noop(u32 arg0, u32 arg1)
 // FUN_003952b0
 
 
-s32 mtMiscAdxBgmMode1ReturnZero(s32 handle, s32 id)
+s32 mtMiscAdxBgmMode1ReturnZero(s32 majorNo, s32 id)
 
 
 

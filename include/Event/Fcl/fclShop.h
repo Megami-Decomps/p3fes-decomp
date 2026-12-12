@@ -122,7 +122,7 @@ typedef struct FclShopEffectWork
 {
     s32 result;     // 0x00
     u32 flags;      // 0x04
-    u32 unk_08;     // 0x08
+    u32 unused0008;     // 0x08
     u32 pad_0c;     // 0x0c
     NmContext* sub; // 0x10
 } FclShopEffectWork;
@@ -132,7 +132,7 @@ typedef struct FclShopEffectWorkB
 {
     s32 result;     // 0x00
     u32 flags;      // 0x04
-    u32 unk_08;     // 0x08
+    u32 unused0008;     // 0x08
     NmContext* sub; // 0x0c
 } FclShopEffectWorkB;
 
@@ -204,7 +204,7 @@ typedef struct FclShopTableWork
     s32 mode;        // 0x04. Shop mode the table row belongs to
     s32 phase;       // 0x08. 0 starts loading a step, 1 polls it
     u8 pad_0c[0x40]; // 0x0c
-    u32 unk_4c;      // 0x4c
+    u32 unused004c;      // 0x4c
     const FclShopLoadSchedule *schedule; // 0x50
     s32 step;        // 0x54. Current entry in the load schedule
 } FclShopTableWork;

@@ -54,11 +54,11 @@ K_FldUnit_ResetPcModelSlots 001cd8e0 right high honesty-1
 K_Support_CreateSupporterProcTask 001d9f10 right high honesty-1
 K_VPad_UpdateFieldEditorTask 001e1850 right high honesty-1
 K_VPad_UpdateCreateNpcListTask 001e4bc0 right medium honesty-1
-Vpad_BuildRotatedQuad 001e6af0 wrong low namerev1 -> BuildRotatedQuad (module unknown; not Vpad)
+K_BuildRotatedXzQuad 001e6af0 wrong low namerev1 -> BuildRotatedQuad (module unknown; not Vpad)
 effAfterGetSegmentLength 001e7e30 wrong medium namerev1 -> effAfterGetSegmentLength
 AfPackListAppend 001eefc0 right high honesty-1
 bcmIsFusionSpellMessagePending 00208010 unverifiable low honesty-1
-pscModelSetSpriteScale 0020d630 partly medium honesty-1
+pscModelSetAxisScale 0020d630 partly medium honesty-1
 bcmPanelDraw 0021f410 right high honesty-1
 sflCardDraw 00254b90 right high w3rev-social
 sflCardFinishNodeStreams 00254e10 right medium namerev1
@@ -108,11 +108,11 @@ btlCameraSetupActionGeometry 002a3e80 right medium honesty-1
 btlCameraUpdateStateSkillExecOne 002adc70 right high w1rev-ai
 btlCameraInitStateSkillExecRec 002adc80 right high honesty-1
 btlCameraUpdateStateSkillExecRec 002adcc0 right high w1rev-ai
-btlCameraNoOp 002b1050 wrong low namerev1 -> btlCameraUpdateStateAttackLong
+btlCameraUpdateStateAttackLong 002b1050 wrong low namerev1 -> btlCameraUpdateStateAttackLong
 btlFormationIsLoaded 002b9350 right high honesty-1
-btlFormationGetIndex 002b9370 wrong medium namerev1 -> btlFormationGetSideDuration
-btlFormationGetEntry 002b93c0 wrong medium namerev1 -> btlFormationGetBlockDuration
-btlFormationIsReady 002bad60 wrong medium namerev1 -> btlFormationUpdatePacket
+btlFormationGetSideLifetime 002b9370 wrong medium namerev1 -> btlFormationGetSideDuration
+btlFormationGetBlockDuration 002b93c0 wrong medium namerev1 -> btlFormationGetBlockDuration
+btlFormationUpdatePacket 002bad60 wrong medium namerev1 -> btlFormationUpdatePacket
 btlCond_FRLV_O 002c1590 right high honesty-1
 btlCond_FRCNT 002c1650 right high honesty-1
 btlCond_ENCNT 002c16a0 right high honesty-1
@@ -127,7 +127,7 @@ btlAICommandPickLvMin 002c3ce0 right high honesty-1
 btlAICommandScriptPickHpMin 002cc450 right high w1rev-ai
 btlAICommandScriptPickLowestHpEc 002ce4e0 right medium honesty-1
 btlTargetInit 002d1570 right high honesty-1
-btlTargetVectorDistance 002d1ed0 wrong low namerev1 -> btlTargetGetHorizontalDistance
+btlTargetGetHorizontalDistance 002d1ed0 wrong low namerev1 -> btlTargetGetHorizontalDistance
 btlTargetCommandCostPacketAddUnitRef 002d80f0 right high honesty-1
 btlReleaseSoundBank 002db980 right medium honesty-1
 btlSoundPlayBgm 002dcd30 right high honesty-1
@@ -495,7 +495,7 @@ itfPnlSetAssistSlot 003ab2a0 right high w5rev-itf
 itfPnlDrawAssist 003ab320 right high w5rev-itf
 itfPnlDrawPopup 003abb10 right high w5rev-itf
 itfPnlDrawNone 003ac230 right high w5rev-itf
-itfPnlNoop003ac590 003ac590 right high w5rev-itf
+itfPnlNoopBeforeDraw 003ac590 right high w5rev-itf
 itfMesCmdSetPalette 003ac5a0 right high w5rev-itf
 itfMesCmdInsertVariable 003ac600 right high w5rev-itf
 itfMesCmdEndMessage 003ac6c0 right high w5rev-itf
@@ -3855,9 +3855,9 @@ fabsf 0052e788 right high r5u-uicalpers
 floorf 0052e7a0 right high r5u-uicalpers
 sinf 0052e878 right high r5u-uicalpers
 tanf 0052e930 right high r5u-uicalpers
-bpRootIsStartBlocked 001fec30 wrong medium r5u-battle -> bpRootIsStartBlocked (retail 001fec30 is a bare forwarder (frame + jal 0021bb50) to a constant-0 stub (0021bb50 = daddu v0,0,0); its only caller btlMainUpdateStateUnitCreate runs `if)
+bpRootReturn0 001fec30 wrong medium r5u-battle -> bpRootReturn0 (retail 001fec30 is a bare forwarder (frame + jal 0021bb50) to a constant-0 stub (0021bb50 = daddu v0,0,0); its only caller btlMainUpdateStateUnitCreate runs `if)
 bpRootStartPanelDamageFlash 001feea0 wrong high r5u-battle -> bpRootStartPanelDamageFlash (forwarder to bppMainStartDamageFlash(pcId) -> bppPanelStartDamageFlash (retail 002338f0: timer = 0, flag 0x20 = damage flash/shake, see bppPanelStartDamageFlash); its only cal)
-bpResSetIntroMode 0021bb00 wrong medium r5u-battle -> bpResSetIntroMode (body stores value into BpResWork 0x6c under K_ASSERT(gBpResWork); only caller bpRootSetIntroMode passes its mode (also stored in BpRootWork.introMode); address-)
+bpResSetUnused006c 0021bb00 wrong medium r5u-battle -> bpResSetUnused006c (body stores value into BpResWork 0x6c under K_ASSERT(gBpResWork); only caller bpRootSetIntroMode passes its mode (also stored in BpRootWork.introMode); address-)
 bppPanelCancelStatusRefresh 002337b0 right medium r5u-battle
 bppPanelStartDamageFlash 002338f0 wrong high r5u-battle -> bppPanelStartDamageFlash (retail 002338f0 sets timer 0x844 to 0 and flags or 0x20; the panel update and draw read flag 0x20 as a 16-frame effect: dark red tint (50,0,0) for 10 frames the)
 brPersona00264f90 00264f90 wrong high r5u-battle -> brPersonaDestroy (stale hybrid alias of the same address that the source already calls brPersonaDestroy: K_ASSERT(sBrPersona), kwlnTaskDestroyWithHierarchy(work->task), clears op)
@@ -4092,8 +4092,8 @@ __dtoa_Bfree 00521620 right high r5u-battle
 __dtoa_multadd 00521650 right high r5u-battle
 __dtoa_s2b 00521758 right high r5u-battle
 brpSeqStartBirthPrompt 00273c70 provisional medium r5u-uicalpers
-bpRootIsStartBlocked 001fec30 provisional medium r5u-battle
-bpResSetIntroMode 0021bb00 provisional medium r5u-battle
+bpRootReturn0 001fec30 provisional medium r5u-battle
+bpResSetUnused006c 0021bb00 provisional medium r5u-battle
 K_SceneDraw_UpdateDrwTrnsFldObjPreCharTask 0019e1b0 right high r5uapply
 K_FldEvent_IsUnitInsideFldHit 001c7b30 right high r5uapply
 h_campStartRootMenuEntryTransitions 0011c550 right high r5uapply
@@ -4114,6 +4114,55 @@ btlScrCmd_ENCOUNT_FADE 0027d810 right high r5uapply
 bppMainStartDamageFlash 0020f9a0 right high r5uapply
 h_campStartItemFrameTransitions 0014ef60 right high r5uapply
 h_campStartItemFrameFadeOut 0014f320 right high r5uapply
+frFontSlotLoadResource 003af770 provisional medium r5s
+maestroBlobGetEntryEdgeUv 00260430 provisional medium r5s
+maestroBlobGetEntryWidth 00260900 provisional medium r5s
+maestroBlobGetEntryHeight 00260920 provisional medium r5s
+maestroBlobGetEntryRaster 00260940 provisional medium r5s
+H_SndCom_InitBankSlots 0010cac0 provisional medium r5s
+bpResSetUnused006c 0021bb00 provisional medium r5s
+bpResReturn0 0021bb50 provisional medium r5s
+bpRootReturn0 001fec30 provisional medium r5s
+AfPackNoop 001ee220 provisional medium r5s
+H_NoopOneArg 0035ac80 provisional medium r5s
+btlEfficacyGetResultIndexForEvent9 002d8ac0 provisional medium r5s
+evtMenuBeforeDeleteChildNoop 00362100 provisional medium r5s
+Y_StParts_SetIconUnused012c 004563c0 provisional medium r5s
+Y_StParts_SetIconUnused0130 004563d0 provisional medium r5s
+clndReturnZeroStub 00188660 provisional medium r5s
+itfMesBuildFrameCorners 003a8590 provisional medium r5s
+itfPnlNoopBeforeDraw 003ac590 provisional medium r5s
+sKwlnAmbientLightColor 006784c0 provisional medium r5s
+sKwlnPrimaryDirectionalLightColor 006784f0 provisional medium r5s
+sKwlnSecondaryDirectionalLightColor 00678500 provisional medium r5s
+sItfPnlChoiceFrameCorners 006a2080 provisional medium r5s
+sFrFontRasterPalettes 006a2130 provisional medium r5s
+sFrFontRasterSwizzleTable 006a28f0 provisional medium r5s
+gItfMesNameTable6 00959870 provisional medium r5s
+gItfMesNameTable7 00958bf0 provisional medium r5s
+gItfMesByteTable9 00959eb0 provisional medium r5s
+gCampComuPortraitMessageIds 005d72ac provisional medium r5s
+sPsModelLightRotationDefault 006a4240 provisional medium r5s
+gFclShopStageRowCount 007cd8dc provisional medium r5s
+gFclShopSlotRowCount 007cd8e4 provisional medium r5s
+sSflCardDrawFrameOriginInit 0068eab0 provisional medium r5s
+gFclShopStageRows 007cd8d8 provisional medium r5s
+gFclShopSlotRows 007cd8e0 provisional medium r5s
+sItfPnlTintScaleDark 006a1ea0 provisional medium r5s
+sItfPnlTintScaleBright 006a1eb0 provisional medium r5s
+sFclShopTradeOfferConfig 006ad4a0 provisional medium r5s
+gComuLinkPairNames 006a38e8 provisional medium r5s
+btlVoiceUpdatePerEfect2Packet 002e3b20 right medium r5srev
+btlActionFindByCharIdAndStatus 002c0e30 right medium r5srev
+btlAICommandAnySideUnitMatches 002c1080 right medium r5srev
+effMiscMatrixToQuatVU 00329ed0 right medium r5srev
+gcPoseSetRandomPositionParams 0024f210 provisional medium r5s
+gcPoseSetRandomPositionScale 0024f2c0 provisional medium r5s
+gcPoseSetRandomPositionMode 0024fd20 provisional medium r5s
+gcPoseSetCompositePositionMode 0024fd40 provisional medium r5s
+gcPoseSetTranslationPositionMode 0024fd80 provisional medium r5s
+gcPoseSetCompositeRotationMode 0024fdc0 provisional medium r5s
+gcPoseSetRandomRotationMode 0024fe20 provisional medium r5s
 gYSmapStairsFound 007ce6c4 right high runev1
 h_campComuDrawDetailShadeTriangle 00139dc0 right high runev1
 datGetDaysSinceSocialLinkMet 0016e850 right high runev1
@@ -4180,3 +4229,4 @@ fclShopBgDrawAntiqueFusionConfirmLowerFlourish 00414950 right high runev1
 fclShopBgDrawAntiqueFusionShadedPanels 00415650 right high runev1
 fclCmbEffMeshSetColor 0041bf10 right high runev1
 Y_StParts_UpdateEneThinkOpenField 00454110 right high runev1
+gcPoseSampleRandomRotation 0024ff10 provisional medium r5s

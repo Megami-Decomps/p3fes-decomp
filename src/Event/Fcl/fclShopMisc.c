@@ -200,11 +200,12 @@ FclShopPersonaSkill *gFclShopPersonaSkills;
 s32 gFclShopPersonaSkillCount;
 FclShopSlot *gFclShopSlots;
 FclShopItemKey *gFclShopItemKeys;
-FclShopSlotRow *psGpffffabf0;
+// Provisional name: 'Slot' is the row struct's name FclShopSlotRow
+FclShopSlotRow *gFclShopSlotRows;
 FclShopKeyRule *gFclShopKeyRules;
 u32 gFclShopItemKeyCount;
 u32 gFclShopKeyRuleCount;
-u32 uGpffffabf4;
+u32 gFclShopSlotRowCount;
 /* FUSION_EXACT_PROTOS */
 extern float sinf(float);
 extern float cosf(float);
@@ -1933,7 +1934,8 @@ typedef struct {
   FclShopOfferList *entries;
   s32 entryCount;
 } FclShopStockConfig;
-extern FclShopStockConfig PTR_DAT_006ad4a0;
+// Provisional name: rows not decoded; TradeOffer is the callers' naming
+extern FclShopStockConfig sFclShopTradeOfferConfig;
 /* Retail keeps this format as a four-byte writable small-data object. */
 static char sFclStockCountFormat[4] = "%d";
 float gFclShopDimAlphaScale;
@@ -7681,7 +7683,7 @@ u32 fclShopRefreshOfferRows(FclShopListOwner *owner)
 #pragma pop
 
 /* Create the TRADE offer list (card or item trades) of the antique shop.
- * Creates the list (mode -2 for the default offer table, -3 for the alternate one at PTR_DAT_006ad4a0) of the antique
+ * Creates the list (mode -2 for the default offer table, -3 for the alternate one at sFclShopTradeOfferConfig) of the antique
  * shop's trade offers via fclShopAddOfferRows, adding the social link tier offers up to the link level. */
 // FUN_003FEF30
 NmContext *fclShopCreateTradeList(s32 title, s32 alt)
@@ -7694,7 +7696,7 @@ NmContext *fclShopCreateTradeList(s32 title, s32 alt)
     owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     work = nmContextManager(owner)->work;
     work->shopMode = title;
-    config = &PTR_DAT_006ad4a0;
+    config = &sFclShopTradeOfferConfig;
     if (alt == 0) {
         work->listKind = -2;
         offers = &config->defaultOffers;
@@ -7759,7 +7761,7 @@ NmContext *fclShopCreateTradeSnapshotList(s32 title, s32 alt)
     fclShopSetOfferFlags(date.offerFlags);
     owner = nmCmdListCreate(0, 0x58, 5, 0x1a);
     work = nmContextManager(owner)->work;
-    config = &PTR_DAT_006ad4a0;
+    config = &sFclShopTradeOfferConfig;
     if (alt == 0) {
         work->listKind = -2;
         offers = &config->defaultOffers;
@@ -8920,9 +8922,9 @@ FclShopStageRow *fclShopFindStageRow(DatPersonaWork *persona)
     u32 count;
 
     K_ASSERT(persona != 0, 0x1ada);
-    row = (FclShopStageRow *)pbGpffffabe8;
+    row = (FclShopStageRow *)gFclShopStageRows;
     index = 0;
-    count = uGpffffabec;
+    count = gFclShopStageRowCount;
     while (index < count) {
         key = persona->level;
         if (row->lo <= key && row->hi >= key) {
@@ -8938,9 +8940,9 @@ FclShopStageRow *fclShopFindStageRow(DatPersonaWork *persona)
 // FUN_00401D90
 FclShopSlotRow *fclShopFindPersonaRow(DatPersonaWork *persona)
 {
-    FclShopSlotRow *row = psGpffffabf0;
+    FclShopSlotRow *row = gFclShopSlotRows;
     u32 i = 0;
-    u32 count = uGpffffabf4;
+    u32 count = gFclShopSlotRowCount;
 
     while (i < count) {
         if (row->slot == persona->id) {

@@ -151,7 +151,7 @@ void* K_Scene_GetResAmbLightColor(u16 resTypeId);
 void* K_Scene_GetResDirLightMat(u16 resTypeId);
 void K_Scene_SetFieldColorScale(const RwRGBAReal* color);
 
-extern char DAT_006935c0[];
+extern char sBtlRevivalMessageBmd[];
 
 DatUnit* FUN_0016cd60(s16 pcId);
 void bpRootStartIntroEffect();
@@ -480,7 +480,7 @@ u32 btlMainUpdateStateUnitCreate(BtlStateWork* work)
     /* Retail's view in this function (config/retail_view_allowlist.txt): the count is read unmasked (jal then bnez v0 at 0029bc58, 0029bca8, 0029bcf8). */
     extern s32 datCalcCountEquipmentWithEffect();
 
-    if (btlPacketCount() == 0 && bpRootIsStartBlocked() == 0) {
+    if (btlPacketCount() == 0 && bpRootReturn0() == 0) {
         btlSoundPlayBgm();
         if (bpRootIsAnyTutorialPending() == 0 && btlTargetCanToggleRush() == 1) {
             gBtl->flags |= 0x4000;
@@ -849,7 +849,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     BtlPacket* packet;
     BtlAction* action;
     action = gBtl->actionList.head;
-    nmMesWindowOpenCurrent(DAT_006935c0);
+    nmMesWindowOpenCurrent(sBtlRevivalMessageBmd);
     nmMesWindowRequestCurrentMessage(1);
     nmMesWindowSetCurrentDefaultChoice(0);
     nmMesWindowQueueCurrentChoice(0);

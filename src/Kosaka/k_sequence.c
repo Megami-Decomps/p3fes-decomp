@@ -39,7 +39,7 @@ typedef struct FldrcCloneRecord
 
 
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
-                        u16 entryId, s16 param5, s16 altMinorId, u32 flags,
+                        u16 entryId, s16 fieldVariant, s16 altMinorId, u32 flags,
                         u8 minRooms, u8 maxRooms, s16 teleportChance,
                         s32 eventId, s32 variantId, s32 subVariantId, s32 useAllocatedTables);
 

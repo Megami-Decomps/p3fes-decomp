@@ -134,8 +134,8 @@ void Comu_LoadTableBinFile(void)
     gComuTable.outings.randomBCount = gComuTable.size[0x66] / 5;
     gComuTable.blackouts = (ComuSasoiBlackout*)gComuTable.data[0x68];
     gComuTable.blackoutCount = gComuTable.size[0x68] / 5;
-    gComuTable.unk_630.data = gComuTable.data[0x69];
-    gComuTable.unk_630.count = gComuTable.size[0x69] / 3;
+    gComuTable.unused0630.data = gComuTable.data[0x69];
+    gComuTable.unused0630.count = gComuTable.size[0x69] / 3;
     gComuTable.sasoi.entries = (ComuSasoiEntry*)gComuTable.data[0x72];
     gComuTable.sasoi.entryCount = gComuTable.size[0x72] / 24;
     gComuTable.sasoi.pairs = (ComuSasoiPair*)gComuTable.data[0x73];
@@ -147,7 +147,7 @@ void Comu_LoadTableBinFile(void)
     gComuTable.requirements = (ComuRequirementRow*)gComuTable.data[0x75];
     gComuTable.requirementCount = gComuTable.size[0x75] / 2;
     gComuTable.promptsKind3 = (ComuSasoiPrompt*)gComuTable.data[0x77];
-    gComuTable.unk_68c = gComuTable.data[0x7f];
+    gComuTable.unused068c = gComuTable.data[0x7f];
     gComuTable.linkFlags = gComuTable.data[0x7e];
     gComuTable.promptsKind4 = (ComuSasoiPrompt*)gComuTable.data[0x78];
     gComuTable.promptsKind6 = (ComuSasoiPrompt*)gComuTable.data[0x79];
@@ -159,7 +159,7 @@ void Comu_LoadTableBinFile(void)
     gComuTable.classEvents = (ComuClassEvent*)gComuTable.data[0x7d];
     gComuTable.classEventCount = gComuTable.size[0x7d] / 12;
     gComuTable.dayEvents = (ComuDayEvent*)gComuTable.data[0x7c];
-    gComuTable.unk_670 = gComuTable.data[0x81];
+    gComuTable.unused0670 = gComuTable.data[0x81];
     gComuTable.rules = (ComuSasoiRule*)gComuTable.data[0x83];
     gComuTable.ruleCount = gComuTable.size[0x83] / 12;
     gComuTable.gifts = (u16 (*)[4])gComuTable.data[0x84];

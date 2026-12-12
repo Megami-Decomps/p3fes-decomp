@@ -118,18 +118,18 @@ void h_campPersonaDispCtlSetAlpha(KwlnTask *task, u32 mode);
 u32 h_campPersonaDispCtlGetTint(KwlnTask *task);
 void h_campPersonaDispCtlSetPersona(KwlnTask *task, u32 personaId, u32 tint);
 
-extern u32 gp0xffffaa08;
+#include "Event/Fcl/fclTrace.h"
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern char DAT_006a3e18[];
 extern void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant);
 extern void H_Chrdsp_SetDrawMiddleLayer(s16 slot, u32 enable);
 extern void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable);
 extern char sBankNoFmt[]; /* BankNo:%d\n */
 
-extern RtQuat DAT_006a4240;
+// Provisional name: 'light': read from the use in the PS model render
+extern RtQuat sPsModelLightRotationDefault;
 static const RwV3d sFclMiscAssistAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
 static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one fclMiscShowMessage drives). */
@@ -222,19 +222,19 @@ u32 fclMiscUpdateSlotLoads(FclAssistManager* work)
     pending = node->obj;
     if (pending->sprite == 0) {
       if (pending->index == 0) {
-        sprintf(name,DAT_006a3e18 + 0xc8);
+        sprintf(name,"facility/i_jmes01.spr");
       } else {
         loaded = FUN_0017d800();
         if (loaded != 0) {
         if (pending->index == 1) {
-          sprintf(name,DAT_006a3e18 + 0xe8,pending->index);
+          sprintf(name,"facility/i_jmes_b03.spr",pending->index);
         } else if (pending->index == 9) {
-          sprintf(name,DAT_006a3e18 + 0x108,pending->index);
+          sprintf(name,"facility/AGS_i_jmes_b%02d.spr",pending->index);
         } else {
-          sprintf(name,DAT_006a3e18 + 0x128,pending->index);
+          sprintf(name,"facility/i_jmes_b%02d.spr",pending->index);
         }
         } else {
-          sprintf(name,DAT_006a3e18 + 0x128,pending->index);
+          sprintf(name,"facility/i_jmes_b%02d.spr",pending->index);
         }
       }
       pending->sprite = campD8LoadSpritePack(name);
@@ -809,7 +809,7 @@ KwlnTask *psStatusStart(KwlnTask *parent, s32 facility, u16 width, u16 height)
     FUN_00194b20(task, "psStatusDrawLow", 0x1070, psStatusUpdateDrawLowTask, 0, work);
     FUN_00194b20(task, "psStatusDrawHigh", 0x18aa, psStatusUpdateDrawHighTask, 0, work);
     work->drawHandle = h_campPersonaCreateDispCtlDrawTask(task, 0x1488, 0.0f, 0, -1);
-    printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x67c);
+    printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x67c);
     printf("psStatusStart\n");
     H_Dbprt_FmtLog("psStatusStart\n");
     return task;
@@ -884,8 +884,8 @@ void psStatusSetStateON(KwlnTask* task, u32 flags)
 
     work = kwlnTaskGetWorkData(task);
     work->flags |= flags;
-    message = (char *)&gp0xffffaa08;
-    source = DAT_006a3e18;
+    message = (char *)&gTraceLineFormat;
+    source = gFclMiscSourceFile;
     printf(message, source, 0x6b3);
     printf("psStatusSetStateON %d\n", flags);
     H_Dbprt_FmtLog("psStatusSetStateON %d\n", flags);
@@ -899,8 +899,8 @@ void psStatusSetStateOFF(KwlnTask* task, u32 flags)
 
     work = kwlnTaskGetWorkData(task);
     work->flags &= ~flags;
-    message = (char *)&gp0xffffaa08;
-    source = DAT_006a3e18;
+    message = (char *)&gTraceLineFormat;
+    source = gFclMiscSourceFile;
     printf(message, source, 0x6b9);
     printf("psStatusSetStateOFF %d\n", flags);
     H_Dbprt_FmtLog("psStatusSetStateOFF %d\n", flags);
@@ -995,11 +995,11 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
   u32 size;
 
   archive = work->archive;
-  printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x718);
+  printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x718);
   printf("psStatusSpriteInit 0\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 0\n");
   h_perefect2ClearCampResources();
-  printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x71a);
+  printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x71a);
   printf("psStatusSpriteInit 1\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 1\n");
   data = H_Cdvd_ArchiveGetFile(archive, PSS_PAK_MAIN03, &size);
@@ -1033,7 +1033,7 @@ void psStatusSpriteInit(FclMiscScreenWork* work)
     work->spriteC = spriteSet;
     break;
   }
-  printf((char*)&gp0xffffaa08, DAT_006a3e18, 0x730);
+  printf((char*)&gTraceLineFormat, gFclMiscSourceFile, 0x730);
   printf("psStatusSpriteInit 2\n");
   H_Dbprt_FmtLog("psStatusSpriteInit 2\n");
 }
@@ -1048,14 +1048,14 @@ u32 psStatusUpdateTask(KwlnTask *task)
     switch (work->state) {
     case 1:
         work->state = 2;
-        printf((char *)&gp0xffffaa08, DAT_006a3e18, 0x73d);
+        printf((char *)&gTraceLineFormat, gFclMiscSourceFile, 0x73d);
         printf("psStatusCalc START\n");
         H_Dbprt_FmtLog("psStatusCalc START\n");
         /* fall through */
     case 2:
         work->state = 3;
         work->archive = H_Cdvd_Request(work->package, 1);
-        printf((char *)&gp0xffffaa08, DAT_006a3e18, 0x741);
+        printf((char *)&gTraceLineFormat, gFclMiscSourceFile, 0x741);
         {
             const char *format = "psStatusCalc LOAD %s %x\n";
             const char *path = work->package;
@@ -1074,7 +1074,7 @@ u32 psStatusUpdateTask(KwlnTask *task)
             psStatusSpriteInit(work);
             work->state = 4;
             work->flags |= 0x20;
-            printf((char *)&gp0xffffaa08, DAT_006a3e18, 0x747);
+            printf((char *)&gTraceLineFormat, gFclMiscSourceFile, 0x747);
             printf("psStatusCalc LOAD_SYNC\n");
             H_Dbprt_FmtLog("psStatusCalc LOAD_SYNC\n");
         }
@@ -1638,7 +1638,7 @@ u32 psModelSetPersona(KwlnTask* task, u16 personaId)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0x9e2);
+        K_Assert(gFclMiscSourceFile, 0x9e2);
     }
     if (work->personaId == personaId) {
         work->pendingPersonaId = 0;
@@ -1674,7 +1674,7 @@ u32 psModelIsReady(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa01);
+        K_Assert(gFclMiscSourceFile, 0xa01);
     }
     return work->flags & 1;
 }
@@ -1688,7 +1688,7 @@ u32 psModelStartAnim(KwlnTask* task, u32 animId, u32 blendFrames, u32 flags)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa08);
+        K_Assert(gFclMiscSourceFile, 0xa08);
     }
     if ((work->flags & 1) == 0) {
         result = 0;
@@ -1705,7 +1705,7 @@ u8 psModelIsAnimEnded(KwlnTask* task)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa10);
+        K_Assert(gFclMiscSourceFile, 0xa10);
     }
     if ((work->flags & 1) == 0) {
         result = 1;
@@ -1721,7 +1721,7 @@ void psModelAddFlags(KwlnTask* task, s32 flags)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa18);
+        K_Assert(gFclMiscSourceFile, 0xa18);
     }
     work->flags |= flags << 0x10;
 }
@@ -1732,7 +1732,7 @@ void psModelClearFlags(KwlnTask* task, s32 flags)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa1e);
+        K_Assert(gFclMiscSourceFile, 0xa1e);
     }
     work->flags &= ~(flags << 0x10);
 }
@@ -1743,7 +1743,7 @@ void psModelSetPlacementGroup(KwlnTask* task, u16 value)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa26);
+        K_Assert(gFclMiscSourceFile, 0xa26);
     }
     work->placementGroup = value;
 }
@@ -1754,7 +1754,7 @@ void psModelFadeColor(KwlnTask* task, RwRGBA* color, s32 frames)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa51);
+        K_Assert(gFclMiscSourceFile, 0xa51);
     }
     if (frames == 0) {
         work->colorFade.start = *color;
@@ -1774,7 +1774,7 @@ void psModelFadeAmbientLight(KwlnTask* task, RwRGBAReal* value, s32 frames)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa61);
+        K_Assert(gFclMiscSourceFile, 0xa61);
     }
     if (frames == 0) {
         work->ambientFade.start = *value;
@@ -1794,7 +1794,7 @@ void psModelFadeDirectionalLight(KwlnTask* task, RwRGBAReal* value, s32 frames)
 
     work = kwlnTaskGetWorkData(task);
     if (work == NULL) {
-        K_Assert(DAT_006a3e18, 0xa77);
+        K_Assert(gFclMiscSourceFile, 0xa77);
     }
     if (frames == 0) {
         work->directionalFade.start = *value;
@@ -1930,7 +1930,7 @@ s32 psModelRender(FclMiscEffectWork *work)
     directionalColor = kwlnGetDirectionalLight()->color;
     cameraOffset = kwlnGetMainCamera()->viewOffset;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
-    quat = DAT_006a4240;
+    quat = sPsModelLightRotationDefault;
     axis = sFclMiscAssistAxis;
     {
         RwV3d offset = {0};
@@ -1973,7 +1973,7 @@ s32 psModelRender(FclMiscEffectWork *work)
             mdlDraw(work->handle);
             RwCameraEndUpdate(kwlnGetMainCamera());
         } else {
-            K_Assert(DAT_006a3e18, 0xb2d);
+            K_Assert(gFclMiscSourceFile, 0xb2d);
         }
         K_View_SetFov(kwlnGetMainCamera(), fov);
         RpLightSetColor(kwlnGetAmbientLight(), &ambientColor);

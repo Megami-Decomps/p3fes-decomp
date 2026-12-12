@@ -257,7 +257,7 @@ extern void sflCameraSetPositionPose(void *node, void *pose);
 extern void sflCameraSetTargetPose(void *node, void *pose);
 extern void sflCameraSetCamera(void *camera);
 extern void sflCameraActivateNode(s32 id);
-extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetAxisScale(void *work, const f32 *value);
 extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16 personaId);

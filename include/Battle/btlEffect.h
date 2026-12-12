@@ -164,7 +164,7 @@ void btlEffectReleaseNode(BtlEffectNode* node);
 /* The crossfade slot every battle caller starts (btlEffectCreateCrossfadePacket(mode) -> mdlEffectStartCrossfade(slot)). */
 #define BTL_CROSSFADE_SLOT 8
 BtlPacket* btlEffectCreateCrossfadePacket(u16 mode);
-BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* arg2);
+BtlPacket* btlFormationDispatchPacketNew(BtlUnit* first, BtlUnit* second, BtlUnit* third);
 void btlEffectReleaseAllNodes(void);
 void btlEffectReleaseFormationSlots(void);
 BtlEffectPool* btlEffectAllocPool(void);
@@ -347,7 +347,7 @@ BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
 // Bit per unit genus among the selection's candidate actions
 u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);
 
-void btlUnitResourceClearFlag(BtlEffectPool* pool);
+void btlEffectPoolClearFlag200(BtlEffectPool* pool);
 
 u32 btlCond_MYHANSYA(BtlAction* action, u32 slot);
 

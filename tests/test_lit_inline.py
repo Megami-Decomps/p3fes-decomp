@@ -31,6 +31,14 @@ class GpNameTests(unittest.TestCase):
         self.assertEqual(L.plan(text, "src/not_a_real_unit.c"), [])
 
 
+class BinaryObjectTests(unittest.TestCase):
+    def test_an_object_that_starts_with_a_control_byte_is_not_a_string(self):
+        # 0x6935c0 is a 0x127-byte BMD message file (07 00 00 00 | size | "MSG1" ...): its first bytes read as the one-byte text "\007"
+        text = "extern char DAT_006935c0[];\nvoid f(void) { nmMesWindowOpenCurrent(DAT_006935c0); }\n"
+        self.assertEqual(L.read_string(0x6935C0), b"\x07")
+        self.assertEqual(L.plan(text, "src/not_a_real_unit.c"), [])
+
+
 class UnityTests(unittest.TestCase):
     """A unity declares a string in the unit's file and uses it in a part (docs/tu_split.md)."""
 

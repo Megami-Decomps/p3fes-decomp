@@ -1032,12 +1032,12 @@ void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
     s32 temp_4;
     s32 temp_4_2;
     u32 index;
-    s32 var_16;
+    s32 column;
     s32 var_16_2;
-    s32 var_17;
+    s32 row;
     s32 var_17_2;
-    s32 var_18;
-    s32 var_19;
+    s32 stripColumn;
+    s32 vertexIndex;
     OpTitleMeshArgs args;
 
     args.mesh = mesh;
@@ -1046,21 +1046,21 @@ void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
     switch (temp_4)
     {
     case 0:
-        for (var_17 = 0; var_17 < mesh->height + 1; var_17++)
+        for (row = 0; row < mesh->height + 1; row++)
         {
-            for (var_16 = 0; var_16 < mesh->width + 1; var_16++)
+            for (column = 0; column < mesh->width + 1; column++)
             {
                 temp_4_2 = mesh->width + 1;
-                index = (u32)(var_16 + temp_4_2 * var_17);
-                args.u = (f32)var_16 / (f32)mesh->width;
-                args.v = (f32)var_17 / (f32)mesh->height;
+                index = (u32)(column + temp_4_2 * row);
+                args.u = (f32)column / (f32)mesh->width;
+                args.v = (f32)row / (f32)mesh->height;
                 args.index = index;
                 callback->function(&args);
             }
         }
         return;
     case 1:
-        var_19 = 0;
+        vertexIndex = 0;
         for (var_17_2 = 0; var_17_2 < mesh->height + 1; var_17_2++)
         {
             temp_22 = ~var_17_2 & 1;
@@ -1072,31 +1072,31 @@ void opTitle00269a10(OpTitleMesh* mesh, OpTitleMeshCallback* callback)
             {
                 var_16_2 = mesh->width + 1;
             }
-            for (var_18 = 0; var_18 < var_16_2; var_18++, var_19++)
+            for (stripColumn = 0; stripColumn < var_16_2; stripColumn++, vertexIndex++)
             {
                 if (temp_22 != 0)
                 {
-                    if (var_18 == 0)
+                    if (stripColumn == 0)
                     {
                         var_f0 = 0.0f;
                     }
-                    else if (var_18 == var_16_2 - 1)
+                    else if (stripColumn == var_16_2 - 1)
                     {
                         var_f0 = 1.0f;
                     }
                     else
                     {
-                        var_f0 = 1.0f / (f32)mesh->width * (f32)(var_18 - 1) +
+                        var_f0 = 1.0f / (f32)mesh->width * (f32)(stripColumn - 1) +
                             1.0f / (f32)mesh->width / 2.0f;
                     }
                 }
                 else
                 {
-                    var_f0 = (f32)var_18 / (f32)mesh->width;
+                    var_f0 = (f32)stripColumn / (f32)mesh->width;
                 }
                 args.u = var_f0;
                 args.v = (f32)var_17_2 / (f32)mesh->height;
-                args.index = (u32)var_19;
+                args.index = (u32)vertexIndex;
                 callback->function(&args);
             }
         }

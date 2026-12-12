@@ -26,6 +26,20 @@ class NameShapeTests(unittest.TestCase):
         for name in ("btlMainUpdate", "gBtl", "H_Cdvd_Read", "bpRoot001ff350", "kwlnTaskCreate"):
             self.assertFalse(R.is_placeholder(name), name)
 
+    def test_every_gp_spelling_prefix_the_tree_uses_is_a_placeholder(self):
+        # the type letters of the gp-relative names of the decompiler: i u f s (gate 593) and the pointer / byte / long / char forms found in the tree
+        for name in ("iGpffffb668", "uGpffffabec", "fGpffffb6c4", "sGpffffb5f4", "pbGpffffabe8", "psGpffffabf0", "puGpffffb6bc", "pcGpffffbbac", "piGpffffbd00",
+                     "bGpffffbe04", "lGpffffbd30", "cGpffffbca8", "uGpffffabf4_alias"):
+            self.assertTrue(R.is_placeholder(name), name)
+            self.assertFalse(R.is_addr_named(name), name)
+        # a name that merely contains Gp / gp is not one: the hex run must be the whole rest of the name
+        for name in ("gpuState", "GpioBase", "bGpuMode", "pGpioInit", "H_Gp1", "sceGpuInit"):
+            self.assertFalse(R.is_placeholder(name), name)
+        # the rule of gate 593 (kept for --migrate-census) is a subset of the rule now
+        old = [n for n in ("iGpffffb668", "uGpffffabec", "fGpffffb6c4", "sGpffffb5f4", "gp0xffffaa08") if any(rx.match(n) for rx in R.PLACEHOLDER_GATE593)]
+        self.assertEqual(len(old), 5)
+        self.assertFalse(any(rx.match("pbGpffffabe8") for rx in R.PLACEHOLDER_GATE593))
+
     def test_address_suffixed_names(self):
         self.assertTrue(R.is_addr_named("bpRoot001ff350"))
         self.assertTrue(R.is_addr_named("fclCombine003cf160"))

@@ -38,9 +38,9 @@ void sflCardShuffleCards(void);
 void sflCardReleaseStreams(void);
 extern void gcResReleasePersonaCardTexture(u16 personaId);
 extern void func_0024f410(void *);
-extern void func_0024ff10(void *);
 extern f32 pscModelPanelScale(void *value, f32 scale);
-extern u64 DAT_0068eab0[];
+// Provisional name: 'origin' = the member name; the value looks like an up axis
+extern u64 sSflCardDrawFrameOriginInit[];
 extern f32 DAT_0068eab8[];
 
 extern void func_00209f00(void* panel);
@@ -48,20 +48,13 @@ extern void func_0020a800(void*);
 extern void func_0020ab30(void*);
 extern void pscModelSetPersonaSpriteId(void* work, u16 value);
 extern void pscModelSetSuitSpriteId(void* work, u32 a, u32 b);
-extern void pscModelSetSpriteScale(void* work, const f32* value);
+extern void pscModelSetAxisScale(void* work, const f32* value);
 extern void pscModelSetSpritePosition(void* work, const f32* value);
 extern void pscModelSetPersonaSpriteLocked(void* work);
 extern void pscModelSetPersonaSpriteRange(void* work);
 extern void* func_0020e710(u32);
 extern void gcPoseRegister(void* node);
-extern void func_0024f210(void*, f32, u32, f32);
-extern void func_0024fd20(void*);
-extern void func_0024fd40(void*);
-extern void func_0024fd80(void* pose);
-extern void func_0024fdc0(void*);
-extern void func_0024fe20(void*);
 extern void func_002503f0(void*, u32, void*);
-extern void func_00250be0(void*, u32, void*);
 extern void FUN_004bdde0(f32, RtQuat*, const f32*, u32);
 
 
@@ -79,7 +72,6 @@ SflCardNode* sflCardFindFreeNode(void);
 typedef struct RtQuat RtQuat;
 #define BP_TEX_GLOBAL gSflCard
 extern void gcResRequestPersonaCardTexture(u16 value);
-extern void func_0024f2c0(void* state, f32 value);
 extern void gcPoseGetPosition(void* state, void* value);
 extern void func_00250cf0(void* pose, void* target, f32 startAngle, f32 endAngle, s32 frames);
 extern void func_0020cc80(void* panel, u8* color);
@@ -98,8 +90,6 @@ extern f32 sqrtf(f32 value);
 #define BCM_2AE_QUAD(...) (*pQuad)(__VA_ARGS__)
 #undef BCM_2AE_STATE
 #undef BCM_2AE_QUAD
-extern u8* DAT_007ce308;
-#define BP_PANEL_GLOBAL DAT_007ce308
 #include "Main/Social/sfl_script.h"
 #include "h_pad.h"
 void sflScriptClearWork(void);
@@ -450,7 +440,7 @@ void sflCardUpdate(void)
                     work->timer++;
                     fade = (f32)work->timer / 10.0f;
                     node = sflCardFindNodeByIndex(work->selectedIndex);
-                    func_0024f2c0(&node->posRandom, 1.0f - fade);
+                    gcPoseSetRandomPositionScale(&node->posRandom, 1.0f - fade);
                     gcPoseSetRandomRotationScale(&node->rotRandom, 1.0f - fade);
                     gcPoseMarkDirty(&node->posSum);
                     gcPoseUpdate(&node->posSum);
@@ -532,7 +522,7 @@ void sflCardUpdate(void)
                     node->alpha = 256;
                     sflCardBuildFixedPosition(&position.x, &node->panel);
                     gcPoseSetPosition(&node->posTarget, &position);
-                    func_0024f2c0(&node->posRandom, 0.0f);
+                    gcPoseSetRandomPositionScale(&node->posRandom, 0.0f);
                     gcPoseSetRandomRotationScale(&node->rotRandom, 0.0f);
                 }
                 node = sflCardFindNodeByIndex(work->selectedIndex);
@@ -1561,7 +1551,7 @@ void sflCardUpdateNode(SflCardNode* node)
             for (; i < childCount; i++)
             {
                 child = leaves[i];
-                func_0024f2c0(&child->posRandom, ratio);
+                gcPoseSetRandomPositionScale(&child->posRandom, ratio);
                 gcPoseSetRandomRotationScale(&child->rotRandom, ratio);
                 gcPoseMarkDirty(&child->posSum);
                 gcPoseUpdate(&child->posSum);
@@ -1571,7 +1561,7 @@ void sflCardUpdateNode(SflCardNode* node)
             break;
         case 1:
             ratio = (f32)node->animTimer / (f32)node->animDuration;
-            func_0024f2c0(&node->posRandom, ratio);
+            gcPoseSetRandomPositionScale(&node->posRandom, ratio);
             gcPoseSetRandomRotationScale(&node->rotRandom, ratio);
             gcPoseMarkDirty(&node->posSum);
             gcPoseUpdate(&node->posSum);
@@ -2308,7 +2298,7 @@ void sflCardInitNodePose(SflCardNode *node)
     f32 originZ;
 
 
-    originPair = DAT_0068eab0[0];
+    originPair = sSflCardDrawFrameOriginInit[0];
     originZ = DAT_0068eab8[0];
     *(u64 *)local.origin = originPair;
     local.origin[2] = originZ;
@@ -2345,7 +2335,7 @@ void sflCardInitNodePose(SflCardNode *node)
         local.scale[0] = 10.0f;
         local.scale[1] = 10.0f;
         local.scale[2] = 10.0f;
-        pscModelSetSpriteScale(&node->panel, local.scale);
+        pscModelSetAxisScale(&node->panel, local.scale);
 
         K_ASSERT(gSflCard != NULL, 0xbc);
         count = 0;
@@ -2373,15 +2363,15 @@ void sflCardInitNodePose(SflCardNode *node)
         pscModelSetSpriteMesh(&node->panel, &node->tileMesh);
     }
 
-    func_0024fd80(&node->posTarget);
+    gcPoseSetTranslationPositionMode(&node->posTarget);
     gcPoseSetPosition(&node->posTarget, local.rect);
     gcPoseRegister(&node->posTarget);
     gcPoseStart(&node->posTarget);
-    func_0024fd20(&node->posRandom);
-    func_0024f210(&node->posRandom, 3.0f, 0x3c, 6.0f);
+    gcPoseSetRandomPositionMode(&node->posRandom);
+    gcPoseSetRandomPositionParams(&node->posRandom, 3.0f, 0x3c, 6.0f);
     gcPoseRegister(&node->posRandom);
     gcPoseStart(&node->posRandom);
-    func_0024fd40(&node->posSum);
+    gcPoseSetCompositePositionMode(&node->posSum);
     func_002503f0(&node->posSum, 0, &node->posTarget);
     func_002503f0(&node->posSum, 1, &node->posRandom);
     gcPoseRegister(&node->posSum);
@@ -2391,14 +2381,14 @@ void sflCardInitNodePose(SflCardNode *node)
     gcPoseSetRotation(&node->rotMotion, &local.transformed);
     gcPoseRegister(&node->rotMotion);
     gcPoseStart(&node->rotMotion);
-    func_0024fe20(&node->rotRandom);
+    gcPoseSetRandomRotationMode(&node->rotRandom);
     gcPoseRegister(&node->rotRandom);
     gcPoseStart(&node->rotRandom);
-    func_0024fdc0(&node->rotSum);
+    gcPoseSetCompositeRotationMode(&node->rotSum);
     gcPoseRegister(&node->rotSum);
     gcPoseStart(&node->rotSum);
-    func_00250be0(&node->rotSum, 0, &node->rotMotion);
-    func_00250be0(&node->rotSum, 1, &node->rotRandom);
+    gcPoseSetCompositeRotationSource(&node->rotSum, 0, &node->rotMotion);
+    gcPoseSetCompositeRotationSource(&node->rotSum, 1, &node->rotRandom);
     if ((node->flags & 0x80) != 0)
     {
         node->effectHandle = mdlEffectCreateFromResource(func_0020e710(0));
@@ -2546,8 +2536,8 @@ void sflCardShuffleCards(void)
         gcPoseSetPosition(&targetNode->posTarget, &transformed);
         gcPoseStopMotion(&targetNode->rotMotion);
         func_0024f410(&targetNode->posRandom);
-        func_0024ff10(&targetNode->rotRandom);
-        func_0024f2c0(&targetNode->posRandom, 1.0f);
+        gcPoseSampleRandomRotation(&targetNode->rotRandom);
+        gcPoseSetRandomPositionScale(&targetNode->posRandom, 1.0f);
         gcPoseSetRandomRotationScale(&targetNode->rotRandom, 1.0f);
     }
 }

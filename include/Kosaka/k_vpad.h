@@ -57,7 +57,7 @@ KwlnTask* K_VPad_CreateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* md
 KwlnTask* K_VPad_CreateRotateTask(KwlnTask* parent, KwlnTask* collisCtlTask, Model* mdl);
 u32 K_VPad_IsRotating(KwlnTask* rotatePcTask);
 void effAfterInitTrail(void* outputData, const void* configData);
-void func_001ed8a0(void* work, void* renderData);
+void effAfterClearGeometry(void* work, void* renderData);
 void AfPackRefreshEndpoints(RuntimeWork* work);
 void AfPackRelease(RuntimeWork* work);
 
@@ -79,7 +79,7 @@ u32 K_VPad_ReadHbn(HCdvd* request, void** outFile, u16 majorId, u16 minorId);
 void K_VPad_CreateHbnResources(void* hbnFile);
 s32 K_VPad_IsRequestLoaded(void* request);
 void K_VPad_DestroyRequest(void* request);
-void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
+void K_BuildRotatedXzQuad(RwV3d* vertices, const RwV3d* translation, f32 width, f32 depth, f32 angle);
 void K_VPad_ReleaseFieldBuffer(void);
 void K_VPad_BuildFieldEditorNodes(void);
 void K_VPad_FreeAllFieldResourceNodes(s32 enabled);
@@ -97,8 +97,8 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* material);
 void effAfterDestroyTrail(void* workData);
 f32 effAfterSideSegmentLength(void* data, s32 index, s32 vectorSet);
 f32 effAfterSectionTurnFactor(void* data, s32 index);
-void func_001ed080(f32 value, RuntimeWork* work);
-void func_001ed0b0(RuntimeWork* work);
+void effAfterStartFade(f32 value, RuntimeWork* work);
+void effAfterResetTrail(RuntimeWork* work);
 s32 AfPackHasEntries(void* workData);
 extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234

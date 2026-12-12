@@ -153,7 +153,7 @@ extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
 #include "rw/rwResourceStream.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 extern void AfPackMarkDirty();
-extern void func_001ee220();
+extern void AfPackNoop();
 extern void AfPackSetColor();
 typedef struct MdlShortVec8 {
     short values[8];
@@ -1535,7 +1535,7 @@ void mdlAttachmentMarkDirty(u8 *attachment, void *model)
 
 
 
-// Provisional name: 'OnLoop' rests on its single caller mdlAnimSlotLoopCallback (the loop-restart path), and the callee it calls (func_001ee220) is an empty reserved hook, so what an attachment does when its animation loops is not witnessed
+// Provisional name: 'OnLoop' rests on its single caller mdlAnimSlotLoopCallback (the loop-restart path), and the callee it calls (AfPackNoop) is an empty reserved hook, so what an attachment does when its animation loops is not witnessed
 // FUN_0031E210
 /* All three retail callers pass the owning model, but this updater does not read it. */
 void mdlAttachmentOnLoop(u8 *attachment, void *model)
@@ -1544,7 +1544,7 @@ void mdlAttachmentOnLoop(u8 *attachment, void *model)
 
     effect = (u8 *)((MdlFileAttachment *)attachment)->handle;
     if (effect != NULL) {
-        func_001ee220(effect);
+        AfPackNoop(effect);
     }
 }
 

@@ -10,8 +10,6 @@
 static SflCameraWork* sSflCamera; // DAT_007ce33c
 
 extern void gcPose002503f0(GcPoseController* pose, s32 index, GcPoseController* value);
-extern void gcPose0024fd20(GcPoseController* pose);
-extern void gcPose0024fd40(GcPoseController* pose);
 
 static inline SflCameraNode* sflCameraFindRequiredNode(SflCameraNode* node, s32 id)
 {
@@ -282,9 +280,9 @@ void sflCameraInitNode(SflCameraNode* node)
     node->type = 1;
     node->posMode = 1;
     node->targetMode = 1;
-    gcPose0024fd20((GcPoseController*)&node->targetOffsetPose);
+    gcPoseSetRandomPositionMode(&node->targetOffsetPose);
     gcPoseRegister(&node->targetOffsetPose);
-    gcPose0024fd40((GcPoseController*)&node->positionPose);
+    gcPoseSetCompositePositionMode(&node->positionPose);
     gcPoseRegister(&node->positionPose);
 }
 

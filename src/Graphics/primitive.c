@@ -121,7 +121,7 @@ typedef struct
 #define CONCAT12(hi, lo) ((u32)((((u32)(u8)(hi)) << 16) | (u16)(lo)))
 #endif
 extern void LAB_0035aa10(void);
-s32 LAB_0035a850(void* animation);
+s32 PrimGetSerializedEntriesSize(void* animation);
 extern void* FUN_004c33d0(void* matrix, const void* scale, int combineOp);
 extern void FUN_004c2f30(int dst, u8* a, float* b);
 extern long FUN_004c1750(void* stream, void* buf, int size);
@@ -864,7 +864,7 @@ void* PrimDeserializeEntries(void* stream, PrimAnimData* anim)
     return anim;
 }
 // FUN_0035A850
-s32 LAB_0035a850(void* animation)
+s32 PrimGetSerializedEntriesSize(void* animation)
 {
     return ((const RtAnimAnimation *)animation)->numFrames * 0x34;
 }
@@ -971,7 +971,7 @@ u32 PrimInterpRegister(void)
     desc.funcD = PrimInterpDelta;
     desc.funcE = PrimDeserializeEntries;
     desc.funcF = PrimSerializeEntries;
-    desc.funcG = (void (*)())LAB_0035a850;
+    desc.funcG = (void (*)())PrimGetSerializedEntriesSize;
     desc.zero = 0;
 
     result = FUN_004b6680(&desc);
@@ -988,10 +988,11 @@ void H_PrintMessageForever(const char* message)
     }
 }
 
+// Provisional name: the H_ module word is read from the neighbouring H_ library functions at 0x35ac50 / 0x35ac90 only; what the call once did (a free of the work memory) is not shown by the empty body
 // FUN_0035AC80
 
 
-void FUN_0035ac80(u32 arg0)
+void H_NoopOneArg(u32 unused)
 
 
 

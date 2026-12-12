@@ -84,7 +84,7 @@ PLACEHOLDER = [
     re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
     re.compile(r"^(?:DAT|D|d)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
     re.compile(r"^PTR_(?:\w+_)?[0-9A-Fa-f]{8}(?:_\w+)?$"),
-    re.compile(r"^(?:gp0x|iGp|uGp|fGp|sGp)[0-9A-Fa-f]+(?:_\w+)?$"),
+    re.compile(r"^(?:gp0x|[a-z]{1,3}Gp)[0-9A-Fa-f]+(?:_\w+)?$"),     # iGp / uGp / fGp / sGp and the pointer / byte / long forms: pbGp, psGp, puGp, pcGp, piGp, bGp, lGp, cGp
     re.compile(r"^(?:sub|loc|unk|byte|word|dword|qword|flt|off|instr|j)_[0-9A-Fa-f]{4,8}(?:_\w+)?$"),
     re.compile(r"^[a-z]_[\w]*[0-9A-Fa-f]{6,8}(?:_\w+)?$"),   # s_evtMenu_0069ea10
     re.compile(r"^_(?:gp|sp|ra|s\d|f\d+|a\d|v\d|t\d)$"),

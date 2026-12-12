@@ -142,7 +142,7 @@ typedef struct FrFontManagerData {
   u32 lineCount;        /* 0x128 */
   GslPoolNode *glyphPool;    /* 0x12c */
   GslPoolNode *linePool;     /* 0x130 */
-  u32 workMemory[2];    /* 0x134. Handles the shutdown (frFontTaskDestroy) hands to FUN_0035ac80 */
+  u32 workMemory[2];    /* 0x134. Handles the shutdown (frFontTaskDestroy) hands to H_NoopOneArg */
   u32 cacheSize;        /* 0x13c. Raster cache bytes per entry */
   u32 cacheShift;       /* 0x140. log2 of cacheSize */
   u32 cacheStride;      /* 0x144 */

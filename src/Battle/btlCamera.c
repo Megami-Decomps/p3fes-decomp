@@ -105,11 +105,11 @@ extern void btlCameraUpdateStateOverlimit(void);
 void btlCameraInitStateTarget(BtlCamera* camera);
 void btlCameraUpdateStateTarget(BtlCamera* camera);
 extern void btlCameraInitStateAttackLong(BtlCamera* camera);
-extern void btlCameraNoOp(void);
+extern void btlCameraUpdateStateAttackLong(void);
 void btlCameraInitStateAttackComb(int cameraAddress);
 extern void btlCameraUpdateStateAttackComb(BtlCamera* camera);
 extern void btlCameraUpdateStateAttackDownP(BtlCamera* camera);
-extern void btlCameraInitStateAttackSlip(void *arg0);
+extern void btlCameraInitStateAttackSlip(BtlCamera* camera);
 extern void btlCameraUpdateStateAttackSlip(void);
 extern void btlCameraInitStateFree(BtlCamera* camera);
 extern void btlCameraUpdateStateFree(void);
@@ -147,10 +147,10 @@ static const BtlCameraStateEntry sCameraStateEntries[] =
     {btlCameraInitStateEscapeMes, NULL, 1, 1, "ESCAPE_MES"}, // ESCAPE_MES
     {btlCameraInitStateOwn, btlCameraUpdateStateOwn, 1, 1, "OWN"}, // OWN
     {btlCameraInitStateAttackShort, (void(*)(BtlCamera*))btlCameraUpdateStateAttackShort, 1, 1, "ATTACK_SHORT"}, // ATTACK_SHORT
-    {(void(*)(BtlCamera*))btlCameraInitStateAttackLong, (void(*)(BtlCamera*))btlCameraNoOp, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
+    {(void(*)(BtlCamera*))btlCameraInitStateAttackLong, (void(*)(BtlCamera*))btlCameraUpdateStateAttackLong, 1, 1, "ATTACK_LONG"}, // ATTACK_LONG
     {(void(*)(BtlCamera*))btlCameraInitStateAttackDownP, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownP, 1, 1, "ATTACK_DOWN_P"}, // ATTACK_DOWN_P
     {btlCameraInitStateAttackDownE, (void(*)(BtlCamera*))btlCameraUpdateStateAttackDownE, 1, 1, "ATTACK_DOWN_E"}, // ATTACK_DOWN_E
-    {(void(*)(BtlCamera*))btlCameraInitStateAttackSlip, (void(*)(BtlCamera*))btlCameraUpdateStateAttackSlip, 1, 1, "ATTACK_SLIP"}, // ATTACK_SLIP
+    {btlCameraInitStateAttackSlip, (void(*)(BtlCamera*))btlCameraUpdateStateAttackSlip, 1, 1, "ATTACK_SLIP"}, // ATTACK_SLIP
     {(void(*)(BtlCamera*))btlCameraInitStateAttackComb, (void(*)(BtlCamera*))btlCameraUpdateStateAttackComb, 1, 1, "ATTACK_COMB"}, // ATTACK_COMB
     {btlCameraInitStateSkillReciteP, btlCameraUpdateStateSkillReciteP, 1, 1, "SKILL_RECITE_P"}, // SKILL_RECITE_P
     {btlCameraInitStateSkillReciteE, btlCameraUpdateStateSkillReciteE, 1, 1, "SKILL_RECITE_E"}, // SKILL_RECITE_E
@@ -5936,7 +5936,7 @@ void btlCameraInitStateAttackLong(BtlCamera* camera)
 }
 
 // FUN_002b1050
-void btlCameraNoOp(void)
+void btlCameraUpdateStateAttackLong(void)
 {
 }
 
@@ -6590,7 +6590,7 @@ void btlCameraUpdateStateAttackDownE(BtlCamera* camera)
  * is higher decides the side) and builds the key frames of the stumble shot. */
 // FUN_002b2940
 
-void btlCameraInitStateAttackSlip(void *arg0)
+void btlCameraInitStateAttackSlip(BtlCamera* camera)
 {
     struct
     {
@@ -6613,7 +6613,6 @@ void btlCameraInitStateAttackSlip(void *arg0)
         RwV3d targetCenter;
         u8 pad_fc[4];
     } scratch;
-    BtlCamera *camera;
     BtlAction *action;
     BtlUnit *unit;
     BtlUnit *target;
@@ -6622,7 +6621,6 @@ void btlCameraInitStateAttackSlip(void *arg0)
     f32 distance;
     f32 facing;
     f32 targetHeight;
-    camera = (BtlCamera*)arg0;
     action = camera->action;
     unit = action->unit;
     genus = unit->genus;

@@ -36,11 +36,11 @@ extern void brLvpnlEnableDrawing(void);
         }                                \
     } while (0)
 #define opTexW(resource, frame) \
-    ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexH(resource, frame) \
-    ((s32)sflPsel00260920((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryHeight((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexFrame(resource, frame) \
-    (sflPsel00260940((u32 *)(uintptr_t)(resource), (frame)))
+    (maestroBlobGetEntryRaster((u32 *)(uintptr_t)(resource), (frame)))
 
 
 

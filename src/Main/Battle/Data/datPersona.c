@@ -1432,10 +1432,10 @@ void datPersonaInit(DatPersonaWork* persona, u16 personaId)
     info = &gPersonaTable[(u16)personaId];
     persona->id = personaId;
     persona->level = info->baseLevel;
-    persona->unk_05 = info->unk_09;
-    persona->unk_30 = 0;
+    persona->unused0005 = info->unk_09;
+    persona->unused0030 = 0;
     persona->exp = datPersonaGetExpForLevel(persona, info->baseLevel);
-    persona->unk_2c = 0;
+    persona->unused002c = 0;
     memcpy(persona->naturalStats,
            gPersonaTable[(u16)personaId].naturalStats,
            PERSONA_STAT_MAX);

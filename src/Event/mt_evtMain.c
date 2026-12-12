@@ -76,7 +76,7 @@ typedef struct {
 } EvtPosition65430;
 typedef u8 bool;
 
-extern u32 FUN_003b5620(s32 major, s32 minor);
+extern u32 MT_Scene_HasFieldModelFile(s32 majorId, s32 minorId);
 /* W419 typed float + nested call: evtEventViewerProcessSceneRead nd 927 -> 869, object 1564 -> 1560. */
 extern u32 MT_Scene_BeginResRotateById(u16 resId, RwV3d* rotation, u32 duration, u8 mode);
 extern u32 evtCustomEventAttachModel(EvtEventWork* work, Model* mdl, s32 slot, s32 listIndex, u32 helperName);
@@ -643,7 +643,7 @@ void evtMenuDeleteSelectedChild(EvtEventWork* work)
     case EVT_NODE_KIND_MG1:
     case EVT_NODE_KIND_MG2:
         if (child->payload.init.byte00 >= 0) {
-            FUN_00362100(child->payload.init.byte00, work);
+            evtMenuBeforeDeleteChildNoop(child->payload.init.byte00, work);
         }
         break;
     case EVT_NODE_KIND_BED:
@@ -916,10 +916,11 @@ int evtFindOrAddShortName(const char* name, EvtEventWork* work)
 }
 
 
+// Provisional name: the name states only the call position: the byte (a slot number?) and why only these kinds have a hook are the caller's conditions; a BED variant exists (evtMenuBeforeDeleteBedChildNoop)
 // FUN_00362100
 
 
-void FUN_00362100(s32 value, EvtEventWork* work)
+void evtMenuBeforeDeleteChildNoop(s32 value, EvtEventWork* work)
 
 
 
@@ -5538,7 +5539,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                         menu->selectedField = 0;
                         curveKind = child->payload.kindCtlCam.byte20CtlCam;
                         menu->fields.i[0] = curveKind;
-                        menu->functionCurvePreview = *FUN_003b55b0(curveKind);
+                        menu->functionCurvePreview = *MT_Scene_GetEaseCurve(curveKind);
                         evtMenuPushPage(EVT_MENU_PAGE_FUNCTION_CURVE, 0xa, 0x17, menu);
                     }
                     break;
@@ -5970,7 +5971,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
                 evtResourceBackupRestore(menu);
                 evtResourceBackupFree(menu);
                 MT_Scene_ClearActiveCameraRes();
-                FUN_00397450();
+                evtCutinDeleteHaitiNpcs();
                 FUN_0039eb90();
                 evtCustomEventDetachAllNpcModels();
                 evtMenuDestroyPcModelRes();
@@ -6858,7 +6859,7 @@ u32 evtMainLoadEventField(EvtEventWork* work)
     if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
         return 1;
     }
-    if (FUN_003b5620(major, minor) == 0) {
+    if (MT_Scene_HasFieldModelFile(major, minor) == 0) {
         return 0;
     }
     MT_Scene_Load(major, minor);
@@ -7121,7 +7122,7 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
     poll = &work->poll;
     switch (poll->state) {
     case 0:
-        FUN_00397450();
+        evtCutinDeleteHaitiNpcs();
         poll->state = 1;
         if (MT_Scene_GetResManager() == NULL) {
             poll->state = 4;

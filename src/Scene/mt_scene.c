@@ -1,4 +1,6 @@
 #include "Kosaka/k_assert.h"
+#include "h_cdvd.h"
+#include "libc.h"
 #include "temporary.h"
 #include "include_asm.h"
 #include "Scene/mt_scene.h"
@@ -58,6 +60,53 @@ u32 MT_Scene_SetResPaused(Resrc* res,int enabled);
 u32 MT_Scene_GetSegmentHeading(float *start,float *end,float *directionOut,float *headingOut);
 
 /* Region call-cast macros */
+
+extern RwV4d gMtSceneEaseCurves[6];
+// FUN_003B55B0
+const RwV4d *MT_Scene_GetEaseCurve(s32 index) {
+    return &gMtSceneEaseCurves[index];
+}
+// FUN_003B55D0
+
+
+void MT_Scene_SetEaseCurve(u32 index, RwV4d *color)
+{
+    if (index < 6)
+    {
+        gMtSceneEaseCurves[index] = *color;
+    }
+}
+/* The retail small-data strings occupy eight bytes each at 007cd548..007cd55f. */
+static char sFieldModelMajorFormat[8] = "%03d";
+static char sFieldModelMinorFormat[8] = "_%03d";
+static char sFieldModelSuffix[8] = ".rws";
+// FUN_003B5620
+u32 MT_Scene_HasFieldModelFile(s32 majorId, s32 minorId)
+{
+    char path[128];
+    char idText[128];
+    u32 result;
+
+    strcpy(path, "field/model/f");
+    sprintf(idText, sFieldModelMajorFormat, majorId);
+    strcat(path, idText);
+    sprintf(idText, sFieldModelMinorFormat, minorId);
+    strcat(path, idText);
+    strcat(path, sFieldModelSuffix);
+    if (H_Cdvd_FileExists(path) == 0) {
+        return 0;
+    }
+    /* Retail seeds success at 003b56c4, then gives the recognized ranges
+     * the same success result at 003b5738. */
+    result = 1;
+    if ((majorId >= 20 && majorId < 29 && minorId == 0) ||
+        (majorId >= 51 && majorId <= 58) ||
+        (majorId >= 40 && majorId < 49 && minorId == 0) ||
+        (majorId >= 71 && majorId < 79)) {
+        result = 1;
+    }
+    return result;
+}
 
 /* Starts loading the scene of a field: clears the scene flags and, when the same field (not a Journey block, majors 20 to 28) is already loaded,
  * only sets MTSCENE_FLAG_CACHE ("Scene data cashe hit"); otherwise destroys the old scene, requests the field pack and its resources, creates the
@@ -668,7 +717,7 @@ u16 MT_Scene_CreateResFld(u16 resId, FldrcRes* data)
     return resTypeId;
 }
 /* Creates a field hit (type 13) resource: centre, three extents and colour, with its quad built by
- * Vpad_BuildRotatedQuad. */
+ * K_BuildRotatedXzQuad. */
 // FUN_003B6870
 u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
 {
@@ -695,7 +744,7 @@ u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
             res->extent[1] = extentY;
             res->extent[2] = extentZ;
             res->color = color;
-            Vpad_BuildRotatedQuad(res->vertices, center, extentX, extentY, extentZ);
+            K_BuildRotatedXzQuad(res->vertices, center, extentX, extentY, extentZ);
             res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }
@@ -729,7 +778,7 @@ u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
             res->extent[1] = extentY;
             res->extent[2] = extentZ;
             res->color = color;
-            Vpad_BuildRotatedQuad(res->vertices, center, extentX, extentY, extentZ);
+            K_BuildRotatedXzQuad(res->vertices, center, extentX, extentY, extentZ);
             res->base.flags |= RESRC_FLAG_DIRTY;
         }
     }

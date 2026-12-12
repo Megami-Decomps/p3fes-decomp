@@ -451,7 +451,7 @@ extern u16 gEffectQuadIndices[6];
 extern MdlTypeDispatch gEffLineNovaKinds[2];
 extern MdlExtendedDispatch gEffKindBlockKinds[13];
 extern f32 gEffectCircleRadians;
-extern u32 DAT_007caf08;
+extern u32 DAT_007caf08; /* the u32 view of gColorByteToUnitScale (0x007caf08, the f32 1/255): the EFFECT_VU_UNPACK_BITS_V0* macros hand its bit pattern to a GPR; not a second name */
 extern u32 gFloat0p85;
 extern u16 gEffectShakeUnused; /* write-only: mdlEffectInitializeShakeFrame stores 0 (sh 0x347d0c), nothing reads it */
 extern RwFrame *gEffectShakeFrame;
@@ -473,9 +473,9 @@ extern float FUN_0052ea00(float value);
 extern f32 gEffectDegToRad;
 /* Per-type callback table of the record blocks (13 callbacks per type). */
 extern MdlDispatch13 gEffectRecordCallbacks[];
-extern double uGpffff8010;
-extern double uGpffff8018;
-extern double uGpffff8020;
+extern double gMdlEffectPiDoubleA;
+extern double gMdlEffectInvPiDouble;
+extern double gMdlEffectPiDoubleB;
 extern u16 gEffectDrawLayer;
 extern u32 gEffectCustomLayerMatrixRequested;
 extern u64 uGpffffbd48;
@@ -21361,7 +21361,7 @@ void effBlurFilterTickSlotsA(BlurFilterParamsA3 *params, BlurFilterRandomSlot *s
             }
             sine = FUN_0052e878(slot->phase);
             slot->body.billboard.scale = params->scaleAmplitude * sine + 1.0f;
-            wave = uGpffff8018 * (uGpffff8020 - fabs(slot->phase));
+            wave = gMdlEffectInvPiDouble * (gMdlEffectPiDoubleB - fabs(slot->phase));
             scaled = alpha * wave;
             alphaByte = (u8)scaled;
             slot->body.billboard.color.rgba.a = alphaByte;
@@ -21438,7 +21438,7 @@ void effBlurFilterTickSlotsB(BlurFilterParamsA7 *params, BlurFilterRandomSlot *s
             }
             sine = FUN_0052e878(slot->phase);
             slot->body.billboard.scale = params->scaleAmplitude * sine + 1.0f;
-            wave = uGpffff8018 * (uGpffff8010 - fabs(slot->phase));
+            wave = gMdlEffectInvPiDouble * (gMdlEffectPiDoubleA - fabs(slot->phase));
             scaled = alpha * wave;
             alphaByte = (u8)scaled;
             slot->body.billboard.color.rgba.a = alphaByte;
@@ -26532,42 +26532,42 @@ void btlEplStepColorPairFade(u8 *effect)
         {
             RwRGBAReal color;
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             packed.word = param->color[0].word;
             btlEplColorToVector(&color, &packed.rgba);
             inv = 1.0f - scale;
-            a0 = target[0].r * inv;
-            a1 = target[0].g * inv;
-            a2 = target[0].b * inv;
-            a3 = target[0].a * inv;
+            invPartR = target[0].r * inv;
+            invPartG = target[0].g * inv;
+            invPartB = target[0].b * inv;
+            invPartA = target[0].a * inv;
             b0 = color.r * scale;
             b1 = color.g * scale;
             b2 = color.b * scale;
             b3 = color.a;
-            dst->ambient.r = a0 + b0;
-            dst->ambient.g = a1 + b1;
-            dst->ambient.b = a2 + b2;
-            dst->ambient.a = a3 + b3 * scale;
+            dst->ambient.r = invPartR + b0;
+            dst->ambient.g = invPartG + b1;
+            dst->ambient.b = invPartB + b2;
+            dst->ambient.a = invPartA + b3 * scale;
 
             packed.word = param->color[1].word;
-            a0 = target[1].r * inv;
-            a1 = target[1].g * inv;
-            a2 = target[1].b * inv;
-            a3 = target[1].a * inv;
+            invPartR = target[1].r * inv;
+            invPartG = target[1].g * inv;
+            invPartB = target[1].b * inv;
+            invPartA = target[1].a * inv;
             b0 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.r * scale;
             b1 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.g * scale;
             b2 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.b * scale;
             b3 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.a * scale;
-            a0 += b0;
-            dst->directional.r = a0;
-            a1 += b1;
-            dst->directional.g = a1;
-            a2 += b2;
-            dst->directional.b = a2;
-            a3 += b3;
-            dst->directional.a = a3;
+            invPartR += b0;
+            dst->directional.r = invPartR;
+            invPartG += b1;
+            dst->directional.g = invPartG;
+            invPartB += b2;
+            dst->directional.b = invPartB;
+            invPartA += b3;
+            dst->directional.a = invPartA;
         }
         break;
     case BTL_EPL_FADE_OUT:
@@ -26577,34 +26577,34 @@ void btlEplStepColorPairFade(u8 *effect)
         }
         {
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             inv = 1.0f - scale;
-            a0 = src->ambient.r * inv;
-            a1 = src->ambient.g * inv;
-            a2 = src->ambient.b * inv;
-            a3 = src->ambient.a * inv;
+            invPartR = src->ambient.r * inv;
+            invPartG = src->ambient.g * inv;
+            invPartB = src->ambient.b * inv;
+            invPartA = src->ambient.a * inv;
             b0 = target[0].r * scale;
             b1 = target[0].g * scale;
             b2 = target[0].b * scale;
             b3 = target[0].a;
-            dst->ambient.r = a0 + b0;
-            dst->ambient.g = a1 + b1;
-            dst->ambient.b = a2 + b2;
-            dst->ambient.a = a3 + b3 * scale;
-            a0 = src->directional.r * inv;
-            a1 = src->directional.g * inv;
-            a2 = src->directional.b * inv;
-            a3 = src->directional.a * inv;
+            dst->ambient.r = invPartR + b0;
+            dst->ambient.g = invPartG + b1;
+            dst->ambient.b = invPartB + b2;
+            dst->ambient.a = invPartA + b3 * scale;
+            invPartR = src->directional.r * inv;
+            invPartG = src->directional.g * inv;
+            invPartB = src->directional.b * inv;
+            invPartA = src->directional.a * inv;
             b0 = target[1].r * scale;
             b1 = target[1].g * scale;
             b2 = target[1].b * scale;
             b3 = target[1].a;
-            dst->directional.r = a0 + b0;
-            dst->directional.g = a1 + b1;
-            dst->directional.b = a2 + b2;
-            dst->directional.a = a3 + b3 * scale;
+            dst->directional.r = invPartR + b0;
+            dst->directional.g = invPartG + b1;
+            dst->directional.b = invPartB + b2;
+            dst->directional.a = invPartA + b3 * scale;
         }
         break;
     }
@@ -26861,7 +26861,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
         }
         {
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             packed.word = param->color[0].word;
@@ -26871,18 +26871,18 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             color.b = color.b * mul->ambient.b;
             color.a = color.a * mul->ambient.a;
             inv = 1.0f - scale;
-            a0 = target[0].r * inv;
-            a1 = target[0].g * inv;
-            a2 = target[0].b * inv;
-            a3 = target[0].a * inv;
+            invPartR = target[0].r * inv;
+            invPartG = target[0].g * inv;
+            invPartB = target[0].b * inv;
+            invPartA = target[0].a * inv;
             b0 = color.r * scale;
             b1 = color.g * scale;
             b2 = color.b * scale;
             b3 = color.a;
-            color.r = a0 + b0;
-            color.g = a1 + b1;
-            color.b = a2 + b2;
-            color.a = a3 + b3 * scale;
+            color.r = invPartR + b0;
+            color.g = invPartG + b1;
+            color.b = invPartB + b2;
+            color.a = invPartA + b3 * scale;
             *K_Scene_GetFldAmbLightColor() = color;
 
             packed.word = param->color[1].word;
@@ -26891,18 +26891,18 @@ void btlEplStepColorValueTargetFade(u8 *effect)
             color.g = color.g * mul->directional.g;
             color.b = color.b * mul->directional.b;
             color.a = color.a * mul->directional.a;
-            a0 = target[1].r * inv;
-            a1 = target[1].g * inv;
-            a2 = target[1].b * inv;
-            a3 = target[1].a * inv;
+            invPartR = target[1].r * inv;
+            invPartG = target[1].g * inv;
+            invPartB = target[1].b * inv;
+            invPartA = target[1].a * inv;
             b0 = color.r * scale;
             b1 = color.g * scale;
             b2 = color.b * scale;
             b3 = color.a;
-            color.r = a0 + b0;
-            color.g = a1 + b1;
-            color.b = a2 + b2;
-            color.a = a3 + b3 * scale;
+            color.r = invPartR + b0;
+            color.g = invPartG + b1;
+            color.b = invPartB + b2;
+            color.a = invPartA + b3 * scale;
             *K_Scene_GetFldDirLightColor() = color;
         }
         break;
@@ -26913,35 +26913,35 @@ void btlEplStepColorValueTargetFade(u8 *effect)
         }
         {
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             inv = 1.0f - scale;
-            a0 = mul->ambient.r * inv;
-            a1 = mul->ambient.g * inv;
-            a2 = mul->ambient.b * inv;
-            a3 = mul->ambient.a * inv;
+            invPartR = mul->ambient.r * inv;
+            invPartG = mul->ambient.g * inv;
+            invPartB = mul->ambient.b * inv;
+            invPartA = mul->ambient.a * inv;
             b0 = target[0].r * scale;
             b1 = target[0].g * scale;
             b2 = target[0].b * scale;
             b3 = target[0].a;
-            color.r = a0 + b0;
-            color.g = a1 + b1;
-            color.b = a2 + b2;
-            color.a = a3 + b3 * scale;
+            color.r = invPartR + b0;
+            color.g = invPartG + b1;
+            color.b = invPartB + b2;
+            color.a = invPartA + b3 * scale;
             *K_Scene_GetFldAmbLightColor() = color;
-            a0 = mul->directional.r * inv;
-            a1 = mul->directional.g * inv;
-            a2 = mul->directional.b * inv;
-            a3 = mul->directional.a * inv;
+            invPartR = mul->directional.r * inv;
+            invPartG = mul->directional.g * inv;
+            invPartB = mul->directional.b * inv;
+            invPartA = mul->directional.a * inv;
             b0 = target[1].r * scale;
             b1 = target[1].g * scale;
             b2 = target[1].b * scale;
             b3 = target[1].a;
-            color.r = a0 + b0;
-            color.g = a1 + b1;
-            color.b = a2 + b2;
-            color.a = a3 + b3 * scale;
+            color.r = invPartR + b0;
+            color.g = invPartG + b1;
+            color.b = invPartB + b2;
+            color.a = invPartA + b3 * scale;
             *K_Scene_GetFldDirLightColor() = color;
         }
         break;
@@ -26998,9 +26998,9 @@ void btlEplStepColorFade(u8 *effect)
     RwRGBAReal blend;
     PackedRgba packed;
     f32 inv;
-    f32 a0;
-    f32 a1;
-    f32 a2;
+    f32 invPartR;
+    f32 invPartG;
+    f32 invPartB;
     f32 b0;
     f32 b1;
     f32 b2;
@@ -27049,15 +27049,15 @@ void btlEplStepColorFade(u8 *effect)
         packed.word = param->color.word;
         btlEplColorToVector(&color, &packed.rgba);
         inv = 1.0f - scale;
-        a0 = target->r * inv;
-        a1 = target->g * inv;
-        a2 = target->b * inv;
+        invPartR = target->r * inv;
+        invPartG = target->g * inv;
+        invPartB = target->b * inv;
         b0 = color.r * scale;
         b1 = color.g * scale;
         b2 = color.b;
-        blend.r = a0 + b0;
-        blend.g = a1 + b1;
-        blend.b = a2 + b2 * scale;
+        blend.r = invPartR + b0;
+        blend.g = invPartG + b1;
+        blend.b = invPartB + b2 * scale;
         blend.a = 1.0f;
         *heap = blend;
         K_Scene_SetFieldColorScale(&blend);
@@ -27068,15 +27068,15 @@ void btlEplStepColorFade(u8 *effect)
         }
         btlEplColorToVector(&color, &sEplFadeToWhite);
         inv = 1.0f - scale;
-        a0 = color.r * inv;
-        a1 = color.g * inv;
-        a2 = color.b * inv;
+        invPartR = color.r * inv;
+        invPartG = color.g * inv;
+        invPartB = color.b * inv;
         b0 = target->r * scale;
         b1 = target->g * scale;
         b2 = target->b;
-        blend.r = a0 + b0;
-        blend.g = a1 + b1;
-        blend.b = a2 + b2 * scale;
+        blend.r = invPartR + b0;
+        blend.g = invPartG + b1;
+        blend.b = invPartB + b2 * scale;
         blend.a = 1.0f;
         *heap = blend;
         K_Scene_SetFieldColorScale(&blend);
@@ -27224,42 +27224,42 @@ void btlEplStepLightFadeInOut(u8 *effect)
         {
             RwRGBAReal color;
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             packed.word = param->color[0].word;
             btlEplColorToVector(&color, &packed.rgba);
             inv = 1.0f - scale;
-            a0 = target->start[0].r * inv;
-            a1 = target->start[0].g * inv;
-            a2 = target->start[0].b * inv;
-            a3 = target->start[0].a * inv;
+            invPartR = target->start[0].r * inv;
+            invPartG = target->start[0].g * inv;
+            invPartB = target->start[0].b * inv;
+            invPartA = target->start[0].a * inv;
             b0 = color.r * scale;
             b1 = color.g * scale;
             b2 = color.b * scale;
             b3 = color.a;
-            gEffectLightState.colors[0].r = a0 + b0;
-            gEffectLightState.colors[0].g = a1 + b1;
-            gEffectLightState.colors[0].b = a2 + b2;
-            gEffectLightState.colors[0].a = a3 + b3 * scale;
+            gEffectLightState.colors[0].r = invPartR + b0;
+            gEffectLightState.colors[0].g = invPartG + b1;
+            gEffectLightState.colors[0].b = invPartB + b2;
+            gEffectLightState.colors[0].a = invPartA + b3 * scale;
 
             packed.word = param->color[1].word;
-            a0 = target->start[1].r * inv;
-            a1 = target->start[1].g * inv;
-            a2 = target->start[1].b * inv;
-            a3 = target->start[1].a * inv;
+            invPartR = target->start[1].r * inv;
+            invPartG = target->start[1].g * inv;
+            invPartB = target->start[1].b * inv;
+            invPartA = target->start[1].a * inv;
             b0 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.r * scale;
             b1 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.g * scale;
             b2 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.b * scale;
             b3 = (1.0f / 255.0f) * (f32)(u32)packed.rgba.a * scale;
-            a0 += b0;
-            gEffectLightState.colors[1].r = a0;
-            a1 += b1;
-            gEffectLightState.colors[1].g = a1;
-            a2 += b2;
-            gEffectLightState.colors[1].b = a2;
-            a3 += b3;
-            gEffectLightState.colors[1].a = a3;
+            invPartR += b0;
+            gEffectLightState.colors[1].r = invPartR;
+            invPartG += b1;
+            gEffectLightState.colors[1].g = invPartG;
+            invPartB += b2;
+            gEffectLightState.colors[1].b = invPartB;
+            invPartA += b3;
+            gEffectLightState.colors[1].a = invPartA;
         }
         gEffectLightState.updated = 1;
         break;
@@ -27270,34 +27270,34 @@ void btlEplStepLightFadeInOut(u8 *effect)
         }
         {
             f32 inv;
-            f32 a0, a1, a2, a3;
+            f32 invPartR, invPartG, invPartB, invPartA;
             f32 b0, b1, b2, b3;
 
             inv = 1.0f - scale;
-            a0 = src->ambient.r * inv;
-            a1 = src->ambient.g * inv;
-            a2 = src->ambient.b * inv;
-            a3 = src->ambient.a * inv;
+            invPartR = src->ambient.r * inv;
+            invPartG = src->ambient.g * inv;
+            invPartB = src->ambient.b * inv;
+            invPartA = src->ambient.a * inv;
             b0 = target->start[0].r * scale;
             b1 = target->start[0].g * scale;
             b2 = target->start[0].b * scale;
             b3 = target->start[0].a;
-            gEffectLightState.colors[0].r = a0 + b0;
-            gEffectLightState.colors[0].g = a1 + b1;
-            gEffectLightState.colors[0].b = a2 + b2;
-            gEffectLightState.colors[0].a = a3 + b3 * scale;
-            a0 = src->directional.r * inv;
-            a1 = src->directional.g * inv;
-            a2 = src->directional.b * inv;
-            a3 = src->directional.a * inv;
+            gEffectLightState.colors[0].r = invPartR + b0;
+            gEffectLightState.colors[0].g = invPartG + b1;
+            gEffectLightState.colors[0].b = invPartB + b2;
+            gEffectLightState.colors[0].a = invPartA + b3 * scale;
+            invPartR = src->directional.r * inv;
+            invPartG = src->directional.g * inv;
+            invPartB = src->directional.b * inv;
+            invPartA = src->directional.a * inv;
             b0 = target->start[1].r * scale;
             b1 = target->start[1].g * scale;
             b2 = target->start[1].b * scale;
             b3 = target->start[1].a;
-            gEffectLightState.colors[1].r = a0 + b0;
-            gEffectLightState.colors[1].g = a1 + b1;
-            gEffectLightState.colors[1].b = a2 + b2;
-            gEffectLightState.colors[1].a = a3 + b3 * scale;
+            gEffectLightState.colors[1].r = invPartR + b0;
+            gEffectLightState.colors[1].g = invPartG + b1;
+            gEffectLightState.colors[1].b = invPartB + b2;
+            gEffectLightState.colors[1].a = invPartA + b3 * scale;
         }
         gEffectLightState.updated = 1;
         break;

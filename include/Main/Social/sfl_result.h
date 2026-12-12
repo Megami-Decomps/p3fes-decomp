@@ -130,7 +130,6 @@ extern SflResultWork* gBrReward; // 007ce2e0
 void sflDataSetupLayoutPanel(void* panel);
 void sflDataSetupFramePanel(void* panel);
 void pscModelSetSuitSpriteId(void* panel, u32 majorId, u32 minorId);
-void func_0024fd80(void* pose);
 void brRewardAdvanceState(void);
 u32 gcResHasPendingRequests(void);
 u32 sflCardIsExiting(void);

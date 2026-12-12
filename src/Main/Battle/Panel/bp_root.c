@@ -843,15 +843,15 @@ void bpRootSetIntroMode(s32 mode)
     work = (BpRootWork*)sBtlPanelTask->workData;
     work->introMode = mode;
     work->flags |= 0x4000;
-    bpResSetIntroMode(mode);
+    bpResSetUnused006c(mode);
 }
 
 
-// Provisional name: retail returns a constant 0, so what the original polled is unknown and blocked is the role at the call site only (the earlier r2rev kept this LOW for the same reason)
+// Provisional name: what the original function waited for: the callee is a constant 0, so the name states only the returned value
 // FUN_001fec30
-u32 bpRootIsStartBlocked(void)
+u32 bpRootReturn0(void)
 {
-    return func_0021bb50();
+    return bpResReturn0();
 }
 
 

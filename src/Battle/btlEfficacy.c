@@ -1011,8 +1011,9 @@ s32 btlEfficacyGetResultIndexForAnalyzeUnavailable(void)
     return result;
 }
 
+// Provisional name: what sound event 9 requests (nothing in the tree passes 9 to btlSoundRequestRecord) and what records 0x83 and 0x84 are
 // FUN_002d8ac0
-s32 func_002d8ac0(void)
+s32 btlEfficacyGetResultIndexForEvent9(void)
 {
     s32 result;
     switch (gBtl->startInfo.enmUnits->encountId)

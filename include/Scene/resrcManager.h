@@ -379,6 +379,6 @@ Resrc* resrcMngGetListHead(ResrcManager* resManager, u8 resType);
 Resrc* resrcMngGetListTail(ResrcManager* resManager, u8 resType);
 Resrc* resrcMngGetRes(ResrcManager* resManager, u16 resTypeId);
 u32 resrcMngGetTotalResInList(ResrcManager* resManager, u8 resType);
-const RwV4d* FUN_003b55b0(s32 index); // control points of curve `index` (the six-entry table at 0x6a2af0)
+const RwV4d* MT_Scene_GetEaseCurve(s32 index); // control points of curve `index` (the six-entry table at 0x6a2af0)
 
 #endif

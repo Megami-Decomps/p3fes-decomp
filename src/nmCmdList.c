@@ -23,9 +23,7 @@ typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
 extern s32 sNmItemMessageHandles[13];
-extern u32 gp0xffffaa08;
-extern char DAT_006a3e18[];
-extern char DAT_006a3e30[];
+#include "Event/Fcl/fclTrace.h"
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -945,9 +943,9 @@ u32 fclDestroyMessage(void)
     NmMesWindow* win;
 
     win = nmMesWindowGetCurrent();
-    FUN_005225a8(&gp0xffffaa08, &DAT_006a3e18[0], 0x158);
-    FUN_005225a8(&DAT_006a3e30[0]);
-    H_Dbprt_FmtLog(&DAT_006a3e30[0]);
+    FUN_005225a8(&gTraceLineFormat, &gFclMiscSourceFile[0], 0x158);
+    FUN_005225a8("fclDestroyMessage\n");
+    H_Dbprt_FmtLog("fclDestroyMessage\n");
     if (win == NULL) {
         result = 0;
     } else {

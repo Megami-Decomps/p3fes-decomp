@@ -59,7 +59,7 @@ typedef struct RuntimeSurfaceQueue
     RwV3d* offsets[2][2]; // 0x18. Per vector set, the two offset rings
 } RuntimeSurfaceQueue;
 extern void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section);
-extern void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount,
+extern void effAfterGetBlendedColor(const RuntimeWork* work, s32 channel, f32 amount,
                           RwRGBA* output);
 /* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
  * rowCount, colour 0xffffffff and flags 3. */
@@ -799,11 +799,11 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
                 {
                     t = ((f32)index - 0.5f) / (f32)(queue->config->sectionCount - 1);
                 }
-                func_001ed0f0(work, 0, t, color);
+                effAfterGetBlendedColor(work, 0, t, color);
                 index++;
                 color += 2;
             }
-            func_001ed0f0(work, 0, 1.0f, color);
+            effAfterGetBlendedColor(work, 0, 1.0f, color);
             {
                 s32 rightIndex;
                 RwRGBA* rightColor;
@@ -812,7 +812,7 @@ void* effAfterCreateRibbon(RuntimeWork* work, void* ribbonMaterial)
                 for (rightIndex = 0; rightIndex < queue->config->sectionCount;)
                 {
                     t = (f32)rightIndex / (f32)(queue->config->sectionCount - 1);
-                    func_001ed0f0(work, 1, t, rightColor);
+                    effAfterGetBlendedColor(work, 1, t, rightColor);
                     rightIndex++;
                     rightColor += 2;
                 }
@@ -1167,11 +1167,11 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
                 {
                     fraction = ((f32)i - 0.5f) / (f32)(queue->config->sectionCount - 1);
                 }
-                func_001ed0f0(work, 0, fraction, col);
+                effAfterGetBlendedColor(work, 0, fraction, col);
                 i++;
                 col += 2;
             }
-            func_001ed0f0(work, 0, 1.0f, col);
+            effAfterGetBlendedColor(work, 0, 1.0f, col);
             col = (*geometry)->preLitLum + 1;
             for (i = 0; i < queue->config->sectionCount;)
             {
@@ -1180,7 +1180,7 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
                     K_Assert("eff_after.c", 0x3df);
                 }
                 fraction = (f32)i / (f32)(queue->config->sectionCount - 1);
-                func_001ed0f0(work, 1, fraction, col);
+                effAfterGetBlendedColor(work, 1, fraction, col);
                 i++;
                 col += 2;
             }
@@ -1189,15 +1189,15 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
         case AFTER_RIBBON_TRIPLE:
         {
             colors = (*geometry)->preLitLum;
-            func_001ed0f0(work, 0, 0.0f, colors);
-            func_001ed0f0(work, 1, 0.0f, colors + 1);
+            effAfterGetBlendedColor(work, 0, 0.0f, colors);
+            effAfterGetBlendedColor(work, 1, 0.0f, colors + 1);
             colors[2].r = (colors[0].r + colors[1].r) >> 1;
             colors[2].g = (colors[0].g + colors[1].g) >> 1;
             colors[2].b = (colors[0].b + colors[1].b) >> 1;
             colors[2].a = (colors[0].a + colors[1].a) >> 1;
             index = queue->config->sectionCount * 3 + 6;
-            func_001ed0f0(work, 0, 1.0f, colors + (index - 3));
-            func_001ed0f0(work, 1, 1.0f, colors + (index - 2));
+            effAfterGetBlendedColor(work, 0, 1.0f, colors + (index - 3));
+            effAfterGetBlendedColor(work, 1, 1.0f, colors + (index - 2));
             colors[index - 1].r = (colors[index - 3].r + colors[index - 2].r) >> 1;
             colors[index - 1].g = (colors[index - 3].g + colors[index - 2].g) >> 1;
             colors[index - 1].b = (colors[index - 3].b + colors[index - 2].b) >> 1;
@@ -1208,8 +1208,8 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             sampleFraction = 0.5f / blend;
             for (countOrAddress = 0; countOrAddress < queue->config->sectionCount;)
             {
-                func_001ed0f0(work, 0, sampleFraction, colorCursor++);
-                func_001ed0f0(work, 1, sampleFraction, colorCursor++);
+                effAfterGetBlendedColor(work, 0, sampleFraction, colorCursor++);
+                effAfterGetBlendedColor(work, 1, sampleFraction, colorCursor++);
                 colorCursor++;
                 countOrAddress++;
                 sampleFraction += sampleStep;
@@ -1244,31 +1244,31 @@ void effAfterRebuildTrailMesh(void* work, RpGeometry** geometry)
             f32 t;
 
             col = (*geometry)->preLitLum;
-            func_001ed0f0(work, 1, 0.0f, col);
-            func_001ed0f0(work, 1, 0.0f, col + 1);
+            effAfterGetBlendedColor(work, 1, 0.0f, col);
+            effAfterGetBlendedColor(work, 1, 0.0f, col + 1);
             lim = queue->config->sectionCount * 3 + 6;
-            func_001ed0f0(work, 1, 1.0f, col + (lim - 3));
-            func_001ed0f0(work, 1, 1.0f, col + (lim - 2));
+            effAfterGetBlendedColor(work, 1, 1.0f, col + (lim - 3));
+            effAfterGetBlendedColor(work, 1, 1.0f, col + (lim - 2));
             den = 0.5f + (f32)queue->config->sectionCount;
             step = 1.0f / den;
             cur = col + 3;
             t = 0.5f / den;
             for (i = 0; i < queue->config->sectionCount;)
             {
-                func_001ed0f0(work, 1, t, cur++);
-                func_001ed0f0(work, 1, t, cur++);
+                effAfterGetBlendedColor(work, 1, t, cur++);
+                effAfterGetBlendedColor(work, 1, t, cur++);
                 cur++;
                 i++;
                 t += step;
             }
-            func_001ed0f0(work, 0, 0.0f, col + 2);
-            func_001ed0f0(work, 0, 1.0f, col + (lim - 1));
+            effAfterGetBlendedColor(work, 0, 0.0f, col + 2);
+            effAfterGetBlendedColor(work, 0, 1.0f, col + (lim - 1));
             step = 1.0f / (f32)den;
             t = step;
             col += 5;
             for (k = 0; k < queue->config->sectionCount;)
             {
-                func_001ed0f0(work, 0, t, col);
+                effAfterGetBlendedColor(work, 0, t, col);
                 k++;
                 t += step;
                 col += 3;
@@ -1834,7 +1834,7 @@ void effAfterResetCommand(RuntimeResetWork* work)
 {
     work->value = work->completedFlags;
     work->flags = 0;
-    func_001ed0b0(work->work);
+    effAfterResetTrail(work->work);
 }
 
 #pragma push
@@ -1922,7 +1922,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             case 0:
                 if (work->duration != 0)
                 {
-                    func_001ed080((f32)work->duration / 30.0f, work->target);
+                    effAfterStartFade((f32)work->duration / 30.0f, work->target);
                 }
                 break;
             }
@@ -1966,8 +1966,8 @@ void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
     f32 mid0;
     f32 w0;
     f32 w1;
-    f32 a1;
-    f32 a0;
+    f32 alpha1;
+    f32 alpha0;
     f32 prev0;
     f32 next0;
     f32 scale;
@@ -2007,8 +2007,8 @@ void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
     w0 = *pw;
     scale = w0 * effAfterSideSegmentLength(queue, section, 0);
     pw = &alphas[sel & 1];
-    a0 = *pw;
-    term = a0 * effAfterSectionTurnFactor(queue, section);
+    alpha0 = *pw;
+    term = alpha0 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
     effAfterSideAxis(queue, section, 0, &dir);
     dir.x *= mid0;
@@ -2098,8 +2098,8 @@ void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
     w1 = *pw;
     scale = w1 * effAfterSideSegmentLength(queue, section, 1);
     pw = &alphas[(sel + 1) & 1];
-    a1 = *pw;
-    term = a1 * effAfterSectionTurnFactor(queue, section);
+    alpha1 = *pw;
+    term = alpha1 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
     effAfterSideAxis(queue, section, 1, &dir);
     dir.x *= mid0;
@@ -2197,7 +2197,7 @@ void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
     acc.z = 0.0f;
     following = section + 1;
     w0 *= effAfterSideSegmentLength(queue, section, 0);
-    term = a0 * effAfterSectionTurnFactor(queue, section);
+    term = alpha0 * effAfterSectionTurnFactor(queue, section);
     scale2 = w0 + term;
     effAfterSideAxis(queue, following, 0, &dir);
     dir.x *= mid1;
@@ -2285,7 +2285,7 @@ void effAfterQueueSectionOffsets(RuntimeSurfaceQueue* queue, s32 section)
     acc.z = 0.0f;
     following = section + 1;
     scale2 = w1 * effAfterSideSegmentLength(queue, section, 1);
-    term = a1 * effAfterSectionTurnFactor(queue, section);
+    term = alpha1 * effAfterSectionTurnFactor(queue, section);
     scale2 = scale2 + term;
     effAfterSideAxis(queue, following, 1, &dir);
     dir.x *= mid1;

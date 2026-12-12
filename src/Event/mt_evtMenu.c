@@ -7697,7 +7697,7 @@ void evtMenuFunctionCurveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* m
   }
 }
 
-void FUN_003b55d0(u32 index, RwV4d* color);
+void MT_Scene_SetEaseCurve(u32 index, RwV4d* color);
 static f32 sFunctionCurveEditStep = 0.01f;
 
 /* Easing-curve picker of a control-camera child: "FUNC CURVE TYPE" with a live preview of the curve
@@ -7721,17 +7721,17 @@ s32 evtMenuFunctionCurvePage(s32 column, s32 row, EvtEventWork* menu)
             } else {
                 menu->fields.i[0] = 0;
             }
-            menu->functionCurvePreview = *FUN_003b55b0(menu->fields.i[0]);
+            menu->functionCurvePreview = *MT_Scene_GetEaseCurve(menu->fields.i[0]);
         } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) {
             if (menu->fields.i[0] <= 0) {
                 menu->fields.i[0] = 5;
             } else {
                 menu->fields.i[0]--;
             }
-            menu->functionCurvePreview = *FUN_003b55b0(menu->fields.i[0]);
+            menu->functionCurvePreview = *MT_Scene_GetEaseCurve(menu->fields.i[0]);
         }
         if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) && menu->fields.i[0] != 0) {
-            FUN_003b55d0(menu->fields.i[0], &menu->functionCurvePreview);
+            MT_Scene_SetEaseCurve(menu->fields.i[0], &menu->functionCurvePreview);
         }
         break;
     }

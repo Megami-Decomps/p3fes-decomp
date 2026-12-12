@@ -13,7 +13,7 @@
  * (four floats per row, read as the two inner control points of a cubic Bezier: MT_Scene_SampleCurve takes the Y of the points (0, 0), (x, z), (y, w), (1, 1),
  * so only the (z, w) pair of a row matters). w4-kos, reviewed: LINEAR is high; the curve rows stay numbered because their shapes are only partly
  * established: row 1 and row 2 both have Y controls (0, 1) (the same ease-in-out), row 3 (0.14, 0.75) is a milder S, rows 4 and 5 are zero in the
- * file (the editor rewrites them at run time, FUN_003b55d0). The proposal called row 2 linear: it is not. */
+ * file (the editor rewrites them at run time, MT_Scene_SetEaseCurve). The proposal called row 2 linear: it is not. */
 typedef enum MtSceneEaseMode {
     MT_SCENE_EASE_LINEAR = 0,
     MT_SCENE_EASE_CURVE_1 = 1,  /* medium: an ease-in-out (slow start, slow end) */

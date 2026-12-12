@@ -104,6 +104,14 @@ static inline u8 frFontLog2(u32 value)
     return bits - 1;
 }
 
+/* Installs a loaded font resource into font slot `slotId` (frFontSlotLoad with the resource argument). */
+// Provisional name: whether the slot owns the buffer or the loaded file stays cache-owned; the P4 twin spells it LoadData
+// FUN_003AF770
+void frFontSlotLoadResource(int slotId, int resource)
+{
+  frFontSlotLoad(slotId, 0, resource);
+}
+
 /* measured: frFontInitManager 26 edits -> 0 with opt_loop_invariants on (retail hoists the manager base out of the clear loops). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -144,7 +152,7 @@ void frFontInitManager(s32 cacheWidth, s32 poolCount)
         gFrFontTextSlots[l] = NULL;
     }
     printf("clear texarea  :%s\n", "frFont.c");
-    DAT_007ce648 = columns * 16;
+    gFrFontUnusedColumnWidth = columns * 16;
     frFontRasterCreateCache(poolCount);
 }
 #pragma pop
@@ -160,8 +168,8 @@ void frFontTaskDestroy(KwlnTask* task)
   fmGslContFreeNode(gFrFontManager.glyphPool);
   fmGslContFreeNode(gFrFontManager.linePool);
   fmGslContCacheDestroy();
-  FUN_0035ac80(gFrFontManager.workMemory[0]);
-  FUN_0035ac80(gFrFontManager.workMemory[1]);
+  H_NoopOneArg(gFrFontManager.workMemory[0]);
+  H_NoopOneArg(gFrFontManager.workMemory[1]);
   frFontRasterDestroyCache();
 }
 

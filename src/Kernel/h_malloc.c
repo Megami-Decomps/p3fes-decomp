@@ -222,9 +222,9 @@ extern void func_004d5000(void* packet, u32 size);
 
 extern s32 strcmp(const char* path, const char* name);
 
-static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 a3,
-                                  s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
-                                  s32 a9);
+static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 destinationX,
+                                  s32 destinationY, s32 textureWidth, s32 textureHeight, s32 sourceColumn, s32 sourceRow,
+                                  s32 skipRows);
 /* The A+D register addresses the image upload chain writes (the address half of each packed register word). Names and evidence: the w6-sys enum proposals. */
 typedef enum GsRegisterAddress
 {
@@ -285,12 +285,12 @@ void gsUploadRasterTiles(RwRaster* raster, void* pixels, s32 columns, s32 rows)
 }
 
 // FUN_00191E60
-static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 a3,
-                                  s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
-                                  s32 a9)
+static void gsBuildTextureUploadFixedStride(u32 texture, void* packet, void* source, s32 destinationX,
+                                  s32 destinationY, s32 textureWidth, s32 textureHeight, s32 sourceColumn, s32 sourceRow,
+                                  s32 skipRows)
 {
-    gsBuildTextureUploadPacket(texture, packet, source, 0x400, a3, a4, a5, a6,
-                        a7, a8, a9);
+    gsBuildTextureUploadPacket(texture, packet, source, 0x400, destinationX, destinationY, textureWidth, textureHeight,
+                        sourceColumn, sourceRow, skipRows);
 }
 
 /* Writes the DMA chain of a GS host-to-local image transfer: a head with the destination buffer and transfer size,

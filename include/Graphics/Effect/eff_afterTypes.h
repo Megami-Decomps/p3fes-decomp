@@ -41,7 +41,7 @@ struct RuntimeWork
     RwV3d* normals;
     u32 slots[1024];
 };
-// View of the field interpolation objects (func_001ed080 and friends)
+// View of the field interpolation objects (effAfterStartFade and friends)
 typedef struct RuntimeInterpolation
 {
     RuntimeRibbonConfig* config;   // 0x00

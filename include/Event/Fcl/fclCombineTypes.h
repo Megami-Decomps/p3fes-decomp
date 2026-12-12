@@ -22,7 +22,7 @@ struct FclPanelStream {
 typedef struct FclCombineWork {
     s32 result;  /* 0x00 */
     u32 flags;   /* 0x04 */
-    s32 unk_08;  /* 0x08 */
+    s32 unused0008;  /* 0x08 */
     s32 pad_0c;  /* 0x0c */
     s32 pad_10;  /* 0x10 */
     s32 pad_14;  /* 0x14 */

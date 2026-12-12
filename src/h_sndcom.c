@@ -12,6 +12,7 @@
 #include "uttmx.h"
 #include "h_sndcom.h"
 #include "hsndIds.h"
+#include "sceCalls.h"
 
 
 
@@ -180,6 +181,57 @@ extern void FlushCache(s32 mode);
 
 
 
+
+extern u32 FUN_00512868(void);
+extern u32 FUN_0051d5b0(u32 base, u32 stride, u32 count);
+extern u64 FUN_0051da48(u32 value);
+extern u64 FUN_0051da50(u64 size);
+extern u32 FUN_0051d6f8(s32 size);
+extern s32 gSfdUnusedWord[];
+static HSfdCueEntry sSfdCueTable[8];
+/* measured: retail hoists the slot base out of the six-slot loop. */
+#pragma opt_loop_invariants on
+/* Initialises the sound-bank system: the IOP commands, the cue table and the six bank slots with their upload
+ * buffers. */
+// Provisional name: Init also performs the IOP sound-library calls, not only the slot reset; Bank rests on H_SndCom_UpdateBankSlots reading the same slot table
+// FUN_0010CAC0
+void H_SndCom_InitBankSlots(void)
+{
+    s16 i;
+    s16 j;
+
+    FUN_00512868();
+    FUN_0051da48(0);
+    FUN_0051da50(0x20);
+    FUN_0051d5b0((u32)sSfdCueTable, 0x20, 0);
+    func_0051db00(0, 0x8F, 0);
+    func_0051db00(3, 0x83, 0x105, 0x3C, 0);
+    func_0051db00(3, 0x84, 0x3C, 0x3C);
+    func_0051db00(3, 0x82, 1);
+    FUN_005129c0(1, 0x8010, 0x800, 0xFC0);
+    FUN_005129c0(1, 0x8010, 0x801, 0xFCC);
+    func_0051db00(3, 0x80, 0x7F, 0x7F);
+
+    for (i = 0; i < HSFD_DECODE_SLOTS; i++)
+    {
+        sSfdDecodeSlots[i].state = 0;
+        sSfdDecodeSlots[i].request = NULL;
+        sSfdDecodeSlots[i].status = 0;
+        sSfdDecodeSlots[i].index = i;
+    }
+    j = 0;
+    gSfdUnusedWord[0] = 0;
+    for (; j < 16; j++)
+        ;
+
+    sSfdDecodeSlots[0].bdAddress = (u8*)FUN_0051d6f8(0x96000);
+    sSfdDecodeSlots[1].bdAddress = (u8*)FUN_0051d6f8(0xAF000);
+    sSfdDecodeSlots[2].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[3].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[4].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+    sSfdDecodeSlots[5].bdAddress = (u8*)FUN_0051d6f8(0x19000);
+}
+#pragma opt_loop_invariants reset
 
 /* Copies a buffer from EE to IOP memory with a SIF DMA and waits until it has completed; asserts when no DMA could be
  * queued. */

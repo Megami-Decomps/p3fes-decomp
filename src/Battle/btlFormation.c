@@ -93,10 +93,10 @@ extern u32 strlen(const char* string);
 extern RwMatrix gBtlFormationDrawMatrix;
 extern void btlFormationSetState(BtlFormationState* state);
 extern u32 btlFormationIsLoaded(BtlFormationState* state);
-extern u32 btlFormationGetIndex(BtlFormationState* state, u16 side);
-u32 btlFormationGetEntry(BtlFormationState* formation, u32 index);
+extern u32 btlFormationGetSideLifetime(BtlFormationState* state, u16 side);
+u32 btlFormationGetBlockDuration(BtlFormationState* formation, u32 index);
 void btlFormationInitNamedPacket(void* workData);
-extern u32 btlFormationHasEntry(void* workData);
+extern u32 btlFormationIsDurationElapsed(void* workData);
 void btlFormationInitSelfEffectPacket(void* workData);
 extern u32 btlFormationUpdateSelfEffectPacket(void* workData);
 void btlFormationDestroySelfEffectPacket(void* workData);
@@ -1256,7 +1256,7 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, BtlAction* targetAction,
 
 
 // FUN_002B8C00
-u32 btlFormationUpdateResetPacket(BtlFormationPacket002b8d60* work)
+u32 btlFormationUpdateResetPacket(BtlFormationResetWork* work)
 {
   u32 genusMask;
   u32 flags;
@@ -1303,13 +1303,13 @@ u32 btlFormationUpdateResetPacket(BtlFormationPacket002b8d60* work)
 BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
 {
     BtlPacket* packet;
-    BtlFormationPacket002b8d60* work;
+    BtlFormationResetWork* work;
 
-    packet = btlPacketCreate(BTLFORMATION_PACKET_RESET, sizeof(BtlFormationPacket002b8d60));
+    packet = btlPacketCreate(BTLFORMATION_PACKET_RESET, sizeof(BtlFormationResetWork));
 
     packet->updateFunc = btlFormation002b8c00;
 
-    work = (BtlFormationPacket002b8d60*)packet->workData;
+    work = (BtlFormationResetWork*)packet->workData;
 
     work->genusMask = genusMask;
     work->flags = flags;
@@ -1320,7 +1320,7 @@ BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags)
 /* Update of the formation re-placement packet. */
 // Provisional name: 'Reform': the packet (0xb04) re-runs btlFormationPlaceUnits and pushes party units away from the focus point; 'reform' is a gloss for the ChangeFormation state
 // FUN_002b8dc0
-u32 btlFormationUpdateReformPacket(BtlFormationPacket002b8f40* work)
+u32 btlFormationUpdateReformPacket(BtlFormationPacketUnk04Work* work)
 {
   BtlAction* currentAction;
   BtlUnit* unit;
@@ -1364,13 +1364,13 @@ u32 btlFormationUpdateReformPacket(BtlFormationPacket002b8f40* work)
 BtlPacket* btlFormationCreateReformPacket(s32 flags)
 {
     BtlPacket* packet;
-    BtlFormationPacket002b8f40* work;
+    BtlFormationPacketUnk04Work* work;
 
-    packet = btlPacketCreate(BTLFORMATION_PACKET_UNK04, sizeof(BtlFormationPacket002b8f40));
+    packet = btlPacketCreate(BTLFORMATION_PACKET_UNK04, sizeof(BtlFormationPacketUnk04Work));
 
     packet->updateFunc = btlFormation002b8dc0;
 
-    work = (BtlFormationPacket002b8f40*)packet->workData;
+    work = (BtlFormationPacketUnk04Work*)packet->workData;
 
     work->flags = flags;
 
@@ -1491,7 +1491,7 @@ u32 btlFormationIsLoaded(BtlFormationState* state)
 }
 
 // FUN_002b9370
-u32 btlFormationGetIndex(BtlFormationState* state, u16 side)
+u32 btlFormationGetSideLifetime(BtlFormationState* state, u16 side)
 {
   u32 result;
 
@@ -1510,7 +1510,7 @@ u32 btlFormationGetIndex(BtlFormationState* state, u16 side)
 }
 
 // FUN_002B93C0
-u32 btlFormationGetEntry(BtlFormationState* formation, u32 index)
+u32 btlFormationGetBlockDuration(BtlFormationState* formation, u32 index)
 {
     return formation->blocks[index & 0xFFFF].duration;
 }
@@ -2979,7 +2979,7 @@ void btlFormationInitPacket(void* workData)
 /* Update predicate of formation packet 0x301: waits until the formation is loaded, ends at once when the effect
  * node's alpha is 0, and otherwise lets the node run until the formation's duration (or flag) passes. */
 // FUN_002bad60
-u32 btlFormationIsReady(void* workData)
+u32 btlFormationUpdatePacket(void* workData)
 {
     BtlFormationEffectWork * work = workData;
   BtlEffectNode *effect;
@@ -2996,7 +2996,7 @@ u32 btlFormationIsReady(void* workData)
     return 1;
   }
   functionIndex = work->side;
-  duration = btlFormationGetIndex(work->formation, functionIndex);
+  duration = btlFormationGetSideLifetime(work->formation, functionIndex);
   if ((effect->flags & BTLEFFECT_NODE_FLAG_FROZEN) == 0) {
     if ((int)work->elapsed >= duration * 2 - 0xd) {
       effect->flags = effect->flags | BTLEFFECT_NODE_FLAG_FADE_OUT;
@@ -3029,7 +3029,7 @@ u32 btlFormationIsReady(void* workData)
 #pragma opt_lifetimes reset
 /* W367 measured: opt_propagation off nd2117 -> 2094, object 3236/3248; baseline object 3248/3248. */
 // FUN_002baec0
-u32 btlFormationHasEntry(void* workData)
+u32 btlFormationIsDurationElapsed(void* workData)
 {
     BtlFormationEffectWork* work = workData;
   s32 duration;
@@ -3037,7 +3037,7 @@ u32 btlFormationHasEntry(void* workData)
   if (!btlFormationIsLoaded(work->formation)) {
     return false;
   }
-  duration = btlFormationGetEntry(work->formation, work->side);
+  duration = btlFormationGetBlockDuration(work->formation, work->side);
   duration <<= 1;
   if (duration < 1) {
     duration = 2;
@@ -3064,8 +3064,8 @@ BtlPacket* btlFormationCreatePacket(BtlFormationState* formation, BtlUnit* sourc
   packet = btlPacketCreate(BTLEFFECT_PACKET_FORMATION, 0x20);
   packet->flags = packet->flags & 0xef;
   packet->initFunc = btlFormationInitPacket;
-  packet->updateFunc = btlFormationIsReady;
-  packet->conditionFunc = btlFormationHasEntry;
+  packet->updateFunc = btlFormationUpdatePacket;
+  packet->conditionFunc = btlFormationIsDurationElapsed;
   packet->destroyFunc = btlFormationRelease;
   work = packet->workData;
   work->formation = formation;
@@ -3108,7 +3108,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
   }
   if ((node->flags & BTLEFFECT_NODE_FLAG_FROZEN) == 0) {
     if ((work->flags & 0x4000) == 0) {
-      timeout = btlFormationGetIndex(work->formation, 0);
+      timeout = btlFormationGetSideLifetime(work->formation, 0);
       timeout = timeout << 1;
     }
     else {

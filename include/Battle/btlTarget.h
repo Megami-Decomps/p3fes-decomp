@@ -126,7 +126,7 @@ u32 btlTargetIsHighCutArmorWearer(struct BtlUnit* unit);
 u16 btlTargetGetAverageLevel(u16 mask, u32 badStatus);
 u16 btlTargetGetOpeningSide(void);
 
-f32 btlTargetVectorDistance(const RwV3d* from, const RwV3d* to);
+f32 btlTargetGetHorizontalDistance(const RwV3d* from, const RwV3d* to);
 u32 btlSkillIsPhysical(s16 skillId);
 u32 btlActionHasNoTargetClass(BtlAction* action);
 void btlTargetCalcActionResults(BtlAction* action);

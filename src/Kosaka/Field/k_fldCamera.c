@@ -197,7 +197,7 @@ RwV3d* K_FldCamera_GetPos(KwlnTask* fldCameraTask)
     return &((FldCamera*)fldCameraTask->workData)->frame->modelling.pos;
 }
 /* For camera type 0 turns the main camera's frame about the world up axis by `amount` degrees and re-aims it at the
- * origin (K_ClumpLookAtBasis). */
+ * origin (K_CameraLookAtBasis). */
 // FUN_001d5e30
 void K_FldCamera_RotateAroundUp(KwlnTask* fldCameraTask, f32 amount)
 {
@@ -222,7 +222,7 @@ void K_FldCamera_RotateAroundUp(KwlnTask* fldCameraTask, f32 amount)
         RwFrameRotate(cameraFrame, &axis, amount, rwCOMBINEPOSTCONCAT);
         cameraPosition = cameraFrame->modelling.pos;
         camera = kwlnGetMainCamera();
-        K_ClumpLookAtBasis(camera, &cameraPosition, &target, NULL);
+        K_CameraLookAtBasis(camera, &cameraPosition, &target, NULL);
     }
 }
 
@@ -272,7 +272,7 @@ void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask)
                 RwFrameRotate(cameraFrame, &axis, initialRotation, rwCOMBINEPOSTCONCAT);
                 cameraPosition = cameraFrame->modelling.pos;
                 camera = kwlnGetMainCamera();
-                K_ClumpLookAtBasis(camera, &cameraPosition, &target, NULL);
+                K_CameraLookAtBasis(camera, &cameraPosition, &target, NULL);
             }
         }
         work->state++;
@@ -298,7 +298,7 @@ void* K_FldCamera_UpdateFieldCameraRotationTask(KwlnTask* cameraRotationTask)
                     RwFrameRotate(cameraFrame, &axis, sineDelta, rwCOMBINEPOSTCONCAT);
                     cameraPosition = cameraFrame->modelling.pos;
                     camera = kwlnGetMainCamera();
-                    K_ClumpLookAtBasis(camera, &cameraPosition, &target, NULL);
+                    K_CameraLookAtBasis(camera, &cameraPosition, &target, NULL);
                 }
             }
             work->lastSine = sine;
@@ -533,7 +533,7 @@ void K_FldCamera_RestoreCmr(KwlnTask* fldCameraTask, const FldCameraRuntimeCmr* 
             targetPosition =
                 &((FldCamera*)task->workData)->frame->modelling.pos;
             mainCamera = kwlnGetMainCamera();
-            K_ClumpLookAtBasis(
+            K_CameraLookAtBasis(
                 mainCamera, &cameraFrame->modelling.pos,
                 targetPosition, NULL);
             break;
@@ -596,7 +596,7 @@ static inline void FldCamera_ApplyCmr(CmrFile* cmr)
     case FLDCAMERA_TYPE_TRACK_FRAME:
         cameraFrame = (RwFrame*)kwlnGetMainCamera()->object.object.parent;
         focus = &((FldCamera*)cameraTask->workData)->frame->modelling.pos;
-        K_ClumpLookAtBasis(kwlnGetMainCamera(), &cameraFrame->modelling.pos, focus, NULL);
+        K_CameraLookAtBasis(kwlnGetMainCamera(), &cameraFrame->modelling.pos, focus, NULL);
         break;
     }
 }
@@ -719,7 +719,7 @@ void K_FldCamera_ApplySceneCameraResource(void)
         targetPosition =
             &((FldCamera*)task->workData)->frame->modelling.pos;
         camera = kwlnGetMainCamera();
-        K_ClumpLookAtBasis(camera, &cameraFrame->modelling.pos,
+        K_CameraLookAtBasis(camera, &cameraFrame->modelling.pos,
                      targetPosition, NULL);
         break;
     }

@@ -76,16 +76,17 @@ u32 bpResIsLoading(void)
     return gBpResWork->requestFlags & 1;
 }
 
-// Provisional name: 'intro' reading is inherited from the provisional bpRootSetIntroMode and no code reads 0x6c
+// Provisional name: what the stored word means: the caller (itself provisional) passes the battle intro mode, but no reader of the member exists so the name only says which member is written
 // FUN_0021bb00
-void bpResSetIntroMode(u32 value)
+void bpResSetUnused006c(u32 value)
 {
     K_ASSERT(gBpResWork != NULL, 0x59);
     (gBpResWork)->unused006c = value;
 }
 
+// Provisional name: what the removed check polled: the body is a constant, so the name states only the result
 // FUN_0021bb50
-u32 func_0021bb50(void)
+u32 bpResReturn0(void)
 {
     return 0;
 }

@@ -93,9 +93,9 @@ extern BtlAiRecord* gBtlAiRecords;
 /* Target forward declarations. */
 /* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
 typedef struct BtlFormationDispatchWork {
-    u32 arg0;
-    u32 arg1;
-    u32 arg2;
+    u32 first;
+    u32 second;
+    u32 third;
 } BtlFormationDispatchWork;
 
 extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);

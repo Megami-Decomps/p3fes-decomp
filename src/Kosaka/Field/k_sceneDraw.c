@@ -1542,7 +1542,7 @@ void K_Scene_InitCharLight()
     RwRGBAReal* directionalColor;
     RwMatrix* directionalMat;
     RwRGBAReal* secondDirColor;
-    RwMatrix* unk170;
+    RwMatrix* secondDirMat;
     ResrcLightChar* res;
     f32 ambientValue;
     f32 directionalValue;
@@ -1587,11 +1587,11 @@ void K_Scene_InitCharLight()
     res = (ResrcLightChar*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTCHAR);
     if (res != NULL)
     {
-        unk170 = &res->secondDirMat;
+        secondDirMat = &res->secondDirMat;
     }
     else
     {
-        unk170 = NULL;
+        secondDirMat = NULL;
     }
     ambientValue = 0.7f;
 
@@ -1617,15 +1617,15 @@ void K_Scene_InitCharLight()
     axis.y = 0.0f;
     axis.z = 0.0f;
     RwMatrixRotate(directionalMat, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
-    RwMatrixSetIdentity(unk170);
+    RwMatrixSetIdentity(secondDirMat);
     axis.x = 0.0f;
     axis.y = 1.0f;
     axis.z = 0.0f;
-    RwMatrixRotate(unk170, &axis, -180.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(secondDirMat, &axis, -180.0f, rwCOMBINEPOSTCONCAT);
     axis.x = 1.0f;
     axis.y = 0.0f;
     axis.z = 0.0f;
-    RwMatrixRotate(unk170, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(secondDirMat, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
 }
 
 // FUN_001a0d00
@@ -1724,7 +1724,7 @@ void K_Scene_InitNpcLight()
     RwRGBAReal* directionalColor;
     RwMatrix* directionalMat;
     RwRGBAReal* secondDirColor;
-    RwMatrix* unk170;
+    RwMatrix* secondDirMat;
     ResrcLightNpc* res;
     f32 ambientValue;
     f32 directionalValue;
@@ -1769,11 +1769,11 @@ void K_Scene_InitNpcLight()
     res = (ResrcLightNpc*)MT_Scene_GetResListHead(RESRC_TYPE_LIGHTNPC);
     if (res != NULL)
     {
-        unk170 = &res->secondDirMat;
+        secondDirMat = &res->secondDirMat;
     }
     else
     {
-        unk170 = NULL;
+        secondDirMat = NULL;
     }
     ambientValue = 0.3f;
 
@@ -1799,15 +1799,15 @@ void K_Scene_InitNpcLight()
     axis.y = 0.0f;
     axis.z = 0.0f;
     RwMatrixRotate(directionalMat, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
-    RwMatrixSetIdentity(unk170);
+    RwMatrixSetIdentity(secondDirMat);
     axis.x = 0.0f;
     axis.y = 1.0f;
     axis.z = 0.0f;
-    RwMatrixRotate(unk170, &axis, -180.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(secondDirMat, &axis, -180.0f, rwCOMBINEPOSTCONCAT);
     axis.x = 1.0f;
     axis.y = 0.0f;
     axis.z = 0.0f;
-    RwMatrixRotate(unk170, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(secondDirMat, &axis, -45.0f, rwCOMBINEPOSTCONCAT);
 }
 // FUN_001a1150
 RwMatrix* K_Scene_GetCameraResMatrix(void)
@@ -1861,7 +1861,7 @@ u32 K_Scene_IsCameraResFixed()
 /* Aims a camera from `position` at `target`: at = normalised (target - position), right = at x up, up = at x right
  * (up defaults to +Y), written into the camera frame's matrix. */
 // FUN_001a1210
-void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp)
+void K_CameraLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp)
 {
     RwV3d defaultUp;
     RwFrame* record;

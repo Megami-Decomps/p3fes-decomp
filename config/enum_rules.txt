@@ -802,7 +802,7 @@ rule r5e1-effectnode
   family: f-effectnode
   member: flags
   files: ^src/Battle/btl(Formation|Effect)\.c$
-  func: btlEffectDrawAll|btlEffectHandleRefresh|btlFormationIsReady|btlFormationUpdateSelfEffectPacket
+  func: btlEffectDrawAll|btlEffectHandleRefresh|btlFormationUpdatePacket|btlFormationUpdateSelfEffectPacket
   evidence: F:BtlEffectNode.flags: NAMES[field comment of BtlEffectNode.flags: '0x200 active, 0x40 frozen, 0x80/0x100 fade in/out' (reviewed)] | CODE[btlEffect.c creates nodes with `node->flags = 0x200`, btlEffectDrawAll tests the fade bits]
 
 family f-btlflag2

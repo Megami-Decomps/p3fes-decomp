@@ -2079,10 +2079,10 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
             if (gYSmapStairsFound == 0) {
                 if (work->stairsEntranceColumn == K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) && work->stairsEntranceRow == K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)) {
                     gYSmapStairsFound = 1;
-                    DAT_007ce6d8 = 1;
+                    gYSmapStairsUnusedFlag = 1;
                 } else if (K_Field_Get()->dungeonCells[K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask)][K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask)].patternId == DUNGEON_CELL_PATTERN_STAIRS_BLOCK) {
                     gYSmapStairsFound = 1;
-                    DAT_007ce6d8 = 1;
+                    gYSmapStairsUnusedFlag = 1;
                 }
             }
             if (gYSmapEscapeFound == 0) {
@@ -2844,7 +2844,7 @@ void Y_Misc_CreateSmapFloorTileSprites(KwlnTask *task)
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
 /* Create the hero cursor of the fixed-floor mini map and place the section sprites. Creates the hero's cursor
- * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (FUN_004563c0 /
+ * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (Y_StParts_SetIconUnused012c /
  * Y_StParts_SetIconRotation), zeroes unk_ba4. */
 // FUN_0042BC10
 void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
@@ -2861,8 +2861,8 @@ void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
         work->cursorPos.x = work->scroll.x + offset.x;
         work->cursorPos.y = work->scroll.y + offset.y;
         work->cursorTask = Y_StParts_CreateSmapSymbolDirpTask(task, work->cursorPos.x, work->cursorPos.y, 0x20, 0x20, 1.0f);
-        FUN_004563c0(work->cursorTask, work->selected);
-        FUN_004563d0(work->cursorTask, work->scroll);
+        Y_StParts_SetIconUnused012c(work->cursorTask, work->selected);
+        Y_StParts_SetIconUnused0130(work->cursorTask, work->scroll);
         Y_StParts_SetIconRotation(work->cursorTask, sSmapFloors[gMtScene->fldMajorId - 31].entry[work->selected].cursorRotation);
         work->focusPosition.x = 0.0f;
         work->focusPosition.z = 0.0f;

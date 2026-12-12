@@ -32,7 +32,8 @@ typedef int (*code)(...);
 
 /* declarations hoisted from between function bodies */
 
-extern s16 DAT_006a2080[];
+// Provisional name: whether the 8 points are two rects or one outline
+extern s16 sItfPnlChoiceFrameCorners[];
 extern const char* sItfMesFarewellPhrases[][4];
 extern u32 datGetFarewellVariant(s32 index);
 // Provisional name: the callee fmGslContDrawQuadSidesNoop is an empty function in retail so the role is only the one the call shape gives
@@ -47,8 +48,8 @@ extern u8 sItfPnlBandVertexOrder[6];
 // Provisional name: the values do not alternate top and bottom the way the strip order suggests and the stub never reads them
 extern u8 sItfPnlBandColorOrder[6];
 extern u8 sItfPnlQuadColorOrder[4];
-extern u32 gp0xffffb938;
-extern u32 gp0xffffb93c;
+extern u32 gItfMesTag16UnusedArg0;
+extern u32 gItfMesTag16UnusedArg1;
 extern void MT_Scene_SetNpcModelIconById(u16 npcId,u16 value);
 
 /* Absolute callback addresses keep the render-state setup in one local pointer. */
@@ -60,7 +61,7 @@ extern void MT_Scene_SetNpcModelIconById(u16 npcId,u16 value);
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 void itfPnlDrawTriangleStrip(int x,int y,float depth,ItfMesVec2 *points,u32 count,u32 rgba,
                   s32 keepRenderState);
-void itfPnlNoop003ac590(s32 mode);
+void itfPnlNoopBeforeDraw(s32 mode);
 extern const s32 sItfMesBorderInsetY[3];
 extern s16 fclBankManagerRequestBust(s32 id, s32 mask);
 extern u8 H_Snd_PlayFile(s16 channel, const char* name);
@@ -267,7 +268,7 @@ void itfPnlSetColor(ItfMesFrameTask* frame, s32 r, s32 g, s32 b, s32 a)
 // FUN_003A9080
 void itfPnlDraw(ItfMesFrameTask* frame, s32 unused)
 {
-    itfPnlNoop003ac590(0);
+    itfPnlNoopBeforeDraw(0);
     itfPnlDispatchDraw(frame, 0);
 }
 
@@ -774,8 +775,8 @@ void itfPnlSetColorQuadEdges(ItfMesFrameQuadEdges* body, s32 r, s32 g, s32 b, s3
     color[0].g = g;
     color[0].b = b;
     color[0].a = a;
-    fmGslContScaleColors(&color[1], r, g, b, a, FUN_006a1ea0, 1);
-    fmGslContScaleColors(&color[2], r, g, b, 0x80, FUN_006a1eb0, 2);
+    fmGslContScaleColors(&color[1], r, g, b, a, sItfPnlTintScaleDark, 1);
+    fmGslContScaleColors(&color[2], r, g, b, 0x80, sItfPnlTintScaleBright, 2);
 }
 
 // FUN_003A9D90
@@ -1118,7 +1119,7 @@ void itfPnlDrawDialogChoice(ItfMesFrameTask *frame)
   float offset;
   short coords[16];
 
-  src = DAT_006a2080;
+  src = sItfPnlChoiceFrameCorners;
   dst = coords;
   count = 8;
   do {
@@ -1598,8 +1599,9 @@ void itfPnlDrawChoiceShade(ItfMesFrameTask *frame, s32 mode)
   fmGslContDrawFadeBars(rect, &shade, frame->color, 0x240, mode);
 }
 
+// Provisional name: the role of the hook before the dispatch (the body is empty); the name states only the call order
 // FUN_003AC590
-void itfPnlNoop003ac590(s32 mode)
+void itfPnlNoopBeforeDraw(s32 mode)
 {
   return;
 }
@@ -1973,9 +1975,9 @@ s32 itfMesCmdStoreTwoArguments(u32 arg, ItfMesCmdCtx* ctx)
     // Retail 0x003ad2a0-0x003ad354
     u8* data;
 
-    gp0xffffb938 = itfMesCmdArg(itfMesCmdData(ctx));
+    gItfMesTag16UnusedArg0 = itfMesCmdArg(itfMesCmdData(ctx));
     data = ctx->cursor + ctx->text;
-    gp0xffffb93c = itfMesCmdArg(data + 2);
+    gItfMesTag16UnusedArg1 = itfMesCmdArg(data + 2);
     gFrFontStateFlags = gFrFontStateFlags | FRFONT_STATE_ARGS_STORED;
     return 0;
 }

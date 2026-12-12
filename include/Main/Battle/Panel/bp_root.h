@@ -150,7 +150,7 @@ void bpRootEnableWaitCommand(void);
 void bpRootEnableOperationCommand(void);
 void bpRootGetCommandResult(void* out);
 void bpRootClearRushSecondaryHideRequest(void);
-u32 bpRootIsStartBlocked(void);
+u32 bpRootReturn0(void);
 void bpRootHidePartyPanelsForAction(void);
 void bpRootShowPartyPanelsAfterAction(void);
 u32 bpRootIsInputReady(void);

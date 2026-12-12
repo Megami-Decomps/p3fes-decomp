@@ -71,7 +71,7 @@ typedef struct EvtEventWork EvtEventWork;
 u32 evtCutinGetSequenceCount(EvtEventWork* work, s32* outCount);
 u32 evtCutinGetSequenceQuad(EvtEventWork* work, s32 subIndex, s32* outA, s32* outB, s32* outC, s32* outD);
 u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
-void FUN_00397450(void);
+void evtCutinDeleteHaitiNpcs(void);
 
 void evtCutinSetSequenceIndex(EvtEventWork* work, s32 index);
 

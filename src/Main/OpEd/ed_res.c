@@ -26,7 +26,7 @@ typedef struct EdResWork {
 
 #include "Main/Battle/Result/brp_param.h"
 #include "libc.h"
-extern void func_003af770(s32 slot, void* data);
+extern void frFontSlotLoadResource(s32 slotId, void* resource);
 
 
 
@@ -107,12 +107,12 @@ void edResUpdate(void)
             case 1:
                 copy = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
                 memcpy(copy, data, size);
-                func_003af770(6, copy);
+                frFontSlotLoadResource(6, copy);
                 break;
             case 2:
                 copy = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
                 memcpy(copy, data, size);
-                func_003af770(7, copy);
+                frFontSlotLoadResource(7, copy);
                 break;
             }
         }

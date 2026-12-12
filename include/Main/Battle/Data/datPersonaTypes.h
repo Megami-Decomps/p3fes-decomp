@@ -111,15 +111,15 @@ typedef struct DatPersonaWork
     u16 flags;                         // 0x00
     u16 id;                            // 0x02
     u8 level;                          // 0x04
-    u8 unk_05;                         // 0x05
+    u8 unused0005;                         // 0x05
     u32 exp;                       // 0x08 For characters other than HERO, their exp is linked to their persona
     u16 skills[PERSONA_MAX_SKILLS];    // 0x0c See enum 'SkillId'
     u8 naturalStats[PERSONA_STAT_MAX]; // 0x1c stats gained naturally. See enum PersonaStats
     u8 bonusStats[PERSONA_STAT_MAX];   // 0x21 stats gained through incense cards. See enum PersonaStats
     u8 stats3[PERSONA_STAT_MAX];       // 0x26 temporary stat modifiers. See enum PersonaStats
     u8 pad_2b;                         // 0x2b
-    u32 unk_2c;                        // 0x2c
-    u32 unk_30;                        // 0x30
+    u32 unused002c;                        // 0x2c
+    u32 unused0030;                        // 0x30
 } DatPersonaWork;
 
 typedef char DatPersonaWork_size_must_be_0x34[sizeof(DatPersonaWork) == 0x34 ? 1 : -1];

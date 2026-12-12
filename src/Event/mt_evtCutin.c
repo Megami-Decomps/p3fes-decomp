@@ -16,28 +16,28 @@ u32 evtCutinPlayKomaCommand(void)
     u32 ok;
     s32 state;
     s32 slotIdx;
-    s32 arg1;
-    s32 arg2;
-    s32 arg3;
-    s32 arg4;
-    s32 arg5;
-    s32 arg6;
+    s32 x;
+    s32 y;
+    s32 packA;
+    s32 packB;
+    s32 packC;
+    s32 packD;
     s32 mode;
     KwlnTask* manager;
     EvtCutinSlot* slots;
 
     slotIdx = scrGetIntPara(0);
-    arg1 = scrGetIntPara(1);
-    arg2 = scrGetIntPara(2);
-    arg3 = scrGetIntPara(3);
-    arg4 = scrGetIntPara(4);
-    arg5 = scrGetIntPara(5);
-    arg6 = scrGetIntPara(6);
+    x = scrGetIntPara(1);
+    y = scrGetIntPara(2);
+    packA = scrGetIntPara(3);
+    packB = scrGetIntPara(4);
+    packC = scrGetIntPara(5);
+    packD = scrGetIntPara(6);
     mode = scrGetCmdTimer();
 
     if (mode == 0)
     {
-        if (mtMiscStartKoma(slotIdx, arg1, arg2, arg3, arg4, arg5, arg6) == 0)
+        if (mtMiscStartKoma(slotIdx, x, y, packA, packB, packC, packD) == 0)
         {
             K_Assert("mt_evtCutin.c", 0x11a);
         }
@@ -116,8 +116,12 @@ u32 evtCutinEndKomaCommand(void)
     return 0;
 }
 
+/* Deletes the scene's placed-NPC resources before the event viewer loads new ones: for each of the three resource ids
+ * ((i + 900) & 0x3ff) | 0xc00 it prints "haiti npc id=%x" and, when the scene holds a resource with that id, destroys it and prints
+ * "haiti npc delete" (called by the event viewer's NPC-load state and by the editor). "haiti" is the retail strings' spelling of a
+ * placement (haichi), and the name keeps it. */
 // FUN_00397450
-void FUN_00397450(void)
+void evtCutinDeleteHaitiNpcs(void)
 {
     u16 resId;
     s32 i;

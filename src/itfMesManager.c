@@ -38,9 +38,12 @@ extern ItfMesEntry* gItfMesDebugOutlineEntry[];
 
 
 typedef char ItfMesName[0x20];
-extern ItfMesName DAT_00959870[];
-extern ItfMesName DAT_00958bf0[];
-extern s8 DAT_00959eb0[];
+// Provisional name: what the names are (filled by code outside the unit)
+extern ItfMesName gItfMesNameTable6[];
+// Provisional name: what the names are (filled by code outside the unit)
+extern ItfMesName gItfMesNameTable7[];
+// Provisional name: the byte is used as a text pointer (looks mistyped)
+extern s8 gItfMesByteTable9[];
 
 #define ITFMES_HANDLE_STRIDE            0x34
 #define ITFMES_HANDLE_ACTIVE_MES_OFFSET 0x2c
@@ -1012,13 +1015,13 @@ void itfMesMngSetVariable(s32 windowIndex, s32 slot, s32 value, u32 format)
         itfMesMngSetVariableText(windowIndex, slot, gSkillNameTable[value]);
         break;
     case ITF_MES_VAR_NAME_TABLE_6:
-        itfMesMngSetVariableText(windowIndex, slot, DAT_00959870[value]);
+        itfMesMngSetVariableText(windowIndex, slot, gItfMesNameTable6[value]);
         break;
     case ITF_MES_VAR_NAME_TABLE_7:
-        itfMesMngSetVariableText(windowIndex, slot, DAT_00958bf0[value]);
+        itfMesMngSetVariableText(windowIndex, slot, gItfMesNameTable7[value]);
         break;
     case ITF_MES_VAR_BYTE_TABLE:
-        flag = DAT_00959eb0[value];
+        flag = gItfMesByteTable9[value];
         itfMesMngSetVariableText(windowIndex, slot, (const void*)flag);
         break;
     case 1:
@@ -2757,7 +2760,7 @@ void itfMesDrawFrames(ItfMes* object)
     }
     if ((gItfMesDebugOutlineEntry[0] != NULL) &&
         ((gItfMesDebugOutlineEntry[0])->object == object) && (box != NULL)) {
-      FUN_003a8590(box->frame[1]);
+      itfMesBuildFrameCorners(box->frame[1]);
     }
   }
 }
@@ -2875,8 +2878,9 @@ void itfMesMngShutdown(void)
     gItfMesManager.frameBase = 0;
 }
 
+// Provisional name: the result is discarded, so the purpose (a debug rectangle outline) is only the caller context
 // FUN_003A8590
-void FUN_003a8590(ItfMesFrameTask* frame)
+void itfMesBuildFrameCorners(ItfMesFrameTask* frame)
 {
     ItfMesPoint corner[4] = {0};
 

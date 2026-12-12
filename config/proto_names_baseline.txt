@@ -25,8 +25,6 @@ FUN_0017e480 0 a/major
 FUN_0017e480 1 b/minor
 FUN_0017e480 2 c/mode
 FUN_0017e480 3 d/limit
-FUN_003b5620 0 major/majorId
-FUN_003b5620 1 minor/minorId
 FUN_0048a2a0 1 data/hierarchy
 FUN_0048d480 0 curve/time
 FUN_0048d480 1 curve/mode
@@ -529,8 +527,6 @@ func_00272330 0 task/work
 func_002d1de0 0 out/rotation
 func_002d1de0 1 a/from
 func_002d1de0 2 b/to
-func_003af770 0 first/slot
-func_003af770 1 data/second
 func_00464020 0 collision/world
 func_00464020 3 data/param
 func_00464120 0 atomic/collision
@@ -711,11 +707,11 @@ psModelStartAnim 2 blendFrames/duration
 pscModelBuildTileVertices 1 model/transform
 pscModelDraw 0 frame/model/panel
 pscModelInitQuadVertices 0 dst/quad
+pscModelSetAxisScale 0 panel/work
+pscModelSetAxisScale 1 scale/value
 pscModelSetCameraFrame 0 panel/work
 pscModelSetPersonaSpriteId 0 frame/panel/work
 pscModelSetPersonaSpriteId 1 id/value
-pscModelSetSpriteScale 0 panel/work
-pscModelSetSpriteScale 1 scale/value
 pscModelSetSuitSpriteId 0 panel/work
 pscModelSetSuitSpriteId 1 a/majorId
 pscModelSetSuitSpriteId 2 b/minorId

@@ -1314,7 +1314,7 @@ void btlActionInitStateStartHome(BtlAction* action)
         return;
     }
     btlUnitGetHomeAndFocus(unit, &homePos, NULL, NULL);
-    if (btlTargetVectorDistance(&unit->pos, &homePos) > 75.0f)
+    if (btlTargetGetHorizontalDistance(&unit->pos, &homePos) > 75.0f)
     {
         speedIndex = 2;
         allowMove = !(gBtlSkillTable[(u32)action->target.specificId].flags & BTL_SKILL_FLAG_WEAPON);
@@ -2494,7 +2494,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
                     targetUnit = targetAction->unit;
                     btlUnitGetSphereWorldCenter(unit, &center);
                     btlUnitGetGridSphereCenterTowardTarget(targetUnit, unit, &targetCenter);
-                    if (btlTargetVectorDistance(&center, &targetCenter) < 500.0f)
+                    if (btlTargetGetHorizontalDistance(&center, &targetCenter) < 500.0f)
                     {
                         closeIn = 1;
                         doMove = 0;
@@ -2539,7 +2539,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             canReach = func_002d63b0(personaUnit, id, mode);
             btlUnitGetSphereWorldCenter(unit, &center);
             btlUnitGetGridSphereCenterTowardTarget(targetUnit, unit, &targetCenter);
-            distance = btlTargetVectorDistance(&center, &targetCenter);
+            distance = btlTargetGetHorizontalDistance(&center, &targetCenter);
             gap = distance - unit->sphereRadius * unit->scale;
             gap -= targetUnit->sphereRadius * targetUnit->scale;
             if (canReach == 0 || btlBossIsNotBossBattle2() == 0 || gap < 300.0f || gap - 300.0f < 200.0f)
@@ -2552,7 +2552,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
                 gap += unit->sphereRadius * unit->scale;
                 gap += targetUnit->sphereRadius * targetUnit->scale;
                 func_0027f940(personaUnit, unit, targetUnit, estimate, &moveTarget, 0, 2);
-                reach = btlTargetVectorDistance(&moveTarget, &targetCenter);
+                reach = btlTargetGetHorizontalDistance(&moveTarget, &targetCenter);
                 scale = 300.0f;
                 scale += unit->sphereRadius * unit->scale;
                 scale += targetUnit->sphereRadius * targetUnit->scale;
@@ -2638,7 +2638,7 @@ void btlActionInitStateMoveTarget(BtlAction* action)
             movePacket->actionUID = action->uid;
             btlPacketRegister(movePacket, BTLPACKET_TYPE_0);
         }
-        else if (btlTargetVectorDistance(&action->unit->pos, &homePos) > 75.0f)
+        else if (btlTargetGetHorizontalDistance(&action->unit->pos, &homePos) > 75.0f)
         {
             movePacket = btlUnitCreateMovePacket(action->unit, &homePos, speed, moveFlags);
             movePacket->actionUID = action->uid;
@@ -2734,7 +2734,7 @@ void btlActionInitStateMoveHome(BtlAction* action)
     }
 
     btlUnitGetHomeAndFocus(unit, &homePos, NULL, NULL);
-    if (btlTargetVectorDistance(&unit->pos, &homePos) > 75.0f)
+    if (btlTargetGetHorizontalDistance(&unit->pos, &homePos) > 75.0f)
     {
         btlActionFlushPendingResets(action);
         speedIdx = 2;
@@ -6470,7 +6470,7 @@ void btlActionInitStateRoundUpMes(BtlAction* action)
         else
         {
             btlUnitGetHomeAndFocus(action->unit, &targetPos, NULL, &targetRot);
-            if (btlTargetVectorDistance(&action->unit->pos, &targetPos) > 75.0f &&
+            if (btlTargetGetHorizontalDistance(&action->unit->pos, &targetPos) > 75.0f &&
                 !datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DOWN | UNIT_BADSTATUS_DEAD))
             {
                 speedIndex = 2;
@@ -7157,7 +7157,7 @@ void btlActionInitStateEndHome(BtlAction* action)
     {
         action->movedAwayFromHome = 1;
     }
-    if (btlTargetVectorDistance(&unit->pos, &homePos) > 75.0f)
+    if (btlTargetGetHorizontalDistance(&unit->pos, &homePos) > 75.0f)
     {
         speedIndex = 2;
         allowMove = !(gBtlSkillTable[(u32)action->target.specificId].flags & BTL_SKILL_FLAG_WEAPON);

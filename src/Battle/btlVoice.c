@@ -337,7 +337,7 @@ static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
 }
 
 // FUN_002e2be0
-BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s32 arg1, s32 unused)
+BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 selectorArg0, s32 selectorArg1, s32 unused)
 {
     BtlPacket* packet;
     BtlVoiceRequest* work;
@@ -350,8 +350,8 @@ BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 arg0, s
 
     work->action = action;
     work->index = index;
-    work->arg0 = arg0;
-    work->arg1 = arg1;
+    work->arg0 = selectorArg0;
+    work->arg1 = selectorArg1;
     work->unused0010 = unused;
     work->state = 0;
 
@@ -697,7 +697,7 @@ u32 btlVoiceUpdatePerEfect0Packet(void* workData)
 }
 
 // FUN_002e35d0
-BtlPacket* btlVoiceCreatePerEfect0Packet(u16 arg0,u16 arg1)
+BtlPacket* btlVoiceCreatePerEfect0Packet(u16 cutInVoice,u16 arg1)
 {
   BtlPacket* packet;
   BtlVoicePacketC00Work* work;
@@ -707,7 +707,7 @@ BtlPacket* btlVoiceCreatePerEfect0Packet(u16 arg0,u16 arg1)
   packet->initFunc = btlVoiceInitPerEfect0Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect0Packet;
   work = (BtlVoicePacketC00Work*)packet->workData;
-  work->arg0 = arg0;
+  work->arg0 = cutInVoice;
   work->arg1 = arg1;
   work->state = 0;
   return packet;
@@ -911,7 +911,7 @@ u32 btlVoiceUpdatePerEfect2Packet(void* workData)
 }
 
 // FUN_002e3b50
-BtlPacket* btlVoiceCreatePerEfect2Packet(u32 arg0,u32 arg1,u32 arg2)
+BtlPacket* btlVoiceCreatePerEfect2Packet(u32 firstCharId,u32 secondCharId,u32 thirdCharId)
 {
   BtlPacket* packet;
   BtlVoicePacketC06Work* work;
@@ -921,9 +921,9 @@ BtlPacket* btlVoiceCreatePerEfect2Packet(u32 arg0,u32 arg1,u32 arg2)
   packet->initFunc = btlVoiceInitPerEfect2Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect2Packet;
   work = (BtlVoicePacketC06Work*)packet->workData;
-  work->arg0 = arg0 & 0xffff;
-  work->arg1 = arg1 & 0xffff;
-  work->arg2 = arg2 & 0xffff;
+  work->arg0 = firstCharId & 0xffff;
+  work->arg1 = secondCharId & 0xffff;
+  work->arg2 = thirdCharId & 0xffff;
   work->state = 0;
   return packet;
 }
@@ -3355,17 +3355,17 @@ void btlBossStart1A0(void)
   BtlPacket* packet;
   BtlUnit* unit;
   BtlUnit* enemy;
-  BtlUnit* arg0;
-  BtlUnit* arg1;
-  BtlUnit* arg2;
+  BtlUnit* firstSelected;
+  BtlUnit* secondSelected;
+  BtlUnit* thirdSelected;
   BtlPacket* raw;
 
   object = btlFormationAllocState(0);
   btlFormationCopyRecord(object, btlBossGetPakFile(1));
   source = NULL;
-  arg0 = NULL;
-  arg1 = NULL;
-  arg2 = NULL;
+  firstSelected = NULL;
+  secondSelected = NULL;
+  thirdSelected = NULL;
   target = NULL;
   for (unit = gBtl->unitLists[UNIT_GENUS_PC].head;
        unit != NULL; unit = unit->next) {
@@ -3374,13 +3374,13 @@ void btlBossStart1A0(void)
       source = unit;
       break;
     case PC_YUKARI:
-      arg0 = unit;
+      firstSelected = unit;
       break;
     case PC_JUNPEI:
-      arg1 = unit;
+      secondSelected = unit;
       break;
     default:
-      arg2 = unit;
+      thirdSelected = unit;
       break;
     }
   }
@@ -3392,7 +3392,7 @@ void btlBossStart1A0(void)
       break;
     }
   }
-  raw = btlFormationDispatchPacketNew(arg0, arg1, arg2);
+  raw = btlFormationDispatchPacketNew(firstSelected, secondSelected, thirdSelected);
   btlPacketRegister(raw, 1);
   packet = btlFormationCreatePacket(object, source, target, 0, 0x200);
   btlPacketRegister(packet, BTLPACKET_TYPE_3D);
@@ -3552,17 +3552,17 @@ void btlBossStart1A1(void)
   void* object;
   BtlPacket* packet;
   BtlUnit* unit;
-  BtlUnit* arg0;
-  BtlUnit* arg1;
-  BtlUnit* arg2;
+  BtlUnit* firstSelected;
+  BtlUnit* secondSelected;
+  BtlUnit* thirdSelected;
   BtlPacket* raw;
 
   object = btlFormationAllocState(0);
   btlFormationCopyRecord(object, btlBossGetPakFile(1));
   target = NULL;
-  arg0 = NULL;
-  arg1 = NULL;
-  arg2 = NULL;
+  firstSelected = NULL;
+  secondSelected = NULL;
+  thirdSelected = NULL;
   for (unit = gBtl->unitLists[UNIT_GENUS_PC].head;
        unit != NULL; unit = unit->next) {
     switch (unit->charId) {
@@ -3570,17 +3570,17 @@ void btlBossStart1A1(void)
       target = unit;
       break;
     case PC_JUNPEI:
-      arg0 = unit;
+      firstSelected = unit;
       break;
     case PC_AKIHIKO:
-      arg1 = unit;
+      secondSelected = unit;
       break;
     default:
-      arg2 = unit;
+      thirdSelected = unit;
       break;
     }
   }
-  raw = btlFormationDispatchPacketNew(arg0, arg1, arg2);
+  raw = btlFormationDispatchPacketNew(firstSelected, secondSelected, thirdSelected);
   btlPacketRegister(raw, 1);
   packet = btlFormationCreatePacket(object, target, target, 0, 0x200);
   btlPacketRegister(packet, BTLPACKET_TYPE_3D);

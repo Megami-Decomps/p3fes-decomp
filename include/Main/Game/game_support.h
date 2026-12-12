@@ -12,7 +12,7 @@ u32 clndScrCmdStartSaveWindow(void);
 u32 clndScrCmdPollSaveWindow(void);
 KwlnTask* clndCreateSkipMessageTaskStub(void);
 void clndTartarusEntranceLoadStub(void);
-u32 func_00188660(void);
+u32 clndReturnZeroStub(void);
 void clndNewGameStartStub(s32 arg); /* empty stub; gmRootUpdate passes 0 */
 void clndBeforeGameOverCalendarRestartStub(void);
 void* bootupCheckMemcardUpdateTask(KwlnTask* task);

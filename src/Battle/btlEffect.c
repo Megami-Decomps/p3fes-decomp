@@ -116,9 +116,9 @@ extern void btlFormationUpdateEntryEffects(void* formation);
 extern void btlFormationDrawEntries(void* formation);
 /* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
 typedef struct BtlFormationDispatchWork {
-    BtlUnit* arg0;
-    BtlUnit* arg1;
-    BtlUnit* arg2;
+    BtlUnit* first;
+    BtlUnit* second;
+    BtlUnit* third;
 } BtlFormationDispatchWork;
 
 extern u32 btlFormationDispatchArgs(void* workData);
@@ -484,7 +484,7 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
 }
 
 // FUN_002BBBC0
-void btlUnitResourceClearFlag(BtlEffectPool* pool)
+void btlEffectPoolClearFlag200(BtlEffectPool* pool)
 {
     u32 index;
 
@@ -918,12 +918,12 @@ BtlPacket* btlEffectCreateFadeOutPacket(const RwRGBA* color,u16 fadeMode)
 u32 btlFormationDispatchArgs(void* workData)
 {
     BtlFormationDispatchWork * work = workData;
-    mdlEffectSetSelectedUnitsTriple(work->arg0, work->arg1, work->arg2);
+    mdlEffectSetSelectedUnitsTriple(work->first, work->second, work->third);
     return 1;
 }
 
 // FUN_002BC950
-BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* arg2)
+BtlPacket* btlFormationDispatchPacketNew(BtlUnit* first, BtlUnit* second, BtlUnit* third)
 {
     BtlPacket *packet;
     BtlFormationDispatchWork *work;
@@ -931,9 +931,9 @@ BtlPacket* btlFormationDispatchPacketNew(BtlUnit* arg0, BtlUnit* arg1, BtlUnit* 
     packet = btlPacketCreate(0x309, 0xc);
     packet->updateFunc = btlFormationDispatchArgs;
     work = packet->workData;
-    work->arg0 = arg0;
-    work->arg1 = arg1;
-    work->arg2 = arg2;
+    work->first = first;
+    work->second = second;
+    work->third = third;
     return packet;
 }
 

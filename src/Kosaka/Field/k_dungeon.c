@@ -57,7 +57,7 @@ u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 void K_FldDungeon_DestroyBattleEffectTasks(void);
 s32 K_FldFrame_StartEplSlot(KwlnTask* eplTask, void* data);
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 entryId,
-                         s16 param5, s16 altMinorId, u32 flags, u8 minRooms, u8 maxRooms,
+                         s16 fieldVariant, s16 altMinorId, u32 flags, u8 minRooms, u8 maxRooms,
                          s16 teleportChance, s32 eventId, s32 variantId, s32 subVariantId,
                          s32 useAllocatedTables);
 void K_Field_SetFadeInHold(KwlnTask* fldRootTask, u32 hold);
@@ -266,7 +266,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                     resId = MT_Scene_CreateResFldHit(light->id & 0x3ff, &light->position, light->first, light->second, light->third,
                                          light->color);
                     hit = (ResrcFldHit*)MT_Scene_GetRes(resId);
-                    Vpad_BuildRotatedQuad(hit->vertices, &hit->center, hit->extent[0], hit->extent[1], hit->extent[2]);
+                    K_BuildRotatedXzQuad(hit->vertices, &hit->center, hit->extent[0], hit->extent[1], hit->extent[2]);
                     for (k = 0; k < 4; k++)
                     {
                         angle = 90.0f * (f32)((K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);

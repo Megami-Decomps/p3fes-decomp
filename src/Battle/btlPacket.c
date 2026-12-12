@@ -52,14 +52,14 @@ typedef struct BtlUnitPacketResNullifiedAnim
 
 
 // 24 bytes
-typedef struct BtlUnitPacket00284900
+typedef struct BtlUnitPacketArcMove
 {
     RwV3d pos;     // 0x00
     BtlUnit* unit; // 0x0c
     u16 duration;    // 0x10
     u16 counter;    // 0x12
     f32 phase;     // 0x14
-} BtlUnitPacket00284900;
+} BtlUnitPacketArcMove;
 
 
 // 16 bytes
@@ -73,29 +73,29 @@ typedef struct BtlUnitPacketEnmDodgeAnim
 
 
 // 4 bytes
-typedef struct BtlUnitPacket00284c90
+typedef struct BtlUnitPacketWaitIdleAnim
 {
     BtlUnit* unit; // 0x00
-} BtlUnitPacket00284c90;
+} BtlUnitPacketWaitIdleAnim;
 
 
 // 8 bytes
-typedef struct BtlUnitPacket00284d80
+typedef struct BtlUnitPacketSetAnimFrame
 {
     BtlUnit* unit; // 0x00
     s16 frame;     // 0x04
     u8 unkData[0x02];
-} BtlUnitPacket00284d80;
+} BtlUnitPacketSetAnimFrame;
 
 
 // 16 bytes
-typedef struct BtlUnitPacket00284f50
+typedef struct BtlUnitPacketAnimBlend
 {
     BtlUnit* unit; // 0x00
     u16 blendFrameCount; // 0x04. Blend frame count handed to btlUnitAnimate (same slot as BtlUnitSpeedWork.blendFrameCount)
     f32 speed;     // 0x08. Playback speed handed to btlUnitAnimate
     u16 mode;      // 0x0c. Animation mode handed to btlUnitAnimate (BtlUnit.animMode)
-} BtlUnitPacket00284f50;
+} BtlUnitPacketAnimBlend;
 
 
 // 16 bytes
@@ -111,14 +111,14 @@ typedef struct BtlUnitPacketModel
 
 
 // 4 bytes
-typedef struct BtlUnitPacket002857f0
+typedef struct BtlUnitPacketResRelease
 {
     BtlUnit* unit; // 0x00
-} BtlUnitPacket002857f0;
+} BtlUnitPacketResRelease;
 
 
 // 20 bytes
-typedef struct BtlUnitPacket00285d30
+typedef struct BtlUnitPacketColorFade
 {
     BtlUnit* unit; // 0x00
     u32 startCol;  // 0x04
@@ -128,7 +128,7 @@ typedef struct BtlUnitPacket00285d30
     u8 mode;       // 0x10
     u8 flags;      // 0x11
     s16 counter;   // 0x12
-} BtlUnitPacket00285d30;
+} BtlUnitPacketColorFade;
 
 
 // 4 bytes
@@ -929,12 +929,12 @@ void btlPacketResetUnit(BtlUnit* unit)
 
 
 // 8 bytes
-typedef struct BtlUnitPacket002843e0
+typedef struct BtlUnitPacketReturnToIdleAnim
 {
     BtlUnit* unit; // 0x00
     s16 frame;     // 0x04
     u8 unkData[0x02];
-} BtlUnitPacket002843e0;
+} BtlUnitPacketReturnToIdleAnim;
 
 
 

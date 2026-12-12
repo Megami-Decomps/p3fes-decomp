@@ -110,11 +110,11 @@ fclMiscCreatePopupWindow | 2
 fclMiscShowMessage | 2
 frFontSetListRevealStep | 1
 frFontSetListSlot | 1
+frFontSlotLoadResource | 1
 func_001a5aa0 | 2
 func_0020cc80 | 1
 func_002d1de0 | 1
 func_0039f350 | 1
-func_003af770 | 1
 func_00464020 | 1
 func_00464120 | 1
 func_00474640 | 1
@@ -195,7 +195,7 @@ pscModelBuildTileVertices | 1
 pscModelDraw | 3
 pscModelInitQuadVertices | 1
 pscModelPanelScale | 2
-pscModelSetSpriteScale | 1
+pscModelSetAxisScale | 1
 resrcMngCreateRes | 1
 sdkLboxGetFloatValuePtr | 1
 sdkLboxGetSelectedId | 2

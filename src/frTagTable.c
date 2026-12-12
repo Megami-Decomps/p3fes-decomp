@@ -30,7 +30,7 @@ static u32 sTagArguments[4];
 #include "Main/Battle/Data/datCalc.h"
 #include "comuSasoi.h"
 extern u8 datPersonaGetStatWithEquipmentByPcId(u16 pcId, u16 statId);
-extern s32 DAT_007ce648;
+extern s32 gFrFontUnusedColumnWidth;
 extern u32 frFontRasterLookup(u32 key, int palette);
 extern void frFontRasterCreateCache(int entryCount);
 extern u32 frFontFindOrLoadEntry(u32 key, u32 glyphData, u32 palette);
@@ -876,20 +876,7 @@ u32 itfMesCmdAutoAdvanceAfterVoice(u32 tagValue,ItfMesCmdCtx* ctx)
   gFrFontStateFlags |= FRFONT_STATE_AUTO_ADVANCE_VOICE;
   return 0;
 }
-// FUN_003AF770
 
-
-void func_003af770(int first, int second)
-
-
-
-{
-
-  frFontSlotLoad(first,0,second);
-
-  return;
-
-}
 
 
 

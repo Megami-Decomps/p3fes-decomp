@@ -562,16 +562,16 @@ void* comuTimerStepAsaSchoolScene(KwlnTask* task)
     ComuTimerWork* work;
     ComuTimerSeqReq req;
     u32 eventId;
-    u32 param1;
-    u32 param2;
+    u32 variantId;
+    u32 subVariantId;
     u32 reqEventId;
     u32 reqParam1;
     u32 reqParam2;
 
     work = kwlnTaskGetWorkData(task);
     eventId = 0;
-    param1 = 0;
-    param2 = 0;
+    variantId = 0;
+    subVariantId = 0;
     switch (work->state) {
     case 0:
         work->timer = 0;
@@ -580,12 +580,12 @@ void* comuTimerStepAsaSchoolScene(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            if (comuTimerFindSchoolSceneEvent(&eventId, &param1, &param2) == 0) {
+            if (comuTimerFindSchoolSceneEvent(&eventId, &variantId, &subVariantId) == 0) {
                 work->state = 3;
             } else {
                 gComuTimerSchoolMorningSceneGate = 0;
-                reqParam2 = param2;
-                reqParam1 = param1;
+                reqParam2 = subVariantId;
+                reqParam1 = variantId;
                 reqEventId = eventId;
                 memset(&req, 0, sizeof(req));
                 req.eventId = reqEventId;
@@ -774,8 +774,8 @@ void* comuTimerStepClass(KwlnTask* task)
     ComuTimerWork* work;
     ComuTimerSeqReq req;
     u32 eventId;
-    u32 param1;
-    u32 param2;
+    u32 variantId;
+    u32 subVariantId;
     u32 reqEventId;
     u32 reqParam1;
     u32 reqParam2;
@@ -797,9 +797,9 @@ void* comuTimerStepClass(KwlnTask* task)
         break;
     case 1:
         if (ComuTimerWork_Tick(work)) {
-            if (comuTimerFindClassEvent(&eventId, &param1, &param2) == 1) {
-                reqParam2 = param2;
-                reqParam1 = param1;
+            if (comuTimerFindClassEvent(&eventId, &variantId, &subVariantId) == 1) {
+                reqParam2 = subVariantId;
+                reqParam1 = variantId;
                 reqEventId = eventId;
                 memset(&req, 0, sizeof(req));
                 req.eventId = reqEventId;

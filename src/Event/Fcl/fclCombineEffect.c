@@ -375,7 +375,7 @@ u32 fclCmbEffInitLoad(FclCmbEffWork *work)
 extern void func_00209f00(void *panel);
 extern void pscModelSetPersonaSpriteId(void *panel, s32 id);
 extern void func_0020cc80(void *panel, const RwRGBA *color);
-extern void pscModelSetSpriteScale(void *panel, const RwV3d *scale);
+extern void pscModelSetAxisScale(void *panel, const RwV3d *scale);
 extern void pscModelSetCameraFrame(void *panel, RwFrame *frame);
 extern u32 gcResHasPendingRequests(void);
 extern void gcResRequestPersonaCardTexture(u16 id);
@@ -542,7 +542,7 @@ u32 fclCmbEffUpdateLoad(FclCmbEffWork *work)
                     func_00209f00(panel->object);
                     pscModelSetPersonaSpriteId(panel->object, work->init.ingredientIds[i]);
                     func_0020cc80(panel->object, &color);
-                    pscModelSetSpriteScale(panel->object, &scale);
+                    pscModelSetAxisScale(panel->object, &scale);
                     pscModelSetCameraFrame(panel->object, work->cameraFrame);
                 }
                 finished = 1;
@@ -1567,12 +1567,12 @@ u32 fclCmbEffCmdHidePanels(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 #pragma push
 /* measured opt_loop_invariants: off MISMATCH nd33/obj452, on MATCH nd0/obj452; retained */
 
-extern const char DAT_007bb790[];
-extern char DAT_007bb740[];
+extern const char gFclFieldVisibleFormat[];
+extern char gFclFieldVisibleLog[];
 
-extern const char DAT_007bb760[];
+extern const char gFclFieldVisibleText[];
 
-extern char DAT_007bb780[];
+extern char gFclFieldVisibleFile[];
 
 #pragma opt_loop_invariants on
 /* Script command 27: runs the fusion music (EVE_177) and handles the skip button.
@@ -1592,9 +1592,9 @@ u32 fclCmbEffCmdMusicAndSkip(FclCmbEffWork *work)
         SceneDraw_SetResVisible(0xc00, 1);
         SceneDraw_SetResVisible(0xc01, 1);
         SceneDraw_SetResVisible(0xc02, 1);
-        printf(DAT_007bb790, DAT_007bb780, 0x22);
-        printf(DAT_007bb760);
-        H_Dbprt_FmtLog(DAT_007bb740);
+        printf(gFclFieldVisibleFormat, gFclFieldVisibleFile, 0x22);
+        printf(gFclFieldVisibleText);
+        H_Dbprt_FmtLog(gFclFieldVisibleLog);
     }
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0) && work->pool->frame < 0x15e) {
         H_Snd_StopChannelNow(3, 0);

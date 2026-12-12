@@ -5593,8 +5593,9 @@ void clndTartarusEntranceLoadStub(void)
     return;
 }
 
+// Provisional name: what the two call sites test (the Game Over events config bit 8 branch and the assert in gmRootStartCalendarTask); the body is a constant 0
 // FUN_00188660
-u32 func_00188660(void)
+u32 clndReturnZeroStub(void)
 {
     return 0;
 }

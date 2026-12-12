@@ -14,7 +14,7 @@ extern EvtMenuPageHandler gEvtMenuPageCommitHandlers[0x30];
 int evtFindOrAddShortName(const char* name, EvtEventWork* work);
 u32 evtMainGetKeyfreeStartPos(void);
 void evtMenuDeleteSelectedChild(EvtEventWork* work);
-void FUN_00362100(s32 value, EvtEventWork* work);
+void evtMenuBeforeDeleteChildNoop(s32 value, EvtEventWork* work);
 void evtMenuBeforeDeleteBedChildNoop(EvtChildNode* child);
 void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work);
 void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work);

@@ -308,7 +308,6 @@ typedef u32 int3;
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern RwV4d gMtSceneEaseCurves[6];
 
 
 
@@ -320,8 +319,6 @@ MtScene* MT_Scene_GetScene(void);
 u16 MT_Scene_CreateResLightChar(u16 resId);
 u16 MT_Scene_CreateResLightNpc(u16 resId);
 u16 MT_Scene_CreateResModelFld(u16 resId, Model* mdl);
-void FUN_003b55d0(u32 index,RwV4d *color);
-u32 FUN_003b5620(int majorId,int minorId);
 void MT_Scene_SetResScale(u64 resId,RwV3d *scale);
 u32 MT_Scene_SetResPaused(Resrc* res,int enabled);
 u32 MT_Scene_GetSegmentHeading(float *start,float *end,float *directionOut,float *headingOut);
@@ -341,54 +338,6 @@ u32 MT_Scene_GetSegmentHeadingAngle(float *start,float *end,float *headingOutput
 
 
 
-#undef FUN_003b55b0
-// FUN_003B55B0
-const RwV4d *FUN_003b55b0(s32 index) {
-    return &gMtSceneEaseCurves[index];
-}
-#undef FUN_003b55d0
-// FUN_003B55D0
-
-
-void FUN_003b55d0(u32 index, RwV4d *color)
-{
-    if (index < 6)
-    {
-        gMtSceneEaseCurves[index] = *color;
-    }
-}
-#undef FUN_003b5620
-/* The retail small-data strings occupy eight bytes each at 007cd548..007cd55f. */
-static char sFieldModelMajorFormat[8] = "%03d";
-static char sFieldModelMinorFormat[8] = "_%03d";
-static char sFieldModelSuffix[8] = ".rws";
-// FUN_003B5620
-u32 FUN_003b5620(s32 majorId, s32 minorId)
-{
-    char path[128];
-    char idText[128];
-    u32 result;
-
-    strcpy(path, "field/model/f");
-    sprintf(idText, sFieldModelMajorFormat, majorId);
-    strcat(path, idText);
-    sprintf(idText, sFieldModelMinorFormat, minorId);
-    strcat(path, idText);
-    strcat(path, sFieldModelSuffix);
-    if (H_Cdvd_FileExists(path) == 0) {
-        return 0;
-    }
-    /* Retail seeds success at 003b56c4, then gives the recognized ranges
-     * the same success result at 003b5738. */
-    result = 1;
-    if ((majorId >= 20 && majorId < 29 && minorId == 0) ||
-        (majorId >= 51 && majorId <= 58) ||
-        (majorId >= 40 && majorId < 49 && minorId == 0) ||
-        (majorId >= 71 && majorId < 79)) {
-        result = 1;
-    }
-    return result;
-}
 #undef MT_Scene_SetFieldVariant
 #undef MT_Scene_SetAltMinorId
 #undef MT_Scene_GetResManager

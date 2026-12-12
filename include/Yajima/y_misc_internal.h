@@ -619,9 +619,9 @@ typedef struct YIconWork {
     f32 x;                      /* 0x120 */
     f32 y;                      /* 0x124 */
     f32 depth;                /* 0x128 */ // Provisional name: the name word 'depth' (role read from the uses; no retail or traced witness of the values) | runev1 run, still open: other values
-    u8 unused012c;                        /* 0x012c. unused: written by the setter FUN_004563c0 (the cursor's selected floor entry), never read */
+    u8 unused012c;                        /* 0x012c. unused: written by the setter Y_StParts_SetIconUnused012c (the cursor's selected floor entry), never read */
     u8 pad_12d[3];
-    RwV2d unused0130;                     /* 0x0130. unused: written by the setter FUN_004563d0 (the map scroll), never read */
+    RwV2d unused0130;                     /* 0x0130. unused: written by the setter Y_StParts_SetIconUnused0130 (the map scroll), never read */
     f32 rotation;               /* 0x138 */
     f32 scaleX;                 /* 0x13c */
     f32 scaleY;                 /* 0x140 */
@@ -1022,7 +1022,7 @@ typedef struct YMapFrameWork {
 extern s8 gYSmapStairsFound;
 // Provisional name: "Escape" follows the report script name report_find_escape for the teleport point
 extern s8 gYSmapEscapeFound;
-extern s8 DAT_007ce6d8;
+extern s8 gYSmapStairsUnusedFlag;
 extern s8 gSmapDrawReady; /* 007ce6dc. 1 once the mini map draw task has built its sprites (Y_Misc_UpdateSmapDrawProcTask), cleared when it is destroyed; Y_Misc_IsSmapDrawReady returns it */
 
 extern YStratumCfg* gYStratumCfg;

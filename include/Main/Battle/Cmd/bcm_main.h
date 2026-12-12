@@ -110,7 +110,7 @@ u32 bcmIsItemUsable(u32 id);
 void bcmFinishPanelTransition(void);
 void bcmDisableSkillCommand(void);
 void bcmEnableAttackCommand(void);
-void bcmDestroyOwnedResourceCallback(void);
+void bcmDestroyOwnedResourceThunk(void);
 void bcmDestroyCommandResources(void);
 void bcmStartTacticsTutorial(void);
 void bcmStartBasicTutorial(void);

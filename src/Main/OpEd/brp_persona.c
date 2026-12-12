@@ -22,11 +22,11 @@ extern void psStatusSetStateOFF(struct KwlnTask *task, u32 flags);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #define opTexW(resource, frame) \
-    ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexH(resource, frame) \
-    ((s32)sflPsel00260920((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryHeight((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexFrame(resource, frame) \
-    (sflPsel00260940((u32 *)(uintptr_t)(resource), (frame)))
+    (maestroBlobGetEntryRaster((u32 *)(uintptr_t)(resource), (frame)))
 
 #define OP_WORD(base, index) (((u32 *)(base))[index])
 #define OP_ALLOC(size, flags) RwMalloc((size), (flags))

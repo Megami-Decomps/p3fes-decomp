@@ -141,13 +141,16 @@ extern KwlnVideoMode gKwlnVideoMode;
 #define KWLN_LIGHT_AT(address) (*(RpLight* *)(address))
 extern void* sImageFormatBmp;
 extern void* sImageFormatTmx;
-extern const RwRGBAReal D_006784C0;
+// Provisional name: 'ambient': read from the light-creation call kind (func_004947c0(2)) which is not named
+extern const RwRGBAReal sKwlnAmbientLightColor;
 // Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
 extern const RwV3d gRotationAxisX;
 // Provisional name: a shared unit-vector constant: the name is the value, other units may use it for another role
 extern const RwV3d gRotationAxisY;
-extern const RwRGBAReal D_006784F0;
-extern const RwRGBAReal D_00678500;
+// Provisional name: 'Primary' = slot 0 of kwlnCreateDirectionalLight
+extern const RwRGBAReal sKwlnPrimaryDirectionalLightColor;
+// Provisional name: 'Secondary' = slot 1 of kwlnCreateDirectionalLight
+extern const RwRGBAReal sKwlnSecondaryDirectionalLightColor;
 extern void* gKwlnUnusedRwGlobals; /* write-only: kwlnUpdate stores &rwGlobals when the timer-reprogram flag (0x7cc134) is set, nothing reads it */
 extern u8 kKwlnPluginData00[];
 extern u8 kKwlnPluginData01[];
@@ -264,7 +267,7 @@ void H_Snd_Init(void);
 void H_Snd_Update(void);
 void hsfdAsyncSuspendWorker(void);
 void hsfdAsyncInit(void);
-void func_0010cac0(void);
+void H_SndCom_InitBankSlots(void);
 void H_SndCom_UpdateBankSlots(void);
 void h_perefect2ClearCampResources(void);
 void H_Maestro_LoadCampFontSprites(void);
@@ -543,20 +546,20 @@ void kwlnResetGameDataForNewCycle(void)
     u32* source;
     u32* destination;
     s32 copyCount;
-    u32 temp0;
-    u32 temp1;
+    u32 carriedFlagId0;
+    u32 carriedFlagId1;
 
     source = sNewCycleCarryOverFlagIds;
     destination = preservedFlagIds;
     copyCount = 0x3d;
     do
     {
-        temp0 = source[0];
-        temp1 = source[1];
+        carriedFlagId0 = source[0];
+        carriedFlagId1 = source[1];
         source += 2;
         copyCount--;
-        destination[0] = temp0;
-        destination[1] = temp1;
+        destination[0] = carriedFlagId0;
+        destination[1] = carriedFlagId1;
         destination += 2;
     } while (copyCount > 0);
 
@@ -921,13 +924,13 @@ void kwlnInitRenderer(void)
     world = sWorlds[gCurrWorldIdx] = func_0049a400(&locals.bounds);
     if ((light = func_004947c0(2)) != NULL)
     {
-        RpLightSetColor(light, &D_006784C0);
+        RpLightSetColor(light, &sKwlnAmbientLightColor);
         RpWorldAddLight(world, light);
     }
     sAmbientLight = light;
 
-    sDirectionalLight = kwlnCreateDirectionalLight(&D_006784F0, 0);
-    sSecondaryLight = kwlnCreateDirectionalLight(&D_00678500, 1);
+    sDirectionalLight = kwlnCreateDirectionalLight(&sKwlnPrimaryDirectionalLightColor, 0);
+    sSecondaryLight = kwlnCreateDirectionalLight(&sKwlnSecondaryDirectionalLightColor, 1);
 
     world = sWorlds[gCurrWorldIdx];
     func_004ca560(&locals.videoMode, func_004ca5b0());
@@ -1006,7 +1009,7 @@ void kwlnInitSubsystems()
     H_Cdvd_InitFileSystems();
     datAllocHeroEquipmentBag();
     h_perefect2ClearCampResources();
-    func_0010cac0();
+    H_SndCom_InitBankSlots();
     H_Snd_Init();
 
     memset(D_00847F10, 0, 0x14);

@@ -143,10 +143,10 @@ typedef enum ItfMesVariableFormat
     ITF_MES_VAR_ITEM_NAME        = 3, /* datGetItemName((s16)value, 2) */
     ITF_MES_VAR_DECORATED_NUMBER = 4, /* low: signed decimal glyph codes with a suffix glyph (0xa680), values above 0x3e8 become a single glyph (0xb280); built by itfMesFormatDigits */
     ITF_MES_VAR_SKILL_NAME       = 5, /* gSkillNameTable[value] */
-    ITF_MES_VAR_NAME_TABLE_6     = 6, /* low: DAT_00959870[value] (0x20-byte names, filled at run time by code outside the unit) */
-    ITF_MES_VAR_NAME_TABLE_7     = 7, /* low: DAT_00958bf0[value] */
+    ITF_MES_VAR_NAME_TABLE_6     = 6, /* low: gItfMesNameTable6[value] (0x20-byte names, filled at run time by code outside the unit) */
+    ITF_MES_VAR_NAME_TABLE_7     = 7, /* low: gItfMesNameTable7[value] */
     ITF_MES_VAR_ARCANA_NAME      = 8, /* gDatArcanaNames[value] */
-    ITF_MES_VAR_BYTE_TABLE       = 9, /* low: the sign-extended byte DAT_00959eb0[value] stored as a text pointer (looks mistyped) */
+    ITF_MES_VAR_BYTE_TABLE       = 9, /* low: the sign-extended byte gItfMesByteTable9[value] stored as a text pointer (looks mistyped) */
     ITF_MES_VAR_CHARACTER_NAME   = 16, /* gDatCharNames[value] */
     ITF_MES_VAR_RAW_VALUE        = 17 /* medium: itfMesMngSetVariableValue: the 4-byte value itself (read by tags 0x1a through *slot) */
 } ItfMesVariableFormat;

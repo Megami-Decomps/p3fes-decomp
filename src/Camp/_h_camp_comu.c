@@ -1756,7 +1756,8 @@ void h_campComuDrawDetailShadeTriangle(CampPair origin, f32 alpha, s32 mode)
 /* Help-message ids per social link: one per rank (1..10), then the two special states. */
 extern const s16 gCampComuRankMessageIds[][12];
 /* Help-message ids per bust-up id, one per rank (1..10). */
-extern const s16 D_005D72AC[][10];
+// Provisional name: the row count and which portrait ids are covered
+extern const s16 gCampComuPortraitMessageIds[][10];
 
 static inline void campDetailShade(f32 alpha, CampPair position, s32 fade)
 {
@@ -1853,7 +1854,7 @@ static inline void campDetailPortrait(f32 alpha, CampPair position, s32 level, s
     campD8DrawSprite(sprite, gCampComuSprites[6], 0x20, 607.0f + position.x, rowY, fade, alpha - 2.0f);
     if (level != 0) {
         nmHelpMessageDrawWithFlags((289.0f + position.x) - 4.0f, 2.0f + ((341.0f + position.y) - 10.0f), alpha - 2.0f,
-                     opacity | 0xffffff00U, 1, 10, 0, 7, D_005D72AC[portrait][level - 1]);
+                     opacity | 0xffffff00U, 1, 10, 0, 7, gCampComuPortraitMessageIds[portrait][level - 1]);
     }
 }
 

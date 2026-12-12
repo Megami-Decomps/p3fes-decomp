@@ -350,12 +350,12 @@ typedef struct EvtPosChangeCommitPayload
     EvtPositionPageSelection positionSelection; // 0x04: change type, speed index and target resource the page edits (EvtEventWork.value16c)
 } EvtPosChangeCommitPayload;
 
-typedef struct EvtPayload00367190
+typedef struct EvtControlCameraCommitPayload
 {
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
     u32 cameraSelection;     // 0x04 // Provisional name: the page (slot 24) is never pushed, so no opener confirms the layout; EvtCameraMenuSelection is a layout of the page itself
     s16 viewLength;     // 0x08 // Provisional name: the page (slot 24) is never pushed, so no opener confirms the layout of the halfword
-} EvtPayload00367190;
+} EvtControlCameraCommitPayload;
 
 typedef struct EvtPresentGiveCommitPayload
 {
@@ -1409,7 +1409,7 @@ typedef union EvtChildPayload /* tagged: EvtNode.kind|type */
     EvtPayloadPaste paste;
     EvtJumpPayload h00366330;
     EvtPosChangeCommitPayload h003670f0;
-    EvtPayload00367190 h00367190;
+    EvtControlCameraCommitPayload h00367190;
     EvtPresentGiveCommitPayload h003688d0;
     EvtParamUpDownCommitPayload h003684d0;
     EvtCardEffectCommitPayload h00368a30;

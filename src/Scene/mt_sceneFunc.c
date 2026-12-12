@@ -1721,7 +1721,7 @@ float MT_Scene_EvalEasing(u32 easeMode, float length, float elapsed)
   sample.points[0][0] = 0.0f;
   sample.points[0][1] = 0.0f;
   sample.points[0][2] = 0.0f;
-  control = FUN_003b55b0(easeMode);
+  control = MT_Scene_GetEaseCurve(easeMode);
   sample.points[1][0] = control->x;
   sample.points[1][1] = control->z;
   sample.points[1][2] = 0.0f;

@@ -869,18 +869,18 @@ void btlBootInit(void)
 // FUN_0027E1D0
 void* btlUpdateTableReloadTask(KwlnTask* task)
 {
-    s32 var_2;
+    s32 allLoaded;
 
     if ((btlLoadResourceDesc(&gBtlResDescs[gBtlResLoadIndex], 0) != 0) && (++gBtlResLoadIndex == 8))
     {
-        var_2 = 1;
+        allLoaded = 1;
     }
     else
     {
-        var_2 = 0;
+        allLoaded = 0;
     }
 
-    if (var_2 != 0)
+    if (allLoaded != 0)
     {
         btlInitAnswerPlayerRecord();
         return KWLNTASK_STOP;

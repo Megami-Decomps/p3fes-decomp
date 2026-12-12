@@ -184,59 +184,59 @@ void K_FldFilter_Main(void)
         for (j = 0; j < FLDFILTER_GRID_WIDTH; j++)
         {
             s32 w;
-            s32 r0, g0, b0, a0;
-            s32 r1, g1, b1, a1;
-            s32 r2, g2, b2, a2;
-            s32 r3, g3, b3, a3;
+            s32 red0, green0, blue0, alpha0;
+            s32 red1, green1, blue1, alpha1;
+            s32 red2, green2, blue2, alpha2;
+            s32 red3, green3, blue3, alpha3;
             FilterQuad* quad;
 
             w = sFilterFile[currentIndex].colors[i][j];
-            r0 = w & 0xff;
-            g0 = (w >> 8) & 0xff;
-            b0 = (w >> 16) & 0xff;
-            a0 = (w >> 24) & 0xff;
+            red0 = w & 0xff;
+            green0 = (w >> 8) & 0xff;
+            blue0 = (w >> 16) & 0xff;
+            alpha0 = (w >> 24) & 0xff;
             w = sFilterFile[currentIndex].colors[i][j + 1];
-            r1 = w & 0xff;
-            g1 = (w >> 8) & 0xff;
-            b1 = (w >> 16) & 0xff;
-            a1 = (w >> 24) & 0xff;
+            red1 = w & 0xff;
+            green1 = (w >> 8) & 0xff;
+            blue1 = (w >> 16) & 0xff;
+            alpha1 = (w >> 24) & 0xff;
             w = sFilterFile[currentIndex].colors[i + 1][j + 1];
-            r2 = w & 0xff;
-            g2 = (w >> 8) & 0xff;
-            b2 = (w >> 16) & 0xff;
-            a2 = (w >> 24) & 0xff;
+            red2 = w & 0xff;
+            green2 = (w >> 8) & 0xff;
+            blue2 = (w >> 16) & 0xff;
+            alpha2 = (w >> 24) & 0xff;
             w = sFilterFile[currentIndex].colors[i + 1][j];
-            r3 = w & 0xff;
-            g3 = (w >> 8) & 0xff;
-            b3 = (w >> 16) & 0xff;
-            a3 = (w >> 24) & 0xff;
-            a0 += sFilterBrightness;
-            a1 += sFilterBrightness;
-            a2 += sFilterBrightness;
-            a3 += sFilterBrightness;
-            if (a0 < 0)
+            red3 = w & 0xff;
+            green3 = (w >> 8) & 0xff;
+            blue3 = (w >> 16) & 0xff;
+            alpha3 = (w >> 24) & 0xff;
+            alpha0 += sFilterBrightness;
+            alpha1 += sFilterBrightness;
+            alpha2 += sFilterBrightness;
+            alpha3 += sFilterBrightness;
+            if (alpha0 < 0)
             {
-                a0 = 0;
+                alpha0 = 0;
             }
-            if (a0 > 255)
+            if (alpha0 > 255)
             {
-                a0 = 255;
+                alpha0 = 255;
             }
-            if (a1 < 0)
+            if (alpha1 < 0)
             {
-                a1 = 0;
+                alpha1 = 0;
             }
-            if (a1 > 255)
+            if (alpha1 > 255)
             {
-                a1 = 255;
+                alpha1 = 255;
             }
-            if (a2 < 0)
+            if (alpha2 < 0)
             {
-                a2 = 0;
+                alpha2 = 0;
             }
-            if (a2 > 255)
+            if (alpha2 > 255)
             {
-                a2 = 255;
+                alpha2 = 255;
             }
             if (sFilterBlend < 1.0f)
             {
@@ -293,61 +293,61 @@ void K_FldFilter_Main(void)
                 {
                     sa2 = 255;
                 }
-                r0 = (s32)((f32)r0 * blend + (f32)sr0 * inverse);
-                g0 = (s32)((f32)g0 * blend + (f32)sg0 * inverse);
-                b0 = (s32)((f32)b0 * blend + (f32)sb0 * inverse);
-                a0 = (s32)((f32)a0 * blend + (f32)sa0 * inverse);
-                r1 = (s32)((f32)r1 * blend + (f32)sr1 * inverse);
-                g1 = (s32)((f32)g1 * blend + (f32)sg1 * inverse);
-                b1 = (s32)((f32)b1 * blend + (f32)sb1 * inverse);
-                a1 = (s32)((f32)a1 * blend + (f32)sa1 * inverse);
-                r2 = (s32)((f32)r2 * blend + (f32)sr2 * inverse);
-                g2 = (s32)((f32)g2 * blend + (f32)sg2 * inverse);
-                b2 = (s32)((f32)b2 * blend + (f32)sb2 * inverse);
-                a2 = (s32)((f32)a2 * blend + (f32)sa2 * inverse);
-                r3 = (s32)((f32)r3 * blend + (f32)sr3 * inverse);
-                g3 = (s32)((f32)g3 * blend + (f32)sg3 * inverse);
-                b3 = (s32)((f32)b3 * blend + (f32)sb3 * inverse);
-                a3 = (s32)((f32)a3 * blend + (f32)sa3 * inverse);
+                red0 = (s32)((f32)red0 * blend + (f32)sr0 * inverse);
+                green0 = (s32)((f32)green0 * blend + (f32)sg0 * inverse);
+                blue0 = (s32)((f32)blue0 * blend + (f32)sb0 * inverse);
+                alpha0 = (s32)((f32)alpha0 * blend + (f32)sa0 * inverse);
+                red1 = (s32)((f32)red1 * blend + (f32)sr1 * inverse);
+                green1 = (s32)((f32)green1 * blend + (f32)sg1 * inverse);
+                blue1 = (s32)((f32)blue1 * blend + (f32)sb1 * inverse);
+                alpha1 = (s32)((f32)alpha1 * blend + (f32)sa1 * inverse);
+                red2 = (s32)((f32)red2 * blend + (f32)sr2 * inverse);
+                green2 = (s32)((f32)green2 * blend + (f32)sg2 * inverse);
+                blue2 = (s32)((f32)blue2 * blend + (f32)sb2 * inverse);
+                alpha2 = (s32)((f32)alpha2 * blend + (f32)sa2 * inverse);
+                red3 = (s32)((f32)red3 * blend + (f32)sr3 * inverse);
+                green3 = (s32)((f32)green3 * blend + (f32)sg3 * inverse);
+                blue3 = (s32)((f32)blue3 * blend + (f32)sb3 * inverse);
+                alpha3 = (s32)((f32)alpha3 * blend + (f32)sa3 * inverse);
             }
             if (sFldFilterAlpha != 255)
             {
-                r0 = r0 * sFldFilterAlpha / 255;
-                g0 = g0 * sFldFilterAlpha / 255;
-                b0 = b0 * sFldFilterAlpha / 255;
-                a0 = a0 * sFldFilterAlpha / 255;
-                r1 = r1 * sFldFilterAlpha / 255;
-                g1 = g1 * sFldFilterAlpha / 255;
-                b1 = b1 * sFldFilterAlpha / 255;
-                a1 = a1 * sFldFilterAlpha / 255;
-                r2 = r2 * sFldFilterAlpha / 255;
-                g2 = g2 * sFldFilterAlpha / 255;
-                b2 = b2 * sFldFilterAlpha / 255;
-                a2 = a2 * sFldFilterAlpha / 255;
-                r3 = r3 * sFldFilterAlpha / 255;
-                g3 = g3 * sFldFilterAlpha / 255;
-                b3 = b3 * sFldFilterAlpha / 255;
-                a3 = a3 * sFldFilterAlpha / 255;
+                red0 = red0 * sFldFilterAlpha / 255;
+                green0 = green0 * sFldFilterAlpha / 255;
+                blue0 = blue0 * sFldFilterAlpha / 255;
+                alpha0 = alpha0 * sFldFilterAlpha / 255;
+                red1 = red1 * sFldFilterAlpha / 255;
+                green1 = green1 * sFldFilterAlpha / 255;
+                blue1 = blue1 * sFldFilterAlpha / 255;
+                alpha1 = alpha1 * sFldFilterAlpha / 255;
+                red2 = red2 * sFldFilterAlpha / 255;
+                green2 = green2 * sFldFilterAlpha / 255;
+                blue2 = blue2 * sFldFilterAlpha / 255;
+                alpha2 = alpha2 * sFldFilterAlpha / 255;
+                red3 = red3 * sFldFilterAlpha / 255;
+                green3 = green3 * sFldFilterAlpha / 255;
+                blue3 = blue3 * sFldFilterAlpha / 255;
+                alpha3 = alpha3 * sFldFilterAlpha / 255;
             }
             {
                 u8 bytes[16] = {0};
 
-                bytes[0] = (u8)r0;
-                bytes[1] = (u8)g0;
-                bytes[2] = (u8)b0;
-                bytes[3] = (u8)a0;
-                bytes[4] = (u8)r1;
-                bytes[5] = (u8)g1;
-                bytes[6] = (u8)b1;
-                bytes[7] = (u8)a1;
-                bytes[8] = (u8)r3;
-                bytes[9] = (u8)g3;
-                bytes[10] = (u8)b3;
-                bytes[11] = (u8)a3;
-                bytes[12] = (u8)r2;
-                bytes[13] = (u8)g2;
-                bytes[14] = (u8)b2;
-                bytes[15] = (u8)a2;
+                bytes[0] = (u8)red0;
+                bytes[1] = (u8)green0;
+                bytes[2] = (u8)blue0;
+                bytes[3] = (u8)alpha0;
+                bytes[4] = (u8)red1;
+                bytes[5] = (u8)green1;
+                bytes[6] = (u8)blue1;
+                bytes[7] = (u8)alpha1;
+                bytes[8] = (u8)red3;
+                bytes[9] = (u8)green3;
+                bytes[10] = (u8)blue3;
+                bytes[11] = (u8)alpha3;
+                bytes[12] = (u8)red2;
+                bytes[13] = (u8)green2;
+                bytes[14] = (u8)blue2;
+                bytes[15] = (u8)alpha2;
                 k = 0;
                 quad = &sFilterGrid[i][j];
                 while (k < 4)
@@ -542,7 +542,7 @@ void* FldCamera_UpdateFieldCameraControlerTask(KwlnTask* cameraTask)
 
                 lookPos = ((RwFrame*)kwlnGetMainCamera()->object.object.parent)->modelling.pos;
                 camera = kwlnGetMainCamera();
-                K_ClumpLookAtBasis(camera, &lookPos, K_FldCamera_GetPos(cameraTask), NULL);
+                K_CameraLookAtBasis(camera, &lookPos, K_FldCamera_GetPos(cameraTask), NULL);
             }
             break;
         }

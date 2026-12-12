@@ -354,7 +354,7 @@ s32 itfMesCmdNoop2a(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdNoop2b(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdInsertVariableHighlightedAlt(u32 arg, ItfMesCmdCtx* ctx);
 s32 itfMesCmdAddSocialLinkExp(u32 arg, ItfMesCmdCtx* ctx);
-void FUN_003a8590(ItfMesFrameTask* frame);
+void itfMesBuildFrameCorners(ItfMesFrameTask* frame);
 void itfMesDrawChoiceCursor(ItfMes* object);
 void itfMesMeasureCenteredChoiceRows(ItfMes* object);
 u32 itfMesDrawWindowSprite(int x, int y, float depth, u8 alpha, int spriteFrame);

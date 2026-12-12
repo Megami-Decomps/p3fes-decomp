@@ -2234,7 +2234,7 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
   window = &work->window;
   switch (work->phase) {
   case 0:
-    if (((config[1] & 8) != 0) && (func_00188660() == 0)) {
+    if (((config[1] & 8) != 0) && (clndReturnZeroStub() == 0)) {
       datClearFlag(FLG_EVENT_GAMEOVER_CHOICE);
       return KWLNTASK_STOP;
     }

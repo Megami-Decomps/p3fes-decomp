@@ -43,9 +43,12 @@ float gFclShopZoomInRise;
 float gFldShadowFarScale;
 float gFclShopZoomSettleDrop;
 float gFclShopZoomSettleFrom;
-extern u8 *pbGpffffabe8;
-extern u32 uGpffffabec;
-u32 uGpffffabf4;
+// Provisional name: 'Stage' is the row struct's name FclShopStageRow
+extern u8 *gFclShopStageRows;
+// Provisional name: 'Stage' = the row struct's name FclShopStageRow
+extern u32 gFclShopStageRowCount;
+// Provisional name: 'Slot' = the row struct's name FclShopSlotRow
+u32 gFclShopSlotRowCount;
 /* FUSION_EXACT_PROTOS */
 void nmListDestroyContext(NmContext* ctx);
 u16 datPersonaGetEquippedHeroPersonaId(void);
@@ -3365,7 +3368,7 @@ u32 fclShopLoadNodeInit(NmContext* ctx, NmNode* node)
     work->mode = mode;
     work->schedule = &sFclShopLoadSchedules[mode];
     work->step = 0;
-    work->unk_4c = 0;
+    work->unused004c = 0;
     work->phase = 0;
     return 0;
 }
@@ -5681,7 +5684,7 @@ u32 fclShopBookNodeInit(NmContext* ctx, NmNode* node)
     psModelSetPlacementGroup(task, 1);
     psStatusSetFadeInFrames(effect->personaPanel, 5);
     psStatusSetFadeOutFrames(effect->personaPanel, 5);
-    work->unk_08 = 1;
+    work->unused0008 = 1;
     return 0;
 }
 
@@ -5880,7 +5883,7 @@ u32 fclShopBookRegistNodeInit(NmContext* ctx, NmNode* node)
     psStatusSetLabelMode(handle, 4);
     psStatusSetTabs(effect->personaPanel, 2, 0);
     psStatusSetSlideFrames(effect->personaPanel, 8, 8);
-    work->unk_08 = 1;
+    work->unused0008 = 1;
     return 0;
 }
 

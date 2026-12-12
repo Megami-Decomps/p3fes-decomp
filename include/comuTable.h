@@ -160,7 +160,7 @@ typedef struct ComuTable
     ComuOutingAgenda outings;                  // 0x608. data[0x63..0x66]
     ComuSasoiBlackout* blackouts;              // 0x628. data[0x68]
     s32 blackoutCount;                         // 0x62c
-    ComuTableRef unk_630;                      // 0x630. data[0x69], size / 3
+    ComuTableRef unused0630;                      // 0x630. data[0x69], size / 3
     ComuSasoiState sasoi;                      // 0x638. data[0x72], data[0x73]
     u8* giftPoints;                            // 0x648. data[0x74]: 0x10 gift points per social link
     s32 giftPointCount;                        // 0x64c. size / 16
@@ -172,14 +172,14 @@ typedef struct ComuTable
     s32 classEventCount;                       // 0x664
     ComuScheduleRow* schedule;                 // 0x668. data[0x80]
     s32 scheduleCount;                         // 0x66c
-    void* unk_670;                             // 0x670. data[0x81]
+    void* unused0670;                             // 0x670. data[0x81]
     ComuSasoiRule* rules;                      // 0x674. data[0x83]
     s32 ruleCount;                             // 0x678
     u16 (*gifts)[4];                           // 0x67c. data[0x84]: four rows of four gift item ids
     const u8* giftThresholds;                  // 0x680. data[0x86]: point limits that decide the gift outcome
     f32* arcanaBonus;                          // 0x684. data[0x85]: one f32, the social link point multiplier Comu_GetArcanaBonusScale returns; g_data.c applies it when the hero owns a persona of the link's arcana (datFindHeroPersonaForSocialLink)
     ComuSasoiPrompt* promptsKind3;             // 0x688. data[0x77]: one prompt per link
-    void* unk_68c;                             // 0x68c. data[0x7f]
+    void* unused068c;                             // 0x68c. data[0x7f]
     u8* linkFlags;                             // 0x690. data[0x7e]: one byte per social link
     ComuSasoiPrompt* promptsKind4;             // 0x694. data[0x78]: one prompt per link
     ComuSasoiPrompt* promptsKind6;             // 0x698. data[0x79]: four prompts for each of links 6 and up

@@ -165,7 +165,7 @@ u32 brpRootIsGrowSequenceRunning(void);
 void* brpRootUpdatePersonaGrowTask(KwlnTask* task);
 void* brpRootUpdatePersonaGrowDrawTask(KwlnTask* task);
 void brpRootLoadResources(BrpResourceHeader* resource);
-void brpRootSetupPersonaDisplay(struct KwlnTask *arg0, u16 arg1);
+void brpRootSetupPersonaDisplay(struct KwlnTask *statusTask, u16 personaId);
 void brLvpnlInit(BrLvpnlWork *work);
 void brLvpnlShutdown(void);
 void brLvpnlCreate(void);

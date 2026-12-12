@@ -55,7 +55,7 @@ extern void sflPselDraw(void);
 extern void sflPselShutdown(void);
 extern void sflScriptClearWork(void);
 
-extern void pscModelSetSpriteScale(void *work, const f32 *value);
+extern void pscModelSetAxisScale(void *work, const f32 *value);
 extern void pscModelSetSpriteRotation(void *work, const f32 *value);
 extern void *sflResGetBaseSpriteData(void);
 extern void sflPselAddIncomingPersona(u16 personaId);

@@ -29,7 +29,7 @@ typedef struct SflResourceManager
 typedef char SflResourceManager_size_must_be_0x84[
     sizeof(SflResourceManager) == 0x84 ? 1 : -1];
 
-void pscModelSetSpriteScale(void* work, const f32* value);
+void pscModelSetAxisScale(void* work, const f32* value);
 void pscModelSetSpriteRotation(void* work, const f32* value);
 void pscModelSetPersonaSpriteLocked(void* work);
 void pscModelSetPersonaSpriteRange(void* work);

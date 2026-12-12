@@ -23,8 +23,7 @@
  "src/datCalendar.c": 1,
  "src/frFontRaster.c": 1,
  "src/frTagTable.c": 5,
- "src/h_sfdply.c": 1,
- "src/h_sndcom.c": 2,
+ "src/h_sndcom.c": 3,
  "src/itfMesManager.c": 2,
  "src/itfPanel.c": 2
 }

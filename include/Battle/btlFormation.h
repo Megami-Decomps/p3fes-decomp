@@ -28,7 +28,7 @@ typedef enum
     BTLEFFECT_PACKET_NAMED = 0x400       // an effect formation loaded by path (btlFormationCreateNamedPacket)
 } BtlEffectPacket;
 
-// BtlFormationPacket002b8d60.flags (the flags argument of btlFormationCreateResetPacket)
+// BtlFormationResetWork.flags (the flags argument of btlFormationCreateResetPacket)
 typedef enum
 {
     BTLFORMATION_RESET_POSITION = 0x1,      // Snap the positions
@@ -52,17 +52,17 @@ typedef enum
 } BtlEffectNodeFlag;
 
 // 4 bytes
-typedef struct BtlFormationPacket002b8d60
+typedef struct BtlFormationResetWork
 {
     u16 genusMask; // 0x00. Bit per unit genus the packet places
     u16 flags;     // 0x02. See BtlFormationResetFlag
-} BtlFormationPacket002b8d60;
+} BtlFormationResetWork;
 
 // 2 bytes
-typedef struct BtlFormationPacket002b8f40
+typedef struct BtlFormationPacketUnk04Work
 {
     u16 flags; // 0x00. 1 pushes the player units away from the camera
-} BtlFormationPacket002b8f40;
+} BtlFormationPacketUnk04Work;
 
 // 16 bytes. Work of packet 0xb00: pulls a unit (and its persona) toward another one
 typedef struct BtlFormationMoveWork
@@ -179,7 +179,7 @@ BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* target
 u32 btlFormationCreateWork(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
 struct BtlFormationState* btlBossGetPersonaFormation(struct BtlAction* action);
 
-u32 btlFormationIsReady(void* workData);
+u32 btlFormationUpdatePacket(void* workData);
 
 BtlPacket* btlFormationCreateResetPacket(s32 genusMask, u32 flags);
 f32 btlFormationGetScale(BtlUnit* unit);

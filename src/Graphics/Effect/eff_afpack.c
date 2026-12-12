@@ -706,7 +706,7 @@ RuntimeWork* AfPackCreateInstance(RuntimeWork* input)
             func_004919b0(node->renderObjects[i].atomic, geometry, 0);
             func_00492d10(node->renderObjects[i].atomic, func_004caf10());
             func_00493b60(geometry);
-            func_001ed8a0(&node->entries[i], geometry);
+            effAfterClearGeometry(&node->entries[i], geometry);
             RpGeometryUnlock(geometry);
             i++;
         }

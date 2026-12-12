@@ -9,7 +9,7 @@ src/Event/Fcl/fclShopMisc.c | 0040c6f0 | NmCallback fclRowMenuUpdateCallback: ca
 src/Graphics/Model/mdlManager.c | 003115a0 | void (* mdlFindFrameHierarchy: callee is unsigned int (void*, unsigned int*) but the callback is void (?); retyping the callee to the callback type is not measured
 src/Graphics/Model/mdlManager.c | 003143c0 | code mdlAppendUniqueListEntry: callee is int (int, void*) but the callback is int (...); retyping the callee to the callback type is not measured
 src/Graphics/Model/mdlManager.c | 00315010 | void (*)(void mdlFindFrameById: callee is void* (void*, void*) but the callback is void (void); retyping the callee to the callback type is not measured
-src/Graphics/primitive.c | 0035aba0 | void (* LAB_0035a850: callee is int (void*) but the callback is void (?); retyping the callee to the callback type is not measured
+src/Graphics/primitive.c | 0035aba0 | void (* PrimGetSerializedEntriesSize: callee is int (void*) but the callback is void (?); retyping the callee to the callback type is not measured
 src/Kosaka/Field/k_fldrc.c | 001b5e30 | void (* FldRc_ScaleAtomicMaterialColors: callee is void* (void*, void*) but the callback is void (?); retyping the callee to the callback type is not measured
 src/Kosaka/Field/k_fldrc.c | 001b5e60 | void (* FldRc_ScaleMaterialColor: callee is struct RpMaterial* (struct RpMaterial*, const float*) but the callback is void (?); retyping the callee to the callback type is not measured
 src/Kosaka/Field/k_fldrc.c | 001b60a0 | void (* FldRc_ScaleAtomicSurfaceProps: callee is void* (void*, void*) but the callback is void (?); retyping the callee to the callback type is not measured

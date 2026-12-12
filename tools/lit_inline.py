@@ -16,7 +16,9 @@ it in several files, so the plan is made on the combined text of the whole unit 
 
 A name qualifies when
   * its address is in .rodata (0x5a0000-0x700000) and retail's bytes there are one NUL-terminated string (printable
-    ASCII, or any byte: bytes >= 0x80 and control characters are written as 3-digit octal escapes);
+    ASCII, or any byte: bytes >= 0x80 and control characters are written as 3-digit octal escapes; but a text whose
+    FIRST byte is a control character other than tab / newline / return is the header of a binary object, e.g. the BMD
+    message file at 0x6935c0 starting `07 00 00 00 | 27 01 00 00 | "MSG1"`, and never qualifies);
   * every use is a plain token, `(const char *)D_x` (the cast goes away), or `D_x + n` / `D_x - n` with a constant (the
     literal at that address: a placeholder with offsets is a pool of separate literals), never `&D_x`, `D_x[3]` or a use in
     a comment; an extern typed `u8`/`s8` qualifies only when all its bytes up to the NUL are printable;
@@ -138,6 +140,8 @@ def plan(text: str, this_file: str, only: set[str] | None = None) -> list[tuple[
         raw = read_string(addr)
         if raw is None or other_units("%08x" % addr, this_file):
             continue
+        if raw[0] < 32 and raw[0] not in (9, 10, 13):
+            continue  # starts with a control byte: the header of a binary object (a BMD message file starts 07 00 00 00 | size), not a string
         if kind != "char" and not all(32 <= c < 127 or c in (9, 10, 13) for c in raw):
             continue  # a u8 table that merely starts with printable bytes
         decls = [d for d in DECL.finditer(text) if d.group(2) == name]

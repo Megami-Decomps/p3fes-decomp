@@ -34,7 +34,7 @@ u32 K_Scene_IsHeroAloneField();
 RwMatrix* K_Scene_GetCharDirLightMat();
 RwMatrix* K_Scene_GetCameraResMatrix(void);
 f32 K_Scene_GetCameraResFov(void);
-void K_ClumpLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp);
+void K_CameraLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp);
 KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 mode);
 void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* file);
 void K_Scene_SetDefaultFieldLight(void);

@@ -394,5 +394,11 @@ def object_credits(cur, base, area_of):
                     why.append("a retired known-wrong verdict")
             spent[cat] += min(extra, credit)
             if extra > credit:
-                unbacked[cat].append((ident, entity, extra - credit, "; ".join(why) or "no placeholder, address-named or known-wrong state of this object in the baseline"))
+                hint = ""
+                if not credit:      # an object of the same owner and site count (a source object or this category's own row) that is gone from every category: this object may be it, renamed (a type rename, a gp spelling that got an address)
+                    gone = [i for src in tuple(sources) + (cat,) for i, (e, bn) in sorted(base.get(src, {}).items())
+                            if i != ident and e == entity and bn == n and not any(i in cur.get(c, {}) for c in OBJECT_CATEGORIES)]
+                    if gone:
+                        hint = " (a rename of %s? `readability.py --rekey OLD=NEW`)" % (gone[0] if len(gone) == 1 else "one of %s%s" % (", ".join(gone[:3]), ", ..." if len(gone) > 3 else ""))
+                unbacked[cat].append((ident, entity, extra - credit, ("; ".join(why) or "no placeholder, address-named or known-wrong state of this object in the baseline") + hint))
     return dict(unbacked), dict(spent)

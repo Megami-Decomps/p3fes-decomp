@@ -17,7 +17,7 @@
         }                                \
     } while (0)
 #define opTexW(resource, frame) \
-    ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
 enum
 {
     BR_LVPNL_FLAG_ACTIVE = 1 << 0,
@@ -29,9 +29,9 @@ enum
 /* Retail helpers used by the opening/ending result state. */
 
 #define opTexH(resource, frame) \
-    ((s32)sflPsel00260920((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryHeight((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexFrame(resource, frame) \
-    (sflPsel00260940((u32 *)(uintptr_t)(resource), (frame)))
+    (maestroBlobGetEntryRaster((u32 *)(uintptr_t)(resource), (frame)))
 
 #define OP_U8(base, offset) (*(u8 *)((u8 *)(base) + (offset)))
 #define OP_S8(base, offset) (*(s8 *)((u8 *)(base) + (offset)))

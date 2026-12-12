@@ -31,11 +31,11 @@ extern void brpSeqShutdown(void);
 extern void brLvpnlDisableDrawing(void);
 extern void brLvpnlEnableDrawing(void);
 #define opTexW(resource, frame) \
-    ((s32)sflPsel00260900((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryWidth((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexH(resource, frame) \
-    ((s32)sflPsel00260920((u32 *)(uintptr_t)(resource), (frame)))
+    ((s32)maestroBlobGetEntryHeight((u32 *)(uintptr_t)(resource), (frame)))
 #define opTexFrame(resource, frame) \
-    (sflPsel00260940((u32 *)(uintptr_t)(resource), (frame)))
+    (maestroBlobGetEntryRaster((u32 *)(uintptr_t)(resource), (frame)))
 
 #define OP_WORD(base, index) (((u32 *)(base))[index])
 #define OP_ALLOC(size, flags) RwMalloc((size), (flags))
@@ -157,21 +157,21 @@ void brpRootLoadResources(BrpResourceHeader* resource)
     }
 }
 
-/* Set up the persona-grow display for persona `arg1` under task `arg0`: open the persona model, add the persona's
+/* Set up the persona-grow display for persona `personaId` under task `statusTask`: open the persona model, add the persona's
  * skills to the skill list, show the next unknown skill and the level it unlocks at, set the five stats (value,
  * number, gain 0) and build the parameter panel. */
 // Provisional name: opens the persona display for a persona id (model, skill texts, next unlockable skill, five stats); ran in vfuse/vspec only
 // FUN_002758e0
-void brpRootSetupPersonaDisplay(struct KwlnTask *arg0, u16 arg1)
+void brpRootSetupPersonaDisplay(struct KwlnTask *statusTask, u16 personaId)
 {
     u16 skills[14];
     s32 count;
     s32 i;
     void *persona;
     u16 *personaSkills;
-    brpPersonaOpen(arg0, arg1);
+    brpPersonaOpen(statusTask, personaId);
     brpPersonaSetStateBit2();
-    persona = datPersonaGetHeroPersonaById(arg1);
+    persona = datPersonaGetHeroPersonaById(personaId);
     count = (s32)datPersonaCountValidSkills(persona);
     personaSkills = datPersonaGetSkills(persona);
     for (i = 0; i < count; i++)

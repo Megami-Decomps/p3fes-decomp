@@ -224,18 +224,18 @@ void brpParamLayout(void)
     res1 = brResGetIcon(1);
     rect[0] = (f32)411;
     rect[1] = 326.0f;
-    rect[2] = (f32)sflPsel00260900(res8, 0x15);
-    rect[3] = (f32)sflPsel00260920(res8, 0x15);
+    rect[2] = (f32)maestroBlobGetEntryWidth(res8, 0x15);
+    rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x15);
     bpTexSetQuadRect(work->panel15, rect);
-    rect[0] = (f32)411 + (f32)sflPsel00260900(res8, 0x15);
+    rect[0] = (f32)411 + (f32)maestroBlobGetEntryWidth(res8, 0x15);
     rect[1] = 326.0f;
     rect[2] = 31.0f;
-    rect[3] = (f32)sflPsel00260920(res8, 0x15);
+    rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x15);
     bpTexSetQuadRect(work->panel15Alt, rect);
     rect[0] = (f32)557;
     rect[1] = 326.0f;
-    rect[2] = (f32)sflPsel00260900(res8, 0x17);
-    rect[3] = (f32)sflPsel00260920(res8, 0x17);
+    rect[2] = (f32)maestroBlobGetEntryWidth(res8, 0x17);
+    rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x17);
     bpTexSetQuadRect(work->panel17, rect);
     color[0] = 0xff;
     color[1] = 0xff;
@@ -250,8 +250,8 @@ void brpParamLayout(void)
         y = 316.0f + 24.0f * (f32)(i % 4);
         rect[0] = x;
         rect[1] = y;
-        rect[2] = (f32)sflPsel00260900(res8, 0x12);
-        rect[3] = (f32)sflPsel00260920(res8, 0x12);
+        rect[2] = (f32)maestroBlobGetEntryWidth(res8, 0x12);
+        rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x12);
         bpTexSetQuadRect(item->quad, rect);
         color[0] = 0xff;
         color[1] = 0xff;
@@ -296,8 +296,8 @@ void brpParamLayout(void)
         frFontSetListColor(work->labelFontHandle, (color[0] << 24) | (color[1] << 16) | (color[2] << 8) | color[3]);
         rect[0] = 414.0f;
         rect[1] = (f32)343;
-        rect[2] = (f32)sflPsel00260900(res8, 0x13);
-        rect[3] = (f32)sflPsel00260920(res8, 0x13);
+        rect[2] = (f32)maestroBlobGetEntryWidth(res8, 0x13);
+        rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x13);
         bpTexSetQuadRect(work->panel13, rect);
         color[0] = 0xff;
         color[1] = 0xff;
@@ -347,8 +347,8 @@ void brpParamLayout(void)
         y = 366.0f + 24.0f * (f32)(i % 2);
         rect[0] = x;
         rect[1] = y;
-        rect[2] = (f32)sflPsel00260900(res8, 0x14);
-        rect[3] = (f32)sflPsel00260920(res8, 0x14);
+        rect[2] = (f32)maestroBlobGetEntryWidth(res8, 0x14);
+        rect[3] = (f32)maestroBlobGetEntryHeight(res8, 0x14);
         quad = work->list14[i];
         bpTexSetQuadRect(quad, rect);
         color[0] = 0xff;
@@ -373,13 +373,13 @@ void brpParamLayout(void)
         rowOffset = 19.0f * (f32)i;
         rowY = (129.0f + rowOffset) - 25.0f;
         rect[1] = rowY;
-        rect[2] = (f32)sflPsel00260900(res10, 0x14);
-        rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x14);
+        rect[2] = (f32)maestroBlobGetEntryWidth(res10, 0x14);
+        rect[3] = 0.9f + (f32)maestroBlobGetEntryHeight(res10, 0x14);
         bpTexSetQuadRect(entry->panel14, rect);
-        rect[0] = 104.0f + (f32)sflPsel00260900(res10, 0x14);
+        rect[0] = 104.0f + (f32)maestroBlobGetEntryWidth(res10, 0x14);
         rect[1] = rowY;
         rect[2] = 220.0f;
-        rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x14);
+        rect[3] = 0.9f + (f32)maestroBlobGetEntryHeight(res10, 0x14);
         bpTexSetQuadRect(entry->panel14Alt, rect);
         color[0] = 0xff;
         color[1] = 0xff;
@@ -389,8 +389,8 @@ void brpParamLayout(void)
         bpTexSetQuadColor(entry->panel14Alt, color);
         rect[0] = 333.5f;
         rect[1] = rowY;
-        rect[2] = (f32)sflPsel00260900(res10, 0x15);
-        rect[3] = 0.9f + (f32)sflPsel00260920(res10, 0x15);
+        rect[2] = (f32)maestroBlobGetEntryWidth(res10, 0x15);
+        rect[3] = 0.9f + (f32)maestroBlobGetEntryHeight(res10, 0x15);
         bpTexSetQuadRect(entry->panel15, rect);
         color[0] = 0xff;
         color[1] = 0xff;
@@ -422,7 +422,7 @@ void brpParamLayout(void)
         rowY = 105.0f + rowOffset;
         rect[1] = rowY;
         rect[2] = barWidth;
-        rect[3] = (f32)sflPsel00260920(res10, 0x18);
+        rect[3] = (f32)maestroBlobGetEntryHeight(res10, 0x18);
         bpTexSetQuadRect(entry->panel18, rect);
         bpTexSetQuadDepth(entry->panel18, (f32)0xffff);
         color[0] = 0xff;
@@ -465,7 +465,7 @@ void brpParamLayout(void)
         rect[0] = (108.0f + barWidth) - tipWidth;
         rect[1] = rowY;
         rect[2] = tipWidth;
-        rect[3] = (f32)sflPsel00260920(res10, 0x1b);
+        rect[3] = (f32)maestroBlobGetEntryHeight(res10, 0x1b);
         bpTexSetQuadRect(entry->panel1b, rect);
         color[0] = 0xff;
         color[1] = 0xff;
@@ -547,7 +547,7 @@ void brpParamDraw(void)
             item = work->list12[7 - i].quad;
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res8, 0x12));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x12));
             RwIm2DRenderTriangle(item, 4, 0, 1, 2);
             RwIm2DRenderTriangle(item, 4, 0, 2, 3);
         }
@@ -559,18 +559,18 @@ void brpParamDraw(void)
         if ((work->flags & 2) != 0) {
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            raster = sflPsel00260940(res8, 0x15);
+            raster = maestroBlobGetEntryRaster(res8, 0x15);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             RwIm2DRenderTriangle(work->panel15, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel15, 4, 0, 2, 3);
             RwIm2DRenderTriangle(work->panel15Alt, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel15Alt, 4, 0, 2, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res8, 0x17));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x17));
             RwIm2DRenderTriangle(work->panel17, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel17, 4, 0, 2, 3);
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res8, 0x13));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x13));
             RwIm2DRenderTriangle(work->panel13, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->panel13, 4, 0, 2, 3);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(bpTexGetFrame(res1, 1)));
@@ -583,7 +583,7 @@ void brpParamDraw(void)
             for (i = 0; i < work->unlockedSkillIndex; i++) {
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res8, 0x14));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x14));
                 item = work->list14[i];
                 RwIm2DRenderTriangle(item, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(item, 4, 0, 2, 3);
@@ -600,13 +600,13 @@ void brpParamDraw(void)
             entry = &work->entries[i];
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            raster = sflPsel00260940(res10, 0x14);
+            raster = maestroBlobGetEntryRaster(res10, 0x14);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             RwIm2DRenderTriangle(entry->panel14, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel14, 4, 0, 2, 3);
             RwIm2DRenderTriangle(entry->panel14Alt, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel14Alt, 4, 0, 2, 3);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res10, 0x15));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x15));
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel15, 4, 0, 2, 3);
             RpSkyRenderStateSet(3, (void*)0x717fb);
@@ -619,13 +619,13 @@ void brpParamDraw(void)
             }
             RpSkyRenderStateSet(3, (void*)0x717fb);
             RpSkyRenderStateSet(2, (void*)0x44);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res10, 0x18));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x18));
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 1, 2);
             RwIm2DRenderTriangle(entry->panel18, 4, 0, 2, 3);
             if ((work->flags & 8) != 0) {
                 RpSkyRenderStateSet(3, (void*)0x717fb);
                 RpSkyRenderStateSet(2, (void*)0x44);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, sflPsel00260940(res10, 0x1b));
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res10, 0x1b));
                 RwIm2DRenderTriangle(entry->panel1b, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(entry->panel1b, 4, 0, 2, 3);
             }

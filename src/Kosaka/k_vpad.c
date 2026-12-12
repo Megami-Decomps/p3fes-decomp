@@ -2040,9 +2040,11 @@ void* K_VPad_CreateCreateNpcListTask(void* parent)
 }
 
 /* Builds a width x depth rectangle in the XZ plane around the origin, rotates it by `angle` about the axis sKVpadAxis
- * and moves it by `translation`; writes the 4 vertices (used for field hit areas). */
+ * and moves it by `translation`; writes the 4 vertices (used for field hit areas: mt_scene.c hit resources, the k_dungeon.c light quads).
+ * The quad lies in the XZ plane (y = 0). The Persona 4 function with the same bytes is called vpadBuildRotatedQuad: a hint only, the
+ * `Vpad` word has no P3 witness, and the function sits in k_vpad.c by address, not by role. */
 // FUN_001E6AF0
-void Vpad_BuildRotatedQuad(RwV3d* vertices, const RwV3d* translation,
+void K_BuildRotatedXzQuad(RwV3d* vertices, const RwV3d* translation,
                    f32 width, f32 depth, f32 angle)
 {
     RwMatrix* matrix;
@@ -2648,7 +2650,7 @@ f32 K_SceneDraw_DepthToViewZ(u32 depth)
 }
 
 // FUN_001ED080. Initialize the field interpolation target.
-void func_001ed080(f32 value, RuntimeWork* work)
+void effAfterStartFade(f32 value, RuntimeWork* work)
 {
     RuntimeInterpolation* interp = (RuntimeInterpolation*)work;
 
@@ -2659,7 +2661,7 @@ void func_001ed080(f32 value, RuntimeWork* work)
 }
 
 // FUN_001ED0B0. Reset field interpolation state.
-void func_001ed0b0(RuntimeWork* work)
+void effAfterResetTrail(RuntimeWork* work)
 {
     RuntimeInterpolation* interp = (RuntimeInterpolation*)work;
 
@@ -2671,14 +2673,14 @@ void func_001ed0b0(RuntimeWork* work)
 
 // Accumulate field interpolation time.
 // FUN_001ED0D0
-void func_001ed0d0(RuntimeInterpolation* work, const f32* delta)
+void effAfterAdvanceTime(RuntimeInterpolation* work, const f32* delta)
 {
     work->time += *delta;
 }
 
 // Interpolate one path color pair with the active fade.
 // FUN_001ED0F0
-void func_001ed0f0(const RuntimeWork* work, s32 channel, f32 amount, RwRGBA* output)
+void effAfterGetBlendedColor(const RuntimeWork* work, s32 channel, f32 amount, RwRGBA* output)
 {
     const RuntimeInterpolation* interp = (const RuntimeInterpolation*)work;
     const u8* colors[2] = {0};
@@ -2734,7 +2736,7 @@ typedef struct RuntimePathParams
     u32 secondCount; // 0x0c
     u32 value;       // 0x10
 } RuntimePathParams;
-// Field path object (see effAfterInitTrail); only the part func_001ed8a0 reads
+// Field path object (see effAfterInitTrail); only the part effAfterClearGeometry reads
 typedef struct RuntimePathHeader
 {
     const RuntimePathParams* params; // 0x00
@@ -2743,7 +2745,7 @@ typedef struct RuntimePathHeader
 } RuntimePathHeader;
 /* Blanks the vertex colours and positions of a trail's geometry when it is created. */
 // FUN_001ED8A0. Clear generated colors, vertices, and render bounds.
-void func_001ed8a0(void* work, void* renderData)
+void effAfterClearGeometry(void* work, void* renderData)
 {
     RuntimePathHeader* path;
     RpGeometry* render;
@@ -2933,7 +2935,7 @@ void AfPackUpdate(RuntimeListNode* pack)
             slot = &pack->renderObjects[i];
             slot->material->color = color;
         }
-        func_001ed0d0(&pack->vertices[i], &delta);
+        effAfterAdvanceTime(&pack->vertices[i], &delta);
         geometry = pack->renderObjects[i].atomic->geometry;
         effAfterRebuildTrailMesh(&pack->vertices[i], &geometry);
     }
@@ -3025,8 +3027,9 @@ void AfPackRelease(RuntimeWork* work)
     }
 }
 
+// Provisional name: the module word AfPack is read from the neighbours and from the caller's argument; the empty body shows no role, so when the hook is called is left out of the name
 // FUN_001EE220. Reserved field-runtime hook.
-void func_001ee220(void)
+void AfPackNoop(void)
 {
 }
 

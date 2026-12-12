@@ -243,16 +243,16 @@ u32 K_Cmd_DATE_IN_RANGE()
 // FUN_001C2830
 u32 K_Cmd_START_RUMBLE()
 {
-    s32 arg0;
-    s32 arg1;
-    s32 arg2;
-    s32 arg3;
+    s32 duration;
+    s32 intensity;
+    s32 onFrames;
+    s32 offFrames;
 
-    arg0 = scrGetIntPara(0);
-    arg1 = scrGetIntPara(1);
-    arg2 = scrGetIntPara(2);
-    arg3 = scrGetIntPara(3);
-    H_Pad_StartRumblePattern((s16)arg0, (s16)arg1, (s16)arg2, (s16)arg3);
+    duration = scrGetIntPara(0);
+    intensity = scrGetIntPara(1);
+    onFrames = scrGetIntPara(2);
+    offFrames = scrGetIntPara(3);
+    H_Pad_StartRumblePattern((s16)duration, (s16)intensity, (s16)onFrames, (s16)offFrames);
     return true;
 }
 
@@ -1403,11 +1403,11 @@ u32 K_Cmd_CREATE_NPC_SYNC()
     Model* mdl;
     s32 resTypeId;
     u32 isNpcCreated;
-    s32 param2;
+    s32 shadowParam;
     ResrcModelNpc* npc;
 
     mdl = (Model*)scrGetIntPara(0);
-    param2 = scrGetIntPara(1);
+    shadowParam = scrGetIntPara(1);
 
     resTypeId = 0;
     isNpcCreated = false;
@@ -1415,7 +1415,7 @@ u32 K_Cmd_CREATE_NPC_SYNC()
     if (mdlStreamRead(mdl) == true)
     {
         resTypeId = MT_Scene_CreateResModelNpc(
-            K_Misc_FindNextFreeResId(RESRC_TYPE_MODELNPC), param2, mdl);
+            K_Misc_FindNextFreeResId(RESRC_TYPE_MODELNPC), shadowParam, mdl);
 
         npc = (ResrcModelNpc*)MT_Scene_GetRes(resTypeId);
         npc->baseMdl = mdlClone(gFldBaseMdl);

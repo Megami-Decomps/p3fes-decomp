@@ -145,20 +145,4 @@ struct BtlTargetCorner {
 };
 typedef struct BtlTargetCorner BtlTargetCorner;
 
-struct P4Vec4_001EC2B0 { f32 x, y, z, w; };
-typedef struct P4Vec4_001EC2B0 P4Vec4_001EC2B0;
-
-struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; };
-typedef struct P4Vec4Holder_001EC2B0 P4Vec4Holder_001EC2B0;
-
-struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; };
-typedef struct P4CameraFrame P4CameraFrame;
-
-struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-};
-typedef struct P4CameraBlend P4CameraBlend;
-
 #endif

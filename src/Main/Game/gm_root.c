@@ -19,7 +19,7 @@ void gmRootStartOpeningTask(void);
 void gmRootStartCalendarTask(void);
 u32 datGetScenarioMode(void);
 void datSetScenarioIndex(u32 arg);
-u32 func_00188660(void);
+u32 clndReturnZeroStub(void);
 void clndBeforeGameOverCalendarRestartStub(void);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 
@@ -165,7 +165,7 @@ void gmRootStartCalendarTask(void)
 
     K_ASSERT(sWork != NULL, 90);
     work = sWork;
-    K_ASSERT(func_00188660(), 0xfd);
+    K_ASSERT(clndReturnZeroStub(), 0xfd);
     clndBeforeGameOverCalendarRestartStub();
     work->calendarTask = clndCreateTask();
     work->flags |= GMROOT_FLAG_UNK4;

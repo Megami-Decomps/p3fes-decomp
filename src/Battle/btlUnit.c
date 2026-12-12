@@ -36,12 +36,12 @@
 #include "pcId.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
 
-typedef struct BtlUnitPacket002843e0
+typedef struct BtlUnitPacketReturnToIdleAnim
 {
     BtlUnit* unit; // 0x00
     u16 frame;     // 0x04. Animation frame to start from
     u8 unkData[0x02];
-} BtlUnitPacket002843e0;
+} BtlUnitPacketReturnToIdleAnim;
 extern const u8 gBtlUnitAnimIndexTable[3][26];
 // Provisional name: 'hit frames' is the reading of rising frame numbers per part, only charId 4 uses the table and its length is taken from that one use
 extern const u8 gBtlAttackPartHitFrames[];
@@ -125,14 +125,14 @@ u32 btlUnitUpdateResNullifiedAnimPacket(void* work);
 void btlUnitDestroyResNullifiedAnimPacket(void* work);
 
 // 24 bytes
-typedef struct BtlUnitPacket00284900
+typedef struct BtlUnitPacketArcMove
 {
     RwV3d pos;     // 0x00
     BtlUnit* unit; // 0x0c
     u16 duration;    // 0x10
     u16 counter;    // 0x12
     f32 phase;     // 0x14
-} BtlUnitPacket00284900;
+} BtlUnitPacketArcMove;
 
 void btlUnitInitArcMovePacket(void* work);
 u32 btlUnitUpdateArcMovePacket(void* work);
@@ -152,35 +152,35 @@ u32 btlUnitUpdateEnmDodgeAnimPacket(void* work);
 void btlUnitDestroyEnmDodgeAnimPacket(void* work);
 
 // 4 bytes
-typedef struct BtlUnitPacket00284c90
+typedef struct BtlUnitPacketWaitIdleAnim
 {
     BtlUnit* unit; // 0x00
-} BtlUnitPacket00284c90;
+} BtlUnitPacketWaitIdleAnim;
 
 void btlUnitInitWaitIdleAnimPacket(void* work);
 u32 btlUnitUpdateWaitIdleAnimPacket(void* work);
 void btlUnitDestroyWaitIdleAnimPacket(void* work);
 
 // 8 bytes
-typedef struct BtlUnitPacket00284d80
+typedef struct BtlUnitPacketSetAnimFrame
 {
     BtlUnit* unit; // 0x00
     s16 frame;     // 0x04. Animation frame to start from
     u8 unkData[0x02];
-} BtlUnitPacket00284d80;
+} BtlUnitPacketSetAnimFrame;
 
 void btlUnitInitSetAnimFramePacket(void* work);
 u32 btlUnitUpdateSetAnimFramePacket(void* work);
 void btlUnitDestroySetAnimFramePacket(void* work);
 
 // 16 bytes
-typedef struct BtlUnitPacket00284f50
+typedef struct BtlUnitPacketAnimBlend
 {
     BtlUnit* unit; // 0x00
     u16 blendFrameCount; // 0x04. Blend frame count handed to btlUnitAnimate (same slot as BtlUnitSpeedWork.blendFrameCount)
     f32 speed;     // 0x08. Playback speed handed to btlUnitAnimate
     u16 mode;      // 0x0c. Animation mode handed to btlUnitAnimate (BtlUnit.animMode)
-} BtlUnitPacket00284f50;
+} BtlUnitPacketAnimBlend;
 
 void btlUnitInitAnimBlendPacket(void* work);
 u32 btlUnitUpdateAnimBlendPacket(void* work);
@@ -202,17 +202,17 @@ u32 btlUnitUpdateModelPacket(void* work);
 void btlUnitDestroyModelPacket(void* work);
 
 // 4 bytes
-typedef struct BtlUnitPacket002857f0
+typedef struct BtlUnitPacketResRelease
 {
     BtlUnit* unit; // 0x00
-} BtlUnitPacket002857f0;
+} BtlUnitPacketResRelease;
 
 void btlUnitInitResReleasePacket(void* work);
 u32 btlUnitUpdateResReleasePacket(void* work);
 void btlUnitDestroyResReleasePacket(void* work);
 
 // 20 bytes
-typedef struct BtlUnitPacket00285d30
+typedef struct BtlUnitPacketColorFade
 {
     BtlUnit* unit; // 0x00
     u32 startCol;  // 0x04
@@ -222,7 +222,7 @@ typedef struct BtlUnitPacket00285d30
     u8 mode;       // 0x10
     u8 flags;      // 0x11
     s16 counter;   // 0x12
-} BtlUnitPacket00285d30;
+} BtlUnitPacketColorFade;
 
 void btlUnitInitColorFadePacket(void* work);
 u32 btlUnitUpdateColorFadePacket(void* work);
@@ -2476,9 +2476,9 @@ BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f
 // FUN_00284330
 void btlUnitInitReturnToIdleAnimPacket(void* work)
 {
-    BtlUnitPacket002843e0* packet;
+    BtlUnitPacketReturnToIdleAnim* packet;
 
-    packet = (BtlUnitPacket002843e0*)work;
+    packet = (BtlUnitPacketReturnToIdleAnim*)work;
 
     packet->unit->packetCount++;
 }
@@ -2490,12 +2490,12 @@ void btlUnitInitReturnToIdleAnimPacket(void* work)
 // FUN_00284350
 u32 btlUnitUpdateReturnToIdleAnimPacket(void* work)
 {
-    BtlUnitPacket002843e0* packet;
+    BtlUnitPacketReturnToIdleAnim* packet;
     u16 frame;
     BtlUnit* unit;
     s16 activeAnimation;
 
-    packet = (BtlUnitPacket002843e0*)work;
+    packet = (BtlUnitPacketReturnToIdleAnim*)work;
     unit = packet->unit;
 
     if (unit->flags2 & BTLUNIT_FLAG2_UPDATE)
@@ -2520,9 +2520,9 @@ u32 btlUnitUpdateReturnToIdleAnimPacket(void* work)
 // FUN_002843c0
 void btlUnitDestroyReturnToIdleAnimPacket(void* work)
 {
-    BtlUnitPacket002843e0* packet;
+    BtlUnitPacketReturnToIdleAnim* packet;
 
-    packet = (BtlUnitPacket002843e0*)work;
+    packet = (BtlUnitPacketReturnToIdleAnim*)work;
 
     packet->unit->packetCount--;
 }
@@ -2531,15 +2531,15 @@ void btlUnitDestroyReturnToIdleAnimPacket(void* work)
 BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame)
 {
     BtlPacket* packet;
-    BtlUnitPacket002843e0* work;
+    BtlUnitPacketReturnToIdleAnim* work;
 
-    packet = btlPacketCreate(BTLUNIT_PACKET_RETURNTOIDLEANIM, sizeof(BtlUnitPacket002843e0));
+    packet = btlPacketCreate(BTLUNIT_PACKET_RETURNTOIDLEANIM, sizeof(BtlUnitPacketReturnToIdleAnim));
 
     packet->initFunc = btlUnitInitReturnToIdleAnimPacket;
     packet->updateFunc = btlUnitUpdateReturnToIdleAnimPacket;
     packet->destroyFunc = btlUnitDestroyReturnToIdleAnimPacket;
 
-    work = (BtlUnitPacket002843e0*)packet->workData;
+    work = (BtlUnitPacketReturnToIdleAnim*)packet->workData;
 
     work->unit = unit;
     work->frame = frame;
@@ -2634,9 +2634,9 @@ BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 value)
 // FUN_00284670
 void btlUnitInitArcMovePacket(void* work)
 {
-    BtlUnitPacket00284900* packet;
+    BtlUnitPacketArcMove* packet;
 
-    packet = (BtlUnitPacket00284900*)work;
+    packet = (BtlUnitPacketArcMove*)work;
 
     packet->unit->packetCount++;
 }
@@ -2645,7 +2645,7 @@ void btlUnitInitArcMovePacket(void* work)
 // FUN_00284690
 u32 btlUnitUpdateArcMovePacket(void* work)
 {
-    BtlUnitPacket00284900* packet;
+    BtlUnitPacketArcMove* packet;
     BtlUnit* unit;
     RwV3d position;
     RwV3d direction;
@@ -2654,7 +2654,7 @@ u32 btlUnitUpdateArcMovePacket(void* work)
     f32 arcScale;
     u32 result;
 
-    packet = (BtlUnitPacket00284900*)work;
+    packet = (BtlUnitPacketArcMove*)work;
     unit = packet->unit;
     unit->flags2 |= BTLUNIT_FLAG2_DIRTY;
 
@@ -2707,9 +2707,9 @@ u32 btlUnitUpdateArcMovePacket(void* work)
 // FUN_002848e0
 void btlUnitDestroyArcMovePacket(void* work)
 {
-    BtlUnitPacket00284900* packet;
+    BtlUnitPacketArcMove* packet;
 
-    packet = (BtlUnitPacket00284900*)work;
+    packet = (BtlUnitPacketArcMove*)work;
 
     packet->unit->packetCount--;
 }
@@ -2856,9 +2856,9 @@ BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 unused)
 // FUN_00284be0
 void btlUnitInitWaitIdleAnimPacket(void* work)
 {
-    BtlUnitPacket00284c90* packet;
+    BtlUnitPacketWaitIdleAnim* packet;
 
-    packet = (BtlUnitPacket00284c90*)work;
+    packet = (BtlUnitPacketWaitIdleAnim*)work;
 
     packet->unit->packetCount++;
 }
@@ -2868,11 +2868,11 @@ void btlUnitInitWaitIdleAnimPacket(void* work)
 // FUN_00284c00
 u32 btlUnitUpdateWaitIdleAnimPacket(void* work)
 {
-    BtlUnitPacket00284c90* packet;
+    BtlUnitPacketWaitIdleAnim* packet;
     BtlUnit* unit;
     s16 current;
 
-    packet = (BtlUnitPacket00284c90*)work;
+    packet = (BtlUnitPacketWaitIdleAnim*)work;
 
     unit = packet->unit;
 
@@ -2898,9 +2898,9 @@ u32 btlUnitUpdateWaitIdleAnimPacket(void* work)
 // FUN_00284c70
 void btlUnitDestroyWaitIdleAnimPacket(void* work)
 {
-    BtlUnitPacket00284c90* packet;
+    BtlUnitPacketWaitIdleAnim* packet;
 
-    packet = (BtlUnitPacket00284c90*)work;
+    packet = (BtlUnitPacketWaitIdleAnim*)work;
 
     packet->unit->packetCount--;
 }
@@ -2909,15 +2909,15 @@ void btlUnitDestroyWaitIdleAnimPacket(void* work)
 BtlPacket* btlUnitCreateWaitIdleAnimPacket(BtlUnit* unit)
 {
     BtlPacket* packet;
-    BtlUnitPacket00284c90* work;
+    BtlUnitPacketWaitIdleAnim* work;
 
-    packet = btlPacketCreate(BTLUNIT_PACKET_WAITIDLEANIM, sizeof(BtlUnitPacket00284c90));
+    packet = btlPacketCreate(BTLUNIT_PACKET_WAITIDLEANIM, sizeof(BtlUnitPacketWaitIdleAnim));
 
     packet->initFunc = btlUnitInitWaitIdleAnimPacket;
     packet->updateFunc = btlUnitUpdateWaitIdleAnimPacket;
     packet->destroyFunc = btlUnitDestroyWaitIdleAnimPacket;
 
-    work = (BtlUnitPacket00284c90*)packet->workData;
+    work = (BtlUnitPacketWaitIdleAnim*)packet->workData;
 
     work->unit = unit;
 
@@ -2927,9 +2927,9 @@ BtlPacket* btlUnitCreateWaitIdleAnimPacket(BtlUnit* unit)
 // FUN_00284cf0
 void btlUnitInitSetAnimFramePacket(void* work)
 {
-    BtlUnitPacket00284d80* packet;
+    BtlUnitPacketSetAnimFrame* packet;
 
-    packet = (BtlUnitPacket00284d80*)work;
+    packet = (BtlUnitPacketSetAnimFrame*)work;
 
     packet->unit->packetCount++;
 }
@@ -2937,11 +2937,11 @@ void btlUnitInitSetAnimFramePacket(void* work)
 // FUN_00284d10
 u32 btlUnitUpdateSetAnimFramePacket(void* work)
 {
-    BtlUnitPacket00284d80* packet;
+    BtlUnitPacketSetAnimFrame* packet;
     s16 frame;
     BtlUnit* unit;
 
-    packet = (BtlUnitPacket00284d80*)work;
+    packet = (BtlUnitPacketSetAnimFrame*)work;
 
     frame = packet->frame;
     unit = packet->unit;
@@ -2957,9 +2957,9 @@ u32 btlUnitUpdateSetAnimFramePacket(void* work)
 // FUN_00284d60
 void btlUnitDestroySetAnimFramePacket(void* work)
 {
-    BtlUnitPacket00284d80* packet;
+    BtlUnitPacketSetAnimFrame* packet;
 
-    packet = (BtlUnitPacket00284d80*)work;
+    packet = (BtlUnitPacketSetAnimFrame*)work;
 
     packet->unit->packetCount--;
 }
@@ -2968,15 +2968,15 @@ void btlUnitDestroySetAnimFramePacket(void* work)
 BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame)
 {
     BtlPacket* packet;
-    BtlUnitPacket00284d80* work;
+    BtlUnitPacketSetAnimFrame* work;
 
-    packet = btlPacketCreate(BTLUNIT_PACKET_SETANIMFRAME, sizeof(BtlUnitPacket00284d80));
+    packet = btlPacketCreate(BTLUNIT_PACKET_SETANIMFRAME, sizeof(BtlUnitPacketSetAnimFrame));
 
     packet->initFunc = btlUnitInitSetAnimFramePacket;
     packet->updateFunc = btlUnitUpdateSetAnimFramePacket;
     packet->destroyFunc = btlUnitDestroySetAnimFramePacket;
 
-    work = (BtlUnitPacket00284d80*)packet->workData;
+    work = (BtlUnitPacketSetAnimFrame*)packet->workData;
 
     work->unit = unit;
     work->frame = frame;
@@ -2987,9 +2987,9 @@ BtlPacket* btlUnitCreateSetAnimFramePacket(BtlUnit* unit, s16 frame)
 // FUN_00284df0
 void btlUnitInitAnimBlendPacket(void* work)
 {
-    BtlUnitPacket00284f50* packet;
+    BtlUnitPacketAnimBlend* packet;
 
-    packet = (BtlUnitPacket00284f50*)work;
+    packet = (BtlUnitPacketAnimBlend*)work;
 
     packet->unit->packetCount++;
 }
@@ -2998,14 +2998,14 @@ void btlUnitInitAnimBlendPacket(void* work)
 // FUN_00284e10
 u32 btlUnitUpdateAnimBlendPacket(void* work)
 {
-    BtlUnitPacket00284f50* packet;
+    BtlUnitPacketAnimBlend* packet;
     BtlUnit* unit;
     f32 speed;
     u16 blendFrameCount;
     u16 mode;
     s16 frame;
 
-    packet = (BtlUnitPacket00284f50*)work;
+    packet = (BtlUnitPacketAnimBlend*)work;
 
     mode = packet->mode;
     speed = packet->speed;
@@ -3042,9 +3042,9 @@ u32 btlUnitUpdateAnimBlendPacket(void* work)
 // FUN_00284f30
 void btlUnitDestroyAnimBlendPacket(void* work)
 {
-    BtlUnitPacket00284f50* packet;
+    BtlUnitPacketAnimBlend* packet;
 
-    packet = (BtlUnitPacket00284f50*)work;
+    packet = (BtlUnitPacketAnimBlend*)work;
 
     packet->unit->packetCount--;
 }
@@ -3301,9 +3301,9 @@ BtlPacket* btlUnitCreateModelPacket(BtlUnit* unit, u16 id, u16 flags)
 // FUN_00285730
 void btlUnitInitResReleasePacket(void* work)
 {
-    BtlUnitPacket002857f0* packet;
+    BtlUnitPacketResRelease* packet;
 
-    packet = (BtlUnitPacket002857f0*)work;
+    packet = (BtlUnitPacketResRelease*)work;
 
     packet->unit->packetCount++;
 }
@@ -3313,10 +3313,10 @@ void btlUnitInitResReleasePacket(void* work)
 // FUN_00285750
 u32 btlUnitUpdateResReleasePacket(void* work)
 {
-    BtlUnitPacket002857f0* packet;
+    BtlUnitPacketResRelease* packet;
     BtlUnit* unit;
 
-    packet = (BtlUnitPacket002857f0*)work;
+    packet = (BtlUnitPacketResRelease*)work;
 
     unit = packet->unit;
 
@@ -3342,9 +3342,9 @@ u32 btlUnitUpdateResReleasePacket(void* work)
 // FUN_002857d0
 void btlUnitDestroyResReleasePacket(void* work)
 {
-    BtlUnitPacket002857f0* packet;
+    BtlUnitPacketResRelease* packet;
 
-    packet = (BtlUnitPacket002857f0*)work;
+    packet = (BtlUnitPacketResRelease*)work;
 
     packet->unit->packetCount--;
 }
@@ -3353,9 +3353,9 @@ void btlUnitDestroyResReleasePacket(void* work)
 BtlPacket* btlUnitCreateResReleasePacket(BtlUnit* unit)
 {
     BtlPacket* packet;
-    BtlUnitPacket002857f0* work;
+    BtlUnitPacketResRelease* work;
 
-    packet = btlPacketCreate(BTLUNIT_PACKET_RESRELEASE, sizeof(BtlUnitPacket002857f0));
+    packet = btlPacketCreate(BTLUNIT_PACKET_RESRELEASE, sizeof(BtlUnitPacketResRelease));
 
     packet->flags &= ~(1 << 0);
 
@@ -3363,7 +3363,7 @@ BtlPacket* btlUnitCreateResReleasePacket(BtlUnit* unit)
     packet->updateFunc = btlUnitUpdateResReleasePacket;
     packet->destroyFunc = btlUnitDestroyResReleasePacket;
 
-    work = (BtlUnitPacket002857f0*)packet->workData;
+    work = (BtlUnitPacketResRelease*)packet->workData;
 
     work->unit = unit;
 
@@ -3373,9 +3373,9 @@ BtlPacket* btlUnitCreateResReleasePacket(BtlUnit* unit)
 // FUN_00285860
 void btlUnitInitColorFadePacket(void* work)
 {
-    BtlUnitPacket00285d30* packet;
+    BtlUnitPacketColorFade* packet;
 
-    packet = (BtlUnitPacket00285d30*)work;
+    packet = (BtlUnitPacketColorFade*)work;
 
     packet->unit->packetCount++;
 }
@@ -3486,9 +3486,9 @@ u32 btlUnitUpdateColorFadePacket(void* work)
 // FUN_00285d10
 void btlUnitDestroyColorFadePacket(void* work)
 {
-    BtlUnitPacket00285d30* packet;
+    BtlUnitPacketColorFade* packet;
 
-    packet = (BtlUnitPacket00285d30*)work;
+    packet = (BtlUnitPacketColorFade*)work;
 
     packet->unit->packetCount--;
 }
@@ -3795,7 +3795,7 @@ u32 btlUnitUpdateClearEffectFlagsPacket(void* work)
 
     if (unit->effectPool != NULL)
     {
-        btlUnitResourceClearFlag(unit->effectPool);
+        btlEffectPoolClearFlag200(unit->effectPool);
     }
 
     return 1;

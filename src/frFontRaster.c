@@ -9,8 +9,10 @@ typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern u8 DAT_006a2130[];
-extern u16 DAT_006a28f0[];
+// Provisional name: content reading only (not decoded as colours)
+extern u8 sFrFontRasterPalettes[];
+// Provisional name: 'Swizzle': the PS2 layout reading, not witnessed
+extern u16 sFrFontRasterSwizzleTable[];
 extern FrFontRasterCache *sFrFontRasterCache;
 
 #ifndef CONCAT44
@@ -366,7 +368,7 @@ void frFontRasterUploadGlyph(FrFontRasterEntry* entry, u8* glyphData, int palett
     K_Assert("frFontRaster.c",0x179);
     return;
   }
-  pairSource = (short *)DAT_006a28f0;
+  pairSource = (short *)sFrFontRasterSwizzleTable;
 
   pairDestination = rowTable;
   count = 0x40;
@@ -422,7 +424,7 @@ void frFontRasterUploadGlyph(FrFontRasterEntry* entry, u8* glyphData, int palett
     K_Assert("frFontRaster.c",0x1ac);
   }
 
-  FUN_00521250(decoded,DAT_006a2130 + palette * 0x40,0x40);
+  FUN_00521250(decoded,sFrFontRasterPalettes + palette * 0x40,0x40);
 
   func_004cde40(entry->texture);
 

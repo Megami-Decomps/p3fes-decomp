@@ -27,6 +27,32 @@ extern void bpTexSetQuadColor(void* destination, const u8* color);
 
 
 
+/* The bpTexGetDepth slot of the full-screen fade quad (sflPselOverlayInit); the panels of sflPselOverlayOpen use the slots 30 / 50. */
+#define SFL_PSEL_FADE_QUAD_DEPTH_SLOT 10
+
+/* Initialise the Shuffle Time overlay work (full-screen quad).
+ * SflPselOverlayWork flags = 0, a full-screen quad rect, depth bpTexGetDepth and colour. */
+// FUN_00260970
+void sflPselOverlayInit(SflPselOverlayWork* work)
+{
+    f32 frame[4];
+    u8 color[4];
+
+    work->flags = 0;
+    frame[0] = 0.0f;
+    frame[1] = 0.0f;
+    frame[2] = 640.0f;
+    frame[3] = 448.0f;
+    bpTexSetQuadRect(work->fadeQuad, frame);
+    bpTexSetQuadDepth(work->fadeQuad, bpTexGetDepth(SFL_PSEL_FADE_QUAD_DEPTH_SLOT));
+    color[0] = 0xff;
+    color[1] = 0xff;
+    color[2] = 0xff;
+    color[3] = 0;
+    bpTexSetQuadColor(work->fadeQuad, color);
+    gSflPsel2Work = work;
+}
+
 // FUN_00260a10
 void sflPselOverlayShutdown(void)
 {

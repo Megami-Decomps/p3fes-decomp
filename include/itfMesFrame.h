@@ -118,8 +118,10 @@ void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edg
 void fmGslContScaleColors(ItfMesRgba* dst, s32 r, s32 g, s32 b, s32 a, ItfMesRgba* table, s32 count);
 extern ItfMesRgba sItfPnlGradient1Steps[];
 extern ItfMesRgba sItfPnlGradient2Steps[];
-extern ItfMesRgba FUN_006a1ea0[];
-extern ItfMesRgba FUN_006a1eb0[];
+// Provisional name: 'Tint' / 'Dark': read from the factor values (0.125) not from a string
+extern ItfMesRgba sItfPnlTintScaleDark[];
+// Provisional name: 'Bright' read from factors above 1
+extern ItfMesRgba sItfPnlTintScaleBright[];
 
 /* Per-kind callbacks (tables indexed by the frame kind): the geometry setter, the colour setter and the draw hook. */
 typedef void (*ItfMesFrameRectFunc)(void* body, s32 x0, s32 y0, s32 x1, s32 y1);

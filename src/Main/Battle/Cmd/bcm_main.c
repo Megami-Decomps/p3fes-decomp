@@ -447,7 +447,7 @@ void bcmUpdate(void)
                             if (~commands & 0x20) {
                                 btlEffectShowBlockedMessageAttack();
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 printf("");
                                 work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
@@ -460,7 +460,7 @@ void bcmUpdate(void)
                                     btlEffectShowBlockedMessageSkill();
                                 }
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 bcmCreateSkillList();
                                 refresh |= 3;
                             }
@@ -473,7 +473,7 @@ void bcmUpdate(void)
                                     btlEffectShowBlockedMessageItem();
                                 }
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 bcmCreateItemList();
                                 refresh |= 5;
                             }
@@ -489,7 +489,7 @@ void bcmUpdate(void)
                                     bpRootShowActionNameBannerFromArchive(battle->mesHandleIdx, line);
                                 }
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 bcmCreateOperationList();
                                 refresh |= 0x11;
                             }
@@ -502,7 +502,7 @@ void bcmUpdate(void)
                                     btlEffectShowBlockedMessagePersona();
                                 }
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 bcmCreatePersonaList();
                                 refresh |= 9;
                             }
@@ -511,7 +511,7 @@ void bcmUpdate(void)
                             if (~commands & 0x10) {
                                 btlEffectShowBlockedMessageEscape();
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 printf("");
                                 work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
@@ -520,7 +520,7 @@ void bcmUpdate(void)
                             if (~commands & 0x40) {
                                 btlEffectShowBlockedMessageWait();
                             } else {
-                                bcmDestroyOwnedResourceCallback();
+                                bcmDestroyOwnedResourceThunk();
                                 printf("");
                                 work->flags |= BCM_FLAG_COMMAND_DECIDED;
                             }
@@ -1159,7 +1159,7 @@ void bcmOpenCommandWheel(void)
 
 
 // FUN_00201ad0
-void bcmDestroyOwnedResourceCallback(void)
+void bcmDestroyOwnedResourceThunk(void)
 {
     bcmDestroyOwnedResource();
 }

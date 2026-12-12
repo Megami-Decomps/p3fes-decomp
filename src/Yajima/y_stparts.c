@@ -6636,7 +6636,7 @@ void Y_StParts_DestroySmapSymbolDirpTask(KwlnTask *task)
 }
 
 // FUN_004560D0
-KwlnTask *Y_StParts_CreateSmapSymbolDirpTask(KwlnTask *parent, f32 x, f32 y, u32 handle, u32 texture, f32 unk128)
+KwlnTask *Y_StParts_CreateSmapSymbolDirpTask(KwlnTask *parent, f32 x, f32 y, u32 handle, u32 texture, f32 depth)
 {
     // MWCC b210 floor: the mixed-ABI prologue preserves $f14 before $a1/$a2; retail preserves
     // $a1, then $a2, then $f14. The remaining body is instruction-identical after relocations.
@@ -6655,7 +6655,7 @@ KwlnTask *Y_StParts_CreateSmapSymbolDirpTask(KwlnTask *parent, f32 x, f32 y, u32
         work->unused011c = texture;
         work->rotation = 0;
         work->visible = 0;
-        work->depth = unk128;
+        work->depth = depth;
         work->scaleX = 0.8125f;
         work->scaleY = 0.8125f;
     }
@@ -6716,14 +6716,16 @@ void Y_StParts_SetIconRotation(KwlnTask *task, f32 rotation)
     ((YIconWork *)task->workData)->rotation = rotation;
 }
 
+// Provisional name: what the stored byte is for (the caller passes the selected floor entry) since no reader exists in the tree
 // FUN_004563C0
-void FUN_004563c0(KwlnTask *task, s8 selected)
+void Y_StParts_SetIconUnused012c(KwlnTask *task, s8 selected)
 {
     ((YIconWork *)task->workData)->unused012c = selected;
 }
 
+// Provisional name: what the stored vector is for (the caller passes the map scroll) since no reader exists in the tree
 // FUN_004563D0
-void FUN_004563d0(KwlnTask *task, RwV2d value)
+void Y_StParts_SetIconUnused0130(KwlnTask *task, RwV2d value)
 {
     ((YIconWork *)task->workData)->unused0130 = value;
 }

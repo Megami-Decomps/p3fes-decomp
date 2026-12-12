@@ -136,7 +136,6 @@ typedef struct {
   float y;
   float z;
 } FclDrawSpriteVec3;
-typedef short DAT_006af9c0_abs_t;
 typedef struct KwlnTask KwlnTask;
 typedef struct FclShopStatus
 {

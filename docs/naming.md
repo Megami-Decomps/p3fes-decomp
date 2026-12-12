@@ -157,6 +157,13 @@ How the other tools read it:
   provisional name that now classifies stronger than `inferred` (a P4 twin pair, a retail string or the map has appeared): a hint for review, never
   an automatic promotion. `--write` and `--refresh-class` never touch a provisional line, and `name_dupes` ranks the class last.
 
+**Names of stubs (empty, constant or forwarding bodies).** A name for a function whose body does almost nothing states the body (`Noop`,
+`Return0`, a store to member X) and the CALL ORDER anyone can check at the call site (`BeforeDelete`, `BeforeDraw`), never the role the caller's
+context suggests (`IsStartBlocked`, `OnLoop`, `FreeWorkMemory`, `IntroMode`): a role claimed from the caller is a guess about what the original code
+did, and a provisional name's `unsure:` is where such a guess belongs, not the identifier. Round 5 examples: `bpRootReturn0` / `bpResReturn0`
+(the constant the callee returns, not "is start blocked"), `bpResSetUnused006c` (the member written, not "intro mode"), `H_NoopOneArg`,
+`evtMenuBeforeDeleteChildNoop`, `itfPnlNoopBeforeDraw`, `AfPackNoop`.
+
 ### Provisional data objects
 
 A MEDIUM name for a global or static object (a `DAT_` / `D_` / gp placeholder, or an address-named object) is applied the same way as a function
@@ -590,6 +597,13 @@ A `provisional` name (above) is read like an `inferred` one by every check. The 
 the 62 names of namerev1's wrong-name list that still exist, the checks flag 31 (30 of them the one `bpTex` cluster):
 they find prefix-versus-unit contradictions, not wrong verbs or inverted flags (`Vpad_*`, `H_Pad_Rw*`, the camera
 state names, `btlFormationGetIndex` are not caught).
+
+Findings accepted in writing (round 5, r5srev) keep their baseline line: the module word of a name that follows its source file's own family is a
+boundary decision, not a per-name fix. `btlVoice.c` holds the voice selectors AND the PerEfect0 / PerEfect1 / PerEfect2, MixRaid and EscEfect movie
+packets under one module word (173 marked functions, the file's own split; no retail literal names it): `btlVoiceUpdatePerEfect2Packet` has the
+ledger row `right medium` and would be one of about 30 packet names if the owner wants another module word. Likewise `btlActionFindByCharIdAndStatus` /
+`btlAICommandAnySideUnitMatches` (the `btlCond_*` block `002c0e30..002c2b20` has no retail anchor in `btlAICommand.c`) and `effMiscMatrixToQuatVU`
+(the family name of the `effMisc*VU` helpers; `mdlEffect.c` is a unity of several retail units) are kept.
 
 ## What is not evidence
 

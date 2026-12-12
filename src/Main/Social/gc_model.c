@@ -100,7 +100,7 @@ void sflResDestroyPersonaChangeSprite(void);
 
 
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
-void pscModelSetSpriteScale(void* work, const f32* value);
+void pscModelSetAxisScale(void* work, const f32* value);
 void pscModelSetSpriteRotation(void* work, const f32* value);
 
 
@@ -1050,7 +1050,7 @@ void pscModelDrawIndexedMesh(PanelTileMesh* mesh, RwMatrix* transform)
 }
 
 // FUN_0020D630
-void pscModelSetSpriteScale(void* work, const f32* value)
+void pscModelSetAxisScale(void* work, const f32* value)
 {
     ((SflResource*)work)->axisScale = *(const Vec3*)value;
 }

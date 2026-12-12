@@ -14,7 +14,6 @@ static void gcPose0024f410(GcPoseController* pose);
 static void gcPoseInitTranslationPosition(GcPoseController* pose);
 static void gcPoseBuildRandomPositionControlPoints(GcPoseController* pose, const RwV3d* offset);
 static void gcPoseInitRandomRotationDefaults(GcPoseController* pose);
-static void gcPose0024ff10(GcPoseController* pose);
 static void gcPoseBuildRandomRotationControlPoints(GcPoseController* pose, const RwV3d* offset);
 
 
@@ -599,23 +598,25 @@ void gcPoseStart(void* node)
     }
 }
 
+// Provisional name: which members are "params"
 // FUN_0024F210
-void gcPose0024f210(GcPoseController* pose, f32 first, s32 value, f32 fourth)
+void gcPoseSetRandomPositionParams(GcPosePositionController* pose, f32 first, s32 value, f32 fourth)
 {
     K_ASSERT(pose->type == 0, 0x30b);
-    K_ASSERT(pose->state.position.mode == 1, 0x30c);
-    pose->state.position.data.random.randomExtent = first;
-    pose->state.position.data.random.segmentFrames = value;
-    pose->state.position.data.random.offsetScale = fourth;
+    K_ASSERT(pose->mode == 1, 0x30c);
+    pose->data.random.randomExtent = first;
+    pose->data.random.segmentFrames = value;
+    pose->data.random.offsetScale = fourth;
     pose->flags |= 2;
 }
 
+// Provisional name: which scale the argument sets
 // FUN_0024F2C0
-void gcPose0024f2c0(GcPoseController* pose, f32 value)
+void gcPoseSetRandomPositionScale(GcPosePositionController* pose, f32 value)
 {
     K_ASSERT(pose->type == 0, 0x31b);
-    K_ASSERT(pose->state.position.mode == 1, 0x31c);
-    pose->state.position.data.random.scale = value;
+    K_ASSERT(pose->mode == 1, 0x31c);
+    pose->data.random.scale = value;
     pose->flags |= 2;
 }
 
@@ -805,32 +806,35 @@ void gcPose0024fd10(GcPoseController* pose)
     pose->state.position.mode = 0;
 }
 
+// Provisional name: mode names come from the setter bodies
 // FUN_0024FD20
-void gcPose0024fd20(GcPoseController* pose)
+void gcPoseSetRandomPositionMode(GcPosePositionController* pose)
 {
     pose->type = 0;
-    pose->state.position.mode = 1;
+    pose->mode = 1;
 }
 
+// Provisional name: 'composite' is the reading; 'follow' over-claims tracking
 // FUN_0024FD40
-void gcPose0024fd40(GcPoseController* pose)
+void gcPoseSetCompositePositionMode(GcPosePositionController* pose)
 {
     GcPoseController** values;
     s32 index;
 
     pose->type = 0;
-    pose->state.position.mode = 2;
-    values = pose->state.position.data.vector.values;
+    pose->mode = 2;
+    values = pose->data.vector.values;
     for (index = 0; index < 3; index++) {
         values[index] = 0;
     }
 }
 
+// Provisional name: 'translation' for mode 3 is the tree's own struct name
 // FUN_0024FD80
-void gcPose0024fd80(GcPoseController* pose)
+void gcPoseSetTranslationPositionMode(GcPosePositionController* pose)
 {
     pose->type = 0;
-    pose->state.position.mode = 3;
+    pose->mode = 3;
 }
 
 // Provisional name: Type 1 may have a more specific engine term than "vector" (it is a direction: fixed, or the difference of two position controllers)
@@ -841,8 +845,9 @@ void gcPoseSetFixedVectorMode(GcPoseVectorController* pose)
     pose->mode = 0;
 }
 
+// Provisional name: 'composite' is the reading, 'follow' over-claims
 // FUN_0024FDC0
-void gcPose0024fdc0(GcPoseController* pose)
+void gcPoseSetCompositeRotationMode(GcPoseController* pose)
 {
     GcPoseController** values;
     s32 index;
@@ -863,8 +868,9 @@ void gcPoseSetMotionRotationMode(GcPoseController* pose)
     pose->state.rotation.mode = 3;
 }
 
+// Provisional name: rotation mode names come from the setter bodies
 // FUN_0024FE20
-void gcPose0024fe20(GcPoseController* pose)
+void gcPoseSetRandomRotationMode(GcPoseController* pose)
 {
     pose->type = 2;
     pose->state.rotation.mode = 4;
@@ -886,15 +892,16 @@ static void gcPoseInitRandomRotationDefaults(GcPoseController* pose)
     poseData->segmentFrames = 0xB4;
     poseData->offsetScale = 1.0f;
     poseData->scale = 1.0f;
-    gcPose0024ff10(pose);
+    gcPoseSampleRandomRotation(pose);
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = poseData->offsetScale;
     gcPoseBuildRandomRotationControlPoints(pose, &offset);
 }
 
+// Provisional name: 'Sample' draws the next random target of the segment
 // FUN_0024FF10
-static void gcPose0024ff10(GcPoseController* pose)
+void gcPoseSampleRandomRotation(GcPoseController* pose)
 {
     RwV3d value;
     GcPoseRotationRandomData* poseData;
@@ -1207,7 +1214,7 @@ u32 gcPoseIsTranslating(GcPosePositionController *pose)
 // FUN_00250BE0
 
 
-void gcPoseSetRotationVectorElement(GcPoseController* pose, s32 element, GcPoseController* value)
+void gcPoseSetCompositeRotationSource(GcPoseController* pose, s32 element, GcPoseController* value)
 {
 
     K_ASSERT(pose->type == 2, 0x52f);

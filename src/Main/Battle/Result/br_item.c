@@ -129,8 +129,8 @@ void brItemUpdateStockOverBg(void)
     }
 
     /* item quad */
-    width = sflPsel00260900(work->sprite, 0x34);
-    height = sflPsel00260920(work->sprite, 0x34);
+    width = maestroBlobGetEntryWidth(work->sprite, 0x34);
+    height = maestroBlobGetEntryHeight(work->sprite, 0x34);
     switch (work->state) {
     case 0:
         alpha = 1.0f;
@@ -169,14 +169,14 @@ void brItemUpdateStockOverBg(void)
     bpTexSetQuadColor(&work->itemQuad, color);
 
     /* text quad */
-    width = sflPsel00260900(work->sprite, 0x35);
-    height = sflPsel00260920(work->sprite, 0x35);
+    width = maestroBlobGetEntryWidth(work->sprite, 0x35);
+    height = maestroBlobGetEntryHeight(work->sprite, 0x35);
     switch (work->state) {
     case 0:
         alpha = 1.0f;
         if (work->timer < 6) {
             t = (f32)work->timer / 6.0f;
-            refHeight = sflPsel00260920(work->sprite, 0x35);
+            refHeight = maestroBlobGetEntryHeight(work->sprite, 0x35);
             offset = 109.0f + (f32)refHeight;
             fromX = 23.0f + offset;
             fromY = 109.0f - offset;
@@ -210,14 +210,14 @@ void brItemUpdateStockOverBg(void)
     bpTexSetQuadColor(&work->textQuad, color);
 
     /* number quad */
-    width = sflPsel00260900(work->sprite, 0x36);
-    height = sflPsel00260920(work->sprite, 0x36);
+    width = maestroBlobGetEntryWidth(work->sprite, 0x36);
+    height = maestroBlobGetEntryHeight(work->sprite, 0x36);
     switch (work->state) {
     case 0:
         alpha = 1.0f;
         if (work->timer < 6) {
             t = (f32)work->timer / 6.0f;
-            refHeight = sflPsel00260920(work->sprite, 0x35);
+            refHeight = maestroBlobGetEntryHeight(work->sprite, 0x35);
             offset = 109.0f + (f32)refHeight;
             fromX = 116.0f + offset;
             fromY = 22.0f - offset;
@@ -465,7 +465,7 @@ void brItemDrawStockOverBg(void)
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
-    raster = sflPsel00260940(work->sprite, 0x3a);
+    raster = maestroBlobGetEntryRaster(work->sprite, 0x3a);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     RwIm2DRenderTriangle(work->iconQuad, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->iconQuad, 4, 0, 2, 3);
@@ -506,15 +506,15 @@ void brItemDrawStockOverBg(void)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
-        raster = sflPsel00260940(work->sprite, 0x34);
+        raster = maestroBlobGetEntryRaster(work->sprite, 0x34);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->itemQuad, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->itemQuad, 4, 0, 2, 3);
-        raster = sflPsel00260940(work->sprite, 0x35);
+        raster = maestroBlobGetEntryRaster(work->sprite, 0x35);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->textQuad, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->textQuad, 4, 0, 2, 3);
-        raster = sflPsel00260940(work->sprite, 0x36);
+        raster = maestroBlobGetEntryRaster(work->sprite, 0x36);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwIm2DRenderTriangle(work->numQuad, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->numQuad, 4, 0, 2, 3);
@@ -813,7 +813,7 @@ void maestroBlobGetEntryUvRect(MaestroBlobNode* sprite, s32 entryIndex, f32* uv)
 
 
 
-void sflPsel00260430(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis);
+void maestroBlobGetEntryEdgeUv(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis);
 
 /* Atlas channels use fixed-point modulation and an eight-bit result. */
 static inline f32 sflPselScaleAtlasChannel(u32 channel)
@@ -837,56 +837,56 @@ void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32
      * jumps to 0025fe54 without initializing UVs or the four color regs. */
     switch (mode) {
     case 0:
-        sflPsel00260430(sprite, frameIndex, uv, 0);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 0);
         topLeft = entry->colors[0];
         topRight = entry->colors[1];
         bottomRight = topRight;
         bottomLeft = topLeft;
         break;
     case 1:
-        sflPsel00260430(sprite, frameIndex, uv, 1);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 1);
         topLeft = entry->colors[1];
         topRight = topLeft;
         bottomRight = entry->colors[2];
         bottomLeft = bottomRight;
         break;
     case 2:
-        sflPsel00260430(sprite, frameIndex, uv, 2);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 2);
         topLeft = entry->colors[3];
         topRight = entry->colors[2];
         bottomRight = topRight;
         bottomLeft = topLeft;
         break;
     case 3:
-        sflPsel00260430(sprite, frameIndex, uv, 3);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 3);
         topLeft = entry->colors[0];
         topRight = topLeft;
         bottomRight = entry->colors[3];
         bottomLeft = bottomRight;
         break;
     case 4:
-        sflPsel00260430(sprite, frameIndex, uv, 4);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 4);
         topLeft = entry->colors[1];
         topRight = topLeft;
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
     case 5:
-        sflPsel00260430(sprite, frameIndex, uv, 5);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 5);
         topLeft = entry->colors[2];
         topRight = topLeft;
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
     case 6:
-        sflPsel00260430(sprite, frameIndex, uv, 6);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 6);
         topLeft = entry->colors[3];
         topRight = topLeft;
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
     case 7:
-        sflPsel00260430(sprite, frameIndex, uv, 7);
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 7);
         topLeft = entry->colors[0];
         topRight = topLeft;
         bottomRight = topLeft;
@@ -937,8 +937,9 @@ void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32
 
 /* UV rectangle of one output record of a Maestro sprite blob.
  * UVs of an output record from its raster size and the entry rectangle, with an axis mode. */
+// Provisional name: the one-pixel strip reading of the modes and the word blob (the trees type name MaestroBlobNode); the mode argument is unnamed
 // FUN_00260430
-void sflPsel00260430(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis)
+void maestroBlobGetEntryEdgeUv(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis)
 {
     MaestroOutputRecord* entry;
     RwRaster* raster;
@@ -1033,8 +1034,9 @@ void sflPsel00260430(MaestroBlobNode* sprite, s32 index, f32* uv, u32 axis)
     }
 }
 
+// Provisional name: Maestro blob is the trees type name
 // FUN_00260900
-s32 sflPsel00260900(MaestroBlobNode* sprite, s32 index)
+s32 maestroBlobGetEntryWidth(MaestroBlobNode* sprite, s32 index)
 {
     MaestroOutputRecord* entry;
 
@@ -1042,8 +1044,9 @@ s32 sflPsel00260900(MaestroBlobNode* sprite, s32 index)
     return entry->right - entry->left;
 }
 
+// Provisional name: Maestro blob is the trees type name
 // FUN_00260920
-s32 sflPsel00260920(MaestroBlobNode* sprite, s32 index)
+s32 maestroBlobGetEntryHeight(MaestroBlobNode* sprite, s32 index)
 {
     MaestroOutputRecord* entry;
 
@@ -1051,8 +1054,9 @@ s32 sflPsel00260920(MaestroBlobNode* sprite, s32 index)
     return entry->bottom - entry->top;
 }
 
+// Provisional name: Maestro blob is the trees type name
 // FUN_00260940
-RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index)
+RwRaster* maestroBlobGetEntryRaster(MaestroBlobNode* sprite, s32 index)
 {
     MaestroOutputRecord* entry;
 
@@ -1060,28 +1064,6 @@ RwRaster* sflPsel00260940(MaestroBlobNode* sprite, s32 index)
     return sprite->resources[entry->resourceIndex];
 }
 
-/* Initialise the Shuffle Time overlay work (full-screen quad).
- * SflPselOverlayWork flags = 0, a full-screen quad rect, depth bpTexGetDepth and colour. */
-// FUN_00260970
-void sflPselOverlayInit(SflPselOverlayWork* work)
-{
-    f32 frame[4];
-    u8 color[4];
-
-    work->flags = 0;
-    frame[0] = 0.0f;
-    frame[1] = 0.0f;
-    frame[2] = 640.0f;
-    frame[3] = 448.0f;
-    bpTexSetQuadRect(work->fadeQuad, frame);
-    bpTexSetQuadDepth(work->fadeQuad, bpTexGetDepth(10));
-    color[0] = 0xff;
-    color[1] = 0xff;
-    color[2] = 0xff;
-    color[3] = 0;
-    bpTexSetQuadColor(work->fadeQuad, color);
-    gSflPsel2Work = work;
-}
 
 
 

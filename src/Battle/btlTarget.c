@@ -850,7 +850,7 @@ f32 btlTargetGetPointDistance(const RwV3d* from, const RwV3d* to)
     return RwV3dLength(&delta);
 }
 // FUN_002d1ed0
-f32 btlTargetVectorDistance(const RwV3d* from, const RwV3d* to)
+f32 btlTargetGetHorizontalDistance(const RwV3d* from, const RwV3d* to)
 {
     RwV3d delta;
     delta.x = from->x - to->x;

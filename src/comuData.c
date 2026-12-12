@@ -23,7 +23,8 @@ typedef struct ComuLinkTypeRow
     u16 resourceId;
 } ComuLinkTypeRow;
 extern ComuLinkTypeRow gComuLinkTypeTable[];
-extern u8 * PTR_DAT_006a38e8[];
+// Provisional name: what the strings mean for a link pair (the accessor is named pair entry)
+extern u8 * gComuLinkPairNames[];
 extern u8 * gComuBlankText;
 extern u8 * gComuUltimatePersonaNames[];
 extern u8 * gComuNextMeetingDayStrings[8]; // 0x6a3be0: next Sunday .. next Saturday (weekday order), then tomorrow
@@ -87,7 +88,7 @@ u8 * comuDataGetLinkPairEntry(int secondLink,int firstLink)
   if (datIsRomanceSocialLink((s16)firstLink) == 0) {
     K_Assert("comuData.c", 0x32);
   }
-  row = &PTR_DAT_006a38e8[firstLink * 6];
+  row = &gComuLinkPairNames[firstLink * 6];
   return row[secondLink];
 }
 
@@ -167,14 +168,14 @@ const char* comuDataGetDayEventPitch(s32 pitchIdx)
 }
 /* Text for the day of a meeting: the 'tomorrow' string when the date is tomorrow, otherwise 'next <weekday>' for that date. */
 // FUN_003C4270
-u8 * comuDataGetNextMeetingDayString(u32 arg0, u32 arg1)
+u8 * comuDataGetNextMeetingDayString(u32 month, u32 day)
 {
     int targetDay;
     short currentDay;
     u8 *dayString;
     u32 weekday;
 
-    targetDay = clndGetDaysSinceStartFromDate(arg0, arg1);
+    targetDay = clndGetDaysSinceStartFromDate(month, day);
     currentDay = datGetDaysSinceApr5();
     if (targetDay == currentDay + 1) {
         return gComuNextMeetingDayStrings[7];

@@ -33,7 +33,7 @@ Categories (the key is what `--gate` ratchets; every one is a count of sites unl
                      readability, its doubt in the registry, in a `// Provisional name:` tag above one declaration and in the ledger. Real names
                      (counted in `data_named`), not settled ones. RATCHET like `fn_provisional`: it may rise only by converting placeholders or
                      address-named objects (baseline + the sites that left `data_placeholder` and `data_addr_named`), and falls on promotion.
-   data_placeholder  data objects named D_/DAT_/gp-based (`iGpffffb668`)/PTR_, per declaration site
+   data_placeholder  data objects named D_/DAT_/gp-based (`iGpffffb668`, `pbGpffffabe8`: one to three type letters + `Gp` + the gp offset)/PTR_, per declaration site
    data_ph_refs      references to those objects
    data_addr_named   data objects named <words><address> (`s_evtMenu_0069ea10`)
    type_addr_named   struct/union/enum/typedef names with an address suffix (`BtlUnitPacket00284f50`)
@@ -113,7 +113,8 @@ Usage:
     python tools/readability.py --accepted           # config/magic_accepted.txt: each listed key, its reason, reviewer and live site count
     python tools/readability.py --raw census.json    # save the census WITH its stamp (src / include hashes, census code, both arms, libclang); --from-raw refuses a stale one
     python tools/readability.py --from-raw census.json --migrate-owners   # the one-time migration of the magic-key owners (tools/magic_owner.py), with its proof
-    python tools/readability.py --rekey OLD=NEW      # a renamed struct field / local keeps its owner and site count in config/readability_identities.txt
+    python tools/readability.py --migrate-census     # once, on the tree the baseline was lowered on: the gp-spelling census correction (proof printed)
+    python tools/readability.py --rekey OLD=NEW [--rekey ...]   # a renamed magic key / struct type / gp placeholder keeps its rows in config/readability_identities.txt (proof printed)
 
 Ratchet identity (tools/magic_owner.py, config/readability_identities.txt): a magic key belongs to the file that DECLARES it (a struct's definition, a callee's or
 function's definition, a global's definition), identified by guest address where there is one, persisted when first adopted; the gate also diffs by identity (a
@@ -126,6 +127,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import hashlib
 import json
 import multiprocessing as mp
@@ -162,17 +164,29 @@ BASE_ARGS = ["--target=mipsel-unknown-elf", "-mabi=32", "-std=gnu89", "-fms-exte
 
 # ---------------------------------------------------------------------------------------------- name shapes
 # kept in step with tools/name_audit.py PLACEHOLDER (tests/test_readability.py compares the two on every name of the registry)
-PLACEHOLDER = [
-    re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
-    re.compile(r"^(?:DAT|D|d)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
-    re.compile(r"^PTR_(?:\w+_)?[0-9A-Fa-f]{8}(?:_\w+)?$"),
-    re.compile(r"^(?:gp0x|iGp|uGp|fGp|sGp)[0-9A-Fa-f]+(?:_\w+)?$"),
-    re.compile(r"^(?:sub|loc|unk|byte|word|dword|qword|flt|off|instr|j)_[0-9A-Fa-f]{4,8}(?:_\w+)?$"),
-    re.compile(r"^[a-z]_[\w]*[0-9A-Fa-f]{6,8}(?:_\w+)?$"),
-    re.compile(r"^_(?:gp|sp|ra|s\d|f\d+|a\d|v\d|t\d)$"),
-    re.compile(r"^(?:uVar|iVar|fVar|sVar|lVar|pVar|cVar|bVar|uStack|iStack|sStack|fStack|"
-               r"auStack|asStack|aiStack|afStack|aGp|uGp|iGp)\w*$"),
-]
+#: A gp-relative object the decompiler could not address: `gp0xffffaa08`, or a type letter + `Gp` + the gp offset (`iGpffffb668`, `uGp..`, `fGp..`, `sGp..`, and the
+#: pointer / byte / long / char forms `pbGpffffabe8`, `psGpffffabf0`, `puGp..`, `pcGp..`, `piGp..`, `bGp..`, `lGp..`, `cGp..`): one to three lower-case letters.
+_GP_PLACEHOLDER = r"^(?:gp0x|[a-z]{1,3}Gp)[0-9A-Fa-f]+(?:_\w+)?$"
+#: The rule of gate 593, which knew only `iGp|uGp|fGp|sGp`: `--migrate-census` recounts a tree under it (see migrate_census).
+_GP_PLACEHOLDER_GATE593 = r"^(?:gp0x|iGp|uGp|fGp|sGp)[0-9A-Fa-f]+(?:_\w+)?$"
+
+
+def _placeholder_patterns(gp):
+    return [
+        re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
+        re.compile(r"^(?:DAT|D|d)_[0-9A-Fa-f]{8}(?:_\w+)?$"),
+        re.compile(r"^PTR_(?:\w+_)?[0-9A-Fa-f]{8}(?:_\w+)?$"),
+        re.compile(gp),
+        re.compile(r"^(?:sub|loc|unk|byte|word|dword|qword|flt|off|instr|j)_[0-9A-Fa-f]{4,8}(?:_\w+)?$"),
+        re.compile(r"^[a-z]_[\w]*[0-9A-Fa-f]{6,8}(?:_\w+)?$"),
+        re.compile(r"^_(?:gp|sp|ra|s\d|f\d+|a\d|v\d|t\d)$"),
+        re.compile(r"^(?:uVar|iVar|fVar|sVar|lVar|pVar|cVar|bVar|uStack|iStack|sStack|fStack|"
+                   r"auStack|asStack|aiStack|afStack|aGp|uGp|iGp)\w*$"),
+    ]
+
+
+PLACEHOLDER = _placeholder_patterns(_GP_PLACEHOLDER)
+PLACEHOLDER_GATE593 = _placeholder_patterns(_GP_PLACEHOLDER_GATE593)
 ADDR_SUFFIX = re.compile(r"^[A-Za-z_]\w*?(?:00|01)[0-9A-Fa-f]{6}(?:_\w+)?$")
 #: Ghidra / m2c variable spellings (parameters and locals)
 PH_VAR = re.compile(r"^(?:param_?\d+|arg_?\d+|var_?\d+|local_?[0-9a-fA-F]+|[iufscpbl]Var\d+|[a-z]{1,2}Stack_?\w*|"
@@ -2353,24 +2367,225 @@ def migrate_owners(args, raw, snap_now, base):
     return 0
 
 
-def rekey(spec, ids, base_ids):
-    """`--rekey OLD=NEW`: a magic key identity whose struct field / local was renamed keeps its owner and site count under the new identity."""
-    old, _, new = spec.partition("=")
-    if base_ids is None or old not in base_ids.get("magic_key", {}):
-        print("readability: %s is not a persisted magic key" % old)
+#: What a change of the placeholder rule (`is_placeholder` / `is_addr_named`) can move: the counts and identities of the names it classifies and of the references to
+#: placeholders. `fn_named` / `data_named` are the informational counts of the names that are none of the placeholder kinds.
+PLACEHOLDER_RULE_CATEGORIES = ("fn_placeholder", "fn_addr_named", "fn_named", "fn_ph_refs", "data_placeholder", "data_addr_named", "data_named", "data_ph_refs", "type_addr_named")
+
+
+@contextlib.contextmanager
+def placeholder_rule(patterns):
+    """Run with `patterns` as the PLACEHOLDER list (is_placeholder / is_addr_named read it)."""
+    saved = list(PLACEHOLDER)
+    PLACEHOLDER[:] = patterns
+    try:
+        yield
+    finally:
+        PLACEHOLDER[:] = saved
+
+
+def raw_under_rule(raw, patterns):
+    """`raw` (a census taken under the current rule) as the census under an older, NARROWER placeholder rule would have recorded it. Only the references to
+    placeholders depend on the rule when the tree is walked (Walker.decl_ref); every other record is rule-free and is classified in aggregate()."""
+    out = dict(raw)
+    for cat in ("fn_ph_ref", "data_ph_ref"):
+        keep = [r for r in raw[cat] if any(rx.match(r[3]) for rx in patterns)]
+        out[cat] = set(keep) if isinstance(raw[cat], set) else keep
+    return out
+
+
+def migrate_census(args, raw, base, base_ids):
+    """`--migrate-census`: the CENSUS CORRECTION for the gp spellings, a MEASUREMENT fix (the same class as `--migrate-owners`), not new debt.
+
+    Gate 593's PLACEHOLDER rule knew `iGp|uGp|fGp|sGp` only; `pbGpffffabe8` / `psGpffffabf0` (first-party gp pointers) were never counted as placeholders, so a
+    provisional name given to them later had no placeholder to convert. The rule now takes one to three lower-case letters before `Gp` (PLACEHOLDER; the old rule
+    stays in PLACEHOLDER_GATE593 for this command). Run it on the tree the committed baseline was lowered on (gate 593's): it recounts that tree under the old rule
+    (the references the walk recorded are filtered to the old patterns) and under the new one, proves that nothing but the names the rule classifies moves
+    (PLACEHOLDER_RULE_CATEGORIES: every other category, every magic key and every other identity is identical), lists each newly counted object, and writes the
+    baseline and identities as `committed + (new rule - old rule)`: exactly the newly counted placeholders, no other count touched. Refuses when the committed
+    baseline is not at least the old rule's counts of this tree, or when the corrected baseline would not accept this tree. A tree the rule moves nothing in is a no-op."""
+    if base is None:
+        print("readability: no baseline yet: --init first")
         return 1
-    if new not in ids.get("magic_key", {}):
-        print("readability: the census has no flagged key %s" % new)
+    with placeholder_rule(PLACEHOLDER_GATE593):
+        old = aggregate(raw_under_rule(raw, PLACEHOLDER_GATE593), 0)
+    new = aggregate(raw, 0)
+    s_old, s_new = snapshot(old), snapshot(new)
+    problems = []
+
+    def diff(a, b):
+        return {k: b.get(k, 0) - a.get(k, 0) for k in set(a) | set(b) if b.get(k, 0) != a.get(k, 0)}
+
+    other = []                       # everything that moved and is not a name the rule classifies: must stay empty
+    moves = diff(old["totals"], new["totals"])
+    other += ["category %s moves (%+d) under the new rule: not a placeholder-rule category" % (k, moves[k]) for k in sorted(moves) if k not in PLACEHOLDER_RULE_CATEGORIES]
+    delta = {"totals": diff(s_old["totals"], s_new["totals"]), "areas": {}, "units": {}}
+    for table in ("areas", "units"):
+        for e in sorted(set(s_old[table]) | set(s_new[table])):
+            d = diff(s_old[table].get(e, {}), s_new[table].get(e, {}))
+            if d:
+                delta[table][e] = d
+                other += ["%s %s: %s moves under the new rule" % (table[:-1], e, k) for k in sorted(d) if k not in PLACEHOLDER_RULE_CATEGORIES]
+    old_ids, new_ids = old["identities"], new["identities"]
+    if old_ids.get("magic_key") != new_ids.get("magic_key"):
+        other.append("the magic key identities differ between the two rules")
+    ids_out = {c: dict(v) for c, v in (base_ids or {}).items()}
+    added, removed = [], []
+    for cat in MO.OBJECT_CATEGORIES:
+        o, n = old_ids.get(cat, {}), new_ids.get(cat, {})
+        for ident in sorted(set(o) | set(n)):
+            if o.get(ident) == n.get(ident):
+                continue
+            if cat not in PLACEHOLDER_RULE_CATEGORIES:
+                other.append("%s %s differs between the two rules" % (cat, ident))
+            elif ident not in o:
+                added.append((cat, ident) + tuple(n[ident]))
+            elif ident not in n:
+                removed.append((cat, ident) + tuple(o[ident]))
+            else:
+                problems.append("%s %s changes from %s to %s under the new rule: not a newly counted object" % (cat, ident, o[ident], n[ident]))
+    sites = {}
+    for cat in sorted(set(old["sites"]) | set(new["sites"])):
+        gained = collections.Counter(map(tuple, new["sites"].get(cat, ()))) - collections.Counter(map(tuple, old["sites"].get(cat, ())))
+        lost = collections.Counter(map(tuple, old["sites"].get(cat, ()))) - collections.Counter(map(tuple, new["sites"].get(cat, ())))
+        if gained or lost:
+            sites[cat] = (sorted(gained.elements()), sorted(lost.elements()))
+    problems += other
+    if (moves or added or removed) and not compare(s_new, base)[0]:
+        problems.append("the committed baseline already accepts this tree under the new rule (corrected already? a second run would add the same objects again)")
+    fails, _w, _b = compare(s_old, base)
+    if fails:
+        problems.append("the committed baseline is not the old rule's counts of this tree (%d count(s) above it: %s): migrate on the tree the baseline was lowered on" % (len(fails), fails[0]))
+    slack = {k: base["totals"].get(k, 0) - s_old["totals"].get(k, 0) for k in s_old["totals"] if base["totals"].get(k, 0) != s_old["totals"].get(k, 0)}
+    if not moves and not added and not removed:
+        print("readability: no count moves under the new placeholder rule on this tree: nothing to migrate")
+        return 1 if problems else 0
+    out_totals = dict(base["totals"])
+    for k, d in delta["totals"].items():
+        out_totals[k] = out_totals.get(k, 0) + d
+    out = {"totals": out_totals, "areas": {a: dict(c) for a, c in base["areas"].items()}, "units": {u: dict(c) for u, c in base["units"].items()}}
+    for table in ("areas", "units"):
+        for e, d in delta[table].items():
+            row = out[table].setdefault(e, {})
+            for k, v in d.items():
+                row[k] = row.get(k, 0) + v
+                if not row[k]:
+                    del row[k]
+            if not row:
+                del out[table][e]
+    for table, rows in (("total", {"": out["totals"]}), ("area", out["areas"]), ("unit", out["units"])):
+        for e, r in rows.items():
+            problems += ["corrected %s %s %s would be negative" % (table, e, k) for k, v in r.items() if v < 0]
+    out["areas"], out["units"] = dict(sorted(out["areas"].items())), dict(sorted(out["units"].items()))
+    for cat, ident, entity, n in removed:
+        if ident in ids_out.get(cat, {}):
+            del ids_out[cat][ident]
+    for cat, ident, entity, n in added:
+        if ident in ids_out.get(cat, {}):
+            problems.append("%s %s is already in %s" % (cat, ident, MO.IDENTITIES))
+        else:
+            ids_out.setdefault(cat, {})[ident] = (entity, n)
+    fails2, _w2, _b2 = compare(s_new, out)
+    if fails2:
+        problems.append("the corrected baseline would not accept this tree under the new rule (%d count(s): %s)" % (len(fails2), fails2[0]))
+    print("readability: census correction (placeholder rule: gp spellings `[a-z]{1,3}Gp<hex>` beside `iGp|uGp|fGp|sGp`), proof on this tree:")
+    print("  categories that move (new rule - old rule): %s" % (", ".join("%s %+d" % (k, v) for k, v in sorted(moves.items())) or "none"))
+    print("  every other category, every magic key identity and every other identity identical under both rules: %s" % (not other))
+    print("  baseline vs the old rule's counts of this tree: %s" % ("identical" if not slack else "slack in %s" % slack))
+    for cat in sorted(sites):
+        for rel, text in sites[cat][0]:
+            print("  newly counted %-17s %s:%s" % (cat, rel, text))
+        for rel, text in sites[cat][1]:
+            print("  no longer counted %-13s %s:%s" % (cat, rel, text))
+    for cat, ident, entity, n in added:
+        print("  identity added   %-17s %s  (owner %s, %d site(s))" % (cat, ident, entity, n))
+    for cat, ident, entity, n in removed:
+        print("  identity removed %-17s %s  (owner %s, %d site(s))" % (cat, ident, entity, n))
+    for table in ("areas", "units"):
+        for e, d in sorted(delta[table].items()):
+            print("  %-5s %-48s %s" % (table[:-1], e, ", ".join("%s %+d" % (k, v) for k, v in sorted(d.items()))))
+    if problems:
+        print("readability: refusing to migrate:")
+        for pr in problems:
+            print("  " + pr)
         return 1
-    entity, n = base_ids["magic_key"][old]
-    if ids["magic_key"][new][1] != n:
-        print("readability: %s has %d site(s), %s had %d: not a rename, refusing" % (new, ids["magic_key"][new][1], old, n))
+    write_baseline(out)
+    if base_ids is not None:
+        write_identities(ids_out)
+    print("readability: corrected: %s%s rewritten (%d total(s), %d area row(s), %d unit row(s) moved; %d identity row(s) added, %d removed)" % (
+        BASELINE.relative_to(REPO), " and " + MO.IDENTITIES if base_ids is not None else "", len(delta["totals"]), len(delta["areas"]), len(delta["units"]), len(added), len(removed)))
+    return 0
+
+
+def object_sites(rows, ident):
+    """The site count of one object identity in {category: {identity: (entity, count)}}: the largest count of its state rows (a placeholder row, a provisional
+    row, ...). A known-wrong verdict is not a site of the object."""
+    return max((r[ident][1] for c, r in rows.items() if c in MO.OBJECT_CATEGORIES and c != "prov_known_wrong" and ident in r), default=0)
+
+
+def rekey(specs, ids, base_ids):
+    """`--rekey OLD=NEW` (repeatable): the RENAME MIGRATION of config/readability_identities.txt. An identity whose object was renamed keeps its rows (category,
+    owner entity, site count) under the new identity: a magic key (a struct field or local that was renamed, `F:Old.state=F:Old.phase`) or a tracked object
+    (`field:EvtPayload00367190+0x4=field:EvtControlCameraCommitPayload+0x4` after a type rename; `data:name:uGpffffabec=data:007cd8dc` after a gp-spelled
+    placeholder got a registry address). Every spec is validated first (nothing is written when one fails):
+      * OLD is a persisted identity, NEW is not tracked yet (two objects are never merged: their counts would have to be added) and is of the same kind,
+      * the census holds NEW with the SAME site count OLD had at the baseline (a magic key: the same site count; an object: the largest count of its state rows),
+    and the proof is printed: rows before and after, the multiset of (category, owner, count) unchanged; the baseline JSON is never touched."""
+    specs = [specs] if isinstance(specs, str) else list(specs)
+    if base_ids is None:
+        print("readability: no %s: nothing to rekey" % MO.IDENTITIES)
         return 1
     out = {c: dict(v) for c, v in base_ids.items()}
-    del out["magic_key"][old]
-    out["magic_key"][new] = (entity, n)
+    done, problems = [], []
+    for spec in specs:
+        old, _, new = spec.partition("=")
+        if not old or not new or old == new:
+            problems.append("%s: want OLD=NEW with two different identities" % spec)
+            continue
+        if old in out.get("magic_key", {}):
+            entity, n = out["magic_key"][old]
+            if new not in ids.get("magic_key", {}):
+                problems.append("%s: the census has no flagged key %s" % (spec, new))
+            elif new in out["magic_key"]:
+                problems.append("%s: %s is already a persisted key (two keys are never merged)" % (spec, new))
+            elif ids["magic_key"][new][1] != n:
+                problems.append("%s: %s has %d site(s), %s had %d: not a rename, refusing" % (spec, new, ids["magic_key"][new][1], old, n))
+            else:
+                del out["magic_key"][old]
+                out["magic_key"][new] = (entity, n)
+                done.append(("magic_key", old, new, entity, n))
+            continue
+        cats = [c for c in MO.OBJECT_CATEGORIES if old in out.get(c, {})]
+        if not cats:
+            problems.append("%s: %s is not a persisted magic key or tracked object identity" % (spec, old))
+        elif old.split(":", 1)[0] != new.split(":", 1)[0] or old.split(":", 1)[0] not in ("fn", "data", "field"):
+            problems.append("%s: an object identity is `fn:`, `data:` or `field:` and OLD and NEW must be of the same kind" % spec)
+        elif any(new in out.get(c, {}) for c in MO.OBJECT_CATEGORIES):
+            problems.append("%s: %s is already a tracked object (two objects are never merged)" % (spec, new))
+        elif not object_sites(ids, new):
+            problems.append("%s: the census has no object %s" % (spec, new))
+        elif object_sites(ids, new) != object_sites(out, old):
+            problems.append("%s: %s has %d site(s) in the census, %s had %d: not a rename, refusing" % (spec, new, object_sites(ids, new), old, object_sites(out, old)))
+        else:
+            for c in cats:
+                entity, n = out[c].pop(old)
+                out[c][new] = (entity, n)
+                done.append((c, old, new, entity, n))
+    if problems:
+        print("readability: refusing to rekey:")
+        for pr in problems:
+            print("  " + pr)
+        return 1
+    flat = lambda d: sorted((c, e, n) for c, rows in d.items() for _i, (e, n) in rows.items())       # noqa: E731
+    same = flat(base_ids) == flat(out)
+    if not same:                                                  # cannot happen by construction: a guard against a future edit
+        print("readability: internal error: the rekey changed the multiset of rows")
+        return 1
     write_identities(out)
-    print("readability: %s -> %s (owner %s, %d sites)" % (old, new, entity, n))
+    print("readability: rekeyed %d identity row(s) in %s:" % (len(done), MO.IDENTITIES))
+    for c, old, new, entity, n in done:
+        print("  %-18s %s -> %s  (owner %s, %d site(s))" % (c, old, new, entity, n))
+    print("  proof: %d row(s) before, %d after; the multiset of (category, owner, count) is unchanged: %s; %s is not touched" % (
+        len(flat(base_ids)), len(flat(out)), same, BASELINE.relative_to(REPO)))
     return 0
 
 
@@ -2394,8 +2609,13 @@ def main(argv=None):
                     help="the ONE-TIME migration of the magic-key owners from the old first-site rule to the anchored rule (tools/magic_owner.py): recompute the old "
                          "baseline under the new rule, prove the site multiset and every total are unchanged, rewrite only the magic_key rows and write "
                          "config/readability_identities.txt. Refuses when the committed baseline is not the old rule's counts of this tree")
-    ap.add_argument("--rekey", metavar="OLD=NEW", help="rename a magic key identity in config/readability_identities.txt (a struct field or local that was renamed): "
-                    "requires the census to hold NEW with the same site count as OLD had")
+    ap.add_argument("--rekey", metavar="OLD=NEW", action="append",
+                    help="RENAME MIGRATION (repeatable): rename an identity in config/readability_identities.txt, a magic key (a struct field or local that was renamed) or a tracked "
+                         "object (`field:`/`data:`/`fn:`: a renamed struct type, a gp-spelled placeholder that got an address); requires the census to hold NEW with the same "
+                         "site count as OLD had, never merges two identities, prints its proof")
+    ap.add_argument("--migrate-census", action="store_true",
+                    help="CENSUS CORRECTION (a measurement fix, once, on the tree the baseline was lowered on): recount the tree under the old and the new placeholder rule, prove only "
+                         "the names the rule classifies move, list the newly counted objects, and write committed baseline + (new - old) and the new identity rows")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--only", default="", help="parse only units whose path contains this text")
     ap.add_argument("--no-vendor", action="store_true", help="skip the vendor appendix of --write-docs")
@@ -2422,6 +2642,8 @@ def main(argv=None):
     base_ids, ids_problems = MO.read(REPO / MO.IDENTITIES)
     if args.migrate_owners:
         return migrate_owners(args, census_raw(args), snap, base)
+    if args.migrate_census:
+        return migrate_census(args, census_raw(args), base, base_ids)
     if args.rekey:
         return rekey(args.rekey, ids, base_ids)
     if args.init:

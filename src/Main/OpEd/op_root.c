@@ -20,7 +20,7 @@
 void opRootStartLoadGame(void);
 void opRootStartConfigMenu(void);
 void opRootEnterMainMenu(void);
-u32 func_00188660(void);
+u32 clndReturnZeroStub(void);
 void clndBeforeGameOverCalendarRestartStub(void);
 KwlnTask* bootupCheckMemcardCreateTask(KwlnTask* parent);
 void* opRootUpdateTask(KwlnTask* task);

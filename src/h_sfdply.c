@@ -192,7 +192,6 @@ extern HSfdMovieDef gSfdMovieTable[44];
 
 static s16 sSfdLastMovieId;
 static void* sSfdFrameImage;
-extern s32 gSfdUnusedWord[]; /* write-only: func_0010cac0 stores 0 in element 0 (sw 0x10cc08), nothing reads it */
 static KwlnTask* sSfdPlayTask;
 static s16 sSfdPendingMovieId;
 static s32 sSfdFrameRows;
@@ -201,7 +200,6 @@ static HSfdQueueEntry sSfdQueueEntries[HSFD_QUEUE_COUNT];
 static s32 sSfdThreadIds[HSFD_QUEUE_COUNT];
 static HSfdQueueSlot sSfdQueue[HSFD_QUEUE_COUNT];
 static HSfdPoolEntry sSfdEntries[HSFD_ENTRY_COUNT];
-static HSfdDecodeSlot sSfdDecodeSlots[HSFD_DECODE_SLOTS];
 
 typedef struct HSfdCueEntry
 {
@@ -211,7 +209,6 @@ typedef struct HSfdCueEntry
     s32 param;
 } HSfdCueEntry;
 
-static HSfdCueEntry sSfdCueTable[8];
 
 typedef struct HSfdDmaDescriptor
 {
@@ -221,11 +218,6 @@ typedef struct HSfdDmaDescriptor
     u32 mode;
 } HSfdDmaDescriptor;
 
-extern u32 FUN_00512868(void);
-extern u32 FUN_0051d5b0(u32 base, u32 stride, u32 count);
-extern u64 FUN_0051da48(u32 value);
-extern u64 FUN_0051da50(u64 size);
-extern u32 FUN_0051d6f8(s32 size);
 extern s32 func_0050d3f0(void);
 extern s32 func_00502f60(void* threadParam);
 extern s32 func_005042a0(s32 threadId, void* arg);
@@ -1343,48 +1335,6 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
 }
 
 #pragma opt_common_subs reset
-/* measured: retail hoists the slot base out of the six-slot loop. */
-#pragma opt_loop_invariants on
-/* Initialises the sound-bank system: the IOP commands, the cue table and the six bank slots with their upload
- * buffers. */
-// FUN_0010CAC0
-void func_0010cac0(void)
-{
-    s16 i;
-    s16 j;
-
-    FUN_00512868();
-    FUN_0051da48(0);
-    FUN_0051da50(0x20);
-    FUN_0051d5b0((u32)sSfdCueTable, 0x20, 0);
-    func_0051db00(0, 0x8F, 0);
-    func_0051db00(3, 0x83, 0x105, 0x3C, 0);
-    func_0051db00(3, 0x84, 0x3C, 0x3C);
-    func_0051db00(3, 0x82, 1);
-    FUN_005129c0(1, 0x8010, 0x800, 0xFC0);
-    FUN_005129c0(1, 0x8010, 0x801, 0xFCC);
-    func_0051db00(3, 0x80, 0x7F, 0x7F);
-
-    for (i = 0; i < HSFD_DECODE_SLOTS; i++)
-    {
-        sSfdDecodeSlots[i].state = 0;
-        sSfdDecodeSlots[i].request = NULL;
-        sSfdDecodeSlots[i].status = 0;
-        sSfdDecodeSlots[i].index = i;
-    }
-    j = 0;
-    gSfdUnusedWord[0] = 0;
-    for (; j < 16; j++)
-        ;
-
-    sSfdDecodeSlots[0].bdAddress = (u8*)FUN_0051d6f8(0x96000);
-    sSfdDecodeSlots[1].bdAddress = (u8*)FUN_0051d6f8(0xAF000);
-    sSfdDecodeSlots[2].bdAddress = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[3].bdAddress = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[4].bdAddress = (u8*)FUN_0051d6f8(0x19000);
-    sSfdDecodeSlots[5].bdAddress = (u8*)FUN_0051d6f8(0x19000);
-}
-#pragma opt_loop_invariants reset
 
 
 /* W318 measured: opt_loop_invariants on changes cdd0 nd1487->1332; object2032/window2336. */
