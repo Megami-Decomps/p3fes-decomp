@@ -97,6 +97,8 @@ typedef struct MdlFrameDispatch {
     MdlMatAnimApplyFn apply;
 } MdlFrameDispatch;
 /* Four-entry per-channel callback table of the material animation nodes (0x0069bb10). */
+/* Begin, blend, create and apply are separate selectors. Channel 2 has no blend or create but apply is a real
+ * no-op. See docs/bindings.md. */
 extern MdlFrameDispatch gMdlMatAnimChannelDispatch[4];
 /* Header of one material animation chunk: channel size, duration and stride, then the length of the
  * material name that follows it in the stream. */
@@ -2069,7 +2071,7 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
             }
             if (row->flags != -1)
             {
-                owner->rampFrom = !(row->flags & 0x20000000);
+                owner->rampFrom = !(row->flags & MDL_CUE_ROW_USE_COMMON_BANK);
                 owner->rampTo = 0xb;
                 owner->rampDelay = row->rampDelay + delay;
                 owner->rampTime = (row->flags >> 16) & 0xfff;
@@ -2108,11 +2110,11 @@ void mdlCueOwnerStartAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                     }
                     if (row->flags != -1)
                     {
-                        if (row->flags & 0x20000000)
+                        if (row->flags & MDL_CUE_ROW_USE_COMMON_BANK)
                         {
                             owner->rampFrom = 0;
                         }
-                        else if (row->flags & 0x40000000)
+                        else if (row->flags & MDL_CUE_ROW_USE_BATTLE_BANK)
                         {
                             owner->rampFrom = 1;
                         }

@@ -20,7 +20,7 @@
 
 
 /* Stub only. The signed COMM operand indexes 502 retail rows at 0x7b92b0 (14 null handlers); the
- * count at 0x7ba260 follows the rows. See docs/data-tables-ai.md and docs/data/script-commands.tsv.
+ * count at 0x7ba260 follows the rows. See docs/bindings.md and docs/data/script-commands.tsv.
  * BF supplies instructions. A native zero yields without dispatcher pop or PC advance
  * (retry if unchanged); nonzero pops the stack arity and advances only if the PC is unchanged. */
 // 007b92b0

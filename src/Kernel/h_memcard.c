@@ -169,6 +169,9 @@ s32 H_Memcard_PollCommand(s32* mode, u32* result, s32* succeeded)
 {
     s32 status;
 
+    /* Retail forwards incoming mode/result pointers in a0/a1 despite the empty call here. Idle (-1) writes
+     * neither; pending (0) can publish mode; completion (1) publishes result and refreshes mode. succeeded is
+     * handled by this caller and need not be written on every error path. */
     status = FUN_00514900();
     switch (status)
     {
@@ -935,6 +938,9 @@ s32 H_Memcard_StepLoad(void)
                         }
                     }
                 }
+                /* Retail lookup writes the length at destination +0x10 (0x846c80 to 0x846c90), modeled here
+                 * as another static. This read request does not check it against the normal caller buffer
+                 * capacity of 0x20000. */
                 FUN_00513968(sSocketNo, sMemcardPath, sMemcardBuffer, 0, sMemcardEntryInfo[0]);
                 sMemcardSeqMode = 3;
             }

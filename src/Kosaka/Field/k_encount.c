@@ -396,14 +396,14 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                             K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_KAIFKU], &position);
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
+                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 1);
                             }
                         }
                         else
                         {
                             if (K_FldEvent_IsUnitWithinDistOfHero(work->pc[work->selectedFlatIndex], 2400.0f) == 1)
                             {
-                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 0);
+                                sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
                             }
                             encounter = (EncounterWork*)task->workData;
                             do
@@ -429,7 +429,7 @@ void* K_Encount_UpdateBattleTask(KwlnTask* task)
                 {
                     if (K_FldEvent_IsUnitWithinDistOfHero(work->ec[0], 2400.0f) == 1)
                     {
-                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 0);
+                        sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 0);
                     }
                     encounter = (EncounterWork*)task->workData;
                     do

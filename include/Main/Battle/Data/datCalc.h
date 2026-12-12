@@ -154,11 +154,18 @@ u32 datCalcRollEscape(DatUnit* unit);
 
 const char* datCalcGetArcanaName(u8 index);
 
+/* datCalcCalcDamage options; the item path supplies this bit, but not every caller passes item flags. */
+#define DAT_DAMAGE_SKIP_MODIFIERS 0x1
+#define DAT_DAMAGE_REPEL_KIND_VALUE 500
+
 /* The channel argument of datCalcCalcDamage: 1 computes the HP damage (power / effectKind / hp), 2 the SP damage (spPower / spEffectKind / sp). */
 #define DAT_DAMAGE_CHANNEL_HP 0x1
 #define DAT_DAMAGE_CHANNEL_SP 0x2
 
 /* datCalcWouldSkillHaveEffect: the result word is 0xffff when the skill would do nothing at all. */
+#define DAT_NOEFFECT_HP 0x1 // Provisional name: The callers only test the combined result
+#define DAT_NOEFFECT_SP 0x2 // Provisional name: The callers only test the combined result
+#define DAT_NOEFFECT_STATUS 0x4 // Provisional name: The callers only test the combined result
 #define DAT_NOEFFECT_ALL 0xffff
 
 #endif

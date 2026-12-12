@@ -2110,7 +2110,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
             work->phase = 3;
         }
         break;
-    case 3:
+    case Y_NAME_LAUNCH_CLEAR_UNUSED:
         work->unused000c = 0;
         work->phase = 5;
         break;

@@ -243,10 +243,10 @@ void sflPselUpdate(void)
         switch (work->state) {
         case 0:
             switch (work->subState) {
-            case 3:
+            case SFL_PSEL_SUB_RETURN_DELAY:
                 work->subState++;
                 break;
-            case 4:
+            case SFL_PSEL_SUB_RETURN_RESET:
                 work->subState = 0;
                 break;
             case 0:

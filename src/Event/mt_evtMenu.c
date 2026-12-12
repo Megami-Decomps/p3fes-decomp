@@ -7982,7 +7982,7 @@ s32 evtMenuFieldObjAnimPage(s32 column, s32 row, EvtEventWork* menu)
             menu->selectedField--;
         }
     } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) {
-        if (menu->selectedField == 5) {
+        if (menu->selectedField == EVT_ANIM_ROW_WRAP) {
             menu->selectedField = 0;
         } else {
             menu->selectedField++;

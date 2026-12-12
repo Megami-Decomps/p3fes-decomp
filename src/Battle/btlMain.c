@@ -355,7 +355,9 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         unit = btlActionCreateWithUnit(UNIT_GENUS_PC, id, member)->unit;
         unit->mdl = mdlSearch(unit->genus + 1, id, 0);
         if (unit->mdl == NULL) {
-            BtlPacket* packet = btlUnitCreateModelPacket(unit, id, 0x36);
+            BtlPacket* packet = btlUnitCreateModelPacket(unit, id,
+                (BTLUNIT_MODEL_LOAD_FULL_SHADOW | BTLUNIT_MODEL_LOAD_REGISTER_SCENE |
+                BTLUNIT_MODEL_LOAD_DEFER_REQUEST | BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME));
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             packet->parentUID = parentUid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -363,7 +365,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
         } else {
             u32 flags = unit->flags2 | BTLUNIT_FLAG2_UPDATE;
             unit->flags2 = flags;
-            unit->flags2 = flags | 8;
+            unit->flags2 = flags | BTLUNIT_FLAG2_REUSE_MODEL;
             unit->resTypeId = MT_Scene_CreateResModelCharDefault(id, unit->mdl);
             SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
             btlUnitApplyModelMode(unit, BTLUNIT_MODEL_FULL_SHADOW);
@@ -388,7 +390,7 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
 
     btlFormationPlaceUnits();
     battle = gBtl;
-    if (battle->flags & 0x100) {
+    if (battle->flags & BTL_FLAG_OPENING_ORDER) {
         s32 applyDistress = 0;
         const BtlEncountTable* encounter = &gEncountTbl[battle->startInfo.enmUnits->encountId];
         u32 flags = encounter->flags;
@@ -622,7 +624,10 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
     // Retail 0029bea8..0029beac adds 1 to the comparison, so this mode is always nonzero.
     staggerMode = (unitCount < 4) + 1;
     for (; unit != NULL; unit = unit->next) {
-        modelPacket = btlUnitCreateModelPacket(unit, unit->charId, 0x3e);
+        modelPacket = btlUnitCreateModelPacket(unit, unit->charId,
+            (BTLUNIT_MODEL_LOAD_FULL_SHADOW | BTLUNIT_MODEL_LOAD_REGISTER_SCENE |
+            BTLUNIT_MODEL_LOAD_START_INVISIBLE | BTLUNIT_MODEL_LOAD_DEFER_REQUEST |
+            BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME));
         modelPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
         modelPacket->parentUID = modelUID;
         btlPacketRegister(modelPacket, BTLPACKET_TYPE_1);
@@ -644,7 +649,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             btlPacketRegister(formationPacket, BTLPACKET_TYPE_3D);
             formationUID = formationPacket->uid;
 
-            tintPacket = btlUnitCreateColorFadePacket(unit, -1, 8, 0, 3, 1);
+            tintPacket = btlUnitCreateColorFadePacket(unit, -1, 8, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
             tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
@@ -652,7 +657,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             tintPacket->preUpdateDelay = 29;
             btlPacketRegister(tintPacket, BTLPACKET_TYPE_1);
         } else {
-            BtlPacket* tintPacket = btlUnitCreateColorFadePacket(unit, -1, 0, 0, 3, 1);
+            BtlPacket* tintPacket = btlUnitCreateColorFadePacket(unit, -1, 0, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
             tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
             tintPacket->preUpdateDelay = 2;
@@ -854,7 +859,7 @@ void btlMainInitStateRevivalMes(BtlStateWork* work)
     nmMesWindowRequestCurrentMessage(1);
     nmMesWindowSetCurrentDefaultChoice(0);
     nmMesWindowQueueCurrentChoice(0);
-    packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 0xfff);
+    packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, BTLFORMATION_RESET_LOW_12);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     btlPacketRegister(btlCameraCreateSetStatePacket(((void*)0), BTLCAMERA_STATE_NYXFEATHER), BTLPACKET_TYPE_0);
@@ -982,7 +987,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
         lastUid = packet->uid;
-        if ((result.otherStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & 0x200)) {
+        if ((result.otherStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & BTLUNIT_FLAG3_USE_REVIVE_ANIM_19)) {
             packet = btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_REVIVE, 0, 1.0f, 0);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
             packet->parentUID = move->uid;
@@ -1186,7 +1191,7 @@ void btlMainInitStateCondition(BtlStateWork* work)
 
     changed = NULL;
     worsen = 0;
-    if (datGetFlag(0x172) == 0) {
+    if (datGetFlag(FLG_SKIP_BATTLE_CONDITION_CHECK) == 0) {
         sickCount = 0;
         for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
             id = unit->datUnit->id;
@@ -1421,15 +1426,15 @@ void btlMainInitStateEnd(BtlStateWork* work)
             }
             if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C2) != 0)
             {
-                datSetFlag(0x1002, 1);
+                datSetFlag(FLG_BTL_KILLED_0C2, 1);
             }
             if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C3) != 0)
             {
-                datSetFlag(0x1003, 1);
+                datSetFlag(FLG_BTL_KILLED_0C3, 1);
             }
             if ((gBtl->resultBonusFlags & BTL_RESULT_BONUS_KILLED_0C4) != 0)
             {
-                datSetFlag(0x1004, 1);
+                datSetFlag(FLG_BTL_KILLED_0C4, 1);
             }
         }
     }
@@ -2230,7 +2235,7 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
                     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
                     {
                         unit->mdl->shadowFlags |= (MDL_SHADOW_FLAG_SMOOTH_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
-                        unit->mdl->shadowFlags |= 0x10;
+                        unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP;
                         if ((work->flags & 1) != 0)
                         {
                             unit->mdl->shadowAlphaTarget = 0;
@@ -2560,7 +2565,7 @@ u32 btlMainUpdateFadePacket(void* workData)
             {
                 for (unit = gBtl->unitLists[genus].head; unit != NULL; unit = unit->next)
                 {
-                    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0 && (unit->mdl->shadowFlags & 0x10) == 0)
+                    if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0 && (unit->mdl->shadowFlags & MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP) == 0)
                     {
                         unit->mdl->shadowFlags &= ~(MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT | MDL_SHADOW_FLAG_STRAIGHT_DOWN);
                         unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_SMOOTH_LIGHT;

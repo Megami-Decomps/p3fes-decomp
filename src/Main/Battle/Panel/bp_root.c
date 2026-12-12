@@ -32,13 +32,13 @@
 #include "Battle/btlUnit.h"
 #include "Main/Battle/Cmd/bcm_ids.h"
 #include "Main/Battle/Panel/bp_rootIds.h"
+#include "GameIds/skillIds.h"
 #include "GameIds/btlCommandIds.h"
 #include "pcId.h"
 
 void FUN_00215770();
 void bpResShutdown();
 void bsaMainBeginAnalyze();
-void bpmShowMessage();
 void basClearAnalyzePending(void); // bas_main.c
 void baiMainBegin(s32 mode);
 u32 baiMainIsActive(void);
@@ -370,21 +370,19 @@ void bpRootCancelCommandDecision(void)
 
 /* Fill a BpRootCommandResult with the player's decision (asserts BpRootWork.flags bit 4, command input active): state
  * 10 (BTL_COMMAND_ANALYZE) + analyzeUnitId when flag 0x2000 (analysis requested), state 4 (BTL_COMMAND_TACTICS, a
- * selection request) + the selection mode (0: value1 0, 1: value1 0x144) when flag 0x200, state 13 (BTL_COMMAND_RUSH)
+ * selection request) + the selection mode (0: skillId 0, 1: skillId 0x144) when flag 0x200, state 13 (BTL_COMMAND_RUSH)
  * for the Triangle all-out request (bcmIsAllOutAttackRequested), state 7 (BTL_COMMAND_WAIT) for the Square wait
- * request (bcmIsWaitRequested), otherwise by the wheel command: 1 attack, 2 skill (value1 = skill id), 3 item (value0
+ * request (bcmIsWaitRequested), otherwise by the wheel command: 1 attack, 2 skill (skillId = skill id), 3 item (value0
  * = item id), 5 persona changed (value2 = persona id), 6 escape, 7 wait.
  * r2: flags 0x200 set at the Analyze press of the support run (flip 1979); the all-out request at hallout 3196, the
  * wait request at hsquare 1904. */
 // FUN_001FDF10
-void bpRootGetCommandResult(void* out)
+void bpRootGetCommandResult(BpRootCommandResult* result)
 {
-    BpRootCommandResult* result;
     BpRootWork* work;
     u32 mode;
     u16 value;
 
-    result = (BpRootCommandResult*)out;
     work = (BpRootWork*)sBtlPanelTask->workData;
     K_ASSERT((work->flags & BP_ROOT_FLAG_COMMAND_INPUT) != 0, 0x1e9);
     result->flags = 0;
@@ -400,13 +398,13 @@ void bpRootGetCommandResult(void* out)
         mode = work->selectionMode;
         switch (mode)
         {
-        case 0:
-            result->flags |= 1;
-            result->value1 = 0;
+        case BP_SELECT_ASSIGN_TARGET:
+            result->flags |= BP_RESULT_ASSIGN_TARGET;
+            result->skillId = 0;
             return;
-        case 1:
-            result->flags |= 2;
-            result->value1 = 0x144;
+        case BP_SELECT_ANALYZE_TARGET:
+            result->flags |= BP_RESULT_ANALYZE_TARGET;
+            result->skillId = SKILL_ANALYZE;
             return;
         default:
             K_ASSERT(0, 0x200);
@@ -433,7 +431,7 @@ void bpRootGetCommandResult(void* out)
     case BCM_WHEEL_SKILL:
         result->state = BTL_COMMAND_SKILL;
         value = bcmGetSelectedSkillId();
-        result->value1 = value;
+        result->skillId = value;
         break;
     case BCM_WHEEL_ITEM:
         result->state = BTL_COMMAND_ITEM;
@@ -734,12 +732,12 @@ u32 bpRootGetSelectedTargetUnitId(void)
 
 
 // FUN_001fe9b0
-void bpRootShowActionNameBanner(void)
+void bpRootShowActionNameBanner(const char* text)
 {
     u32* flags;
 
     flags = sBtlPanelTask->workData;
-    bpmShowMessage();
+    bpmShowMessage(text);
     if (*flags & BP_ROOT_FLAG_TARGET_SELECTION)
     {
         bpcSetFlag80();

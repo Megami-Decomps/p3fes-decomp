@@ -7079,7 +7079,7 @@ s32 fclShopPartyListFill(s32 mode, FclShopPartyList *party)
                     available = 1;
                 }
             } else if (flag == 0x152) {
-                if (datGetFlag(0x52) != 0) {
+                if (datGetFlag(FLG_SHOP_MEMBER_152_AVAILABLE) != 0) {
                     available = 1;
                 } else {
                     available = 0;
@@ -8032,7 +8032,7 @@ FclShopMenu *fclShopMenuCreate(s32 mode)
         break;
     case FCL_SHOP_ANTIQUES:
         flags = 0;
-        if (datGetFlag(0x170) != 0) {
+        if (datGetFlag(FLG_SHOP_MENU_4_ALT_PRESET) != 0) {
             flags |= FCL_ANTIQUE_INCLUDE_FUSION;
         }
         id = 0x62;
@@ -8440,7 +8440,7 @@ void fclShopMiscBgManagerUpdate(FclShopBgManager* work)
                     row = node->obj;
                     if ((row->flags & FCL_BG_LAYER_ACTIVE) == 0) {
                         row->flags |= FCL_BG_LAYER_ACTIVE;
-                        row->flags |= 2;
+                        row->flags |= FCL_BG_LAYER_ACTIVATION_LATCH;
                     } else {
                         switch (event->operation) {
                         case FCL_BG_OP_DEACTIVATE:
@@ -11411,7 +11411,7 @@ void fclShopBookDrawPersonaInfoPanel(FclPanelStream* unused, void* payload, void
       fclDrawPackSprite(x, y, 0.0f, alpha, 0xa5, 0);
       drawX = x + 0x16c;
       drawY = y + 0x77;
-      nmHelpMessageDraw(drawX, drawY, 0.0f, alpha | 0xffffff00, 1, 6, 4, work->info->index);
+      nmHelpMessageDraw(drawX, drawY, 0.0f, alpha | 0xffffff00, 1, 6, NM_HELP_CATEGORY_4, work->info->index);
       break;
     case FCL_BOOK_SPRITE_ARCANA_AND_NAME:
       work = (FclShopSkillPickNode *)((FclShopListMeta *)data->selected->obj)->data;
@@ -11502,7 +11502,7 @@ void fclShopBookListOpenDetail(FclShopListOwner *owner)
     node = ((FclShopListMeta *)owner->list.cursor->obj)->data;
     psStatusSetPreview(work->personaPanel, node->persona, 0);
     psStatusSetStateON(work->personaPanel, PS_STATUS_FADE_IN);
-    psStatusSetLabelMode(work->personaPanel, 3);
+    psStatusSetLabelMode(work->personaPanel, PS_LABEL_MODE_BOOK_DETAIL);
     psStatusSetTabs(work->personaPanel, 2, work->cursorLocked ^ 1);
     mainWork = (void *)nmSeqGetExtra(fclShopGetContext());
     fclShopPlayScreenPanel(mainWork, FCL_PANEL_BOOK_MODEL, 0);

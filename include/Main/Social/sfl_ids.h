@@ -269,7 +269,9 @@ typedef enum SflPselState
 
 typedef enum SflPselSubstate
 {
-    SFL_PSEL_SUB_WAIT_PERSONA_EXIT = 2
+    SFL_PSEL_SUB_WAIT_PERSONA_EXIT = 2,
+    SFL_PSEL_SUB_RETURN_DELAY = 0x3, // Provisional name: The cancel path was not observed in a trace
+    SFL_PSEL_SUB_RETURN_RESET = 0x4, // Provisional name: The cancel path was not observed in a trace
 } SflPselSubstate;
 
 typedef enum SflRequestFlags

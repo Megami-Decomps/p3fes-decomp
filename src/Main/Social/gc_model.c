@@ -284,7 +284,7 @@ void pscModelDraw(PscModel* model)
         func_004f1f80();
         break;
     }
-    if ((model->flags & 1) != 0)
+    if ((model->flags & PSC_MODEL_TRANSITION) != 0)
     {
         switch (model->transitionKind)
         {

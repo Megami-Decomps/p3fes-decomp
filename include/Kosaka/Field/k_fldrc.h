@@ -193,11 +193,14 @@ void K_Fldrc_SetFilterAlpha(KwlnTask* task, u32 value);
 
 /* The global fobj path, as opposed to a model under the current field major. */
 enum FldrcModelType {
+    FLDRC_MODEL_TYPE_EFFECT = 1, // Provisional name: The interpretation comes from the handlers, not a documented field pack type.
     FLDRC_MODEL_TYPE_GLOBAL_MODEL = 2,
 };
 
 /* FldrcRes.flags: select the collision world for camera and light attachment during transparent drawing. */
 #define FLDRC_FLAG_RENDER_SHADOW 0x40000000
 #define FLDRC_FLAG_RENDER_STATIC 0x80000000u
+#define FLDRC_FLAG_COLLISION_FALLBACK 0x20000000 // Provisional name: Both fallback paths set this bit; no reader confirms their common purpose.
+#define FLDRC_FLAG_ROOM_COPY 0x2 // Provisional name: Only the room clone sets it; no reader confirms its role.
 
 #endif

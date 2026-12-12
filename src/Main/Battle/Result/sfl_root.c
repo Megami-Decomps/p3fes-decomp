@@ -402,7 +402,7 @@ void sflRootBuildCardList(KwlnTask* task)
                     }
                     cardFlags[selectedCount] = 0;
                     cardIds[selectedCount] = range->cardId;
-                    cardFlags[selectedCount] |= 2;
+                    cardFlags[selectedCount] |= SFL_BUILD_PERSONA_TRANSITION_PENDING;
                     selectedCount++;
                 }
             }
@@ -415,7 +415,7 @@ void sflRootBuildCardList(KwlnTask* task)
     for (i = 0; i < selectedCount; i++) {
         cardLevel = gPersonaTable[cardIds[i]].baseLevel;
         if ((datGetLevel(PC_HERO) & 0xff) < cardLevel) {
-            cardFlags[i] |= 1;
+            cardFlags[i] |= SFL_BUILD_PERSONA_LEVEL_LOCKED;
         }
     }
     for (i = 0; i < selectedCount; i++) {
@@ -623,9 +623,9 @@ void sflRootBuildCardList(KwlnTask* task)
     }
     for (i = 0; i < selectedCount; i++) {
         node = sflCardAddPersonaNode(cardIds[i]);
-        if (cardFlags[i] & 1) {
+        if (cardFlags[i] & SFL_BUILD_PERSONA_LEVEL_LOCKED) {
             sflCardSetLevelLocked(node);
-        } else if (cardFlags[i] & 2) {
+        } else if (cardFlags[i] & SFL_BUILD_PERSONA_TRANSITION_PENDING) {
             sflCardSetTransitionPending(&node->flags);
         }
     }
@@ -937,27 +937,27 @@ void sflRootCreateShuffleCommand(void)
             stackCount++;
             count -= length - 1;
             break;
-        case 2:
+        case SFL_PICK_OPEN_GROUP:
             sflScriptQueueOpenCommand(0);
             printf("val_act: %f\n", progress);
             stackCount--;
             count += openLengths[stackCount] - 1;
             break;
-        case 3:
+        case SFL_PICK_SHUFFLE:
             break;
         }
         switch (pick)
         {
         case 0:
         case 1:
-        case 2:
+        case SFL_PICK_OPEN_GROUP:
             sflScriptQueueStartActionsCommand();
             sflScriptQueueWaitForActionsCommand();
             break;
         }
         switch (pick)
         {
-        case 3:
+        case SFL_PICK_SHUFFLE:
             sflScriptQueueShuffleCommand();
             progress += 3.0f;
             printf("val_act: %f\n", progress);

@@ -64,6 +64,9 @@ typedef enum
     BTL_SCRIPT_FLAG_KEEP_OTHER_UNITS = 0x8, // Units that are neither user nor target stay visible during skills (btlMainUpdateOtherUnitsFadeOutPacket returns at once)
     BTL_SCRIPT_FLAG_BOSS_CAMERAS = 0x10,    // btlBossGetCameraStateEntry may override the camera (set together with Battle.bossCameraSet)
     BTL_SCRIPT_FLAG_NO_ONE_MORE_POPUP = 0x20,
+    BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY = 0x4, // Provisional name: No standalone writer observed; may be a broader scene gate.
+    BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA = 0x40, // Provisional name: Exact shot depends on later camera branches.
+    BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z = 0x80, // Provisional name: Other placement branches may change effective distance.
 } BtlScriptFlag;
 
 // Battle.resultBonusFlags: bonus conditions reached, set per defeated enemy by btlTargetAddEnemyRewards; on a win btlMainInitStateEnd turns the bits into script flags 0x1001..0x1004.
@@ -431,6 +434,7 @@ typedef char BtlSizeCheck[(sizeof(Battle) == 0xd70) ? 1 : -1];
 #define BTL_FLAG_RUSH_TOGGLE_ENABLED 0x4000 // Permission to toggle, not the current Rush state.
 #define BTL_FLAG_SOUND_BANK_READY 0x1000000
 #define BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED 0x2000000 // Light and color updates also require BTL_FLAG_LIGHT_OVERRIDE.
+#define BTL_FLAG_OPENING_ORDER 0x100 // Provisional name: May also encompass forced orders and distress, not just the first-strike roll.
 
 typedef enum
 {

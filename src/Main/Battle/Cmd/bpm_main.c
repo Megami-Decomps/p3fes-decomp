@@ -13,7 +13,7 @@
 #include "itfMesRecords.h"
 #include "frFontIds.h"
 extern void* bpResGetFusionSpellMessage(s32 index);
-void* bpmCreateLabel(void* destination);
+void* bpmCreateLabel(const char* text);
 void bpmReleaseLabel(void);
 void bpmSetLabel(FrFontLineLayout* label);
 
@@ -48,13 +48,13 @@ void bpmShutdown(void)
 
 
 // FUN_00248500
-void bpmShowMessage(void* destination)
+void bpmShowMessage(const char* text)
 {
     K_ASSERT(sBpc324 != NULL, 0x3d);
     if ((sBpc324->flags & BPM_FLAG_ACTIVE) != 0) {
         bpmReleaseLabel();
     }
-    bpmSetLabel(bpmCreateLabel(destination));
+    bpmSetLabel(bpmCreateLabel(text));
 }
 
 // FUN_00248580
@@ -280,13 +280,13 @@ void bpmDraw(void)
 }
 
 // FUN_00248F40
-void* bpmCreateLabel(void* destination)
+void* bpmCreateLabel(const char* text)
 {
     void* resource;
 
     frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-    resource = frFontCreateTextList(destination, 2, 6, 0, NULL);
+    resource = frFontCreateTextList(text, 2, 6, 0, NULL);
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
     frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     return resource;

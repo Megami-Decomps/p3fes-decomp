@@ -609,10 +609,10 @@ void fclCombineCreateTasks(void)
     KwlnTask *child;
 
     work = fclCombineCreateContext();
-    child = FUN_00194b20(0, "fclCombine", 10, fclCombineUpdateTask, 0, 0);
+    child = FUN_00194b20(0, "fclCombine", KWLN_PRIO_GAME_ROOT_BASE, fclCombineUpdateTask, 0, 0);
     work->mainTask = child;
-    child = FUN_00194b20(child, "fclCombineDraw", 0x18b6, fclCombineUpdateDrawTask, 0, 0);
-    FUN_00194b20(child, "fclCombineDraw2", 0x106f, fclCombineUpdateDraw2Task, 0, 0);
+    child = FUN_00194b20(child, "fclCombineDraw", KWLN_PRIO_ETC_DRAW_MINUS_9, fclCombineUpdateDrawTask, 0, 0);
+    FUN_00194b20(child, "fclCombineDraw2", KWLN_PRIO_2D_DRAW_BEGIN_PLUS_11, fclCombineUpdateDraw2Task, 0, 0);
 }
 
 /* Removing this loses fclCombineUpdateTask (MATCH nd0 -> MISMATCH nd19) - measured W161. */

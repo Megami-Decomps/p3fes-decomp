@@ -37,6 +37,8 @@ extern void* RpClumpStreamRead(RwStream* stream);
 extern void* func_004b69b0(const char* path);
 extern void* func_00464540(RwStream* stream);
 extern void* func_0048d960(const char* path);
+/* On the animation path the ninth request parameter becomes resultH (+0x20), passed with the stream (+8). The
+ * 0x2b dictionary reaches the blend track, not texture registration. */
 extern void* func_004b79d0(u32 dictionaryDescriptor, const void* source);
 extern void* RwTexDictionaryStreamRead(RwStream* stream);
 extern void PS2RNA_Init(void);

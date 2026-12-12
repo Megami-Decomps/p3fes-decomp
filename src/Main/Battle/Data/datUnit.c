@@ -194,8 +194,8 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
         unit->bad = 0;
         if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_KNOCKDOWN) unit->flags |= UNIT_FLAG_NO_KNOCKDOWN;
         if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_STUMBLE) unit->flags |= UNIT_FLAG_NO_STUMBLE;
-        if (gBtlEnemyDataTable[id].flags & 0x100) unit->flags |= 0x80;
-        if (gBtlEnemyDataTable[id].flags & 0x200) unit->flags |= 0x100;
+        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_ALWAYS_HIT) unit->flags |= UNIT_FLAG_ALWAYS_HIT;
+        if (gBtlEnemyDataTable[id].flags & BTL_ENEMY_FLAG_NO_CRITICAL) unit->flags |= UNIT_FLAG_NO_CRITICAL;
         for (i = 0; i < 8; i++)
         {
             u16 skill = gBtlEnemyDataTable[id].skills[i];

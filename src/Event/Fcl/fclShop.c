@@ -1423,6 +1423,8 @@ static const FclShopSpritePackFile sFclShopSpritePackFiles[9] = // 006a9930
 /* Each 0x24-byte NmNodeDesc template starts with create/destroy/update/draw targets (params[0..3]), then
  * work size and key name. Work sizes: LOAD (node 16) 0x60, BG (13) 0xc, ROOT (1) 0x14, BUY (2) 0xe8.
  * FclShopRootWork declares pad_14, one word beyond ROOT's 0x14 work area; fclShop*.c never touches it. */
+/* See docs/bindings.md for creator IDs and hooks. Init runs during creation; BUY can finish by object mask 8
+ * or work+4 mask 1. */
 extern const NmNodeDesc sFclShopLoadNodeDesc;
 extern const NmNodeDesc sFclShopBuyNodeDesc;
 extern const NmNodeDesc sFclShopSellNodeDesc;
@@ -1605,7 +1607,7 @@ void fclShopReleaseResources(NmContext* ctx)
         break;
     case FCL_SHOP_ELIZABETH:
         nmMesWindowReleaseHandle(NM_HANDLE_QUEST_MESSAGES);
-        nmMesWindowReleaseHandle(9);
+        nmMesWindowReleaseHandle(NM_HANDLE_SHOP_9);
         break;
     }
     fclDestroyMessage();
@@ -2580,14 +2582,14 @@ u32 fclShopUpdateSequence(void* contextArg)
             }
         }
         break;
-    case 7:
+    case FCL_SHOP_STATE_WAIT_INTRO_MESSAGE:
         result = nmMesWindowCurrentOpenState();
         if (result == 0) {
             nmMesWindowReleaseCurrent();
             shop->state = 8;
         }
         break;
-    case 8:
+    case FCL_SHOP_STATE_WAIT_INTRO_FRAME_CLOSE:
         result = nmMesWindowCurrentHasOpenFrame();
         if (result == 0) {
             nmMesWindowSetCurrentTypeByMode(0);
@@ -5890,7 +5892,7 @@ u32 fclShopBookRegistNodeInit(NmContext* ctx, NmNode* node)
     effect = nmContextManager(work->sub)->work;
     handle = shop->statusTask;
     effect->personaPanel = handle;
-    psStatusSetLabelMode(handle, 4);
+    psStatusSetLabelMode(handle, PS_LABEL_MODE_BOOK_REGISTER);
     psStatusSetTabs(effect->personaPanel, 2, 0);
     psStatusSetSlideFrames(effect->personaPanel, 8, 8);
     work->unused0008 = 1;

@@ -286,7 +286,7 @@ void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
                 xMode = 0;
                 yMode = 2;
                 break;
-            case 3:
+            case BP_QUAD_EDGE_LEFT:
                 xMode = 1;
                 yMode = 0;
                 break;
@@ -294,15 +294,15 @@ void bpTexGetFrameUvMode(BpTexFrameData* frame, f32* uv, u32 mode)
                 xMode = 2;
                 yMode = 1;
                 break;
-            case 5:
+            case BP_QUAD_EDGE_BOTTOM_RIGHT:
                 xMode = 2;
                 yMode = 2;
                 break;
-            case 6:
+            case BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV:
                 xMode = 2;
                 yMode = 1;
                 break;
-            case 7:
+            case BP_QUAD_EDGE_TOP_LEFT:
                 xMode = 1;
                 yMode = 1;
                 break;
@@ -634,7 +634,7 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[3];
             break;
-        case 3:
+        case BP_QUAD_EDGE_LEFT:
             bpTexGetFrameUvMode(frame, uv, 3);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];
@@ -648,21 +648,21 @@ void bpTexSetQuadFrameMode(void* destination, void* frameData, u32 mode)
             thirdColor = &frame->corners[1];
             fourthColor = &frame->corners[1];
             break;
-        case 5:
+        case BP_QUAD_EDGE_BOTTOM_RIGHT:
             bpTexGetFrameUvMode(frame, uv, 5);
             firstColor = &frame->corners[2];
             secondColor = &frame->corners[2];
             thirdColor = &frame->corners[2];
             fourthColor = &frame->corners[2];
             break;
-        case 6:
+        case BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV:
             bpTexGetFrameUvMode(frame, uv, 6);
             firstColor = &frame->corners[3];
             secondColor = &frame->corners[3];
             thirdColor = &frame->corners[3];
             fourthColor = &frame->corners[3];
             break;
-        case 7:
+        case BP_QUAD_EDGE_TOP_LEFT:
             bpTexGetFrameUvMode(frame, uv, 7);
             firstColor = &frame->corners[0];
             secondColor = &frame->corners[0];

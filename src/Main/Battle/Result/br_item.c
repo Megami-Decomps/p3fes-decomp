@@ -13,6 +13,8 @@
 #include "Kernel/Kwln/kwln.h"
 #include "Main/Battle/Panel/bp_tex.h"
 #include "libc.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
+#include "Main/Battle/Result/br_cardIds.h"
 void* brItemUpdateStockOverBgTask(KwlnTask* task);
 void brItemDestroyStockOverBgTask(KwlnTask* task);
 typedef void (*SflPselStateCallback)(u32 state, u32 value);
@@ -62,7 +64,7 @@ void brItemSetupQuads(MaestroBlobNode* sprite)
     work->tri[1].u.els.scrVertex.z = triDepth;
     work->tri[2].u.els.scrVertex.z = triDepth;
     brItemStartStockOverBgIntro();
-    work->flags |= 1;
+    work->flags |= BR_ITEM_FLAG_ACTIVE;
 }
 
 // FUN_0025d9e0
@@ -74,7 +76,7 @@ void brItemStartStockOverBgIntro(void)
     work = sBrItem;
     work->timer = 0;
     work->state = 0;
-    work->flags |= 2;
+    work->flags |= BR_ITEM_FLAG_TRANSITIONING;
 }
 
 /* W422 sqrtf(2.0f) replacement at quad[7]: nd3352/4856B -> nd3363/4868B
@@ -561,7 +563,7 @@ void* brItemUpdateStockOverBgTask(KwlnTask* task)
     brItemUpdateStockOverBg();
     brItemDrawStockOverBg();
     K_ASSERT(sBrItem != NULL, 0x75);
-    if ((sBrItem->flags & 1) == 0) {
+    if ((sBrItem->flags & BR_ITEM_FLAG_ACTIVE) == 0) {
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;
@@ -628,7 +630,7 @@ void brItemStartStockOverBgOutro(void)
     work = sBrItem;
     work->timer = 0;
     work->state = 1;
-    work->flags |= 2;
+    work->flags |= BR_ITEM_FLAG_TRANSITIONING;
 }
 
 
@@ -849,8 +851,8 @@ void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32
         bottomRight = topRight;
         bottomLeft = topLeft;
         break;
-    case 3:
-        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 3);
+    case BP_QUAD_EDGE_LEFT:
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, BP_QUAD_EDGE_LEFT);
         topLeft = entry->colors[0];
         topRight = topLeft;
         bottomRight = entry->colors[3];
@@ -863,22 +865,22 @@ void maestroBlobSetQuadEdge(RwIm2DVertex* vertices, MaestroBlobNode* sprite, s32
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
-    case 5:
-        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 5);
+    case BP_QUAD_EDGE_BOTTOM_RIGHT:
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, BP_QUAD_EDGE_BOTTOM_RIGHT);
         topLeft = entry->colors[2];
         topRight = topLeft;
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
-    case 6:
-        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 6);
+    case BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV:
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV);
         topLeft = entry->colors[3];
         topRight = topLeft;
         bottomRight = topLeft;
         bottomLeft = topLeft;
         break;
-    case 7:
-        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, 7);
+    case BP_QUAD_EDGE_TOP_LEFT:
+        maestroBlobGetEntryEdgeUv(sprite, frameIndex, uv, BP_QUAD_EDGE_TOP_LEFT);
         topLeft = entry->colors[0];
         topRight = topLeft;
         bottomRight = topLeft;
@@ -956,11 +958,11 @@ void maestroBlobGetEntryEdgeUv(MaestroBlobNode* sprite, s32 index, f32* uv, u32 
             case 0: xMode = 0; axis = 1; break;
             case 1: xMode = 2; axis = 0; break;
             case 2: xMode = 0; axis = 2; break;
-            case 3: xMode = 1; axis = 0; break;
+            case BP_QUAD_EDGE_LEFT: xMode = 1; axis = 0; break;
             case 4: xMode = 2; axis = 1; break;
-            case 5: xMode = 2; axis = 2; break;
-            case 6: xMode = 2; axis = 1; break;
-            case 7: xMode = 1; axis = 1; break;
+            case BP_QUAD_EDGE_BOTTOM_RIGHT: xMode = 2; axis = 2; break;
+            case BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV: xMode = 2; axis = 1; break;
+            case BP_QUAD_EDGE_TOP_LEFT: xMode = 1; axis = 1; break;
             }
 
             switch (xMode) {

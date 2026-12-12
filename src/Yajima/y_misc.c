@@ -881,10 +881,10 @@ void *Y_Misc_UpdateLmapModelProcTask(KwlnTask *task)
                 mdlDraw(gLmapModelsA[work->highlightIdx]);
             }
             break;
-        case 3:
+        case Y_LMAP_MODEL_DRAW_HIGHLIGHT_ONLY:
             mdlDraw(gLmapModelsA[work->highlightIdx]);
             break;
-        case 4:
+        case Y_LMAP_MODEL_DRAW_DESTINATION_ONLY:
             mdlDraw(gLmapModelsB[work->destinationIdx]);
             break;
         }
@@ -1377,7 +1377,7 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work->vertex, 4);
             break;
         }
-        case 2: {
+        case Y_SPRITE_GEOM_RECT_FULL_UV: {
             s32 i;
 
             for (i = 0; i < 4; i++) {
@@ -1407,7 +1407,7 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work->vertex, 4);
             break;
         }
-        case 3: {
+        case Y_SPRITE_GEOM_SIZE_PARTIAL_UV: {
             s32 i;
 
             for (i = 0; i < 4; i++) {
@@ -1437,7 +1437,7 @@ void* Y_Misc_UpdateTmxDispProcTask(KwlnTask* task)
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work->vertex, 4);
             break;
         }
-        case 4: {
+        case Y_SPRITE_GEOM_SCANLINES: {
             s32 i;
             s32 line;
 
@@ -1886,7 +1886,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         work->markerTask = Y_Misc_CreateSmapMaskDrawTask(task, work->scroll, work->visibleCells, 0);
         work->state = 0xD;
         break;
-    case 3: {
+    case Y_SMAP_TAKE_TEXTURE_0: {
         u32 ready;
 
         work->texture[0] = hsfdAsyncTakeResult(work->fileData[0], &ready, 0);
@@ -1896,7 +1896,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 4: {
+    case Y_SMAP_TAKE_TEXTURE_1: {
         u32 ready;
 
         work->texture[1] = hsfdAsyncTakeResult(work->fileData[1], &ready, 0);
@@ -1906,7 +1906,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 5: {
+    case Y_SMAP_TAKE_TEXTURE_2: {
         u32 ready;
 
         work->texture[2] = hsfdAsyncTakeResult(work->fileData[2], &ready, 0);
@@ -1916,7 +1916,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 6: {
+    case Y_SMAP_TAKE_TEXTURE_3: {
         u32 ready;
 
         work->texture[3] = hsfdAsyncTakeResult(work->fileData[3], &ready, 0);
@@ -1926,7 +1926,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 7: {
+    case Y_SMAP_TAKE_TEXTURE_4: {
         u32 ready;
 
         work->texture[4] = hsfdAsyncTakeResult(work->fileData[4], &ready, 0);
@@ -1936,7 +1936,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 8: {
+    case Y_SMAP_TAKE_TEXTURE_5: {
         u32 ready;
 
         work->texture[5] = hsfdAsyncTakeResult(work->fileData[5], &ready, 0);
@@ -1946,7 +1946,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 9: {
+    case Y_SMAP_TAKE_TEXTURE_6: {
         u32 ready;
 
         work->texture[6] = hsfdAsyncTakeResult(work->fileData[6], &ready, 0);
@@ -1956,7 +1956,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 10: {
+    case Y_SMAP_TAKE_TEXTURE_7: {
         u32 ready;
 
         work->texture[7] = hsfdAsyncTakeResult(work->fileData[7], &ready, 0);
@@ -1966,7 +1966,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
         }
         break;
     }
-    case 11: {
+    case Y_SMAP_TAKE_TEXTURE_8: {
         u32 ready;
 
         work->texture[8] = hsfdAsyncTakeResult(work->fileData[8], &ready, 0);
@@ -6196,11 +6196,11 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
          * which breaks or leaves for the case 5 tail.  Without the loop the function is one word short (7 edit
          * instructions, the missing back edge); earlier lanes recorded that as the floor. */
         do {
-            if (work->phase == 0) {
+            if (work->phase == Y_EXPLORE_LEFT_HAND) {
                 action = Y_Misc_PickFollowerDirectionLeftHand(task);
                 work->exploreDirection = action;
                 work->direction = action;
-            } else if (work->phase == 1) {
+            } else if (work->phase == Y_EXPLORE_RIGHT_HAND) {
                 action = Y_Misc_PickFollowerDirectionRightHand(task);
                 work->exploreDirection = action;
                 work->direction = action;
@@ -6271,7 +6271,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
             return;
         }
         break;
-    case 4:
+    case Y_EXPLORE_STEP_PICK_LEAST_VISITED:
         work->exploreDirection = Y_Misc_PickFollowerLeastVisitedDirection(task);
         work->exploreState = 2;
         return;

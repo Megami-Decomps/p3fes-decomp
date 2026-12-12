@@ -87,6 +87,7 @@ typedef struct
 // 4020 bytes
 typedef struct
 {
+    /* Retail index: docs/data/script-commands.tsv. Pop is a VM word count, not native arity. */
     ScrCommand cmds[502]; // 0x00
     s32 count;            // 0xfb0
 } ScrCommandTable;

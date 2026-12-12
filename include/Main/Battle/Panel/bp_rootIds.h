@@ -51,7 +51,8 @@ typedef enum BcmPanelMode
     BCM_PANEL_MODE_CURSOR_UP = 2,
     BCM_PANEL_MODE_TAB_TRANSITION = 3,
     BCM_PANEL_MODE_OVERLAY_OPEN = 4,
-    BCM_PANEL_MODE_OVERLAY_CLOSE = 5
+    BCM_PANEL_MODE_OVERLAY_CLOSE = 5,
+    BCM_PANEL_MODE_CURSOR_RESET = 0x8, // Provisional name: Reset/overlay animation boundaries not independently traced.
 } BcmPanelMode;
 
 /* curTab and prevTab select one tab, not a combination of BCM_PANEL_LIST bits. */
@@ -156,6 +157,31 @@ typedef enum BpQuadEdge
 {
     BP_QUAD_EDGE_BOTTOM = 2,
     BP_QUAD_EDGE_TOP_RIGHT = 4,
+    BP_QUAD_EDGE_LEFT = 0x3, // Provisional name: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
+    BP_QUAD_EDGE_BOTTOM_RIGHT = 0x5, // Provisional name: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
+    BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV = 0x6, // Provisional name: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
+    BP_QUAD_EDGE_TOP_LEFT = 0x7, // Provisional name: Color-defined orientation, mode 6 UV contradicts bottom-left. Never correct the mapping.
 } BpQuadEdge;
+
+typedef enum BausRowFlag
+{
+    BAUS_ROW_FLAG_PROJECTION_FAILED = 0x1, // Provisional name: Visible projection failure only inferred from return and skip.
+} BausRowFlag;
+
+typedef enum BpTutorialStep
+{
+    BP_TUT_STEP_CLOSE_FINAL_MESSAGE = 0x2, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+    BP_TUT_STEP_CLOSE_BEFORE_POPUP = 0x3, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+    BP_TUT_STEP_WAIT_CUT_IN_FOR_POPUP = 0x4, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+    BP_TUT_STEP_CLOSE_POPUP = 0x5, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+    BP_TUT_STEP_WAIT_NEXT_CUT_IN = 0x6, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+    BP_TUT_STEP_WAIT_CUT_IN_END = 0x7, // Provisional name: Transition names describe handlers only; no tutorial progress trace.
+} BpTutorialStep;
+
+typedef enum OpTitleFlag
+{
+    OP_TITLE_FLAG_ACTIVE = 0x1, // Provisional name: opTitleIsReady might report a busy transition rather than readiness.
+    OP_TITLE_FLAG_TRANSITION_ACTIVE = 0x4, // Provisional name: opTitleIsReady might report a busy transition rather than readiness.
+} OpTitleFlag;
 
 #endif

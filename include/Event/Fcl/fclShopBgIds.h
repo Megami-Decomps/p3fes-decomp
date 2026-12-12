@@ -62,6 +62,7 @@ typedef enum FclBgEventOp
 typedef enum FclBgLayerFlags
 {
     FCL_BG_LAYER_ACTIVE     = 0x1,
+    FCL_BG_LAYER_ACTIVATION_LATCH = 0x2, // Provisional name: The bit may clear before the fade ends
     FCL_BG_LAYER_SETUP_DONE = 0x4
 } FclBgLayerFlags;
 

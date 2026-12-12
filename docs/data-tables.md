@@ -4,6 +4,8 @@
 
 US FES, `SLUS_216.21`, inventory at `00bb3aec7f`. Search for a C name or a filename. **Start with the producer**, not the address of an `extern`. A loader can publish different tables at the same pointer slot. Click a name to jump to its declaration or publication site, a row type to inspect the layout, or a reader to follow the next use. Source links point into this tree. These are static bindings, not observed runs.
 
+For generated callback slots and private disc joins, see `docs/bindings.md`.
+
 **Jump to:** [Loaders](#loader-directory) · [Fusion](#fusion) · [Predicates and picks](data-tables-ai.md#predicates-and-picks) · [Shop families](data-tables-executable.md#shop)
 
 **COMM:** [0–99](data-tables-ai.md#comm-0-99) · [100–199](data-tables-ai.md#comm-100-199) · [200–299](data-tables-ai.md#comm-200-299) · [300–399](data-tables-ai.md#comm-300-399) · [400–501](data-tables-ai.md#comm-400-501)
@@ -13,9 +15,9 @@ US FES, `SLUS_216.21`, inventory at `00bb3aec7f`. Search for a C name or a filen
 | Change or trace | Where to look first | What not to confuse |
 |---|---|---|
 | Skill power | [Battle files](data-tables-battle.md#battle-files) → [SKILL #1](data-tables-battle.md#bank-1) → [datCalc.c:1699](../src/Main/Battle/Data/datCalc.c#L1699) → [Formula slots](data-tables-battle.md#formula-slots) | SKILL #0 has attributes; MSG #1 has names; a damage popup need not have a MSG #4 banner. |
-| Enemy turn | [AICALC #15](data-tables-battle.md#bank-12) → [btlAIScript.c:738](../src/Battle/btlAIScript.c#L738) → [AI and scripts](data-tables-ai.md#ai-and-scripts) | A positive EC procedure starts #17, but [COMM 117](data-tables-ai.md#comm-100-199) can still select by weight. The PC script is #16. |
+| Enemy turn | [AICALC #15](data-tables-battle.md#bank-12) → [btlAIScript.c:735](../src/Battle/btlAIScript.c#L735) → [AI and scripts](data-tables-ai.md#ai-and-scripts) | A positive EC procedure starts #17, but [COMM 117](data-tables-ai.md#comm-100-199) can still select by weight. The PC script is #16. |
 | Two-Persona result | [PERSONA #0–1](data-tables-battle.md#bank-6) plus [Fusion](#fusion) → [fclCombineMisc.c:945](../src/Event/Fcl/fclCombineMisc.c#L945) | Base definition, random preview and committed stock are different. |
-| Reloaded HP | [g_data_2.c:339](../src/Main/g_data_2.c#L339) and [g_data_2.c:593](../src/Main/g_data_2.c#L593) | Save chunks are not resource tables. For Yukari, tag 0x101 copies 0x50 bytes; HP is at payload +8. Roster tag 0x13 holds IDs. |
+| Reloaded HP | [g_data_2.c:341](../src/Main/g_data_2.c#L341) and [g_data_2.c:600](../src/Main/g_data_2.c#L600) | Save chunks are not resource tables. For Yukari, tag 0x101 copies 0x50 bytes; HP is at payload +8. Roster tag 0x13 holds IDs. |
 | Items, calendar, dungeon and links | [Data files](data-tables-data.md#data-files) | Item names do not bound item records. The field NPC file is not the social directory. |
 | Shop, reward, other initializers | [Executable data](data-tables-executable.md#executable-data) → [shop](data-tables-executable.md#shop) or [rewards](data-tables-executable.md#shuffle-and-rewards) | A pointer in a parent record is not its child array. |
 
@@ -25,23 +27,23 @@ US FES, `SLUS_216.21`, inventory at `00bb3aec7f`. Search for a C name or a filen
 
 Use the file links to jump to each section list and its C readers. Mode 0 is Journey, 1 is Answer. Shared or boot data can be patched or replaced later. For SLUS objects go to [executable data](data-tables-executable.md#executable-data) or [fusion](#fusion).
 
-SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L82) descriptors of `0xa8` bytes. Each non-null destination receives a pointer into the pool. The file supplies the length; reloading republishes the pointers. See [Battle files](data-tables-battle.md#battle-files) for alignment.
+SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L84) descriptors of `0xa8` bytes. Each non-null destination receives a pointer into the pool. The file supplies the length; reloading republishes the pointers. See [Battle files](data-tables-battle.md#battle-files) for alignment.
 
 | Loader / publication | File or member | Mode | IDs |
 |---|---|---|---|
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
-| btlLoadResourceDesc [battle.c:755-792](../src/Battle/battle.c#L755) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
+| btlLoadResourceDesc [battle.c:759-796](../src/Battle/battle.c#L759) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
 | datParseItemTblFile [g_data.c:700](../src/Main/g_data.c#L700) | [DATA.CVM/EVENT/ITEMTBL.BIN](data-tables-data.md#bank-14) | 0/boot | 0–13 |
 | datPsModelLoadTable [g_data.c:611-647](../src/Main/g_data.c#L611) | [DATA.CVM/FACILITY/PS_MODEL.BIN](data-tables-data.md#bank-15) | boot | 0–3 |
 | datParseItemTblFile [g_data.c:700](../src/Main/g_data.c#L700) | [DATA.CVM/EVENT/AEGIS_ITEMTBL.BIN](data-tables-data.md#bank-16) | 1 | 0–13 |
@@ -55,43 +57,43 @@ SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L82) descriptors 
 
 Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. Procedure 26 `comu_velvet_room` (BF directory +0x3b0, entry PC 0x1e1) contains `PUSHS 7; COMM 42` at BF +0x15e4/+0x15e8 (code base 0x7f0, word PCs 0x37d/0x37e). The [COMM 42](data-tables-ai.md#comm-0-99) slot at SLUS `0x7b9400` points to `0x40d410`, [fclShopMisc.c:12185](../src/Event/Fcl/fclShopMisc.c#L12185); parameter 7 starts fusion. This is a static call site, not evidence that the player chose Normal. The ordinary pair path is SPREAD.
 
-Each executable [`NmNodeDesc`](../include/nmSequence.h#L12) template holds **init** `+0`, **destroy** `+4`, **update** `+8`, **draw** `+0xc`, **workSize** `+0x10` and **key[16]** `+0x14`. The first four words are not interchangeable ([nmSequence.c:184](../src/nmSequence.c#L184)). The included C parts belong to [fclFacility.c:833](../src/Event/Fcl/fclFacility.c#L833). At `0x6a4870`, SPREAD points to `0x3d3ca0`, `0x3d3cd0`, `0x3d3d20` and `0x3d4c80`, with `0x410` bytes of work. [RootList](../src/Event/Fcl/fclCombine.c#L393) uses two stack copies of its template; those copies do not establish ownership of the source bytes.
+Each executable [`NmNodeDesc`](../include/nmSequence.h#L12) template holds **init** `+0`, **destroy** `+4`, **update** `+8`, **draw** `+0xc`, **workSize** `+0x10` and **key[16]** `+0x14`. The first four words are not interchangeable ([nmSequence.c:187](../src/nmSequence.c#L187)). The included C parts belong to [fclFacility.c:833](../src/Event/Fcl/fclFacility.c#L833). At `0x6a4870`, SPREAD points to `0x3d3ca0`, `0x3d3cd0`, `0x3d3d20` and `0x3d4c80`, with `0x410` bytes of work. [RootList](../src/Event/Fcl/fclCombine.c#L393) uses two stack copies of its template; those copies do not establish ownership of the source bytes.
 
 | Node · descriptor VA | Init | Destroy | Update | Draw | Work bytes |
 |---|---|---|---|---|---|
 | LOAD · `0x6a4620` | [`fclCombineLoadNodeInit`](../src/Event/Fcl/fclBankManager.c#L1134) | [`fclCombineLoadNodeDestroy`](../src/Event/Fcl/fclBankManager.c#L1147) | [`fclCombineLoadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L166) | [`fclCombineLoadNodeDraw`](../src/Event/Fcl/fclCombine.c#L295) | 16 |
 | ROOT · `0x6a46b0` | [`fclCombineRootNodeInit`](../src/Event/Fcl/fclCombine.c#L341) | [`fclCombineRootNodeDestroy`](../src/Event/Fcl/fclCombine.c#L353) | [`fclCombineRootNodeUpdate`](../src/Event/Fcl/fclCombine.c#L359) | [`fclCombineRootNodeDraw`](../src/Event/Fcl/fclCombine.c#L381) | 12 |
 | RootList · `0x6a46e0` | [`fclCombineRootListNodeInit`](../src/Event/Fcl/fclCombine.c#L543) | [`fclCombineRootListNodeDestroy`](../src/Event/Fcl/fclCombine.c#L607) | [`fclCombineRootListNodeUpdate`](../src/Event/Fcl/fclCombine.c#L620) | [`fclCombineRootListNodeDraw`](../src/Event/Fcl/fclCombine.c#L741) | 24 |
-| SPREAD · `0x6a4870` | [`fclCombineSpreadNodeInit`](../src/Event/Fcl/fclCombine.c#L789) | [`fclCombineSpreadNodeDestroy`](../src/Event/Fcl/fclCombine.c#L799) | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L837) | [`fclCombineSpreadNodeDraw`](../src/Event/Fcl/fclCombine.c#L1248) | 1040 |
-| HELP · `0x6a48a0` | [`fclCombineHelpNodeInit`](../src/Event/Fcl/fclCombine.c#L1314) | [`fclCombineHelpNodeDestroy`](../src/Event/Fcl/fclCombine.c#L1326) | [`fclCombineHelpNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1339) | [`fclCombineHelpNodeDraw`](../src/Event/Fcl/fclCombine.c#L1419) | 12 |
+| SPREAD · `0x6a4870` | [`fclCombineSpreadNodeInit`](../src/Event/Fcl/fclCombine.c#L791) | [`fclCombineSpreadNodeDestroy`](../src/Event/Fcl/fclCombine.c#L801) | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L839) | [`fclCombineSpreadNodeDraw`](../src/Event/Fcl/fclCombine.c#L1257) | 1040 |
+| HELP · `0x6a48a0` | [`fclCombineHelpNodeInit`](../src/Event/Fcl/fclCombine.c#L1323) | [`fclCombineHelpNodeDestroy`](../src/Event/Fcl/fclCombine.c#L1335) | [`fclCombineHelpNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1348) | [`fclCombineHelpNodeDraw`](../src/Event/Fcl/fclCombine.c#L1428) | 12 |
 
 Try recipes first. [Pair lookup](../src/Event/Fcl/fclCombineMisc.c#L842) uses sorted, **one-based** arcana: `symbol + 22 × min + max`. The symbols are Normal `0x6a56b9`, ThreeWayFirst `0x6a58e9` and ThreeWaySecond `0x6a5ad9`. For Normal, `0x6a56b9 + 22×1 + 7 = 0x6a56d6` reads 3; threshold uses base levels, not stock levels. The three biased views below give symbol VA but **file offsets for candidate [1,1]** (symbol +23). Index 22 is not legal in the declared 22-wide C dimension. **LOW:** All three physical starts and ends are unresolved. Check relocation targets, adjacent objects, padding and maximum indices before defining or rebasing anything.
 
-In ordinary Normal fusion, the [ingredient picker](../src/Event/Fcl/fclCombineList.c#L390) builds previews for other candidates on the first pick **only if** `FCL_LIST_PREVIEWED` is clear ([fclCombineList.c:460-465](../src/Event/Fcl/fclCombineList.c#L460)). The [commit](../src/Event/Fcl/fclCombineMisc.c#L1672) is attempted before presentation and can return zero after removals. The callers at [fclCombine.c:900](../src/Event/Fcl/fclCombine.c#L900) and [fclCombine.c:926](../src/Event/Fcl/fclCombine.c#L926) ignore that return. A shown result does not prove ownership.
+In ordinary Normal fusion, the [ingredient picker](../src/Event/Fcl/fclCombineList.c#L392) builds previews for other candidates on the first pick **only if** `FCL_LIST_PREVIEWED` is clear ([fclCombineList.c:463-468](../src/Event/Fcl/fclCombineList.c#L463)). The [commit](../src/Event/Fcl/fclCombineMisc.c#L1676) is attempted before presentation and can return zero after removals. The callers at [fclCombine.c:904](../src/Event/Fcl/fclCombine.c#L904) and [fclCombine.c:932](../src/Event/Fcl/fclCombine.c#L932) ignore that return. A shown result does not prove ownership.
 
 | Symbol VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
 | 0x006a5410 · 0x5a5490 | [`sFclCombineRules`](../src/Event/Fcl/fclCombineMisc.c#L19) | 67 × 8<br>[`const FclCombineRule[67]`](../include/Event/Fcl/fclCombineTypes.h#L166) | [`fclCombineIsResultAllowed`](../src/Event/Fcl/fclCombineMisc.c#L733) |
-| 0x006a53d0 · 0x5a5450 | [`sFclCombineMoonHeartItemScale`](../src/Event/Fcl/fclCombineMisc.c#L89) | 30 × 2<br>`const s16[30]` | [`fclCombineRollHeartItem`](../src/Event/Fcl/fclCombineMisc.c#L1342) |
+| 0x006a53d0 · 0x5a5450 | [`sFclCombineMoonHeartItemScale`](../src/Event/Fcl/fclCombineMisc.c#L89) | 30 × 2<br>`const s16[30]` | [`fclCombineRollHeartItem`](../src/Event/Fcl/fclCombineMisc.c#L1346) |
 | 0x006a4ba0 · 0x5a4c20 | [`sFclSkillRankMapJourney`](../src/Event/Fcl/fclCombineMisc.c#L150) | 624 × 1<br>`char[624]` | [`fclCombineGetSkillRankMap`](../src/Event/Fcl/fclCombineMisc.c#L790) |
 | 0x006a4e10 · 0x5a4e90 | [`sFclSkillRankMapAnswer`](../src/Event/Fcl/fclCombineMisc.c#L192) | 624 × 1<br>`char[624]` | [`fclCombineGetSkillRankMap`](../src/Event/Fcl/fclCombineMisc.c#L788) |
-| 0x006a5630 · 0x5a56b0 | [`sFclCombineArrivalMessageIds`](../src/Event/Fcl/fclCombineMisc.c#L235) | 38 × 4<br>`const s32[38]` | [`fclCombineGetArrivalMessage`](../src/Event/Fcl/fclCombineMisc.c#L1367) |
+| 0x006a5630 · 0x5a56b0 | [`sFclCombineArrivalMessageIds`](../src/Event/Fcl/fclCombineMisc.c#L235) | 38 × 4<br>`const s32[38]` | [`fclCombineGetArrivalMessage`](../src/Event/Fcl/fclCombineMisc.c#L1371) |
 | 0x006a58c0 · 0x5a5940 | [`sFclRecipes2Way`](../src/Event/Fcl/fclCombineMisc.c#L243) | 2 × 32<br>[`FclCombineRecipe[2]`](../include/Event/Fcl/fclCombineTypes.h#L186) | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L512) |
 | 0x006a5ce0 · 0x5a5d60 | [`sFclRecipes3Way`](../src/Event/Fcl/fclCombineMisc.c#L270) | 1 × 32<br>[`FclCombineRecipe[1]`](../include/Event/Fcl/fclCombineTypes.h#L186) | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L513) |
 | 0x006a5d00 · 0x5a5d80 | [`sFclRecipesCross`](../src/Event/Fcl/fclCombineMisc.c#L285) | 8 × 32<br>[`FclCombineRecipe[8]`](../include/Event/Fcl/fclCombineTypes.h#L186) | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L514) |
 | 0x006a5e00 · 0x5a5e80 | [`sFclRecipesPentagon`](../src/Event/Fcl/fclCombineMisc.c#L384) | 5 × 32<br>[`FclCombineRecipe[5]`](../include/Event/Fcl/fclCombineTypes.h#L186) | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L515) |
 | 0x006a5ea0 · 0x5a5f20 | [`sFclRecipesHexagon`](../src/Event/Fcl/fclCombineMisc.c#L447) | 5 × 32<br>[`FclCombineRecipe[5]`](../include/Event/Fcl/fclCombineTypes.h#L186) | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L516) |
 | 0x006a5f40 · 0x5a5fc0 | [`sFclRecipeSets`](../src/Event/Fcl/fclCombineMisc.c#L510) | 5 × 8<br>[`FclRecipeSet[5]`](../include/Event/Fcl/fclCombineTypes.h#L195) | [`fclCombineMatchRecipeByIndex`](../src/Event/Fcl/fclCombineMisc.c#L609) |
-| 0x006a48d0 · 0x5a4950 | [`sFclCombineInheritSteps`](../src/Event/Fcl/fclCombineMisc.c#L1375) | 9 × 2<br>[`const FclCombineInheritStep[9]`](../src/Event/Fcl/fclCombineMisc.c#L1371) | [`fclCombineInheritCount`](../src/Event/Fcl/fclCombineMisc.c#L1442) |
-| 0x006a48f0 · 0x5a4970 | [`sFclCombineSkillWeights`](../src/Event/Fcl/fclCombineMisc.c#L1387) | 18 × 38<br>`const s16[18][19]` | [`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1425) |
+| 0x006a48d0 · 0x5a4950 | [`sFclCombineInheritSteps`](../src/Event/Fcl/fclCombineMisc.c#L1379) | 9 × 2<br>[`const FclCombineInheritStep[9]`](../src/Event/Fcl/fclCombineMisc.c#L1375) | [`fclCombineInheritCount`](../src/Event/Fcl/fclCombineMisc.c#L1446) |
+| 0x006a48f0 · 0x5a4970 | [`sFclCombineSkillWeights`](../src/Event/Fcl/fclCombineMisc.c#L1391) | 18 × 38<br>`const s16[18][19]` | [`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1429) |
 | 0x006a56b9 · 0x5a5750 | [`sFclCombineArcanaNormal`](../src/Event/Fcl/fclCombineMisc.c#L838) **LOW** biased | 22 × 22<br>[`const FclCombineArcanaPairs`](../src/Event/Fcl/fclCombineMisc.c#L835) | [`fclCombineFuseNormal`](../src/Event/Fcl/fclCombineMisc.c#L965) |
 | 0x006a58e9 · 0x5a5980 | [`sFclCombineArcanaThreeWayFirst`](../src/Event/Fcl/fclCombineMisc.c#L853) **LOW** biased | 22 × 22<br>[`const FclCombineArcanaPairs`](../src/Event/Fcl/fclCombineMisc.c#L835) | [`fclCombineGetTriangleArcana`](../src/Event/Fcl/fclCombineMisc.c#L889) |
 | 0x006a5ad9 · 0x5a5b70 | [`sFclCombineArcanaThreeWaySecond`](../src/Event/Fcl/fclCombineMisc.c#L854) **LOW** biased | 22 × 22<br>[`const FclCombineArcanaPairs`](../src/Event/Fcl/fclCombineMisc.c#L835) | [`fclCombineGetTriangleArcana`](../src/Event/Fcl/fclCombineMisc.c#L893) |
 | 0x006a4620 · 0x5a46a0 | [`sFclCombineLoadNodeDesc`](../src/Event/Fcl/fclBankManager.c#L39) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineLoadNodeStart`](../src/Event/Fcl/fclBankManager.c#L1108) |
 | 0x006a46b0 · 0x5a4730 | [`sFclCombineRootNodeDesc`](../src/Event/Fcl/fclCombine.c#L34) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineRootNodeStart`](../src/Event/Fcl/fclCombine.c#L307) |
 | 0x006a46e0 · 0x5a4760 | [`sFclCombineRootListNodeDesc`](../src/Event/Fcl/fclCombine.c#L35) | 1 × 36<br>[`u8[] -> NmNodeDesc via chunk loads`](../include/nmSequence.h#L12) | [`fclCombineRootListStart`](../src/Event/Fcl/fclCombine.c#L423) |
-| 0x006a4870 · 0x5a48f0 | [`sFclCombineSpreadNodeDesc`](../src/Event/Fcl/fclCombine.c#L36) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineSpreadNodeStart`](../src/Event/Fcl/fclCombine.c#L761) |
-| 0x006a48a0 · 0x5a4920 | [`sFclCombineHelpNodeDesc`](../src/Event/Fcl/fclCombine.c#L37) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineHelpNodeStart`](../src/Event/Fcl/fclCombine.c#L1286) |
+| 0x006a4870 · 0x5a48f0 | [`sFclCombineSpreadNodeDesc`](../src/Event/Fcl/fclCombine.c#L36) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineSpreadNodeStart`](../src/Event/Fcl/fclCombine.c#L763) |
+| 0x006a48a0 · 0x5a4920 | [`sFclCombineHelpNodeDesc`](../src/Event/Fcl/fclCombine.c#L37) | 1 × 36<br>[`const NmNodeDesc`](../include/nmSequence.h#L12) | [`fclCombineHelpNodeStart`](../src/Event/Fcl/fclCombine.c#L1295) |
 
 ---
 

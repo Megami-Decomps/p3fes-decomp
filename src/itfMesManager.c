@@ -26,6 +26,7 @@
 #include "frFontIds.h"
 #include "itfMesIds.h"
 #include "Event/Fcl/fclRound2Ids.h"
+#include "hsndIds.h"
 
 typedef u32 undefined3;
 typedef u32 int3;
@@ -2319,7 +2320,7 @@ void itfMesUpdateRow(ItfMes* object)
             object->placement.x = 0x238;
             object->placement.y = 0x18b;
             row->pageIndex++;
-            H_Snd_StopChannelNow(2, 0);
+            H_Snd_StopChannelNow(HSND_CHANNEL_VOICE, 0);
             if (row->pageIndex >= (s16)row->pageCount) {
                 row->state = ITF_MES_ROWSTATE_DONE;
                 return;

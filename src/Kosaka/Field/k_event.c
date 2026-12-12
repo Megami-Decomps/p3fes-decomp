@@ -1792,6 +1792,9 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
                             } else {
                                 scriptIndex = talkB->scriptIndex;
                                 if (scriptIndex != -1) {
+                                    /* Retail Talk B reads the NPCComu bank loaded by K_Data_LoadNpcComuScript
+                                     * (GP -0x4ab4, -0x4ab8), unlike Talk A. See docs/bindings.md for
+                                     * procedure offsets. */
                                     work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldObjScrMemory, gFldObjScrSize, scriptIndex);
                                     K_VPad_SetControlMode(K_Field_Get()->playerPadTask, 1);
                                     K_Support_SetPeriodicDisabled(K_Field_Get()->supporterTask, 1);

@@ -252,7 +252,7 @@ u32 btlCameraAllowsSkillSideView(BtlCamera* camera)
       return 0;
     }
   }
-  if ((gBtlCommandRecords[id].flags & 0x10) != 0) {
+  if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW) != 0) {
     return 0;
   }
   return 1;
@@ -278,14 +278,14 @@ u32 btlCameraPrefersSkillSideView(BtlCamera* camera)
   if ((persona != NULL) && ((gBtlCharRecords[persona->charId].flags & 1) != 0)) {
     flag = 0;
   }
-  else if ((gBtlCommandRecords[id].flags & 0x10) != 0) {
+  else if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW) != 0) {
     flag = 0;
   }
   else {
     flag = 1;
   }
   if (flag != 0) {
-    if ((gBtlCommandRecords[id].flags & 0x20) != 0) {
+    if ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW) != 0) {
       return 1;
     }
   }
@@ -684,7 +684,7 @@ void btlCameraSetupActionGeometry(BtlAction* action, const RwV3d* first, const R
     f32 distance;
     u16 i;
 
-    if ((battle->scriptFlags & 4) != 0) {
+    if ((battle->scriptFlags & BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY) != 0) {
         return;
     }
     if (first != NULL && second != NULL) {
@@ -4035,13 +4035,13 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
   case 1:
     btlCameraFrameActionPersona(camera,flag1,flag2);
     break;
-  case 2:
+  case BTLCAMERA_SKILL_FOCUS:
     btlCameraFrameActionResult(camera, flag1, flag2);
     break;
-  case 3:
+  case BTLCAMERA_SKILL_GROUP:
     btlCameraSkillExecPcBuildFrames(camera,flag1,flag2);
     break;
-  case 4:
+  case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
     if (camera->stationaryCast == 0) {
       btlCameraSkillExecPcBuildFramesAlt(camera,flag1,flag2);
     }
@@ -4049,7 +4049,7 @@ void btlCameraInitStateSkillExecPc(BtlCamera* camera)
       btlCameraFrameActionResult(camera, flag1, flag2);
     }
     break;
-  case 5:
+  case BTLCAMERA_SKILL_GROUP_PHYSICAL:
     btlCameraSkillExecPcBuildFrames(camera,flag1,flag2);
     break;
   case BTLCAMERA_SKILL_TARGETING:
@@ -4074,7 +4074,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
     case 0:
     case 1:
         break;
-    case 2:
+    case BTLCAMERA_SKILL_FOCUS:
         action = camera->action;
         if (action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)
         {
@@ -4084,7 +4084,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
             }
         }
         break;
-    case 3:
+    case BTLCAMERA_SKILL_GROUP:
         action = camera->action;
         if (action != NULL && (action->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0)
         {
@@ -4099,7 +4099,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
             }
         }
         break;
-    case 4:
+    case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
         if (camera->stationaryCast == 0)
         {
             action = camera->action;
@@ -4130,7 +4130,7 @@ void btlCameraUpdateStateSkillExecPc(BtlCamera* camera)
             }
         }
         break;
-    case 5:
+    case BTLCAMERA_SKILL_GROUP_PHYSICAL:
         btlCameraSkillExecPcUpdateAnim(camera);
         break;
     case BTLCAMERA_SKILL_TARGETING:
@@ -4528,16 +4528,16 @@ void btlCameraInitStateSkillExecEc(BtlCamera* camera)
   case 1:
     btlCameraBuildActorFacingFrames(camera, 45.0f, 200.0f);
     break;
-  case 2:
+  case BTLCAMERA_SKILL_FOCUS:
     btlCameraSkillExecEcBuildFrames(camera,1);
     break;
-  case 3:
+  case BTLCAMERA_SKILL_GROUP:
     btlCameraSkillExecEcBuildFramesAlt(camera,1);
     break;
-  case 4:
+  case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
     btlCameraSkillExecEcBuildFrames(camera,1);
     break;
-  case 5:
+  case BTLCAMERA_SKILL_GROUP_PHYSICAL:
     btlCameraSkillExecEcBuildFramesAlt(camera,1);
     break;
   case BTLCAMERA_SKILL_TARGETING:
@@ -4555,10 +4555,10 @@ void btlCameraUpdateStateSkillExecEc(BtlCamera* camera)
   BtlUnit* unit;
   RwV3d center;
   switch(camera->subState) {
-  case 2:
-  case 3:
-  case 4:
-  case 5:
+  case BTLCAMERA_SKILL_FOCUS:
+  case BTLCAMERA_SKILL_GROUP:
+  case BTLCAMERA_SKILL_FOCUS_PHYSICAL:
+  case BTLCAMERA_SKILL_GROUP_PHYSICAL:
     break;
   case 1:
     action = camera->action;
@@ -5374,7 +5374,6 @@ void btlCameraTargetBuildFramesB(BtlCamera* camera, int snapToTarget)
     }
 }
 
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, void* target, u16 skillId, u32 swapSides);
 
 // FUN_002AF7F0
 void btlCameraInitStateTarget(BtlCamera* camera)
@@ -8308,14 +8307,14 @@ u32 btlCameraAttackDownPApplyEntry(BtlCamera* camera, B64CameraWork* work)
                 {
                     target[0].y = 100.0f;
                 }
-                else if (work->flags & 8)
+                else if (work->flags & BTLCAMERA_B64_FLAG_CAP_Y_250)
                 {
                     if (!(target[0].y <= 250.0f))
                     {
                         target[0].y = 250.0f;
                     }
                 }
-                else if (work->flags & 4)
+                else if (work->flags & BTLCAMERA_B64_FLAG_CAP_Y_150)
                 {
                     if (!(target[0].y <= 150.0f))
                     {
@@ -8376,11 +8375,11 @@ void btlCameraB64InitWork(B64CameraWork *seq,BtlAction *owner,BtlAction *target,
   if (((mask & BTLCAMERA_B64_INIT_RANDOM_MIRROR_LOCAL_X) != 0) && !(datCalcRand(DATCALC_RAND_PERCENT) < 0x32)) {
     seq->flags = seq->flags | BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X;
   }
-  if ((mask & 2) != 0) {
-    seq->flags = seq->flags | 4;
+  if ((mask & BTLCAMERA_B64_INIT_CAP_Y_150) != 0) {
+    seq->flags = seq->flags | BTLCAMERA_B64_FLAG_CAP_Y_150;
   }
-  if ((mask & 4) != 0) {
-    seq->flags = seq->flags | 8;
+  if ((mask & BTLCAMERA_B64_INIT_CAP_Y_250) != 0) {
+    seq->flags = seq->flags | BTLCAMERA_B64_FLAG_CAP_Y_250;
   }
   if ((mask & BTLCAMERA_B64_INIT_SPHERE_AXIS) != 0) {
     seq->flags = seq->flags | BTLCAMERA_B64_FLAG_SPHERE_AXIS;

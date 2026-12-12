@@ -26,6 +26,9 @@ typedef struct DatScriptContext
 typedef char DatScriptContext_size_must_be_0x18[sizeof(DatScriptContext) == 0x18 ? 1 : -1];
 
 extern DatScriptContext gDatScriptCtx; // 00957190
+/* AICALC #0: term 23 uses the second 63-entry slice outside battle (all ones in the US banks); term 33 always
+ * takes the first. The #4 clamp can select 20, but only indices 0..19 are in the payload. See
+ * docs/bindings.md. */
 extern f32* gDatScriptLevelDiffScale; // level difference scaling, indexed by difference + 0x1f (or + 0x5e)
 extern f32* gDatScriptDamageStepScale; // damage step scaling, indexed by step + 6
 extern s16* gDatScriptTierPower10; // power by magic tier, ten entries

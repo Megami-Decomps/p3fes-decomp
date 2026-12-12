@@ -6985,10 +6985,10 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
     case EVT_SCENE_READ_LOAD_NODES:
         evtLoadSceneNodes(work->customData, work);
         work->slots.load.state = 12;
-    case 12:
+    case EVT_SCENE_READ_ADVANCE_TO_VOICE:
         work->slots.load.state = 14;
         break;
-    case 13:
+    case EVT_SCENE_READ_WAIT_TASK:
         if (kwlnTaskExists(work->waitTask) == 1) {
             break;
         }
@@ -7176,7 +7176,7 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
             poll->state = 2;
         }
         break;
-    case 4:
+    case EVT_NPC_LOAD_ADVANCE:
         poll->state = 5;
         break;
     case EVT_NPC_LOAD_FINISH:

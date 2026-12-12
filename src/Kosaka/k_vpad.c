@@ -70,6 +70,7 @@ enum VpadNpcCreateState {
 
 /* FieldNpcPlaceWork.state. */
 enum VpadNpcListState {
+    VPAD_NPC_LIST_ADVANCE = 2, // Provisional name: The extra frame or edit step is not independently labeled.
     VPAD_NPC_LIST_EDIT_PROPERTIES = 3,
     VPAD_NPC_LIST_MOVE = 4,
     VPAD_NPC_LIST_CONFIRM_DELETE = 5,
@@ -1874,7 +1875,7 @@ void* K_VPad_UpdateCreateNpcListTask(KwlnTask* task)
         }
         break;
     }
-    case 2:
+    case VPAD_NPC_LIST_ADVANCE:
         work->state++;
         break;
     case VPAD_NPC_LIST_EDIT_PROPERTIES:
@@ -2823,7 +2824,7 @@ void* AfPackCreate(void* resource, void* owner)
     AfPack* initial;
     RuntimeListNode* object;
 
-    if (datGetFlag(0x1400) != 0)
+    if (datGetFlag(FLG_BLOCK_AF_PACK_CREATE) != 0)
     {
         return NULL;
     }

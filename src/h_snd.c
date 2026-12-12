@@ -196,7 +196,7 @@ extern void func_0054d220(void* handle, s32 frames);
 extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
-extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
+extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 // Provisional name: the callee func_0053b868 is a CRI AFS loader whose first argument is a partition id (btlSupport passes 3/4/5): the 4th argument may be the partition-information work area rather than the data destination, and the object size is unknown
 extern char gSndAfsDefaultLoadBuffer[];
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
@@ -328,7 +328,7 @@ extern void func_0054d328(void* handle);
 extern void func_0054d3a8(void* handle, s32 value);
 extern void H_Cdvd_StreamOpenByPath(void* handle, const char* name);
 extern void H_Cdvd_StreamOpenHandle(void* handle, const char* name);
-extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 variant, s32 pan);
+extern void H_SndCom_PlayCue(s32 bankSlot, s32 cueSlot, s32 setNumber, s32 sequenceNumber);
 #define HSND_ALLOC(count, size, flags) RwCalloc(count, size, flags)
 
 // FUN_00108BC0
@@ -759,7 +759,7 @@ s16 H_Snd_GetCurrentBgm(void)
  * a change, marks the channel active and starting, saves the raw previous id in resetId, then stores the
  * new id and name. If flag 0x141E is set, returns true without starting the file; otherwise calls
  * H_Snd_StartChannel(0). hsndQueueSound calls this immediately. Both functions ignore their second
- * argument. */
+ * argument. A suppressed request can therefore block a same-ID start until the active/id test changes. */
 // FUN_001099D0
 u8 H_Snd_PlayBgm(s16 id, s32 unused)
 {
@@ -786,7 +786,7 @@ u8 H_Snd_PlayBgm(s16 id, s32 unused)
         sChannels[0].requestType = HSND_START_BGM;
         sprintf(sChannels[0].name, "%s", sBgmAdxStrings[id][0]);
 
-        if (datGetFlag(0x141E) != 0)
+        if (datGetFlag(FLG_SKIP_BGM_CHANNEL_START) != 0)
         {
             return true;
         }
@@ -939,6 +939,8 @@ u8 H_Snd_StopChannelNow(s16 channelIndex, s16 mappedChannelIndex)
         return true;
     }
 
+    /* Even if inactive. Retail uses byte 0x5d4585 + 8 * mappedIndex. Index zero clears record 6 here, not BGM
+     * as the zero C view suggests. */
     sChannels[sChannelMap[mappedIndex][0]].active = false;
     sChannels[sChannelMap[mappedIndex][0]].state = HSND_CHANNEL_INACTIVE;
     return true;

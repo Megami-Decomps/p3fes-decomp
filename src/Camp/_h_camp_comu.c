@@ -459,7 +459,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task)
             count = 0;
             for (i = 0; i < 9; i++) {
                 if (i == 5) {
-                    if (datGetFlag(0x1a) != 0) {
+                    if (datGetFlag(FLG_CAMP_COMU_INCLUDE_BUSTUP_7) != 0) {
                         sCampSpecialBustupIds[count] = 7;
                         count++;
                     }

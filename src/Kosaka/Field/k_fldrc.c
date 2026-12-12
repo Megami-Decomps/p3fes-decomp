@@ -525,7 +525,7 @@ u32 K_Fldrc_Init(void)
             K_Field_Get()->rcLoadState = 0;
             return false;
         }
-        if (gMtScene->flags & 0x80000000u) {
+        if (gMtScene->flags & MTSCENE_FLAG_USE_FIRST_RC_IDS) {
             gMtScene->fldMajorId = K_Field_Get()->rcRes[0]->majorId;
             gMtScene->fldMinorId = K_Field_Get()->rcRes[0]->minorId;
         }
@@ -604,6 +604,9 @@ u32 K_Fldrc_Init(void)
                 errors++;
             }
         } else {
+            /* Each request and FBN buffer belongs to a resource, but starts which populate modelCount, models
+             * and modelMeta replace the shared Field set. Placement uses that metadata against its own file.
+             * Its cleanup path frees the two arrays and clears models and count. */
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
@@ -735,7 +738,7 @@ u32 K_Fldrc_Init(void)
                 }
                 for (i = 0; i < K_Field_Get()->rcRes[0]->modelCount; i++) {
                     RwFrameGetLTM(fldrc_primary_model(i)->frame);
-                    if (fldrc_primary_model(i)->type == 1) {
+                    if (fldrc_primary_model(i)->type == FLDRC_MODEL_TYPE_EFFECT) {
                         handle = MT_Scene_CreateResType11(K_Field_Get()->rcRes[0]->models[i].resourceId,
                                                K_Field_Get()->rcRes[0]->models[i].effect);
                         if (handle == 0) {
@@ -826,6 +829,9 @@ u32 K_Fldrc_Init(void)
                 errors++;
             }
         } else {
+            /* Each request and FBN buffer belongs to a resource, but starts which populate modelCount, models
+             * and modelMeta replace the shared Field set. Placement uses that metadata against its own file.
+             * Its cleanup path frees the two arrays and clears models and count. */
             for (i = 0; i < K_Field_Get()->rcResCount; i++) {
                 if (!K_FldFBN_StartNpcModels(K_Field_Get()->rcRes[i]->fbnRequest, &K_Field_Get()->rcRes[i]->fbnBuffer,
                                   K_Field_Get()->rcRes[i]->majorId, K_Field_Get()->rcRes[i]->minorId,
@@ -1209,11 +1215,11 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
     payload->animationReader = NULL;
     if (pending == 0) {
         if (res->collisionWorld == NULL) {
-            res->flags |= 0x20000000;
+            res->flags |= FLDRC_FLAG_COLLISION_FALLBACK;
             res->collisionWorld = res->staticCollision;
         }
         if ((res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0 && res->entryCount == 0) {
-            res->flags |= 0x20000000;
+            res->flags |= FLDRC_FLAG_COLLISION_FALLBACK;
         }
         if (sFldFpcCdvd == NULL) {
             H_Cdvd_Destroy(res->payload->request);
@@ -1501,7 +1507,7 @@ void FldRc_Destroy(FldrcRes* resource)
         {
             mdlDestroy(resource->models[secondIndex].mdl);
         }
-        else if (resource->models[secondIndex].type == 1)
+        else if (resource->models[secondIndex].type == FLDRC_MODEL_TYPE_EFFECT)
         {
             mdlEffectDestroy(resource->models[secondIndex].effect);
         }
@@ -1963,7 +1969,7 @@ void FldRc_RotateY(FldrcRes* resource, f32 angle)
         {
             mdlRotate(resource->models[i].mdl, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
-        else if (resource->models[i].type == 1)
+        else if (resource->models[i].type == FLDRC_MODEL_TYPE_EFFECT)
         {
             RwV3d rotation;
             rotation.x = 0.0f;
@@ -1995,7 +2001,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
         return NULL;
     }
     copy = RwCalloc(1, sizeof(*copy), rwMEMHINTDUR_GLOBAL);
-    copy->flags = resource->flags | 2;
+    copy->flags = resource->flags | FLDRC_FLAG_ROOM_COPY;
     copy->majorId = resource->majorId;
     copy->minorId = resource->minorId;
     if (resource->collisionWorld != NULL) {
@@ -2019,7 +2025,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
         copy->models[j] = resource->models[j];
         if (resource->models[j].type == 0 || resource->models[j].type == FLDRC_MODEL_TYPE_GLOBAL_MODEL) {
             copy->models[j].mdl = mdlClone(resource->models[j].mdl);
-        } else if (resource->models[j].type == 1) {
+        } else if (resource->models[j].type == FLDRC_MODEL_TYPE_EFFECT) {
             copy->models[j].effect = mdlEffectClone(resource->models[j].effect);
         }
     }

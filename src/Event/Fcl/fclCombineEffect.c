@@ -1219,9 +1219,8 @@ u32 fclCmbEffCmdLoadSceneCamera(FclCmbEffWork *work)
     return 1;
 }
 
-/* Script command 18: fades the fusion persona model's colour or lighting to an RGBA value.
- * For the psModel (kind 0x40 sub 3) fades its colour (mode 0), ambient light (1) or directional light (2, over arg2
- * frames) to the RGBA in arg0 */
+/* Command 18, scene subkind 3: fade model color, ambient or directional light to arg0 RGBA. Retail keeps arg2
+ * frames in a2 even for modes 0 and 1 where the C calls omit duration. */
 // FUN_00419C10
 u32 fclCmbEffCmdFadePsModel(FclCmbEffWork *work, FclCmbEffCmdNode *node)
 {

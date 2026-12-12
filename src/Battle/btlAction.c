@@ -212,7 +212,6 @@ void btlActionUpdateStateTest(BtlAction* action);
 
 void btlActionDisableUpdate(BtlAction* action);
 void btlSupportBumpBadStatusTurns(BtlAction* action);
-u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides);
 u32 btlVoiceStartActionEndEvent(BtlAction* action);
 BtlAction* btlTargetSelectionFindActionByUid(BtlTargetSelection* selection);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
@@ -321,8 +320,8 @@ BtlAction* btlActionCreateWithUnit(u16 kind, u16 charId, DatUnit* datUnit)
   case 0:
     unit->flags3 |= BTLUNIT_FLAG3_DEAD_POSE;
     unit->flags3 |= BTLUNIT_FLAG3_UNK40;
-    unit->flags3 |= 0x80;
-    unit->flags3 |= 0x200;
+    unit->flags3 |= BTLUNIT_FLAG3_USE_REACTION_22;
+    unit->flags3 |= BTLUNIT_FLAG3_USE_REVIVE_ANIM_19;
     break;
   case 1:
     break;
@@ -862,7 +861,7 @@ void btlActionFlushPendingResets(BtlAction* action)
     }
     if (gBtl->pendingResetFlags & BTL_RESET_FORMATION)
     {
-        packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 0xfff);
+        packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, BTLFORMATION_RESET_LOW_12);
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
     }
@@ -966,7 +965,7 @@ void btlActionInitStateStart(BtlAction* action)
     struct BtlFormationState* formation;
     BtlUnit* animUnit;
 
-    if (action->flags & 0x8000)
+    if (action->flags & BTLACTION_FLAG_SKIP_TURN)
     {
         btlActionSetState(action, BTLACTION_STATE_END);
         return;
@@ -1613,7 +1612,7 @@ void btlActionUpdateStateCommand(BtlAction* action)
         }
         break;
     case BTL_CMD_CALC_READY:
-        action->flags |= 2;
+        action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
         bpRootDisableDownMarkers();
         bpRootHideActionNameBanner();
         btlEffectDestroyBattleCommandCalcTaskByName();
@@ -1640,7 +1639,6 @@ void btlActionUpdateStateCommand(BtlAction* action)
     }
 }
 
-void btlTargetSelectionCollectUnits(BtlAction* action, BtlTargetSelection* selection, u8 sideFlags, u8 filterFlags, u32 statusMask);
 
 /* Measured: btlActionInitStateTarget nd 2 -> 0 with loop invariants. */
 #pragma push
@@ -1668,8 +1666,8 @@ void btlActionInitStateTarget(BtlAction* action)
     default:
         skillId = action->target.specificId;
         switch (gBtlSkillTable[skillId].kind) {
-        case 1:
-        case 2:
+        case BTL_SKILL_KIND_ALL_OF_SIDE:
+        case BTL_SKILL_KIND_ALL_CANDIDATES_2:
             btlTargetSelectionCollectUnits(action, &action->selection, gBtlSkillTable[skillId].targetKind, gBtlSkillTable[skillId].targetRange, 0);
             break;
         default:
@@ -1680,8 +1678,8 @@ void btlActionInitStateTarget(BtlAction* action)
     }
     btlTargetSelectionSelectByUid(&action->selection);
     switch (gBtlSkillTable[action->target.specificId].kind) {
-    case 1:
-    case 2:
+    case BTL_SKILL_KIND_ALL_OF_SIDE:
+    case BTL_SKILL_KIND_ALL_CANDIDATES_2:
         for (i = 0; i < action->selection.count; i++) {
             bpRootAddSelectedUnit(action->selection.entries[i]->unit->id);
         }
@@ -1742,8 +1740,8 @@ void btlActionUpdateStateTarget(BtlAction* action)
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
     }
     switch (gBtlSkillTable[action->target.specificId].kind) {
-    case 1:
-    case 2: {
+    case BTL_SKILL_KIND_ALL_OF_SIDE:
+    case BTL_SKILL_KIND_ALL_CANDIDATES_2: {
         u16 i;
         for (i = 0; i < action->selection.count; i++) {
             action->target.targetedActions[i] = action->selection.entries[i];
@@ -1803,7 +1801,7 @@ void btlActionUpdateStateTarget(BtlAction* action)
         btlActionSetState(action, BTLACTION_STATE_COMMAND);
         break;
     default:
-        action->flags |= 2;
+        action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
         bpRootDisableDownMarkers();
         bpRootHideActionNameBanner();
         bpRootConfirmTargetSelection();
@@ -1860,7 +1858,7 @@ void btlActionUpdateStateAnalyze(BtlAction* action)
 
                 targetAction = btlActionFindByUnit(unit);
                 btlActionFlushPendingResets(action);
-                packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 0xfff);
+                packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, BTLFORMATION_RESET_LOW_12);
                 packet->actionUID = action->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_0);
                 packet = btlCameraCreateSetStatePacket(targetAction, BTLCAMERA_STATE_ANALYZE);
@@ -1975,7 +1973,8 @@ void btlActionUpdateStateAI(BtlAction* action)
             action->flags |= BTLACTION_FLAG_COMBO_ATTACK;
         }
 
-        action->flags |= 2;
+        /* AI completion marks flags mask 2 on the way to READY. This is not activeFlags FINISHED. */
+        action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
         btlActionSetState(action, BTLACTION_STATE_READY);
     }
 }
@@ -2009,7 +2008,7 @@ void btlActionUpdateStateAuto(BtlAction* action)
         action->flags |= BTLACTION_FLAG_COMBO_ATTACK;
     }
 
-    action->flags |= 2;
+    action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
     btlActionSetState(action, BTLACTION_STATE_READY);
 }
 
@@ -2209,7 +2208,7 @@ void btlActionUpdateStateBad(BtlAction* action)
         btlPacketRegister(cameraPacket, BTLPACKET_TYPE_0);
         if (playAnim != 0)
         {
-            animPacket = btlUnitCreateAnimPacket(action->unit, 10, 0, 1.0f, BTLUNIT_ANIM_MODE_ONCE);
+            animPacket = btlUnitCreateAnimPacket(action->unit, BTLUNIT_ANIM_GET_UP, 0, 1.0f, BTLUNIT_ANIM_MODE_ONCE);
             animPacket->waitType = 4;
             animPacket->parentUID = cameraPacket->uid;
             animPacket->preUpdateDelay = 0x1e;
@@ -2300,7 +2299,7 @@ void btlActionUpdateStateBad(BtlAction* action)
                           UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK | UNIT_BADSTATUS_OVERHEAT)) != 0)
         {
             btlTargetPickBadStatusCommand(action, &action->target, badStatus);
-            action->flags |= 2;
+            action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
             result = btlActionGetBadStatusCommandMessageId(action);
             if (result > 0)
             {
@@ -2375,6 +2374,8 @@ void btlActionUpdateStateReady(BtlAction* action)
     if (slot != action->target.targetedCount) {
         return;
     }
+    /* After the waits, save command and specific ID unless interrupted. Clear mask 2 either way. Result
+     * calculation can subsequently change the skill and repick without changing this history pair. */
     if ((action->flags & BTLACTION_FLAG_INTERRUPT) == 0) {
         btlTargetSavePair(&action->target);
     }
@@ -3351,6 +3352,8 @@ void btlActionUpdateStateAttack(BtlAction* action)
                             break;
                         }
                         if (unitCue == 0) {
+                            /* Index by equipment ID, not held weapon type. A negative sequence skips the cue.
+                             * See hit-cues in docs/bindings.md. */
                             unitCue = gBtlWeaponHitCues[datCalcGetWeaponId(actionUnit->datUnit, actionUnit->charId) & 0xffff];
                         }
                     } else {
@@ -3550,7 +3553,7 @@ void btlActionUpdateStateAttack(BtlAction* action)
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             if (targetAction->results[resultIndex].flags & BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN) {
-                packet = btlUnitCreateAnimPacket(targetAction->unit, 0xa, 0, 1.0f, 0);
+                packet = btlUnitCreateAnimPacket(targetAction->unit, BTLUNIT_ANIM_GET_UP, 0, 1.0f, 0);
                 packet->waitType = 4;
                 packet->parentUID = firstHitUID;
                 packet->actionUID = actionUID;
@@ -3790,7 +3793,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
     }
-    if (gBtlCommandRecords[skillId].flags & 0x100) {
+    if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION) {
         delay = 3;
     } else {
         delay = 1;
@@ -3810,21 +3813,21 @@ void btlActionUpdateStateSkill(BtlAction* action)
     if (isMagic == 1 && actorKind != -1) {
         if (isItemCommand == 0 && skillClass == 0) {
             if (actorKind == 0) {
-                if (!(action->flags & 0x40)) {
+                if (!(action->flags & BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE)) {
                     rollIndex = btlVoiceIsFirstPersonaSummonVoicePending(action->unit->charId);
                     if (btlActionAnyTargetResultHasDownStatus(action) != 0 || rollIndex != 0) {
                         cutInVoice = btlVoiceGetVoiceCharId(action);
                         if (cutInVoice != -1 && (datCalcRand(DATCALC_RAND_PERCENT) < 0x14 || rollIndex != 0)) {
                             hasCharge = 1;
-                            action->flags |= 0x40;
+                            action->flags |= BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE;
                         }
                     }
                 }
-            } else if (actorKind == 1 && !(action->flags & 0x40)) {
+            } else if (actorKind == 1 && !(action->flags & BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE)) {
                 cutInVoice = btlVoiceGetVoiceCharId(action);
                 if (cutInVoice != -1) {
                     hasCharge = 1;
-                    action->flags |= 0x40;
+                    action->flags |= BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE;
                 }
             }
             if (btlBossGetSkillFormationSlots(action, &castFormation[0]) == 0) {
@@ -3840,7 +3843,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                     forceCamera = 1;
                 }
             }
-            if (btlBossActionIsStationary(action, personaUnit) != 0 || (gBtl->scriptFlags & 0x40)) {
+            if (btlBossActionIsStationary(action, personaUnit) != 0 || (gBtl->scriptFlags & BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA)) {
                 forceCamera = 1;
             }
             if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_FIXED_CAMERA) {
@@ -3953,7 +3956,9 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
             if (hasCharge != 0) {
-                modelPacket = btlUnitCreateModelPacket(personaUnit, personaUnit->charId, 0x1d);
+                modelPacket = btlUnitCreateModelPacket(personaUnit, personaUnit->charId,
+                    (BTLUNIT_MODEL_LOAD_SPECIAL_TRANSPARENCY | BTLUNIT_MODEL_LOAD_REGISTER_SCENE |
+                    BTLUNIT_MODEL_LOAD_START_INVISIBLE | BTLUNIT_MODEL_LOAD_DEFER_REQUEST));
                 modelPacket->waitType = 5;
                 modelPacket->parentUID = chainUID;
                 modelPacket->postUpdateWaits[0].type = 5;
@@ -4015,7 +4020,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->parentUID = parentUID;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlUnitCreateColorFadePacket(action->unit, 0xff808080, 0, 0xc, 4, 0);
+            packet = btlUnitCreateColorFadePacket(action->unit, 0xff808080, 0, 0xc, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             packet->waitType = 4;
             packet->parentUID = parentUID;
             packet->actionUID = actionUID;
@@ -4026,12 +4031,12 @@ void btlActionUpdateStateSkill(BtlAction* action)
             leadPacket->preUpdateDelay = 0xf;
             leadPacket->actionUID = actionUID;
             btlPacketRegister(leadPacket, BTLPACKET_TYPE_1);
-            packet = btlUnitCreateColorFadePacket(personaUnit, btlUnitGetPersonaAlphaColor(personaUnit), 8, 0, 3, 1);
+            packet = btlUnitCreateColorFadePacket(personaUnit, btlUnitGetPersonaAlphaColor(personaUnit), 8, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
             packet->waitType = 4;
             packet->parentUID = leadPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            if (forceCamera == 1 && lastFlag == 0 && !(gBtlCommandRecords[skillId].flags & 0x40)) {
+            if (forceCamera == 1 && lastFlag == 0 && !(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA)) {
                 if (actorKind == 0) {
                     cameraState = 0x15;
                 } else {
@@ -4095,7 +4100,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 animMode = 2;
                 animId = 0x19;
             }
-            if (gBtlCommandRecords[skillId].flags & 0x1000) {
+            if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_ALLY_CAST_CAMERA) {
                 revive = btlActionTargetsMultipleOwnSide(action);
                 if (revive != 0) {
                     lastFlag = 1;
@@ -4181,12 +4186,12 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->preUpdateDelay = 0;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlUnitCreateColorFadePacket(action->unit, 0xff808080, 0, 0xc, 4, 0);
+            packet = btlUnitCreateColorFadePacket(action->unit, 0xff808080, 0, 0xc, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             packet->waitType = 4;
             packet->parentUID = leadPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            if ((gBtlCommandRecords[skillId].flags & 0x1000) && revive == 0) {
+            if ((gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_ALLY_CAST_CAMERA) && revive == 0) {
                 firstTarget = action->target.targetedActions[0];
                 packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_SKILLEXEC_PC);
                 packet->waitType = 4;
@@ -4218,7 +4223,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             hitUID = leadPacket->uid;
             parentUID = 0;
             totalFrames = btlUnitGetModelAnimFrameCount(action->unit, 0x15, 1.0f) + 6;
-            if (!(gBtlCommandRecords[skillId].flags & 0x40)) {
+            if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA)) {
                 if (btlActionHasNoTargetClass(action) == 1) {
                     packet = btlFormationCreateStepPacket(action, 0, 1);
                     packet->waitType = 4;
@@ -4267,7 +4272,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             noWeapon = 1;
             weaponFlag = 0;
         }
-        if (!(gBtlCommandRecords[skillId].flags & 0x100)) {
+        if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION)) {
             leadPacket = btlUnitCreateAnimPacket(unit, animId, 6, 1.0f, mode2);
             leadPacket->actionUID = actionUID;
             btlPacketRegister(leadPacket, BTLPACKET_TYPE_1);
@@ -4284,7 +4289,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         hitUID = leadPacket->uid;
         parentUID = 0;
         totalFrames = btlUnitGetAnimFrameCount(action->unit, animId, 1.0f) + 6;
-        if (!(gBtlCommandRecords[skillId].flags & 0x40)) {
+        if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA)) {
             packet = btlFormationCreateStepPacket(action, (action->flags & BTLACTION_FLAG_STAY_HOME) != 0, 1);
             packet->waitType = 4;
             packet->parentUID = leadPacket->uid;
@@ -4479,9 +4484,9 @@ void btlActionUpdateStateSkill(BtlAction* action)
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         if (targetAction->hitOutcome != BTL_HIT_OUTCOME_ABSORB && targetAction->repelled != 1) {
-            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0x1000);
+            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | BTLFORMATION_WORK_REFRESH_AT_DURATION);
             if (cameraPacket == NULL) {
-                if (!(gBtlCommandRecords[skillId].flags & 0x2000)) {
+                if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION)) {
                     formPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
                     formPacket->parentUID = effectPacket->uid;
                     formPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_ABSENT;
@@ -4504,7 +4509,8 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->parentUID = formPacket->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else {
-            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0xc00);
+            formPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags |
+                (BTLFORMATION_WORK_SKIP_DRAW | BTLFORMATION_WORK_SKIP_UPDATE));
             formPacket->waitType = 4;
             formPacket->parentUID = effectPacket->uid;
             formPacket->preUpdateWait.type = 4;
@@ -4515,7 +4521,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             }
             btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
             if (targetAction->hitOutcome != BTL_HIT_OUTCOME_ABSORB && targetAction->repelled == 1 && targetIndex == 0) {
-                rowPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | 0x1000);
+                rowPacket = btlFormationCreatePacket(formation, action->unit, hitAction->unit, 1, formationFlags | BTLFORMATION_WORK_REFRESH_AT_DURATION);
                 rowPacket->waitType = 5;
                 rowPacket->parentUID = formPacket->uid;
                 if (targetAction->repelled != 0 && (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_DELAY_REPEL_PACKETS)) {
@@ -4563,7 +4569,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         if (lastFlag == 1) {
             if (cameraPacket == NULL && actorKind != -1) {
                 if (isMagic == 1 && skillClass == 0 && isItemCommand == 0) {
-                    packet = btlUnitCreateColorFadePacket(personaUnit, 0, 0, 0, 4, 0);
+                    packet = btlUnitCreateColorFadePacket(personaUnit, 0, 0, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
                     packet->waitType = 5;
                     packet->parentUID = formPacket->uid;
                     packet->actionUID = actionUID;
@@ -4578,7 +4584,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 packet->parentUID = formPacket->uid;
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
-                packet = btlUnitCreateColorFadePacket(action->unit, -1, 0, 0, 3, 0);
+                packet = btlUnitCreateColorFadePacket(action->unit, -1, 0, 0, BTLUNIT_COLORFADE_PARALLEL_3, 0);
                 packet->waitType = 5;
                 packet->parentUID = formPacket->uid;
                 packet->actionUID = actionUID;
@@ -4606,7 +4612,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 formation2 = gBtl->effectFormations[0x1a];
             }
             contactPacket = btlFormationCreatePacket(formation2, action->unit, targetAction->unit, 1, 0);
-            if (gBtlCommandRecords[skillId].flags & 4) {
+            if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION) {
                 contactPacket->waitType = 0xb;
                 contactPacket->parentUID = formPacket->uid;
             } else {
@@ -4621,7 +4627,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
         }
         if (targetAction->hitOutcome == BTL_HIT_OUTCOME_ABSORB) {
             contactPacket = btlFormationCreatePacket(gBtl->effectFormations[0x1b], action->unit, hitAction->unit, 1, 0);
-            if (gBtlCommandRecords[skillId].flags & 4) {
+            if (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION) {
                 contactPacket->waitType = 0xb;
                 contactPacket->parentUID = formPacket->uid;
             } else {
@@ -4770,7 +4776,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
                 packet->actionUID = actionUID;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 if (targetAction->results[resultIndex].flags & BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN) {
-                    packet = btlUnitCreateAnimPacket(targetAction->unit, 0xa, 0, 1.0f, 0);
+                    packet = btlUnitCreateAnimPacket(targetAction->unit, BTLUNIT_ANIM_GET_UP, 0, 1.0f, 0);
                     packet->waitType = 4;
                     packet->parentUID = leadPacket->uid;
                     packet->actionUID = actionUID;
@@ -4966,7 +4972,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         } else {
-            packet = btlUnitCreateColorFadePacket(unit, 0xffffff, 6, 0, 4, 0);
+            packet = btlUnitCreateColorFadePacket(unit, 0xffffff, 6, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             packet->waitType = 4;
             packet->parentUID = tailPacket->uid;
             packet->actionUID = actionUID;
@@ -4982,7 +4988,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
             packet->parentUID = tailPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            action->unit->flags3 |= 0x100;
+            action->unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
         }
     } else if (noWeapon == 0) {
         if (weaponFlag == 0) {
@@ -5034,7 +5040,7 @@ void btlActionUpdateStateSkill(BtlAction* action)
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     if (isMagic == 1 && actorKind != -1 && isItemCommand == 0) {
         if (forceCamera == 0) {
-            if (!(gBtlCommandRecords[skillId].flags & 0x40)) {
+            if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA)) {
                 if (actorKind == 0) {
                     cameraState = 0x15;
                 } else {
@@ -5054,14 +5060,14 @@ void btlActionUpdateStateSkill(BtlAction* action)
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
         }
         if (hitFlag20 == 0) {
-            packet = btlUnitCreateColorFadePacket(action->unit, -1, 0, 0xc, 3, 0);
+            packet = btlUnitCreateColorFadePacket(action->unit, -1, 0, 0xc, BTLUNIT_COLORFADE_PARALLEL_3, 0);
             packet->waitType = 0xb;
             packet->parentUID = formPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
         if (skillClass == 0) {
-            packet = btlUnitCreateColorFadePacket(personaUnit, 0xffffff, 8, 0, 4, 0);
+            packet = btlUnitCreateColorFadePacket(personaUnit, 0xffffff, 8, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             packet->waitType = 0xb;
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = hasTarget != 0 && skillFlag != 0 ? 7 : 0xf;
@@ -5142,18 +5148,21 @@ void btlActionUpdateStateReinforce(BtlAction* action)
 
     unit->mdl = mdlSearch(unit->genus + 1, charId, 0);
     if (unit->mdl == NULL) {
-        BtlPacket* model = btlUnitCreateModelPacket(unit, charId, 0x7e);
+        BtlPacket* model = btlUnitCreateModelPacket(unit, charId,
+            (BTLUNIT_MODEL_LOAD_FULL_SHADOW | BTLUNIT_MODEL_LOAD_REGISTER_SCENE |
+            BTLUNIT_MODEL_LOAD_START_INVISIBLE | BTLUNIT_MODEL_LOAD_DEFER_REQUEST |
+            BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME | BTLUNIT_MODEL_LOAD_ADD_OBSTACLE));
         BtlPacket* resource;
         model->actionUID = action->uid;
         btlPacketRegister(model, BTLPACKET_TYPE_1);
-        resource = btlUnitCreateCueLoadPacket(unit, charId, 0x10);
+        resource = btlUnitCreateCueLoadPacket(unit, charId, BTLUNIT_CUE_LOAD_DEFER_REQUEST);
         resource->waitType = 4;
         resource->parentUID = model->uid;
         btlPacketRegister(resource, BTLPACKET_TYPE_1);
         parentUID = resource->uid;
     } else {
         unit->flags2 |= BTLUNIT_FLAG2_UPDATE;
-        unit->flags2 |= 8;
+        unit->flags2 |= BTLUNIT_FLAG2_REUSE_MODEL;
         unit->resTypeId = MT_Scene_CreateResModelCharDefault(charId, unit->mdl);
         SceneDraw_SetDirectionalOnly(unit->resTypeId, 1);
         btlUnitApplyModelMode(unit, BTLUNIT_MODEL_FULL_SHADOW);
@@ -5161,7 +5170,7 @@ void btlActionUpdateStateReinforce(BtlAction* action)
         btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
         btlUnitSetRandomAnimFrame(unit);
         if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
-            BtlPacket* resource = btlUnitCreateCueLoadPacket(unit, charId, 0x10);
+            BtlPacket* resource = btlUnitCreateCueLoadPacket(unit, charId, BTLUNIT_CUE_LOAD_DEFER_REQUEST);
             resource->actionUID = action->uid;
             btlPacketRegister(resource, BTLPACKET_TYPE_1);
             parentUID = resource->uid;
@@ -5171,7 +5180,7 @@ void btlActionUpdateStateReinforce(BtlAction* action)
         unit->cols[0].a = 0;
         btlUnitShowModel(unit);
     }
-    packet = btlUnitCreateColorFadePacket(unit, -1, 0xc, 0, 3, 1);
+    packet = btlUnitCreateColorFadePacket(unit, -1, 0xc, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
     packet->waitType = 4;
     packet->parentUID = parentUID;
     packet->preUpdateDelay = 1;
@@ -5363,7 +5372,7 @@ void btlActionUpdateStateSummon(BtlAction* action)
             spawnPacket->parentUID = parentUID;
             spawnPacket->actionUID = actionUID;
             btlPacketRegister(spawnPacket, BTLPACKET_TYPE_0);
-            if (!(gBtlCommandRecords[(s16)specific].flags & 0x40))
+            if (!(gBtlCommandRecords[(s16)specific].flags & BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA))
             {
                 packet = btlEffectCreateCrossfadePacket(BTL_CROSSFADE_SLOT);
                 packet->waitType = 4;
@@ -5378,12 +5387,15 @@ void btlActionUpdateStateSummon(BtlAction* action)
             }
             firstSpawn = 1;
         }
-        modelPacket = btlUnitCreateModelPacket(summonUnit, summonId, 0x7e);
+        modelPacket = btlUnitCreateModelPacket(summonUnit, summonId,
+            (BTLUNIT_MODEL_LOAD_FULL_SHADOW | BTLUNIT_MODEL_LOAD_REGISTER_SCENE |
+            BTLUNIT_MODEL_LOAD_START_INVISIBLE | BTLUNIT_MODEL_LOAD_DEFER_REQUEST |
+            BTLUNIT_MODEL_LOAD_RANDOM_IDLE_FRAME | BTLUNIT_MODEL_LOAD_ADD_OBSTACLE));
         modelPacket->waitType = 4;
         modelPacket->parentUID = parentUID;
         modelPacket->actionUID = actionUID;
         btlPacketRegister(modelPacket, BTLPACKET_TYPE_1);
-        loadPacket = btlUnitCreateCueLoadPacket(summonUnit, summonId, 0x10);
+        loadPacket = btlUnitCreateCueLoadPacket(summonUnit, summonId, BTLUNIT_CUE_LOAD_DEFER_REQUEST);
         loadPacket->waitType = 4;
         loadPacket->parentUID = modelPacket->uid;
         btlPacketRegister(loadPacket, BTLPACKET_TYPE_1);
@@ -5398,7 +5410,7 @@ void btlActionUpdateStateSummon(BtlAction* action)
         packet->waitType = 5;
         packet->parentUID = lastMove->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        childPacket = btlUnitCreateColorFadePacket(summonUnit, 0xe0ffffff, 0xc, 0, 3, 1);
+        childPacket = btlUnitCreateColorFadePacket(summonUnit, 0xe0ffffff, 0xc, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
         childPacket->waitType = 4;
         childPacket->parentUID = loadPacket->uid;
         childPacket->preUpdateWait.type = 0xb;
@@ -5470,7 +5482,7 @@ void btlActionInitStateAssist(BtlAction* action)
     datSetFlag(FLG_ORACLE_USED, 1);
     btlAICommandPickAi(action, 0);
     btlActionFlushPendingResets(action);
-    packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, 0xfff);
+    packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC, BTLFORMATION_RESET_LOW_12);
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_0);
     packet = btlCameraCreateSetStatePacket(action, BTLCAMERA_STATE_ALL);
@@ -5480,7 +5492,7 @@ void btlActionInitStateAssist(BtlAction* action)
     packet->postUpdateDelay = 100;
     packet->actionUID = action->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    action->flags |= 2;
+    action->flags |= BTLACTION_FLAG_COMMAND_DECIDED;
 }
 // FUN_00295b20
 void btlActionUpdateStateAssist(BtlAction* action)
@@ -5973,7 +5985,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
                     {
                         if (retreat != 0 && action != iter)
                         {
-                            iter->flags |= 0x8000;
+                            iter->flags |= BTLACTION_FLAG_SKIP_TURN;
                         }
                         escapees[count] = iter;
                         count++;
@@ -6099,7 +6111,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
             movePacket->preUpdateDelay = 0x16;
             movePacket->actionUID = action->uid;
             btlPacketRegister(movePacket, BTLPACKET_TYPE_1);
-            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffff, 8, 0, 4, 0);
+            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffff, 8, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             fadePacket->waitType = 5;
             fadePacket->parentUID = movePacket->uid;
             fadePacket->preUpdateDelay = 0xc;
@@ -6146,7 +6158,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
             movePacket->preUpdateDelay = 0xb;
             movePacket->actionUID = action->uid;
             btlPacketRegister(movePacket, BTLPACKET_TYPE_1);
-            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffff, 8, 0, 4, 0);
+            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffff, 8, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             fadePacket->waitType = 5;
             fadePacket->parentUID = movePacket->uid;
             fadePacket->preUpdateDelay = 0xc;
@@ -6197,7 +6209,7 @@ void btlActionUpdateStateEscape(BtlAction* action)
             rotPacket->parentUID = movePacket->uid;
             rotPacket->actionUID = action->uid;
             btlPacketRegister(rotPacket, BTLPACKET_TYPE_1);
-            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffffff, 4, 0, 4, 0);
+            fadePacket = btlUnitCreateColorFadePacket(member->unit, 0xffffffff, 4, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
             fadePacket->waitType = 4;
             fadePacket->parentUID = rootPacket->uid;
             fadePacket->preUpdateDelay = 0xc;
@@ -6491,12 +6503,12 @@ void btlActionInitStateRoundUpMes(BtlAction* action)
     }
     else
     {
-        formPacket = btlFormationCreateResetPacket(UNIT_GENUS_MASK_EC, 0xfff);
+        formPacket = btlFormationCreateResetPacket(UNIT_GENUS_MASK_EC, BTLFORMATION_RESET_LOW_12);
         formPacket->actionUID = action->uid;
         btlPacketRegister(formPacket, BTLPACKET_TYPE_0);
         if ((gBtl->flags & BTL_FLAG_RESET_PENDING) && (gBtl->pendingResetFlags & BTL_RESET_FORMATION))
         {
-            packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC, 0xfff);
+            packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC, BTLFORMATION_RESET_LOW_12);
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_0);
         }
@@ -6947,7 +6959,7 @@ void btlActionUpdateStateRoundUp(BtlAction* action)
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 if (targetAction->results[k].flags & BTL_RESULT_FLAG_ANIMATE_CLEAR_DOWN)
                 {
-                    packet = btlUnitCreateAnimPacket(targetAction->unit, 0xa, 0, 1.0f, 0);
+                    packet = btlUnitCreateAnimPacket(targetAction->unit, BTLUNIT_ANIM_GET_UP, 0, 1.0f, 0);
                     packet->waitType = 4;
                     packet->parentUID = animPacket->uid;
                     packet->actionUID = actionUID;
@@ -7262,9 +7274,9 @@ void btlActionInitStateDead(BtlAction* action)
         flags = unit->flags3;
         if ((flags & BTLUNIT_FLAG3_DEAD_POSE) == 0)
         {
-            if ((flags & 0x100) == 0)
+            if ((flags & BTLUNIT_FLAG3_SKIP_DEATH_FADE) == 0)
             {
-                packet = btlUnitCreateColorFadePacket(unit, 0xffffff, 6, 0, 4, 0);
+                packet = btlUnitCreateColorFadePacket(unit, 0xffffff, 6, 0, BTLUNIT_COLORFADE_PARALLEL_4, 0);
                 packet->actionUID = action->uid;
                 btlPacketRegister(packet, BTLPACKET_TYPE_1);
                 packet = btlFormationCreatePacket(gBtl->effectFormations[0x23], unit, unit, 0, 0);
@@ -7446,23 +7458,24 @@ void btlActionSetStateWithDelay(BtlAction* action, u16 btlState, u16 delay)
 // FUN_00299e30
 void btlActionEnableUpdate(BtlAction* action)
 {
-    action->flags |= (1 << 0);
+    action->flags |= BTLACTION_FLAG_UPDATE_ENABLED;
 }
 
 // FUN_00299e50
 void btlActionDisableUpdate(BtlAction* action)
 {
-    action->flags &= ~(1 << 0);
+    action->flags &= ~BTLACTION_FLAG_UPDATE_ENABLED;
 }
 
 // FUN_00299e70
 void btlActionSetUnit(BtlAction* action, BtlUnit* unit)
 {
     action->unit = unit;
-    action->activeFlags |= (1 << 0);
+    action->activeFlags |= BTLACTION_ACTIVE_HAS_UNIT;
 }
 
-/* Allocate a zeroed BtlAction, give it a new uid, a random id and a NON state, and run its target init. */
+/* The selection/packet uid is independent of id (cycles from 1 to 0x0ffffffe), rand and the unit data key
+ * charId. pendingState waits on its timer; queuedState is the entry state for the priority queue. */
 // FUN_00299e90
 BtlAction* btlActionCreate()
 {
@@ -7511,8 +7524,9 @@ BtlAction* btlActionCreate()
     return action;
 }
 
-/* Per flip: walk the action list, run the pending state init of every action and its state update (when flags bit 0 is
- * set), and free the actions whose exit is finished. */
+/* For a pending state with a positive timer, decrement first. Skip the pass if time remains; on expiry run
+ * init and clear pending. Then activeFlags mask 4 suppresses both update and removal. Otherwise
+ * update-enabled actions run update and add two ticks; only the disabled branch checks FINISHED for unlink. */
 // FUN_00299fb0
 void btlActionUpdateAll()
 {
@@ -7552,14 +7566,14 @@ void btlActionUpdateAll()
 
         if (canUpdateAction && !(curr->activeFlags & (1 << 2)))
         {
-            if (curr->flags & (1 << 0))
+            if (curr->flags & BTLACTION_FLAG_UPDATE_ENABLED)
             {
                 stateEntry = &sActionStateTable[curr->currState];
                 stateEntry->update(curr);
 
                 curr->stateTimer += 2;
             }
-            else if (curr->activeFlags & (1 << 1))
+            else if (curr->activeFlags & BTLACTION_ACTIVE_FINISHED)
             {
                 if (curr->prev != NULL)
                 {

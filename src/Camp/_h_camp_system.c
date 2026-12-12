@@ -2854,6 +2854,13 @@ typedef struct CampSkillEntry
     s32 hpCost;
 } CampSkillEntry;
 
+/* h_campSkillBuildEntryPool sorts this range first. The end is exclusive. */
+typedef enum CampSupportSkillRange
+{
+    SKILL_SUPPORT_FIRST = 0xc0, // Provisional name: Support may not describe every skill in the sorted range
+    SKILL_SUPPORT_END = 0x100, // Provisional name: Support may not describe every skill in the sorted range
+} CampSupportSkillRange;
+
 typedef struct CampSkillEntryPool
 {
     u8 pad_00[0x0c];
@@ -3390,8 +3397,8 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
         current = pool->items[index];
         for (slot = index + 1; slot < pool->itemCount; slot++) {
             candidate = pool->items[slot];
-            if (candidate.skillId >= 0xc0 && candidate.skillId < 0x100) {
-                if (current.skillId >= 0xc0 && current.skillId < 0x100) {
+            if (candidate.skillId >= SKILL_SUPPORT_FIRST && candidate.skillId < SKILL_SUPPORT_END) {
+                if (current.skillId >= SKILL_SUPPORT_FIRST && current.skillId < SKILL_SUPPORT_END) {
                     if (candidate.skillId < current.skillId) {
                         pool->items[index] = candidate;
                         pool->items[slot] = current;
@@ -3402,7 +3409,7 @@ void h_campSkillBuildEntryPool(CampSkillEntryPool* pool)
                     pool->items[slot] = current;
                     current = candidate;
                 }
-            } else if ((current.skillId < 0xc0 || current.skillId > 0xff) && current.skillId > candidate.skillId) {
+            } else if ((current.skillId < SKILL_SUPPORT_FIRST || current.skillId > 0xff) && current.skillId > candidate.skillId) {
                 pool->items[index] = candidate;
                 pool->items[slot] = current;
                 current = candidate;

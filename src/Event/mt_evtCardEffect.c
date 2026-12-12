@@ -135,13 +135,13 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
     evtMessageWindowRequest(window, 0, -1, -1);
     card->phase = 7;
     break;
-  case 7:
+  case EVT_CARD_PHASE_ADVANCE_TO_FLASH:
     card->phase = 10;
     break;
-  case 8:
+  case EVT_CARD_PHASE_DELAY_BEFORE_FLASH:
     card->phase = 9;
     break;
-  case 9:
+  case EVT_CARD_PHASE_ADVANCE_AFTER_DELAY:
     card->phase = 10;
     break;
   case EVT_CARD_PHASE_FLASH:
@@ -268,7 +268,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       card->phase = 26;
     }
     break;
-  case 22:
+  case EVT_CARD_PHASE_DEPTH_ONLY:
     if (evtPMCounterStep(&card->timer) != 0) {
       card->depth += 12.0f;
       if (!(card->depth < 180.0f)) {
@@ -343,7 +343,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       card->phase = 32;
     }
     break;
-  case 30:
+  case EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT:
     card->phase = 31;
     break;
   case EVT_CARD_PHASE_SLIDE_OUT:

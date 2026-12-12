@@ -1941,7 +1941,7 @@ KwlnTask* clndSouchouSeq(KwlnTask* clndTask)
                 datSetDaysSkipTarget(datGetDaysSinceApr5());
                 datSetTimeSkipTarget(datGetTime());
                 datSetSkipToTarget(true);
-                if (datGetFlag(0xbdf) == 1)
+                if (datGetFlag(FLG_MORNING_SKIP_DAYPART_GATE) == 1)
                 {
                     if ((datGetTime() & 0xff) == 0)
                     {
@@ -3023,9 +3023,16 @@ typedef struct
 } CalendarDayPartsWork;
 
 /* CalendarDayPartsWork.state 2: the idle display state of clndUpdateDayPartsDrawTask (no day / time animation running). */
-enum
+enum CLND_DAYPARTS_STATE
 {
-    CLND_DAYPARTS_STATE_IDLE = 2
+    CLND_DAYPARTS_STATE_LOAD_SPRITES = 0, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_WAIT_SPRITES = 1, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_IDLE = 2,
+    CLND_DAYPARTS_STATE_START_DAY_CHANGE = 4, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_WAIT_DAY_CHANGE = 5, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_START_TIME_CHANGE = 6, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_WAIT_TIME_CHANGE = 7, // Provisional name: The HUD phase is inferred from the child task and timer
+    CLND_DAYPARTS_STATE_FADE_IN = 8, // Provisional name: The HUD phase is inferred from the child task and timer
 };
 
 // Provisional name: it is write-only in this binary so the intended consumer is not present
@@ -3068,12 +3075,12 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
 
         switch (work->state)
         {
-            case 0:
+            case CLND_DAYPARTS_STATE_LOAD_SPRITES:
                 work->resource = campD8LoadSpritePack("camp/i_moon_00.spr");
                 work->state = 1;
                 break;
 
-            case 1:
+            case CLND_DAYPARTS_STATE_WAIT_SPRITES:
                 if (campD8IsSpritePackLoaded(work->resource) == 1)
                 {
                     sClndDayPartsResource = work->resource;
@@ -3106,7 +3113,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
 
             case 3:
                 break;
-            case 4:
+            case CLND_DAYPARTS_STATE_START_DAY_CHANGE:
                 datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 work->child = clndCreateDayChgDrawTask(task,
                                             (s16)work->month,
@@ -3116,7 +3123,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 work->state = 5;
                 break;
 
-            case 5:
+            case CLND_DAYPARTS_STATE_WAIT_DAY_CHANGE:
                 if (kwlnTaskGetState(work->child) == KWLNTASK_STATE_DESTROY)
                 {
                     work->timer = 60;
@@ -3129,7 +3136,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 }
                 break;
 
-            case 6:
+            case CLND_DAYPARTS_STATE_START_TIME_CHANGE:
                 datSetFlag(FLG_NOW_LOADING_HIDDEN, true);
                 clndDrawDayParts(task,
                               work->month,
@@ -3142,7 +3149,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 work->state = 7;
                 break;
 
-            case 7:
+            case CLND_DAYPARTS_STATE_WAIT_TIME_CHANGE:
                 if (work->timer != 0)
                 {
                     work->timer -= 6;
@@ -3169,7 +3176,7 @@ void* clndUpdateDayPartsDrawTask(KwlnTask* task)
                 }
                 break;
 
-            case 8:
+            case CLND_DAYPARTS_STATE_FADE_IN:
                 if (work->drawReady != 0)
                 {
                     if (work->timer < 60)
@@ -3857,6 +3864,20 @@ typedef struct
     KwlnTask* conditionHelpTask;
 } CalendarDateTransitionWork;
 
+typedef enum CalendarDateTransitionState
+{
+    CLND_DAYCHG_STATE_LOAD_SPRITES = 0x0, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_WAIT_SPRITES = 0x1, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_INTRO_DELAY = 0x2, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_SLIDE_BARS_IN = 0x3, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_FADE_STRIP_IN = 0x4, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_SCROLL_DAYS = 0x5, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_HOLD_TARGET = 0x6, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_FADE_OUT = 0x7, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_CHECK_CONDITION_HELP = 0x8, // Provisional name: The phase is inferred from the day-change drawing code
+    CLND_DAYCHG_STATE_WAIT_CONDITION_HELP = 0x9, // Provisional name: The phase is inferred from the day-change drawing code
+} CalendarDateTransitionState;
+
 typedef struct
 {
     u32 state;
@@ -3870,6 +3891,19 @@ typedef struct
     HCdvd* archive;
 } CalendarTimeChgWork;
 
+typedef enum CalendarTimeChangeState
+{
+    CLND_TIMECHG_STATE_WAIT_ARCHIVE = 0x0, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_WAIT_SPRITES = 0x1, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_HOLD = 0x3, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_SLIDE_OUT = 0x4, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_SLIDE_IN = 0x5, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_FINISH = 0x7, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_START_TIME25 = 0x9, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_WAIT_TIME25 = 0xa, // Provisional name: The label phase is inferred from the draw sequence
+    CLND_TIMECHG_STATE_WAIT_CONDITION_HELP = 0xb, // Provisional name: The label phase is inferred from the draw sequence
+} CalendarTimeChangeState;
+
 typedef struct
 {
     u32 state;
@@ -3878,6 +3912,15 @@ typedef struct
     KwlnTask* tasks[2];
     u8 pad_14[4];
 } CalendarTime25ChgWork;
+
+typedef enum CalendarTime25State
+{
+    CLND_TIME25_STATE_CREATE_ANIMATIONS = 0x0, // Provisional name: The animation phase has not been seen in a trace
+    CLND_TIME25_STATE_WAIT_INIT = 0x1, // Provisional name: The animation phase has not been seen in a trace
+    CLND_TIME25_STATE_PLAY_FIRST = 0x2, // Provisional name: The animation phase has not been seen in a trace
+    CLND_TIME25_STATE_SWITCH = 0x3, // Provisional name: The animation phase has not been seen in a trace
+    CLND_TIME25_STATE_PLAY_SECOND = 0x4, // Provisional name: The animation phase has not been seen in a trace
+} CalendarTime25State;
 
 typedef struct
 {
@@ -3991,12 +4034,12 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
     work = (CalendarDateTransitionWork*)task->workData;
     switch (work->state)
     {
-        case 0:
+        case CLND_DAYCHG_STATE_LOAD_SPRITES:
             work->resource = campD8LoadSpritePack("camp/i_date_change01.spr");
             work->state = 1;
             break;
 
-        case 1:
+        case CLND_DAYCHG_STATE_WAIT_SPRITES:
             if (campD8IsSpritePackLoaded(work->resource) == 1)
             {
                 work->frame = 0;
@@ -4006,7 +4049,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 2:
+        case CLND_DAYCHG_STATE_INTRO_DELAY:
             work->frame++;
             if (work->frame > 60)
             {
@@ -4015,7 +4058,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 3:
+        case CLND_DAYCHG_STATE_SLIDE_BARS_IN:
             position.x = 0.0f;
             position.y = (-80.0f * (f32)(30 - work->frame)) / 30.0f;
             clndDrawDayChgTopBar(work->resource, position, 0);
@@ -4030,7 +4073,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 4:
+        case CLND_DAYCHG_STATE_FADE_STRIP_IN:
             work->frame++;
             if (work->frame < 15)
             {
@@ -4066,7 +4109,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 5:
+        case CLND_DAYCHG_STATE_SCROLL_DAYS:
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, 0, work->currentMonth);
@@ -4116,7 +4159,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 6:
+        case CLND_DAYCHG_STATE_HOLD_TARGET:
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawDayChgYearAndMonth(work->resource, position, 0, work->targetMonth);
@@ -4135,7 +4178,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 8:
+        case CLND_DAYCHG_STATE_CHECK_CONDITION_HELP:
             if (datGetFlag(FLG_CLND_CONDITION_UPDATED) != 0)
             {
                 work->conditionHelpTask = clndCreateConditionHelpDrawTask(task);
@@ -4160,7 +4203,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             clndDrawDayChgBottomBar(work->resource, position, 0);
             break;
 
-        case 9:
+        case CLND_DAYCHG_STATE_WAIT_CONDITION_HELP:
             if (kwlnTaskGetState(work->conditionHelpTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->state = 7;
@@ -4179,7 +4222,7 @@ void* clndUpdateDayChgDrawTask(KwlnTask* task)
             clndDrawDayChgBottomBar(work->resource, position, 0);
             break;
 
-        case 7:
+        case CLND_DAYCHG_STATE_FADE_OUT:
             work->frame++;
             alpha = (work->frame * 0xff) / 15;
             position.y = 0.0f;
@@ -4492,7 +4535,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
     work = task->workData;
     switch (work->state)
     {
-        case 0:
+        case CLND_TIMECHG_STATE_WAIT_ARCHIVE:
             if (H_Cdvd_IsFileLoaded(work->archive))
             {
                 source = H_Cdvd_ArchiveGetFile(work->archive, 0, &archiveEntry);
@@ -4501,7 +4544,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case CLND_TIMECHG_STATE_WAIT_SPRITES:
             if (campD8IsSpritePackLoaded(&work->resource->state) == true)
             {
                 work->timer = 0;
@@ -4526,7 +4569,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 3:
+        case CLND_TIMECHG_STATE_HOLD:
             ++work->timer;
             position.y = 0.0f;
             position.x = 0.0f;
@@ -4544,7 +4587,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
                 }
             }
             break;
-        case 0xb:
+        case CLND_TIMECHG_STATE_WAIT_CONDITION_HELP:
             position.y = 0.0f;
             position.x = 0.0f;
             clndDrawTimeChgLabelUpper(work->resource, position,
@@ -4565,7 +4608,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 4:
+        case CLND_TIMECHG_STATE_SLIDE_OUT:
         {
             f32 motion;
             ++work->timer;
@@ -4590,7 +4633,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             break;
         }
 
-        case 5:
+        case CLND_TIMECHG_STATE_SLIDE_IN:
         {
             f32 motion;
             s32 timer;
@@ -4655,7 +4698,7 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 7:
+        case CLND_TIMECHG_STATE_FINISH:
         {
             f32 motion;
             ++work->timer;
@@ -4697,12 +4740,12 @@ void* clndUpdateTimeChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 9:
+        case CLND_TIMECHG_STATE_START_TIME25:
             work->time25Task = clndCreateTime25ChgDrawTask(task);
             work->state = 10;
             break;
 
-        case 10:
+        case CLND_TIMECHG_STATE_WAIT_TIME25:
             if (kwlnTaskGetState(work->time25Task) == KWLNTASK_STATE_DESTROY)
             {
                 return KWLNTASK_STOP;
@@ -4847,13 +4890,13 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
     work = (CalendarTime25ChgWork*)task->workData;
     switch (work->state)
     {
-        case 0:
+        case CLND_TIME25_STATE_CREATE_ANIMATIONS:
             work->tasks[0] = H_Maestro_CreateTask(NULL, 0x1cd2, "camp/if_t25_5a.anm");
             work->tasks[1] = H_Maestro_CreateTask(NULL, 0x1cd2, "camp/if_t25_5b.anm");
             work->state = 1;
             break;
 
-        case 1:
+        case CLND_TIME25_STATE_WAIT_INIT:
             initialized = 1;
             for (i = 0; i < 2; i++)
             {
@@ -4874,7 +4917,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 2:
+        case CLND_TIME25_STATE_PLAY_FIRST:
             work->transitionTimer++;
             if (work->transitionTimer == 0x19)
             {
@@ -4897,7 +4940,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 3:
+        case CLND_TIME25_STATE_SWITCH:
             if (H_Maestro_FinishedInit(work->tasks[1]))
             {
                 H_Fade_SetType(HFADE_DAY);
@@ -4913,7 +4956,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             break;
 
-        case 4:
+        case CLND_TIME25_STATE_PLAY_SECOND:
             work->fadeTimer++;
             if (work->fadeTimer > 40 && work->fadeTimer < 140)
             {
@@ -5882,6 +5925,18 @@ typedef struct CalendarMoveSpriteWork
     const RwTexture* texture;
 } CalendarMoveSpriteWork;
 
+typedef enum MixWordFlightState
+{
+    MIXWORD_STATE_DELAY = 0x0, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_HOLD = 0x1, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FLIGHT_1 = 0x2, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FLIGHT_2 = 0x3, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FLIGHT_3 = 0x4, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FLIGHT_4 = 0x5, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FLIGHT_5 = 0x6, // Provisional name: The segment boundaries are inferred from the keyframes
+    MIXWORD_STATE_FADE_OUT = 0x7, // Provisional name: The segment boundaries are inferred from the keyframes
+} MixWordFlightState;
+
 /* The two case-3/case-5 additions require retail's offset-first operand order. */
 /* Keep this helper static inline so it does not add a call or change the window. */
 static inline f32 datCalendarAddOffsetFirst(f32 offset, f32 base)
@@ -5909,7 +5964,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
     work->scaleFrame++;
     switch (work->state)
     {
-        case 0:
+        case MIXWORD_STATE_DELAY:
             if (work->frame == 3)
             {
                 work->frame = 0;
@@ -5918,14 +5973,14 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case MIXWORD_STATE_HOLD:
             if (work->frame == 5)
             {
                 work->state = 2;
             }
             break;
 
-        case 2:
+        case MIXWORD_STATE_FLIGHT_1:
             if (work->frame == 8)
             {
                 work->state = 3;
@@ -5944,7 +5999,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 3:
+        case MIXWORD_STATE_FLIGHT_2:
             if (work->frame == 10)
             {
                 work->state = 4;
@@ -5963,7 +6018,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 4:
+        case MIXWORD_STATE_FLIGHT_3:
             if (work->frame == 0xe)
             {
                 work->state = 5;
@@ -5981,7 +6036,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 5:
+        case MIXWORD_STATE_FLIGHT_4:
             if (work->frame == 0x10)
             {
                 work->state = 6;
@@ -6000,7 +6055,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 6:
+        case MIXWORD_STATE_FLIGHT_5:
             if (work->frame == 0x27)
             {
                 work->state = 7;
@@ -6018,7 +6073,7 @@ void* h_permixefcUpdateMixWord1DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 7:
+        case MIXWORD_STATE_FADE_OUT:
             frame = work->frame;
             if (frame == 50)
             {
@@ -6060,7 +6115,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
     work->scaleFrame++;
     switch (work->state)
     {
-        case 0:
+        case MIXWORD_STATE_DELAY:
             if (work->frame == 3)
             {
                 work->frame = 0;
@@ -6069,14 +6124,14 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case MIXWORD_STATE_HOLD:
             if (work->frame == 8)
             {
                 work->state = 2;
             }
             break;
 
-        case 2:
+        case MIXWORD_STATE_FLIGHT_1:
             if (work->frame == 0xb)
             {
                 work->state = 3;
@@ -6094,7 +6149,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 3:
+        case MIXWORD_STATE_FLIGHT_2:
             if (work->frame == 0xd)
             {
                 work->state = 4;
@@ -6112,7 +6167,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 4:
+        case MIXWORD_STATE_FLIGHT_3:
             if (work->frame == 0x11)
             {
                 work->state = 5;
@@ -6130,7 +6185,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 5:
+        case MIXWORD_STATE_FLIGHT_4:
             if (work->frame == 0x13)
             {
                 work->state = 6;
@@ -6148,7 +6203,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 6:
+        case MIXWORD_STATE_FLIGHT_5:
             if (work->frame == 0x27)
             {
                 work->state = 7;
@@ -6169,7 +6224,7 @@ void* h_permixefcUpdateMixWord2DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 7:
+        case MIXWORD_STATE_FADE_OUT:
             frame = work->frame;
             if (frame == 50)
             {
@@ -6213,7 +6268,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
     work->scaleFrame++;
     switch (work->state)
     {
-        case 0:
+        case MIXWORD_STATE_DELAY:
             if (work->frame == 3)
             {
                 work->frame = 0;
@@ -6222,14 +6277,14 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case MIXWORD_STATE_HOLD:
             if (work->frame == 0xb)
             {
                 work->state = 2;
             }
             break;
 
-        case 2:
+        case MIXWORD_STATE_FLIGHT_1:
             if (work->frame == 0xe)
             {
                 work->state = 3;
@@ -6249,7 +6304,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 3:
+        case MIXWORD_STATE_FLIGHT_2:
             if (work->frame == 0x10)
             {
                 work->state = 4;
@@ -6269,7 +6324,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 4:
+        case MIXWORD_STATE_FLIGHT_3:
             if (work->frame == 0x14)
             {
                 work->state = 5;
@@ -6289,7 +6344,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 5:
+        case MIXWORD_STATE_FLIGHT_4:
             if (work->frame == 0x16)
             {
                 work->state = 6;
@@ -6309,7 +6364,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 6:
+        case MIXWORD_STATE_FLIGHT_5:
             if (work->frame == 0x27)
             {
                 work->state = 7;
@@ -6330,7 +6385,7 @@ void* h_permixefcUpdateMixWord3DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 7:
+        case MIXWORD_STATE_FADE_OUT:
             frame = work->frame;
             if (frame == 50)
             {
@@ -6373,7 +6428,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
     work->scaleFrame++;
     switch (work->state)
     {
-        case 0:
+        case MIXWORD_STATE_DELAY:
             if (work->frame == 3)
             {
                 work->frame = 0;
@@ -6382,14 +6437,14 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case MIXWORD_STATE_HOLD:
             if (work->frame == 0xe)
             {
                 work->state = 2;
             }
             break;
 
-        case 2:
+        case MIXWORD_STATE_FLIGHT_1:
             if (work->frame == 0x11)
             {
                 work->state = 3;
@@ -6407,7 +6462,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 3:
+        case MIXWORD_STATE_FLIGHT_2:
             if (work->frame == 0x13)
             {
                 work->state = 4;
@@ -6425,7 +6480,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 4:
+        case MIXWORD_STATE_FLIGHT_3:
             if (work->frame == 0x17)
             {
                 work->state = 5;
@@ -6443,7 +6498,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 5:
+        case MIXWORD_STATE_FLIGHT_4:
             if (work->frame == 0x19)
             {
                 work->state = 6;
@@ -6461,7 +6516,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 6:
+        case MIXWORD_STATE_FLIGHT_5:
             if (work->frame == 0x27)
             {
                 work->state = 7;
@@ -6479,7 +6534,7 @@ void* h_permixefcUpdateMixWord4DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 7:
+        case MIXWORD_STATE_FADE_OUT:
             frame = work->frame;
             if (frame == 50)
             {
@@ -6522,7 +6577,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
     work->scaleFrame++;
     switch (work->state)
     {
-        case 0:
+        case MIXWORD_STATE_DELAY:
             if (work->frame == 3)
             {
                 work->frame = 0;
@@ -6531,14 +6586,14 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
             }
             break;
 
-        case 1:
+        case MIXWORD_STATE_HOLD:
             if (work->frame == 0x11)
             {
                 work->state = 2;
             }
             break;
 
-        case 2:
+        case MIXWORD_STATE_FLIGHT_1:
             if (work->frame == 0x14)
             {
                 work->state = 3;
@@ -6561,7 +6616,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                           side, side, texture);
             break;
 
-        case 3:
+        case MIXWORD_STATE_FLIGHT_2:
             if (work->frame == 0x16)
             {
                 work->state = 4;
@@ -6579,7 +6634,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 4:
+        case MIXWORD_STATE_FLIGHT_3:
             if (work->frame == 0x1a)
             {
                 work->state = 5;
@@ -6597,7 +6652,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 5:
+        case MIXWORD_STATE_FLIGHT_4:
             if (work->frame == 0x1c)
             {
                 work->state = 6;
@@ -6615,7 +6670,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 6:
+        case MIXWORD_STATE_FLIGHT_5:
             if (work->frame == 0x27)
             {
                 work->state = 7;
@@ -6633,7 +6688,7 @@ void* h_permixefcUpdateMixWord5DrawTask(KwlnTask* task)
                           side, side, work->texture);
             break;
 
-        case 7:
+        case MIXWORD_STATE_FADE_OUT:
             frame = work->frame;
             if (frame == 50)
             {

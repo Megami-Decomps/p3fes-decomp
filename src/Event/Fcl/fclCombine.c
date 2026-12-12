@@ -30,7 +30,7 @@ u32 datGetScenarioMode(void);
 
 
 /* Executable templates, not new storage. In NmNodeDesc the init, destroy, update and draw
- * callbacks precede workSize (+0x10) and key[16] (+0x14). See docs/data-tables.md#fusion. */
+ * callbacks precede workSize (+0x10) and key[16] (+0x14). See docs/data-tables.md#fusion and docs/bindings.md. */
 extern const NmNodeDesc sFclCombineRootNodeDesc;
 extern u8 sFclCombineRootListNodeDesc[]; // buffer at 0x6a46e0, addressed absolutely
 extern const NmNodeDesc sFclCombineSpreadNodeDesc;
@@ -751,20 +751,22 @@ s32 fclCombineRootListNodeDraw(NmContext* ctx, NmNode* node)
     return 0;
 }
 
+/* Creation runs Init before Start stores the spread. TakeResult returns -1 for a missing or unfinished node,
+ * otherwise clears the owner slot and returns session flags, not a success predicate. */
 // FUN_003d3b70
 NmNode* fclCombineSpreadNodeStart(FclCombineMain* owner, s32 spread)
 {
     NmNodeDesc desc;
     NmNode* node;
-    FclCombineWork* work;
+    FclCombineSpreadWork* work;
 
     desc = sFclCombineSpreadNodeDesc;
     node = nmSeqCreateNode(gFclCombineContext, FCL_NODE_SPREAD, &desc, 0, 2);
-    work = (FclCombineWork*)nmSeqNodeGetWork(node);
+    work = (FclCombineSpreadWork*)nmSeqNodeGetWork(node);
     if (owner != 0) {
         owner->nodes[FCL_NODE_SPREAD - 1] = node;
     }
-    work->unused0008 = spread;
+    work->spread = spread;
     return node;
 }
 
@@ -772,16 +774,16 @@ NmNode* fclCombineSpreadNodeStart(FclCombineMain* owner, s32 spread)
 s32 fclCombineSpreadNodeTakeResult(FclCombineMain* owner)
 {
     NmNode* task;
-    s32* work;
+    FclCombineSpreadWork* work;
 
     task = owner->nodes[FCL_NODE_SPREAD - 1];
     if (task == 0 || task->obj == 0) {
         return -1;
     }
     if ((nmNodeObject(task)->flags & NM_OBJECT_FINISHED) != 0) {
-        work = (s32*)nmSeqNodeGetWork(task);
+        work = (FclCombineSpreadWork*)nmSeqNodeGetWork(task);
         owner->nodes[FCL_NODE_SPREAD - 1] = 0;
-        return *work;
+        return (s32)work->flags;
     }
     return -1;
 }
@@ -789,10 +791,10 @@ s32 fclCombineSpreadNodeTakeResult(FclCombineMain* owner)
 // FUN_003d3ca0
 s32 fclCombineSpreadNodeInit(NmContext* ctx, NmNode* node)
 {
-    FclCombineWork* work;
+    FclCombineSpreadWork* work;
 
-    work = (FclCombineWork*)nmSeqNodeGetWork(node);
-    work->flags = 1;
+    work = (FclCombineSpreadWork*)nmSeqNodeGetWork(node);
+    work->state = FCL_SPREAD_STATE_HIDE_FIELD;
     return 0;
 }
 
@@ -897,6 +899,8 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
             fclCombineBuildEffectSummary(work, &work->summary);
+            /* Ignore commit failure and proceed with the copied result. There is no rollback or guarantee of
+             * a later stock lookup. */
             fclCombineCommitResult(&work->deck->fusion, work->deck->picked, work->deck->ingredientCount);
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
@@ -923,6 +927,8 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
             }
             memcpy(&work->resultPersona, &work->deck->fusion.persona, sizeof(work->resultPersona));
             fclCombineBuildEffectSummary(work, &work->summary);
+            /* Ignore commit failure and proceed with the copied result. There is no rollback or guarantee of
+             * a later stock lookup. */
             fclCombineCommitResult(&work->deck->fusion, work->deck->picked, work->deck->ingredientCount);
             fclCombineListDestroy(work->deck);
             work->deck = NULL;
@@ -942,6 +948,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         H_Fade_SetType(HFADE_TRANSITION2);
         H_Fade_SetDuration(0xA);
         fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), 0, FCL_PANEL_EXIT);
+        /* Queue script 0, optionally accident 2, then result 1. */
         fclCmbEffQueueScript(work->effectTask, 0);
         if (work->flags & FCL_SESSION_ACCIDENT) {
             fclCmbEffQueueScript(work->effectTask, 2);
@@ -980,7 +987,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         break;
     case FCL_SPREAD_STATE_HEART_ITEM_MESSAGE:
         work->state = FCL_SPREAD_STATE_HEART_ITEM_MESSAGE_WAIT;
-        if (work->resultPersona.flags & 8) {
+        if (work->resultPersona.flags & PERSONA_FLAG_HEART_ITEM_ROLLED) {
             nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_HEART_ITEM);
         } else {
             nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_HEART_ITEM_ALT);
@@ -1129,10 +1136,12 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         } else {
             work->targetExp = targetExp;
         }
-        expStep = (work->targetExp - work->initialExp) / 45;
+        /* Each segment ends at most at the next level. Apply the remainder when it fits or on the last tick;
+         * physical or virtual Cross forces that tick. */
+        expStep = (work->targetExp - work->initialExp) / FCL_EXP_SEGMENT_TICKS;
         work->expStep = expStep;
-        if (expStep < 0x2D) {
-            work->expStep = 0x2D;
+        if (expStep < FCL_EXP_MIN_STEP) {
+            work->expStep = FCL_EXP_MIN_STEP;
         }
         work->expFrame = 0;
         sdkSndStartStream(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_FUSION_EXP_START);
@@ -1145,13 +1154,13 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         work->expFrame++;
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) ||
             (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS)) {
-            work->expFrame = 0x2D;
+            work->expFrame = FCL_EXP_SEGMENT_TICKS;
         }
         bank->flags |= FCL_COMBINE_MAIN_LEVELUP_ACTIVE;
         persona = datPersonaGetHeroPersonaById(work->resultPersona.id);
         remaining = work->targetExp - datPersonaGetExp(persona);
         step = work->expStep;
-        if (step >= remaining || work->expFrame == 45) {
+        if (step >= remaining || work->expFrame == FCL_EXP_SEGMENT_TICKS) {
             gain = remaining;
         } else {
             gain = step;

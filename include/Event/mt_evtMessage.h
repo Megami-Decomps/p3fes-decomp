@@ -145,6 +145,9 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_LOAD_ARCANA_TEXTURE = 4,
     EVT_CARD_PHASE_WAIT_TEXTURES = 5,
     EVT_CARD_PHASE_OPEN_INTRO = 6,
+    EVT_CARD_PHASE_ADVANCE_TO_FLASH = 7, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
+    EVT_CARD_PHASE_DELAY_BEFORE_FLASH = 8, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
+    EVT_CARD_PHASE_ADVANCE_AFTER_DELAY = 9, // Provisional name: The delay chain before flash is not known to run for any specific card kind.
     EVT_CARD_PHASE_FLASH = 10,
     EVT_CARD_PHASE_SLIDE_IN = 11,
     EVT_CARD_PHASE_START_REVEAL = 12,
@@ -156,6 +159,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_CARD_DIALOG = 19,
     EVT_CARD_PHASE_SELECT_OUTCOME = 20,
     EVT_CARD_PHASE_REVERSE_TINT = 21,
+    EVT_CARD_PHASE_DEPTH_ONLY = 22, // Provisional name: Depth operations are visible; no independent entry or reason for this separate phase is established.
     EVT_CARD_PHASE_START_BREAK = 23,
     EVT_CARD_PHASE_SPLIT = 24,
     EVT_CARD_PHASE_FADE_BROKEN = 25,
@@ -163,6 +167,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_FADE_OUT = 27,
     EVT_CARD_PHASE_ATTACH_ACTOR_FX = 28,
     EVT_CARD_PHASE_WAIT_ACTOR_FX = 29,
+    EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT = 30, // Provisional name: The branch advances toward slide-out but a visible or required frame delay is unproven.
     EVT_CARD_PHASE_SLIDE_OUT = 31,
     EVT_CARD_PHASE_SHOW_RESULT = 32,
     EVT_CARD_PHASE_WAIT_RESULT = 33,

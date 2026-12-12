@@ -614,7 +614,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_PRIESTESS:
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
@@ -633,7 +633,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_EMPRESS:
                         case CHAR_EMPEROR:
                             *(u16*)unit->datUnit |= 0x40;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             break;
                     }
                 }
@@ -648,7 +648,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_HIEROPHANT:
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
@@ -665,7 +665,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_LOVERS:
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
@@ -685,7 +685,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_HERMIT:
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
@@ -704,7 +704,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_FORTUNE:
                         case CHAR_STRENGTH:
                             *(u16*)unit->datUnit |= 0x40;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             break;
                     }
                 }
@@ -723,7 +723,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_HANGED_MAN:
                             action->activeFlags &= ~BTLACTION_ACTIVE_IN_BATTLE;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;
                             break;
@@ -731,7 +731,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                         case CHAR_STATUE_117:
                         case CHAR_STATUE_118:
                             *(u16*)unit->datUnit |= 0x40;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             break;
                     }
                 }
@@ -747,9 +747,9 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_CHIDORI:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
-                            unit->flags3 |= 0x80;
+                            unit->flags3 |= BTLUNIT_FLAG3_USE_REACTION_22;
                             break;
                     }
                     switch (unit->charId)
@@ -771,9 +771,9 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_JIN_10F:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
-                            unit->flags3 |= 0x80;
+                            unit->flags3 |= BTLUNIT_FLAG3_USE_REACTION_22;
                             break;
                     }
                     switch (unit->charId)
@@ -795,9 +795,9 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     {
                         case CHAR_TAKAYA_110:
                             action->activeFlags |= BTLACTION_ACTIVE_HAS_PERSONA;
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
-                            unit->flags3 |= 0x80;
+                            unit->flags3 |= BTLUNIT_FLAG3_USE_REACTION_22;
                             break;
                     }
                     switch (unit->charId)
@@ -818,7 +818,7 @@ u32 btlBossOnActionCreate(BtlAction* action)
                     switch (unit->charId)
                     {
                         case CHAR_NYX_AVATAR:
-                            unit->flags3 |= 0x100;
+                            unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
                             *(u16*)unit->datUnit |= 0x40;
                             unit->flags3 |= BTLUNIT_FLAG3_UNK400;

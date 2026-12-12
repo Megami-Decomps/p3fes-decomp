@@ -15,6 +15,7 @@
 #include "Battle/btlTarget.h"
 #include "libc.h"
 #include "Main/Battle/Panel/bp_rootIds.h"
+#include "Main/Battle/Cmd/bcm_ids.h"
 
 static BcmPanel* sBcmPanel;
 
@@ -202,7 +203,7 @@ void bcmPanelDraw(void)
     switch (panel->mode) {
     case 1:
     case BCM_PANEL_MODE_CURSOR_UP:
-    case 8:
+    case BCM_PANEL_MODE_CURSOR_RESET:
         timer = panel->cursorFrame;
         if ((s32) timer < 4) {
             panel->cursorFrame = timer + 1;
@@ -327,7 +328,7 @@ void bcmPanelDraw(void)
     switch (panel->mode) {
     case 1:
     case BCM_PANEL_MODE_CURSOR_UP:
-    case 8:
+    case BCM_PANEL_MODE_CURSOR_RESET:
         if (panel->cursorFrame != 4) {
             frame = bpTexGetFrame(atlas, panel->prevSel);
             rect[0] = commandX;
@@ -352,7 +353,7 @@ void bcmPanelDraw(void)
     switch (panel->mode) {
     case 1:
     case BCM_PANEL_MODE_CURSOR_UP:
-    case 8:
+    case BCM_PANEL_MODE_CURSOR_RESET:
         commandY = 4.0f;
         if (panel->itemFlags[panel->curSel] & BCM_WHEEL_ITEM_ENABLED) {
             fade = (f32)(s32)panel->cursorFrame / commandY;
@@ -3605,7 +3606,7 @@ void bcmPanelDrawSkillList(void)
         rect[1] = 19.0f + origin->y + (f32)labelY;
         frFontSetLinePosition(label, (s32)rect[0] * 16, (s32)rect[1] * 8);
 
-        if (record->flags & 1) {
+        if (record->flags & BCM_SKILL_ROW_UNUSABLE) {
             textColor = dimmedColor;
         } else if (rowIndex == work->listSelected - work->listScroll) {
             textColor = selectedColor;

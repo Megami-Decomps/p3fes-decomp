@@ -4710,7 +4710,7 @@ void datClearComuEventBits(void)
 // FUN_00172820
 void datSetHeroConditionAndFlag(s32 pcId)
 {
-    gGlobalWork.flags[0x4c] |= 0x400;
+    gGlobalWork.flags[0x4c] |= FLG_MASK_COMU_HERO_CONDITION_FORCED;
     datSetPhysicalCondition(PC_HERO, pcId);
 }
 
@@ -4720,7 +4720,7 @@ void datSetHeroConditionAndFlag(s32 pcId)
 // FUN_00172860
 u8 datIsHeroConditionFlagSet(void)
 {
-    if ((gGlobalWork.flags[0x4c] & 0x400) != 0)
+    if ((gGlobalWork.flags[0x4c] & FLG_MASK_COMU_HERO_CONDITION_FORCED) != 0)
     {
         return 1;
     }

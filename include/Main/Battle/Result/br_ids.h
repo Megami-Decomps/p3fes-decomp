@@ -1,9 +1,10 @@
 #ifndef MAIN_BATTLE_RESULT_BR_IDS_H
 #define MAIN_BATTLE_RESULT_BR_IDS_H
 
-/* br_level.bin +0x100 (8 rows): the hero level-up and persona-change windows of br_root.c; row 1 is not named. */
+/* br_level.bin +0x100 (8 rows): the hero level-up and persona-change windows of br_root.c. */
 typedef enum BrLevelMessage
 {
+    BR_MSG_PERSONA_LVUP0 = 0x1, // Provisional name: The active BR_LEVEL bank has not been seen at runtime
     BR_MSG_PLAYER_LVUP = 0x2,
     BR_MSG_PLAYER_BUFFADD0 = 0x3,
     BR_MSG_PLAYER_BUFFADD1 = 0x4

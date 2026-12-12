@@ -218,7 +218,7 @@ EffMultipartBlock* GeometryCreateTableGridMultiPart(u32 partCount, u32 rowCount,
 EffMultipartBlock *mdlEffectCreateMultipartStripGeometry(u32 partCount, u32 segmentCount, const u16 *indices, u16 rowWidth, s32 flags);
 EffMultipartBlock *mdlEffectCloneMultipartGeometry(EffMultipartBlock *source);
 void mdlEffectDestroyMultipartGeometry(EffMultipartBlock *block);
-void mdlEffectQueueGeometryBlockAlt();
+void mdlEffectQueueGeometryBlockAlt(EffMultipartBlock *block, u32 slot);
 void mdlEffectSetGeometryTexture(EffMultipartBlock *block, RwTexture *texture);
 void mdlEffectApplyGeometryMatrix(float scale,EffMultipartBlock *block,void *translation,const void *basis);
 void mdlEffectApplyCombinedGeometryMatrix(EffMultipartBlock *block, MdlEffectVectorInstance* translation, const f32 *basis, void *scale);
@@ -457,6 +457,8 @@ extern MdlTypeDispatch gEffRingKinds[4];
 extern u32 gEffectCircleCosBits[];
 extern u32 gEffectCircleSinBits[];
 extern MdlExtendedDispatch gEffFlashQuadKinds[10];
+/* Row zero is empty. The allocator copies A before create clamps the source segment count at +0x8c. Sample
+ * count is segments plus one. Clone takes the instance. */
 extern MdlExtendedDispatch gEffWindKinds[4];
 /* Index list of a two-triangle quad. */
 extern u16 gEffectQuadIndices[6];
@@ -477,6 +479,8 @@ extern void FUN_004c6be0(float *out,float *in,int matrix);
 extern void FUN_004c2f30(void *out,void *left,void *right);
 extern f32 gEffectCapBlendWide;
 extern f32 gEffectJitterAngle;
+/* Two observed presets, not a checked bound. Source A+0x3c selects via instance byte +0x54. Scale the
+ * projected displacement from center by each factor. Zero alpha collapses that entry alone. */
 extern MdlEffectFlareEntry gEffectFlareEntries[][13];
 extern void func_00491630(RpClump *clump);
 // Provisional name: a zero-filled object: the role is read from the one reader
@@ -486,6 +490,8 @@ extern f32 gEffectDegToRad;
  * Slot 0 builds a payload from a spawn record; slot 5 clones another payload. mdlEffectCommitTreeFrame runs
  * slot 2 when frame >= startFrame and child flag 2 is clear. mdlEffectFlushTreeFrame applies the same test at
  * frame - 1 for slot 3. Slot 12, when present, receives the packed product of tree and node tints. */
+/* Create and clone return the new record payload at +8. Non-null hooks can be no-ops. See docs/bindings.md
+ * for individual signatures rather than assuming a common prototype. */
 extern MdlDispatch13 gEffectRecordCallbacks[];
 extern double gMdlEffectPiDoubleA;
 extern double gMdlEffectInvPiDouble;
@@ -630,7 +636,7 @@ typedef struct MdlEffectKindObject {
     u8 pad00[0x28];
     s32 state; /* +0x28 */
     s32 kind; /* +0x2C */
-    u32 payload; /* +0x30 */
+    u32 userData; /* +0x30 */
 } MdlEffectKindObject;
 typedef struct MdlEffectEntryHeader {
     u32 owner; /* +0x00 */
@@ -1120,7 +1126,7 @@ typedef struct MdlEffectKindBlock40 {
     u32 color; /* +0x24 */
     s32 state; /* +0x28 */
     s32 kind; /* +0x2C */
-    u32 userData; /* +0x30. Value returned by the kind-specific setup callback. */
+    u32 userData; /* +0x30. Receives the create or clone result when those hooks run. */
     u8 pad34[4];
     u8 *payload; /* +0x38 */
     u8 pad3C[4];
@@ -1389,16 +1395,16 @@ typedef struct MdlEffectRenderSetting {
 } MdlEffectRenderSetting;
 
 typedef struct MdlEffectSkySetting {
-    u32 alpha;
-    u32 test;
+    u32 atest1;
+    u32 alpha1;
 } MdlEffectSkySetting;
 
 void ParticleDrawBillboards(EffParticleInstance *particle);
 void EffModelDraw(MdlEffectInstance *effect);
 void ObjectParticleDraw(u8 *particle);
 extern MdlEffectRenderSetting gEffectRenderSettings[9];
-/* One row per draw bucket, visited in gEffectSkyBucketOrder: 0, 1, 4, 6, 2, 3, 5. Word 0 (alpha) feeds ATEST_1;
- * word 1 (test) feeds ALPHA_1. Object particles in bucket 0 substitute 0x70003 for word 0. On exit
+/* One row per draw bucket, visited in gEffectSkyBucketOrder: 0, 1, 4, 6, 2, 3, 5. Word 0 (atest1) feeds ATEST_1;
+ * word 1 (alpha1) feeds ALPHA_1. Object particles in bucket 0 substitute 0x70003 for word 0. On exit
  * mdlEffectDrawLayer writes the row-0 pair (0x717fb, 0x44). */
 extern MdlEffectSkySetting gEffectSkySettings[7];
 extern u8 gEffectSkyBucketOrder[7];
@@ -1433,8 +1439,8 @@ void mdlEffectDrawLayer(u32 layer)
     MdlPoolSprite *secondaryItem;
     u32 settingIndex;
     const MdlEffectSkySetting *sky;
-    u32 alpha;
-    u32 test;
+    u32 atest1;
+    u32 alpha1;
 
     for (i = 0; i < 9; i++) {
         const MdlEffectRenderSetting *setting = &gEffectRenderSettings[i];
@@ -1454,13 +1460,13 @@ void mdlEffectDrawLayer(u32 layer)
     for (; index < MDL_EFFECT_BUCKET_COUNT; index++) {
         bucket = gEffectSkyBucketOrder[index];
         sky = &gEffectSkySettings[bucket];
-        alpha = sky->alpha;
-        test = sky->test;
+        atest1 = sky->atest1;
+        alpha1 = sky->alpha1;
         modelHead = &modelRow[bucket];
         model = *modelHead;
         if (model != NULL) {
-            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
             do {
                 EffModelDraw(model);
                 model = model->next;
@@ -1475,12 +1481,12 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &callbackRow[bucket];
             callbackItem = *head;
             if (callbackItem != NULL) {
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 do {
                     if (callbackItem->flags & 2) {
-                        FUN_00474820(callbackItem->callback, 1, test);
-                        FUN_00474820(callbackItem->callback, 2, alpha);
+                        FUN_00474820(callbackItem->callback, 1, alpha1);
+                        FUN_00474820(callbackItem->callback, 2, atest1);
                     }
                     if (callbackItem->flags & 1) {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -1501,9 +1507,9 @@ void mdlEffectDrawLayer(u32 layer)
                     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
                     RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x70003);
                 } else {
-                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                    RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 }
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
                 RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
                 do {
                     if (objectItem->drawFlags & 1) {
@@ -1525,8 +1531,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &particleRow[bucket];
             particleItem = *head;
             if (particleItem != NULL) {
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 do {
                     ParticleDrawBillboards(particleItem);
@@ -1540,8 +1546,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &distortRow[bucket];
             distortItem = *head;
             if (distortItem != NULL) {
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 do {
                     if (distortItem->drawFlags & 1) {
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -1570,8 +1576,8 @@ void mdlEffectDrawLayer(u32 layer)
             void **head = &filterRow[bucket];
             filterItem = *head;
             if (filterItem != NULL) {
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 do {
                     effBlurFilterCopiedDispatch(filterItem);
@@ -1582,8 +1588,8 @@ void mdlEffectDrawLayer(u32 layer)
             head = &secondaryFilterRow[bucket];
             secondaryItem = *head;
             if (secondaryItem != NULL) {
-                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)test);
-                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)alpha);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)alpha1);
+                RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)atest1);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
                 do {
                     effBlurFilterDirectDispatch(secondaryItem);
@@ -2163,7 +2169,7 @@ void mdlEffectAdvanceTrackQuad(MdlEffectTrackInstance *player, MdlEffectTrack *t
         flags = entry->kind;
         if ((flags & MDL_TRACK_SELECT_OUTPUT_MODE_2) != 0) {
             output->mode = 2;
-        } else if ((flags & 4) != 0) {
+        } else if ((flags & MDL_TRACK_SELECT_OUTPUT_MODE_3) != 0) {
             output->mode = 3;
         } else {
             output->mode = 1;
@@ -2510,7 +2516,7 @@ EffGeometryBlock *GeometryCreatePTankBlock(u16 capacity, s32 flags)
         memcpy(EFFECT_PTANK(block->atomic)->constantUV, gEffectPTankConstantUV, sizeof(gEffectPTankConstantUV));
         EFFECT_PTANK(block->atomic)->instanceFlags |= EFF_PTANK_UPDATE_CONSTANT_UV;
     }
-    EFFECT_PTANK(block->atomic)->instanceFlags |= 0x800000;
+    EFFECT_PTANK(block->atomic)->instanceFlags |= EFF_PTANK_UPDATE_ACTIVE_COUNT;
     EFFECT_PTANK(block->atomic)->activeCount = 0;
     return block;
 }
@@ -3527,7 +3533,9 @@ void mdlEffectCommitTreeFrame(void *effect)
     } work;
     s32 frame;
     MdlEffectNode *child;
-    f32 scale; /* never assigned: retail 003252A0 saves $f21 and reads it at 003253A8 without defining it */
+    /* Incoming f21 is saved at 003252B4. The aimed-offset scale path branches at 003253A8 and reads it at
+     * 003253B0 without local assignment. Not a defined C argument. */
+    f32 scale;
     f32 height;
 
     __asm__ volatile(
@@ -5074,7 +5082,7 @@ void ParticleProjectVertices(void *particle, float scale)
             *(u32 *)&materialColor = instance->packedColor;
             material = (RpMaterial *)atomic->geometry->matList.materials[0];
             material->color = materialColor;
-            EFFECT_PTANK(atomic)->instanceFlags |= 0x800000;
+            EFFECT_PTANK(atomic)->instanceFlags |= EFF_PTANK_UPDATE_ACTIVE_COUNT;
             EFFECT_PTANK(atomic)->activeCount = activeCount;
             mdlEffectQueueGeometryBlock(instance->geometry, parameters->tint.opacity.resourceId.half[0]);
         }
@@ -5224,7 +5232,7 @@ void ParticleProjectVertices(void *particle, float scale)
             *(u32 *)&materialColor = instance->packedColor;
             material = (RpMaterial *)atomic->geometry->matList.materials[0];
             material->color = materialColor;
-            EFFECT_PTANK(atomic)->instanceFlags |= 0x800000;
+            EFFECT_PTANK(atomic)->instanceFlags |= EFF_PTANK_UPDATE_ACTIVE_COUNT;
             EFFECT_PTANK(atomic)->activeCount = animatedActiveCount;
             mdlEffectQueueGeometryBlock(instance->geometry, parameters->tint.opacity.resourceId.half[0]);
         }
@@ -11525,7 +11533,8 @@ void mdlEffectUnlockGeometryPair(EffTrackRibbons *ribbons) {
 // FUN_003342C0
 void mdlEffectQueueGeometryPair(EffTrackRibbons *ribbons, int value)
 {
-    mdlEffectQueueGeometryBlockAlt(ribbons->ribbon);
+    /* Retail retains a1 for the ribbon and reloads it for the cap. Both prepend to the same bucket. */
+    mdlEffectQueueGeometryBlockAlt(ribbons->ribbon, value);
     mdlEffectQueueGeometryBlockAlt(ribbons->cap, value);
 }
 
@@ -13189,12 +13198,12 @@ EffThunderInstance *ThunderInstanceCreate(u32 kind, EffThunderParameters *params
 
 
 // FUN_00337B70
-void ThunderCreateFromScript(MdlEffectScript *script)
+EffThunderInstance *ThunderCreateFromScript(MdlEffectScript *script)
 {
     void *value;
 
     value = mdlEffectResolveRelPtrA(script);
-    ThunderInstanceCreate(script->id, value);
+    return ThunderInstanceCreate(script->id, value);
 }
 
 // FUN_00337BB0
@@ -14039,12 +14048,12 @@ MdlEffectVectorInstance *RingCreateInstance(u32 kind, const void *parameters)
 
 
 // FUN_003394F0
-void RingCreateFromScript(MdlEffectScript *script)
+MdlEffectVectorInstance *RingCreateFromScript(MdlEffectScript *script)
 {
     void *value;
 
     value = mdlEffectResolveRelPtrA(script);
-    RingCreateInstance(script->id, value);
+    return RingCreateInstance(script->id, value);
 }
 
 // FUN_00339530
@@ -24535,7 +24544,7 @@ void DistortParticleSetScale(u8 *instance, f32 scale)
 
 /* Build an effect tree without drawing it. The source is a root (state, then node count at +0x80; the child
  * table in 001.BED starts at root +0x90). A loose field EPL starts at its root. Battle cut-in members 3 and 4
- * (epl/S_EFF_01.EPL and epl/S_EFF_02.EPL) are EPL roots too. BED entries pass the file base plus their offset
+ * (epl/S_EFF_01.EPL and epl/S_EFF_02.EPL) are EPL roots too. The scene stores both trees in tail and destroys non-null entries separately from the three Maestro streams. BED entries pass the file base plus their offset
  * to the same builder. */
 // Provisional name: the name equals the Persona 4 twin's (P4 0x004b1130) and its verb is the P4 authors' wording, no P3 string or table names this step, the body shows: Public API: create an effect tree from an effect resource
 // FUN_0034FCD0
@@ -26417,15 +26426,9 @@ void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
 // FUN_00353960
 
 
-void btlEplAllocColorPair(void)
-
-
+void* btlEplAllocColorPair(void)
 {
-
-  RwMalloc(0x20, 0x40000);
-
-  return;
-
+    return RwMalloc(0x20, 0x40000);
 }
 
 // FUN_00353990
@@ -26736,15 +26739,9 @@ void btlEplStepUnitRgbaFade(u8 *effect)
 // FUN_00354B20
 
 
-void btlEplAllocColorValueTarget(void)
-
-
+void* btlEplAllocColorValueTarget(void)
 {
-
-  RwMalloc(0x20, 0x40000);
-
-  return;
-
+    return RwMalloc(0x20, 0x40000);
 }
 
 
@@ -26928,15 +26925,9 @@ void btlEplStepColorValueTargetFade(u8 *effect)
 // FUN_00355670
 
 
-void btlEplAllocColor(void)
-
-
+void* btlEplAllocColor(void)
 {
-
-  RwMalloc(0x10, 0x40000);
-
-  return;
-
+    return RwMalloc(0x10, 0x40000);
 }
 
 
@@ -27318,7 +27309,7 @@ void btlEplUnitApplyMotion(const MdlEffectMotionRequest* request)
         for (; unit != NULL; unit = unit->next) {
             if (btlEplUnitIsSelected(unit, &command->selection) &&
                 (unit->datUnit == NULL || !datCalcIsDead(unit->datUnit, 0))) {
-                unit->animFlags |= 8;
+                unit->animFlags |= BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH;
                 if (!suppress) {
                     if (!command->skipReset)
                         btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
@@ -27791,7 +27782,7 @@ u32 EffBattleCreate(MdlEffectSpawnSource *object)
     if (gBtl != 0) {
         if (gEffKindBlockKinds[kind & 0xffff].create != (code)0) {
             extra = gEffKindBlockKinds[kind & 0xffff].create(relA, argument, relB, extra);
-            ((MdlEffectKindObject *)effect)->payload = extra;
+            ((MdlEffectKindObject *)effect)->userData = extra;
         }
         if (gEffKindBlockKinds[kind & 0xffff].setup != (code)0) {
             gEffKindBlockKinds[kind & 0xffff].setup(effect);
@@ -27943,9 +27934,8 @@ void EffBattleSetScale(u8 *instance, f32 scale) {
 }
 
 
-/* Both entry points forward their incoming argument registers to mdlEffectQueueCallback and
- * are called with zero, one or two arguments (the K&R declarations above), so
- * their definitions sit after the last caller. */
+/* Both forward to mdlEffectQueueCallback. The Alt callers supply both the block and slot; the other entry
+ * point keeps its existing call views. */
 // FUN_00323860
 void mdlEffectQueueGeometryBlock(struct EffGeometryBlock *block, u32 slot) {
     mdlEffectQueueCallback(block, slot);
@@ -27953,6 +27943,6 @@ void mdlEffectQueueGeometryBlock(struct EffGeometryBlock *block, u32 slot) {
 
 // Provisional name: the name describes the body (Queue a geometry block into the current effect draw layer (the copy ...), no P3 string or table names this role
 // FUN_003243D0
-void mdlEffectQueueGeometryBlockAlt(void *block, u32 slot) {
+void mdlEffectQueueGeometryBlockAlt(EffMultipartBlock *block, u32 slot) {
     mdlEffectQueueCallback(block, slot);
 }

@@ -119,6 +119,7 @@ u32 h_campPersonaDispCtlGetTint(KwlnTask *task);
 void h_campPersonaDispCtlSetPersona(KwlnTask *task, u32 personaId, u32 tint);
 
 #include "Event/Fcl/fclTrace.h"
+#include "hsndIds.h"
 
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
@@ -327,7 +328,8 @@ void fclMiscCreateMsgAssistTask(void)
   work->flags |= FCL_ASSIST_DISPATCH_PENDING;
   gFclAssistManager = work;
   FclMiscHandleReset(handle);
-  FUN_00194b20(0, "MsgAssist", 0x18bf, fclMiscUpdateMsgAssistTask, 0, 0);
+  /* MsgAssist uses the global manager, not the incoming task. A hold or error can skip this draw-band task. */
+  FUN_00194b20(0, "MsgAssist", KWLN_PRIO_ETC_DRAW, fclMiscUpdateMsgAssistTask, 0, 0);
 }
 
 
@@ -528,7 +530,7 @@ void fclMiscCancelActiveMessage(void)
 
 {
 
-  H_Snd_StopChannelNow(2,0);
+  H_Snd_StopChannelNow(HSND_CHANNEL_VOICE,0);
   fclMiscCloseActiveHandle();
 
 
@@ -1428,7 +1430,7 @@ void psStatusDrawHighCombine(FclMiscScreenWork *work)
         fclMiscDrawStatusKindLabels(work);
         psStatusDrawSprite(0xc1, 8, 0.0f, work->drawAlpha | -0x100, 0x14, 0, 0, 0.0f, 1.0f, 1.0f, work->spriteA);
         break;
-    case 2:
+    case PS_LABEL_MODE_COMBINE_CONFIRM:
         fclMiscDrawStatusKindLabels(work);
         psStatusDrawTabStrip(work);
         fclMiscDrawSocialLinkBonus(work);
@@ -1487,7 +1489,7 @@ void psStatusDrawHighBook(FclMiscScreenWork *work)
     CampVec2 position;
 
     switch (work->labelMode) {
-    case 3:
+    case PS_LABEL_MODE_BOOK_DETAIL:
         if (work->index == 1) {
             fclMiscDrawStatusBackdrop(work);
             FCL_MISC_DRAW_STATUS_PREVIEW(work, h_campStatusDrawPersonaCard, position);
@@ -1501,7 +1503,7 @@ void psStatusDrawHighBook(FclMiscScreenWork *work)
                                  0x32, 0x34, 0x36);
         }
         break;
-    case 4:
+    case PS_LABEL_MODE_BOOK_REGISTER:
         /* Retail draws the comparison panel on both paths (003CC2F8–003CCBFC). */
         if (work->index == 1) {
             fclMiscDrawStatusBackdrop(work);

@@ -369,19 +369,19 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->phase = 0x13;
         }
         break;
-    case 11:
+    case EVT_HIRU_ALT_NPC_INVITE:
         value = evtCustomEventHiruSasoiMessageIndex(0, work->record.comuId);
         evtMessageWindowRequest(window, value, -1, -1);
         MT_Scene_ChangeResMotionById(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
         MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
         work->phase = 12;
         break;
-    case 12:
+    case EVT_HIRU_ALT_NPC_WAIT_INVITE:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 13;
         }
         break;
-    case 13:
+    case EVT_HIRU_ALT_NPC_ASK:
         evtMessageWindowRequest(window, 0, 1, -1);
         condition = datGetPhysicalCondition(PC_HERO);
         if (condition != PHYSICAL_CONDITION_SICK && condition != PHYSICAL_CONDITION_SLIGHTLY_SICK) {
@@ -389,7 +389,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         work->phase = 14;
         break;
-    case 14:
+    case EVT_HIRU_ALT_NPC_WAIT_ANSWER:
         if (evtMessageWindowIsDone(window) == 1) {
             s32 chance;
 
@@ -405,7 +405,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->phase = 15;
         }
         break;
-    case 15:
+    case EVT_HIRU_ALT_NPC_REPLY:
         switch (work->answer) {
         case 0:
             work->accepted = 1;
@@ -416,14 +416,14 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 1:
-            value = evtCustomEventHiruSasoiMessageIndex(2, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(EVT_HIRU_SET_ANSWER_1, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             break;
         case 2:
-            value = evtCustomEventHiruSasoiMessageIndex(3, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(EVT_HIRU_SET_ANSWER_2, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 0, 0, 1, 0, 1.0f);
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 6, 0, 0, 0, 1.0f);
@@ -433,7 +433,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         evtMessageWindowRequest(window, value, -1, -1);
         work->phase = 16;
         break;
-    case 16:
+    case EVT_HIRU_ALT_NPC_WAIT_REPLY:
         if (evtMessageWindowIsDone(window) == 1) {
             if (work->followUp == 1) {
                 work->phase = 17;
@@ -442,11 +442,11 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             }
         }
         break;
-    case 17:
+    case EVT_HIRU_ALT_NPC_FOLLOW_UP:
         evtMessageWindowRequest(window, 3, -1, -1);
         work->phase = 18;
         break;
-    case 18:
+    case EVT_HIRU_ALT_NPC_WAIT_FOLLOW_UP:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 19;
         }
@@ -497,35 +497,35 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         work->phase = 10;
         break;
-    case 27:
+    case EVT_HIRU_ALT_HERO_ADVANCE:
         work->phase = 28;
         break;
-    case 28:
+    case EVT_HIRU_ALT_HERO_ALERT:
         work->phase = 29;
         MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 14, 0, 0, 0, 1.0f);
         MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
         MT_Scene_SetModelIconById(work->heroResourceId, 0x11);
         mtMiscPlayEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
         break;
-    case 29:
+    case EVT_HIRU_ALT_HERO_PREAMBLE:
         evtMessageWindowRequest(window, 2, -1, -1);
         work->phase = 30;
         break;
-    case 30:
+    case EVT_HIRU_ALT_HERO_WAIT_PREAMBLE:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 31;
         }
         break;
-    case 31:
+    case EVT_HIRU_ALT_HERO_INVITE:
         evtMessageWindowRequest(window, evtCustomEventHiruSasoiMessageIndex(0, work->record.comuId), -1, -1);
         work->phase = 32;
         break;
-    case 32:
+    case EVT_HIRU_ALT_HERO_WAIT_INVITE:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 33;
         }
         break;
-    case 33:
+    case EVT_HIRU_ALT_HERO_ASK:
         evtMessageWindowRequest(window, 0, 1, -1);
         condition = datGetPhysicalCondition(PC_HERO);
         if (condition != PHYSICAL_CONDITION_SICK && condition != PHYSICAL_CONDITION_SLIGHTLY_SICK) {
@@ -533,7 +533,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         }
         work->phase = 34;
         break;
-    case 34:
+    case EVT_HIRU_ALT_HERO_WAIT_ANSWER:
         if (evtMessageWindowIsDone(window) == 1) {
             s32 chance;
 
@@ -549,7 +549,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             work->phase = 35;
         }
         break;
-    case 35:
+    case EVT_HIRU_ALT_HERO_REPLY:
         switch (work->answer) {
         case 0:
             work->accepted = 1;
@@ -558,12 +558,12 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 1:
-            value = evtCustomEventHiruSasoiMessageIndex(2, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(EVT_HIRU_SET_ANSWER_1, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
         case 2:
-            value = evtCustomEventHiruSasoiMessageIndex(3, work->record.comuId);
+            value = evtCustomEventHiruSasoiMessageIndex(EVT_HIRU_SET_ANSWER_2, work->record.comuId);
             MT_Scene_ChangeResMotionById(work->heroResourceId, 0, 5, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->heroResourceId, 0, 13, 0, 1, 0, 1.0f);
             break;
@@ -571,7 +571,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
         evtMessageWindowRequest(window, value, -1, -1);
         work->phase = 36;
         break;
-    case 36:
+    case EVT_HIRU_ALT_HERO_WAIT_REPLY:
         if (evtMessageWindowIsDone(window) == 1) {
             if (work->followUp != 0) {
                 work->phase = 37;
@@ -580,16 +580,16 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             }
         }
         break;
-    case 37:
+    case EVT_HIRU_ALT_HERO_FOLLOW_UP:
         evtMessageWindowRequest(window, 3, -1, -1);
         work->phase = 38;
         break;
-    case 38:
+    case EVT_HIRU_ALT_HERO_WAIT_FOLLOW_UP:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 39;
         }
         break;
-    case 39:
+    case EVT_HIRU_ALT_HERO_NEXT:
         work->phase = 3;
         work->index = work->index + 1;
         break;
@@ -797,7 +797,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             if (work->amount <= 0) {
                 return KWLNTASK_STOP;
             }
-            datSetFlagOn(0x98b);
+            datSetFlagOn(FLG_PARAM_UD_STAT_UPDATE);
         }
         switch (work->stat) {
         case EVT_PARAMUD_STAT_ACADEMICS:
@@ -919,7 +919,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
             work->phase = 8;
         }
         break;
-    case 6:
+    case EVT_PARAM_UD_SHOW_STAT_MESSAGE:
         switch (work->stat) {
         case EVT_PARAMUD_STAT_ACADEMICS:
             evtMessageWindowRequest(window, 3, -1, -1);
@@ -945,7 +945,7 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         }
         work->phase = 7;
         break;
-    case 7:
+    case EVT_PARAM_UD_WAIT_STAT_MESSAGE:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 8;
         }
@@ -1100,7 +1100,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     break;
   }
-  case 2:
+  case EVT_HAN_DENWA_ADVANCE:
     work->phase = 3;
     break;
   case EVT_HAN_DENWA_START_CALL: {
@@ -1241,7 +1241,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->phase = 0x13;
     }
     break;
-  case 17: {
+  case EVT_HAN_DENWA_ASK_LIST_PERSONAS: {
     s8 arcana;
 
     arcana = datGetSocialLinkArcana((s16)work->socialLink);
@@ -1250,7 +1250,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     work->phase = 0x12;
     break;
   }
-  case 18:
+  case EVT_HAN_DENWA_CHECK_LIST_PERSONAS:
     if (evtMessageWindowIsDone(window) == 1) {
       if (evtMessageWindowGetResult(window) == 0) {
         work->skillIndex = 0;
@@ -1293,7 +1293,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     nmMesWindowUpdateCurrentAndRelease();
     break;
-  case 21: {
+  case EVT_HAN_DENWA_END_PERSONAS: {
     const char* text;
 
     if (datGetSocialLinkLevel((s16)work->socialLink) == SOCIAL_LINK_MAX_LEVEL) {
@@ -1306,7 +1306,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     work->phase = 0x16;
     break;
   }
-  case 22:
+  case EVT_HAN_DENWA_WAIT_PERSONAS_END:
     if (evtMessageWindowIsDone(window) == 1) {
       work->phase = 8;
     }
@@ -1388,7 +1388,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     nmMesWindowUpdateCurrentAndRelease();
     break;
-  case 29: {
+  case EVT_HAN_DENWA_END_ORIGINAL_PERSONAS: {
     const char* text;
 
     if (datGetSocialLinkLevel(work->activeLink) == SOCIAL_LINK_MAX_LEVEL) {
@@ -1401,7 +1401,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     work->phase = 0x1e;
     break;
   }
-  case 30:
+  case EVT_HAN_DENWA_WAIT_ORIGINAL_END:
     if (evtMessageWindowIsDone(window) == 1) {
       work->phase = 0x17;
     }
@@ -1524,7 +1524,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         break;
     case EVT_UWAKI_NEXT_LINK:
         if (work->index < work->count) {
-            datClearFlag(0xa18);
+            datClearFlag(FLG_UWAKI_LINK_PENDING);
             work->link = work->links[work->index];
             work->model = mdlCreateAndResolvePath(MODEL_TYPE_NPC, comuDataGetLinkResourceId(work->link), 0);
             work->index++;
@@ -1557,35 +1557,35 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
             work->phase = 5;
         }
         break;
-    case 5:
+    case EVT_UWAKI_SHOW_INTRO:
         evtMessageWindowRequest(window, (work->link - 6) * 20 + mtMiscRandomRange(3) + 3, -1, -1);
         work->phase = 6;
         break;
-    case 6:
+    case EVT_UWAKI_WAIT_INTRO:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 7;
         }
         break;
-    case 7:
+    case EVT_UWAKI_ASK_RESPONSE:
         evtMessageWindowRequest(window, 0, (work->link - 6) * 20 + 6, -1);
         work->phase = 8;
         break;
-    case 8:
+    case EVT_UWAKI_WAIT_RESPONSE:
         if (evtMessageWindowIsDone(window) == 1) {
             MT_Scene_ChangeResMotionById(work->resourceId, 0, 3, 0, 0, 0, 1.0f);
             MT_Scene_QueueResMotionById(work->resourceId, 0, 0, 0, 1, 0, 1.0f);
             work->phase = 9;
         }
         break;
-    case 9:
+    case EVT_UWAKI_SHOW_REPLY:
         level = evtMessageWindowGetResult(window) * 4 + 4;
         line = level + mtMiscRandomRange(4);
         evtMessageWindowRequest(window, line + (work->link - 6) * 20 + 3, -1, -1);
         work->phase = 10;
         break;
-    case 10:
+    case EVT_UWAKI_CHECK_REVERSE:
         if (evtMessageWindowIsDone(window) == 1) {
-            if (datIsFlagSet(0xa18) == 1) {
+            if (datIsFlagSet(FLG_UWAKI_LINK_PENDING) == 1) {
                 work->phase = 11;
             } else {
                 work->phase = 13;
@@ -1611,7 +1611,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
         break;
     case EVT_UWAKI_WAIT_RETURN:
         if (MT_Scene_IsResMoving(work->npc) == 0) {
-            if (datIsFlagSet(0xa18) == 1) {
+            if (datIsFlagSet(FLG_UWAKI_LINK_PENDING) == 1) {
                 datSetSocialLinkPendingFlag(work->link, 1);
             }
             MT_Scene_DestroyRes(work->npc);
@@ -2290,11 +2290,11 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
       work->fade = work->fade + -8;
     }
     break;
-  case 6:
+  case EVT_GAME_OVER_ASK_MESSAGE:
     evtMessageWindowRequest(window, 0, 1, -1);
     work->phase = 7;
     break;
-  case 7:
+  case EVT_GAME_OVER_READ_MESSAGE_CHOICE:
     if (evtMessageWindowIsDone(window) == 1) {
       if (evtMessageWindowGetResult(window) == 0) {
         datClearFlag(FLG_EVENT_GAMEOVER_CHOICE);
@@ -2551,7 +2551,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         }
         nmMesWindowUpdateCurrentAndRelease();
         break;
-    case 4: {
+    case EVT_PERUKOE_SHOW_END: {
         const char* text;
         if (datGetSocialLinkLevel(work->socialLink) == SOCIAL_LINK_MAX_LEVEL) {
             text = sPersonaVoiceFinished;
@@ -2563,7 +2563,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
         work->phase = 5;
         break;
     }
-    case 5:
+    case EVT_PERUKOE_WAIT_END:
         if (evtMessageWindowIsDone(window) == 1) {
             work->phase = 6;
         }

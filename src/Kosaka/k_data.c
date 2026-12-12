@@ -364,9 +364,9 @@ u32 K_Data_InstallPackData(HCdvd* request)
     return false;
 }
 
-/* Returns the field pack record that applies today: walks the records from the last to the first, each dated (month, day, time of day) and valid
- * until the next record's date (the last one until 3/31 08:00), takes the first whose date range holds today (clndIsDateInRange, with the time of
- * day deciding on the boundary days) and whose flag is -1 or set; NULL when the field has no pack records or none applies. */
+/* Search backwards with the initial end at 3/31, slot 8. On a boundary day skip times strictly before start
+ * or after end. Both skips preserve the current end. A failed date or flag check replaces it with this
+ * record. Take the first passing record, or return null. */
 // FUN_001b83f0
 FldPackRecord* K_Data_FindCurrentPackRecord(void)
 {
@@ -384,7 +384,7 @@ FldPackRecord* K_Data_FindCurrentPackRecord(void)
     record += K_Field_Get()->packCount - 1;
     lastMonth = 3;
     lastDay = 0x1f;
-    lastTime = 8;
+    lastTime = CALENDAR_TIME_DARK_HOUR;
     for (i = 0; i < K_Field_Get()->packCount; i++, record--)
     {
         if (clndIsDateInRange(record->month, record->day, lastMonth, lastDay) == 1)
@@ -668,6 +668,8 @@ void K_Data_LoadComuTable(void)
 }
 #pragma pop
 
+/* Retail publishes memory at 0x7ce23c and size at 0x7ce238. The Talk B reader calls the same words
+ * gFldObjScrMemory and gFldObjScrSize; the C declarations alone do not express the alias. */
 // FUN_001b8c40
 void K_Data_LoadNpcComuScript(void)
 {

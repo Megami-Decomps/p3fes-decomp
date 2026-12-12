@@ -14,7 +14,8 @@ typedef enum BpcEntryFlag
     BPC_ENTRY_EXITING = 0x20,
     BPC_ENTRY_PROJECTION_FAILED = 0x40,
     BPC_ENTRY_UNANALYZED = 0x80,
-    BPC_ENTRY_SINGLE_SELECTED = 0x400
+    BPC_ENTRY_SINGLE_SELECTED = 0x400,
+    BPC_ENTRY_SELECT_ANIM = 0x200, // Provisional name: Select timer has a dedicated setter but is not visible in sampled entry writes.
 } BpcEntryFlag;
 
 typedef enum BpcFlag
@@ -25,6 +26,8 @@ typedef enum BpcFlag
     BPC_FLAG_THIRD_EYE = 0x8,
     BPC_FLAG_EXITING = 0x20,
     BPC_FLAG_DRAW_STARTED = 0x100,
+    BPC_FLAG_CURSOR_MOVED = 0x10, // Provisional name: Previous-cursor branch is clear but no observed bit-4 transition in the field traces.
+    BPC_FLAG_HIDE_DESCRIPTION = 0x80, // Provisional name: Exact banner scope and one-frame suppression need observation.
 } BpcFlag;
 
 #define BPC_MODIFIER_DOWN_ICON 2

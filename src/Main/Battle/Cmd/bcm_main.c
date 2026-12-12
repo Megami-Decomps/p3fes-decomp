@@ -581,7 +581,7 @@ void bcmUpdate(void)
                 bcmFinishPanelTransition();
                 refresh |= BCM_REFRESH_WHEEL;
             } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
-                if (!(work->rows[work->rowList.selected].flags & 1)) {
+                if (!(work->rows[work->rowList.selected].flags & BCM_SKILL_ROW_UNUSABLE)) {
                     bcmConfirmSkill();
                 }
             } else {
@@ -699,7 +699,7 @@ void bcmUpdate(void)
             if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) {
                 selected = work->operationList.selected;
                 action = &work->operationRows[selected];
-                if (!(action->flags & 2)) {
+                if (!(action->flags & BCM_ACTION_ROW_ORGIA_LOCKED)) {
                     switch (action->type) {
                     case BCM_ROW_ALL_MEMBERS:
                     case BCM_ROW_MEMBER:
@@ -1453,7 +1453,7 @@ void bcmCreateSkillList(void)
         p->rows[0].flags |= BCM_SKILL_ROW_FUSION_SPELL;
         if (datCalcGetSkillUsability(misc->datUnit, p->rows[0].id))
         {
-            p->rows[0].flags |= 1;
+            p->rows[0].flags |= BCM_SKILL_ROW_UNUSABLE;
         }
         out++;
     }
@@ -1468,7 +1468,7 @@ void bcmCreateSkillList(void)
         if (datCalcGetSkillUsability(misc->datUnit,
                           p->rows[out].id))
         {
-            p->rows[out].flags |= 1;
+            p->rows[out].flags |= BCM_SKILL_ROW_UNUSABLE;
         }
         out++;
     }
@@ -1548,9 +1548,9 @@ void bcmCreateSkillList(void)
         u16* skill;
         row = rowBase + i;
         row->flags = 0;
-        if (p->rows[i].flags & 1)
+        if (p->rows[i].flags & BCM_SKILL_ROW_UNUSABLE)
         {
-            row->flags |= 1;
+            row->flags |= BCM_SKILL_ROW_UNUSABLE;
         }
         if (p->rows[i].flags & BCM_SKILL_ROW_FUSION_SPELL)
         {
@@ -1651,9 +1651,9 @@ void bcmUpdateSkillListPanel(void)
         row->flags = 0;
         handle = &work->rowHandles[i];
         row->label = *handle;
-        if (bcmListRow(work, i + work->rowList.scroll)->flags & 1)
+        if (bcmListRow(work, i + work->rowList.scroll)->flags & BCM_SKILL_ROW_UNUSABLE)
         {
-            row->flags |= 1;
+            row->flags |= BCM_SKILL_ROW_UNUSABLE;
         }
         if (bcmListRow(work, i + work->rowList.scroll)->flags & BCM_SKILL_ROW_FUSION_SPELL)
         {
@@ -1709,8 +1709,8 @@ void bcmConfirmSkill(void)
     output = &work->panel.single.a;
     output->flags = 0;
     output->label = work->rowHandles[4];
-    if (work->rows[work->rowList.selected].flags & 1)
-        output->flags |= 1;
+    if (work->rows[work->rowList.selected].flags & BCM_SKILL_ROW_UNUSABLE)
+        output->flags |= BCM_SKILL_ROW_UNUSABLE;
     if (work->rows[work->rowList.selected].flags & BCM_SKILL_ROW_FUSION_SPELL)
         output->flags |= BCM_SKILL_ROW_FUSION_SPELL;
     switch (gBtlSkillTable[(u16)work->rows[work->rowList.selected].id].costType)
@@ -2486,7 +2486,7 @@ void bcmBuildOperationRows(void)
         row->id = partyIds[j];
         row->value = tactics[j];
         if (tactics[j] == AI_TACTIC_ORGIA_MODE)
-            row->flags |= 2;
+            row->flags |= BCM_ACTION_ROW_ORGIA_LOCKED;
         rowCount++;
     }
     work->flags &= ~BCM_FLAG_ANALYZE_MESSAGE;
@@ -2645,7 +2645,7 @@ void bcmCreateOperationList(void)
             default:
                 break;
         }
-        if ((action->flags & 2) != 0)
+        if ((action->flags & BCM_ACTION_ROW_ORGIA_LOCKED) != 0)
             row->selected = 1;
     }
     count = work->operationShown;
@@ -2906,7 +2906,7 @@ void bcmUpdateOperationListPanel(void)
                 row->description = work->operationLabels[j].second;
                 break;
         }
-        if ((action->flags & 2) != 0)
+        if ((action->flags & BCM_ACTION_ROW_ORGIA_LOCKED) != 0)
             row->selected = 1;
     }
     work->panel.recordCount = work->operationShown;
@@ -3109,7 +3109,7 @@ u32 bcmIsSkillUsableInBattle(u32 id)
 {
     BtlSkillData* record;
 
-    if ((u16)id >= 0x1d0)
+    if ((u16)id >= SKILL_ACTIVE_COUNT)
     {
         return 0;
     }
@@ -3395,7 +3395,7 @@ void bcmReturnToOperationList(void)
                 row->description = work->operationLabels[j].second;
                 break;
         }
-        if ((action->flags & 2) != 0)
+        if ((action->flags & BCM_ACTION_ROW_ORGIA_LOCKED) != 0)
             row->selected = 1;
     }
     work->panel.recordCount = work->operationShown;
@@ -3538,7 +3538,7 @@ void bcmConfirmTactic(void)
             for (i = 0; i < work->operationTotal; i++)
             {
                 row = &work->operationRows[i];
-                if ((row->flags & 2) == 0)
+                if ((row->flags & BCM_ACTION_ROW_ORGIA_LOCKED) == 0)
                 {
                     switch (row->type)
                     {
@@ -3596,7 +3596,7 @@ void bcmConfirmTacticTarget(void)
         for (i = 0; i < work->operationTotal; i++)
         {
             row = &work->operationRows[i];
-            if ((row->flags & 2) == 0)
+            if ((row->flags & BCM_ACTION_ROW_ORGIA_LOCKED) == 0)
             {
                 switch (row->type)
                 {

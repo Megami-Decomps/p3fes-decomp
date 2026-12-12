@@ -12,19 +12,19 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x00692d40 · 0x592dc0 | [`gBtlResDescs`](../src/Battle/battle.c#L82) | 8 × 168<br>[`const BtlResDesc[]`](../src/Battle/battle.c#L73) | [`btlLoadResourceDescs`](../src/Battle/battle.c#L807) |
-| 0x0069aa90 · 0x59ab10 | [`gDatFormulaTableNormal`](../include/Main/Battle/Data/datScript.h#L75) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L98) |
-| 0x0069aae0 · 0x59ab60 | [`gDatFormulaTableEasy`](../include/Main/Battle/Data/datScript.h#L76) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L88) |
-| 0x0069ab30 · 0x59abb0 | [`gDatFormulaTableHard`](../include/Main/Battle/Data/datScript.h#L77) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L93) |
-| 0x006971b0 · 0x597230 | [`gBtlAiConditionTable`](../include/Battle/btlAIScript.h#L17) | 72 × 12<br>[`BtlAiConditionEntry[72]`](../include/Battle/btlAIScript.h#L11) | [`btlAICommandPickTableAction`](../src/Battle/btlAIScript.c#L607) |
-| 0x006975e0 · 0x597660 | [`gBtlAiPickTable`](../include/Battle/btlAIPickTable.h#L17) | 37 × 8<br>[`BtlAiPickEntry[]`](../include/Battle/btlAIPickTable.h#L10) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L757) |
-| 0x00696fa0 · 0x597020 | [`gBtlAiCandidateRankWeights`](../src/Battle/btlAICommand.c#L104) | 16 × 1<br>`u8[]` | [`btlAICommandPickAi`](../src/Battle/btlAICommand.c#L836) |
-| 0x00696fb0 · 0x597030 | [`gBtlAiInjuryRankWeights`](../src/Battle/btlAIScript.c#L87) | 5 × 4<br>`s32[]` | [`btlAICommandPickTargetByInjury`](../src/Battle/btlAIScript.c#L467) |
-| 0x007cc740 · 0x6cc7c0 | [`gBtlAiDefaultCommand`](../src/Battle/btlAIScript.c#L89) | 1 × 8<br>Weight 100; attack `0x8000`; packed target `0` at `+4`.<br>[`BtlAiWeightedCommand`](../include/Battle/btlAction.h#L225) | [`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L660) |
+| 0x00692d40 · 0x592dc0 | [`gBtlResDescs`](../src/Battle/battle.c#L84) | 8 × 168<br>[`const BtlResDesc[]`](../src/Battle/battle.c#L73) | [`btlLoadResourceDescs`](../src/Battle/battle.c#L811) |
+| 0x0069aa90 · 0x59ab10 | [`gDatFormulaTableNormal`](../include/Main/Battle/Data/datScript.h#L76) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L101) |
+| 0x0069aae0 · 0x59ab60 | [`gDatFormulaTableEasy`](../include/Main/Battle/Data/datScript.h#L77) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L91) |
+| 0x0069ab30 · 0x59abb0 | [`gDatFormulaTableHard`](../include/Main/Battle/Data/datScript.h#L78) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L96) |
+| 0x006971b0 · 0x597230 | [`gBtlAiConditionTable`](../include/Battle/btlAIScript.h#L17) | 72 × 12<br>[`BtlAiConditionEntry[72]`](../include/Battle/btlAIScript.h#L11) | [`btlAICommandPickTableAction`](../src/Battle/btlAIScript.c#L604) |
+| 0x006975e0 · 0x597660 | [`gBtlAiPickTable`](../include/Battle/btlAIPickTable.h#L17) | 37 × 8<br>[`BtlAiPickEntry[]`](../include/Battle/btlAIPickTable.h#L10) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L754) |
+| 0x00696fa0 · 0x597020 | [`gBtlAiCandidateRankWeights`](../src/Battle/btlAICommand.c#L102) | 16 × 1<br>`u8[]` | [`btlAICommandPickAi`](../src/Battle/btlAICommand.c#L836) |
+| 0x00696fb0 · 0x597030 | [`gBtlAiInjuryRankWeights`](../src/Battle/btlAIScript.c#L87) | 5 × 4<br>`s32[]` | [`btlAICommandPickTargetByInjury`](../src/Battle/btlAIScript.c#L464) |
+| 0x007cc740 · 0x6cc7c0 | [`gBtlAiDefaultCommand`](../src/Battle/btlAIScript.c#L89) | 1 × 8<br>Weight 100; attack `0x8000`; packed target `0` at `+4`.<br>[`BtlAiWeightedCommand`](../include/Battle/btlAction.h#L237) | [`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L657) |
 | 0x00697730 · 0x5977b0 | [`sBtlCharmChoices`](../src/Battle/btlTarget.c#L560) | 4 × 40<br>[`const BtlStatusChoice[4][5]`](../src/Battle/btlTarget.c#L555) | [`btlTargetPickBadStatusCommand`](../src/Battle/btlTarget.c#L598) |
 | 0x006977d0 · 0x597850 | [`sBtlFearChoices`](../src/Battle/btlTarget.c#L561) | 2 × 40<br>[`const BtlStatusChoice[2][5]`](../src/Battle/btlTarget.c#L555) | [`btlTargetPickBadStatusCommand`](../src/Battle/btlTarget.c#L608) |
-| 0x007cc528 · 0x6cc5a8 | [`gBtlDefaultAttackTimings`](../src/Battle/btlAction.c#L2841) | 2 × 4<br>[`BtlAttackTiming[2]`](../include/Battle/btlAction.h#L32) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2975) |
-| 0x007b92b0 · 0x6b9330 | [`gScrCmdTable`](../include/Script/scrCommonCommand.h#L94) stub | 502 × 8<br>`ScrCommand[502]` | [`CodeFunc_Comm`](../src/Script/scrTraceCode.c#L331) |
+| 0x007cc528 · 0x6cc5a8 | [`gBtlDefaultAttackTimings`](../src/Battle/btlAction.c#L2842) | 2 × 4<br>[`BtlAttackTiming[2]`](../include/Battle/btlAction.h#L39) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2976) |
+| 0x007b92b0 · 0x6b9330 | [`gScrCmdTable`](../include/Script/scrCommonCommand.h#L95) stub | 502 × 8<br>`ScrCommand[502]` | [`CodeFunc_Comm`](../src/Script/scrTraceCode.c#L331) |
 | 0x005dc1e0 · 0x4dc260 | [`gPcLevelStats`](../include/Main/g_data.h#L266) | 99 × 44<br>[`const DatPcLevelStat[99][11]`](../include/Main/g_data.h#L259) | [`datGetBaseMaxHp`](../src/Main/g_data.c#L1047) |
 | 0x005e3c20 · 0x4e3ca0 | [`gPcDefaultItemSlots`](../src/datCalendar.c#L182) | 9 × 48<br>[`const DatPcEquipPair[9][12]`](../include/Main/g_data.h#L91) | [`datScrCmd_RESET_PARTY_ITEM_SLOTS`](../src/datCalendar.c#L1477) |
 | 0x005e3b60 · 0x4e3be0 | [`gNumOfDaysInMonths`](../src/datCalendar.c#L82) | 12 × 2<br>`s16[12]` | [`h_campSystemUpdateMenuDrawTask`](../src/Camp/_h_camp_system.c#L1119) |
@@ -35,59 +35,59 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x007cc510 · 0x6cc590 | [`sUID`](../src/Battle/battle.c#L48) | 1 × 8 | [`btlGetUID`](../src/Battle/battle.c#L104) |
-| 0x007cc518 · 0x6cc598 | [`sCurrCharResId`](../src/Battle/battle.c#L49) | 1 × 2 | [`btlFindFreeCharResId`](../src/Battle/battle.c#L119) |
-| 0x007cc530 · 0x6cc5b0 | [`sNextId`](../src/Battle/btlAction.c#L270) | 1 × 4 | [`btlActionCreate`](../src/Battle/btlAction.c#L7481) |
+| 0x007cc510 · 0x6cc590 | [`sUID`](../src/Battle/battle.c#L48) | 1 × 8 | [`btlGetUID`](../src/Battle/battle.c#L106) |
+| 0x007cc518 · 0x6cc598 | [`sCurrCharResId`](../src/Battle/battle.c#L49) | 1 × 2 | [`btlFindFreeCharResId`](../src/Battle/battle.c#L121) |
+| 0x007cc530 · 0x6cc5b0 | [`sNextId`](../src/Battle/btlAction.c#L269) | 1 × 4 | [`btlActionCreate`](../src/Battle/btlAction.c#L7494) |
 | 0x007cc51c · 0x6cc59c | [`sNextId`](../src/Battle/btlUnit.c#L76) | 1 × 4 | [`btlUnitCreate`](../src/Battle/btlUnit.c#L4148) |
 | 0x007cad7c · 0x6cadfc | [`sBtlUnitLookAtBlendRot`](../src/Battle/btlUnit.c#L78) | 1 × 4 | [`btlUnitUpdateLookAtDeactivatePacket`](../src/Battle/btlUnit.c#L4935) |
 | 0x007cb080 · 0x6cb100 | [`sBtlUnitLookAtBlend`](../src/Battle/btlUnit.c#L79) | 1 × 4 | [`btlUnitUpdateLookAtPacket`](../src/Battle/btlUnit.c#L4615) |
 | 0x007cae10 · 0x6cae90 | [`sBtlUnitNullifyScale`](../src/Battle/btlUnit.c#L80) | 1 × 4 | [`btlUnitUpdateResNullifiedAnimPacket`](../src/Battle/btlUnit.c#L2592) |
 | 0x007cd758 · 0x6cd7d8 | [`sFclCombineAssertFormat`](../src/Event/Fcl/fclCombine.c#L38) | 8 × 1 | [`fclCombineRootListStart`](../src/Event/Fcl/fclCombine.c#L445) |
-| 0x007cd76c · 0x6cd7ec | [`sFclFusionExpFormat`](../src/Event/Fcl/fclCombine.c#L55) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1036) |
-| 0x007cd750 · 0x6cd7d0 | [`sFclFusionNameFormat`](../src/Event/Fcl/fclCombine.c#L56) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1222) |
-| 0x007cd768 · 0x6cd7e8 | [`sFclLevelUpShade`](../src/Event/Fcl/fclCombine.c#L57) | 1 × 4 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1107) |
-| 0x006a4250 · 0x5a42d0 | [`sFclMiscAssistAxis`](../src/Event/Fcl/fclMisc.c#L133) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1929) |
-| 0x006a4260 · 0x5a42e0 | [`sFclMiscUnitScale`](../src/Event/Fcl/fclMisc.c#L134) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1932) |
-| 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26606) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26703) |
+| 0x007cd76c · 0x6cd7ec | [`sFclFusionExpFormat`](../src/Event/Fcl/fclCombine.c#L55) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1043) |
+| 0x007cd750 · 0x6cd7d0 | [`sFclFusionNameFormat`](../src/Event/Fcl/fclCombine.c#L56) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1231) |
+| 0x007cd768 · 0x6cd7e8 | [`sFclLevelUpShade`](../src/Event/Fcl/fclCombine.c#L57) | 1 × 4 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1114) |
+| 0x006a4250 · 0x5a42d0 | [`sFclMiscAssistAxis`](../src/Event/Fcl/fclMisc.c#L134) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1931) |
+| 0x006a4260 · 0x5a42e0 | [`sFclMiscUnitScale`](../src/Event/Fcl/fclMisc.c#L135) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1934) |
+| 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26609) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26706) |
 | 0x007cadd4 · 0x6cae54 | [`gFrameDuration`](../src/Graphics/Model/mdlManager.c#L31) | 1 × 4 | [`mdlAnimSlotLoopCallback`](../src/Graphics/Model/mdlManager.c#L1059) |
 | 0x0069ab88 · 0x59ac08 | [`sMdlShadowLightAxis`](../src/Graphics/Model/mdlManager.c#L1984) | 1 × 12 | [`mdlDrawPlanarShadow`](../src/Graphics/Model/mdlManager.c#L2127) |
 | 0x0069cec8 · 0x59cf48 | [`sSphereRotAxis`](../src/Graphics/primitive.c#L46) | 1 × 12 | [`primSphereLine3D`](../src/Graphics/primitive.c#L501) |
 | 0x007caf00 · 0x6caf80 | [`g18deg`](../src/Kernel/Kwln/kwln.c#L79) | 1 × 4 | [`primCircleLine3D`](../src/Graphics/primitive.c#L456) |
 | 0x007caea8 · 0x6caf28 | [`gRadToDegFactor`](../src/Kernel/Kwln/kwln.c#L80) | 1 × 4 | [`K_View_GetFov`](../src/Kosaka/k_lbox.c#L373) |
 | 0x007cae58 · 0x6caed8 | [`gPI`](../src/Kernel/Kwln/kwln.c#L81) | 1 × 4 | [`fclShopBgDrawAccessoryBeadedRing`](../src/Event/Fcl/fclDrawSprite.c#L867) |
-| 0x007cadd0 · 0x6cae50 | [`gFloat0p7`](../src/Kernel/Kwln/kwln.c#L82) | 1 × 4 | [`btlActionInitStateChangeFormation`](../src/Battle/btlAction.c#L1412) |
+| 0x007cadd0 · 0x6cae50 | [`gFloat0p7`](../src/Kernel/Kwln/kwln.c#L82) | 1 × 4 | [`btlActionInitStateChangeFormation`](../src/Battle/btlAction.c#L1411) |
 | 0x007cad1c · 0x6cad9c | [`gAspectRatio`](../src/Kernel/Kwln/kwln.c#L84) | 1 × 4 | [`kwlnInitRenderer`](../src/Kernel/Kwln/kwln.c#L949) |
-| 0x005e46c0 · 0x4e4740 | [`sMemcardIconBgColor`](../src/Kernel/h_memcard.c#L61) | 4 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L701) |
-| 0x005e4700 · 0x4e4780 | [`sMemcardIconLightDir`](../src/Kernel/h_memcard.c#L68) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L702) |
-| 0x005e4730 · 0x4e47b0 | [`sMemcardIconLightColor`](../src/Kernel/h_memcard.c#L74) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L703) |
-| 0x005e4760 · 0x4e47e0 | [`sMemcardIconAmbient`](../src/Kernel/h_memcard.c#L80) | 4 × 4 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L704) |
-| 0x005e4780 · 0x4e4800 | [`sMemcardIconFiles`](../src/Kernel/h_memcard.c#L84) | 3 × 4 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L705) |
-| 0x005e4790 · 0x4e4810 | [`sMemcardSlotLabels`](../src/Kernel/h_memcard.c#L90) | 16 × 8 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L688) |
-| 0x00683740 · 0x5837c0 | [`sFldEventSwingAxis`](../src/Kosaka/Field/k_event.c#L1289) | 1 × 12 | [`K_FldEvent_UpdateFldEventTask`](../src/Kosaka/Field/k_event.c#L2110) |
+| 0x005e46c0 · 0x4e4740 | [`sMemcardIconBgColor`](../src/Kernel/h_memcard.c#L61) | 4 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L704) |
+| 0x005e4700 · 0x4e4780 | [`sMemcardIconLightDir`](../src/Kernel/h_memcard.c#L68) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L705) |
+| 0x005e4730 · 0x4e47b0 | [`sMemcardIconLightColor`](../src/Kernel/h_memcard.c#L74) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L706) |
+| 0x005e4760 · 0x4e47e0 | [`sMemcardIconAmbient`](../src/Kernel/h_memcard.c#L80) | 4 × 4 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L707) |
+| 0x005e4780 · 0x4e4800 | [`sMemcardIconFiles`](../src/Kernel/h_memcard.c#L84) | 3 × 4 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L708) |
+| 0x005e4790 · 0x4e4810 | [`sMemcardSlotLabels`](../src/Kernel/h_memcard.c#L90) | 16 × 8 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L691) |
+| 0x00683740 · 0x5837c0 | [`sFldEventSwingAxis`](../src/Kosaka/Field/k_event.c#L1289) | 1 × 12 | [`K_FldEvent_UpdateFldEventTask`](../src/Kosaka/Field/k_event.c#L2113) |
 | 0x0067f5b8 · 0x57f638 | [`sFldCameraStartPosition`](../src/Kosaka/Field/k_field.c#L33) | 1 × 12 | [`K_Field_CreateRootTask`](../src/Kosaka/Field/k_field.c#L733) |
 | 0x00683a8c · 0x583b0c | [`sFldCameraPointRed`](../src/Kosaka/Field/k_fldCamera.c#L63) | 1 × 4 | [`K_FldCamera_SetType`](../src/Kosaka/Field/k_fldCamera.c#L173) |
 | 0x00683a90 · 0x583b10 | [`sFldCameraPointBlue`](../src/Kosaka/Field/k_fldCamera.c#L64) | 1 × 4 | [`K_FldCamera_SetType`](../src/Kosaka/Field/k_fldCamera.c#L175) |
 | 0x00683a98 · 0x583b18 | [`sKFldCameraUpAxis`](../src/Kosaka/Field/k_fldCamera.c#L65) | 1 × 12 | [`K_FldCamera_RotateAroundUp`](../src/Kosaka/Field/k_fldCamera.c#L220) |
-| 0x007cc218 · 0x6cc298 | [`sCollisionSphereColor`](../src/Kosaka/Field/k_fldFrame.c#L48) | 1 × 4 | [`K_FldFrame_UpdateCollisSphereTask`](../src/Kosaka/Field/k_fldFrame.c#L3008) |
-| 0x007cc21c · 0x6cc29c | [`sMoverDebugColor`](../src/Kosaka/Field/k_fldFrame.c#L49) | 1 × 4 | [`K_FldFrame_UpdateCollisMoverTask`](../src/Kosaka/Field/k_fldFrame.c#L3260) |
-| 0x00678f68 · 0x578fe8 | [`sFldrcUpAxis`](../src/Kosaka/Field/k_fldrc.c#L74) | 1 × 12 | [`FldRc_RotateY`](../src/Kosaka/Field/k_fldrc.c#L1940) |
-| 0x00678ab8 · 0x578b38 | [`sKSceneDrawDefaultUp`](../src/Kosaka/Field/k_sceneDraw.c#L38) | 1 × 12 | [`K_ClumpLookAtBasis`](../src/Kosaka/Field/k_sceneDraw.c#L1877) |
-| 0x007cc1b4 · 0x6cc234 | [`sKskWindowTint`](../src/Kosaka/Field/k_sceneDraw.c#L52) | 1 × 4 | [`K_SceneDraw_UpdateKskListBoxTask`](../src/Kosaka/Field/k_sceneDraw.c#L2543) |
+| 0x007cc218 · 0x6cc298 | [`sCollisionSphereColor`](../src/Kosaka/Field/k_fldFrame.c#L50) | 1 × 4 | [`K_FldFrame_UpdateCollisSphereTask`](../src/Kosaka/Field/k_fldFrame.c#L3015) |
+| 0x007cc21c · 0x6cc29c | [`sMoverDebugColor`](../src/Kosaka/Field/k_fldFrame.c#L51) | 1 × 4 | [`K_FldFrame_UpdateCollisMoverTask`](../src/Kosaka/Field/k_fldFrame.c#L3267) |
+| 0x00678f68 · 0x578fe8 | [`sFldrcUpAxis`](../src/Kosaka/Field/k_fldrc.c#L74) | 1 × 12 | [`FldRc_RotateY`](../src/Kosaka/Field/k_fldrc.c#L1946) |
+| 0x00678ab8 · 0x578b38 | [`sKSceneDrawDefaultUp`](../src/Kosaka/Field/k_sceneDraw.c#L38) | 1 × 12 | [`K_ClumpLookAtBasis`](../src/Kosaka/Field/k_sceneDraw.c#L1883) |
+| 0x007cc1b4 · 0x6cc234 | [`sKskWindowTint`](../src/Kosaka/Field/k_sceneDraw.c#L52) | 1 × 4 | [`K_SceneDraw_UpdateKskListBoxTask`](../src/Kosaka/Field/k_sceneDraw.c#L2549) |
 | 0x007cc148 · 0x6cc1c8 | [`sFldShadowIntcHandler`](../src/Kosaka/Field/k_shadow.c#L73) | 1 × 4 | [`FldShadow_InstallIntcHandler`](../src/Kosaka/Field/k_shadow.c#L766) |
 | 0x00683910 · 0x583990 | [`sFldUnitAxis`](../src/Kosaka/Field/k_unit.c#L61) | 1 × 12 | [`K_FldUnit_SetupPcUnits`](../src/Kosaka/Field/k_unit.c#L463) |
 | 0x00683920 · 0x5839a0 | [`sFldUnitSpawnPos`](../src/Kosaka/Field/k_unit.c#L62) | 1 × 12 | [`K_FldUnit_SetupPcUnits`](../src/Kosaka/Field/k_unit.c#L519) |
 | 0x00683b78 · 0x583bf8 | [`sKBattleAxis`](../src/Kosaka/k_battle.c#L31) | 1 × 12 | [`K_Encount_JoinBattleTask`](../src/Kosaka/k_battle.c#L225) |
 | 0x00683b88 · 0x583c08 | [`sKBattleForward`](../src/Kosaka/k_battle.c#L32) | 1 × 12 | [`K_Encount_JoinBattleTask`](../src/Kosaka/k_battle.c#L226) |
-| 0x00683670 · 0x5836f0 | [`sKCommandAxis`](../src/Kosaka/k_command.c#L78) | 1 × 12 | [`K_Cmd_PLACE_RESRC_AT_MARKER`](../src/Kosaka/k_command.c#L1164) |
-| 0x0067f040 · 0x57f0c0 | [`sFldEnvSoundFiles`](../src/Kosaka/k_command.c#L79) | 14 × 64 | [`K_Cmd_PLAY_ENV_SOUND`](../src/Kosaka/k_command.c#L1852) |
+| 0x00683670 · 0x5836f0 | [`sKCommandAxis`](../src/Kosaka/k_command.c#L79) | 1 × 12 | [`K_Cmd_PLACE_RESRC_AT_MARKER`](../src/Kosaka/k_command.c#L1161) |
+| 0x0067f040 · 0x57f0c0 | [`sFldEnvSoundFiles`](../src/Kosaka/k_command.c#L80) | 14 × 64 | [`K_Cmd_PLAY_ENV_SOUND`](../src/Kosaka/k_command.c#L1851) |
 | 0x007cc1b8 · 0x6cc238 | [`sCylinderColor`](../src/Kosaka/k_draw.c#L64) | 1 × 4 | [`K_Draw_UpdateCylinderTask`](../src/Kosaka/k_draw.c#L135) |
-| 0x00684330 · 0x5843b0 | [`sFldPosEditDescriptors`](../src/Kosaka/k_fldPosEdit.c#L55) | 2 × 32 | [`K_FldPosEdit_UpdateCreatePosTask`](../src/Kosaka/k_fldPosEdit.c#L75) |
-| 0x00683bb8 · 0x583c38 | [`sKFootstepDir`](../src/Kosaka/k_support.c#L101) | 1 × 12 | [`K_Footstep_Update`](../src/Kosaka/k_support.c#L376) |
-| 0x00683e10 · 0x583e90 | [`sVpadMainMenuDescriptors`](../src/Kosaka/k_vpad.c#L115) | 11 × 32 | [`K_VPad_UpdateFieldEditorTask`](../src/Kosaka/k_vpad.c#L761) |
-| 0x00684400 · 0x584480 | [`sKVpadAxis`](../src/Kosaka/k_vpad.c#L133) | 1 × 12 | [`Vpad_BuildRotatedQuad`](../src/Kosaka/k_vpad.c#L2091) |
-| 0x006844e8 · 0x584568 | [`sQuadTriangleIndices`](../src/Kosaka/k_vpad.c#L153) | 6 × 2 | [`K_SceneDraw_CreateScreenQuads`](../src/Kosaka/k_vpad.c#L2579) |
-| 0x00684120 · 0x5841a0 | [`sVpadNpcCreateDescriptors`](../src/Kosaka/k_vpad.c#L1437) | 8 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1506) |
-| 0x00684220 · 0x5842a0 | [`sVpadPosCreateDescriptors`](../src/Kosaka/k_vpad.c#L1448) | 2 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1513) |
+| 0x00684330 · 0x5843b0 | [`sFldPosEditDescriptors`](../src/Kosaka/k_fldPosEdit.c#L57) | 2 × 32 | [`K_FldPosEdit_UpdateCreatePosTask`](../src/Kosaka/k_fldPosEdit.c#L77) |
+| 0x00683bb8 · 0x583c38 | [`sKFootstepDir`](../src/Kosaka/k_support.c#L104) | 1 × 12 | [`K_Footstep_Update`](../src/Kosaka/k_support.c#L379) |
+| 0x00683e10 · 0x583e90 | [`sVpadMainMenuDescriptors`](../src/Kosaka/k_vpad.c#L116) | 11 × 32 | [`K_VPad_UpdateFieldEditorTask`](../src/Kosaka/k_vpad.c#L762) |
+| 0x00684400 · 0x584480 | [`sKVpadAxis`](../src/Kosaka/k_vpad.c#L134) | 1 × 12 | [`Vpad_BuildRotatedQuad`](../src/Kosaka/k_vpad.c#L2092) |
+| 0x006844e8 · 0x584568 | [`sQuadTriangleIndices`](../src/Kosaka/k_vpad.c#L154) | 6 × 2 | [`K_SceneDraw_CreateScreenQuads`](../src/Kosaka/k_vpad.c#L2580) |
+| 0x00684120 · 0x5841a0 | [`sVpadNpcCreateDescriptors`](../src/Kosaka/k_vpad.c#L1438) | 8 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1507) |
+| 0x00684220 · 0x5842a0 | [`sVpadPosCreateDescriptors`](../src/Kosaka/k_vpad.c#L1449) | 2 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1514) |
 | 0x0068e908 · 0x58e988 | [`sBrpBirthCameraAxis`](../src/Main/Battle/Result/brp_birth.c#L42) | 1 × 12 | [`brpBirthStartScene`](../src/Main/Battle/Result/brp_birth.c#L79) |
 | 0x0068e918 · 0x58e998 | [`sBrpBirthTiltAxis`](../src/Main/Battle/Result/brp_birth.c#L43) | 1 × 12 | [`brpBirthUpdate`](../src/Main/Battle/Result/brp_birth.c#L247) |
 | 0x0068e0c8 · 0x58e148 | [`sGcModelLightAxis`](../src/Main/Social/gc_model.c#L58) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L875) |
@@ -100,63 +100,63 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cca5c · 0x6ccadc | [`gScrMemory`](../src/Script/scrTraceCode.c#L15) | 1 × 4 | [`evtSetCutFlag`](../src/Event/mt_evtMisc.c#L2536) |
 | 0x007cb1bc · 0x6cb23c | [`sCdvdVolumePrefixB`](../src/h_cdvd.c#L241) | 1 × 4 | [`H_Cdvd_BuildVolumePaths`](../src/h_cdvd.c#L746) |
 | 0x007cb270 · 0x6cb2f0 | [`sActAlign`](../src/h_pad.c#L28) | 6 × 1 | [`H_Pad_Poll`](../src/h_pad.c#L169) |
-| 0x005d53a0 · 0x4d5420 | [`sSfdDecodePaths`](../src/h_sndcom.c#L159) **LOW** | 9 × 4 | no downstream C reference found |
+| 0x005d53a0 · 0x4d5420 | [`sSfdDecodePaths`](../src/h_sndcom.c#L160) **LOW** | 9 × 4 | no downstream C reference found |
 | 0x007cb568 · 0x6cb5e8 | [`sMaestroVertexColor`](../src/uttmx.c#L58) | 4 × 1 | [`uttmxUpdateCutInDrawTask`](../src/uttmx.c#L619) |
 
 ## Shop presentation and loading
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x006afc90 · 0x5afd10 | [`sFclShopBgDefsAccessory`](../src/Event/Fcl/fclCombine.c#L1432) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2015) |
-| 0x006afe00 · 0x5afe80 | [`sFclShopBgEventsAccessoryTrack0`](../src/Event/Fcl/fclCombine.c#L1448) | 7 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1527) |
-| 0x006afe40 · 0x5afec0 | [`sFclShopBgEventsAccessoryTrack1`](../src/Event/Fcl/fclCombine.c#L1458) | 6 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1528) |
-| 0x006afe70 · 0x5afef0 | [`sFclShopBgEventsAccessoryTrack2`](../src/Event/Fcl/fclCombine.c#L1467) | 12 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1529) |
-| 0x006afed0 · 0x5aff50 | [`sFclShopBgEventsAccessoryTrack4`](../src/Event/Fcl/fclCombine.c#L1482) | 12 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1531) |
-| 0x006aff30 · 0x5affb0 | [`sFclShopBgEventsAccessoryTrack3`](../src/Event/Fcl/fclCombine.c#L1497) | 11 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1530) |
-| 0x006aff90 · 0x5b0010 | [`sFclShopBgEventsAccessoryTrack5`](../src/Event/Fcl/fclCombine.c#L1511) | 11 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1532) |
-| 0x006afff0 · 0x5b0070 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1525) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2015) |
-| 0x006b0130 · 0x5b01b0 | [`sFclShopBgDefsWeapon`](../src/Event/Fcl/fclCombine.c#L1534) | 10 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2014) |
-| 0x006b0250 · 0x5b02d0 | [`sFclShopBgEventsWeaponTrack0`](../src/Event/Fcl/fclCombine.c#L1547) | 7 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1622) |
-| 0x006b0290 · 0x5b0310 | [`sFclShopBgEventsWeaponTrack1`](../src/Event/Fcl/fclCombine.c#L1557) | 6 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1623) |
-| 0x006b02c0 · 0x5b0340 | [`sFclShopBgEventsWeaponTrack2`](../src/Event/Fcl/fclCombine.c#L1566) | 11 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1624) |
-| 0x006b0320 · 0x5b03a0 | [`sFclShopBgEventsWeaponTrack4`](../src/Event/Fcl/fclCombine.c#L1580) | 11 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1626) |
-| 0x006b0380 · 0x5b0400 | [`sFclShopBgEventsWeaponTrack3`](../src/Event/Fcl/fclCombine.c#L1594) | 10 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1625) |
-| 0x006b03d0 · 0x5b0450 | [`sFclShopBgEventsWeaponTrack5`](../src/Event/Fcl/fclCombine.c#L1607) | 10 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1627) |
-| 0x006b0420 · 0x5b04a0 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1620) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2014) |
-| 0x006b06d0 · 0x5b0750 | [`sFclShopBgDefsDrugstore`](../src/Event/Fcl/fclCombine.c#L1629) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2016) |
-| 0x006b0840 · 0x5b08c0 | [`sFclShopBgEventsDrugstoreTrack0`](../src/Event/Fcl/fclCombine.c#L1645) | 6 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1718) |
-| 0x006b0870 · 0x5b08f0 | [`sFclShopBgEventsDrugstoreTrack1`](../src/Event/Fcl/fclCombine.c#L1654) | 4 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1719) |
-| 0x006b0890 · 0x5b0910 | [`sFclShopBgEventsDrugstoreTrack2`](../src/Event/Fcl/fclCombine.c#L1666) | 10 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1720) |
-| 0x006b08e0 · 0x5b0960 | [`sFclShopBgEventsDrugstoreTrack4`](../src/Event/Fcl/fclCombine.c#L1679) | 10 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1722) |
-| 0x006b0930 · 0x5b09b0 | [`sFclShopBgEventsDrugstoreTrack3`](../src/Event/Fcl/fclCombine.c#L1692) | 9 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1721) |
-| 0x006b0980 · 0x5b0a00 | [`sFclShopBgEventsDrugstoreTrack5`](../src/Event/Fcl/fclCombine.c#L1704) | 9 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1723) |
-| 0x006b09d0 · 0x5b0a50 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1716) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2016) |
-| 0x006b0ed0 · 0x5b0f50 | [`sFclShopBgDefsCompany`](../src/Event/Fcl/fclCombine.c#L1725) | 8 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2017) |
-| 0x006b0fb0 · 0x5b1030 | [`sFclShopBgEventsCompanyTrack0`](../src/Event/Fcl/fclCombine.c#L1736) | 6 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1779) |
-| 0x006b0fe0 · 0x5b1060 | [`sFclShopBgEventsCompanyTrack1`](../src/Event/Fcl/fclCombine.c#L1745) | 5 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1780) |
-| 0x006b1010 · 0x5b1090 | [`sFclShopBgEventsCompanyTrack2`](../src/Event/Fcl/fclCombine.c#L1753) | 9 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1781) |
-| 0x006b1060 · 0x5b10e0 | [`sFclShopBgEventsCompanyTrack4`](../src/Event/Fcl/fclCombine.c#L1765) | 9 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1783) |
-| 0x006b10b0 · 0x5b1130 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1777) | 5 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2017) |
-| 0x006b18b0 · 0x5b1930 | [`sFclShopBgDefsAntique`](../src/Event/Fcl/fclCombine.c#L1785) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2018) |
-| 0x006b1a20 · 0x5b1aa0 | [`sFclShopBgEventsAntiqueTrack0`](../src/Event/Fcl/fclCombine.c#L1801) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1992) |
-| 0x006b1a50 · 0x5b1ad0 | [`sFclShopBgEventsAntiqueTrack1`](../src/Event/Fcl/fclCombine.c#L1810) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1993) |
-| 0x006b1a80 · 0x5b1b00 | [`sFclShopBgEventsAntiqueTrack2`](../src/Event/Fcl/fclCombine.c#L1819) | 11 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1994) |
-| 0x006b1ae0 · 0x5b1b60 | [`sFclShopBgEventsAntiqueTrack4`](../src/Event/Fcl/fclCombine.c#L1833) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1996) |
-| 0x006b1b30 · 0x5b1bb0 | [`sFclShopBgEventsAntiqueTrack6`](../src/Event/Fcl/fclCombine.c#L1846) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1998) |
-| 0x006b1b80 · 0x5b1c00 | [`sFclShopBgEventsAntiqueTrack7`](../src/Event/Fcl/fclCombine.c#L1859) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1999) |
-| 0x006b1bd0 · 0x5b1c50 | [`sFclShopBgEventsAntiqueTrack8`](../src/Event/Fcl/fclCombine.c#L1872) | 9 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2000) |
-| 0x006b1c20 · 0x5b1ca0 | [`sFclShopBgEventsAntiqueTrack9`](../src/Event/Fcl/fclCombine.c#L1884) | 9 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2001) |
-| 0x006b1c70 · 0x5b1cf0 | [`sFclShopBgEventsAntiqueTrack10`](../src/Event/Fcl/fclCombine.c#L1896) | 11 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2002) |
-| 0x006b1cd0 · 0x5b1d50 | [`sFclShopBgEventsAntiqueTrack11`](../src/Event/Fcl/fclCombine.c#L1910) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2003) |
-| 0x006b1d00 · 0x5b1d80 | [`sFclShopBgEventsAntiqueTrack12`](../src/Event/Fcl/fclCombine.c#L1919) | 8 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2004) |
-| 0x006b1d40 · 0x5b1dc0 | [`sFclShopBgEventsAntiqueTrack13`](../src/Event/Fcl/fclCombine.c#L1930) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2005) |
-| 0x006b1d90 · 0x5b1e10 | [`sFclShopBgEventsAntiqueTrack14`](../src/Event/Fcl/fclCombine.c#L1943) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2006) |
-| 0x006b1dc0 · 0x5b1e40 | [`sFclShopBgEventsAntiqueTrack15`](../src/Event/Fcl/fclCombine.c#L1952) | 8 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2007) |
-| 0x006b1e00 · 0x5b1e80 | [`sFclShopBgEventsAntiqueTrack16`](../src/Event/Fcl/fclCombine.c#L1963) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2008) |
-| 0x006b1e50 · 0x5b1ed0 | [`sFclShopBgEventsAntiqueTrack17`](../src/Event/Fcl/fclCombine.c#L1976) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2009) |
-| 0x006b1e70 · 0x5b1ef0 | [`sFclShopBgEventsAntiqueTrack18`](../src/Event/Fcl/fclCombine.c#L1983) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2010) |
-| 0x006b1e90 · 0x5b1f10 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1990) | 19 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2018) |
-| 0x006b1f30 · 0x5b1fb0 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2012) | 9 × 16 | [`fclCombineStartTitleLoad`](../src/Event/Fcl/fclCombine.c#L2042) |
+| 0x006afc90 · 0x5afd10 | [`sFclShopBgDefsAccessory`](../src/Event/Fcl/fclCombine.c#L1441) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2024) |
+| 0x006afe00 · 0x5afe80 | [`sFclShopBgEventsAccessoryTrack0`](../src/Event/Fcl/fclCombine.c#L1457) | 7 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1536) |
+| 0x006afe40 · 0x5afec0 | [`sFclShopBgEventsAccessoryTrack1`](../src/Event/Fcl/fclCombine.c#L1467) | 6 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1537) |
+| 0x006afe70 · 0x5afef0 | [`sFclShopBgEventsAccessoryTrack2`](../src/Event/Fcl/fclCombine.c#L1476) | 12 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1538) |
+| 0x006afed0 · 0x5aff50 | [`sFclShopBgEventsAccessoryTrack4`](../src/Event/Fcl/fclCombine.c#L1491) | 12 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1540) |
+| 0x006aff30 · 0x5affb0 | [`sFclShopBgEventsAccessoryTrack3`](../src/Event/Fcl/fclCombine.c#L1506) | 11 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1539) |
+| 0x006aff90 · 0x5b0010 | [`sFclShopBgEventsAccessoryTrack5`](../src/Event/Fcl/fclCombine.c#L1520) | 11 × 8 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1541) |
+| 0x006afff0 · 0x5b0070 | [`sFclShopBgTracksAccessory`](../src/Event/Fcl/fclCombine.c#L1534) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2024) |
+| 0x006b0130 · 0x5b01b0 | [`sFclShopBgDefsWeapon`](../src/Event/Fcl/fclCombine.c#L1543) | 10 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2023) |
+| 0x006b0250 · 0x5b02d0 | [`sFclShopBgEventsWeaponTrack0`](../src/Event/Fcl/fclCombine.c#L1556) | 7 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1631) |
+| 0x006b0290 · 0x5b0310 | [`sFclShopBgEventsWeaponTrack1`](../src/Event/Fcl/fclCombine.c#L1566) | 6 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1632) |
+| 0x006b02c0 · 0x5b0340 | [`sFclShopBgEventsWeaponTrack2`](../src/Event/Fcl/fclCombine.c#L1575) | 11 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1633) |
+| 0x006b0320 · 0x5b03a0 | [`sFclShopBgEventsWeaponTrack4`](../src/Event/Fcl/fclCombine.c#L1589) | 11 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1635) |
+| 0x006b0380 · 0x5b0400 | [`sFclShopBgEventsWeaponTrack3`](../src/Event/Fcl/fclCombine.c#L1603) | 10 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1634) |
+| 0x006b03d0 · 0x5b0450 | [`sFclShopBgEventsWeaponTrack5`](../src/Event/Fcl/fclCombine.c#L1616) | 10 × 8 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1636) |
+| 0x006b0420 · 0x5b04a0 | [`sFclShopBgTracksWeapon`](../src/Event/Fcl/fclCombine.c#L1629) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2023) |
+| 0x006b06d0 · 0x5b0750 | [`sFclShopBgDefsDrugstore`](../src/Event/Fcl/fclCombine.c#L1638) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2025) |
+| 0x006b0840 · 0x5b08c0 | [`sFclShopBgEventsDrugstoreTrack0`](../src/Event/Fcl/fclCombine.c#L1654) | 6 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1727) |
+| 0x006b0870 · 0x5b08f0 | [`sFclShopBgEventsDrugstoreTrack1`](../src/Event/Fcl/fclCombine.c#L1663) | 4 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1728) |
+| 0x006b0890 · 0x5b0910 | [`sFclShopBgEventsDrugstoreTrack2`](../src/Event/Fcl/fclCombine.c#L1675) | 10 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1729) |
+| 0x006b08e0 · 0x5b0960 | [`sFclShopBgEventsDrugstoreTrack4`](../src/Event/Fcl/fclCombine.c#L1688) | 10 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1731) |
+| 0x006b0930 · 0x5b09b0 | [`sFclShopBgEventsDrugstoreTrack3`](../src/Event/Fcl/fclCombine.c#L1701) | 9 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1730) |
+| 0x006b0980 · 0x5b0a00 | [`sFclShopBgEventsDrugstoreTrack5`](../src/Event/Fcl/fclCombine.c#L1713) | 9 × 8 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1732) |
+| 0x006b09d0 · 0x5b0a50 | [`sFclShopBgTracksDrugstore`](../src/Event/Fcl/fclCombine.c#L1725) | 6 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2025) |
+| 0x006b0ed0 · 0x5b0f50 | [`sFclShopBgDefsCompany`](../src/Event/Fcl/fclCombine.c#L1734) | 8 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2026) |
+| 0x006b0fb0 · 0x5b1030 | [`sFclShopBgEventsCompanyTrack0`](../src/Event/Fcl/fclCombine.c#L1745) | 6 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1788) |
+| 0x006b0fe0 · 0x5b1060 | [`sFclShopBgEventsCompanyTrack1`](../src/Event/Fcl/fclCombine.c#L1754) | 5 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1789) |
+| 0x006b1010 · 0x5b1090 | [`sFclShopBgEventsCompanyTrack2`](../src/Event/Fcl/fclCombine.c#L1762) | 9 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1790) |
+| 0x006b1060 · 0x5b10e0 | [`sFclShopBgEventsCompanyTrack4`](../src/Event/Fcl/fclCombine.c#L1774) | 9 × 8 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1792) |
+| 0x006b10b0 · 0x5b1130 | [`sFclShopBgTracksCompany`](../src/Event/Fcl/fclCombine.c#L1786) | 5 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2026) |
+| 0x006b18b0 · 0x5b1930 | [`sFclShopBgDefsAntique`](../src/Event/Fcl/fclCombine.c#L1794) | 13 × 28 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2027) |
+| 0x006b1a20 · 0x5b1aa0 | [`sFclShopBgEventsAntiqueTrack0`](../src/Event/Fcl/fclCombine.c#L1810) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2001) |
+| 0x006b1a50 · 0x5b1ad0 | [`sFclShopBgEventsAntiqueTrack1`](../src/Event/Fcl/fclCombine.c#L1819) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2002) |
+| 0x006b1a80 · 0x5b1b00 | [`sFclShopBgEventsAntiqueTrack2`](../src/Event/Fcl/fclCombine.c#L1828) | 11 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2003) |
+| 0x006b1ae0 · 0x5b1b60 | [`sFclShopBgEventsAntiqueTrack4`](../src/Event/Fcl/fclCombine.c#L1842) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2005) |
+| 0x006b1b30 · 0x5b1bb0 | [`sFclShopBgEventsAntiqueTrack6`](../src/Event/Fcl/fclCombine.c#L1855) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2007) |
+| 0x006b1b80 · 0x5b1c00 | [`sFclShopBgEventsAntiqueTrack7`](../src/Event/Fcl/fclCombine.c#L1868) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2008) |
+| 0x006b1bd0 · 0x5b1c50 | [`sFclShopBgEventsAntiqueTrack8`](../src/Event/Fcl/fclCombine.c#L1881) | 9 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2009) |
+| 0x006b1c20 · 0x5b1ca0 | [`sFclShopBgEventsAntiqueTrack9`](../src/Event/Fcl/fclCombine.c#L1893) | 9 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2010) |
+| 0x006b1c70 · 0x5b1cf0 | [`sFclShopBgEventsAntiqueTrack10`](../src/Event/Fcl/fclCombine.c#L1905) | 11 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2011) |
+| 0x006b1cd0 · 0x5b1d50 | [`sFclShopBgEventsAntiqueTrack11`](../src/Event/Fcl/fclCombine.c#L1919) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2012) |
+| 0x006b1d00 · 0x5b1d80 | [`sFclShopBgEventsAntiqueTrack12`](../src/Event/Fcl/fclCombine.c#L1928) | 8 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2013) |
+| 0x006b1d40 · 0x5b1dc0 | [`sFclShopBgEventsAntiqueTrack13`](../src/Event/Fcl/fclCombine.c#L1939) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2014) |
+| 0x006b1d90 · 0x5b1e10 | [`sFclShopBgEventsAntiqueTrack14`](../src/Event/Fcl/fclCombine.c#L1952) | 6 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2015) |
+| 0x006b1dc0 · 0x5b1e40 | [`sFclShopBgEventsAntiqueTrack15`](../src/Event/Fcl/fclCombine.c#L1961) | 8 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2016) |
+| 0x006b1e00 · 0x5b1e80 | [`sFclShopBgEventsAntiqueTrack16`](../src/Event/Fcl/fclCombine.c#L1972) | 10 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2017) |
+| 0x006b1e50 · 0x5b1ed0 | [`sFclShopBgEventsAntiqueTrack17`](../src/Event/Fcl/fclCombine.c#L1985) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2018) |
+| 0x006b1e70 · 0x5b1ef0 | [`sFclShopBgEventsAntiqueTrack18`](../src/Event/Fcl/fclCombine.c#L1992) | 4 × 8 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L2019) |
+| 0x006b1e90 · 0x5b1f10 | [`sFclShopBgTracksAntique`](../src/Event/Fcl/fclCombine.c#L1999) | 19 × 8 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2027) |
+| 0x006b1f30 · 0x5b1fb0 | [`sFclShopBgLayouts`](../src/Event/Fcl/fclCombine.c#L2021) | 9 × 16 | [`fclCombineStartTitleLoad`](../src/Event/Fcl/fclCombine.c#L2051) |
 | 0x006a67d0 · 0x5a6850 | [`sFclShopStepsWeapon`](../src/Event/Fcl/fclShop.c#L280) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L343) |
 | 0x006a6840 · 0x5a68c0 | [`sFclShopStepsAccessory`](../src/Event/Fcl/fclShop.c#L288) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L344) |
 | 0x006a68b0 · 0x5a6930 | [`sFclShopStepsDrugstore`](../src/Event/Fcl/fclShop.c#L296) | 5 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L345) |
@@ -165,7 +165,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006a6990 · 0x5a6a10 | [`sFclShopStepsSouvenir`](../src/Event/Fcl/fclShop.c#L320) | 3 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L348) |
 | 0x006a69c0 · 0x5a6a40 | [`sFclShopStepsLot`](../src/Event/Fcl/fclShop.c#L326) | 3 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L349) |
 | 0x006a6a60 · 0x5a6ae0 | [`sFclShopStepsElevatorGirl`](../src/Event/Fcl/fclShop.c#L332) | 6 × 8 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L351) |
-| 0x006a6a90 · 0x5a6b10 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L341) | 9 × 8 | [`fclShopLoadNodeInit`](../src/Event/Fcl/fclShop.c#L3376) |
+| 0x006a6a90 · 0x5a6b10 | [`sFclShopLoadSchedules`](../src/Event/Fcl/fclShop.c#L341) | 9 × 8 | [`fclShopLoadNodeInit`](../src/Event/Fcl/fclShop.c#L3378) |
 | 0x006a76e0 · 0x5a7760 | [`sFclShopSpriteNamesWeapon`](../src/Event/Fcl/fclShop.c#L470) | 5 × 4 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1413) |
 | 0x006a7c50 · 0x5a7cd0 | [`sFclShopSpriteEntriesWeapon`](../src/Event/Fcl/fclShop.c#L478) | 105 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1413) |
 | 0x006a77f0 · 0x5a7870 | [`sFclShopSpriteNamesAccessory`](../src/Event/Fcl/fclShop.c#L586) | 7 × 4 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1414) |
@@ -180,8 +180,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x006a8f00 · 0x5a8f80 | [`sFclShopSpriteEntriesCombine`](../src/Event/Fcl/fclShop.c#L1130) | 97 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1420) |
 | 0x006a7c00 · 0x5a7c80 | [`sFclShopSpriteNamesElevatorGirl`](../src/Event/Fcl/fclShop.c#L1230) | 8 × 4 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1421) |
 | 0x006a9210 · 0x5a9290 | [`sFclShopSpriteEntriesElevatorGirl`](../src/Event/Fcl/fclShop.c#L1241) | 167 × 8 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1421) |
-| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1411) | 9 × 16 | [`fclShopGetSpritePackFile`](../src/Event/Fcl/fclShop.c#L7233) |
-| 0x007cd7c8 · 0x6cd848 | [`sFclShopDateNumber`](../src/Event/Fcl/fclShop.c#L2476) | 4 × 1 | [`fclShopUpdateSequence`](../src/Event/Fcl/fclShop.c#L3207) |
+| 0x006a9930 · 0x5a99b0 | [`sFclShopSpritePackFiles`](../src/Event/Fcl/fclShop.c#L1411) | 9 × 16 | [`fclShopGetSpritePackFile`](../src/Event/Fcl/fclShop.c#L7235) |
+| 0x007cd7c8 · 0x6cd848 | [`sFclShopDateNumber`](../src/Event/Fcl/fclShop.c#L2478) | 4 × 1 | [`fclShopUpdateSequence`](../src/Event/Fcl/fclShop.c#L3209) |
 | 0x007cda50 · 0x6cdad0 | [`sFclShopBgNumberFormat`](../src/Event/Fcl/fclShopBGManager.c#L2091) | 4 × 1 | [`fclShopBgDrawComparisonPersona`](../src/Event/Fcl/fclShopBGManager.c#L2112) |
 
 ## Shop
@@ -451,18 +451,18 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x005e17c0 · 0x4e1840 | [`sDatAccessoryNames`](../src/Main/g_data.c#L3362) | 152 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3900) |
 | 0x005e2700 · 0x4e2780 | [`sDatConsumableNames`](../src/Main/g_data.c#L3518) | 224 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3904) |
 | 0x005e2e60 · 0x4e2ee0 | [`sDatKeyItemNames`](../src/Main/g_data.c#L3746) | 130 × 4 | [`datGetItemName`](../src/Main/g_data.c#L3906) |
-| 0x005e4150 · 0x4e41d0 | [`sConditionMessages`](../src/datCalendar.c#L3833) | 13 × 4 | [`clndUpdateConditionHelpDrawTask`](../src/datCalendar.c#L5052) |
+| 0x005e4150 · 0x4e41d0 | [`sConditionMessages`](../src/datCalendar.c#L3840) | 13 × 4 | [`clndUpdateConditionHelpDrawTask`](../src/datCalendar.c#L5095) |
 
 ## Shuffle and rewards
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x006850c0 · 0x585140 | [`sSflRewardEquipmentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L60) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1061) |
-| 0x006871c0 · 0x587240 | [`sSflRewardEquipmentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L206) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1061) |
-| 0x0068c440 · 0x58c4c0 | [`sSflRewardStatRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L354) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#L1074) |
-| 0x0068c760 · 0x58c7e0 | [`sSflRewardStatRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L390) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#L1074) |
-| 0x0068ca80 · 0x58cb00 | [`sSflRewardConditionRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L426) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#L1081) |
-| 0x0068cde0 · 0x58ce60 | [`sSflRewardConditionRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L512) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#L1081) |
+| 0x006850c0 · 0x585140 | [`sSflRewardEquipmentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L61) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1062) |
+| 0x006871c0 · 0x587240 | [`sSflRewardEquipmentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L207) | 33 × 256 | [`sflRewardGetEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1062) |
+| 0x0068c440 · 0x58c4c0 | [`sSflRewardStatRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L355) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#L1075) |
+| 0x0068c760 · 0x58c7e0 | [`sSflRewardStatRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L391) | 33 × 24 | [`sflRewardGetStatRows`](../src/Main/Battle/Panel/baus_main.c#L1075) |
+| 0x0068ca80 · 0x58cb00 | [`sSflRewardConditionRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L427) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#L1082) |
+| 0x0068cde0 · 0x58ce60 | [`sSflRewardConditionRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L513) | 33 × 26 | [`sflRewardGetConditionRows`](../src/Main/Battle/Panel/baus_main.c#L1082) |
 | 0x0068d140 · 0x58d1c0 | [`sSflCardRankRows`](../src/Main/Battle/Panel/sfl_data.c#L42) | 196 × 10 | [`sflDataGetCardRankRows`](../src/Main/Battle/Panel/sfl_data.c#L508) |
 | 0x0068d8f0 · 0x58d970 | [`sSflCardRangesJourney`](../src/Main/Battle/Panel/sfl_data.c#L241) | 8 × 4 | [`sflDataGetCardRanges`](../src/Main/Battle/Panel/sfl_data.c#L515) |
 | 0x0068d910 · 0x58d990 | [`sSflCardRangesAnswer`](../src/Main/Battle/Panel/sfl_data.c#L252) | 8 × 4 | [`sflDataGetCardRanges`](../src/Main/Battle/Panel/sfl_data.c#L515) |
@@ -483,4 +483,4 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x005e3078 · 0x4e30f8 | [`charmLevelThreshold`](../src/Main/g_data.c#L53) | 6 × 2 | [`datGetCharmLevel`](../src/Main/Battle/Data/datPersona.c#L1816) |
 | 0x005e3088 · 0x4e3108 | [`courageLevelThreshold`](../src/Main/g_data.c#L54) | 6 × 2 | [`datGetCourageLevel`](../src/Main/Battle/Data/datPersona.c#L1830) |
 | 0x005e3220 · 0x4e32a0 | [`gDatSocialLinkArcana`](../src/Main/g_data.c#L65) | 30 × 1 | [`h_campComuUpdateDrawTask`](../src/Camp/_h_camp_comu.c#L525) |
-| 0x005e3840 · 0x4e38c0 | [`sDatPcSkillFlagIndices`](../src/Main/g_data_2.c#L68) | 11 × 8 | [`datGetPcSkillUsability`](../src/Main/g_data_2.c#L1318) |
+| 0x005e3840 · 0x4e38c0 | [`sDatPcSkillFlagIndices`](../src/Main/g_data_2.c#L68) | 11 × 8 | [`datGetPcSkillUsability`](../src/Main/g_data_2.c#L1325) |

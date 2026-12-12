@@ -149,7 +149,7 @@ u32 nmSeqUpdate(NmContext* ctx)
         ctx->list.cursor = listNode;
         obj = listNode->obj;
         step = nmSeqNodeRunUpdate(ctx, listNode);
-        if (step != NULL || (obj->flags & 1) != 0) {
+        if (step != NULL || (obj->flags & NM_OBJECT_FORCE_FINISH) != 0) {
             do {
                 if (step == NULL) {
                     break;
@@ -180,6 +180,9 @@ u32 nmSeqDraw(NmContext* ctx)
     }
     return 0;
 }
+/* Retail keeps a0=context and a1=node for all four indirect calls. Create, destroy and draw return zero.
+ * Update forwards v0: in nmSeqUpdate a non-null result is a step address, not a Boolean. Steps receive the
+ * same pair until null. */
 // FUN_003C57E0
 u32 nmSeqNodeOnCreate(void* context, void* nodeArg)
 {

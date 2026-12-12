@@ -6,6 +6,7 @@
 
 #define PERSONA_FLAG_VALID      (1 << 0) // not sure of this name
 #define PERSONA_FLAG_HEART_ITEM (1 << 2)
+#define PERSONA_FLAG_HEART_ITEM_ROLLED 0x8 // Provisional name: What the second roll changes beyond the message is uncertain
 
 #define PERSONA_MAX_SKILLS 8
 #define PERSONA_SKILL_SLOT_EMPTY 0 /* empty instance slot, not a global skill ID */

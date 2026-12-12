@@ -128,6 +128,8 @@ typedef void (*ItfMesFrameRectFunc)(void* body, s32 x0, s32 y0, s32 x1, s32 y1);
 typedef void (*ItfMesFrameColorFunc)(void* body, s32 r, s32 g, s32 b, s32 a);
 typedef void (*ItfMesFrameHookFunc)(ItfMesFrameTask* frame, s32 mode);
 
+/* Frame stores precede optional body setters. Dialog kinds 10 and 11 have neither setter. Draw takes the
+ * frame and mode; see docs/bindings.md for the 15 rows. */
 extern ItfMesFrameRectFunc gItfPnlGeomFuncs[];
 extern ItfMesFrameColorFunc gItfPnlColorFuncs[];
 extern ItfMesFrameHookFunc gItfPnlDrawFuncs[];

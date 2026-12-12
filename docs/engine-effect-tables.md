@@ -126,7 +126,7 @@ For kind 31, `EffBattleAllocWork` uses `gEffKindBlockKinds` at `0x69ccf0 + 28 ×
 
 ## Draw buckets
 
-Agi smoke at BED `0x4460` selects **bucket 2**, not a texture. Empty or unticked emitters can skip queueing. Battle draw (2081) precedes `effect_3d` (`0xc3d`) for layer 2. `mdlEffectDrawLayer` drains queues in `gEffectSkyBucketOrder` (VA `0x7cca30`), reading `gEffectSkySettings` at `0x69bb90 + 8 × bucket`. Word 0 (`alpha`) feeds ATEST, word 1 (`test`) ALPHA. Object bucket 0 uses ATEST `0x70003` and toggles Z writes. Render states are saved; Sky resets to row 0.
+Agi smoke at BED `0x4460` selects **bucket 2**, not a texture. Empty or unticked emitters can skip queueing. Battle draw (2081) precedes `effect_3d` (`0xc3d`) for layer 2. `mdlEffectDrawLayer` drains queues in `gEffectSkyBucketOrder` (VA `0x7cca30`), reading `gEffectSkySettings` at `0x69bb90 + 8 × bucket`. Word 0 (`atest1`) feeds ATEST, word 1 (`alpha1`) ALPHA. Object bucket 0 uses ATEST `0x70003` and toggles Z writes. Render states are saved; Sky resets to row 0.
 
 | Order index | Bucket | First word | Second word |
 |---|---|---|---|

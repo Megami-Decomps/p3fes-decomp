@@ -906,7 +906,7 @@ void K_FldDungeon_PlaceRoomsFrom(u32 patternId, u32 x, u32 y, u32 fromX, u32 fro
                 K_FldDungeon_PlacePattern(&pattern, placeX, placeY, rotation);
                 x = placeX;
                 y = placeY;
-                if (!(K_Field_Get()->flags38 & 1))
+                if (!(K_Field_Get()->flags38 & FIELD_FLAG_SKIP_ROOM_MARGIN))
                 {
                     for (row = 0; row < pattern.height; row++)
                     {

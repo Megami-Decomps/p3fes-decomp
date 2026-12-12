@@ -177,7 +177,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
     work = (FldRootWork*)fldRootTask->workData;
     switch (work->state)
     {
-        case 0:
+        case FLDROOT_STATE_READ_EVENT_FIELD:
             if (evtPMFileReaderIsReady(work->sceneResource) != 0)
             {
                 if (evtPMFileReaderGetEventField(work->sceneResource, &eventMajorId, &eventMinorId, &eventSetupId,
@@ -205,7 +205,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             break;
 
-        case 1:
+        case FLDROOT_STATE_WAIT_SOUND_AND_EFFECTS:
             if (K_Data_IsSoundStreamLoaded() == 0 || K_Data_ChkFldBaseMdlStream() == 0 || K_FldDungeon_CreateBattleEffectTasks() == 0 ||
                 K_FldDungeon_AreBattleEffectTasksLoaded() == 0)
             {
@@ -529,7 +529,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             work->state++;
             break;
 
-        case 13:
+        case FLDROOT_STATE_RUNNING:
             if (work->shouldShutdown != 0)
             {
                 work->state = 0x12;

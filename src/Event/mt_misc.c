@@ -616,6 +616,8 @@ u32 mtMiscRandomPercentBelow(s32 percent)
     return current < percent;
 }
 
+/* Retail calls H_Snd_PlayBgm (0x1099d0) with cueId and 1. Event callers have both word and halfword views.
+ * The result here is always zero. */
 // FUN_00395270
 u32 mtMiscPlayCue(s16 cueId)
 {

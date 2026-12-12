@@ -38,7 +38,7 @@ static const FclCombineRule sFclCombineRules[FCL_COMBINE_RULE_COUNT] = // 006a54
     { 0x218, PERSONA_HELEL, 2 },
     { 0x219, PERSONA_SANDALPHON, 2 },
     { 0x21a, PERSONA_ASURA, 2 },
-    { 0x12e2, PERSONA_MESSIAH, 2 },
+    { FLG_FUSION_MESSIAH_UNLOCKED, PERSONA_MESSIAH, 2 },
     { 0x212, PERSONA_METATRON, 2 },
     { 0x221, PERSONA_PALE_RIDER, 2 },
     { 0x222, PERSONA_KING_FROST, 2 },
@@ -72,7 +72,7 @@ static const FclCombineRule sFclCombineRules[FCL_COMBINE_RULE_COUNT] = // 006a54
     { 0x1005, PERSONA_HELEL, 2 },
     { 0x1005, PERSONA_SANDALPHON, 2 },
     { 0x1005, PERSONA_ASURA, 2 },
-    { 0x1005, PERSONA_MESSIAH, 2 },
+    { FLG_SCENARIO_ANSWER, PERSONA_MESSIAH, 2 },
     { 0x1005, PERSONA_METATRON, 2 },
     { 0x1005, PERSONA_PALE_RIDER, 2 },
     { 0x1005, PERSONA_KING_FROST, 2 },
@@ -1092,6 +1092,8 @@ u8 fclCombineBuildResult(FclCombineResult* result, s32 kind, FclCombineEntry** i
     if (kindResult == FCL_FUSE_SPECIAL) {
         result->flags |= FCL_RESULT_SPECIAL;
     }
+    /* On success Fuse already applied the stats3 carry. Even NONE continues through skill inheritance;
+     * statGain compares naturalStats against this snapshot, not the earlier carry. */
     memcpy(&before, &result->persona, sizeof(DatPersonaWork));
     /* The fusion entry is the common persona header. */
     fclCombineApplySkillInheritance(&result->persona, inputs, counts[kind]);
@@ -1233,8 +1235,9 @@ static inline s32 fclCombineLevelWithinWindow(s32 personaLevel, s32 playerLevel)
     return 0;
 }
 #pragma pop
-/* Builds the random persona of a fusion accident (random arcana, level near the hero's, not owned) carrying the planned
- * result's skills. */
+/* Draw arcana 2..20 and a threshold from hero level -10..+1, clamped to 1..99. Retry owned or base IDs;
+ * reject zero and results outside the level window. The separate Wild Card path uses Below(1, level + 3)
+ * without this retry. */
 // FUN_003D6F80
 u32 fclCombineMakeAccidentPersona(FclCombineResult *output, FclCombineResult *base, void *party)
 {
@@ -1323,8 +1326,9 @@ static inline s32 fclCombineFindHeartItemRate(const DatPersonaWork *persona)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* Rolls whether the fused Persona is born holding a Heart Item (its per-Persona chance, doubled around the full and new
- * moon). */
+/* From hero level 10, the first scaled draw below chance sets HEART_ITEM. A fresh scaled draw at or above the
+ * rule rate (zero when absent) also sets mask 8. datPersonaGetHeartItemState checks that bit only with
+ * HEART_ITEM. Return zero either way. */
 // FUN_003D72F0
 u32 fclCombineRollHeartItem(DatPersonaWork *persona)
 {
@@ -1349,7 +1353,7 @@ u32 fclCombineRollHeartItem(DatPersonaWork *persona)
         }
         persona->flags |= PERSONA_FLAG_HEART_ITEM;
         if ((RpRandom() % 65535U * 1000) / 65535U >= rate) {
-            persona->flags |= 8;
+            persona->flags |= PERSONA_FLAG_HEART_ITEM_ROLLED;
         }
     }
     return 0;
@@ -1667,7 +1671,7 @@ u16 fclCombinePickResultBelow(u8 arcana, u8 level, u16 *ingredientIds)
 #pragma pop
 
 /* Replace the ingredients in hero stock with the fusion result, merging slot and result flags. Equip it only if
- * the equipped Persona was consumed. Return 1 on success or 0 if adding fails, without undoing earlier removals. */
+ * the equipped Persona was consumed. Return 1 on success or 0 if adding fails, without undoing earlier removals. The caller must supply 1..8 inputs; there is no upper-bound check. */
 // FUN_003D8080
 u32 fclCombineCommitResult(FclCombineResult* result, DatPersonaWork** inputs, s32 count)
 {

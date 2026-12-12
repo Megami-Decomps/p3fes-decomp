@@ -85,14 +85,14 @@ void *brRootUpdateShuffleRootTask(KwlnTask *task);
 void brfFlagEquipmentChanged(u32 pcId)
 {
     switch ((u16)pcId) {
-    case PC_YUKARI: datSetFlag(0x1211, 1); break;
-    case PC_AIGIS: datSetFlag(0x1212, 1); break;
-    case PC_MITSURU: datSetFlag(0x1213, 1); break;
-    case PC_JUNPEI: datSetFlag(0x1214, 1); break;
-    case PC_AKIHIKO: datSetFlag(0x1216, 1); break;
-    case PC_KEN: datSetFlag(0x1217, 1); break;
-    case PC_SHINJIRO_OR_METIS: datSetFlag(0x1218, 1); break;
-    case PC_KOROMARU: datSetFlag(0x1219, 1); break;
+    case PC_YUKARI: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_YUKARI, 1); break;
+    case PC_AIGIS: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_AIGIS, 1); break;
+    case PC_MITSURU: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_MITSURU, 1); break;
+    case PC_JUNPEI: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_JUNPEI, 1); break;
+    case PC_AKIHIKO: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_AKIHIKO, 1); break;
+    case PC_KEN: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_KEN, 1); break;
+    case PC_SHINJIRO_OR_METIS: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_SHINJIRO_OR_METIS, 1); break;
+    case PC_KOROMARU: datSetFlag(FLG_BRF_EQUIPMENT_CHANGED_KOROMARU, 1); break;
     default: K_ASSERT(false, 0x49); break;
     }
 }

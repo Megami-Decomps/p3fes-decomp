@@ -317,7 +317,7 @@ void sflEffIconBuild(BpeIconWork* icon)
     node = BPE_ICON_NODE(icon);
     *(struct Vec2 *)node->dimensions = local.dimensions;
     node = BPE_ICON_NODE(icon);
-    node->flags |= 0x4000;
+    node->flags |= EFF_PTANK_UPDATE_CONSTANT_SIZE;
     RpMaterialSetTexture(*icon->object->chain->materials, texture);
 
     local.white[0] = 0xff;
@@ -327,17 +327,17 @@ void sflEffIconBuild(BpeIconWork* icon)
     node = BPE_ICON_NODE(icon);
     memcpy(node->white, local.white, 0x10);
     node = BPE_ICON_NODE(icon);
-    node->flags |= 0x40000;
+    node->flags |= EFF_PTANK_UPDATE_CONSTANT_COLOR;
     node = BPE_ICON_NODE(icon);
     printf("sfl_eff: max %d\n", node->maxCount);
     node = BPE_ICON_NODE(icon);
-    node->flags |= 0x800000;
+    node->flags |= EFF_PTANK_UPDATE_ACTIVE_COUNT;
     BPE_ICON_NODE(icon)->activeCount = 0x80;
     BPE_ICON_NODE(icon)->vertexAlphaBlend = 1;
     BPE_ICON_NODE(icon)->srcBlend = 3;
     BPE_ICON_NODE(icon)->dstBlend = 9;
     node = BPE_ICON_NODE(icon);
-    node->flags |= 0x10000000;
+    node->flags |= EFF_PTANK_UPDATE_BLEND;
     func_00474640(icon->object, (void**)&local.colors.data, EFF_PTANK_DATA_COLOR, EFF_PTANK_LOCK_WRITE);
     func_00474640(icon->object, (void**)&local.positions.data, 1, EFF_PTANK_LOCK_WRITE);
     color = local.colors.data;

@@ -90,8 +90,6 @@ typedef struct BtlFormationDispatchWork {
     u32 third;
 } BtlFormationDispatchWork;
 
-extern void btlTargetSelectionCollectUnits(BtlAction *action,BtlTargetSelection *selection,u32 sideFlags,u32 filterFlags,u32 statusMask);
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides);
 // Typed alias for callers that consume the helper's full 16-bit result.
 u32 btlCond_MYID(BtlAction* action, u32 conditionValue);
 extern u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag);
@@ -639,10 +637,10 @@ u32 btlCond_MYHOJO(BtlAction* action, u32 selector)
   return datCalcHasBuffStates(action->unit->datUnit) != 0;
 }
 
-/* Gathers the candidate targets of an AI pick into action->selection: bit 0x20 of `options` collects every unit of
- * side 2, otherwise the targets of the current skill (btlTargetSelectionCollectForSkill); each candidate is then
- * filtered by `predicate`, `excludedFlags` and the other option bits; returns 1 when at least one candidate is left,
- * `rejectedResult` otherwise. */
+/* On the skill path a nonzero kind copies the entire selection and returns 1 before filtering. Otherwise
+ * filter the opposing-side or skill set by unit presence, requirements and excluded status; reject predicate
+ * == rejectedResult. No survivors means zero with FAIL_IF_NONE, otherwise delegate to PickAi. A surviving set
+ * supplies one or all targets. */
 // FUN_002C3430
 u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFlags, u16 options, int rejectedResult,
     FormationPredicate predicate)
@@ -830,6 +828,8 @@ u32 btlAICommandPickAi(BtlAction* action, u32 selector)
                 }
             } while (swapped != 0);
             randomWeight = datCalcRand(DATCALC_RAND_PERCENT);
+            /* Inclusive cumulative thresholds (rank.tsv under build/bindings): roll zero belongs to rank
+             * zero. The singleton path skips this roll. */
             totalWeight = 0;
             weightedIndex = 0;
             while (weightedIndex < (u16)candidateCount) {

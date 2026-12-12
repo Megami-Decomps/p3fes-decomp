@@ -117,6 +117,8 @@ enum KClumpMaterialKind {
     K_CLUMP_MAT_DUAL_PASS = 2,
     K_CLUMP_MAT_ALPHA48 = 3,
     K_CLUMP_MAT_ALPHA42 = 4,
+    K_CLUMP_MAT_BLEND_ZWRITE = 5, // Provisional name: List membership does not settle the distinguishing depth-write or shadow-test behavior in all passes.
+    K_CLUMP_MAT_BLEND_SHADOW_TEST = 6, // Provisional name: List membership does not settle the distinguishing depth-write or shadow-test behavior in all passes.
     K_CLUMP_MAT_PRIMARY_NO_ZWRITE = 7,
     K_CLUMP_MAT_PRIMARY_ZWRITE = 8,
     K_CLUMP_MAT_SECONDARY = 9,

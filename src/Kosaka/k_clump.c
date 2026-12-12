@@ -526,12 +526,12 @@ void K_Clump_AddAtomicCategory(u32* clumpState, u32 category, void* object, u32 
         node->next = *(KClumpMaterialNode**)&clumpState[10];
         *(KClumpMaterialNode**)&clumpState[10] = node;
         break;
-    case 5:
+    case K_CLUMP_MAT_BLEND_ZWRITE:
         node->kind = 5;
         node->next = *(KClumpMaterialNode**)&clumpState[3];
         *(KClumpMaterialNode**)&clumpState[3] = node;
         break;
-    case 6:
+    case K_CLUMP_MAT_BLEND_SHADOW_TEST:
         node->kind = 6;
         node->next = *(KClumpMaterialNode**)&clumpState[4];
         *(KClumpMaterialNode**)&clumpState[4] = node;

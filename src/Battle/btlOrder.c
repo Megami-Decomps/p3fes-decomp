@@ -90,14 +90,14 @@ u32 btlOrderRemoveActionAll(BtlAction* action)
     return removed;
 }
 
-/* Appends `action` to the first free slot of order.actions2 (the queued interrupt actions); returns 0 when full. */
+/* Appends `action` to the first free slot of order.queuedActions (the queued interrupt actions); returns 0 when full. */
 // FUN_0029a380
 u32 btlOrderAppendAction2(BtlAction* action)
 {
     BtlAction** actions;
     u32 i;
 
-    actions = gBtl->order.actions2;
+    actions = gBtl->order.queuedActions;
     i = 0;
     while (i < BTL_MAXACTIONS)
     {
@@ -132,8 +132,8 @@ u32 btlOrderActionSkipsStartHome(BtlAction* action)
     }
 
     if ((action->flags & BTLACTION_FLAG_INTERRUPT) == 0 &&
-        gBtl->order.actions2[BTLORDER_CURRENT] != NULL &&
-        gBtl->order.actions2[BTLORDER_CURRENT] == action)
+        gBtl->order.queuedActions[BTLORDER_CURRENT] != NULL &&
+        gBtl->order.queuedActions[BTLORDER_CURRENT] == action)
     {
         return 1;
     }
@@ -510,7 +510,7 @@ static inline void btlOrderFinishActionBody(BtlAction* action)
 {
     if ((action->flags & BTLACTION_FLAG_INTERRUPT) != 0)
     {
-        btlOrderRemoveAction(gBtl->order.actions2, BTL_MAXACTIONS, action);
+        btlOrderRemoveAction(gBtl->order.queuedActions, BTL_MAXACTIONS, action);
         action->flags &= ~BTLACTION_FLAG_INTERRUPT;
     }
     else if ((gBtl->flags & BTL_FLAG_UNK08) != 0)
@@ -546,7 +546,7 @@ BtlAction* btlOrderGetActionPlaying()
 {
     BtlAction** actions;
 
-    actions = gBtl->order.actions2;
+    actions = gBtl->order.queuedActions;
     if (actions[BTLORDER_CURRENT] == NULL)
     {
         actions = gBtl->order.actions;
@@ -600,7 +600,7 @@ u32 btlOrderContainsAction2(BtlAction* action)
     BtlAction** actions;
     u32 i;
 
-    actions = gBtl->order.actions2;
+    actions = gBtl->order.queuedActions;
     for (i = 0; i < BTL_MAXACTIONS; i++)
     {
         if (*actions == action)
@@ -613,11 +613,9 @@ u32 btlOrderContainsAction2(BtlAction* action)
     return 0;
 }
 
-/* Per-flip turn-order driver (called from btlUpdateTask): when the order is on (bit 1), not blocked (gBtl->flags
- * 0x80000) and ready (bit 8) it first starts a queued interrupt action (actions2[0] in STANDBY, queuedState) or else
- * starts actions[0] in STANDBY: re-rolls the order once for a surprise opening (order.flags 2/4), sets the follow-up
- * state (AUTO 9 with auto-battle, COMMAND 5 for the lead party action, 8 for the other party members and every
- * enemy), then enters START, clears the ready bit (order.flags 8) and counts the turn. */
+/* If enabled and ready, Battle mask 0x80000 still inhibits dispatch. A non-null first queued action takes
+ * priority: STANDBY enters its queuedState; any other state blocks the ordinary list without launching. Only
+ * an empty queue head admits actions[0]. */
 // FUN_0029ae40
 void btlOrderUpdate(void)
 {
@@ -638,7 +636,7 @@ void btlOrderUpdate(void)
         return;
     }
 
-    actions = gBtl->order.actions2;
+    actions = gBtl->order.queuedActions;
     if (actions[BTLORDER_CURRENT] != NULL)
     {
         if (actions[BTLORDER_CURRENT]->currState == BTLACTION_STATE_STANDBY)

@@ -1668,6 +1668,7 @@ rule r5e3-flg-modeflags
 
 family r5e3-personaflag
   defines: include/Main/Battle/Data/datPersonaTypes.h PERSONA_FLAG_
+  skip: PERSONA_FLAG_HEART_ITEM_ROLLED
   include: Main/Battle/Data/datPersonaTypes.h
   compose: yes
 
@@ -15036,3 +15037,1156 @@ rule a7rg-flag-f874
   func: btlBossVoiceScene1A4Char115Init
   calls: datSetFlagOn:0
   evidence: Only flag API argument zero at the reviewed cycle, invitation, options, party, play time and scene sites.
+
+# manifest family:med-battle-b124-mask (med-battle)
+family med-battle-b124-mask
+  values: BCM_SKILL_ROW_UNUSABLE=0x1
+  include: Main/Battle/Cmd/bcm_ids.h
+
+# manifest family:med-battle-b180-arg (med-battle)
+family med-battle-b180-arg
+  values: BP_QUAD_EDGE_LEFT=0x3, BP_QUAD_EDGE_BOTTOM_RIGHT=0x5, BP_QUAD_EDGE_BOTTOM_LEFT_COLOR_TOP_RIGHT_UV=0x6, BP_QUAD_EDGE_TOP_LEFT=0x7
+  include: Main/Battle/Panel/bp_rootIds.h
+
+# manifest family:med-battle-b239-case (med-battle)
+family med-battle-b239-case
+  values: BP_TUT_STEP_CLOSE_FINAL_MESSAGE=0x2, BP_TUT_STEP_CLOSE_BEFORE_POPUP=0x3, BP_TUT_STEP_WAIT_CUT_IN_FOR_POPUP=0x4, BP_TUT_STEP_CLOSE_POPUP=0x5, BP_TUT_STEP_WAIT_NEXT_CUT_IN=0x6, BP_TUT_STEP_WAIT_CUT_IN_END=0x7
+  include: Main/Battle/Panel/bp_rootIds.h
+
+# manifest family:med-battle-b249-mask (med-battle)
+family med-battle-b249-mask
+  values: BPC_ENTRY_SELECT_ANIM=0x200
+  include: Main/Battle/Cmd/bpc_main.h
+
+# manifest family:med-battle-b278-mask (med-battle)
+family med-battle-b278-mask
+  values: BPC_FLAG_CURSOR_MOVED=0x10, BPC_FLAG_HIDE_DESCRIPTION=0x80
+  include: Main/Battle/Cmd/bpc_main.h
+
+# manifest family:med-battle-b300-mask (med-battle)
+family med-battle-b300-mask
+  values: BR_CARD_FLAG_FIRST_UPDATE=0x2
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b307-case (med-battle)
+family med-battle-b307-case
+  values: BR_CARD_STATE_DELAY_SELECTION=0xa, BR_CARD_STATE_WAIT_RESHUFFLE_EXIT=0x19
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b330-mask (med-battle)
+family med-battle-b330-mask
+  values: BR_ITEM_FLAG_ACTIVE=0x1, BR_ITEM_FLAG_TRANSITIONING=0x2
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b332-cmp (med-battle)
+family med-battle-b332-cmp
+  values: BR_LAST_LEVEL_HERO=0x2, BR_LAST_LEVEL_PERSONA=0x3
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b341-case (med-battle)
+family med-battle-b341-case
+  values: BR_PERSONA_PHASE_WAIT_FADE_OUT=0x2, BR_PERSONA_PHASE_WAIT_CLOSE_FADE=0x7
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b357-mask (med-battle)
+family med-battle-b357-mask
+  values: BR_ROOT_FLAG_DEFER_STATE_ONCE=0x40, BR_ROOT_FLAG_PERSONA_BACKDROP=0x10000, BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED=0x80000, BR_ROOT_FLAG_PANEL_DRAW_TASK_1=0x400000
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b392-mask (med-battle)
+family med-battle-b392-mask
+  values: BRP_BIRTH_FLAG_HAS_EFFECT_1=0x20
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b406-case (med-battle)
+family med-battle-b406-case
+  values: BRP_BIRTH_STATE_HOLD_RESULT=0x7, BRP_BIRTH_STATE_EXIT=0x8, BRP_BIRTH_STATE_ARRIVAL_MESSAGE=0xb
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b429-mask (med-battle)
+family med-battle-b429-mask
+  values: BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED=0x40
+  include: Battle/btlAction.h
+
+# manifest family:med-battle-b436-mask (med-battle)
+family med-battle-b436-mask
+  values: BTLACTION_FLAG_COMMAND_DECIDED=0x2, BTLACTION_FLAG_SUPPRESS_CUT_IN_VOICE=0x40, BTLACTION_FLAG_SKIP_TURN=0x8000
+  include: Battle/btlAction.h
+
+# manifest family:med-battle-b466-mask (med-battle)
+family med-battle-b466-mask
+  values: BTL_COMMAND_FLAG_CONTACT_WAIT_FORMATION=0x4, BTL_COMMAND_FLAG_NO_CAMERA_SIDE_VIEW=0x10, BTL_COMMAND_FLAG_PREFER_CAMERA_SIDE_VIEW=0x20, BTL_COMMAND_FLAG_SKIP_SKILL_CAMERA=0x40, BTL_COMMAND_FLAG_SKIP_RECITE_ANIMATION=0x100, BTL_COMMAND_FLAG_ALLY_CAST_CAMERA=0x1000, BTL_COMMAND_FLAG_CHAIN_HIT_FORMATION=0x2000
+  include: Battle/btlAction.h
+
+# manifest family:med-battle-b48-mask (med-battle)
+family med-battle-b48-mask
+  values: BTLCAMERA_B64_FLAG_CAP_Y_150=0x4, BTLCAMERA_B64_FLAG_CAP_Y_250=0x8
+  include: Battle/btlCamera.h
+
+# manifest family:med-battle-b494-mask (med-battle)
+family med-battle-b494-mask
+  values: BTL_FLAG_OPENING_ORDER=0x100
+  include: Battle/battle.h
+
+# manifest family:med-battle-b510-arg (med-battle)
+family med-battle-b510-arg
+  values: BTLFORMATION_ALLOC_SHARED=0x2
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b511-cmp (med-battle)
+family med-battle-b511-cmp
+  values: BTLFORMATION_POSITION_CENTER=0x8, BTLFORMATION_POSITION_CAMERA=0x9, BTLFORMATION_POSITION_CAMERA_XZ=0xa
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b514-arg (med-battle)
+family med-battle-b514-arg
+  values: BTLFORMATION_RESET_LOW_12=0xfff
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b517-mask (med-battle)
+family med-battle-b517-mask
+  values: BTLFORMATION_STATE_FLAG_TAKE_EFFECT=0x4, BTLFORMATION_STATE_FLAG_SHARED=0x8
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b525-mask (med-battle)
+family med-battle-b525-mask
+  values: BTLFORMATION_WORK_REFRESH_AT_DURATION=0x1000
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b53-mask (med-battle)
+family med-battle-b53-mask
+  values: BTLCAMERA_B64_INIT_CAP_Y_150=0x2, BTLCAMERA_B64_INIT_CAP_Y_250=0x4
+  include: Battle/btlCamera.h
+
+# manifest family:med-battle-b532-mask (med-battle)
+family med-battle-b532-mask
+  values: BTLFORMATION_WORK_SKIP_UPDATE=0x800, BTLFORMATION_WORK_REFRESH_AT_DURATION=0x1000
+  include: Battle/btlFormation.h
+
+# manifest family:med-battle-b57-mask (med-battle)
+family med-battle-b57-mask
+  values: BAUS_ROW_FLAG_PROJECTION_FAILED=0x1
+  include: Main/Battle/Panel/bp_rootIds.h
+
+# manifest family:med-battle-b571-mask (med-battle)
+family med-battle-b571-mask
+  values: BTL_SCRIPT_FLAG_SKIP_CAMERA_GEOMETRY=0x4, BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA=0x40, BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z=0x80
+  include: Battle/battle.h
+
+# manifest family:med-battle-b574-case (med-battle)
+family med-battle-b574-case
+  values: BTLCAMERA_SKILL_FOCUS=0x2, BTLCAMERA_SKILL_GROUP=0x3, BTLCAMERA_SKILL_FOCUS_PHYSICAL=0x4, BTLCAMERA_SKILL_GROUP_PHYSICAL=0x5
+  include: Battle/btlCamera.h
+
+# manifest family:med-battle-b589-mask (med-battle)
+family med-battle-b589-mask
+  values: BTL_SKILL_FLAG_CHECK_USEFUL=0x8, BTL_SKILL_FLAG_SUPPRESS_RESULT_MARKER=0x20
+  include: Battle/btlSkillData.h
+
+# manifest family:med-battle-b59-mask (med-battle)
+family med-battle-b59-mask
+  values: BCM_ACTION_ROW_ORGIA_LOCKED=0x2
+  include: Main/Battle/Cmd/bcm_ids.h
+
+# manifest family:med-battle-b616-mask (med-battle)
+family med-battle-b616-mask
+  values: BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH=0x8
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b633-arg (med-battle)
+family med-battle-b633-arg
+  values: BTLUNIT_ANIM_GET_UP=0xa
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b661-arg (med-battle)
+family med-battle-b661-arg
+  values: BTLUNIT_COLORFADE_PARALLEL_3=0x3, BTLUNIT_COLORFADE_PARALLEL_4=0x4
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b666-arg (med-battle)
+family med-battle-b666-arg
+  values: BTLUNIT_CUE_LOAD_DEFER_REQUEST=0x10
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b667-mask (med-battle)
+family med-battle-b667-mask
+  values: BTLUNIT_FLAG2_REUSE_MODEL=0x8
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b674-mask (med-battle)
+family med-battle-b674-mask
+  values: BTLUNIT_FLAG3_SKIP_DEATH_FADE=0x100
+  include: Battle/btlUnit.h
+
+# manifest family:med-battle-b739-mask (med-battle)
+family med-battle-b739-mask
+  values: GC_POSE_STARTED=0x1
+  include: Main/Battle/Cmd/gc_pose.h
+
+# manifest family:med-battle-b758-mask (med-battle)
+family med-battle-b758-mask
+  values: MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP=0x10
+  include: Graphics/Model/mdlManager.h
+
+# manifest family:med-battle-b762-mask (med-battle)
+family med-battle-b762-mask
+  values: OP_TITLE_FLAG_ACTIVE=0x1, OP_TITLE_FLAG_TRANSITION_ACTIVE=0x4
+  include: Main/Battle/Panel/bp_rootIds.h
+
+# manifest family:med-battle-b819-mask (med-battle)
+family med-battle-b819-mask
+  values: SFL_BUILD_PERSONA_LEVEL_LOCKED=0x1, SFL_BUILD_PERSONA_TRANSITION_PENDING=0x2
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b823-case (med-battle)
+family med-battle-b823-case
+  values: SFL_PICK_OPEN_GROUP=0x2, SFL_PICK_SHUFFLE=0x3
+  include: Main/Battle/Result/br_cardIds.h
+
+# manifest family:med-battle-b96-case (med-battle)
+family med-battle-b96-case
+  values: BCM_PANEL_MODE_CURSOR_RESET=0x8
+  include: Main/Battle/Panel/bp_rootIds.h
+
+# manifest family:med-battle-e1-1153-case (med-battle)
+family med-battle-e1-1153-case
+  values: BTL_SKILL_KIND_ALL_OF_SIDE=0x1, BTL_SKILL_KIND_ALL_CANDIDATES_2=0x2
+  include: Battle/btlSkillData.h
+
+# manifest rule:med-battle-b124-mask (med-battle)
+rule med-battle-b124-mask
+  kind: flagbits
+  family: med-battle-b124-mask
+  files: ^(?:src/Main/Battle/Cmd/bcm_main\.c|src/Main/Battle/Panel/bcm_panel\.c)$
+  func: (?:bcmConfirmSkill|bcmCreateSkillList|bcmPanelDrawSkillList|bcmUpdateSkillListPanel)
+  member: flags
+  recv: ^(?:record|output|row)->$
+  positive_only: yes
+  evidence: Provisional: bcm_main.c:1448-71 fusion entry only sets 2, unusable sets 1 and prevents confirm (584); 1551-57,1654-60,1712-15 copy both to RecordA.
+
+# manifest rule:med-battle-b126-mask (med-battle)
+rule med-battle-b126-mask
+  kind: flagbits
+  family: med-battle-b124-mask
+  files: ^(?:src/Main/Battle/Cmd/bcm_main\.c)$
+  func: (?:bcmConfirmSkill|bcmCreateSkillList|bcmUpdate|bcmUpdateSkillListPanel)
+  member: flags
+  recv: ^(?:p->rows\[(?:0|i|out)\]\.|work->rows\[work->rowList\.selected\]\.|bcmListRow\(work,\s*i\s*\+\s*work->rowList\.scroll\)->)$
+  positive_only: yes
+  callchain: yes
+  evidence: Provisional: bcm_main.c:1448-71 fusion entry only sets 2, unusable sets 1 and prevents confirm (584); 1551-57,1654-60,1712-15 copy both to RecordA.
+
+# manifest rule:med-battle-b180-arg (med-battle)
+rule med-battle-b180-arg
+  kind: call
+  family: med-battle-b180-arg
+  files: ^(?:src/Main/Battle/Result/br_item\.c)$
+  func: maestroBlobSetQuadEdge
+  calls: maestroBlobGetEntryEdgeUv:3
+  evidence: Provisional: Reviewed A:maestroBlobGetEntryEdgeUv:3 arg sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b186-case (med-battle)
+rule med-battle-b186-case
+  kind: switchexpr
+  family: med-battle-b180-arg
+  files: ^(?:src/Main/Battle/Panel/bp_tex\.c)$
+  func: bpTexGetFrameUvMode
+  switchexpr: mode
+  evidence: Provisional: Reviewed L:bpTexGetFrameUvMode:mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b192-case (med-battle)
+rule med-battle-b192-case
+  kind: switchexpr
+  family: med-battle-b180-arg
+  files: ^(?:src/Main/Battle/Panel/bp_tex\.c)$
+  func: bpTexSetQuadFrameMode
+  switchexpr: mode
+  evidence: Provisional: Reviewed L:bpTexSetQuadFrameMode:mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b198-case (med-battle)
+rule med-battle-b198-case
+  kind: switchexpr
+  family: med-battle-b180-arg
+  files: ^(?:src/Main/Battle/Result/br_item\.c)$
+  func: maestroBlobSetQuadEdge
+  switchexpr: mode
+  evidence: Provisional: Reviewed L:maestroBlobSetQuadEdge:mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b204-case (med-battle)
+rule med-battle-b204-case
+  kind: switchexpr
+  family: med-battle-b180-arg
+  files: ^(?:src/Main/Battle/Result/br_item\.c)$
+  func: maestroBlobGetEntryEdgeUv
+  switchexpr: axis
+  evidence: Provisional: Reviewed L:maestroBlobGetEntryEdgeUv:axis case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b239-case (med-battle)
+rule med-battle-b239-case
+  kind: switchexpr
+  family: med-battle-b239-case
+  files: ^(?:src/Main/Battle/Cmd/bp_tut\.c)$
+  func: bpTutUpdate
+  switchexpr: work->step
+  evidence: Provisional: Reviewed F:BpTutWork.step case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b249-mask (med-battle)
+rule med-battle-b249-mask
+  kind: flagbits
+  family: med-battle-b249-mask
+  files: ^(?:src/Main/Battle/Cmd/bpc_main\.c)$
+  func: bpcSetEntrySelect
+  member: flags
+  recv: ^entry->$
+  positive_only: yes
+  evidence: Provisional: bpc_main.c:1098-1104 projection and selected test; 1124-26 analyze lookup; 1172-1209 mutually exclusive timer setters consumed 162-82.
+
+# manifest rule:med-battle-b260-mask (med-battle)
+rule med-battle-b260-mask
+  kind: flagbits
+  family: med-battle-b249-mask
+  files: ^(?:src/Main/Battle/Cmd/bpc_main\.c)$
+  func: bpcDraw
+  member: modeOrFlags
+  recv: ^$
+  positive_only: yes
+  evidence: Provisional: bpc_main.c:1098-1104 projection and selected test; 1124-26 analyze lookup; 1172-1209 mutually exclusive timer setters consumed 162-82.
+
+# manifest rule:med-battle-b272-mask (med-battle)
+rule med-battle-b272-mask
+  kind: flagbits
+  family: med-battle-b249-mask
+  files: ^(?:src/Main/Battle/Cmd/bpc_main\.c)$
+  func: bpcUpdate
+  member: flags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: bpc_main.c:1098-1104 projection and selected test; 1124-26 analyze lookup; 1172-1209 mutually exclusive timer setters consumed 162-82.
+
+# manifest rule:med-battle-b278-mask (med-battle)
+rule med-battle-b278-mask
+  kind: flagbits
+  family: med-battle-b278-mask
+  files: ^(?:src/Main/Battle/Cmd/bpc_main\.c)$
+  func: (?:bpcDraw|bpcSelectUnit|bpcSetFlag80)
+  member: flags
+  recv: ^(?:gBpcWork|work)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BpcWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b300-mask (med-battle)
+rule med-battle-b300-mask
+  kind: flagbits
+  family: med-battle-b300-mask
+  files: ^(?:src/Main/Battle/Result/br_root\.c)$
+  func: (?:brRootCreateShuffleRootTask|brRootUpdateShuffleRootTask)
+  member: flags
+  recv: ^work->$
+  positive_only: yes
+  evidence: Provisional: br_root.c:1718 sets on task creation;1817 inhibits input,2214 clears on update.
+
+# manifest rule:med-battle-b307-case (med-battle)
+rule med-battle-b307-case
+  kind: switchexpr
+  family: med-battle-b307-case
+  files: ^(?:src/Main/Battle/Result/br_root\.c)$
+  func: brRootUpdateShuffleRootTask
+  switchexpr: work->state
+  evidence: Provisional: Reviewed F:BrCardWork.state case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b330-mask (med-battle)
+rule med-battle-b330-mask
+  kind: flagbits
+  family: med-battle-b330-mask
+  files: ^(?:src/Main/Battle/Result/br_item\.c)$
+  func: (?:brItemSetupQuads|brItemStartStockOverBgIntro|brItemStartStockOverBgOutro|brItemUpdateStockOverBgTask)
+  member: flags
+  recv: ^(?:sBrItem|work)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BrItemWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b332-cmp (med-battle)
+rule med-battle-b332-cmp
+  kind: cmp
+  family: med-battle-b332-cmp
+  files: ^(?:src/Main/Battle/Result/br_root\.c)$
+  func: brRootUpdateBattleResultTask
+  names: nextMode
+  recv: ^(?:root|work)->$
+  evidence: Provisional: Reviewed F:BrRootWork.nextMode cmp sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b341-case (med-battle)
+rule med-battle-b341-case
+  kind: switchexpr
+  family: med-battle-b341-case
+  files: ^(?:src/Main/Battle/Result/br_root\.c)$
+  func: brRootUpdateBattleResultTask
+  switchexpr: work->selection
+  evidence: Provisional: Reviewed F:BrRootWork.selection case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b357-mask (med-battle)
+rule med-battle-b357-mask
+  kind: flagbits
+  family: med-battle-b357-mask
+  files: ^(?:src/Main/Battle/Result/br_root\.c)$
+  func: (?:brRootBeginResult|brRootRequestFuukaLevelArchive|brRootUpdateBattleResultDraw0Task|brRootUpdateBattleResultDraw1Task|brRootUpdateBattleResultTask)
+  member: flags
+  recv: ^(?:root|work)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BrRootWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b392-mask (med-battle)
+rule med-battle-b392-mask
+  kind: flagbits
+  family: med-battle-b392-mask
+  files: ^(?:src/Main/Battle/Result/brp_birth\.c)$
+  func: (?:brpBirthDestroy|brpBirthDraw|brpBirthUpdate)
+  member: flags
+  recv: ^work->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BrpBirthWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b406-case (med-battle)
+rule med-battle-b406-case
+  kind: switchexpr
+  family: med-battle-b406-case
+  files: ^(?:src/Main/Battle/Result/brp_birth\.c)$
+  func: brpBirthUpdate
+  switchexpr: work->state
+  evidence: Provisional: Reviewed F:BrpBirthWork.state case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b429-mask (med-battle)
+rule med-battle-b429-mask
+  kind: flagbits
+  family: med-battle-b429-mask
+  files: ^(?:src/Battle/btlEfficacy\.c)$
+  func: btlEfficacyGetResultIndexOnEnemiesLeft
+  member: activeFlags
+  recv: ^(?:action|iter)->$
+  positive_only: yes
+  evidence: Provisional: btlAction.c:1003 resets; btlEfficacy.c:1297-1306 counts enemies, remembers previous query then sets even before possible return -1.
+
+# manifest rule:med-battle-b436-mask (med-battle)
+rule med-battle-b436-mask
+  kind: flagbits
+  family: med-battle-b436-mask
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlActionInitStateAssist|btlActionInitStateStart|btlActionUpdateStateAI|btlActionUpdateStateAuto|btlActionUpdateStateBad|btlActionUpdateStateCommand|btlActionUpdateStateEscape|btlActionUpdateStateSkill|btlActionUpdateStateTarget|btlBossOnActionCreate1AF)
+  member: flags
+  recv: ^(?:action|iter)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BtlAction.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b466-mask (med-battle)
+rule med-battle-b466-mask
+  kind: flagbits
+  family: med-battle-b466-mask
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlCamera\.c)$
+  func: (?:btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlCameraAllowsSkillSideView|btlCameraPrefersSkillSideView)
+  member: flags
+  recv: ^gBtlCommandRecords\[(?:skillId|id|\(s16\)specific)\]\.$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BtlCommandRecord.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b48-mask (med-battle)
+rule med-battle-b48-mask
+  kind: flagbits
+  family: med-battle-b48-mask
+  files: ^(?:src/Battle/btlCamera\.c)$
+  func: (?:btlCameraAttackDownPApplyEntry|btlCameraB64InitWork)
+  member: flags
+  recv: ^(?:work|seq)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:B64CameraWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b494-mask (med-battle)
+rule med-battle-b494-mask
+  kind: flagbits
+  family: med-battle-b494-mask
+  files: ^(?:src/Battle/btlMain\.c)$
+  func: btlMainInitStateUnitCreate
+  member: flags
+  recv: ^(?:battle|gBtl)->$
+  positive_only: yes
+  evidence: Provisional: btlMain.c:390-402 gates forced encounter order or opening-side selection including distress.
+
+# manifest rule:med-battle-b510-arg (med-battle)
+rule med-battle-b510-arg
+  kind: call
+  family: med-battle-b510-arg
+  files: ^(?:src/Battle/btlBoss\.c|src/Battle/btlEffect\.c)$
+  func: (?:btlBossInitEncounterResources|btlEffectLoadShadowFormations|btlEffectUpdateLoadPacket)
+  calls: btlFormationAllocState:0
+  evidence: Provisional: btlFormation.c:1381-99 kind 2 alone sets bit 8 and counter 1.
+
+# manifest rule:med-battle-b511-cmp (med-battle)
+rule med-battle-b511-cmp
+  kind: cmp
+  family: med-battle-b511-cmp
+  files: ^(?:src/Battle/btlFormation\.c)$
+  func: btlFormationVuTransform
+  names: mode
+  recv: ^$
+  evidence: Provisional: Reviewed L:btlFormationVuTransform:mode cmp sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b514-arg (med-battle)
+rule med-battle-b514-arg
+  kind: call
+  family: med-battle-b514-arg
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlMain\.c|src/Battle/btlTarget\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlActionFlushPendingResets|btlActionInitStateAssist|btlActionInitStateRoundUpMes|btlActionUpdateStateAnalyze|btlBoss1A8SummonSceneAInit|btlBoss1A8SummonSceneBInit|btlBossEnemyDead1A0|btlBossEnemyDead1A2|btlBossEnemyDead1A3|btlBossEnemyDead1A5|btlBossEnemyDead1A8|btlBossEnemyDead1A9|btlBossEnemyDead1AA|btlBossEnemyDead1AB|btlBossEnemyDead1AD|btlBossEnemyDead1AE|btlBossEnemyDead1AF|btlBossEnemyDead1B0|btlBossEnemyDead1B4|btlBossVoiceScene1A1Init|btlBossVoiceScene1A4BInit|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A4ChariotJusticeInit|btlBossVoiceScene1A6AttackUpdate|btlBossVoiceScene1A6Init|btlBossVoiceScene1A7Init|btlBossVoiceScene1A8Init|btlBossVoiceScene1ACAInit|btlBossVoiceScene1ACBInit|btlBossVoiceScene1ACFormInit|btlBossVoiceScene1ACNoFormInit|btlBossVoiceScene1ADInit|btlBossVoiceScene1B1To1B3Init|btlBossVoiceScene1B4Init|btlMainInitStateRevivalMes|btlScrCmdMoveCameraToPoints|btlScrCmdMoveCameraToStoredPoints|btlScrCmdSetCameraStateAll|btlScrCmdSetCameraStateCommand)
+  calls: btlFormationCreateResetPacket:1
+  evidence: Provisional: 0xfff is only the low twelve bits, not all options.
+
+# manifest rule:med-battle-b517-mask (med-battle)
+rule med-battle-b517-mask
+  kind: flagbits
+  family: med-battle-b517-mask
+  files: ^(?:src/Battle/btlFormation\.c)$
+  func: (?:btlFormationCopyDefault|btlFormationInitNamedPacket|btlFormationReleaseState|btlFormationUpdateEntryEffects|btlFormationUpdateNamedPacket)
+  member: flags
+  recv: ^(?:work->)?state->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BtlFormationState.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b525-mask (med-battle)
+rule med-battle-b525-mask
+  kind: flagbits
+  family: med-battle-b525-mask
+  files: ^(?:src/Battle/btlAction\.c)$
+  func: btlActionUpdateStateSkill
+  member: formationFlags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: btlAction.c:4482,4507,4518: formationFlags carries btlFormationGetFlags into the packet.
+
+# manifest rule:med-battle-b53-mask (med-battle)
+rule med-battle-b53-mask
+  kind: flagbits
+  family: med-battle-b53-mask
+  files: ^(?:src/Battle/btlCamera\.c)$
+  func: btlCameraB64InitWork
+  member: mask
+  recv: ^$
+  positive_only: yes
+  evidence: Provisional: Reviewed L:btlCameraB64InitWork:mask mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b532-mask (med-battle)
+rule med-battle-b532-mask
+  kind: flagbits
+  family: med-battle-b532-mask
+  files: ^(?:src/Battle/btlFormation\.c)$
+  func: btlFormationUpdateEntryEffects
+  member: flags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: Reviewed L:btlFormationUpdateEntryEffects:flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b57-mask (med-battle)
+rule med-battle-b57-mask
+  kind: flagbits
+  family: med-battle-b57-mask
+  files: ^(?:src/Main/Battle/Panel/baus_main\.c)$
+  func: (?:bausDraw|bausLayoutRows)
+  member: flags
+  recv: ^row->$
+  positive_only: yes
+  evidence: Provisional: baus_main.c:772-77 sets when projected model center out of range, draw skips at 905.
+
+# manifest rule:med-battle-b571-mask (med-battle)
+rule med-battle-b571-mask
+  kind: flagbits
+  family: med-battle-b571-mask
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlCamera\.c|src/Battle/btlFormation\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlActionUpdateStateSkill|btlBossInitEncounter|btlCameraSetupActionGeometry|btlFormationUpdateStepPacket)
+  member: scriptFlags
+  recv: ^(?:battle|gBtl)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:Battle.scriptFlags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b574-case (med-battle)
+rule med-battle-b574-case
+  kind: switchexpr
+  family: med-battle-b574-case
+  files: ^(?:src/Battle/btlCamera\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlBossCameraInitStateSkillExecPc|btlCameraInitStateSkillExecEc|btlCameraInitStateSkillExecPc|btlCameraUpdateStateSkillExecEc)
+  switchexpr: camera->subState
+  evidence: Provisional: Reviewed F:BtlCamera::(anonymous at include/Battle/btlCamera.h:212:9).subState case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b579-case (med-battle)
+rule med-battle-b579-case
+  kind: switchexpr
+  family: med-battle-b574-case
+  files: ^(?:src/Battle/btlVoice\.c)$
+  func: btlBossCameraInitStateSkillExecEc
+  switchexpr: work->mode
+  evidence: Provisional: Reviewed F:BtlVoiceCameraWork.mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b584-case (med-battle)
+rule med-battle-b584-case
+  kind: switchexpr
+  family: med-battle-b574-case
+  files: ^(?:src/Battle/btlCamera\.c)$
+  func: btlCameraUpdateStateSkillExecPc
+  switchexpr: state
+  evidence: Provisional: Reviewed L:btlCameraUpdateStateSkillExecPc:state case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b589-mask (med-battle)
+rule med-battle-b589-mask
+  kind: flagbits
+  family: med-battle-b589-mask
+  files: ^(?:src/Battle/btlEffect\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlFormationUpdate050aPacket|btlSkillGetUnusableReasonCommand|btlSkillGetUnusableReasonSelfBuffed|btlSkillGetUnusableReasonTargets|btlSkillGetUnusableReasonTargetsBuffed)
+  member: flags
+  recv: ^(?:(?:entry|skill)->|gBtlSkillTable\[work->skillId\]\.)$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:BtlSkillData.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b59-mask (med-battle)
+rule med-battle-b59-mask
+  kind: flagbits
+  family: med-battle-b59-mask
+  files: ^(?:src/Main/Battle/Cmd/bcm_main\.c)$
+  func: (?:bcmBuildOperationRows|bcmConfirmTactic|bcmConfirmTacticTarget|bcmCreateOperationList|bcmReturnToOperationList|bcmUpdate|bcmUpdateOperationListPanel)
+  member: flags
+  recv: ^(?:action|row)->$
+  positive_only: yes
+  evidence: Provisional: bcm_main.c:2488-89 locks tactic 10, 702 prevents input, 3541-48 skips locked and marks assigned rows.
+
+# manifest rule:med-battle-b616-mask (med-battle)
+rule med-battle-b616-mask
+  kind: flagbits
+  family: med-battle-b616-mask
+  files: ^(?:src/Battle/btlUnit\.c|src/Graphics/Model/mdlEffect\.c)$
+  func: (?:btlEplUnitApplyMotion|btlUnitUpdateAnimation)
+  member: animFlags
+  recv: ^(?:action->)?unit->$
+  positive_only: yes
+  evidence: Provisional: btlUnit.c:1762-71 blocks both starting and ending walk; no guarantee the current animation is movement.
+
+# manifest rule:med-battle-b633-arg (med-battle)
+rule med-battle-b633-arg
+  kind: call
+  family: med-battle-b633-arg
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlActionUpdateStateAttack|btlActionUpdateStateBad|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlBossVoiceScene1ADInit)
+  calls: btlUnitCreateAnimPacket:1
+  evidence: Provisional: btlAction.c:3528-42,4735-45 schedules 10 immediately after clearing DOWN for null/repel/absorb.
+
+# manifest rule:med-battle-b653-case (med-battle)
+rule med-battle-b653-case
+  kind: switchexpr
+  family: med-battle-b633-arg
+  files: ^(?:src/Battle/btlUnit\.c)$
+  func: btlUnitAnimate
+  switchexpr: id
+  evidence: Provisional: btlAction.c:3528-42,4735-45 schedules 10 immediately after clearing DOWN for null/repel/absorb.
+
+# manifest rule:med-battle-b661-arg (med-battle)
+rule med-battle-b661-arg
+  kind: call
+  family: med-battle-b661-arg
+  files: ^(?:src/Battle/btlAction\.c|src/Battle/btlMain\.c|src/Battle/btlVoice\.c)$
+  func: (?:btlActionInitStateDead|btlActionUpdateStateEscape|btlActionUpdateStateReinforce|btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlBossVoiceScene1A8Init|btlMainInitStateUnitLoad)
+  calls: btlUnitCreateColorFadePacket:4
+  evidence: Provisional: Reviewed A:btlUnitCreateColorFadePacket:4 arg sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b664-case (med-battle)
+rule med-battle-b664-case
+  kind: switchexpr
+  family: med-battle-b661-arg
+  files: ^(?:src/Battle/btlUnit\.c)$
+  func: btlUnitUpdateColorFadePacket
+  switchexpr: packet->mode
+  evidence: Provisional: Reviewed F:BtlUnitColorWork.mode case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b666-arg (med-battle)
+rule med-battle-b666-arg
+  kind: call
+  family: med-battle-b666-arg
+  files: ^(?:src/Battle/btlAction\.c)$
+  func: (?:btlActionUpdateStateReinforce|btlActionUpdateStateSummon)
+  calls: btlUnitCreateCueLoadPacket:2
+  evidence: Provisional: btlUnit.c:3841-47 skips cue request during init; :3859-68 requests on update before polling.
+
+# manifest rule:med-battle-b667-mask (med-battle)
+rule med-battle-b667-mask
+  kind: flagbits
+  family: med-battle-b667-mask
+  files: ^(?:src/Battle/btlAction\.c)$
+  func: btlActionUpdateStateReinforce
+  member: flags2
+  recv: ^(?:action->)?unit->$
+  positive_only: yes
+  evidence: Provisional: btlAction.c:5126-30 and btlMain.c:355-67 both set with UPDATE when mdlSearch succeeds before registering existing model.
+
+# manifest rule:med-battle-b668-mask (med-battle)
+rule med-battle-b668-mask
+  kind: flagbits
+  family: med-battle-b667-mask
+  files: ^(?:src/Battle/btlMain\.c)$
+  func: btlMainInitStateUnitCreate
+  member: flags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: btlAction.c:5126-30 and btlMain.c:355-67 both set with UPDATE when mdlSearch succeeds before registering existing model.
+
+# manifest rule:med-battle-b674-mask (med-battle)
+rule med-battle-b674-mask
+  kind: flagbits
+  family: med-battle-b674-mask
+  files: ^(?:src/Battle/btlAction\.c)$
+  func: btlActionInitStateDead
+  member: flags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: btlAction.c:7227-40 suppresses duplicate of :4940-56 sequence after loading flags3.
+
+# manifest rule:med-battle-b739-mask (med-battle)
+rule med-battle-b739-mask
+  kind: flagbits
+  family: med-battle-b739-mask
+  files: ^(?:src/Main/Battle/Cmd/gc_pose\.c)$
+  func: (?:gcPoseStart|gcPoseUpdate)
+  member: flags
+  recv: ^pose->$
+  positive_only: yes
+  evidence: Provisional: gc_pose.c:105-06 advances started nodes,548 start;175 both bits evaluated,227 queues dependencies with 2,532 clears after processing.
+
+# manifest rule:med-battle-b758-mask (med-battle)
+rule med-battle-b758-mask
+  kind: flagbits
+  family: med-battle-b758-mask
+  files: ^(?:src/Battle/btlMain\.c)$
+  func: (?:btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket)
+  member: shadowFlags
+  recv: ^unit->mdl->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:Model.shadowFlags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b762-mask (med-battle)
+rule med-battle-b762-mask
+  kind: flagbits
+  family: med-battle-b762-mask
+  files: ^(?:src/Main/Battle/Panel/op_title\.c)$
+  func: (?:opTitleIsReady|opTitleSetup|opTitleStartIntro|opTitleStartOutro|opTitleUpdate)
+  member: flags
+  recv: ^(?:work|sOpTitle)->$
+  positive_only: yes
+  evidence: Provisional: Reviewed F:OpTitleWork.flags mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b819-mask (med-battle)
+rule med-battle-b819-mask
+  kind: flagbits
+  family: med-battle-b819-mask
+  files: ^(?:src/Main/Battle/Result/sfl_root\.c)$
+  func: sflRootBuildCardList
+  member: cardFlags
+  recv: ^$
+  positive_only: yes
+  bitexpr: yes
+  evidence: Provisional: Reviewed L:sflRootBuildCardList:cardFlags[] mask sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b823-case (med-battle)
+rule med-battle-b823-case
+  kind: switchexpr
+  family: med-battle-b823-case
+  files: ^(?:src/Main/Battle/Result/sfl_root\.c)$
+  func: sflRootCreateShuffleCommand
+  switchexpr: pick
+  evidence: Provisional: Reviewed L:sflRootCreateShuffleCommand:pick case sites only. See config/enum_sources.txt for evidence and uncertainty.
+
+# manifest rule:med-battle-b96-case (med-battle)
+rule med-battle-b96-case
+  kind: switchexpr
+  family: med-battle-b96-case
+  files: ^(?:src/Main/Battle/Panel/bcm_panel\.c)$
+  func: bcmPanelDraw
+  switchexpr: panel->mode
+  evidence: Provisional: bcm_panel.c:1274,1295,1321,2322,2353 set mode with prevSel/curSel or tab or overlay progress; draw advances frames at 199-228.
+
+# manifest rule:med-battle-e1-1153-case (med-battle)
+rule med-battle-e1-1153-case
+  kind: switchexpr
+  family: med-battle-e1-1153-case
+  files: ^(?:src/Battle/btlAction\.c)$
+  func: (?:btlActionInitStateTarget|btlActionUpdateStateTarget)
+  switchexpr: gBtlSkillTable\[(?:skillId|action->target\.specificId)\]\.kind
+  evidence: Provisional: Reviewed F:BtlSkillData.kind case sites only. See config/enum_sources.txt for evidence and uncertainty.
+# manifest family:med-engine-bse-group (med-engine)
+family med-engine-bse-group
+  values: HSND_BSE_GROUP_FIELD_AND_CAMP=0x3
+  include: hsndIds.h
+
+# manifest family:med-engine-cue-bank (med-engine)
+family med-engine-cue-bank
+  values: MDL_CUE_ROW_USE_COMMON_BANK=0x20000000, MDL_CUE_ROW_USE_BATTLE_BANK=0x40000000
+  include: Graphics/Model/mdlCueTypes.h
+
+# manifest family:med-engine-message-voice (med-engine)
+family med-engine-message-voice
+  values: HSND_CHANNEL_VOICE=0x2
+  include: hsndIds.h
+
+# manifest family:med-engine-panel-reset (med-engine)
+family med-engine-panel-reset
+  values: PARTY_PNL_TRANSITION_RESET=0x2
+  include: h_permixefc.h
+
+# manifest family:med-engine-ptank-count (med-engine)
+family med-engine-ptank-count
+  values: EFF_PTANK_UPDATE_ACTIVE_COUNT=0x800000
+  include: Graphics/Model/mdlEffectIds.h
+
+# manifest family:med-engine-ptank-icon (med-engine)
+family med-engine-ptank-icon
+  values: EFF_PTANK_UPDATE_CONSTANT_SIZE=0x4000, EFF_PTANK_UPDATE_CONSTANT_COLOR=0x40000, EFF_PTANK_UPDATE_ACTIVE_COUNT=0x800000, EFF_PTANK_UPDATE_BLEND=0x10000000
+  include: Graphics/Model/mdlEffectIds.h
+
+# manifest family:med-engine-track-mode (med-engine)
+family med-engine-track-mode
+  values: MDL_TRACK_SELECT_OUTPUT_MODE_3=0x4
+  include: Graphics/Model/mdlEffectIds.h
+
+# manifest rule:med-engine-bse-group (med-engine)
+rule med-engine-bse-group
+  family: med-engine-bse-group
+  files: ^(?:src/Kosaka/Field/k_encount\.c|src/Yajima/y_stparts\.c)$
+  kind: call
+  calls: sdkSndStartStream:2
+  argpat: 0 ^\s*HSND_BANK_BATTLE_SE\s*$
+  argpat: 1 ^\s*8\s*$
+  argpat: 3 ^\s*(?:0|1|HSND_BSE_ENEMY_ALERT|HSND_BSE_ENEMY_SIDESTEP_START|HSND_BSE_FOLLOWER_REVIVE)\s*$
+  func: K_Encount_UpdateBattleTask|Y_StParts_(?:UpdateEnePursuitMode(?:OpenField)?|StepEneAroundTarget|FollowerCureSelf|FollowerCureMember|FollowerReviveMember)
+  evidence: Field heal, pursuit and revive use BSE group 3. Exclude identical group indices from other sound banks.
+
+# manifest rule:med-engine-cue-bank (med-engine)
+rule med-engine-cue-bank
+  family: med-engine-cue-bank
+  files: ^(?:src/Graphics/Model/mdlFile\.c)$
+  kind: flagbits
+  func: mdlCueOwnerStartAnimCue
+  member: flags
+  recv: ^row->$
+  positive_only: yes
+  evidence: Non-sentinel animation cue row overrides the delayed bank argument before the cached bank fallback.
+
+# manifest rule:med-engine-message-voice (med-engine)
+rule med-engine-message-voice
+  family: med-engine-message-voice
+  files: ^(?:src/Event/Fcl/fclMisc\.c|src/itfMesManager\.c)$
+  kind: call
+  calls: H_Snd_StopChannelNow:0
+  argpat: 1 ^\s*0\s*$
+  func: fclMiscCancelActiveMessage|itfMesUpdateRow
+  evidence: ITF page advance and assist message cancellation stop the slot used by message voice tags, even on silent pages.
+
+# manifest rule:med-engine-panel-reset (med-engine)
+rule med-engine-panel-reset
+  family: med-engine-panel-reset
+  files: ^(?:src/h_permixefc\.c)$
+  kind: cmp
+  func: h_permixefcUpdatePartyPnlSubDrawTask
+  names: transitionState
+  recv: ^work->$
+  evidence: The transitionState case resets the panel state. Nested partySize cases do not select transitions.
+
+# manifest rule:med-engine-ptank-count (med-engine)
+rule med-engine-ptank-count
+  family: med-engine-ptank-count
+  files: ^(?:src/Graphics/Model/mdlEffect\.c)$
+  kind: flagbits
+  member: instanceFlags
+  callchain: yes
+  recv: ^EFFECT_PTANK\((?:block->)?atomic\)->$
+  positive_only: yes
+  func: GeometryCreatePTankBlock|ParticleProjectVertices
+  evidence: PTank instance bit set beside activeCount at creation and in both particle projection paths.
+
+# manifest rule:med-engine-ptank-icon (med-engine)
+rule med-engine-ptank-icon
+  family: med-engine-ptank-icon
+  files: ^(?:src/Main/Battle/Cmd/bpe_main\.c)$
+  kind: flagbits
+  member: flags
+  recv: ^node->$
+  positive_only: yes
+  func: sflEffIconBuild
+  evidence: BpeIconNode is the icon PTank plugin. Each bit is paired with a size, color, count or blend write in this builder.
+
+# manifest rule:med-engine-track-mode (med-engine)
+rule med-engine-track-mode
+  family: med-engine-track-mode
+  files: ^(?:src/Graphics/Model/mdlEffect\.c)$
+  kind: flagbits
+  func: mdlEffectAdvanceTrackQuad
+  member: flags
+  recv: ^$
+  positive_only: yes
+  evidence: Track kind bit 2 selects output mode 3 only after the mode 2 test fails.
+# manifest family:med-ui-daychg (med-ui)
+family med-ui-daychg
+  enum: src/datCalendar.c CalendarDateTransitionState
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-dayparts (med-ui)
+family med-ui-dayparts
+  enum: src/datCalendar.c CLND_DAYPARTS_STATE
+  skip: CLND_DAYPARTS_STATE_IDLE
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-label (med-ui)
+family med-ui-label
+  enum: include/Event/Fcl/fclMiscTypes.h PsStatusLabelMode
+  include: Event/Fcl/fclMiscTypes.h
+
+# manifest family:med-ui-mixword (med-ui)
+family med-ui-mixword
+  enum: src/datCalendar.c MixWordFlightState
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-object-end (med-ui)
+family med-ui-object-end
+  values: NM_OBJECT_FORCE_FINISH=1
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-panel-transition (med-ui)
+family med-ui-panel-transition
+  values: PSC_MODEL_TRANSITION=1
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-revmail (med-ui)
+family med-ui-revmail
+  enum: src/comuTimerSequence.c RevMailSeqState
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-runpending (med-ui)
+family med-ui-runpending
+  enum: include/comuTimerSequence.h ComuRunPendingPhase
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-skill-sort (med-ui)
+family med-ui-skill-sort
+  enum: src/Camp/_h_camp_system.c CampSupportSkillRange
+  include: -
+
+family med-ui-heart-roll
+  values: PERSONA_FLAG_HEART_ITEM_ROLLED=8
+  include: -
+
+family med-ui-lunch-finish
+  values: COMU_TIMER_PHASE_LUNCH_FINISH=4
+  include: -
+
+# manifest family:med-ui-time25 (med-ui)
+family med-ui-time25
+  enum: src/datCalendar.c CalendarTime25State
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-timechg (med-ui)
+family med-ui-timechg
+  enum: src/datCalendar.c CalendarTimeChangeState
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-timer-delay (med-ui)
+family med-ui-timer-delay
+  values: COMU_TIMER_PHASE_DELAY=1
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-timer-end (med-ui)
+family med-ui-timer-end
+  values: COMU_TIMER_PHASE_WAIT_SEQUENCE=2, COMU_TIMER_PHASE_FINISH=3
+  include: -
+  zero_ok: yes
+
+# manifest family:med-ui-timer-start (med-ui)
+family med-ui-timer-start
+  values: COMU_TIMER_PHASE_START=0
+  include: -
+  zero_ok: yes
+
+# manifest rule:med-ui-daychg (med-ui)
+rule med-ui-daychg
+  kind: cmp
+  files: ^src/datCalendar\.c$
+  func: clndUpdateDayChgDrawTask
+  names: state
+  recv: ^work->$
+  family: med-ui-daychg
+  evidence: clndUpdateDayChgDrawTask states 0..9 (header comment of the function): load, bars in, strip fade, scroll one day per 15 frames, hold, fade out, condition help
+
+# manifest rule:med-ui-dayparts (med-ui)
+rule med-ui-dayparts
+  kind: cmp
+  files: ^src/datCalendar\.c$
+  func: clndUpdateDayPartsDrawTask
+  names: state
+  recv: ^work->$
+  family: med-ui-dayparts
+  evidence: clndUpdateDayPartsDrawTask: 0 / 1 load, 2 idle HUD, 4 / 5 the day-change task, 6 / 7 / 8 the time-change animation (function header)
+
+rule med-ui-heart-roll
+  kind: flagbits
+  family: med-ui-heart-roll
+  files: ^src/(?:Main/Battle/Data/datPersona|Event/Fcl/fclCombine(?:Misc)?)\.c$
+  func: (?:datPersonaGetHeartItemState|fclCombineRollHeartItem|fclCombineSpreadNodeUpdate)
+  member: flags
+  recv: ^(?:persona->|work->resultPersona\.)$
+  positive_only: yes
+  evidence: The second Heart Item roll sets this bit, tested by the getter and the fusion message. Not the inverted test in brp_seq.
+
+rule med-ui-lunch-finish
+  kind: cmp
+  family: med-ui-lunch-finish
+  files: ^src/comuTimerSequence\.c$
+  func: comuTimerStepHiruSasoi
+  names: state
+  recv: ^work->$
+  evidence: Only case 4 stops after lunch. The dispatch and wait at 2 and 3 differ from the common sequence.
+
+# manifest rule:med-ui-label-call (med-ui)
+rule med-ui-label-call
+  kind: call
+  files: ^src/Event/Fcl/fcl(?:CombineList|ShopMisc|Shop)\.c$
+  func: (?:fclCombineConfirmInit|fclShopBookListOpenDetail|fclShopBookRegistNodeInit)
+  calls: psStatusSetLabelMode:1
+  family: med-ui-label
+  evidence: These panels set the status label mode for fusion and the compendium.
+
+# manifest rule:med-ui-label-cmp (med-ui)
+rule med-ui-label-cmp
+  kind: cmp
+  files: ^src/Event/Fcl/fclMisc\.c$
+  func: psStatusDrawHigh(?:Combine|Book)
+  names: labelMode
+  recv: ^work->$
+  family: med-ui-label
+  evidence: Status draw switches on the mode set by the corresponding panel.
+
+# manifest rule:med-ui-mixword (med-ui)
+rule med-ui-mixword
+  kind: cmp
+  files: ^src/datCalendar\.c$
+  func: h_permixefcUpdateMixWord[1-5]DrawTask
+  names: state
+  recv: ^work->$
+  family: med-ui-mixword
+  evidence: the five h_permixefc MixWord draw tasks share the flight states (delay, hold, five flight keyframes, fade out)
+
+# manifest rule:med-ui-object-end (med-ui)
+rule med-ui-object-end
+  kind: flagbits
+  files: ^src/nmSequence\.c$
+  func: nmSeqUpdate
+  member: flags
+  recv: ^obj->$
+  positive_only: yes
+  family: med-ui-object-end
+  evidence: The object flag can finish a node even without a step, unlike the sequence work flag.
+
+# manifest rule:med-ui-panel-transition (med-ui)
+rule med-ui-panel-transition
+  kind: flagbits
+  files: ^src/Main/(?:Social/gc_model|Battle/Panel/sfl_data)\.c$
+  func: (?:pscModelDraw|sflDataUpdatePanelModel)
+  member: flags
+  recv: ^model->$
+  positive_only: yes
+  family: med-ui-panel-transition
+  evidence: The panel checks transitionTime and the model draw checks the same bit before its extra pass.
+
+# manifest rule:med-ui-revmail (med-ui)
+rule med-ui-revmail
+  kind: cmp
+  files: ^src/comuTimerSequence\.c$
+  func: comuTimerUpdateRevMailSeqTask
+  names: state
+  recv: ^work->$
+  family: med-ui-revmail
+  evidence: comuTimerUpdateRevMailSeqTask: collect links, request revmail.pak, one message per link with a reversal check, a 30-frame pause between mails
+
+# manifest rule:med-ui-runpending (med-ui)
+rule med-ui-runpending
+  kind: cmp
+  files: ^src/comuFunction\.c$
+  func: comuTimerStepRunPendingEventThenField2
+  names: phase
+  family: med-ui-runpending
+  evidence: comuTimerStepRunPendingEventThenField2 phases: 0 init, 1 run the pending event, 2 set a 2-frame delay, 3 wait, 4 wait for the admini sequence then stop (function never ran in a trace: MEDIUM)
+
+# manifest rule:med-ui-skill-sort (med-ui)
+rule med-ui-skill-sort
+  kind: bound
+  bounds: 0xc0 SKILL_SUPPORT_FIRST
+  bounds: 0x100 SKILL_SUPPORT_END
+  files: ^src/Camp/_h_camp_system\.c$
+  func: h_campSkillBuildEntryPool
+  names: skillId
+  recv: ^(?:current|candidate)\.$
+  family: med-ui-skill-sort
+  evidence: The camp skill sort partitions the Dia block at the exclusive Summer Dream boundary.
+
+# manifest rule:med-ui-time25 (med-ui)
+rule med-ui-time25
+  kind: cmp
+  files: ^src/datCalendar\.c$
+  func: clndUpdateTime25ChgDrawTask
+  names: state
+  recv: ^work->$
+  family: med-ui-time25
+  evidence: clndUpdateTime25ChgDrawTask plays the two Dark Hour animations (camp/if_t25_5a.anm / 5b.anm, EVE_138.ADX)
+
+# manifest rule:med-ui-timechg (med-ui)
+rule med-ui-timechg
+  kind: cmp
+  files: ^src/datCalendar\.c$
+  func: clndUpdateTimeChgDrawTask
+  names: state
+  recv: ^work->$
+  family: med-ui-timechg
+  evidence: clndUpdateTimeChgDrawTask polls the archive and sprite pack, slides the labels and waits for the Time25 or condition task
+
+# manifest rule:med-ui-timer-delay (med-ui)
+rule med-ui-timer-delay
+  kind: cmp
+  files: ^src/comu(?:TimerSequence|Function)\.c$
+  func: comuTimerStep(?:StartInvitation|AsaHolidayHidukeMessage|AsaHolidayMeeting|AsaStoryEvent|AsaAprilAssemblies|AsaSchoolScene|AsaSchoolHidukeMessage|Class|HoukagoNoEvent|HoukagoLinkEvent|YoruEnterDorm)
+  names: state
+  recv: ^work->$
+  family: med-ui-timer-delay
+  evidence: Waits for ComuTimerWork_Tick; excludes immediate dispatch and direct field entry.
+
+# manifest rule:med-ui-timer-end (med-ui)
+rule med-ui-timer-end
+  kind: cmp
+  files: ^src/comu(?:TimerSequence|Function)\.c$
+  func: comuTimerStep(?:StartInvitation|AsaHolidayHidukeMessage|AsaHolidayMeeting|AppointmentCancelEvent|AsaStoryEvent|AsaAprilAssemblies|AsaSchoolScene|AsaSchoolHidukeMessage|Class|HoukagoNoEvent|HoukagoLinkEvent|YoruEnterDorm|LateNightEnterYourRoom)
+  names: state
+  recv: ^work->$
+  family: med-ui-timer-end
+  evidence: Wait for the requested admini sequence, then hand off or stop. Lunch uses a different dispatch.
+
+# manifest rule:med-ui-timer-start (med-ui)
+rule med-ui-timer-start
+  kind: cmp
+  files: ^src/comu(?:TimerSequence|Function)\.c$
+  func: comuTimerStep(?:StartInvitation|AsaHolidayHidukeMessage|AsaHolidayMeeting|AppointmentCancelEvent|AsaStoryEvent|AsaAprilAssemblies|AsaSchoolScene|AsaSchoolHidukeMessage|Class|HoukagoNoEvent|HoukagoLinkEvent|YoruEnterDorm|LateNightEnterYourRoom)
+  names: state
+  recv: ^work->$
+  family: med-ui-timer-start
+  evidence: Starts each timer-backed step by resetting the counter.

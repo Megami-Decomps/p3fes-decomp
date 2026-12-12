@@ -77,6 +77,7 @@ enum YNameEraseOp {
 /* YNameEntryLauncher.phase. */
 enum YNameLaunchPhase {
     Y_NAME_LAUNCH_WAIT_PACK_AND_CREATE_SCREEN = 2,
+    Y_NAME_LAUNCH_CLEAR_UNUSED = 3, // Provisional name: The zeroed word is unread; clearing it is the only side effect beside the phase change.
     Y_NAME_LAUNCH_WAIT_SCREEN_END = 5,
     Y_NAME_LAUNCH_STOP = 6,
 };

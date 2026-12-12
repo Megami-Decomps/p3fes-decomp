@@ -380,7 +380,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
     brpPersonaUpdate();
     brpParamUpdate();
 
-    if ((work->flags & 0x40) != 0)
+    if ((work->flags & BR_ROOT_FLAG_DEFER_STATE_ONCE) != 0)
     {
         work->flags &= ~0x40;
         return KWLNTASK_CONTINUE;
@@ -723,7 +723,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     if ((~work->flags & 0x80000) != 0)
                     {
                         brLvpnlStartEntranceAnimation();
-                        work->flags |= 0x80000;
+                        work->flags |= BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED;
                     }
                     if ((work->flags & BR_ROOT_FLAG_STOCK_EXPANDED) != 0)
                     {
@@ -735,7 +735,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                         nmMesWindowCloseCurrent(0);
                         brRootAdvanceLevelUpMessage();
                     }
-                    else if (work->nextMode == 2)
+                    else if (work->nextMode == BR_LAST_LEVEL_HERO)
                     {
                         nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
@@ -771,7 +771,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case BR_HERO_PHASE_WAIT_STOCK_MESSAGE:
-                    if (work->nextMode == 2)
+                    if (work->nextMode == BR_LAST_LEVEL_HERO)
                     {
                         nmMesWindowUpdateCurrent(1);
                         if (nmMesWindowCurrentOpenState() != 0)
@@ -828,7 +828,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     nmMesWindowSetCurrentString(
                         0, datPersonaGetRow(
                                work->learnedPersonaIds[work->learnedSkillIdx]));
-                    nmMesWindowRequestCurrentMessage(1);
+                    nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
                     work->selection = 1;
                     break;
 
@@ -855,7 +855,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     break;
 
-                case 2:
+                case BR_PERSONA_PHASE_WAIT_FADE_OUT:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
                         work->selection = 3;
@@ -881,7 +881,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     entry.resource = brPersonaGetResource();
                     brpSeqStart(&entry.param);
                     brpPersonaOpen(entry.resource, entry.param.personaId);
-                    work->flags |= 0x10000;
+                    work->flags |= BR_ROOT_FLAG_PERSONA_BACKDROP;
                     if ((work->flags & BR_ROOT_FLAG_HERO_LEVEL_UP) != 0)
                     {
                         brRootReleaseHeroPanel(task);
@@ -939,7 +939,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     else
                     {
                         work->flags &= ~0x10000;
-                        if (work->nextMode == 3)
+                        if (work->nextMode == BR_LAST_LEVEL_PERSONA)
                         {
                             H_Fade_FadeOut();
                             H_Fade_SetType(HFADE_ANMAREA);
@@ -954,7 +954,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
                 }
 
-                case 7:
+                case BR_PERSONA_PHASE_WAIT_CLOSE_FADE:
                     if (H_Fade_IsFadeOutDone() != 0)
                     {
                         brRootClosePersonaLevelUpDisplay(task);
@@ -985,7 +985,7 @@ void* brRootUpdateBattleResultDraw0Task(KwlnTask* task)
     RwIm2DVertex* channel;
 
     work = (BrRootWork*)task->workData;
-    if ((work->flags & 0x10000) != 0)
+    if ((work->flags & BR_ROOT_FLAG_PERSONA_BACKDROP) != 0)
     {
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, NULL);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, NULL);
@@ -1009,7 +1009,7 @@ void* brRootUpdateBattleResultDraw1Task(KwlnTask* task)
 {
     BrRootWork* work = (BrRootWork*)task->workData;
 
-    if ((work->flags & 0x400000) != 0) {
+    if ((work->flags & BR_ROOT_FLAG_PANEL_DRAW_TASK_1) != 0) {
         brPanelDraw();
     }
     return KWLNTASK_CONTINUE;
@@ -1297,7 +1297,7 @@ void brRootStartPersonaLevelUpMessage(KwlnTask *task)
     } else {
         work->learnedSkillIdx = 0;
         nmMesWindowSetCurrentString(0, datPersonaGetRow(work->learnedPersonaIds[work->learnedSkillIdx]));
-        nmMesWindowRequestCurrentMessage(1);
+        nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
         work->selection = 1;
     }
     work->state = 12;
@@ -1541,7 +1541,7 @@ void brRootBeginResult(KwlnTask* task)
         work->subState28 = 0;
         work->state = BR_ROOT_STATE_REWARD_PHASE;
     }
-    root->flags |= 0x40;
+    root->flags |= BR_ROOT_FLAG_DEFER_STATE_ONCE;
     root->flags |= BR_ROOT_FLAG_ACTIVE;
 }
 
@@ -1636,7 +1636,7 @@ void brRootRequestFuukaLevelArchive(KwlnTask *task)
     K_ASSERT((~work->requestFlags & 4) != 0, 0x79c);
     K_ASSERT((~work->completedFlags & 4) != 0, 0x79d);
     brResRequestLevelArchive();
-    work->flags |= 0x400000;
+    work->flags |= BR_ROOT_FLAG_PANEL_DRAW_TASK_1;
     work->requestFlags |= BR_ROOT_RES_LEVEL;
     work->subState38 = 0;
     work->state = 9;
@@ -1707,7 +1707,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     viewWindow.y = 0.5f;
     RwCameraSetViewWindow(kwlnGetMainCamera(), &viewWindow);
     work->flags |= BR_CARD_FLAG_ACTIVE;
-    work->flags |= 2;
+    work->flags |= BR_CARD_FLAG_FIRST_UPDATE;
     gcResInit(work->gcResWork);
     sflResInit(&work->resources);
     sflGroundInit(&work->groundMemory);
@@ -1806,7 +1806,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             break;
 
         case BR_CARD_STATE_NO_TUTORIAL:
-            if ((work->flags & 2) != 0)
+            if ((work->flags & BR_CARD_FLAG_FIRST_UPDATE) != 0)
             {
                 break;
             }
@@ -1849,7 +1849,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             work->state = 10;
             break;
 
-        case 10:
+        case BR_CARD_STATE_DELAY_SELECTION:
             if (work->selectionStartDelay < 0)
             {
                 work->selectionStartDelay = work->selectionStartDelay + 1;
@@ -2083,7 +2083,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             break;
 
-        case 25:
+        case BR_CARD_STATE_WAIT_RESHUFFLE_EXIT:
             if (sflCardIsExiting() != 0)
             {
                 break;

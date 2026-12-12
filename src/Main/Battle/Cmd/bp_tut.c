@@ -248,7 +248,7 @@ void bpTutUpdate(void)
                 break;
 
 
-            case 2:
+            case BP_TUT_STEP_CLOSE_FINAL_MESSAGE:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -257,7 +257,7 @@ void bpTutUpdate(void)
                 }
                 break;
 
-            case 3:
+            case BP_TUT_STEP_CLOSE_BEFORE_POPUP:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -267,7 +267,7 @@ void bpTutUpdate(void)
                 }
                 break;
 
-            case 4:
+            case BP_TUT_STEP_WAIT_CUT_IN_FOR_POPUP:
                 result = kwlnTaskExists(work->task);
                 if (result == 0) {
                     fclMiscCreatePopupWindow(bpResGetTutorialBuffer(1));
@@ -276,7 +276,7 @@ void bpTutUpdate(void)
                 }
                 break;
 
-            case 5:
+            case BP_TUT_STEP_CLOSE_POPUP:
                 nmMesWindowUpdateCurrent(1);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(1);
@@ -294,14 +294,14 @@ void bpTutUpdate(void)
                 }
                 break;
 
-            case 6:
+            case BP_TUT_STEP_WAIT_NEXT_CUT_IN:
                 if (H_Maestro_IsCutInLoaded(work->task) != 0) {
                     H_Maestro_StartCutIn(work->task);
                     work->step = 1;
                 }
                 break;
 
-            case 7:
+            case BP_TUT_STEP_WAIT_CUT_IN_END:
                 if (kwlnTaskExists(work->task) == 0) {
                     bpTutClose();
                     work->flags &= ~1;

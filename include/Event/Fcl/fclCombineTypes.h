@@ -223,6 +223,8 @@ u32 fclCombineCommitResult(FclCombineResult* result, DatPersonaWork** inputs, s3
 typedef struct FclCombineItemWork {
     u32 pad_00;       /* 0x00 */
     u32 partnerMask;        /* 0x04 */
+    /* Stock reference or null on ingredient rows. An incomplete recipe row can instead point to its own
+     * preview at +0x10. Shared offsets do not make the entire node views interchangeable. */
     void* persona;     /* 0x08 */
     u8 pad_0c[4];     /* 0x0c */
     DatPersonaWork resultPreview; /* 0x10. Filled by fclCombineFuse */ // Provisional name: it overlaps the persona of the fusion node data so it may be a plain copy of that record and not a separate preview object

@@ -199,7 +199,7 @@ void brpBirthDestroy(void)
     {
         mdlEffectDestroy(work->objects[0]);
     }
-    if ((work->flags & 0x20) != 0)
+    if ((work->flags & BRP_BIRTH_FLAG_HAS_EFFECT_1) != 0)
     {
         mdlEffectDestroy(work->objects[1]);
     }
@@ -314,7 +314,7 @@ void brpBirthUpdate(void)
                     break;
                 case 1:
                     work->objects[1] = mdlEffectCreateFromResource(brpResGetArchiveData(1));
-                    work->flags |= 0x20;
+                    work->flags |= BRP_BIRTH_FLAG_HAS_EFFECT_1;
                     origin.x = 0.0f;
                     origin.y = 100.0f;
                     origin.z = 0.0f;
@@ -374,7 +374,7 @@ void brpBirthUpdate(void)
                 work->state = 11;
             }
             break;
-        case 11:
+        case BRP_BIRTH_STATE_ARRIVAL_MESSAGE:
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
@@ -383,7 +383,7 @@ void brpBirthUpdate(void)
                 work->flags &= ~1u;
             }
             break;
-        case 8:
+        case BRP_BIRTH_STATE_EXIT:
             if (H_Fade_IsFadeOutDone() != 0) {
                 if (work->flags & BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_0) {
                     mdlEffectDestroy(work->objects[0]);
@@ -393,7 +393,7 @@ void brpBirthUpdate(void)
                     mdlEffectDestroy(work->objects[3]);
                     work->flags &= ~0x100u;
                 }
-                if (work->flags & 0x20) {
+                if (work->flags & BRP_BIRTH_FLAG_HAS_EFFECT_1) {
                     mdlEffectDestroy(work->objects[1]);
                     work->flags &= ~0x20u;
                 }
@@ -423,7 +423,7 @@ void brpBirthUpdate(void)
         case BRP_BIRTH_STATE_FADE_CARD_OUT:
             opacity = 1.0f - (f32)work->timer / 60.0f;
             break;
-        case 7:
+        case BRP_BIRTH_STATE_HOLD_RESULT:
             switch (work->mode) {
             case 0:
                 opacity = 0.0f;
@@ -433,7 +433,7 @@ void brpBirthUpdate(void)
                 break;
             }
             break;
-        case 8:
+        case BRP_BIRTH_STATE_EXIT:
             switch (work->mode) {
             case 0:
                 opacity = 0.0f;
@@ -469,8 +469,8 @@ void brpBirthUpdate(void)
         }
         case BRP_BIRTH_STATE_WAIT_PERSONA_EFFECT:
         case BRP_BIRTH_STATE_FADE_CARD_OUT:
-        case 7:
-        case 8:
+        case BRP_BIRTH_STATE_HOLD_RESULT:
+        case BRP_BIRTH_STATE_EXIT:
             angle = 0.0f;
             break;
         }
@@ -511,7 +511,7 @@ void brpBirthDraw(void)
             mdlEffectCommitAndAdvance(work->objects[3]);
             mdlEffectFlushInLayer(work->objects[3], 5);
         }
-        if ((work->flags & 0x20) != 0)
+        if ((work->flags & BRP_BIRTH_FLAG_HAS_EFFECT_1) != 0)
         {
             mdlEffectCommitAndAdvance(work->objects[1]);
             mdlEffectFlushInLayer(work->objects[1], 5);

@@ -50,6 +50,9 @@ enum FldFootstepVariant {
 
 enum FldSpecialFloor {
     FLD_SPECIAL_FLOOR_THEBEL_2F = 400,
+    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_DIRECT = 401, // Provisional name: No distinguishable Arqa floor label.
+    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW72 = 402, // Provisional name: Row 72 repeats Arqa ???F.
+    FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW73 = 403, // Provisional name: Row 73 repeats Arqa ???F.
 };
 
 typedef struct
@@ -1140,11 +1143,11 @@ const char* K_Support_GetCurrentAreaName(void)
     {
     case FLD_SPECIAL_FLOOR_THEBEL_2F:
         return "Thebel 2F";
-    case 0x191:
+    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_DIRECT:
         return "Arqa ???F";
-    case 0x192:
+    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW72:
         return gFldAreaNames[72];
-    case 0x193:
+    case FLD_SPECIAL_FLOOR_ARQA_UNKNOWN_ROW73:
         return gFldAreaNames[73];
     default:
         if (datGetScenarioMode() == 0)

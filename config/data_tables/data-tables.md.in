@@ -2,6 +2,8 @@
 
 US FES, `SLUS_216.21`, inventory at `00bb3aec7f`. Search for a C name or a filename. **Start with the producer**, not the address of an `extern`. A loader can publish different tables at the same pointer slot. Click a name to jump to its declaration or publication site, a row type to inspect the layout, or a reader to follow the next use. Source links point into this tree. These are static bindings, not observed runs.
 
+For generated callback slots and private disc joins, see `docs/bindings.md`.
+
 **Jump to:** [Loaders](#loader-directory) · [Fusion](#fusion) · [Predicates and picks](data-tables-ai.md#predicates-and-picks) · [Shop families](data-tables-executable.md#shop)
 
 **COMM:** [0–99](data-tables-ai.md#comm-0-99) · [100–199](data-tables-ai.md#comm-100-199) · [200–299](data-tables-ai.md#comm-200-299) · [300–399](data-tables-ai.md#comm-300-399) · [400–501](data-tables-ai.md#comm-400-501)

@@ -1760,7 +1760,7 @@ void btlUnitUpdateAnimation(BtlUnit* unit)
 
     mdlAnimSetSpeed(unit->mdl, 0, unit->animSpeed);
 
-    if (!(unit->animFlags & 8)) {
+    if (!(unit->animFlags & BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH)) {
         u16 movement = unit->movementFlags;
         if ((movement & BTLUNIT_MOVEMENTFLAGS_MOVE) && !(movement & 4)) {
             if (btlUnitIsPlayingMoveAnim(unit) == 0) {
@@ -2000,7 +2000,7 @@ void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 m
             case 7:
             case 11:
             case 8:
-            case 10:
+            case BTLUNIT_ANIM_GET_UP:
             case 21:
             case 22:
             case BTLUNIT_ANIM_REVIVE:
@@ -3419,8 +3419,8 @@ u32 btlUnitUpdateColorFadePacket(void* work)
         alphaStart = rgbDuration + 1;
         end = rgbDuration + alphaDuration;
         break;
-    case 3:
-    case 4:
+    case BTLUNIT_COLORFADE_PARALLEL_3:
+    case BTLUNIT_COLORFADE_PARALLEL_4:
         alphaDuration = packet->alphaDuration;
         alphaStart = 0;
         rgbDuration = packet->rgbDuration;

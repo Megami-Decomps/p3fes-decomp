@@ -56,6 +56,14 @@ Type 5 normally reads a whole RMD. Types 1 and 2 can split a pack by ordinal. In
 
 `K_Clump_CollectMaterialFlags` promotes wall kinds below 2 before ranking `0,1,7,8,5,6,9,2,4,3` low to high. Categories 0–9 map to lists `0,0,3,7,8,1,2,4,5,6`. `K_Clump_CreateBuckets` can return null when only list 0 is used and no atomic disables fog. On the plain path `K_Clump_RenderAtomicIfVisibleCb` can call `atomic->renderCallBack` after the `0x04`, geometry and frustum checks.
 
+### What crosses the RenderWare boundary
+
+On the asynchronous ready path, the game visits textures, destroys the source dictionary and closes the texture substream. An existing name (ASCII case-insensitive) skips transfer and list insertion. Otherwise transfer moves the texture to the current dictionary without taking an extra reference. The game records its **name**. Destruction visits the entries still in the source dictionary.
+
+With lookup initialized and the dictionary unchanged, a successful material lookup takes a reference to the first matching texture. Release returns if the decremented count is positive. Main teardown looks up each listed name again and releases that result, then closes the main stream later. A saved name does not pin texture identity. Follow `mdlManager.c` and `K_Scene_AppendTextureToList` in `k_sceneDraw.c` for this path.
+
+For category 5 (list 1) and 6 (list 2), the corresponding draw gate and frustum test still precede the callback. Nine gate words at `0x7cc1e4..0x7cc204` start at one in the executable; they can change. Both lists request GS ALPHA `0x44`. List 1 requests TEST `0x715fb` (alpha ≥ `0x5f`, framebuffer only on failure). List 2 requests `0x707fd` in field-shadow mode (> `0x7f`, keep on failure), otherwise `0x735fb` (≥ `0x5f`, RGB only on failure). These are requested states, not a prediction of the final pixels.
+
 ## Check the edit
 
 Cold-load the same room before and after the change. Record the variant, each successful setup, clone source or resolved path, texture-manager hit, selected material, alpha pass and actual callback target. Revisit a second room that uses model 51 as a control.

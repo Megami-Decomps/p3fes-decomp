@@ -171,7 +171,7 @@ void gcPoseUpdate(void* camera)
 
     while (list->queueCount != 0) {
         pose = list->queue[list->queueCount - 1];
-        if ((pose->flags & 1) && (pose->flags & GC_POSE_DIRTY)) {
+        if ((pose->flags & GC_POSE_STARTED) && (pose->flags & GC_POSE_DIRTY)) {
             switch (pose->type) {
                 case 0:
                     switch (pose->state.position.mode) {
@@ -544,7 +544,7 @@ void gcPoseStart(void* node)
     GcPoseController* pose = node;
     u32 mode;
 
-    pose->flags |= 1;
+    pose->flags |= GC_POSE_STARTED;
     switch (pose->type) {
         case 0:
             mode = pose->state.position.mode;

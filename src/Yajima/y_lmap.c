@@ -36,6 +36,7 @@ enum YLmapMenuState {
     Y_LMAP_MENU_PLACE_SPRITES = 4,
     Y_LMAP_MENU_SELECT = 5,
     Y_LMAP_MENU_COLLAPSE_TO_SELECTION = 6,
+    Y_LMAP_MENU_SELECTION_RELEASED = 10, // Provisional name: The menu parks at 10 after the selection is released; resumption and any other entry paths are unverified.
     Y_LMAP_MENU_DRAW_COLLAPSED = 12,
     Y_LMAP_MENU_STOP = 13,
 };
@@ -51,6 +52,7 @@ enum YLmapProcState {
     Y_LMAP_PROC_WAIT_CHILDREN = 8,
     Y_LMAP_PROC_WAIT_FADE = 9,
     Y_LMAP_PROC_SELECT_PLACE = 10,
+    Y_LMAP_PROC_ADVANCE_TO_ROUTE_WAIT = 11, // Provisional name: No separate route-start operation occurs in 11. Its timing function between dispatch and first poll is uncertain.
     Y_LMAP_PROC_WAIT_ROUTE_SCRIPT = 12,
     Y_LMAP_PROC_BEGIN_QUIT = 14,
     Y_LMAP_PROC_DONE = 15,
@@ -275,7 +277,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
                 work->state = 11;
             }
             break;
-        case 11:
+        case Y_LMAP_PROC_ADVANCE_TO_ROUTE_WAIT:
             work->state = 12;
         case Y_LMAP_PROC_WAIT_ROUTE_SCRIPT:
             if (kwlnTaskExists(work->scriptTask) == 0)
@@ -857,7 +859,7 @@ void* Y_Misc_UpdateLMapMenuProcTask(KwlnTask* task)
         case 7:
         case 8:
         case 9:
-        case 10:
+        case Y_LMAP_MENU_SELECTION_RELEASED:
         case 11:
             break;
     }

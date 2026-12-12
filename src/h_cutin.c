@@ -1689,14 +1689,14 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
     {
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GEQUAL_DEPTH_GREATER);
-                if (node->blob->output[node->outputIndex].renderStateFlags & 1)
+                if (node->blob->output[node->outputIndex].renderStateFlags & MAESTRO_RENDER_ADD)
         {
             RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_ADD);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
         }
-                if (node->blob->output[node->outputIndex].renderStateFlags & 2)
+                if (node->blob->output[node->outputIndex].renderStateFlags & MAESTRO_RENDER_SUBTRACT)
         {
-            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x42);
+            RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_SUBTRACT);
             RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_NEVER_FB_ONLY);
         }
     }

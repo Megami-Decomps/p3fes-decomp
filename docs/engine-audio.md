@@ -57,6 +57,14 @@ In [h_snd.c](../src/h_snd.c), a repeated active ID need not start anything. On c
 
 `H_Snd_StartChannel` rebuilds the `BGM:` path. The retained handle comes from `0054d030` (work size `0054d080`); `0054d1a8` receives −50 when ducking, otherwise −30. ID 61 changes the `0054d220/0054d2b0` pair to 1/10 instead of 30/55. `0054d0a0(handle,"BGM:filename")` is the filename handoff. Preserve the header and loop metadata.
 
+On this channel-0 start path, after the duck argument and path construction:
+
+1. If `0054d130(handle)` is nonzero, call `0054d118(handle, 0)`.
+2. Call `0054d238(handle, 1)`, then `0054d220` and `0054d2b0` with the pair above.
+3. Hand off the path, issue `0054d208(handle, 1)`, then mark active and starting. The changed-ID request also issues `0054d208` before checking the suppression flag.
+
+This is call order, not a claim about units or success. For the extra clear in `H_Snd_StopChannelNow`, use the [channel map](bindings.md#sound-and-fonts), not the channel-0 start path.
+
 In `H_Snd_Update`, poll 3 clears active; 4 stops then attempts restart. Stopping active channel 0 stores −1 first, so the signed lookup can hit VA `0x5d4008` (word `0x58`). That is not a known successful retry. The countdown calls `0054d118`, not the filename function.
 
 ## Voice and ambience are different paths
@@ -90,11 +98,17 @@ The six `0x44`-byte bank slots at VA `0x833710` are distinct from the 16 × 12-b
 
 At the IOP handoff, HD and SQ get fresh allocations. BD transfers in `0x1000` file or `0x10000` memory chunks. Permanent BD capacities: `0x96000`, `0xaf000`, then `0x19000` each for slots 2–5. The last memory chunk rounds up to 128 bytes (Agi `0x9000`); check readable padding and capacity. Calls to `0051dc70` use kinds 3 then 5, `0051ddf0` kinds 0 then 5. File and memory error checks differ. Release frees completion/decode/output/queue handles and HD/SQ; the BD buffer stays.
 
+On the file path, HD staging at EE `0x823650` copies the full signed cache size with no explicit capacity check. The gap of `0x10000` to the cue table is neither a declared extent nor the file BD chunk size. Boot HD lengths are `0x2860` and `0xa7c0`.
+
+`0051ddf0(0, -1, sqAddress, sqSize)` supplies slot `+0x14`. The next call, with kind 5, the output handle and that first result, supplies `+0x40`. The file path checks the first result for a negative value, the memory path neither. Release calls `0051deb0` for kind 5 (`+0x40`) before kind 0 (`+0x14`). Status is a separate word at `+0x18`.
+
 ### SQ offsets: a hypothesis, not a decoder
 
 Read little-endian words. `B = SQ start + word(SQ start + 0x28)`. For set `s`, `S = B + word(B + 0x20 + 4 × s)`. Sequence `q` points to `B + word(S + 0x10 + 4 × q)`. Reject out-of-bounds spans and `0xffffffff` holes. Agi SE offsets: `B=0x9470`, set 0 `0x9494`, records `0x94ac` and `0x94c4`. In `SOUND/SPU/BSE.SQ`, set 2 sequence 7 points to SQ `0xeb0`.
 
 The pattern fits the 464 skill SQ blocks and both `SOUND/SPU` files. **`SOUND/BSE.SQ` is different:** `+0x28` holds `0xffffffff`. Treating `B+0xc` and `S+0` as inclusive maxima gives 264 BSE and 105 COMSE in-bounds records beginning with word 16, with 1 and 28 holes respectively. This does not identify events, instruments or samples. Keep the bytes opaque at the SDK handoff.
+
+Reproduce the skill probes with [the binding generator](bindings.md#reproduce-the-indexes). `skill-sq-candidates.tsv` uses [the third archive member](../include/h_cdvdFiles.h) and reports offsets within it. This bounded probe does not accept the separate `SOUND/BSE.SQ` layout or match a candidate to an audible sound.
 
 ## Check the edit
 

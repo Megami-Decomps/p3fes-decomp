@@ -79,6 +79,8 @@ typedef struct BtlResDesc
 /* SLUS 0x692d40: eight 0xa8 descriptors. Path 0/1 selects the file. Each non-null slot
  * receives one length-prefixed block; the file supplies the size, not the slot's second word.
  * Reload replaces the pointers. See docs/data-tables-battle.md. */
+/* Descriptor 4 loads ENCOUNT or ENCOUNT_F. Block 0 supplies 1024 rows at file +4; +0x16 in each is a selector
+ * for btlSoundPlayBgm, not the music ID. See docs/bindings.md. */
 extern const BtlResDesc gBtlResDescs[];
 extern u32 gBtlResPoolUsed;
 extern HCdvd* gBtlResCdvd;
@@ -260,7 +262,9 @@ void btlCreate()
 
     /* Includes BTL_FLAG_UNK40 (0x40). The battle BGM helpers (play, stop, fade to stop and stop battle
      * BGM) act only while it is set. */
-    gBtl->flags |= 0x481077c;
+    gBtl->flags |= (BTL_FLAG_UNK04 | BTL_FLAG_UNK08 | BTL_FLAG_APPLY_HP_SP | BTL_FLAG_APPLY_STATUS |
+        BTL_FLAG_UNK40 | BTL_FLAG_OPENING_ORDER | BTL_FLAG_ACTION_NAME_BANNERS | BTL_FLAG_SHOW_RESULT |
+        BTL_FLAG_MULTIENEMY | BTL_FLAG_REVIVAL_OFFER | BTL_FLAG_COMBO_ATTACKS);
 }
 
 #pragma push

@@ -1051,7 +1051,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     btlUnitSetPos(unit, &position);
                 }
             }
-            else if ((gBtl->scriptFlags & 0x80) != 0)
+            else if ((gBtl->scriptFlags & BTL_SCRIPT_FLAG_OFFSET_PARTY_HOME_Z) != 0)
             {
                 for (partyUnit = gBtl->unitLists[UNIT_GENUS_PC].tail; partyUnit != NULL; partyUnit = partyUnit->prev)
                 {
@@ -1405,7 +1405,7 @@ BtlFormationState* btlFormationAllocState(u16 kind)
 void btlFormationReleaseState(BtlFormationState* state)
 {
   state->counter--;
-  if (((state->flags & 8) != 0) && (state->counter == 1)) {
+  if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 1)) {
     btlFormationSetState(state);
   }
   if (state->counter == 0) {
@@ -1481,7 +1481,7 @@ void btlFormationSetState(BtlFormationState* state)
 void btlFormationCopyDefault(BtlFormationState* state)
 {
     state->counter++;
-    if (((state->flags & 8) != 0) && (state->counter == 2)) {
+    if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 2)) {
         btlFormationCopyRecord(state, state->value);
     }
 }
@@ -1672,7 +1672,7 @@ void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center,
     positionMode = anchor->positionMode;
     if (heightMode == 4) {
         mode = positionMode;
-        if (mode == 8) {
+        if (mode == BTLFORMATION_POSITION_CENTER) {
             y = anchor->value == 0 ? 2.0f : distance;
         } else {
             y = 2.0f;
@@ -1680,23 +1680,23 @@ void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center,
     } else {
         y = center->y + height * sBtlAttachmentHeightScales[heightMode];
         mode = positionMode;
-        if (mode == 8 && anchor->value != 0) {
+        if (mode == BTLFORMATION_POSITION_CENTER && anchor->value != 0) {
             y += distance;
         }
     }
     switch (mode) {
-    case 8:
+    case BTLFORMATION_POSITION_CENTER:
         position->x = center->x;
         position->y = y;
         position->z = center->z;
         break;
-    case 9:
-    case 10:
+    case BTLFORMATION_POSITION_CAMERA:
+    case BTLFORMATION_POSITION_CAMERA_XZ:
         mdlEffectCopyCameraPosition(&origin);
         effectVuLoadAddress10(&origin);
         height = distance < height ? height : distance;
         towardCamera = -height;
-        if (mode == 9) {
+        if (mode == BTLFORMATION_POSITION_CAMERA) {
             origin.lane[0] = center->x;
             origin.lane[1] = center->y;
             origin.lane[2] = center->z;
@@ -1709,7 +1709,7 @@ void btlFormationVuTransform(f32 distance, f32 height, const RwV3d* center,
             "lqc2 $vf11, 0(%0)\n"
             "vsub.xyzw $vf11, $vf11, $vf10\n"
             : : "r"(&origin), "m"(origin) : "$vf11");
-        if (mode == 10) {
+        if (mode == BTLFORMATION_POSITION_CAMERA_XZ) {
             effectVuStore11(&work);
             work.lane[1] = 0.0f;
             __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(&work), "m"(work) : "$vf11");
@@ -2768,9 +2768,9 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
     source = work->source;
     color = work->sentinel;
     flags = work->flags;
-    if (!(flags & 0x800) && (color & 0xff000000)) {
+    if (!(flags & BTLFORMATION_WORK_SKIP_UPDATE) && (color & 0xff000000)) {
         counter = work->counter;
-        if (counter == 0 || ((flags & 0x1000) && counter == work->state->blocks[1].duration) || (flags & BTLFORMATION_WORK_FOLLOW_SOURCE)) {
+        if (counter == 0 || ((flags & BTLFORMATION_WORK_REFRESH_AT_DURATION) && counter == work->state->blocks[1].duration) || (flags & BTLFORMATION_WORK_FOLLOW_SOURCE)) {
             geometry = btlBossGetAnimRecordBounds(source);
             if (geometry != NULL) {
                 work->offset.x = geometry->center[0];
@@ -2808,7 +2808,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                 continue;
             }
             if (*effect == 0) {
-                if ((work->state->flags & 4) && entry->kind != BTLFORMATION_ENTRY_NONOWNING) {
+                if ((work->state->flags & BTLFORMATION_STATE_FLAG_TAKE_EFFECT) && entry->kind != BTLFORMATION_ENTRY_NONOWNING) {
                     *effect = entry->resource.effect;
                     created = 0;
                     entry->kind = 0xfd;
@@ -2895,7 +2895,7 @@ void btlFormationInitNamedPacket(void* workData)
   BtlFormationState *state;
   state = work->state;
   state->counter++;
-  if (((state->flags & 8) != 0) && (state->counter == 2)) {
+  if (((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0) && (state->counter == 2)) {
     btlFormationCopyRecord(state,state->value);
   }
   if ((work->flags & 1) == 0) {
@@ -2933,7 +2933,7 @@ u32 btlFormationUpdateNamedPacket(void* workData)
     state->flags &= (u16)~BTLFORMATION_STATE_FLAG_LOADING;
     state->flags |= BTLFORMATION_STATE_FLAG_LOADED;
     state->counter--;
-    if ((state->flags & 8) != 0 && state->counter == 1) {
+    if ((state->flags & BTLFORMATION_STATE_FLAG_SHARED) != 0 && state->counter == 1) {
       btlFormationSetState(state);
     }
     if (state->counter == 0) {

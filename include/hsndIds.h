@@ -131,7 +131,8 @@ typedef enum HsndBseFieldSequence
 typedef enum HsndBseGroup
 {
     HSND_BSE_GROUP_CARDS = 6,
-    HSND_BSE_GROUP_RESULTS = 8
+    HSND_BSE_GROUP_RESULTS = 8,
+    HSND_BSE_GROUP_FIELD_AND_CAMP = 0x3, // Provisional name: The group name describes observed callers, not a confirmed authoring category.
 } HsndBseGroup;
 
 /* BSE group 8: results and Persona birth. */

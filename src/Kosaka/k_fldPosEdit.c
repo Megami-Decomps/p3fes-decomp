@@ -27,6 +27,8 @@ enum FldPosCreateState {
 
 /* FieldPlaceWork.state. */
 enum FldPosListState {
+    FLD_POS_LIST_ADVANCE = 2, // Provisional name: The extra frame or edit step is not independently labeled.
+    FLD_POS_LIST_EDIT = 3, // Provisional name: The extra frame or edit step is not independently labeled.
     FLD_POS_LIST_MOVE = 4,
     FLD_POS_LIST_CONFIRM_DELETE = 5,
     FLD_POS_LIST_STOP = 6,
@@ -313,10 +315,10 @@ void* K_FldPosEdit_UpdateCreateNpcListTask(KwlnTask* task)
         }
         break;
     }
-    case 2:
+    case FLD_POS_LIST_ADVANCE:
         work->state++;
         break;
-    case 3:
+    case FLD_POS_LIST_EDIT:
         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
         {
             switch (sdkLboxGetSelectedId(work->windowTask))

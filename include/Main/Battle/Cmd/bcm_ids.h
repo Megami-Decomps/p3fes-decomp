@@ -37,8 +37,10 @@ typedef enum BcmActionRowType
 } BcmActionRowType;
 
 #define BCM_SKILL_ROW_FUSION_SPELL 0x2
+#define BCM_SKILL_ROW_UNUSABLE 0x1 // Provisional name: Confirm is blocked, but whether the panel bit always means unusable rather than another display restriction is unresolved.
 
 #define BCM_ACTION_ROW_TACTIC_ASSIGNED 0x1
+#define BCM_ACTION_ROW_ORGIA_LOCKED 0x2 // Provisional name: Orgia suppresses input here but the lifetime of this row lock outside the list is unknown.
 
 /* bcmCreateSupportList stores these kinds before building the overlay. */
 typedef enum BcmSupportRow

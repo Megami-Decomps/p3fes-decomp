@@ -10,6 +10,7 @@ typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
+/* See docs/bindings.md for permutation checks and the nine palette windows ending at the tag callbacks. */
 // Provisional name: content reading only (not decoded as colours)
 extern u8 sFrFontRasterPalettes[];
 // Provisional name: 'Swizzle': the PS2 layout reading, not witnessed

@@ -8,6 +8,7 @@ void bpmShutdown(void);
 void bpmDraw(void);
 void bpmHide(void);
 
+void bpmShowMessage(const char* text);
 void bpmShowArchiveMessage(s32 handle, s32 recordIndex);
 
 #endif

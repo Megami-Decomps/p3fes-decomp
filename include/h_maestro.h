@@ -73,6 +73,8 @@ struct RwTexture;
 // 0x1c0 bytes. Loaded sprite/blob container (H_Maestro_GetCampFontSpritePack / h_perefect2GetCampResource).
 /* GS ALPHA_1 words used by the immediate-mode 2D draws in h_cutin.c. */
 #define GS_ALPHA_BLEND_NORMAL 0x44 /* (Cs - Cd) * As + Cd */
+#define GS_ALPHA_BLEND_SUBTRACT 0x42 /* Cd - Cs * As */
+#define GS_TEST_ALPHA_GREATER_ZERO_FB_ONLY_DEPTH_GEQUAL 0x5100d
 #define GS_ALPHA_BLEND_ADD    0x48 /* Cs * As + Cd */
 
 /* GS TEST_1 words: ATE and ZTE enabled; ZTST = GREATER, AFAIL = FB_ONLY. */
@@ -251,6 +253,10 @@ typedef enum MaestroMarkSpriteState
     MAESTRO_MARK_SWING_BACK = 3,
     MAESTRO_MARK_HOLD_AND_FADE = 4
 } MaestroMarkSpriteState;
+
+/* Separate from the UV flip flags: renderStateFlags chooses the blend equation. */
+#define MAESTRO_RENDER_ADD        0x1
+#define MAESTRO_RENDER_SUBTRACT   0x2
 
 #define MAESTRO_OUTPUT_FLIP_U     0x1
 #define MAESTRO_OUTPUT_FLIP_V     0x2

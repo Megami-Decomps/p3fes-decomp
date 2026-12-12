@@ -16,8 +16,8 @@ typedef struct MdlCue {
     u8 pad14[0xC];
 } MdlCue;
 
-/* Cue owner embedded in the model (Model.runtimeData); the two delay counters schedule the cue's
- * start and its ramp. */
+/* Independent delays for memory stream and SPU requests. The ramp fields supply sdkSndStartStream(bank, cue
+ * slot, set, sequence); rampActive records the bank to stop. */
 typedef struct MdlCueOwner {
     MdlCue *cue; /* +0x00 */
     s16 slot; /* +0x04. Slot of the last cue request */
@@ -35,8 +35,10 @@ typedef struct MdlCueOwner {
     s16 rampActive; /* +0x1E */
 } MdlCueOwner;
 
-/* One cue row of the animation sound tables: up to three candidate sound ids (-1 = unused) chosen at random, a start delay, and the ramp
- * the cue plays with (flags -1 = none: bits 16..27 are the ramp time, 0x20000000/0x40000000/0x2000 pick where it ramps from). */
+/* Animation stream IDs and delayed SPU requests are independent. Flags -1 schedule cancellation. Otherwise
+ * bits 16..27 give the set and the signed low half gives the sequence, including 0x2000. Bank: 0x20000000
+ * selects 0; otherwise mode 1 uses 1. Mode 2 next tests 0x40000000 for 1 then 0x2000 for the cached channel,
+ * otherwise retaining the bank. */
 typedef struct MdlCueRow
 {
     s8 ids[3];     // 0x00
@@ -72,5 +74,7 @@ typedef enum MdlCueOwnerFlag
 } MdlCueOwnerFlag;
 
 #define MDL_CUE_ROW_USE_CACHED_BANK 0x2000
+#define MDL_CUE_ROW_USE_BATTLE_BANK 0x40000000 // Provisional name: Battle is inferred from bank 1; no enemy override row was seen.
+#define MDL_CUE_ROW_USE_COMMON_BANK 0x20000000 // Provisional name: Common is inferred from bank 0; no enemy override row was seen.
 
 #endif

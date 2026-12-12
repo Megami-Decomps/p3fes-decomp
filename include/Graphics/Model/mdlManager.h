@@ -60,7 +60,12 @@ typedef struct HCdvd HCdvd;
 #define MDLLOOKAT_FLAG_LIMIT_ROTATION (1 << 13) // Apply the rotation limit when requested
 #define MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT (1 << 14) // Provisional name: the name describes the data flow (set / cleared by mdlAnimSlotUpdate, read by mdlDrawPlanarShadow), not a retail word. 0x4000. mdlAnimSlotUpdate sets it when the pose was built by the look-at variant and clears it otherwise; mdlDrawPlanarShadow reads it to build the shadow pose the same way
 
-/* Model::shadowFlags (mdlDrawPlanarShadow). Bit 0x10 is not used. */
+typedef enum MdlShadowFlag
+{
+    MDL_SHADOW_FLAG_SKIP_FADE_IN_SETUP = 0x10, // Provisional name: Unclear whether 0x10 preserves just direction or the whole shadow state.
+} MdlShadowFlag;
+
+/* Model::shadowFlags (mdlDrawPlanarShadow). Battle fade setup also tests bit 0x10. */
 #define MDL_SHADOW_FLAG_DIRECTIONAL_LIGHT (1 << 0) // Provisional name: "directional" is read from the light frame mdlDrawPlanarShadow picks (one function). 0x01. with it (and 0x20 clear) the light frame is the directional light, else the ambient light frame
 #define MDL_SHADOW_FLAG_SMOOTH_LIGHT      (1 << 1) // Provisional name: "smooth" is the slerp with shadowLightBlend vs snapping (one function). 0x02. the shadow light rotation follows the light with shadowLightBlend / shadowLightMaxAngle instead of snapping to it
 #define MDL_SHADOW_FLAG_STRAIGHT_DOWN     (1 << 2) // Provisional name: the fixed quaternion (0.707, 0, 0, 0.707) is read as "light straight down"; the axis convention is not checked. 0x04. with 0x02 the target light rotation is the fixed quaternion (0.707, 0, 0, 0.707): light straight down
@@ -332,7 +337,7 @@ typedef struct MdlTrackPlayer
 typedef struct MdlBlendTrack
 {
     MdlTrackEntry* entries; // 0x00. Laid out right after the header, one per animation
-    void* dictionary;    // 0x04. Texture dictionary the blend animations came from
+    void* dictionary;    // 0x04. UV animation dictionary on the 0x2b path
     u32 uvMaterials;        // 0x08 // Provisional name: MdlBlendTrack.sequence and MdlAnimResource.objects are one word under two names
     u16 count;           // 0x0c
     u16 references;      // 0x0e

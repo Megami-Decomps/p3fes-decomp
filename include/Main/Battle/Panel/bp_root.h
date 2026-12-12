@@ -59,14 +59,26 @@ typedef char BpRootWork_size_must_be_0x35030[sizeof(BpRootWork) == 0x35030 ? 1 :
 typedef char BpRootWork_persona_at_0x34f00[offsetof(BpRootWork, persona) == 0x34f00 ? 1 : -1];
 typedef char BpRootWork_endScreen_at_0x34f10[offsetof(BpRootWork, endScreen) == 0x34f10 ? 1 : -1];
 
+/* The assignment tactic and support Analyze requests pass through bseRequestSelection.
+ * These modes select result flags, not the battle command or the command task state. */
+typedef enum BpSelectionMode {
+    BP_SELECT_ASSIGN_TARGET = 0,
+    BP_SELECT_ANALYZE_TARGET = 1
+} BpSelectionMode;
+
+typedef enum BpCommandResultFlag {
+    BP_RESULT_ASSIGN_TARGET = 1,
+    BP_RESULT_ANALYZE_TARGET = 2
+} BpCommandResultFlag;
+
 // 20 bytes
 typedef struct BpRootCommandResult
 {
     u32 flags;      // 0x00
-    s32 state;      // 0x04
-    u16 value0;     // 0x08
-    u16 value1;     // 0x0a
-    u16 value2;     // 0x0c
+    s32 state;      // 0x04. Command; only the payload slots for that command need be filled
+    u16 value0;     // 0x08. Item ID
+    u16 skillId;    // 0x0a. Skill or tactics payload (zero for assignment)
+    u16 value2;     // 0x0c. Persona ID
     u16 value3;     // 0x0e
     u32 unitId;     // 0x10
 } BpRootCommandResult;
@@ -151,7 +163,7 @@ void bpRootEnablePersonaCommand(void);
 void bpRootEnableEscapeCommand(void);
 void bpRootEnableWaitCommand(void);
 void bpRootEnableOperationCommand(void);
-void bpRootGetCommandResult(void* out);
+void bpRootGetCommandResult(BpRootCommandResult* result);
 void bpRootClearRushSecondaryHideRequest(void);
 u32 bpRootReturn0(void);
 void bpRootHidePartyPanelsForAction(void);

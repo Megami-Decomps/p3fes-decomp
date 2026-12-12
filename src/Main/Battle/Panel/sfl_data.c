@@ -1369,7 +1369,7 @@ void sflDataUpdatePanelModel(PscModel* model)
         }
         }
     }
-    if ((model->flags & 1) != 0) {
+    if ((model->flags & PSC_MODEL_TRANSITION) != 0) {
         model->transitionTime += 0x10000;
         switch (model->transitionKind) {
         case 0:

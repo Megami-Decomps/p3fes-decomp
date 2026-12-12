@@ -51,6 +51,7 @@ s32 FldShadow_InstallIntcHandler(void);
 
 /* FldShadowRenderTex.mode: the second marker supplies an axis for the projected ring. */
 enum FldShadowMode {
+    FLD_SHADOW_FULL_MODEL = 2, // Provisional name: Mode 2 uses the model render path; the visual difference from projected/ring modes is not confirmed.
     FLD_SHADOW_RING = 3,
     FLD_SHADOW_PROJECTED_RING = 4,
 };

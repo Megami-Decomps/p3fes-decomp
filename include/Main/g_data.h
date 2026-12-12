@@ -338,6 +338,12 @@ extern DatGlobal gGlobalWork;
  * Yukari's HP/SP are at 0x83401c/0x83401e. */
 typedef char DatPc_size_364[sizeof(DatPc) == 0x364 ? 1 : -1];
 typedef char DatPc_unit_at_4[offsetof(DatPc, unit) == 4 ? 1 : -1];
+/* Wire spans cross member boundaries. Preserve the six opaque bytes and padding before equipmentsIdx,
+ * and the entire unused1d0 range following altEquipments. */
+#define DAT_SAVE_PC_UNIT_SPAN 0x50
+#define DAT_SAVE_PC_ALT_SPAN  0x190
+typedef char DatPc_unit_span[offsetof(DatPc, equipmentsIdx) - offsetof(DatPc, unit) == DAT_SAVE_PC_UNIT_SPAN ? 1 : -1];
+typedef char DatPc_alt_span[offsetof(DatPc, equipPairs) - offsetof(DatPc, altEquipments) == DAT_SAVE_PC_ALT_SPAN ? 1 : -1];
 typedef char DatUnit_hp_at_8[offsetof(DatUnit, hp) == 8 ? 1 : -1];
 typedef char DatUnit_sp_at_a[offsetof(DatUnit, sp) == 0xa ? 1 : -1];
 extern DatPc gPcs[PC_MAX];

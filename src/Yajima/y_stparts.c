@@ -2831,7 +2831,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             work->state = 0x30;
             break;
     }
-    case 46:
+    case Y_STRATUM_FADE_OUT:
     {
             H_Fade_FadeOut();
             H_Fade_SetType(HFADE_TRANSITION2);
@@ -3850,7 +3850,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         work->wanderDir = Y_StParts_PickEneWanderDirection(task);
         Y_StParts_DetectParty(task);
         return;
-    case 2:
+    case Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE:
         switch (work->wanderDir) {
         case 0:
             work->wanderTarget.x = work->wanderOrigin.x;
@@ -3910,7 +3910,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
             }
         }
         break;
-    case 5:
+    case Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE:
         if (Y_StParts_PlanEneRoute(work->unitIndex, K_FldFrame_CtlGetXGrid(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                          K_FldFrame_CtlGetZGrid(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                          K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
@@ -3920,7 +3920,7 @@ void Y_StParts_UpdateEneWanderMode(KwlnTask *task)
         }
         gUnitCtlState[work->unitIndex] = 2;
         return;
-    case 6:
+    case Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT:
         head = work->queueHead;
         if (head != 0) {
             queueIndex = head - 1;
@@ -4026,7 +4026,7 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
             work->wanderState = 2;
         }
         break;
-    case 2:
+    case Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE:
         if ((s8)Y_StParts_DetectHeroOpenField(task) == 1) {
             K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
             K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
@@ -4039,14 +4039,14 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
             return;
         }
         break;
-    case 5:
+    case Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE:
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
         data = gFldUnitsEc[work->unitIndex].placement;
         if (K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, &data->position, radius->wanderSpeed) == 0) {
             break;
         }
         work->wanderState = 6;
-    case 6:
+    case Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT:
         if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
             work->wanderState = 5;
             column = smapWorldToColumn(((YUnitData *)gFldUnitsEc[work->unitIndex].placement)->position);
@@ -4062,7 +4062,7 @@ void Y_StParts_UpdateEneWanderModeOpenField(KwlnTask *task)
             }
         }
         break;
-    case 9:
+    case Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY:
         if (work->alertTimer <= 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             return;
@@ -4105,11 +4105,11 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
     work = task->workData;
     kind = gFldUnitsEc[work->unitIndex].enemyKind;
     radius = &gUnitRadiusTable[kind];
-    if (work->chaseState >= Y_ENE_CHASE_DIRECT_PLAN && work->chaseState < 7) {
+    if (work->chaseState >= Y_ENE_CHASE_DIRECT_PLAN && work->chaseState < Y_ENE_CHASE_ALT_DIRECT_PLAN) {
         Y_StParts_UpdateEneChaseStates(work->unitIndex);
         return;
     }
-    if (work->chaseState >= 7 && work->chaseState < Y_ENE_CHASE_BEGIN_CELL_ROUTE) {
+    if (work->chaseState >= Y_ENE_CHASE_ALT_DIRECT_PLAN && work->chaseState < Y_ENE_CHASE_BEGIN_CELL_ROUTE) {
         Y_StParts_UpdateEneChaseStatesAlt(work->unitIndex);
         return;
     }
@@ -4121,7 +4121,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
         K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, MDL_EFFECT_LAYER_FRONT);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_ALERT);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, HSND_BSE_ENEMY_ALERT);
         }
         work->alertTimer = radius->alertDelayFrames;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -4220,9 +4220,9 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             return;
         }
         break;
-    case 16:
+    case Y_ENE_CHASE_HOLD:
         break;
-    case 17:
+    case Y_ENE_CHASE_PLAN_RETURN:
         Y_StParts_PlanEneReturnRoute(task);
         return;
     case Y_ENE_CHASE_FIND_ACTIVE_PC:
@@ -4361,7 +4361,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
             }
         }
         break;
-    case 23:
+    case Y_ENE_CHASE_WAIT_TASK:
         if (kwlnTaskExists(work->waitTask) == 0) {
             work->chaseState = 0x13;
             return;
@@ -4402,7 +4402,7 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
         effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], &spawn);
         K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_HAKEN], effect, MDL_EFFECT_LAYER_FRONT);
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsEc[work->unitIndex], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_ALERT);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, HSND_BSE_ENEMY_ALERT);
         }
         work->alertTimer = radius->alertDelayFrames;
         K_FldFrame_SetMoveTurnMode(gFldUnitsEc[work->unitIndex].moverTask, 0);
@@ -4516,8 +4516,8 @@ void Y_StParts_UpdateEnePursuitModeOpenField(KwlnTask *task)
             work->chaseState = 4;
         }
         break;
-    case 7:
-    case 8:
+    case Y_ENE_CHASE_ALT_DIRECT_PLAN:
+    case Y_ENE_CHASE_ALT_DIRECT_TRACK:
         break;
     case Y_ENE_CHASE_STEP_AROUND_TARGET:
         Y_StParts_StepEneAroundTarget(work->unitIndex, work->targetPc);
@@ -5275,7 +5275,7 @@ void Y_StParts_UpdateEneChaseStatesAlt(char enemyRow)
     work = gFldUnitsEc[enemyRow].thinkTask->workData;
     radius = &gUnitRadiusTable[gFldUnitsEc[work->unitIndex].enemyKind];
     switch (work->chaseState) {
-    case 7:
+    case Y_ENE_CHASE_ALT_DIRECT_PLAN:
         K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
         work->targetDistance = Y_StParts_GetDistance(K_FldFrame_CtlGetPos(gFldUnitsEc[work->unitIndex].resrc->collisCtlTask),
                                     K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask));
@@ -5304,7 +5304,7 @@ void Y_StParts_UpdateEneChaseStatesAlt(char enemyRow)
             work->chaseState = 8;
             return;
         }
-    case 8:
+    case Y_ENE_CHASE_ALT_DIRECT_TRACK:
         if ((s8)Y_StParts_RetargetNearerPartyMember(work->unitIndex) != 1) {
             if (FldEvent_HasLineOfSight(mdlGetMatrix(gFldUnitsEc[work->unitIndex].resrc->mdl),
                                             K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), radius->sightFov,
@@ -5324,7 +5324,7 @@ void Y_StParts_UpdateEneChaseStatesAlt(char enemyRow)
             return;
         }
         break;
-    case 9:
+    case Y_ENE_CHASE_ALT_RADIUS_PLAN:
         if (Y_StParts_IsStandablePos(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 0) {
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
@@ -5353,7 +5353,7 @@ void Y_StParts_UpdateEneChaseStatesAlt(char enemyRow)
             return;
         }
         break;
-    case 10:
+    case Y_ENE_CHASE_ALT_RADIUS_TRACK:
         if (Y_StParts_IsWithinSpawnRadius(K_FldFrame_CtlGetPos(gFldUnitsPc[work->targetPc].resrc->collisCtlTask), work->unitIndex) == 1) {
             K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
             work->chaseState = 7;
@@ -6477,14 +6477,14 @@ void Y_StParts_StepEneAroundTarget(char enemyRow, char targetSlot)
     if (Y_StParts_IsWithinSpawnRadius(probe, work->unitIndex) == 0) {
         if (Y_StParts_MoveEneToSpawnRadiusEdgeToward(work->unitIndex, probe) == 1) {
             work->chaseState = 0x19;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_SIDESTEP_START);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, HSND_BSE_ENEMY_SIDESTEP_START);
         }
     } else {
         standable = Y_StParts_IsStandablePos(probe, work->unitIndex);
         if (standable == 1) {
             K_FldFrame_AddMovePoint(gFldUnitsEc[work->unitIndex].moverTask, &probe, radius->chaseSpeed);
             work->chaseState = 0x19;
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_ENEMY_SIDESTEP_START);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, HSND_BSE_ENEMY_SIDESTEP_START);
         }
     }
 }
@@ -6869,7 +6869,7 @@ void Y_StParts_FollowerCureSelf(KwlnTask *unused, char slot)
         flags = -1;
         sound = -1;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[slot], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 1);
         } else {
             sound = 3;
             flags = 1;
@@ -6928,7 +6928,7 @@ void Y_StParts_FollowerCureMember(void *unused, char slot, char target)
         flags = -1;
         sound = -1;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[target], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, 1);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, 1);
         } else {
             sound = 3;
             flags = 1;
@@ -6987,7 +6987,7 @@ void Y_StParts_FollowerReviveMember(void *unused, char slot, char target)
         centre.y = centre.y / 2.0f;
         centre.z = centre.z / 2.0f;
         if (K_FldEvent_IsUnitWithinDistOfHero(&gFldUnitsPc[target], 2400.0f) == 1) {
-            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, 3, HSND_BSE_FOLLOWER_REVIVE);
+            sdkSndStartStream(HSND_BANK_BATTLE_SE, 8, HSND_BSE_GROUP_FIELD_AND_CAMP, HSND_BSE_FOLLOWER_REVIVE);
         } else {
             sound = 3;
             flags = 2;
@@ -7308,7 +7308,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         work->waitTask = Y_StParts_CreateWaitTask(task, config->postIconWaitFrames, 0);
     }
     return NULL;
-    }     else if (work->phase == 6) {
+    }     else if (work->phase == Y_KYOTO_NPC_PHASE_TURN_BACK) {
     if (Y_StParts_CheckKyotoNpcNotice(task, work->slot, 0) == 1) {
         return NULL;
     }
@@ -7360,8 +7360,8 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
         }
         switch (work->state) {
         case 0:
-        case 5:
-        case 6:
+        case Y_KYOTO_NPC_SCRIPT_HOLD:
+        case Y_KYOTO_NPC_SEARCH_ENDED:
             break;
         case 1:
             if (work->unitIndex != 2) {
@@ -7468,7 +7468,7 @@ void *Y_StParts_UpdateKyotoNpcThinkProcTask(KwlnTask *task)
                 }
             }
             break;
-        case 4:
+        case Y_KYOTO_NPC_WAIT_SCRIPT:
             if (kwlnTaskExists(work->scriptTask) == 0) {
                 work->scriptTask = NULL;
                 K_VPad_SetControlFlags(K_Field_Get()->playerPadTask, 0);
@@ -8135,7 +8135,7 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
         Y_TimeLimit_DrawClock();
         Y_TimeLimit_UpdateCountdown();
         break;
-    case 5:
+    case Y_TIME_LIMIT_STATE_SHRINK:
         work->scale = fclEaseInterpolate(1, 1.0f, 0.1f, (f32)work->transitionFrame, 10.0f);
         if (work->transitionFrame < 10) {
             work->transitionFrame++;

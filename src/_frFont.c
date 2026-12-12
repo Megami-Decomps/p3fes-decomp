@@ -9,6 +9,7 @@ extern void H_PrintMessageForever();
 #include "fr_font_internal.h"
 #include "itfMesCmd.h"
 #include "h_cdvd.h"
+#include "h_maestro.h"
 #include "h_snd.h"
 #include "dds3Process.h"
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -19,6 +20,8 @@ extern void H_PrintMessageForever();
 
 typedef s32 (*FrFontTagHandler)(u32 tag, void* context);
 extern FrFontTagHandler gFrFontTagHandlers[76]; /* The callback table stays in retail .data. */
+/* Signed heights at 0x7cd4f8. Slots 0 and 1 share font data, not height. System manager slot 8 is not a ninth
+ * element: retail glyph indexing at 8 reads the low byte of mutable gFrFontGlyphFlags. */
 extern s8 gFrFontSlotHeights[8];
 
 /* Empty string used when creating a fresh line in the text interpreter. */
@@ -1060,8 +1063,8 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, 4);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, NULL);
-        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
-        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x5100d);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)GS_ALPHA_BLEND_NORMAL);
+        RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)GS_TEST_ALPHA_GREATER_ZERO_FB_ONLY_DEPTH_GEQUAL);
     }
     if (line == NULL) {
         return 0;
@@ -1785,6 +1788,8 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
     s32 token;
     char encoded[4]; /* One or two encoded glyph bytes and a terminator. */
 
+    /* Test the original prefix, not text + cursor. Tag slots 0 and 1 are null. The > 0x4c assertion misses
+     * 0x4c itself, already beyond the 76 entries. */
     if ((params->text[0] & FRFONT_TAG_PREFIX_MASK) != 0xf0 && params->text[1] == 8) {
         params->cursor += 4;
     }
@@ -1891,6 +1896,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
                     encoded[0] = (character & 0xff00) >> 8;
                     encoded[1] = character;
                     encoded[2] = 0;
+                    /* Manager slot 8 for layout; the spacing below instead uses params->fontSlot. */
                     params->layout = frFontCreateTextList(encoded, 8, (s8)params->palette, (s8)params->effect, params->layout);
                 }
             }
@@ -1978,6 +1984,8 @@ u32 frFontRunTag(FrFontDrawParams* params, u32 requestedTag)
     s32 ch;
     s32 endOfText;
 
+    /* The same original-prefix test. A matching requested tag dispatches directly by low byte, without
+     * proving a non-null handler in range. */
     if ((params->text[0] & FRFONT_TAG_PREFIX_MASK) != 0xf0 && params->text[1] == 8) {
         params->cursor += 4;
     }

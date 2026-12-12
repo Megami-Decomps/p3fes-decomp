@@ -2270,7 +2270,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 evtMessageWindowSetNumberArg(&work->messageWindow, 2, datGetSocialLinkLevel(socialLink));
                 evtMessageWindowSetTextArg(&work->messageWindow, 3, comuGetEventPlaceName(request->entry.prompts[0].placeId));
             }
-        } else if (evtGetMajorNo(work) == 0x336 && evtGetMinorNo(work) == 1) {
+        } else if (evtGetMajorNo(work) == COMU_EVENT_NO_TIMER_PROMPT && evtGetMinorNo(work) == 1) {
             timerState = comuTimerGetPendingEvent();
             if (timerState != NULL) {
                 socialLink = datGetActiveSocialLink();

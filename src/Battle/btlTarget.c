@@ -44,8 +44,6 @@
 #include "Main/Battle/Data/datBuffIds.h"
 #include "Battle/btlStartInfo.h"
 
-extern u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTarget* target,
-                         u16 skillId, u32 swapSides);
 typedef s32 (*BtlTargetEffectFn)(BtlAction*, s32, s32, s32);
 extern u8* gBtlShuffleChances;
 /* Private helper; every caller is in this file. */
@@ -225,7 +223,7 @@ u32 btlScrCmdSetCameraStateCommand(void)
   BtlPacket* value = 0;
   
   btlActionFlushPendingResets(gBtl->actionList.head);
-  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
+  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,BTLFORMATION_RESET_LOW_12);
   btlPacketRegister(value,0);
   value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_COMMAND);
   btlPacketRegister(value,0);
@@ -240,7 +238,7 @@ u32 btlScrCmdSetCameraStateAll(void)
   BtlPacket* value = 0;
   
   btlActionFlushPendingResets(gBtl->actionList.head);
-  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
+  value = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,BTLFORMATION_RESET_LOW_12);
   btlPacketRegister(value,0);
   value = btlCameraCreateSetStatePacket(gBtl->actionList.head,BTLCAMERA_STATE_ALL);
   btlPacketRegister(value,0);
@@ -259,7 +257,7 @@ u32 btlScrCmdMoveCameraToPoints(void)
   BtlPacket* packet;
 
   btlActionFlushPendingResets(gBtl->actionList.head);
-  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
+  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,BTLFORMATION_RESET_LOW_12);
   btlPacketRegister(packet,0);
 
   start.x = scrGetFloatPara(0);
@@ -313,7 +311,7 @@ u32 btlScrCmdMoveCameraToStoredPoints(void)
   s32 duration;
 
   btlActionFlushPendingResets(gBtl->actionList.head);
-  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,0xfff);
+  packet = btlFormationCreateResetPacket(UNIT_GENUS_MASK_PC | UNIT_GENUS_MASK_EC,BTLFORMATION_RESET_LOW_12);
   btlPacketRegister(packet,0);
   duration = scrGetIntPara(0);
   packet = btlCameraCreateMoveToPacket(gBtl->actionList.head,
@@ -518,6 +516,8 @@ void btlTargetInit(BtlTarget* target)
     memset(target, 0, sizeof(BtlTarget));
 }
 
+/* Partial reset: leave target pointers, history and procedure fields alone. btlTargetInit clears the whole
+ * record. */
 // FUN_002d15a0
 void btlTargetReset(BtlTarget* target)
 {
@@ -2487,23 +2487,23 @@ s32 btlSkillRollRandomVariant(s32 command)
     result = -1;
     switch (command)
     {
-    case 0x112:
+    case SKILL_TRICKSTER:
         if ((s32)datCalcRand(DATCALC_RAND_PERCENT) < 5)
         {
-            result = 0x122;
+            result = SKILL_TRICKSTER_122;
         }
         break;
-    case 0x115:
+    case SKILL_SUMMER_DREAM_115:
         switch (datCalcRand(8))
         {
-            case 0: return 0x100;
-            case 1: return 0x101;
-            case 2: return 0x102;
-            case 3: return 0x103;
-            case 4: return 0x104;
-            case 5: return 0x105;
-            case 6: return 0x106;
-            case 7: return 0x109;
+            case 0: return SKILL_SUMMER_DREAM;
+            case 1: return SKILL_SUMMER_DREAM_101;
+            case 2: return SKILL_SUMMER_DREAM_102;
+            case 3: return SKILL_SUMMER_DREAM_103;
+            case 4: return SKILL_SUMMER_DREAM_104;
+            case 5: return SKILL_SUMMER_DREAM_105;
+            case 6: return SKILL_SUMMER_DREAM_106;
+            case 7: return SKILL_SUMMER_DREAM_109;
         }
         break;
     default:
@@ -2512,7 +2512,8 @@ s32 btlSkillRollRandomVariant(s32 command)
     return result;
 }
 
-/* Message id shown for the result of a special skill (0 when it has none). */
+/* Select a result row in MSG #4, or zero (including ordinary Agi). Rows can share text and a selector does
+ * not guarantee display; the action banner may take priority. */
 // Provisional name: 'ResultMessageId': skill id -> message id switch; the message text of the ids is not decoded
 // FUN_002d56a0
 u32 btlSkillGetResultMessageId(s32 first)
@@ -2520,58 +2521,58 @@ u32 btlSkillGetResultMessageId(s32 first)
     switch (first)
     {
         case SKILL_TARUKAJA:
-        case SKILL_MATARUKAJA:  return 0x48;
+        case SKILL_MATARUKAJA:  return BTLMSG_RESULT_MATARUKAJA;
         case SKILL_SUKUKAJA:
-        case SKILL_MASUKUKAJA:  return 0x4a;
+        case SKILL_MASUKUKAJA:  return BTLMSG_RESULT_MASUKUKAJA;
         case SKILL_RAKUKAJA:
-        case SKILL_MARAKUKAJA:  return 0x4c;
-        case SKILL_DEKAJA:  return 0x9a;
+        case SKILL_MARAKUKAJA:  return BTLMSG_RESULT_MARAKUKAJA;
+        case SKILL_DEKAJA:  return BTLMSG_RESULT_DEKAJA;
         case SKILL_TARUNDA:
-        case SKILL_MATARUNDA:  return 0x8a;
+        case SKILL_MATARUNDA:  return BTLMSG_RESULT_MATARUNDA;
         case SKILL_SUKUNDA:
-        case SKILL_MASUKUNDA:  return 0x8c;
+        case SKILL_MASUKUNDA:  return BTLMSG_RESULT_MASUKUNDA;
         case SKILL_RAKUNDA:
-        case SKILL_MARAKUNDA:  return 0x8e;
-        case SKILL_DEKUNDA:  return 0x9c;
-        case SKILL_REBELLION:  return 0x4e;
-        case SKILL_REVOLUTION:  return 0x50;
-        case SKILL_POWER_CHARGE:  return 0x9e;
-        case SKILL_MIND_CHARGE:  return 0xa0;
+        case SKILL_MARAKUNDA:  return BTLMSG_RESULT_MARAKUNDA;
+        case SKILL_DEKUNDA:  return BTLMSG_RESULT_DEKUNDA;
+        case SKILL_REBELLION:  return BTLMSG_RESULT_REBELLION;
+        case SKILL_REVOLUTION:  return BTLMSG_RESULT_REVOLUTION;
+        case SKILL_POWER_CHARGE:  return BTLMSG_RESULT_POWER_CHARGE;
+        case SKILL_MIND_CHARGE:  return BTLMSG_RESULT_MIND_CHARGE;
         case SKILL_FOUL_BREATH:
-        case SKILL_STAGNANT_AIR:  return 0x52;
-        case SKILL_INFINITY: return 0x54;
-        case SKILL_VALHALLA: return 0x56;
-        case SKILL_CADENZA: return 0x58;
-        case SKILL_FIRE_BREAK:  return 0xa6;
-        case SKILL_ICE_BREAK:  return 0xa8;
-        case SKILL_WIND_BREAK:  return 0xac;
-        case SKILL_ELEC_BREAK:  return 0xaa;
-        case SKILL_SUMMER_DREAM: return 0x64;
-        case SKILL_SUMMER_DREAM_101: return 0x66;
-        case SKILL_SUMMER_DREAM_102: return 0x68;
-        case SKILL_SUMMER_DREAM_103: return 0x6a;
-        case SKILL_SUMMER_DREAM_104: return 0x6c;
-        case SKILL_SUMMER_DREAM_105: return 0x6e;
-        case SKILL_SUMMER_DREAM_106: return 0x70;
-        case SKILL_SUMMER_DREAM_107: return 0x72;
-        case SKILL_SUMMER_DREAM_108: return 0x74;
-        case SKILL_SUMMER_DREAM_109: return 0x76;
-        case SKILL_SUMMER_DREAM_10A: return 0x7a;
-        case SKILL_SUMMER_DREAM_10B: return 0x7c;
-        case SKILL_SUMMER_DREAM_10C: return 0x7e;
-        case SKILL_SUMMER_DREAM_10D: return 0x80;
-        case SKILL_SUMMER_DREAM_10E: return 0x82;
-        case SKILL_RAKTAPAKSHA: return 0xae;
-        case SKILL_TRICKSTER_122: return 0x84;
-        case SKILL_ARMED_AND_READY: return 0x86;
-        case SKILL_PARADIGM_SHIFT: return 0xa4;
+        case SKILL_STAGNANT_AIR:  return BTLMSG_RESULT_STAGNANT_AIR;
+        case SKILL_INFINITY: return BTLMSG_RESULT_INFINITY;
+        case SKILL_VALHALLA: return BTLMSG_RESULT_VALHALLA;
+        case SKILL_CADENZA: return BTLMSG_RESULT_CADENZA;
+        case SKILL_FIRE_BREAK:  return BTLMSG_RESULT_FIRE_BREAK;
+        case SKILL_ICE_BREAK:  return BTLMSG_RESULT_ICE_BREAK;
+        case SKILL_WIND_BREAK:  return BTLMSG_RESULT_WIND_BREAK;
+        case SKILL_ELEC_BREAK:  return BTLMSG_RESULT_ELEC_BREAK;
+        case SKILL_SUMMER_DREAM: return BTLMSG_RESULT_SUMMER_DREAM;
+        case SKILL_SUMMER_DREAM_101: return BTLMSG_RESULT_SUMMER_DREAM_101;
+        case SKILL_SUMMER_DREAM_102: return BTLMSG_RESULT_SUMMER_DREAM_102;
+        case SKILL_SUMMER_DREAM_103: return BTLMSG_RESULT_SUMMER_DREAM_103;
+        case SKILL_SUMMER_DREAM_104: return BTLMSG_RESULT_SUMMER_DREAM_104;
+        case SKILL_SUMMER_DREAM_105: return BTLMSG_RESULT_SUMMER_DREAM_105;
+        case SKILL_SUMMER_DREAM_106: return BTLMSG_RESULT_SUMMER_DREAM_106;
+        case SKILL_SUMMER_DREAM_107: return BTLMSG_RESULT_SUMMER_DREAM_107;
+        case SKILL_SUMMER_DREAM_108: return BTLMSG_RESULT_SUMMER_DREAM_108;
+        case SKILL_SUMMER_DREAM_109: return BTLMSG_RESULT_SUMMER_DREAM_109;
+        case SKILL_SUMMER_DREAM_10A: return BTLMSG_RESULT_SUMMER_DREAM_10A;
+        case SKILL_SUMMER_DREAM_10B: return BTLMSG_RESULT_SUMMER_DREAM_10B;
+        case SKILL_SUMMER_DREAM_10C: return BTLMSG_RESULT_SUMMER_DREAM_10C;
+        case SKILL_SUMMER_DREAM_10D: return BTLMSG_RESULT_SUMMER_DREAM_10D;
+        case SKILL_SUMMER_DREAM_10E: return BTLMSG_RESULT_SUMMER_DREAM_10E;
+        case SKILL_RAKTAPAKSHA: return BTLMSG_RESULT_RAKTAPAKSHA;
+        case SKILL_TRICKSTER_122: return BTLMSG_RESULT_TRICKSTER_122;
+        case SKILL_ARMED_AND_READY: return BTLMSG_RESULT_ARMED_AND_READY;
+        case SKILL_PARADIGM_SHIFT: return BTLMSG_RESULT_PARADIGM_SHIFT;
         case SKILL_MOONLESS_GOWN:
-        case SKILL_MOONLESS_GOWN_067:  return 0x44;
-        case SKILL_ORACLE_147: return 0x90;
-        case SKILL_ORACLE_148: return 0x92;
-        case SKILL_ORACLE_149: return 0x94;
-        case SKILL_ORACLE_14A: return 0x96;
-        case SKILL_ORACLE_14B: return 0x98;
+        case SKILL_MOONLESS_GOWN_067:  return BTLMSG_RESULT_MOONLESS_GOWN_067;
+        case SKILL_ORACLE_147: return BTLMSG_RESULT_ORACLE_147;
+        case SKILL_ORACLE_148: return BTLMSG_RESULT_ORACLE_148;
+        case SKILL_ORACLE_149: return BTLMSG_RESULT_ORACLE_149;
+        case SKILL_ORACLE_14A: return BTLMSG_RESULT_ORACLE_14A;
+        case SKILL_ORACLE_14B: return BTLMSG_RESULT_ORACLE_14B;
         default:    return 0;
     }
 }
@@ -3053,14 +3054,14 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     {
     case 4:
     case 2:
-        result = (s8)((action->unit->flags3 & 0x80U) != 0 ? 0x16 : -4);
+        result = (s8)((action->unit->flags3 & (u32)BTLUNIT_FLAG3_USE_REACTION_22) != 0 ? 0x16 : -4);
         break;
     default:
         break;
     }
     if ((hit->flags & BTL_RESULT_FLAG_ATTACKER_STUMBLES) != 0)
     {
-        result = (s8)((action->unit->flags3 & 0x80U) != 0 ? 0x16 : -3);
+        result = (s8)((action->unit->flags3 & (u32)BTLUNIT_FLAG3_USE_REACTION_22) != 0 ? 0x16 : -3);
     }
     if (fifth != 0)
     {
@@ -3068,7 +3069,7 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     }
     if (((hit->otherStatusFlags & 0x80000U) != 0) &&
         datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DEAD) != 0 &&
-        (action->unit->flags3 & 0x200U) != 0)
+        (action->unit->flags3 & (u32)BTLUNIT_FLAG3_USE_REVIVE_ANIM_19) != 0)
     {
         result = 0x13;
     }
@@ -3084,9 +3085,10 @@ extern u32 btlSkillGetUnusableMessageId();
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
-/* Computes the results of an action: rolls a random skill variant, lets the AI pick the command, then for every
- * target rolls hit outcome / kind / count, damage and status (datCalc*), fills BtlTargetResult rows and the action's
- * summary fields (resultCount, hitClass, resultFlags, voiceEventId, messageId). */
+/* Save the incoming skill ID. Only a rolled replacement changes specificId and invokes PickAi here. After the
+ * usability checks, move the first self target to the end of a multi-target list. Weapons start with one row
+ * and a strike class selecting the HP rate; other skills roll the row count with class one. Repel and certain
+ * outcomes force both to one without recalculating the rate. A lethal hit can shorten the stored count. */
 // FUN_002d6620
 void btlTargetCalcActionResults(BtlAction* action)
 {
@@ -3303,14 +3305,16 @@ void btlTargetCalcActionResults(BtlAction* action)
         }
         statusFlags = datCalcRollInflictedBadStatus(skillId, user, recipient, outcome, hitKind, flags);
         otherStatusFlags = datCalcRollCureBadStatus(skillId, user, recipient, outcome, hitKind, flags);
-        if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT && (gBtlSkillTable[skillId].badStatusMask & 0x80000) != 0 &&
+        if (gBtlSkillTable[skillId].type == BTL_SKILL_TYPE_INFLICT && (gBtlSkillTable[skillId].badStatusMask & UNIT_BADSTATUS_DEAD) != 0 &&
             (statusFlags & UNIT_BADSTATUS_DEAD) == 0)
         {
             knockedDown = 0;
         }
+        /* Strip Freeze and Shock on reflection or matching enemy bits. The subsequent DEAD test is exact
+         * equality. */
         if (target->repelled != 0 || (user->flags & UNIT_FLAG_ENEMY) == (recipient->flags & UNIT_FLAG_ENEMY))
         {
-            statusFlags &= ~0x60;
+            statusFlags &= ~(UNIT_BADSTATUS_FREEZE | UNIT_BADSTATUS_SHOCK);
         }
         if (statusFlags == UNIT_BADSTATUS_DEAD)
         {

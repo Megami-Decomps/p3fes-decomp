@@ -47,6 +47,7 @@ void pscPanelSetColor(void* work, const RwRGBA* color);
 
 typedef enum PscModelFlags
 {
+    PSC_MODEL_TRANSITION       = 0x1, // Provisional name: The extra render pass may have another purpose
     PSC_MODEL_ROTATING_OVERLAY = 0x2,
     PSC_MODEL_REFRESH_COLORS   = 0x4,
     PSC_MODEL_TILE_MESH        = 0x8

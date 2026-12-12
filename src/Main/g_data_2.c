@@ -299,57 +299,61 @@ void* datBuildSaveImage(u32 saveType, s32* outSize)
     cursor += 0x34;
     offset += 0x34;
     body = cursor;
-    SAVE_CHUNK(1, gGlobalWork.heroName, 0x24);
-    SAVE_CHUNK(2, &gGlobalWork.heroUnit, 0x50);
-    SAVE_CHUNK(3, &gGlobalWork.heroStatus.socialLink, 0x508);
-    SAVE_CHUNK(4, gGlobalWork.heroStatus.unk_51c, 0x10);
-    SAVE_CHUNK(5, gGlobalWork.heroEquip.equipmentsIdx, 8);
-    SAVE_CHUNK(6, gGlobalWork.heroEquip.equipments, 0x1770);
-    SAVE_CHUNK(7, gGlobalWork.heroEquip.itemCounts, 0x258);
-    SAVE_CHUNK(8, &gGlobalWork.calendarWork.daysSinceApr5, 2);
-    SAVE_CHUNK(9, &gGlobalWork.calendarWork.time, 1);
-    SAVE_CHUNK(0xA, &gGlobalWork.calendarWork.skipToTarget, 4);
-    SAVE_CHUNK(0xB, &gGlobalWork.calendarWork.daysSkipTarget, 2);
-    SAVE_CHUNK(0xC, &gGlobalWork.calendarWork.timeSkipTarget, 1);
-    SAVE_CHUNK(0xD, gGlobalWork.calendarWork.dates, 0x400);
-    SAVE_CHUNK(0xE, &gGlobalWork.heroPersona.equippedPersona, 2);
-    SAVE_CHUNK(0xF, gGlobalWork.heroPersona.personas, 0x270);
-    SAVE_CHUNK(0x10, gGlobalWork.compendium, 0x3400);
-    SAVE_CHUNK(0x11, gGlobalWork.flags, 0x2c0);
-    SAVE_CHUNK(0x12, &gGlobalWork.heroMoney, 4);
-    SAVE_CHUNK(0x13, gGlobalWork.partyIds, 8);
-    SAVE_CHUNK(0x14, &gGlobalWork.totalBtl, 4);
-    SAVE_CHUNK(0x15, &gGlobalWork.savedFldMajorId, 4);
-    SAVE_CHUNK(0x16, &gGlobalWork.savedFldMinorId, 4);
-    SAVE_CHUNK(0x17, &gGlobalWork.savedDungeonFloor, 4);
-    SAVE_CHUNK(0x18, gGlobalWork.charIdBits, 0x2c);
-    SAVE_CHUNK(0x19, gGlobalWork.auxData, 0x200);
-    SAVE_CHUNK(0x1A, gGlobalWork.shopDelivery, 0x1c);
-    SAVE_CHUNK(0x1B, gGlobalWork.requestSlots, 0x10);
-    SAVE_CHUNK(0x1C, gGlobalWork.farewellVariants, 8);
-    SAVE_CHUNK(0x1D, &gGlobalWork.pairCounterSeq, 4);
-    SAVE_CHUNK(0x1E, gGlobalWork.pairCounters, 0x100);
-    SAVE_CHUNK(0x1F, gGlobalWork.shopStockHistory, 0x90);
-    SAVE_CHUNK(0x21, gGlobalWork.personaSlotBits, 0x1a8);
-    SAVE_CHUNK(0x22, &gGlobalWork.calendarWork.time, 1);
-    SAVE_CHUNK(0x23, gNewGameCycleCount, 4);
-    SAVE_CHUNK(0x24, &gGlobalWork.scenarioIndex, 4);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_NAME, gGlobalWork.heroName, 0x24);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_UNIT, &gGlobalWork.heroUnit, 0x50);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_STATUS, &gGlobalWork.heroStatus.socialLink, 0x508);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_STATUS_UNK_51C, gGlobalWork.heroStatus.unk_51c, 0x10);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_EQUIPMENT_INDEX, gGlobalWork.heroEquip.equipmentsIdx, 8);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_EQUIPMENT, gGlobalWork.heroEquip.equipments, 0x1770);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_ITEM_COUNTS, gGlobalWork.heroEquip.itemCounts, 0x258);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_DAYS, &gGlobalWork.calendarWork.daysSinceApr5, 2);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_TIME, &gGlobalWork.calendarWork.time, 1);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_SKIP_TO_TARGET, &gGlobalWork.calendarWork.skipToTarget, 4);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_DAYS_SKIP_TARGET, &gGlobalWork.calendarWork.daysSkipTarget, 2);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_TIME_SKIP_TARGET, &gGlobalWork.calendarWork.timeSkipTarget, 1);
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_DATES, gGlobalWork.calendarWork.dates, 0x400);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_PERSONA_EQUIPPED, &gGlobalWork.heroPersona.equippedPersona, 2);
+    SAVE_CHUNK(SAVE_CHUNK_HERO_PERSONAS, gGlobalWork.heroPersona.personas, 0x270);
+    SAVE_CHUNK(SAVE_CHUNK_COMPENDIUM, gGlobalWork.compendium, 0x3400);
+    SAVE_CHUNK(SAVE_CHUNK_FLAGS, gGlobalWork.flags, 0x2c0);
+    SAVE_CHUNK(SAVE_CHUNK_MONEY, &gGlobalWork.heroMoney, 4);
+    SAVE_CHUNK(SAVE_CHUNK_PARTY_IDS, gGlobalWork.partyIds, 8);
+    SAVE_CHUNK(SAVE_CHUNK_TOTAL_BATTLES, &gGlobalWork.totalBtl, 4);
+    SAVE_CHUNK(SAVE_CHUNK_FLD_MAJOR_ID, &gGlobalWork.savedFldMajorId, 4);
+    SAVE_CHUNK(SAVE_CHUNK_FLD_MINOR_ID, &gGlobalWork.savedFldMinorId, 4);
+    SAVE_CHUNK(SAVE_CHUNK_DUNGEON_FLOOR, &gGlobalWork.savedDungeonFloor, 4);
+    SAVE_CHUNK(SAVE_CHUNK_CHAR_ID_BITS, gGlobalWork.charIdBits, 0x2c);
+    SAVE_CHUNK(SAVE_CHUNK_AUX_DATA, gGlobalWork.auxData, 0x200);
+    SAVE_CHUNK(SAVE_CHUNK_SHOP_DELIVERY, gGlobalWork.shopDelivery, 0x1c);
+    SAVE_CHUNK(SAVE_CHUNK_REQUEST_SLOTS, gGlobalWork.requestSlots, 0x10);
+    SAVE_CHUNK(SAVE_CHUNK_FAREWELL_VARIANTS, gGlobalWork.farewellVariants, 8);
+    SAVE_CHUNK(SAVE_CHUNK_PAIR_COUNTER_SEQ, &gGlobalWork.pairCounterSeq, 4);
+    SAVE_CHUNK(SAVE_CHUNK_PAIR_COUNTERS, gGlobalWork.pairCounters, 0x100);
+    SAVE_CHUNK(SAVE_CHUNK_SHOP_STOCK_HISTORY, gGlobalWork.shopStockHistory, 0x90);
+    SAVE_CHUNK(SAVE_CHUNK_PERSONA_SLOT_BITS, gGlobalWork.personaSlotBits, 0x1a8);
+    /* Both time tags copy the same byte. Normal restore applies size-one occurrences in stream order. All ten
+     * party records follow; a serialized group is not proof of a playable character. */
+    SAVE_CHUNK(SAVE_CHUNK_CALENDAR_TIME_COPY, &gGlobalWork.calendarWork.time, 1);
+    SAVE_CHUNK(SAVE_CHUNK_NEW_GAME_CYCLES, gNewGameCycleCount, 4);
+    SAVE_CHUNK(SAVE_CHUNK_SCENARIO_INDEX, &gGlobalWork.scenarioIndex, 4);
     for (i = 0; i < 10; i++) {
-        SAVE_CHUNK(0x100 + (i << 8), &gPartyPcs[i].unk_00, 4);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x1, &gPartyPcs[i].unit, 0x50);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x2, gPartyPcs[i].equipmentsIdx, 8);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x3, gPartyPcs[i].equipments, 0x50);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x4, gPartyPcs[i].itemSlots, 0x30);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x5, &gPartyPcs[i].persona, 0x34);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x6, &gPartyPcs[i].slotFlags[0], 0x10);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x7, &gPartyPcs[i].slotFlags[4], 0x10);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x8, gPartyPcs[i].savedEquipments, 0x50);
-        SAVE_CHUNK(0x100 + (i << 8) + 0x9, gPartyPcs[i].altEquipments, 0x190);
-        SAVE_CHUNK(0x100 + (i << 8) + 0xA, gPartyPcs[i].equipPairs, 0x50);
-        SAVE_CHUNK(0x100 + (i << 8) + 0xB, &gPartyPcs[i].equipPresetLevel, 4);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_UNK_00 + (i << 8), &gPartyPcs[i].unk_00, 4);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_UNIT + (i << 8), &gPartyPcs[i].unit, DAT_SAVE_PC_UNIT_SPAN);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_EQUIPMENT_INDEX + (i << 8), gPartyPcs[i].equipmentsIdx, 8);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_EQUIPMENT + (i << 8), gPartyPcs[i].equipments, 0x50);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_ITEM_SLOTS + (i << 8), gPartyPcs[i].itemSlots, 0x30);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_PERSONA + (i << 8), &gPartyPcs[i].persona, 0x34);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_SLOT_FLAGS_A + (i << 8), &gPartyPcs[i].slotFlags[0], 0x10);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_SLOT_FLAGS_B + (i << 8), &gPartyPcs[i].slotFlags[4], 0x10);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_SAVED_EQUIPMENT + (i << 8), gPartyPcs[i].savedEquipments, 0x50);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_ALT_EQUIPMENT + (i << 8), gPartyPcs[i].altEquipments, DAT_SAVE_PC_ALT_SPAN);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_EQUIP_PAIRS + (i << 8), gPartyPcs[i].equipPairs, 0x50);
+        SAVE_CHUNK(SAVE_CHUNK_PC1_EQUIP_PRESET_LEVEL + (i << 8), &gPartyPcs[i].equipPresetLevel, 4);
     }
-    SAVE_CHUNK(0x1000, gEquipmentStock, 0x190);
-    SAVE_CHUNK(0x1001, gDatNameWork.saveBlock, 0x258);
+    SAVE_CHUNK(SAVE_CHUNK_EQUIPMENT_STOCK, gEquipmentStock, 0x190);
+    /* Preserve all 600 bytes at DatNameWork+0x70. Normal restore requires the exact size and rebuilds the
+     * three leading names separately. */
+    SAVE_CHUNK(SAVE_CHUNK_NAME_WORK, gDatNameWork.saveBlock, 0x258);
     /* In the observed type-3 save images, tag 0x2000 at 0x8d49 holds the one-byte sum over [0x38, 0x8d49).
      * Only the -1 word follows that chunk. */
     bodySum = 0;
@@ -402,7 +406,10 @@ void datApplySaveImage(u32 saveType, void* stream, s32 streamSize)
     }
 }
 
-/* Checks a loaded save image: walks the chunk stream and verifies the chunk sizes and the checksum chunk. */
+/* Input starts after type. Below 0x1000 bytes fails; types below 3 otherwise pass here. For type >= 3 skip
+ * the header and walk nonempty chunks until the first checksum. Compare its data byte to the low byte of the
+ * preceding body sum. The consumed-length test is not a full bounds check; this does not validate the schema,
+ * header sum, checksum size or trailer. Apply walks separately. */
 // FUN_001791d0
 bool datVerifySaveImage(u32 saveType, const void* stream, s32 streamSize)
 {
@@ -601,7 +608,7 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
         case SAVE_CHUNK_PC9_UNIT:
         case SAVE_CHUNK_PC10_UNIT:
             group = id >> 8;
-            if (size == 0x50)
+            if (size == DAT_SAVE_PC_UNIT_SPAN)
                 memcpy(&gPartyPcs[group - 1].unit, data, size);
             break;
         case SAVE_CHUNK_PC1_EQUIPMENT_INDEX:
@@ -713,7 +720,7 @@ void datApplySaveChunk(u32 saveType, u32 id, u32 size, const void* data)
         case SAVE_CHUNK_PC9_ALT_EQUIPMENT:
         case SAVE_CHUNK_PC10_ALT_EQUIPMENT:
             group = id >> 8;
-            if (size == 0x190)
+            if (size == DAT_SAVE_PC_ALT_SPAN)
                 memcpy(gPartyPcs[group - 1].altEquipments, data, size);
             break;
         case SAVE_CHUNK_PC1_EQUIP_PAIRS:

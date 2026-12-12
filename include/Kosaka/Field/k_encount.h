@@ -2,6 +2,7 @@
 #define K_ENCOUNT_H
 
 #include "Utils.h"
+#include "rw/std/stddef.h"
 #include "rw/rwplcore.h"
 
 typedef struct FldUnit FldUnit;
@@ -44,6 +45,7 @@ typedef struct EncounterRecord
     u32 count;                 // 0x00
     u32 ids[3];                // 0x04
 } EncounterRecord;
+typedef char EncounterRecordLayout[sizeof(EncounterRecord) == 0x10 && offsetof(EncounterRecord, ids) == 4 ? 1 : -1];
 
 // 336 bytes. Task data for periodic field encounters.
 typedef struct PeriodicWork

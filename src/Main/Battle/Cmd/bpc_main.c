@@ -172,7 +172,7 @@ void bpcUpdate(void)
                 else
                     entry->flags = flags & ~0x20u;
             }
-            else if ((flags & 0x200) != 0)
+            else if ((flags & BPC_ENTRY_SELECT_ANIM) != 0)
             {
                 if (entry->animTimer < 4)
                     entry->animTimer++;
@@ -834,7 +834,7 @@ void bpcSelectUnit(u32 unitId)
     if (projectedOk != 0)
     {
         work->cursorScreenPos = screen;
-        work->flags |= 0x10;
+        work->flags |= BPC_FLAG_CURSOR_MOVED;
     }
     if ((work->flags & BPC_FLAG_SINGLE_TARGET) != 0)
     {
@@ -1204,7 +1204,7 @@ void bpcSetEntrySelect(BpcUnitEntry *entry)
     entry->animTimer = 0;
     entry->flags &= ~0x10u;
     entry->flags &= ~0x20u;
-    entry->flags |= 0x200;
+    entry->flags |= BPC_ENTRY_SELECT_ANIM;
 }
 
 /* Build the entry list: modes 0 and 1 take every party unit and then every enemy whose flags3 bit 8 is set, mode 2
@@ -1352,7 +1352,7 @@ void bpcSetFlag80(void)
   if (gBpcWork == NULL) {
     K_Assert(sBpcMainSourceFile, 0x97);
   }
-  gBpcWork->flags = gBpcWork->flags | 0x80;
+  gBpcWork->flags = gBpcWork->flags | BPC_FLAG_HIDE_DESCRIPTION;
   return;
 }
 
@@ -1609,7 +1609,7 @@ void bpcDraw(void)
             switch (modeOrFlags) {
             case 0:
             case 1:
-                modeOrFlags = work->flags & 0x10;
+                modeOrFlags = work->flags & BPC_FLAG_CURSOR_MOVED;
                 if (modeOrFlags != 0) {
                     f32 blend;
                     if ((entry->flags & BPC_ENTRY_ENTERING) != 0) {
@@ -1641,9 +1641,9 @@ void bpcDraw(void)
                 if ((modeOrFlags & BPC_ENTRY_UNANALYZED) != 0) {
                     switch (entry->slotKind) {
                     case 0:
-                        if ((work->flags & 0x10) != 0) {
+                        if ((work->flags & BPC_FLAG_CURSOR_MOVED) != 0) {
                             f32 blend;
-                            if ((modeOrFlags & 0x200) != 0) {
+                            if ((modeOrFlags & BPC_ENTRY_SELECT_ANIM) != 0) {
                                 blend = (f32)(s32)entry->animTimer / 4.0f;
                             }
                             else {
@@ -1671,7 +1671,7 @@ void bpcDraw(void)
                     }
                 }
                 else {
-                    flags = work->flags & 0x10;
+                    flags = work->flags & BPC_FLAG_CURSOR_MOVED;
                     if (flags != 0) {
                         f32 blend;
                         if ((modeOrFlags & BPC_ENTRY_ENTERING) != 0) {

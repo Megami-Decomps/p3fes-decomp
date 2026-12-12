@@ -27,6 +27,8 @@ typedef enum BrCardState
     BR_CARD_STATE_REWARD = 0x16,
     BR_CARD_STATE_REWARD_DONE = 0x17, // Provisional name: the trace reaches this between the reward and the reset; the exact boundary is not established.
     BR_CARD_STATE_CURSE_WARNING = 0x18,
+    BR_CARD_STATE_DELAY_SELECTION = 0xa, // Provisional name: Observed skip path bypasses delay; reshuffle acceptance not captured.
+    BR_CARD_STATE_WAIT_RESHUFFLE_EXIT = 0x19, // Provisional name: Observed skip path bypasses delay; reshuffle acceptance not captured.
 } BrCardState;
 
 /* BrCardWork.flags: the r2 shuffle traces record loading, fading and the card-pick window. */
@@ -37,6 +39,11 @@ typedef enum BrCardState
 #define BR_CARD_FLAG_FADING_OUT 0x0100u
 #define BR_CARD_FLAG_DOUBLE_DRAW 0x0200u
 #define BR_CARD_FLAG_SHORTEN_REAPER 0x1000u // Provisional name: sflRootEndShuffle sets FLG_FIELD_SHORTEN_REAPER_LIMIT, but the card that triggered it was not identified.
+
+typedef enum BrCardFlag
+{
+    BR_CARD_FLAG_FIRST_UPDATE = 0x2, // Provisional name: Potential one-update hold only; not sampled set.
+} BrCardFlag;
 
 /* Battle-result task states observed in the r2 visit trace (not the shuffle task). */
 typedef enum BrRootState
@@ -116,7 +123,11 @@ typedef enum BrRootFlag
     BR_ROOT_FLAG_EXPERIENCE_APPLIED = 0x20000,
     BR_ROOT_FLAG_STOCK_EXPANDED = 0x40000,
     BR_ROOT_FLAG_LEVEL_PANEL_CREATED = 0x100000,
-    BR_ROOT_FLAG_REWARD_PANEL_SHOWN = 0x200000
+    BR_ROOT_FLAG_REWARD_PANEL_SHOWN = 0x200000,
+    BR_ROOT_FLAG_DEFER_STATE_ONCE = 0x40, // Provisional name: The early return is after subsystem updates; its timing relative to the two tasks is not traced.
+    BR_ROOT_FLAG_PERSONA_BACKDROP = 0x10000, // Provisional name: The backdrop appears on the persona path but its exact draw scope is unclear.
+    BR_ROOT_FLAG_LEVEL_ENTRANCE_STARTED = 0x80000, // Provisional name: The entrance latch is near an animation start; whether it marks the entire transition is unknown.
+    BR_ROOT_FLAG_PANEL_DRAW_TASK_1 = 0x400000, // Provisional name: The observed branch chooses draw task, but its ordering relative to the level-up display is unverified.
 } BrRootFlag;
 
 /* BrRootWork requestFlags and completedFlags, distinct from BrRes.loadMask. */
@@ -145,6 +156,8 @@ typedef enum BrPersonaPhase
     BR_PERSONA_PHASE_WAIT_PORTRAIT = 4,
     BR_PERSONA_PHASE_START_LEVEL_MESSAGE = 5,
     BR_PERSONA_PHASE_WAIT_SEQUENCE = 6,
+    BR_PERSONA_PHASE_WAIT_FADE_OUT = 0x2, // Provisional name: Handlers identify phases; exact fade semantics and repeated start not observed.
+    BR_PERSONA_PHASE_WAIT_CLOSE_FADE = 0x7, // Provisional name: Handlers identify phases; exact fade semantics and repeated start not observed.
 } BrPersonaPhase;
 
 typedef enum BrpBirthFlag
@@ -157,6 +170,7 @@ typedef enum BrpBirthFlag
     BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_2 = 0x40,
     BRP_BIRTH_FLAG_HAS_MODEL_TASK = 0x80,
     BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_3 = 0x100,
+    BRP_BIRTH_FLAG_HAS_EFFECT_1 = 0x20, // Provisional name: Object indices certain but effect visuals and ready-bit lifetime unobserved.
 } BrpBirthFlag;
 
 typedef enum BrpBirthState
@@ -167,6 +181,9 @@ typedef enum BrpBirthState
     BRP_BIRTH_STATE_WAIT_PERSONA_EFFECT = 5,
     BRP_BIRTH_STATE_FADE_CARD_OUT = 6,
     BRP_BIRTH_STATE_WAIT_COMBINE_MESSAGES = 10,
+    BRP_BIRTH_STATE_HOLD_RESULT = 0x7, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
+    BRP_BIRTH_STATE_EXIT = 0x8, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
+    BRP_BIRTH_STATE_ARRIVAL_MESSAGE = 0xb, // Provisional name: Visual names from opacity and angle; not traced with actual effects.
 } BrpBirthState;
 
 typedef enum BrpParamFlag
@@ -179,5 +196,29 @@ typedef enum BrpParamFlag
     BRP_PARAM_FLAG_SKILL_CURSOR = 0x20,
     BRP_PARAM_FLAG_HIDDEN = 0x40,
 } BrpParamFlag;
+
+typedef enum BrItemFlag
+{
+    BR_ITEM_FLAG_ACTIVE = 0x1, // Provisional name: Exact background vs entire panel scope unknown.
+    BR_ITEM_FLAG_TRANSITIONING = 0x2, // Provisional name: Exact background vs entire panel scope unknown.
+} BrItemFlag;
+
+typedef enum BrLastLevelPhase
+{
+    BR_LAST_LEVEL_HERO = 0x2, // Provisional name: Priority implies last rather than next; fade sequence unobserved.
+    BR_LAST_LEVEL_PERSONA = 0x3, // Provisional name: Priority implies last rather than next; fade sequence unobserved.
+} BrLastLevelPhase;
+
+typedef enum SflBuildPersonaFlag
+{
+    SFL_BUILD_PERSONA_LEVEL_LOCKED = 0x1, // Provisional name: Transition marker meaning on special card not traced.
+    SFL_BUILD_PERSONA_TRANSITION_PENDING = 0x2, // Provisional name: Transition marker meaning on special card not traced.
+} SflBuildPersonaFlag;
+
+typedef enum SflShufflePick
+{
+    SFL_PICK_OPEN_GROUP = 0x2, // Provisional name: Names follow queued command; not script opcodes.
+    SFL_PICK_SHUFFLE = 0x3, // Provisional name: Names follow queued command; not script opcodes.
+} SflShufflePick;
 
 #endif

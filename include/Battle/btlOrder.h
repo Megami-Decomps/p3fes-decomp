@@ -25,7 +25,7 @@ typedef struct BtlOrder
     u32 turnNo;                   // 0x04
     BtlAction* prevActionPlaying; // 0x250. The action who played before current action
     BtlAction* actions[12];       // 0x254
-    BtlAction* actions2[12];      // 0x284. ??
+    BtlAction* queuedActions[12]; // +0x3c (+0x284 in Battle), first in line before actions[0]
 } BtlOrder;
 
 void btlOrderInit();

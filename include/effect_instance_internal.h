@@ -2,15 +2,13 @@
 #define EFFECT_INSTANCE_INTERNAL_H
 
 #include "type.h"
+#include "rw/std/stddef.h"
 #include "eff_geometry_block_internal.h"
 
 /* Primitive table entries receive a source descriptor or an existing instance
  * and return the allocated instance, or NULL for an unsupported primitive. */
 typedef void *(*EffectInstanceConstructor)(void *source);
 
-/* Object particle instance (effObjectParticle.c). Its allocation is 0x94 bytes. Only fields
- * read or written by the create, update, draw and release paths are named; gaps are kept as
- * fields so offsets stay exact. */
 /* One 0x18-byte record of the object particle table: the rotation axis and angle, the angular velocity, and the
  * palette mode (negative when the record has no palette). */
 typedef struct ObjectParticleRecord {
@@ -21,6 +19,8 @@ typedef struct ObjectParticleRecord {
     u8 pad15[3];
 } ObjectParticleRecord;
 
+/* Both the source constructor and the parent copy reserve 0x68 bytes. The final word is the singly linked
+ * pool entry (MdlPoolKind3), not a link pair. */
 typedef struct ObjectParticleInstance {
     u32 recordCount;         /* +0x00: record count written at create (source count times multiplier, capped at 100) */
     u32 packedColour;        /* +0x04: packed colour word read by the draw path; create stores -1 */
@@ -34,14 +34,10 @@ typedef struct ObjectParticleInstance {
     u8 *list;                /* +0x58: record list; count at +0x8, entries at +0x18 */
     u8 *entries;             /* +0x5C: per-entry table walked by the update and draw paths */
     u8 *recordTable;         /* +0x60: owned allocation with 0x18 bytes per record; ObjectParticleFree releases it */
-    s32 previous;            /* +0x64: embedded draw-list link, cleared before append */
-    s32 next;                /* +0x68 */
-    u8 field_0x6C[0x7C - 0x6C];
-    u16 recordStride;        /* +0x7C: 0x18 at create, the per-record size of recordTable */
-    u8 field_0x7E[0x80 - 0x7E];
-    struct ObjectParticleInstance *self;  /* +0x80: self back-pointer written at create */
-    u8 field_0x84[0x94 - 0x84];
+    struct ObjectParticleInstance *next; /* +0x64 */
 } ObjectParticleInstance;
+typedef char ObjectParticleLayout[sizeof(ObjectParticleInstance) == 0x68 &&
+    offsetof(ObjectParticleInstance, next) == 0x64 ? 1 : -1];
 
 /* Source block resolved from a source descriptor by mdlEffectResolveRelPtrA. Its first 0x44
  * bytes are the object particle header copied into the instance at +0x10. */
@@ -121,10 +117,11 @@ typedef struct DistortParticleInstance {
     struct WaveSpawnEmitter *list; /* +0x5C: released by DistortParticleFree and DistortParticleResetEmitterTicks */
     struct RwTexture *texture; /* +0x60: reference-counted RenderWare texture */
     u8 *field_0x64;
-    u8 *table;               /* +0x68: record table released through the allocator table */
-    s32 previous;            /* +0x6C: embedded draw-list link, cleared before append */
-    s32 next;                /* +0x70: allocator reserves 0x9C bytes */
+    u8 *table;               /* +0x68: 0x1c-byte records, unlike the 0x18-byte object records */
+    struct DistortParticleInstance *next; /* +0x6c: MdlPoolKind1 draw-list link */
 } DistortParticleInstance;
+typedef char DistortParticleLayout[sizeof(DistortParticleInstance) == 0x70 &&
+    offsetof(DistortParticleInstance, next) == 0x6c ? 1 : -1];
 
 /* P3: the P4 header continues with typed prototypes for the effect creation and RNG helpers. They are
  * omitted here because mdlEffect.c still declares those functions with their untyped Ghidra

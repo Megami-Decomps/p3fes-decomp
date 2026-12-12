@@ -45,7 +45,8 @@ typedef enum
 #define UNIT_GENUS_MASK_EC (1 << UNIT_GENUS_EC) // 0x02
 #define UNIT_GENUS_MASK_PS (1 << UNIT_GENUS_PS) // 0x04
 
-/* BtlEnemyData.flags (UNIT.TBL +0x00): the enemies whose poison does a fixed amount of damage per tick (btlActionGetPoisonDamage) instead of maxHp / 333. */
+/* BtlEnemyData.flags (UNIT.TBL +0x00). The poison bits select fixed amounts per tick in
+ * btlActionGetPoisonDamage instead of maxHp / 333. */
 typedef enum
 {
     BTLENEMY_FLAG_POISON_50 = 0x400,   // 50 HP per tick (El Dorado Beast)
@@ -160,12 +161,19 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id);
 #define UNIT_FLAG_NO_KNOCKDOWN 0x10
 #define UNIT_FLAG_NO_STUMBLE 0x20
 #define UNIT_FLAG_FORCE_ENDURE_RESULT 0x40 /* The guard returns zero, which still sets ENDURE. */
+#define UNIT_FLAG_ALWAYS_HIT 0x80 // Provisional name: Only target-side hit logic establishes this role
+#define UNIT_FLAG_NO_CRITICAL 0x100 // Provisional name: Only target-side hit logic establishes this role
 #define UNIT_FLAG_HAS_COUNTER 0x200
 #define UNIT_FLAG_ENDURING_SOUL_USED 0x400
 
 /* BtlEnemyData.flags bits (UNIT.TBL +0x00; the table rows of all 336 enemies were joined with the enemy names) */
+#define BTL_ENEMY_FLAG_FREE_SP_COST 0x2 // Provisional name: The free cost is inferred only for SP skills
+#define BTL_ENEMY_FLAG_STORY_BOSS 0x4 // Provisional name: The table and scene checks suggest bosses, not a proven classification
 #define BTL_ENEMY_FLAG_NO_KNOCKDOWN 0x8
 #define BTL_ENEMY_FLAG_NO_STUMBLE 0x10
+#define BTL_ENEMY_FLAG_WEAK_ATTACK 0x20 // Provisional name: The attack reduction was inferred from the damage formula
 #define BTL_ENEMY_FLAG_TREASURE 0x40
+#define BTL_ENEMY_FLAG_ALWAYS_HIT 0x100 // Provisional name: The target-side effect is inferred from the copied unit flag
+#define BTL_ENEMY_FLAG_NO_CRITICAL 0x200 // Provisional name: The target-side effect is inferred from the copied unit flag
 
 #endif

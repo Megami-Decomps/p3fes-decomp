@@ -2158,6 +2158,8 @@ enum EvtSceneReadState {
     EVT_SCENE_READ_BUILD_EFFECT_TABLE = 9,
     EVT_SCENE_READ_WAIT_EFFECTS = 10,
     EVT_SCENE_READ_LOAD_NODES = 11,
+    EVT_SCENE_READ_ADVANCE_TO_VOICE = 12, // Provisional name: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
+    EVT_SCENE_READ_WAIT_TASK = 13, // Provisional name: The purpose and reachability of the alternate wait at 13 versus the direct 12-to-14 transition are unproven.
     EVT_SCENE_READ_START_VOICE = 14,
     EVT_SCENE_READ_WAIT_STREAM = 15,
     EVT_SCENE_READ_FINISH = 16,
@@ -2167,6 +2169,7 @@ enum EvtSceneReadState {
 enum EvtNpcLoadState {
     EVT_NPC_LOAD_REQUEST_NEXT_MODEL = 2,
     EVT_NPC_LOAD_READ_MODEL = 3,
+    EVT_NPC_LOAD_ADVANCE = 4, // Provisional name: The step is read from static control flow, not an independent per-state label or trace.
     EVT_NPC_LOAD_FINISH = 5,
 };
 

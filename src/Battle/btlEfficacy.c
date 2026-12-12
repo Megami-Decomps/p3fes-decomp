@@ -513,6 +513,9 @@ void btlTargetPacketReleasePending(void* arg)
     work->action->unit->packetCount--;
 }
 
+/* Copy one 0x1c-byte result now, not a borrowed pointer. The skill target path passes hitOutcome as
+ * effectKind and hitKind as targetFlags. The buff update is outside both Battle mask gates for HP/SP and
+ * status. */
 // FUN_002d7e20
 BtlPacket *btlTargetCreateResultPacket(BtlAction *source, BtlAction *action, const void *result, u16 effectKind, u16 targetFlags)
 {
@@ -1295,8 +1298,8 @@ s32 btlEfficacyGetResultIndexOnEnemiesLeft(BtlAction* action)
         return -1;
     }
     count = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD) & 0xffff;
-    wasSet = (action->activeFlags & 0x40) != 0;
-    action->activeFlags |= 0x40;
+    wasSet = (action->activeFlags & BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED) != 0;
+    action->activeFlags |= BTLACTION_ACTIVE_ENEMIES_LEFT_QUERIED;
     switch (action->unit->charId) {
     case PC_HERO:
         level = action->oneMoreCount;

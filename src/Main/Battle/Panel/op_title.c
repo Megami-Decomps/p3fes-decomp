@@ -11,6 +11,7 @@
 #include "rw/rprandom.h"
 extern void* opResGetTitleSprite(u32 id);
 #include "libm.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 void opTitleStartIntro(void);
 typedef struct OpTitleSlot
 {
@@ -167,7 +168,7 @@ void opTitleUpdate(void)
     scale = 1.0f;
     if ((~work->flags & 1) == 0)
     {
-        if ((work->flags & 4) != 0)
+        if ((work->flags & OP_TITLE_FLAG_TRANSITION_ACTIVE) != 0)
         {
             switch (work->mode)
             {
@@ -830,14 +831,14 @@ void opTitleSetup(void)
         star->value = random & 7;
     }
     opTitleStartIntro();
-    work->flags |= 1;
+    work->flags |= OP_TITLE_FLAG_ACTIVE;
 }
 
 // FUN_002694B0
 void opTitleStop(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
-    sOpTitle->flags &= 0xfffffffe;
+    sOpTitle->flags &= ~(u32)OP_TITLE_FLAG_ACTIVE;
 }
 
 
@@ -850,7 +851,7 @@ void opTitleStartIntro(void)
     work = sOpTitle;
     work->timer = 0;
     work->mode = 0;
-    work->flags |= 4;
+    work->flags |= OP_TITLE_FLAG_TRANSITION_ACTIVE;
 }
 
 // FUN_00269550
@@ -862,7 +863,7 @@ void opTitleStartOutro(void)
     work = sOpTitle;
     work->timer = 0;
     work->mode = 1;
-    work->flags |= 4;
+    work->flags |= OP_TITLE_FLAG_TRANSITION_ACTIVE;
 }
 
 // FUN_002695B0
@@ -887,7 +888,7 @@ void opTitleSkipIntro(void)
 u32 opTitleIsReady(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
-    return sOpTitle->flags & 4;
+    return sOpTitle->flags & OP_TITLE_FLAG_TRANSITION_ACTIVE;
 }
 
 /* Builds the index list of a COLUMNS x ROWS mesh: mode 0 is a plain quad grid, mode 1 a grid whose even rows are shifted by half a quad

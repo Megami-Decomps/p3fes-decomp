@@ -187,9 +187,6 @@ btlMainCreateFadePacket 0 duration/param
 btlMainCreateFadePacket 1 flags/mode
 btlMainCurveSetFourPoses 0 camera/curve
 btlSkillGetUnusableReasonTargets 2 mode/value
-btlTargetSelectionCollectForSkill 1 selection/target
-btlTargetSelectionCollectUnits 1 selection/target
-btlTargetSelectionCollectUnits 4 statusMask/value
 btlUnitCreateAnimBlendPacket 1 blendFrameCount/first
 btlUnitCreateAnimBlendPacket 2 second/speed
 btlUnitCreateAnimBlendPacket 3 mode/speed

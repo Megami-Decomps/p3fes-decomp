@@ -122,7 +122,7 @@ typedef struct HsndBackendControl
     u32 data24;              /* 0x24 */
 } HsndBackendControl;
 
-/* Retail D_007E4430: six contiguous 0x134-byte sound records. */
+/* Retail D_007E4430: sixteen initialized 0x134-byte sound records. The six backend controls are separate. */
 typedef struct HsndChannel
 {
     u32 active;              /* 0x00 */

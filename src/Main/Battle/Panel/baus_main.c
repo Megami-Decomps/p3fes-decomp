@@ -15,6 +15,7 @@
 #include "rw/rwcore.h"
 #include "Main/Battle/Panel/baus_main.h"
 #include "libc.h"
+#include "Main/Battle/Panel/bp_rootIds.h"
 
 
 
@@ -772,9 +773,9 @@ void bausLayoutRows(void)
         row->flags &= ~1u;
         btlUnitGetModelCenterWorld(bpMiscFindUnitById(row->unitId), &position);
         if (btlTargetFindInRange(&position, &screen) == 0) {
-            row->flags |= 1;
+            row->flags |= BAUS_ROW_FLAG_PROJECTION_FAILED;
         }
-        if ((row->flags & 1) == 0) {
+        if ((row->flags & BAUS_ROW_FLAG_PROJECTION_FAILED) == 0) {
             x = screen.x - 55.0f;
             y = 20.0f + (screen.y - 55.0f);
             for (j = 0; j < row->count; j++) {
@@ -902,7 +903,7 @@ void bausDraw(void)
             s32 j;
 
             row = work->rows + i;
-            if ((row->flags & 1) != 0) {
+            if ((row->flags & BAUS_ROW_FLAG_PROJECTION_FAILED) != 0) {
                 continue;
             }
             {

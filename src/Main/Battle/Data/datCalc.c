@@ -1744,7 +1744,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            healing = datScriptRunFormula(1, source, target, skillId, channel);
+            healing = datScriptRunFormula(DATFORMULA_PHYSICAL, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
             healing = datScriptRunFormula(DATFORMULA_MAGIC_HEALING, source, target, skillId, channel);
@@ -1800,7 +1800,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         switch (gBtlSkillTable[skillId].damageClass)
         {
         case BTL_SKILL_DAMAGE_PHYSICAL:
-            damage = datScriptRunFormula(1, source, target, skillId, channel);
+            damage = datScriptRunFormula(DATFORMULA_PHYSICAL, source, target, skillId, channel);
             break;
         case BTL_SKILL_DAMAGE_MAGIC:
             damage = datScriptRunFormula(DATFORMULA_MAGIC_DAMAGE, source, target, skillId, channel);
@@ -1857,7 +1857,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         K_Assert(__FILE__, 0x790);
         break;
     }
-    if (fixed == 0 && damage > 0 && !(options & 1))
+    if (fixed == 0 && damage > 0 && !(options & DAT_DAMAGE_SKIP_MODIFIERS))
     {
         rawElement = datCalcGetSkillAttribute(source, skillId);
         switch (gBtlSkillTable[skillId].damageClass)
@@ -2049,7 +2049,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         if (source->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(source->id < 0x150, 0x853);
-            if (gBtlEnemyDataTable[source->id].flags & 0x20)
+            if (gBtlEnemyDataTable[source->id].flags & BTL_ENEMY_FLAG_WEAK_ATTACK)
             {
                 attack *= 0.75f;
             }
@@ -2472,7 +2472,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
         work = (s32)(passive * (status * (defense * ((f32)damage * attack))));
         if (hitKind == BTL_HIT_KIND_REPEL)
         {
-            damage = 500;
+            damage = DAT_DAMAGE_REPEL_KIND_VALUE;
         }
         else
         {
@@ -2491,7 +2491,7 @@ s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCoun
             damage = 1;
         }
     }
-    if (fixed == 0 && healing > 0 && !(options & 1))
+    if (fixed == 0 && healing > 0 && !(options & DAT_DAMAGE_SKIP_MODIFIERS))
     {
         if (datCalcUnitPhysicalCondition(target) == PHYSICAL_CONDITION_SICK)
         {
@@ -2954,13 +2954,13 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
         {
             if (!datCalcChkBadStatus(targetUnit, specialFlags))
             {
-                result |= 4;
+                result |= DAT_NOEFFECT_STATUS;
             }
             else
             {
                 return 0;
             }
-            if ((specialFlags & 0x80000) != 0 && (result & 4) != 0)
+            if ((specialFlags & 0x80000) != 0 && (result & DAT_NOEFFECT_STATUS) != 0)
             {
                 return result;
             }
@@ -2973,7 +2973,7 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
                 maxSp = datCalcGetMaxSp(targetUnit);
                 if (maxSp <= currentSp)
                 {
-                    result |= 2;
+                    result |= DAT_NOEFFECT_SP;
                 }
                 else
                 {
@@ -2986,7 +2986,7 @@ u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32
                 maxHp = datCalcGetMaxHp(targetUnit);
                 if (maxHp <= currentHp)
                 {
-                    result |= 1;
+                    result |= DAT_NOEFFECT_HP;
                 }
                 else
                 {
@@ -3646,7 +3646,7 @@ u32 datCalcGetSkillCost(DatUnit* unit, u16 skillId)
         if (unit->flags & UNIT_FLAG_ENEMY)
         {
             K_ASSERT(unit->id < 0x150, 0xf51);
-            if (gBtlEnemyDataTable[unit->id].flags & 2)
+            if (gBtlEnemyDataTable[unit->id].flags & BTL_ENEMY_FLAG_FREE_SP_COST)
             {
                 return 0;
             }
@@ -4274,7 +4274,7 @@ s32 datCalcRollHitOutcome(DatUnit* source, DatUnit* target, u16 skillId, s32 opt
     {
         return 1;
     }
-    if (target->flags & 0x80)
+    if (target->flags & UNIT_FLAG_ALWAYS_HIT)
     {
         return 1;
     }
@@ -4642,7 +4642,7 @@ s32 datCalcRollHitKind(DatUnit* source, DatUnit* target, u16 skillId, u16 outcom
     {
         return (affinity & AFFINITY_WEAK) ? 4 : 1;
     }
-    if (target->flags & 0x100)
+    if (target->flags & UNIT_FLAG_NO_CRITICAL)
     {
         return (affinity & AFFINITY_WEAK) ? 4 : 1;
     }
@@ -5385,7 +5385,7 @@ u32 datCalcEnemyHasTableFlag(DatUnit* unit)
     if (unit->id >= CHAR_COUNT) {
       K_Assert("datCalc.c", 0x174d);
     }
-    if ((gBtlEnemyDataTable[unit->id].flags & 4) != 0) {
+    if ((gBtlEnemyDataTable[unit->id].flags & BTL_ENEMY_FLAG_STORY_BOSS) != 0) {
       result = 1;
     } else {
       result = 0;

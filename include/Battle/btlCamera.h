@@ -225,10 +225,14 @@ typedef struct BtlCamera
 
 #define BTLCAMERA_B64_FLAG_MIRROR_LOCAL_X 0x2
 #define BTLCAMERA_B64_FLAG_SPHERE_AXIS 0x10
+#define BTLCAMERA_B64_FLAG_CAP_Y_150 0x4 // Provisional name: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
+#define BTLCAMERA_B64_FLAG_CAP_Y_250 0x8 // Provisional name: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 
 /* Initialization mask, not the running camera flags. */
 #define BTLCAMERA_B64_INIT_RANDOM_MIRROR_LOCAL_X 0x1
 #define BTLCAMERA_B64_INIT_SPHERE_AXIS 0x8
+#define BTLCAMERA_B64_INIT_CAP_Y_150 0x2 // Provisional name: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
+#define BTLCAMERA_B64_INIT_CAP_Y_250 0x4 // Provisional name: Height is clamped only in a particular target calculation; script data validates layout, not option coverage.
 
 #define BTLCAMERA_CURVE_FLAG_SMOOTHSTEP 0x2
 #define BTLCAMERA_CURVE_FLAG_EASE 0x4
@@ -249,6 +253,10 @@ typedef enum BtlCameraGeometryMode
 #define BTLCAMERA_GEOMETRY_CLEAR_HIDDEN_OVERRIDE 128
 
 #define BTLCAMERA_SKILL_TARGETING 6
+#define BTLCAMERA_SKILL_FOCUS 0x2 // Provisional name: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
+#define BTLCAMERA_SKILL_FOCUS_PHYSICAL 0x4 // Provisional name: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
+#define BTLCAMERA_SKILL_GROUP 0x3 // Provisional name: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
+#define BTLCAMERA_SKILL_GROUP_PHYSICAL 0x5 // Provisional name: FOCUS vs GROUP provisional: residual group path need not imply multiple targets; 2 may also be physical.
 
 /* Samples the camera key ring at its current time into a position and a rotation (btlMain.c). */
 u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rotation);

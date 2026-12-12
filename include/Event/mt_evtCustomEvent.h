@@ -356,6 +356,8 @@ enum EvtGameOverPhase {
     EVT_GAME_OVER_FADE_IN = 3,
     EVT_GAME_OVER_INPUT = 4,
     EVT_GAME_OVER_FADE_OUT_SET_CHOICE = 5,
+    EVT_GAME_OVER_ASK_MESSAGE = 6, // Provisional name: The BMD question and return-value path may never replace the texture/UI route.
+    EVT_GAME_OVER_READ_MESSAGE_CHOICE = 7, // Provisional name: The BMD question and return-value path may never replace the texture/UI route.
     EVT_GAME_OVER_STOP = 8,
 };
 
@@ -382,6 +384,7 @@ enum EvtGiftPhase {
 
 /* EvtCustomWorkB830.phase. */
 enum EvtHanDenwaPhase {
+    EVT_HAN_DENWA_ADVANCE = 2, // Provisional name: It is unclear whether the jump into the next call is intentional pacing or just an empty transition.
     EVT_HAN_DENWA_START_CALL = 3,
     EVT_HAN_DENWA_ASK_AVAILABLE = 4,
     EVT_HAN_DENWA_CHECK_AVAILABLE = 5,
@@ -396,14 +399,20 @@ enum EvtHanDenwaPhase {
     EVT_HAN_DENWA_WAIT_DECLINE = 14,
     EVT_HAN_DENWA_SHOW_LINK = 15,
     EVT_HAN_DENWA_LIST_PERSONAS = 16,
+    EVT_HAN_DENWA_ASK_LIST_PERSONAS = 17, // Provisional name: No live transition to the optional persona-list question or its answer check.
+    EVT_HAN_DENWA_CHECK_LIST_PERSONAS = 18, // Provisional name: No live transition to the optional persona-list question or its answer check.
     EVT_HAN_DENWA_SHOW_PERSONA = 19,
     EVT_HAN_DENWA_WAIT_PERSONA = 20,
+    EVT_HAN_DENWA_END_PERSONAS = 21, // Provisional name: The end-of-list request uses row 8; the displayed text and continuation for this loop are unconfirmed.
+    EVT_HAN_DENWA_WAIT_PERSONAS_END = 22, // Provisional name: The end-of-list request uses row 8; the displayed text and continuation for this loop are unconfirmed.
     EVT_HAN_DENWA_ASK_REPLACE = 23,
     EVT_HAN_DENWA_CHECK_REPLACE = 24,
     EVT_HAN_DENWA_SHOW_ORIGINAL_LINK = 25,
     EVT_HAN_DENWA_SHOW_ORIGINAL_PERSONA = 26,
     EVT_HAN_DENWA_WAIT_ORIGINAL_PERSONA = 27,
     EVT_HAN_DENWA_LIST_ORIGINAL_PERSONAS = 28,
+    EVT_HAN_DENWA_END_ORIGINAL_PERSONAS = 29, // Provisional name: The end-of-list request uses row 8; the displayed text and continuation for this loop are unconfirmed.
+    EVT_HAN_DENWA_WAIT_ORIGINAL_END = 30, // Provisional name: The end-of-list request uses row 8; the displayed text and continuation for this loop are unconfirmed.
     EVT_HAN_DENWA_COMMIT_INVITATION = 31,
     EVT_HAN_DENWA_WAIT_CONFIRMATION = 32,
     EVT_HAN_DENWA_STOP = 33,
@@ -414,6 +423,12 @@ enum EvtHidukePhase {
     EVT_HIDUKE_SHOW = 2,
     EVT_HIDUKE_WAIT = 3,
     EVT_HIDUKE_STOP = 4,
+};
+
+/* Message set passed to evtCustomEventHiruSasoiMessageIndex, not the answer itself. */
+enum EvtHiruMessageSet {
+    EVT_HIRU_SET_ANSWER_1 = 2, // Provisional name: The alternative phases have no proven entry and the retail BMD is shorter than the hard-coded guard.
+    EVT_HIRU_SET_ANSWER_2 = 3, // Provisional name: The alternative phases have no proven entry and the retail BMD is shorter than the hard-coded guard.
 };
 
 /* EvtCustomWork9830.phase. */
@@ -427,6 +442,14 @@ enum EvtHiruPhase {
     EVT_HIRU_NPC_WAIT_ANSWER = 8,
     EVT_HIRU_NPC_REPLY = 9,
     EVT_HIRU_WAIT_RULE_REPLY = 10,
+    EVT_HIRU_ALT_NPC_INVITE = 11, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_WAIT_INVITE = 12, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_ASK = 13, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_WAIT_ANSWER = 14, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_REPLY = 15, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_WAIT_REPLY = 16, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_FOLLOW_UP = 17, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_NPC_WAIT_FOLLOW_UP = 18, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
     EVT_HIRU_RESUME_PATH = 19,
     EVT_HIRU_WAIT_PATH_END = 20,
     EVT_HIRU_REMOVE_NPC = 21,
@@ -435,6 +458,19 @@ enum EvtHiruPhase {
     EVT_HIRU_HERO_INTRO = 24,
     EVT_HIRU_HERO_WAIT_ANSWER = 25,
     EVT_HIRU_HERO_REPLY = 26,
+    EVT_HIRU_ALT_HERO_ADVANCE = 27, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_ALERT = 28, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_PREAMBLE = 29, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_WAIT_PREAMBLE = 30, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_INVITE = 31, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_WAIT_INVITE = 32, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_ASK = 33, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_WAIT_ANSWER = 34, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_REPLY = 35, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_WAIT_REPLY = 36, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_FOLLOW_UP = 37, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_WAIT_FOLLOW_UP = 38, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
+    EVT_HIRU_ALT_HERO_NEXT = 39, // Provisional name: The alternate NPC/hero sequence has no proven entry or matching alternative dialogue layout.
     EVT_HIRU_STORE_PENDING = 40,
     EVT_HIRU_STOP = 41,
 };
@@ -461,6 +497,8 @@ enum EvtParamUdPhase {
     EVT_PARAM_UD_WAIT_CHANGE = 3,
     EVT_PARAM_UD_CHECK_LEVEL = 4,
     EVT_PARAM_UD_WAIT_LEVEL = 5,
+    EVT_PARAM_UD_SHOW_STAT_MESSAGE = 6, // Provisional name: The additional stat-specific text branch lacks a confirmed entry and matching message.
+    EVT_PARAM_UD_WAIT_STAT_MESSAGE = 7, // Provisional name: The additional stat-specific text branch lacks a confirmed entry and matching message.
     EVT_PARAM_UD_STOP = 8,
 };
 
@@ -468,6 +506,8 @@ enum EvtParamUdPhase {
 enum EvtPerukoePhase {
     EVT_PERUKOE_SHOW_PERSONA = 2,
     EVT_PERUKOE_WAIT_PERSONA = 3,
+    EVT_PERUKOE_SHOW_END = 4, // Provisional name: The capped and uncapped end messages have not been independently tied to the displayed template.
+    EVT_PERUKOE_WAIT_END = 5, // Provisional name: The capped and uncapped end messages have not been independently tied to the displayed template.
     EVT_PERUKOE_STOP = 6,
 };
 
@@ -484,6 +524,12 @@ enum EvtUwakiPhase {
     EVT_UWAKI_NEXT_LINK = 2,
     EVT_UWAKI_START_NPC_PATH = 3,
     EVT_UWAKI_WAIT_NPC = 4,
+    EVT_UWAKI_SHOW_INTRO = 5, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
+    EVT_UWAKI_WAIT_INTRO = 6, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
+    EVT_UWAKI_ASK_RESPONSE = 7, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
+    EVT_UWAKI_WAIT_RESPONSE = 8, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
+    EVT_UWAKI_SHOW_REPLY = 9, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
+    EVT_UWAKI_CHECK_REVERSE = 10, // Provisional name: The file string does not prove the live UWAKI dialogue, response or reverse condition.
     EVT_UWAKI_START_REVERSE = 11,
     EVT_UWAKI_WAIT_REVERSE = 12,
     EVT_UWAKI_START_RETURN = 13,

@@ -980,7 +980,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
                 shadow->state++;
             }
             break;
-        case 2:
+        case FLD_SHADOW_FULL_MODEL:
             if (mdlStreamRead(shadow->model) != 0)
             {
                 mdlEnableFullShadow(shadow->model);
@@ -1102,7 +1102,7 @@ void* K_SPipe_UpdateRenderTexForShadowTask(KwlnTask* renderTexTask)
             }
             break;
         }
-        case 2:
+        case FLD_SHADOW_FULL_MODEL:
             break;
         case FLD_SHADOW_PROJECTED_RING:
             if (RwCameraBeginUpdate(kwlnGetMainCamera()) != 0)

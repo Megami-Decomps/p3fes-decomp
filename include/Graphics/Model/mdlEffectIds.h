@@ -187,6 +187,10 @@ typedef enum RingKind
 #define EFF_PTANK_DATA_UV_PAIR  0x80
 
 #define EFF_PTANK_UPDATE_CONSTANT_UV 0x80000
+#define EFF_PTANK_UPDATE_ACTIVE_COUNT 0x800000 // Provisional name: The PTank callback may refresh more than the active count.
+#define EFF_PTANK_UPDATE_BLEND 0x10000000 // Provisional name: Which blend fields the callback refreshes is unknown.
+#define EFF_PTANK_UPDATE_CONSTANT_COLOR 0x40000 // Provisional name: The color association is inferred from adjacent writes.
+#define EFF_PTANK_UPDATE_CONSTANT_SIZE 0x4000 // Provisional name: The size association is inferred from adjacent writes.
 
 /* EffTrackPath.flags, independent of the emitter space flag. */
 #define EFF_TRACK_APPLY_PATH_TRANSFORM 0x1
@@ -225,6 +229,7 @@ typedef enum MdlEffectBinding
 /* Sequential track controls. The output mode is a selector, not a blend operation. */
 #define MDL_TRACK_HAS_FRAME_VALUES      0x1
 #define MDL_TRACK_SELECT_OUTPUT_MODE_2  0x2
+#define MDL_TRACK_SELECT_OUTPUT_MODE_3 0x4 // Provisional name: No scanned track used this bit and the mode reader is unidentified.
 #define MDL_TRACK_CLAMP_AND_STOP_AT_END 0x10
 
 #define MDL_TRACK_GROUP 0x10000000

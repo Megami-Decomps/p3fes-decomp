@@ -68,7 +68,8 @@ typedef struct HSfdImage
     u8* pixels;
     u8* palette;
 } HSfdImage;
-// Three paths per decoder file: input, intermediate and output payloads
+/* The live extern at 0x5d53a0 selects HD, BD and SQ by bank-file index, not bank slot. The flat static below
+ * is a separate C view. */
 typedef struct HSfdFileEntry
 {
     const char* path[3];
@@ -147,7 +148,7 @@ typedef struct HSfdCueEntry
     s32 active;
     s16 bank;
     s16 pad_0006;
-    s32 param;
+    s32 token;
 } HSfdCueEntry;
 /* 16 cues of 12 bytes at 0x00833650. H_SndCom_StopCue and H_SndCom_PlayCue index by cue slot
  * (sdkSndStartStream argument 2, which reaches 15). */
@@ -564,8 +565,8 @@ void H_SndCom_StopCue(s16 bankSlot, s16 cueSlot)
     {
         if (sSndCueTable[cueSlot].active != 0)
         {
-            func_0051e028(sSfdDecodeSlots[bankSlot].outputHandle, 1, 10, sSndCueTable[cueSlot].param);
-            func_0051df58(sSfdDecodeSlots[bankSlot].outputHandle, 2, HSND_SE_SEQUENCE_SELECTOR, sSndCueTable[cueSlot].param);
+            func_0051e028(sSfdDecodeSlots[bankSlot].outputHandle, 1, 10, sSndCueTable[cueSlot].token);
+            func_0051df58(sSfdDecodeSlots[bankSlot].outputHandle, 2, HSND_SE_SEQUENCE_SELECTOR, sSndCueTable[cueSlot].token);
             sSndCueTable[cueSlot].active = 0;
         }
     }
@@ -574,7 +575,7 @@ void H_SndCom_StopCue(s16 bankSlot, s16 cueSlot)
 #pragma push
 #pragma opt_propagation off
 // FUN_0010DB60
-void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 param3, s16 param4)
+void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 setNumber, s16 sequenceNumber)
 {
     // measured: opt_propagation off nd 15 -> 0.
     s32 outputHandle;
@@ -588,8 +589,8 @@ void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 param3, s16 param4)
             {
                 if (sSndCueTable[cueSlot].active != 0)
                 {
-                    func_0051e028(sSfdDecodeSlots[bankSlot].outputHandle, 1, 10, sSndCueTable[cueSlot].param);
-                    func_0051df58(sSfdDecodeSlots[bankSlot].outputHandle, 2, HSND_SE_SEQUENCE_SELECTOR, sSndCueTable[cueSlot].param);
+                    func_0051e028(sSfdDecodeSlots[bankSlot].outputHandle, 1, 10, sSndCueTable[cueSlot].token);
+                    func_0051df58(sSfdDecodeSlots[bankSlot].outputHandle, 2, HSND_SE_SEQUENCE_SELECTOR, sSndCueTable[cueSlot].token);
                     sSndCueTable[cueSlot].active = 0;
                 }
             }
@@ -598,7 +599,7 @@ void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 param3, s16 param4)
         sSndCueTable[cueSlot].bank = bankSlot;
         sSndCueTable[cueSlot].active = 1;
         outputHandle = sSfdDecodeSlots[bankSlot].outputHandle;
-        sSndCueTable[cueSlot].param = func_0051df58(outputHandle, 0, HSND_SE_SEQUENCE_SELECTOR, param3, param4);
+        sSndCueTable[cueSlot].token = func_0051df58(outputHandle, 0, HSND_SE_SEQUENCE_SELECTOR, setNumber, sequenceNumber);
     }
 }
 #pragma pop

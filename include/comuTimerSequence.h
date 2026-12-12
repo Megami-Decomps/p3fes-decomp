@@ -8,6 +8,24 @@
 #include "h_cdvd.h"
 #include "GameIds/socialLinkIds.h"
 
+typedef enum ComuTimerPhase
+{
+    COMU_TIMER_PHASE_START = 0x0, // Provisional name: Not every social step uses this phase sequence
+    COMU_TIMER_PHASE_DELAY = 0x1, // Provisional name: Not every social step uses this phase sequence
+    COMU_TIMER_PHASE_WAIT_SEQUENCE = 0x2, // Provisional name: Not every social step uses this phase sequence
+    COMU_TIMER_PHASE_FINISH = 0x3, // Provisional name: Not every social step uses this phase sequence
+    COMU_TIMER_PHASE_LUNCH_FINISH = 0x4, // Provisional name: This finish phase is specific to the lunch callback
+} ComuTimerPhase;
+
+typedef enum ComuRunPendingPhase
+{
+    COMU_PENDING_PHASE_INIT = 0x0, // Provisional name: The pending event path was not observed in a run
+    COMU_PENDING_PHASE_RUN_EVENT = 0x1, // Provisional name: The pending event path was not observed in a run
+    COMU_PENDING_PHASE_SET_DELAY = 0x2, // Provisional name: The pending event path was not observed in a run
+    COMU_PENDING_PHASE_WAIT_DELAY = 0x3, // Provisional name: The pending event path was not observed in a run
+    COMU_PENDING_PHASE_WAIT_SEQUENCE = 0x4, // Provisional name: The pending event path was not observed in a run
+} ComuRunPendingPhase;
+
 // 88 bytes. Work area of the comu timer sequence task; each step function returns the next step
 typedef struct ComuTimerWork
 {
@@ -57,6 +75,7 @@ typedef enum ComuEventNo {
     COMU_EVENT_NO_APPOINTMENT_CANCEL_TEXT = 0x32a, // Provisional name: the cancellation path is known, but E810's presentation as a text was not independently verified.
     COMU_EVENT_NO_HOLIDAY_HIDUKE_MESSAGE = 0x32b, // E811_001: holiday date announcements.
     COMU_EVENT_NO_LUNCH_INVITATION = 0x32c,       // Provisional name: comuTimerStepHiruSasoi requests variant 2; E812_001 is only a wrapper.
+    COMU_EVENT_NO_TIMER_PROMPT = 0x336, // Provisional name: The KOIBITO labels do not identify the exact timer prompt.
     COMU_EVENT_NO_MOVIE_INVITATION = 0x38e,       // E910_001: invitation with link title, Arcana and rank.
 } ComuEventNo;
 

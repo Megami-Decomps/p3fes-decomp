@@ -9,7 +9,6 @@
 # the call file a K&R declaration of the function (`extern T f();`, a deliberately unprototyped call), then delete the line.
 # A line the gate no longer needs is stale and fails it.
 src/Battle/btlAction.c | 00308ed0 | retail passes 2 argument(s) where the definition in src/Main/Battle/Data/datCalc.c declares 1 (u16 datCalcGetWeaponId): the callee ignores the extra argument or the caller leaves it unset
-src/Battle/btlEffect.c | 001fe9b0 | retail passes 1 argument(s) where the definition in src/Main/Battle/Panel/bp_root.c declares 0 (void bpRootShowActionNameBanner): the callee ignores the extra argument or the caller leaves it unset
 src/Battle/btlVoice.c | 00116f10 | retail passes 1 argument(s) where the definition in src/h_cutin.c declares 0 (u32 H_Maestro_GetPerEfect1EndFrame): the callee ignores the extra argument or the caller leaves it unset
 src/Event/mt_misc.c | 00109f60 | retail passes 3 argument(s) where the definition in src/h_snd.c declares 2 (u8 H_Snd_StopChannelNow): the callee ignores the extra argument or the caller leaves it unset
 src/Graphics/Model/mdlManager.c | 0031e1e0 | retail passes 1 argument(s) where the definition in src/Graphics/Model/mdlFile.c declares 2 (void mdlAttachmentMarkDirty): the callee ignores the extra argument or the caller leaves it unset

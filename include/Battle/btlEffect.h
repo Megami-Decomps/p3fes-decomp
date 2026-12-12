@@ -163,8 +163,8 @@ typedef struct BtlFormation050aWork
     s32 skillId;              // 0x24. -1 if no skill is attached to the result
     u16 attackFlags;          // 0x28
     u16 reactionFlags;        // 0x2a
-    u16 hitCount;             // 0x2c
-    u16 hitIndex;             // 0x2e
+    u16 resultIndex;          // 0x2c. Zero-based index within the popup sequence
+    u16 resultCount;          // 0x2e. Total for popup timing, not necessarily the number of hits
     u32 enabled;              // 0x30
 } BtlFormation050aWork;
 
@@ -210,7 +210,7 @@ u32 btlEffectUpdateSkillNameMessagePacket(void* workData);
 u32 btlEffectUpdateTextMessagePacket(void* workData);
 u32 btlEffectUpdateCommandNameMessagePacket(void* workData);
 u32 btlEffectUpdateCastMessagePacket(void* workData);
-BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 hitCount, u16 hitIndex, const void* payload);
+BtlPacket* btlFormationCreate050aPacket(BtlUnit* attacker, BtlUnit* target, s32 skillId, u16 attackFlags, u16 reactionFlags, u16 resultIndex, u16 resultCount, const void* payload);
 u32 btlEffectUpdateFusionSpellMessagePacket(void* workData);
 BtlPacket* btlEffectCreateFusionSpellMessagePacket(void);
 u16 btlEffectListMenuCollectSkills(BtlAction* actor, u16* output);

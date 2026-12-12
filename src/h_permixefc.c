@@ -1826,7 +1826,7 @@ void* h_permixefcUpdatePartyPnlSubDrawTask(KwlnTask* task)
                 work->transitionState = 3;
             }
             break;
-        case 2:
+        case PARTY_PNL_TRANSITION_RESET:
             work->transitionState = 0;
             break;
         case PARTY_PNL_TRANSITION_AFTER_SLIDE_IN:

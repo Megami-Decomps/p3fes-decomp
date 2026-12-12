@@ -10,6 +10,13 @@ typedef struct KwlnTask KwlnTask;
 typedef struct HCdvd HCdvd;
 typedef struct Model Model;
 
+typedef enum PsStatusLabelMode
+{
+    PS_LABEL_MODE_COMBINE_CONFIRM = 0x2, // Provisional name: The mode is named for its caller, not verified artwork
+    PS_LABEL_MODE_BOOK_DETAIL = 0x3, // Provisional name: The mode is named for its caller, not verified artwork
+    PS_LABEL_MODE_BOOK_REGISTER = 0x4, // Provisional name: The mode is named for its caller, not verified artwork
+} PsStatusLabelMode;
+
 /* Sets/clears the screen flag bits of a menu task (fclMisc.c). */
 void psStatusSetPreview(KwlnTask* task, struct DatPersonaWork* persona, struct FclCombineResult* preview);
 u32 psStatusSetComparePersonas(KwlnTask* task, const struct DatPersonaWork* current, const struct DatPersonaWork* alternate);
@@ -24,6 +31,8 @@ s8 psStatusGetTabIndex(KwlnTask* task);
 void psStatusSetFadeInFrames(KwlnTask* task, s16 frames);
 void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames);
 void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB);
+/* Retail kwlnTaskCreate(parent, name, priority, update, destroy, workData). The scheduler passes the task,
+ * not workData. Zero keeps update; nonzero replaces it. On a running task -1 requests hierarchy destruction. */
 KwlnTask* FUN_00194b20();
 KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
 void psModelSetPlacementGroup(KwlnTask* task, u16 value);

@@ -6,6 +6,7 @@
 
 /* Shared by the position and general pose controllers. */
 #define GC_POSE_DIRTY 0x2
+#define GC_POSE_STARTED 0x1 // Provisional name: Start is inferred from queue and setter order; the clock boundary is unconfirmed.
 
 /* Position branch of GcPoseState. */
 typedef enum GcPositionMode

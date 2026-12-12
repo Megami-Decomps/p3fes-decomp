@@ -3,6 +3,12 @@
 
 #include "Utils.h"
 
+typedef enum BtlSkillKind
+{
+    BTL_SKILL_KIND_ALL_OF_SIDE = 0x1, // Provisional name: The target filters may restrict the side; kind 2 dispatches through the same cases.
+    BTL_SKILL_KIND_ALL_CANDIDATES_2 = 0x2, // Provisional name: Kind 2 is dispatched with kind 1, but their target sets may differ.
+} BtlSkillKind;
+
 /* BtlSkillData::costType (retail skill table: the physical skills cost HP, the spells SP). */
 typedef enum
 {
@@ -21,7 +27,7 @@ typedef enum
     BTL_SKILL_TYPE_INFLICT_ONE_OF
 } BtlSkillType;
 
-/* BtlSkillData::unk_02: the damage class. datCalcCalcDamage reads the attack and defence terms of the user and target from it (1: attack 0,
+/* BtlSkillData::damageClass: the damage class. datCalcCalcDamage reads the attack and defence terms of the user and target from it (1: attack 0,
  * defence 3, clears the user's 0x80000 buff = Power Charge; 2: attack 1, clears 0x100000 = Mind Charge); in the table the weapon skills are 1
  * and the spells 2. */
 typedef enum
@@ -58,6 +64,8 @@ typedef enum
     BTL_SKILL_FLAG_NO_HP_CHECK = 0x1,    /* An HP-cost skill stays usable at or below its cost (Last Resort, Sacrifice, Great Seal): datCalcGetSkillUsability */
     BTL_SKILL_FLAG_WEAPON = 0x2,         /* Physical: the user swings its weapon and moves to the target (datCalcIsWeaponSkill); 16 of 464 rows */
     BTL_SKILL_FLAG_COST_IS_PERCENT = 0x10, /* costRate is a percent of the maximum (datCalcGetSkillCost), else a flat amount */
+    BTL_SKILL_FLAG_CHECK_USEFUL = 0x8, // Provisional name: Usability versus voice or menu-specific availability check not isolated.
+    BTL_SKILL_FLAG_SUPPRESS_RESULT_MARKER = 0x20, // Provisional name: Suppressed glyph for descriptor bit 4 unconfirmed.
 } BtlSkillFlag;
 
 /* BtlSkillData::targetKind: the sides btlTargetSelectionCollectUnits collects (a bit mask; 1 = own side, 2 = opposing side, 3 = both, 4 = persona units). */
@@ -77,7 +85,8 @@ typedef enum
     BTL_TARGET_FILTER_DOWNED_ONLY = 0x8    /* only units that are DOWN */
 } BtlTargetFilter;
 
-// One row of the 0x2c-byte skill/item data table (gBtlSkillTable, indexed by skill id).
+/* SKILL #1: 0x2c bytes per skill ID (see docs/bindings.md). The battle skill list tests flags2 mask 2 for
+ * inclusion, separately from usability. Column +0x26 supplies term 21 to formula slot 6. */
 typedef struct BtlSkillData
 {
     u8 flags;       // 0x00. See BtlSkillFlag. Bit 1: physical (the user swings its weapon and moves to the target), bit 3: usable in battle, bit 5: ...

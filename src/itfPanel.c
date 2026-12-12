@@ -944,6 +944,8 @@ void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode)
     fmGslContDrawGouraudQuad(body, color, sItfPnlQuadVertexOrder, sItfPnlQuadColorOrder, frame->color, mode);
 }
 
+/* Keep the unsigned mode view here: matching the signed draw-hook typedef changes 25 normalized bytes at
+ * 003aa2d0. The dispatcher still supplies a full word. */
 // FUN_003AA2D0
 void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
 {
@@ -1030,7 +1032,7 @@ void itfPnlDrawWindow(ItfMesFrameTask* frame, s32 mode)
 
 /* The eight sprite positions are a local initialiser; retail copies them from a rodata image. */
 // FUN_003AA720
-void itfPnlDrawDialog(ItfMesFrameTask* frame)
+void itfPnlDrawDialog(ItfMesFrameTask* frame, s32 unusedMode)
 {
   s32 top;
   ItfMesFrameAnim* anim = frame->body;
@@ -1105,7 +1107,7 @@ void itfPnlDrawDialog(ItfMesFrameTask* frame)
 /* Draw hook of frame kind 11 (choice frame of the dialog window): eight corner / edge sprite pairs and a sliding
  * sprite, all with the frame's fade alpha. */
 // FUN_003AAAE0
-void itfPnlDrawDialogChoice(ItfMesFrameTask *frame)
+void itfPnlDrawDialogChoice(ItfMesFrameTask *frame, s32 unusedMode)
 {
   short x0;
   short y0;
@@ -1290,7 +1292,7 @@ void itfPnlSetAssistSlot(ItfMesFrameTask* frame, s32 assistSlot)
 /* Kind 12 (assist window) frame draw. The frame body is an ItfMesFrameAnim whose `slide` carries the assist manager slot
  * (itfPnlSetAssistSlot): the open/close animation draws the same two sprites with timeline-driven fades, scales and a sine arc. */
 // FUN_003AB320
-void itfPnlDrawAssist(ItfMesFrameTask* frame)
+void itfPnlDrawAssist(ItfMesFrameTask* frame, s32 unusedMode)
 {
     ItfMesFrameAnim* anim;
     s32 alpha;
@@ -1355,7 +1357,7 @@ void itfPnlDrawAssist(ItfMesFrameTask* frame)
 #pragma opt_lifetimes on
 /* Draw the popup message frame: triangle-strip backdrop and the sprite pieces. */
 // FUN_003ABB10
-void itfPnlDrawPopup(ItfMesFrameTask* frame)
+void itfPnlDrawPopup(ItfMesFrameTask* frame, s32 unusedMode)
 {
     ItfMesFrameAnim* anim = frame->body;
     ItfMesVec2 leftTriangle[3] = {{0.0f, 0.0f}, {0.0f, 180.0f}, {321.0f, 0.0f}};
@@ -1485,7 +1487,7 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame)
 #pragma pop
 
 // FUN_003AC230
-void itfPnlDrawNone(void)
+void itfPnlDrawNone(ItfMesFrameTask* unusedFrame, s32 unusedMode)
 {
 }
 

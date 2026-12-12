@@ -1053,9 +1053,18 @@ enum YKyotoNpcSlot {
     Y_KYOTO_SLOT_AIGIS = 3,
 };
 
+/* Geometry and UV selection for the sprite draw path. */
+enum YSpriteGeometry {
+    Y_SPRITE_GEOM_RECT_FULL_UV = 2, // Provisional name: No independent producer distinguishes these geometry variants yet.
+    Y_SPRITE_GEOM_SIZE_PARTIAL_UV = 3, // Provisional name: No independent producer distinguishes these geometry variants yet.
+    Y_SPRITE_GEOM_SCANLINES = 4, // Provisional name: No independent producer distinguishes these geometry variants yet.
+};
+
 /* YLmapModelWork.state. */
 enum YLmapModelState {
     Y_LMAP_MODEL_READY = 2,
+    Y_LMAP_MODEL_DRAW_HIGHLIGHT_ONLY = 3, // Provisional name: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
+    Y_LMAP_MODEL_DRAW_DESTINATION_ONLY = 4, // Provisional name: The identity and exclusivity of the highlighted vs destination draw layer need separate confirmation.
 };
 
 /* YMapMemberWork.state. */
@@ -1102,6 +1111,7 @@ enum YStratumState {
     Y_STRATUM_RESET_LIST_TRIO = 43,
     Y_STRATUM_FADE_FLOOR_LIST = 44,
     Y_STRATUM_START_ENTRY_SCRIPT = 45,
+    Y_STRATUM_FADE_OUT = 46, // Provisional name: The mapping between this screen transition and the panel, floor list or first/new block branch is not independently confirmed.
     Y_STRATUM_WAIT_FADE_STOP = 47,
     Y_STRATUM_DELAY_STOP = 48,
 };
@@ -1138,6 +1148,15 @@ enum YKyotoLoadState {
 /* YSmapDrawWork.state. */
 enum YSmapDrawState {
     Y_SMAP_CREATE_CELL_MASK = 2,
+    Y_SMAP_TAKE_TEXTURE_0 = 3, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_1 = 4, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_2 = 5, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_3 = 6, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_4 = 7, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_5 = 8, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_6 = 9, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_7 = 10, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
+    Y_SMAP_TAKE_TEXTURE_8 = 11, // Provisional name: The texture index is visible, but this sequential legacy read chain has no verified incoming path.
     Y_SMAP_CREATE_FILL_AND_MASK = 12,
     Y_SMAP_CREATE_CELL_SPRITES = 13,
     Y_SMAP_DRAW_CELLS = 14,
@@ -1153,6 +1172,7 @@ enum YTimeLimitState {
     Y_TIME_LIMIT_STATE_WAIT_START = 2,
     Y_TIME_LIMIT_STATE_GROW = 3,
     Y_TIME_LIMIT_STATE_COUNTDOWN = 4,
+    Y_TIME_LIMIT_STATE_SHRINK = 5, // Provisional name: A scale reduction is visible; its live teardown request and relationship to completion are unproven.
     Y_TIME_LIMIT_STATE_FINISHED = 6,
 };
 
@@ -1162,25 +1182,36 @@ enum YEneChaseState {
     Y_ENE_CHASE_DIRECT_TRACK = 3,
     Y_ENE_CHASE_RADIUS_PLAN = 4,
     Y_ENE_CHASE_RADIUS_TRACK = 5,
+    Y_ENE_CHASE_ALT_DIRECT_PLAN = 7, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_ALT_DIRECT_TRACK = 8, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_ALT_RADIUS_PLAN = 9, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
+    Y_ENE_CHASE_ALT_RADIUS_TRACK = 10, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
     Y_ENE_CHASE_BEGIN_CELL_ROUTE = 12,
     Y_ENE_CHASE_READ_ROUTE_CELL = 13,
     Y_ENE_CHASE_QUEUE_ROUTE_POINT = 14,
     Y_ENE_CHASE_WAIT_ROUTE = 15,
+    Y_ENE_CHASE_HOLD = 16, // Provisional name: State 16 is entered as the death effect starts; whether it is a deliberate hold or a dead-end is unknown.
+    Y_ENE_CHASE_PLAN_RETURN = 17, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
     Y_ENE_CHASE_FIND_ACTIVE_PC = 18,
     Y_ENE_CHASE_PLAN_TARGET_ROUTE = 19,
     Y_ENE_CHASE_READ_TARGET_ROUTE = 20,
     Y_ENE_CHASE_QUEUE_TARGET_STEP = 21,
     Y_ENE_CHASE_CHECK_TARGET_ROUTE_END = 22,
+    Y_ENE_CHASE_WAIT_TASK = 23, // Provisional name: The distinction between route, radius and alternate pursuit stages is inferred from control flow, not observed across target changes.
     Y_ENE_CHASE_STEP_AROUND_TARGET = 24,
     Y_ENE_CHASE_WAIT_WANDER_RESET = 25,
 };
 
 /* Grid route states. The open-field callback has empty labels for these slots. */
 enum YEneWanderState {
+    Y_ENE_WANDER_STEP_TARGET_OR_OPEN_MOVE = 2, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
     Y_ENE_WANDER_STEP_GRID_QUEUE_MOVE = 3,
     Y_ENE_WANDER_STEP_GRID_WAIT = 4,
+    Y_ENE_WANDER_STEP_GRID_PLAN_OR_OPEN_QUEUE = 5, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
+    Y_ENE_WANDER_STEP_GRID_READ_OR_OPEN_WAIT = 6, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
     Y_ENE_WANDER_STEP_GRID_QUEUE_POINT = 7,
     Y_ENE_WANDER_STEP_GRID_WAIT_ROUTE = 8,
+    Y_ENE_WANDER_STEP_OPEN_ALERT_DELAY = 9, // Provisional name: The local step has variant-specific behavior. A single interpretation across grid and open-field movement is unconfirmed.
 };
 
 /* YUnitFxWork.phase. */
@@ -1189,6 +1220,7 @@ enum YKyotoNpcPhase {
     Y_KYOTO_NPC_PHASE_WAIT_TURN = 3,
     Y_KYOTO_NPC_PHASE_SHOW_ICON = 4,
     Y_KYOTO_NPC_PHASE_WAIT_ICON_BEAT = 5,
+    Y_KYOTO_NPC_PHASE_TURN_BACK = 6, // Provisional name: The slot-dependent turn target may be a resource rather than the old patrol heading.
     Y_KYOTO_NPC_PHASE_RESTORE_PATH = 7,
 };
 
@@ -1196,12 +1228,16 @@ enum YKyotoNpcPhase {
 enum YKyotoNpcState {
     Y_KYOTO_NPC_PATROL_POINTS = 2,
     Y_KYOTO_NPC_START_ROUND_SCRIPT = 3,
+    Y_KYOTO_NPC_WAIT_SCRIPT = 4, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
+    Y_KYOTO_NPC_SCRIPT_HOLD = 5, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
+    Y_KYOTO_NPC_SEARCH_ENDED = 6, // Provisional name: The script wait and two inactive patrol cases lack a verified lifetime for intermediate versus final rounds.
 };
 
 /* YUnitWork.exploreState. */
 enum YExploreState {
     Y_EXPLORE_STEP_SET_CELL_TARGET = 2,
     Y_EXPLORE_STEP_QUEUE_CELL_MOVE = 3,
+    Y_EXPLORE_STEP_PICK_LEAST_VISITED = 4, // Provisional name: The least-visited picking routine is itself provisional; blocked-neighbor and tie handling are unconfirmed.
     Y_EXPLORE_STEP_WAIT_MOVES = 5,
     Y_EXPLORE_STEP_APPROACH_OBJECT = 6,
     Y_EXPLORE_STEP_HANDLE_CHEST = 7,
@@ -1210,6 +1246,8 @@ enum YExploreState {
 
 /* Order of direction checks in follower exploration. The low bit swaps the side preference. */
 enum YExplorePreference {
+    Y_EXPLORE_LEFT_HAND = 0, // Provisional name: The policy is inferred from the picker rather than observed on a route.
+    Y_EXPLORE_RIGHT_HAND = 1, // Provisional name: The policy is inferred from the picker rather than observed on a route.
     Y_EXPLORE_STRAIGHT_THEN_RIGHT = 2,
     Y_EXPLORE_STRAIGHT_THEN_LEFT = 3,
 };

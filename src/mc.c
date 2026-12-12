@@ -664,6 +664,8 @@ s32 mcStepLoadOperation(McWindowWork* work)
                 case H_MEMCARD_RESULT_DONE:
                     buffer = work->saveBuffer;
                     type = 3;
+                    /* Build and free a fresh type-3 image before reading the loaded type. No byte comparison
+                     * follows, but the build writes the current location to globals even before verification. */
                     image = datBuildSaveImage(3, &unused);
                     RwFree(image);
                     memcpy(&type, buffer->data, 4);

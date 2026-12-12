@@ -1258,22 +1258,22 @@ void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
   phase = state->phase;
 
   switch (phase) {
-  case 0:
+  case COMU_PENDING_PHASE_INIT:
     gComuTimerUnusedWord = 0;
     state->phase = 1;
     break;
-  case 1:
+  case COMU_PENDING_PHASE_RUN_EVENT:
     result = comuEventExecUpdate(&sceneRes->event_1e4);
     if (result == 0) {
       state->phase = 2;
     }
     break;
-  case 2:
+  case COMU_PENDING_PHASE_SET_DELAY:
     state->brief = 0;
     state->briefMax = 2;
     state->phase = 3;
     break;
-  case 3:
+  case COMU_PENDING_PHASE_WAIT_DELAY:
     if (state->brief >= state->briefMax) {
       state->brief = 0;
       state->briefMax = 0;
@@ -1293,7 +1293,7 @@ void* comuTimerStepRunPendingEventThenField2(KwlnTask* task)
     adminiChangeSeq(ADMINI_SEQ_FIELD2, &request, 0x1c, 0);
     state->phase = 4;
     break;
-  case 4:
+  case COMU_PENDING_PHASE_WAIT_SEQUENCE:
     if (adminiGetNowSeqId() == 0 && adminiGetNextSeqId() == -1) {
       complete = 1;
     } else {
@@ -1360,7 +1360,7 @@ void* comuTimerStepLateNightEnterYourRoom(KwlnTask* task)
 
     work = (ComuTimerWork*)kwlnTaskGetWorkData(task);
     switch (work->state) {
-    case 0:
+    case COMU_TIMER_PHASE_START:
         work->timer = 0;
         work->timerMax = 2;
         work->state = 1;
@@ -1374,7 +1374,7 @@ void* comuTimerStepLateNightEnterYourRoom(KwlnTask* task)
         adminiChangeSeq(ADMINI_SEQ_FIELD, packet, 0x1c, 0);
         work->state = 2;
         break;
-    case 2:
+    case COMU_TIMER_PHASE_WAIT_SEQUENCE:
         status = adminiGetNowSeqId();
         if ((status == 0) && ((status = adminiGetNextSeqId()) == -1)) {
             done = 1;

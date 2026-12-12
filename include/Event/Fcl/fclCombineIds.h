@@ -147,6 +147,9 @@ typedef enum FclPanelNodePhase {
 #define FCL_SESSION_ACCIDENT 0x2 /* the picker's result was replaced by an accident (message 14; summary flag 1) */
 #define FCL_SESSION_WILD_CARD 0x4 /* a Wild Card (message 15): set only for recipe pickers, where no accident roll can fire */
 
+#define FCL_EXP_SEGMENT_TICKS 45
+#define FCL_EXP_MIN_STEP      45 /* EXP, not ticks */
+
 /* FclCombineSpreadWork::state, the state machine of fclCombineSpreadNodeUpdate (one fusion session: pick, effect, result
  * dialogue, Social Link bonus, level-up pages). Medium throughout (read from the code). States 23 and 24 are never entered:
  * state 22 goes straight to 27. A *_WAIT state is the second half of the state before it (the code falls through from the
@@ -239,6 +242,7 @@ typedef enum FclConfirmState
     FCL_CONFIRM_STATE_FINISH       = 2,
     FCL_CONFIRM_STATE_INPUT        = 4,
     FCL_CONFIRM_STATE_START_PROMPT = 5,
+    FCL_CONFIRM_STATE_WAIT_PRIOR_MESSAGE = 6, // Provisional name: No predecessor was found for this wait
     FCL_CONFIRM_STATE_PROMPT       = 7,
     FCL_CONFIRM_STATE_WAIT_PROMPT  = 8
 } FclConfirmState;

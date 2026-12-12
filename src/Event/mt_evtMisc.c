@@ -1123,25 +1123,25 @@ void evtMenuDrawText(s32 x,s32 y,f32 depth,s32 style,const char *format,...)
   case 2:
   case 3:
     break;
-  case 4:
+  case EVT_TEXT_STYLE_SELECTED_ACTIVE:
     color.g = 0x80;
     color.r = 0x80;
     color.b = 0xff;
     color.a = 0xff;
     break;
-  case 5:
+  case EVT_TEXT_STYLE_SELECTED_INACTIVE:
     color.g = 0x80;
     color.r = 0x80;
     color.b = 0xff;
     color.a = 0xff;
     break;
-  case 6:
+  case EVT_TEXT_STYLE_SPRITE_HIGHLIGHT:
     color.r = 0xf0;
     color.g = 0xf0;
     color.b = 0x64;
     color.a = 0xff;
     break;
-  case 0xe:
+  case EVT_TEXT_STYLE_LABEL:
     color.r = 0x80;
     color.g = 0xc8;
     color.b = 0xc8;

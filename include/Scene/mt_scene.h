@@ -7,6 +7,7 @@
 #define MTSCENE_FLAG_CACHE (1 << 0) // 0x01
 #define MTSCENE_FLAG_FIELD_VARIANT_CHANGED (1 << 1) // 0x02
 #define MTSCENE_FLAG_ALT_MINOR_CHANGED (1 << 2) // 0x04
+#define MTSCENE_FLAG_USE_FIRST_RC_IDS 0x80000000u // Provisional name: Only the scene ID copy reads this bit; its writer is unknown.
 
 /* The ease mode of a timed resource move / rotate (Resrc::moveFlag and rotMode, the last argument of MT_Scene_BeginResTimedMoveById / BeginResRotate /
  * BeginResRotateById): 0 interpolates linearly, 1..5 go through MT_Scene_EvalEasing, i.e. row `mode` of the retail easing table 0x006a2af0

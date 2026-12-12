@@ -6,6 +6,7 @@
 
 /* Failure return of unit and element searches, passed to scrSetIntReturnVal as a full word. */
 #define BTLAI_SEARCH_NOT_FOUND 0xffffffffU
+#define BTLAI_RETURN_ACTION_ID_TAG 0x80000000 // Provisional name: Script producer tags an action ID, but the bytecode merely forwards the value; readers mask the whole upper nibble.
 
 /* The `options` argument of btlAICommandSelectCandidates (a bit mask). The four composites are the whole-word selectors the AI conditions pass. */
 typedef enum

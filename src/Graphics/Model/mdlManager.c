@@ -2293,6 +2293,8 @@ void* mdlEnsureAtomicMatColors(void* atomic, void* data)
     geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
     materialCount = geometry->count;
     for (materialIndex = 0; materialIndex < materialCount; materialIndex = materialIndex + 1) {
+        /* Seed per3modelMatColor only if absent: RGBA at +4 as AARRGGBB. Material channel 0 can change its
+         * stored alpha. */
         K_Fldrc_EnsureMaterialColorBackup((u8*)geometry->materials[materialIndex]);
     }
 
@@ -2317,6 +2319,7 @@ void* mdlMatColorScaleCallback(void* atomic, void* context)
     RwRGBAReal scale;
     u32 index;
     geometry = (MdlGeometry*)((struct RpAtomic*)atomic)->geometry;
+    /* Geometry mask 0x40, distinct from model Z-test and Z-write. The tint scales the stored backup. */
     geometry->flags |= 0x40;
     count = geometry->count;
     tint = ((MdlColorScale *)context)->color;
@@ -2772,6 +2775,9 @@ Model* mdlCreateAndResolvePath(u16 type, u16 id, u32 readMode)
             loadedModel->flags |= MDL_FLAG_STREAMSYNC;
         }
 
+        /* The miss path requests a normal file first. If Read reaches loaded in WAIT_OPEN it can already take
+         * the whole file rather than PAC members 0/1. Setting packed afterwards requires a live stream and
+         * cannot redo that choice. */
         mdlStreamInit(loadedModel);
         mdlStreamRequestCdvd(loadedModel, path);
         mdlStreamRead(loadedModel);

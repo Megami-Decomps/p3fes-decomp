@@ -372,6 +372,8 @@ typedef enum FclShopState
     FCL_SHOP_STATE_START_LOAD                   = 4,
     FCL_SHOP_STATE_WAIT_LOAD                    = 5,
     FCL_SHOP_STATE_OPEN_WINDOWS                 = 6,
+    FCL_SHOP_STATE_WAIT_INTRO_MESSAGE           = 7, // Provisional name: All nine checked intro pairs were sentinels
+    FCL_SHOP_STATE_WAIT_INTRO_FRAME_CLOSE       = 8, // Provisional name: All nine checked intro pairs were sentinels
     FCL_SHOP_STATE_GREET                        = 9,
     FCL_SHOP_STATE_WAIT_GREETING                = 10,
     FCL_SHOP_STATE_SHOW_STOCK_OFFER             = 11,

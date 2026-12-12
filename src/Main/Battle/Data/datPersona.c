@@ -741,7 +741,7 @@ DatPersonaWork* datPersonaTryAddHeroPersona(u16 personaId)
 
     persona = &gGlobalWork.heroPersona.personas[foundPersonaIdx];
     datPersonaInit(persona, personaId);
-    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= 0xc;
+    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
     datRegisterInCompendium(persona);
     return persona;
@@ -765,7 +765,7 @@ u8 datPersonaAddHeroPersonaCopy(DatPersonaWork* source)
 
     persona = &gGlobalWork.heroPersona.personas[foundPersonaIdx];
     memcpy(persona, source, sizeof(DatPersonaWork));
-    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= 0xc;
+    gGlobalWork.heroPersona.personas[foundPersonaIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
     gGlobalWork.heroPersona.personas[foundPersonaIdx].flags |= PERSONA_FLAG_VALID;
     datRegisterInCompendium(persona);
     return 1;
@@ -1057,7 +1057,7 @@ u32 datPersonaSetPcPersona(u16 mode, u16 personaId)
         {
             persona = &gGlobalWork.heroPersona.personas[selectedIdx];
             datPersonaInit(persona, personaId);
-            gGlobalWork.heroPersona.personas[selectedIdx].flags &= 0xc;
+            gGlobalWork.heroPersona.personas[selectedIdx].flags &= PERSONA_FLAG_HEART_ITEM | PERSONA_FLAG_HEART_ITEM_ROLLED;
             gGlobalWork.heroPersona.personas[selectedIdx].flags |= PERSONA_FLAG_VALID;
             datRegisterInCompendium(persona);
         }
@@ -1401,7 +1401,7 @@ u32 datPersonaGetHeartItemState(DatPersonaWork* persona)
 
     if (persona->flags & PERSONA_FLAG_HEART_ITEM)
     {
-        if (persona->flags & 8)
+        if (persona->flags & PERSONA_FLAG_HEART_ITEM_ROLLED)
         {
             return 2;
         }

@@ -5,6 +5,7 @@
 #include "Kosaka/k_misc.h"
 #include "Kosaka/k_data.h"
 #include "Kosaka/Field/k_dungeon.h"
+#include "Kosaka/Field/k_encount.h"
 #include "Kosaka/Field/k_field.h"
 #include "Kosaka/Field/k_unit.h"
 #include "Kosaka/Field/k_fldFrame.h"
@@ -1058,19 +1059,15 @@ u32 K_Cmd_SET_PARTY_AVOID_COMBAT()
     return true;
 }
 
-/* Owner object of the supporter list script commands: a count followed by the pc ids of the supporter task's members. */
-typedef struct KCmdValueList
-{
-    u32 count;  // 0x00
-    u32 ids[1]; // 0x04. Character IDs (support_dead compares 2, 3, 4, 5, 7, 8, 9, 10; not 6).
-} KCmdValueList;
 
 /* COMM 304 (no parameters) and 305 (para0 = index) return the count and an ID respectively. Both need the
  * supporter task's list as script user data; only FUKA.BF uses them among the checked field scripts. */
+/* The three COMM readers expect EncounterRecord user data. Member ID lookup directly indexes ids[3] without a
+ * range check. */
 // FUN_001c3f60
 u32 K_Cmd_GET_SUPPORT_MEMBER_COUNT()
 {
-    KCmdValueList* list;
+    EncounterRecord* list;
 
     list = scrGetUserData();
     scrSetIntReturnVal(list->count);
@@ -1082,7 +1079,7 @@ u32 K_Cmd_GET_SUPPORT_MEMBER_COUNT()
 u32 K_Cmd_GET_SUPPORT_MEMBER_ID()
 {
     s32 index;
-    KCmdValueList* list;
+    EncounterRecord* list;
 
     index = scrGetIntPara(0);
     list = scrGetUserData();
@@ -1099,7 +1096,7 @@ u32 K_Cmd_HAS_SUPPORT_MEMBER()
     s32 count;
     s32 i;
     u32 hit;
-    KCmdValueList* list;
+    EncounterRecord* list;
     u32* entry;
 
     pcId = scrGetIntPara(0);
@@ -1849,6 +1846,8 @@ u32 K_Cmd_PLAY_ENV_SOUND()
     const char* name;
 
     index = scrGetIntPara(0);
+    /* COMM 388 takes an unchecked index (0 empty, 1..11 ENV_001..011, 12/13 ENV_050/054). Channel 4 PlayFile
+     * takes a basename, not the field BGM path. True signals command completion. */
     name = sFldEnvSoundFiles[index];
     H_Snd_PlayFile(HSND_CHANNEL_AMBIENCE, name);
     return true;

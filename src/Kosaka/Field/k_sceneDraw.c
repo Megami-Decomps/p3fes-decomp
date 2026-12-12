@@ -105,6 +105,12 @@ s32 K_SceneDraw_CompareCharCameraDistance(const void* charPtr1, const void* char
 
 
 
+/* Only the extra interval in K_Scene_IsDarkHourField; not the encounter range. */
+enum FldDarkHourPredicate {
+    FLD_SCENE_DARK_HOUR_FIRST = 30, // Provisional name: This is local to the scene classification; the function name is provisional.
+    FLD_SCENE_DARK_HOUR_LAST = 38, // Provisional name: This is local to the scene classification; the function name is provisional.
+};
+
 #define SCENEDRAW_RESRC_TYPE_MODELFLD2        11
 #define SCENEDRAW_MAX_SORTED_MODELS            64
 
@@ -1258,7 +1264,7 @@ u32 K_Scene_IsDarkHourField()
     {
         return true;
     }
-    if (gMtScene->fldMajorId >= 30 && gMtScene->fldMajorId <= 38)
+    if (gMtScene->fldMajorId >= FLD_SCENE_DARK_HOUR_FIRST && gMtScene->fldMajorId <= FLD_SCENE_DARK_HOUR_LAST)
     {
         return true;
     }

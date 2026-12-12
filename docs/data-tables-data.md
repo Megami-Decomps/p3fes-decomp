@@ -107,7 +107,7 @@ K_Data_LoadComuTable [k_data.c:633-662](../src/Kosaka/k_data.c#L633) · mode `fi
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#L45) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#L220) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#L723) |
+| #0 · 0x0 | [`sComuTable`](../src/Kosaka/k_data.c#L45) | 219 × 128<br>[`ResrcNpcTalkB*`](../include/Scene/resrcManager.h#L220) | [`K_Data_GetEmptyComuRecord`](../src/Kosaka/k_data.c#L725) |
 
 <a id="bank-21"></a>
 
@@ -217,10 +217,10 @@ Version 1: read nonzero relative offset/size pairs at `4 + 8×ID` within the PAK
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
 | COMU #96 (0x60) · 0x98a0 | [`gComuTable.siteibi`](../src/comuFunction.c#L114) `0x0095b070` | 307 × 24<br>[`SiteibiEvent`](../include/comuTable.h#L16) | [datCalendar.c:2268](../src/datCalendar.c#L2268) |
-| COMU #99 (0x63) · 0xb570 | [`gComuTable.outings.fixedA`](../src/comuFunction.c#L127) `0x0095b070` | 59 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:378](../src/comuTimerSequence.c#L378) |
-| COMU #100 (0x64) · 0xb630 | [`gComuTable.outings.fixedB`](../src/comuFunction.c#L129) `0x0095b070` | 47 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:394](../src/comuTimerSequence.c#L394) |
-| COMU #101 (0x65) · 0xb6c0 | [`gComuTable.outings.randomA`](../src/comuFunction.c#L131) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:409](../src/comuTimerSequence.c#L409) |
-| COMU #102 (0x66) · 0xb6d0 | [`gComuTable.outings.randomB`](../src/comuFunction.c#L133) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:437](../src/comuTimerSequence.c#L437) |
+| COMU #99 (0x63) · 0xb570 | [`gComuTable.outings.fixedA`](../src/comuFunction.c#L127) `0x0095b070` | 59 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:403](../src/comuTimerSequence.c#L403) |
+| COMU #100 (0x64) · 0xb630 | [`gComuTable.outings.fixedB`](../src/comuFunction.c#L129) `0x0095b070` | 47 × 3<br>[`ComuFixedOuting`](../include/comuSasoiData.h#L153) | [comuTimerSequence.c:419](../src/comuTimerSequence.c#L419) |
+| COMU #101 (0x65) · 0xb6c0 | [`gComuTable.outings.randomA`](../src/comuFunction.c#L131) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:434](../src/comuTimerSequence.c#L434) |
+| COMU #102 (0x66) · 0xb6d0 | [`gComuTable.outings.randomB`](../src/comuFunction.c#L133) `0x0095b070` | 1 × 5<br>[`ComuRandomOuting`](../include/comuSasoiData.h#L161) | [comuTimerSequence.c:462](../src/comuTimerSequence.c#L462) |
 | COMU #104 (0x68) · 0xb6e0 | [`gComuTable.blackouts`](../src/comuFunction.c#L135) `0x0095b070` | 819 × 5<br>[`ComuSasoiBlackout`](../include/comuSasoiData.h#L30) | [comuSasoi.c:81](../src/comuSasoi.c#L81) |
 | COMU #105 (0x69) · 0xc6e0 | [`gComuTable.unused0630`](../src/comuFunction.c#L137) **LOW** `0x0095b070` opaque | 1 × 3<br>`opaque[3]` | no downstream C reference found |
 | COMU #106 (0x6a) · 0xc6f0 | [`gComuTable.physicalConditions`](../src/comuFunction.c#L118) `0x0095b070` | 224 × 4<br>[`CalendarDateRecord`](../include/datCalendar.h#L40) | [datCalendar.c:1586](../src/datCalendar.c#L1586) |
@@ -236,7 +236,7 @@ Version 1: read nonzero relative offset/size pairs at `4 + 8×ID` within the PAK
 | COMU #122 (0x7a) · 0xebf0 | [`gComuTable.spots`](../src/comuFunction.c#L154) `0x0095b070` | 6 × 6<br>[`ComuSasoiPrompt`](../include/comuSasoiData.h#L53) | [comuFunction.c:600](../src/comuFunction.c#L600) |
 | COMU #123 (0x7b) · 0xec20 | [`gComuTable.records`](../src/comuFunction.c#L155) `0x0095b070` | 1 × 26<br>[`ComuTableEntry`](../include/comuTable.h#L82) | [comuFunction.c:632](../src/comuFunction.c#L632) |
 | COMU #124 (0x7c) · 0xec40 | [`gComuTable.dayEvents`](../src/comuFunction.c#L161) `0x0095b070` | 64 × 32<br>[`ComuDayEvent`](../include/comuTable.h#L66) | [comuFunction.c:879](../src/comuFunction.c#L879) |
-| COMU #125 (0x7d) · 0xf440 | [`gComuTable.classEvents`](../src/comuFunction.c#L159) `0x0095b070` | 69 × 12<br>[`ComuClassEvent`](../include/comuSasoiData.h#L40) | [comuTimerSequence.c:742](../src/comuTimerSequence.c#L742) |
+| COMU #125 (0x7d) · 0xf440 | [`gComuTable.classEvents`](../src/comuFunction.c#L159) `0x0095b070` | 69 × 12<br>[`ComuClassEvent`](../include/comuSasoiData.h#L40) | [comuTimerSequence.c:767](../src/comuTimerSequence.c#L767) |
 | COMU #126 (0x7e) · 0xf780 | [`gComuTable.linkFlags`](../src/comuFunction.c#L151) `0x0095b070` | 30 × 1<br>`u8` | [comuFunction.c:559](../src/comuFunction.c#L559) |
 | COMU #128 (0x80) · 0xf7a0 | [`gComuTable.schedule`](../src/comuFunction.c#L157) `0x0095b070` | 378 × 5<br>[`ComuScheduleRow`](../include/comuTable.h#L99) | [comuFunction.c:1005](../src/comuFunction.c#L1005) |
 | COMU #129 (0x81) · 0xff10 | [`gComuTable.unused0670`](../src/comuFunction.c#L162) **LOW** `0x0095b070` opaque | 36 B · ?<br>`opaque[36]` | no downstream C reference found |

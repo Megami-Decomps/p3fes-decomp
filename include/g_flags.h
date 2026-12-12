@@ -111,6 +111,7 @@
 #define FLG_TACTIC_ATTACK_FALLEN                4636 // idx 144 (1 << 28). the Attack Fallen tactic is unlocked
 #define FLG_TACTIC_FULL_ASSAULT                 4637 // idx 144 (1 << 29). the Full Assault tactic is unlocked
 #define FLG_TACTIC_SAME_TARGET                  4638 // idx 144 (1 << 30). the Same Target tactic is unlocked
+#define FLG_FUSION_MESSIAH_UNLOCKED             4834 // idx 151 (1 << 2). Alternative to the Answer rule; not a recipe or a rank.
 #define FLG_ORACLE_USED                         4864 // idx 152 (1 << 0). set when the support's Oracle action ran (btlActionInitStateAssist); the command menu then marks Oracle as spent
 #define FLG_BTL_FUSION_SPELL_MESSAGE_SEEN       4865 // idx 152 (1 << 1). the first fusion-spell message (the hero's name) was shown: bpe_main.c opens it only while this is clear, then sets it
 #define FLG_BATTLE_TUTORIAL_BASIC_SEEN          4870 // idx 152 (1 << 6). the basic battle tutorial was shown
@@ -201,6 +202,29 @@
 #define FLG_BOSS_1A4_CHAR115_SCENE_STARTED      5616 // idx 175 (1 << 16). Set on entry to the 1A4 character 0x115 scene, before playback.
 #define FLG_EREBUS_VOICE_SCENE_SEEN            5631 // idx 175 (1 << 31). Scene 1B4 tests then latches before first-only packet sequence.
 
+#define FLG_CAMP_COMU_INCLUDE_BUSTUP_7               26 /* idx 0 (1 << 26) */ // Provisional name: Not proof of a specific party join event.
+#define FLG_SHOP_MEMBER_152_AVAILABLE                82 /* idx 2 (1 << 18) */ // Provisional name: Only this party-list special case was found.
+#define FLG_SHOP_MENU_4_ALT_PRESET                  368 /* idx 11 (1 << 16) */ // Provisional name: Underlying progress event is unknown.
+#define FLG_SKIP_BATTLE_CONDITION_CHECK             370 /* idx 11 (1 << 18) */ // Provisional name: Single battle consumer; wider purpose not established.
+#define FLG_PARAM_UD_STAT_UPDATE                   2443 /* idx 76 (1 << 11) */ // Provisional name: The stat update sets this flag, but its lifetime is unknown.
+#define FLG_UWAKI_LINK_PENDING                     2584 /* idx 80 (1 << 24) */ // Provisional name: No setter to establish relationship status or duration.
+#define FLG_MORNING_SKIP_DAYPART_GATE              3039 /* idx 94 (1 << 31) */ // Provisional name: Exact visual change not established.
+#define FLG_BTL_KILLED_0C2                         4098 /* idx 128 (1 << 2) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
+#define FLG_BTL_KILLED_0C3                         4099 /* idx 128 (1 << 3) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
+#define FLG_BTL_KILLED_0C4                         4100 /* idx 128 (1 << 4) */ // Provisional name: No specific named enemy, only a placeholder char id; script reader unknown.
+#define FLG_BRF_EQUIPMENT_CHANGED_YUKARI           4625 /* idx 144 (1 << 17) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_AIGIS            4626 /* idx 144 (1 << 18) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_MITSURU          4627 /* idx 144 (1 << 19) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_JUNPEI           4628 /* idx 144 (1 << 20) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_AKIHIKO          4630 /* idx 144 (1 << 22) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_KEN              4631 /* idx 144 (1 << 23) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_SHINJIRO_OR_METIS 4632 /* idx 144 (1 << 24) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BRF_EQUIPMENT_CHANGED_KOROMARU         4633 /* idx 144 (1 << 25) */ // Provisional name: No reader proving how long equipment-changed holds; preset changes only.
+#define FLG_BLOCK_AF_PACK_CREATE                   5120 /* idx 160 (1 << 0) */ // Provisional name: Only the AF pack path tests it; no setter is known.
+#define FLG_BTL_LIST_MENU_OPEN_1409                5129 /* idx 160 (1 << 9) */ // Provisional name: Both toggled together; no separate meaning established.
+#define FLG_BTL_LIST_MENU_OPEN_140C                5132 /* idx 160 (1 << 12) */ // Provisional name: Both toggled together; no separate meaning established.
+#define FLG_SKIP_BGM_CHANNEL_START                 5150 /* idx 160 (1 << 30) */ // Provisional name: May defer rather than suppress playback.
+
 #define FLG_MAX 5632
 
 #define FLG_ARR_SIZE (FLG_MAX / 32)
@@ -233,5 +257,8 @@ typedef char FlgMaskCheck[(FLG_MASK_PERSONA_STOCK_9 == FLG_MASK(FLG_PERSONA_STOC
                            FLG_MASK_OPT_VOICE == FLG_MASK(FLG_OPT_VOICE) && FLG_MASK_OPT_BATTLE_COMMAND_MEMORY == FLG_MASK(FLG_OPT_BATTLE_COMMAND_MEMORY) &&
                            FLG_MASK_PERSONA_STOCK_6 == FLG_MASK(FLG_PERSONA_STOCK_6) && FLG_MASK_PERSONA_STOCK_8 == FLG_MASK(FLG_PERSONA_STOCK_8) &&
                            FLG_MASK_DIFFICULTY_EASY == FLG_MASK(FLG_DIFFICULTY_EASY) && FLG_MASK_DIFFICULTY_HARD == FLG_MASK(FLG_DIFFICULTY_HARD)) ? 1 : -1];
+
+/* Bit of gGlobalWork.flags[0x4c]; no separate flag index is defined. */
+#define FLG_MASK_COMU_HERO_CONDITION_FORCED (1 << 10) // Provisional name: The caller discards the test result; the full role of this condition flag is unknown.
 
 #endif

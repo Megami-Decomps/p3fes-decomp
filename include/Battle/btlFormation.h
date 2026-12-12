@@ -8,7 +8,9 @@
 typedef enum BtlFormationStateFlag
 {
     BTLFORMATION_STATE_FLAG_LOADING = 0x1,
-    BTLFORMATION_STATE_FLAG_LOADED = 0x2
+    BTLFORMATION_STATE_FLAG_LOADED = 0x2,
+    BTLFORMATION_STATE_FLAG_TAKE_EFFECT = 0x4, // Provisional name: Writer and ownership after transfer unclear.
+    BTLFORMATION_STATE_FLAG_SHARED = 0x8, // Provisional name: Cache vs general shared semantics not settled.
 } BtlFormationStateFlag;
 
 typedef struct BtlPacket BtlPacket;
@@ -40,7 +42,8 @@ typedef enum
 {
     BTLFORMATION_RESET_POSITION = 0x1,      // Snap the positions
     BTLFORMATION_RESET_ROTATION = 0x2,      // Snap the rotations
-    BTLFORMATION_RESET_SKIP_MOVING = 0x8000 // Skip units that are not placeable
+    BTLFORMATION_RESET_SKIP_MOVING = 0x8000, // Skip units that are not placeable
+    BTLFORMATION_RESET_LOW_12 = 0xfff, // Provisional name: Only two of twelve low bits have a demonstrated role. ALL is a call convention, not all including 0x8000.
 } BtlFormationResetFlag;
 
 // Flag word of a formation work (btlFormationGetFlags packs the descriptor into it)
@@ -56,6 +59,8 @@ typedef enum
     BTLFORMATION_WORK_FOLLOW_SOURCE = 0x100,
     BTLFORMATION_WORK_SKIP_DRAW = 0x400,
     BTLFORMATION_WORK_CUSTOM_LAYER = 0x8000,
+    BTLFORMATION_WORK_SKIP_UPDATE = 0x800, // Provisional name: Boundary of skipped operations or second-block behavior unobserved.
+    BTLFORMATION_WORK_REFRESH_AT_DURATION = 0x1000, // Provisional name: 0x800 gate may skip entry loop but not every update.
 } BtlFormationWorkFlag;
 
 // BtlEffectNode.flags
@@ -221,5 +226,17 @@ void btlFormationPlaceAroundOpposingSide(BtlFormationPlacement* placement, BtlUn
 u32 btlFormationUpdateNamedPacket(void* workData);
 void btlFormationInitPacket(void* workData);
 void btlFormationRelease(void* workData);
+
+typedef enum BtlFormationAllocKind
+{
+    BTLFORMATION_ALLOC_SHARED = 0x2, // Provisional name: Shared vs preallocated cache role not explicitly labelled.
+} BtlFormationAllocKind;
+
+typedef enum BtlFormationPositionMode
+{
+    BTLFORMATION_POSITION_CENTER = 0x8, // Provisional name: Final transformed distance sign and attachment space not observed.
+    BTLFORMATION_POSITION_CAMERA = 0x9, // Provisional name: Final transformed distance sign and attachment space not observed.
+    BTLFORMATION_POSITION_CAMERA_XZ = 0xa, // Provisional name: Final transformed distance sign and attachment space not observed.
+} BtlFormationPositionMode;
 
 #endif

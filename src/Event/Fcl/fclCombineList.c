@@ -343,7 +343,9 @@ static inline s32 fclCombineFindSelection(FclList *work, FclNodeData *data)
 
 #pragma push
 #pragma opt_propagation off
-/* Computes, per candidate row, the fusion result that picking it as the final ingredient would give. */
+/* With one ingredient left and PREVIEWED clear, build results for unpicked rows in list order. Inheritance
+ * may draw even for a row never chosen. Backing up below that point clears PREVIEWED; reopening after
+ * confirmation cancel need not rebuild the cache. */
 // FUN_003DA570
 void fclCombineListPreviewResults(FclList *work, const FclNodeData *unused)
 {
@@ -448,6 +450,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
                 if (used >= capacity) {
                     work->state = 4;
                     nmCmdListRequestClose(list);
+                    /* The final pick copies the cached result. Accident handling is separate. */
                     memcpy(&work->fusion, &data->fusion, sizeof(work->fusion));
                     fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_INGREDIENT_FRAME, FCL_PANEL_EXIT);
                     fclCombineListPlayPanelGroup(work, FCL_PICKER_PANEL_RESULT_FRAME, FCL_PANEL_EXIT);
@@ -1518,7 +1521,7 @@ void fclCombineConfirmInit(FclList* list, FclSelection* selection)
     selection->statusPanel = list->statusPanel;
     psStatusSetStateON(selection->statusPanel, PS_STATUS_RESET_PERSONA);
     psStatusSetStateON(selection->statusPanel, PS_STATUS_FADE_IN);
-    psStatusSetLabelMode(selection->statusPanel, 2);
+    psStatusSetLabelMode(selection->statusPanel, PS_LABEL_MODE_COMBINE_CONFIRM);
     psStatusSetTabs(selection->statusPanel, (s8)(selection->result_choice_index + 1),
                   (s8)selection->current_choice_index);
     psStatusSetPreview(selection->statusPanel, &selection->result_detail, &selection->fusion);
@@ -1559,7 +1562,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
     case FCL_CONFIRM_STATE_START_PROMPT:
         selection->state = 7;
         break;
-    case 6:
+    case FCL_CONFIRM_STATE_WAIT_PRIOR_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
             nmMesWindowReleaseCurrent();
             selection->state = 7;
