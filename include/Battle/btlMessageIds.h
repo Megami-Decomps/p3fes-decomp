@@ -3,7 +3,7 @@
 
 /* Row indices of the battle message table (BATTLE/MSG.TBL fifth block, #4, "MSG1": 285 `jyokyohelp_*` messages, one row per label in label order). They are the
  * messageId of btlPacketCreateCastMessage and the recordIndex of bpRootShowActionNameBannerFromArchive. Only the rows the battle code writes as
- * numbers are named. PANIC follows the message labels; the override here tests DIZZY on an enemy. */
+ * numbers are named. PANIC follows the message labels; the override here tests UNIT_BADSTATUS_PANIC on an enemy. */
 typedef enum
 {
     BTLMSG_LOW_HP_PC = 0x3a,

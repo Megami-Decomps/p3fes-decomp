@@ -202,7 +202,7 @@ Each cut has an interval inside which it could equally sit; moving a cut is movi
 | `_h_camp_status.c` | `0x1230c0` `h_campStatusUpdatePcStatusRootTask` | `__FILE__` `_h_camp_status.c` at `0x1269a0`; sdata singletons used only by `0x1230c0`, `0x124090`, `0x124fd0` | after `0x11dfe0` (last use of root-draw statics), up to `0x1230c0` |
 | `_h_camp_persona.c` | `0x133780` | `__FILE__` `_h_camp_persona.c` at `0x133780` (its only user); `CampPersonaDispCtlWork` is defined right before it | after `0x1269a0`, up to `0x133780` |
 | `_h_camp_comu.c` | `0x134a10` | `__FILE__` `_h_camp_comu.c` at `0x134a10` and `0x1355c0`; statics `0x7cdf6c`..`0x7cdf74` used only by `0x1355c0`..`0x13afd0` | after `0x133780`, up to `0x134a10` |
-| `_h_camp_system.c` | `0x14f680` `h_campIsSocialLinkAvailable` | `__FILE__` `_h_camp_system.c` at `0x14f7d0` and `0x15b430`; static `0x7cdfb8` shared by `0x14f680` and `0x1599f0` | after `0x13afd0`, up to `0x14f680` |
+| `_h_camp_system.c` | `0x14f680` `h_campHasCalendarEntry` | `__FILE__` `_h_camp_system.c` at `0x14f7d0` and `0x15b430`; static `0x7cdfb8` shared by `0x14f680` and `0x1599f0` | after `0x13afd0`, up to `0x14f680` |
 | `_h_camp_fr_status.c` | `0x164920` | `__FILE__` `_h_camp_fr_status.c` at `0x164920` (its only user) | after `0x15b430`, up to `0x164920` |
 
 The code between the anchors that has no `__FILE__` of its own (equipment, item and skill screens, `0x12dc20`..`0x14ee80`,

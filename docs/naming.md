@@ -621,7 +621,7 @@ ledger row `right medium` and would be one of about 30 packet names if the owner
 * A *look-alike* name ("the body looks like the P4 function") is not `p4-twin`;
   the twin pair must exist in `build/grandfathered_twins.json`.
 * A P4 twin whose own name is a placeholder names nothing. A twin is identical *code*; it does not prove that the P4
-  name is right, nor that P3 calls it the same (`mtSceneSetResourcePaused` is our `MT_Scene_SetResEnabled`, and the
+  name is right, nor that P3 calls it the same (`mtSceneSetResourcePaused` is our `MT_Scene_SetResPaused`, and the
   P3 callers read like the P4 name).
 * A shared file name is not a name: `file-literal` only applies when the literal's stem **is** the identifier
   (`H_Malloc` in `h_malloc.c`). The assert literal that starts a longer name (`sfl_card.c` for `sflCardFindFreeNode`)
@@ -722,6 +722,9 @@ ledger tails merged by hand) avoids a conflict in the append-only ledger.
 2. Fill in the blank reasons for the `inferred` entries you touched:
    `name addr inferred inferred: <behaviour that supports the name>`.
 3. `python tools/name_audit.py --gate` — must pass.
+3a. After a rename, `python tools/stale_names.py --check` (`ninja stalenames`): it fails while the old spelling is still written in a
+   doc, a data-table template, a tool docstring or a comment. Respell the prose; `--mine <mined-through> --write` records the lane's
+   renames in `config/rename_history.tsv`.
 4. If a better witness appears later (a P4 twin is found, the upstream map gains the
    name), edit that line's `source` and `evidence` by hand; `--write` never overwrites
    an existing line, so hand edits survive.

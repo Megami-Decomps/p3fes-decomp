@@ -256,6 +256,8 @@ def write_ninja(args, build, units: list[Path], picked: list[Path]) -> bool:
                         "readability ratchet (no count of tools/readability.py above config/readability_baseline.json; needs python clang)", []),
         "protonames": (f"{py} tools/proto_names.py lint --gate",
                        "parameter-name gate (no declaration lacks a name another declaration has; no new disagreement; needs python clang)", []),
+        "stalenames": (f"{py} tools/stale_names.py --check",
+                       "stale-name gate (no renamed-away identifier in docs, templates, tool docstrings or comments; config/rename_history.tsv)", []),
         "test": (f"{py} -m unittest discover -s tests", "unit tests", []),
     }
     if plan is not None:

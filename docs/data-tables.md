@@ -31,19 +31,19 @@ SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L83) descriptors 
 
 | Loader / publication | File or member | Mode | IDs |
 |---|---|---|---|
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
-| btlLoadResourceDesc [battle.c:758-795](../src/Battle/battle.c#L758) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/SKILL.TBL](data-tables-battle.md#bank-1) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/SKILL_F.TBL](data-tables-battle.md#bank-2) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/UNIT.TBL](data-tables-battle.md#bank-3) | 0 | 0–2 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/UNIT_F.TBL](data-tables-battle.md#bank-4) | 1 | 0–2 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/MSG.TBL](data-tables-battle.md#bank-5) | 0/1 | 0–4 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/PERSONA.TBL](data-tables-battle.md#bank-6) | 0 | 0–16 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/PERSONA_F.TBL](data-tables-battle.md#bank-7) | 1 | 0–16 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/ENCOUNT.TBL](data-tables-battle.md#bank-8) | 0 | 0–4 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/ENCOUNT_F.TBL](data-tables-battle.md#bank-9) | 1 | 0–4 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/EFFECT.TBL](data-tables-battle.md#bank-10) | 0/1 | 0–5 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/MODEL.TBL](data-tables-battle.md#bank-11) | 0/1 | 0–3 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/AICALC.TBL](data-tables-battle.md#bank-12) | 0 | 0–17 |
+| btlLoadResourceDesc [battle.c:760-797](../src/Battle/battle.c#L760) | [BTL.CVM/BATTLE/AICALC_F.TBL](data-tables-battle.md#bank-13) | 1 | 0–17 |
 | datParseItemTblFile [g_data.c:701](../src/Main/g_data.c#L701) | [DATA.CVM/EVENT/ITEMTBL.BIN](data-tables-data.md#bank-14) | 0/boot | 0–13 |
 | datPsModelLoadTable [g_data.c:612-648](../src/Main/g_data.c#L612) | [DATA.CVM/FACILITY/PS_MODEL.BIN](data-tables-data.md#bank-15) | boot | 0–3 |
 | datParseItemTblFile [g_data.c:701](../src/Main/g_data.c#L701) | [DATA.CVM/EVENT/AEGIS_ITEMTBL.BIN](data-tables-data.md#bank-16) | 1 | 0–13 |
@@ -61,7 +61,7 @@ Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. 
 
 - `f026_050_init` (code base `0x4d10`, word PCs): take the phase **2** branch (COMM 215 at PC `0x56`), then after `dungeon_comment` and `order_initialize` test **flag `0xc58` clear** (COMM 7 at `0x6b`, IF at `0x6e` skips to `0x89` if already set).
 - PCs `0x6f–0x77` push `738, 1024, 2048, 1024, 0` and add four times. [COMM 8](data-tables-ai.md#comm-0-99) at `0x78` (BF `+0x4ef0`, PAC `+0x4ff0`) sets [`0x12e2`](../include/g_flags.h#L114). Then `0x80` sets `0xc58`, `0x82` tries to [raise link 29](../src/Script/scrComuCommand.c#L692), and COMM 294 and 38 request the card and message 25 (`COMU_LV_MAX_MES`, Judgment and Messiah). The write precedes the rank change; it does **not** test rank 10.
-- `sFclCombineRules` rows 20 and 54 are alternatives for Messiah: `0x12e2` or Answer `0x1005`. The [other-game import](../src/Kernel/h_fileSetup.c#L326) copies the bit either way; [new cycle](../src/Kernel/Kwln/kwln.c#L557) preserves it (SLUS `0x5e4f68`). Neither is the progression event.
+- `sFclCombineRules` rows 20 and 54 are alternatives for Messiah: `0x12e2` or Answer `0x1005`. The [other-game import](../src/Kernel/h_fileSetup.c#L326) copies the bit either way; [new cycle](../src/Kernel/Kwln/kwln.c#L559) preserves it (SLUS `0x5e4f68`). Neither is the progression event.
 
 Each executable [`NmNodeDesc`](../include/nmSequence.h#L12) template holds **init** `+0`, **destroy** `+4`, **update** `+8`, **draw** `+0xc`, **workSize** `+0x10` and **key[16]** `+0x14`. The first four words are not interchangeable ([nmSequence.c:187](../src/nmSequence.c#L187)). The included C parts belong to [fclFacility.c:835](../src/Event/Fcl/fclFacility.c#L835). At `0x6a4870`, SPREAD points to `0x3d3ca0`, `0x3d3cd0`, `0x3d3d20` and `0x3d4c80`, with `0x410` bytes of work. [RootList](../src/Event/Fcl/fclCombine.c#L392) uses two stack copies of its template; those copies do not establish ownership of the source bytes.
 

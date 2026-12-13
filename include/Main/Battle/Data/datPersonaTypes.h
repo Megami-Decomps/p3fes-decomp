@@ -52,7 +52,7 @@ typedef enum DatPersonaLearnType
 {
     PERSONA_LEARN_END      = 0, /* brpSeq* walkers stop at type 0 (the table has 0x10 entries, the unused tail is 0) */
     PERSONA_LEARN_SKILL    = 1, /* the only type counted / listed as a skill to learn (brpSeqCountSkillsToLearn, brpSeqGetLearnEntry, brpSeqCountUpcomingSkills) */
-    PERSONA_LEARN_UNUSED_2 = 2, /* medium: K_ASSERT(0, 0x4bc) in brpSeqCollectOwnedAndLearnableSkills, K_Assert at 0x612 / 0x644 / 0x686 in the counters: no valid table row has it */
+    PERSONA_LEARN_UNUSED_2 = 2, /* medium: NORMAL (compendium) learn tables have no valid row of this type: K_ASSERT(0, 0x4bc) in brpSeqCollectOwnedAndLearnableSkills, K_Assert at 0x612 / 0x644 / 0x686 in the counters. The PARTY learn table (DatPersonaPartyLearnTable) does use it: brfAddFriendExperience (br_friend.c) walks the rows of the levels gained in table order, type 1 adds the skill (datPersonaSetSkill) and type 2 removes it (datPersonaResetSkill), so a replacement is a type 2 row for the old skill placed before the type 1 row for the new one */
     PERSONA_LEARN_UNUSED_3 = 3, /* medium: K_ASSERT(0, 0x4cc) in the same function */
     PERSONA_LEARN_BIRTH    = 4 /* medium: skipped by the skill walkers; brpSeqHasBirthReward looks for an entry of this type at or below the persona's level: the birth reward (evolve / gift) marker */
 } DatPersonaLearnType;

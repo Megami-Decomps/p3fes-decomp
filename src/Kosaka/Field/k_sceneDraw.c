@@ -150,7 +150,7 @@ void* K_SceneDraw_UpdateDrwTrnsFldTask(KwlnTask* drwTrnsFldTask)
     return KWLNTASK_CONTINUE;
 }
 
-/* Update of 'draw trans field(sort)': when the sorted node list gUnk_008668f0 is not empty, swaps in the field
+/* Update of 'draw trans field(sort)': when the sorted node list gKClumpBlendList is not empty, swaps in the field
  * lights, takes the secondary light out of the world and draws the list back to front
  * (K_FldFrame_DrawSortedTransNodes) in one camera update, then restores the lights. */
 // FUN_0019d530
@@ -1180,7 +1180,7 @@ void K_Scene_SetDefaultFieldLight(void)
 /* measured: K_Scene_SetFieldResVisible nd 61 -> 0 with opt_loop_invariants on (retail hoists the -3 mask and the 1 compare ahead of the model loop). */
 #pragma push
 #pragma opt_loop_invariants on
-/* Shows or hides every FLD resource (and Field.unk_34 = !visible); with updateField = 1 also every FLD model
+/* Shows or hides every FLD resource (and Field.fldHidden = !visible); with updateField = 1 also every FLD model
  * resource. */
 // FUN_001a0040
 void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)

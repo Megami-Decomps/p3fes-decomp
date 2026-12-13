@@ -754,7 +754,8 @@ s16 H_Snd_GetCurrentBgm(void)
 }
 
 /* Requests BGM on channel 0 unless id is already active (an inactive channel counts as HSND_BGM_NONE). On
- * a change, marks the channel active and starting, saves the raw previous id in resetId, then stores the
+ * a change, marks the channel active with state HSND_CHANNEL_NO_UPDATE_ACTION (1: no update action pending, not a pending
+ * start), saves the raw previous id in priorRawBgmId, then stores the
  * new id and name. If flag 0x141E is set, returns true without starting the file; otherwise calls
  * H_Snd_StartChannel(0). H_Snd_RequestBgm calls this immediately. Both functions ignore their second
  * argument. Clearing the flag does not retry: stop BGM, wait for poll status 3 or change ID before

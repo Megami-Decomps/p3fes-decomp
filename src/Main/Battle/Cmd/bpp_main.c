@@ -192,14 +192,15 @@ void bppMainUpdate(void)
 }
 
 /* Draw the party panels.
- * Staggers the alpha of each entry by its index and the transition, then
- * bppPanelSetPrimaryAnimation/SecondaryAnimation + the two draw calls per entry. */
+ * Staggers the appearance progress (0..1) of each entry by its index and the transition, passes it to bppPanelSetPrimaryAnimation (the
+ * panel slides in from an offset; it is not an opacity: the per-quad RGBA is written by bppPanelRenderQuads) with SecondaryAnimation 1,
+ * then updates the layout and renders the quads of each entry. */
 // FUN_0020f260
 void bppMainDraw(void)
 {
     BppMainWork* work;
     BppMainEntry* entry;
-    f32 alpha;
+    f32 appearProgress;
     u32 transition;
     s32 i;
     s32 reverse;
@@ -214,13 +215,13 @@ void bppMainDraw(void)
         reverse = (work->entryCount - 1 - i) * 2;
         transition = work->transition;
         if ((s32)transition < reverse) {
-            alpha = 0.0f;
+            appearProgress = 0.0f;
         } else if ((s32)transition < reverse + 6) {
-            alpha = (f32)((s32)transition - reverse) / 6.0f;
+            appearProgress = (f32)((s32)transition - reverse) / 6.0f;
         } else {
-            alpha = 1.0f;
+            appearProgress = 1.0f;
         }
-        bppPanelSetPrimaryAnimation(alpha, &entry->panel);
+        bppPanelSetPrimaryAnimation(appearProgress, &entry->panel);
         bppPanelSetSecondaryAnimation(1.0f, &entry->panel);
         bppPanelUpdateLayout(&entry->panel);
         bppPanelRenderQuads(&entry->panel);

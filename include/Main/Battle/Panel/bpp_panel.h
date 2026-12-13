@@ -176,8 +176,8 @@ typedef struct BppPanelWork {
     s32 damageFlashTimer;          /* 0x844. Frames since bppPanelStartDamageFlash, 0..16: indexes gBppPanelPopOffsetTail (and gBppPanelPopOffsetHead below 11); the red tint holds below 11 and fades back to white up to 16 */
     s32 detailTimer;               /* 0x848 */
     s32 refreshTimer;              /* 0x84c */
-    float primaryAnimation;        /* 0x850 */
-    float secondaryAnimation;      /* 0x854 */
+    float primaryAnimation;        /* 0x850. Appearance progress 0..1 (bppMainDraw staggers it per entry): bppPanelUpdateLayout turns it into the slide offset growX/growY = (180, -80) * (1 - ease(progress)); it moves the panel, it is not an alpha */
+    float secondaryAnimation;      /* 0x854. Scales the detail-close slide (detailTimer / 8 * value) */
     u8 pad_0858[8];
     BppDigit hpDigits[3];          /* 0x860. HP number digits */
     BppDigit spDigits[3];          /* 0xb60. SP number digits */

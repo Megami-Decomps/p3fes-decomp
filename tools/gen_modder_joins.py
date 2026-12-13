@@ -29,7 +29,7 @@ HEADER = 'ticket\tbank\tsha256\tkind\toffset_or_va\tjoins'
 PUBLIC = set(
     """member slot link event variant kindId part record frame source key expected row answerSlot
     page tag operand pages tags item rows block group idOffset variantOffset countOffset paramOffset
-    floor major minor effect proc flag0 flag1 flag2 bf pc comm flag encounter entry opcode id target
+    floor major minor effect script eplPack proc flag0 flag1 flag2 bf pc comm flag encounter entry opcode id target
     guard va begin landing entryArg floorArg talkPac bmd origin tactic actor tableOperand""".split()
 )
 
@@ -405,10 +405,10 @@ def dungeon(index, data):
     floors = data.get(path)
     check(len(floors) == 500 * 16, 'floor count')
     for i in (2, 5, 8, 15, 16, 17):
-        major, minor, block, effect = unpack('<HH8xBB', floors, 16 * i)
+        major, minor, script, eplPack = unpack('<HH8xBB', floors, 16 * i)
         ticket = '2A' if i in (2, 8) else '3B' if i == 5 else '3A'
         index.bank(ticket, path, floors)(
-            'floor', 16 * i, floor=i, major=major, minor=minor, block=block, effect=effect
+            'floor', 16 * i, floor=i, major=major, minor=minor, script=script, eplPack=eplPack
         )
     put = index.exe('3A')
     for i, f in enumerate(index.titles):

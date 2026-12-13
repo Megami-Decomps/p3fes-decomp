@@ -276,7 +276,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 163 | 1 | 002c9770 | [`btlAICommandScriptQueryFrWeakSt`](../src/Battle/btlAIScript.c#L1977) |
 | COMM 164 | 1 | 002c9820 | [`btlAICommandScriptQueryEnWeakSt`](../src/Battle/btlAIScript.c#L2000) |
 | COMM 165 | 2 | 002c75d0 | [`btlAICommandScriptSetSummonAction2`](../src/Battle/btlAIScript.c#L888) |
-| COMM 166 | 0 | 0027d730 | [`btlScrCmd_CHK_HERO_DIED_TARTAROS`](../src/Battle/battle.c#L551) |
+| COMM 166 | 0 | 0027d730 | [`btlScrCmd_CHK_HERO_DIED_TARTAROS`](../src/Battle/battle.c#L553) |
 | COMM 167 | 2 | 002c98d0 | [`btlAICommandSideIdQueryMyHp`](../src/Battle/btlAIScript.c#L2025) |
 | COMM 168 | 2 | 002c99c0 | [`btlAICommandSideIdQueryMyMp`](../src/Battle/btlAIScript.c#L2058) |
 | COMM 169 | 2 | 002c9ab0 | [`btlAICommandSideIdQueryMyLvO`](../src/Battle/btlAIScript.c#L2092) |
@@ -575,8 +575,8 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 447 | 0 | 0045eaf0 | [`Y_TimeLimit_CreateMNameEntryTask`](../src/Yajima/y_timeLimit.c#L2141) |
 | COMM 448 | 0 | 0045eba0 | [`Y_TimeLimit_IsMNameEntryDone`](../src/Yajima/y_timeLimit.c#L2159) |
 | COMM 449 | 1 | 002d1180 | [`btlTargetScriptEnqueueS32`](../src/Battle/btlTarget.c#L343) |
-| COMM 450 | 0 | 0027d810 | [`btlScrCmd_ENCOUNT_FADE`](../src/Battle/battle.c#L589) |
-| COMM 451 | 0 | 0027d840 | [`btlScriptHasCmdTimer`](../src/Battle/battle.c#L597) |
+| COMM 450 | 0 | 0027d810 | [`btlScrCmd_ENCOUNT_FADE`](../src/Battle/battle.c#L591) |
+| COMM 451 | 0 | 0027d840 | [`btlScriptHasCmdTimer`](../src/Battle/battle.c#L599) |
 | COMM 452 | 0 | 002d0c80 | [`btlScrCmdQueueNyxScene`](../src/Battle/btlTarget.c#L202) |
 | COMM 453 | 0 | 002d0c10 | [`btlScrCmdGetTurnsSinceMoonlessGownMark`](../src/Battle/btlTarget.c#L179) |
 | COMM 454 | 2 | 002cc0a0 | [`btlAICommandSideIdQueryMyAbleSkil`](../src/Battle/btlAIScript.c#L3479) |
@@ -613,8 +613,8 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 485 | 1 | 002cf340 | [`btlAICommandScriptCountHealthyNomalUnits`](../src/Battle/btlAIScript.c#L4962) |
 | COMM 486 | 0 | 00424f80 | [`Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS`](../src/Yajima/y_misc.c#L597) |
 | COMM 487 | 0 | 001c5d30 | [`K_Cmd_START_TIME_LIMIT_CHECK`](../src/Kosaka/k_command.c#L2125) |
-| COMM 488 | 0 | 001c5d80 | [`K_Cmd_WAIT_TIME_LIMIT_GAME_OVER`](../src/Kosaka/k_command.c#L2140) |
-| COMM 489 | 0 | 001c5e60 | [`K_Cmd_CHK_SCENARIO_ANSWER`](../src/Kosaka/k_command.c#L2169) |
+| COMM 488 | 0 | 001c5d80 | [`K_Cmd_WAIT_TIME_LIMIT_GAME_OVER`](../src/Kosaka/k_command.c#L2142) |
+| COMM 489 | 0 | 001c5e60 | [`K_Cmd_CHK_SCENARIO_ANSWER`](../src/Kosaka/k_command.c#L2171) |
 | COMM 490 | 1 | 001c48f0 | [`Cmd_CreateModelResource`](../src/Kosaka/k_command.c#L1346) |
 | COMM 491 | 3 | 00188510 | [`clndScrCmd_SET_DATE`](../src/datCalendar.c#L5587) |
 | COMM 492 | 0 | 002d0970 | [`btlAICommandScriptGetBossPersonaId`](../src/Battle/btlAIScript.c#L5640) |
@@ -623,7 +623,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 495 | 1 | 0035fd00 | [`scrComuGetEquippedPersonaStat`](../src/Script/scrComuCommand.c#L435) |
 | COMM 496 | 0 | 0035fd80 | [`scrComuGetEquippedPersonaId`](../src/Script/scrComuCommand.c#L448) |
 | COMM 497 | 3 | 0035fc70 | [`scrComuAddPersonaBonusStatByPcId`](../src/Script/scrComuCommand.c#L419) |
-| COMM 498 | 0 | 001c5eb0 | [`K_Cmd_ROLL_PARTY_FATIGUE`](../src/Kosaka/k_command.c#L2185) |
+| COMM 498 | 0 | 001c5eb0 | [`K_Cmd_ROLL_PARTY_FATIGUE`](../src/Kosaka/k_command.c#L2187) |
 | COMM 499 | 0 | 001933d0 | [`hmallocCmdStartCarryOverImport`](../src/Kernel/h_fileSetup.c#L460) |
 | COMM 500 | 0 | 00193460 | [`hmallocCmdPollCarryOverImport`](../src/Kernel/h_fileSetup.c#L486) |
 | COMM 501 | 2 | 001c2dd0 | [`K_Cmd_SET_NPC_SHADOW`](../src/Kosaka/k_command.c#L435) |

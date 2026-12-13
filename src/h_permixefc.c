@@ -25,7 +25,7 @@ typedef enum PartyPnlDrawMode
     PARTY_PNL_DRAW_FIGHTING = 4     /* h_permixefcDrawPartyPnlFighting */
 } PartyPnlDrawMode;
 
-/* The state of the "H_PerEfcMixraidDraw" task's header (GsB270Header::state, h_permixefcUpdatePerEfcMixraidDrawTask; the start and frame helpers test READY and PLAYING): 0 .. 3 load the
+/* The state of the "H_PerEfcMixraidDraw" task's header (PerEfcMixraidHeader::state, h_permixefcUpdatePerEfcMixraidDrawTask; the start and frame helpers test READY and PLAYING): 0 .. 3 load the
  * cut-in, the update task parks in 4 until it is started. Names are provisional where tagged. */
 typedef enum PerEfcMixraidState
 {

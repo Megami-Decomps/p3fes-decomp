@@ -5176,7 +5176,7 @@ u32 datCalcGetEnemyExperience(DatUnit* unit)
 // One slot entry of the 0x3e-byte record: a skill id and its selection weight.
 
 
-/* Roll the item/card spoils of a defeated enemy.
+/* Roll the item drop (an item id, key items from 5000 up) of a defeated enemy; not a Persona or card roll.
  * Asserts the unit is an enemy, rolls the weighted spoils table (DatCalcSlotEntry) with datCalcRand and the special
  * spoil with its flag. */
 // FUN_0030bde0

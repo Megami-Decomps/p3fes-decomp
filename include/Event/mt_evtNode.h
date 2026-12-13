@@ -1625,7 +1625,7 @@ typedef struct EvtSceneNodeRecord
     s8 kind;                   // 0x00: node kind
     s8 param;                  // 0x01: node param04
     s16 word08;                // 0x02
-    s16 frameOffset;           // 0x04: half20
+    s16 frameOffset;           // 0x04: frame offset
     s8 mode;                   // 0x06: byte22
     s8 byte07;                 // 0x07: node byte23
     u16 targetResourceId;      // 0x08
@@ -1924,8 +1924,8 @@ typedef union EvtMenuEditedValue /* packed: sw .value at 0x370334; lb .bytes[0] 
 typedef struct EvtMenuStackEntry
 {
     s16 menuId;                // 0x00
-    s16 column;                // 0x02: x origin in characters (the page multiplies it by 12; added to nodeNameColumn)
-    s16 row;                   // 0x04: y origin in characters (added to nodeNameRow)
+    s16 column;                // 0x02: x origin in characters (the page multiplies it by 12; added to pageColumnShift)
+    s16 row;                   // 0x04: y origin in characters (added to pageRowBase)
     u16 pad06;                 // 0x06
 } EvtMenuStackEntry;
 
@@ -2001,7 +2001,7 @@ typedef struct EvtEventWork
     s32 projectCursor;              // 0x104: row of the project page (17 rows)
     s32 listTop;                    // 0x108: index of the first visible row of the list page (selection = listTop + cursorRow, evtMenuSlightTargetCommit); evtMenuMoveListCursor scrolls it only at the page edges (its listTop parameter)
     u8 pad_010c[0x4];                // 0x10c
-    s32 cursorRow;                  // 0x110: cursor row inside the visible page, 0 to pageSize - 1 (evtMenuMoveListCursor moves it first and calls it pageTop)
+    s32 cursorRow;                  // 0x110: cursor row inside the visible page, 0 to pageSize - 1 (evtMenuMoveListCursor moves it first and calls it cursor)
     s32 d3pSlotIndex;                    // 0x114
     s32 choiceCursor;               // 0x118: cursor of the generic choice page (the openers preset it from the child, evtMenuChoiceCommit writes it back)
     s32 itemCount;                  // 0x11c

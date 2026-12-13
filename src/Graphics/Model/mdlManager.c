@@ -159,8 +159,8 @@ typedef struct MdlHierarchyScaleState {
     s32 scaleKeyFrame;                       // 0x04. Keyframe whose matrix is scaled after the callback
     s32 translateKeyFrame;                   // 0x08. Keyframe whose translation is scaled first; 0 when the slot is paused
     RwV3d* scale;                            // 0x0c. MdlAnimKeyState.vec
-    f32 scaleX;                              // 0x10. MdlAnimKeyState.unk_10
-    f32 scaleYZFactor;                              // 0x14. MdlAnimKeyState.unk_14
+    f32 scaleX;                              // 0x10. MdlAnimKeyState.scaleX
+    f32 scaleYZFactor;                              // 0x14. MdlAnimKeyState.scaleYZFactor
 } MdlHierarchyScaleState;
 extern MdlHierarchyScaleState gMdlHierarchyScale;
 
@@ -1951,7 +1951,7 @@ static inline MdlAnimEntry* mdlAnimEntryAt(MdlAnimEntryTable* table, s32 index)
 static const RwV3d sMdlShadowLightAxis = {0.0f, 0.0f, 1.0f}; // 0x0069ab88
 
 /* Planar shadow pass: fades the shadow alpha toward its target, turns the light direction (a slerp of
- * shadowLightRotation toward the light frame's rotation, at most shadowLightMaxAngle per frame) into a projection that
+ * shadowLightRotation toward the light frame's rotation, at most shadowLightAngleThreshold per frame) into a projection that
  * flattens the model on y = 0, and draws the model and its attached weapons through it in black. */
 // FUN_003151D0
 void mdlDrawPlanarShadow(Model* mdl)
@@ -2560,7 +2560,7 @@ Model* mdlSearch(u16 type, u16 id, u16 flags)
 /* Double the atomic entries. If there is a blend track, set up UV animations (mdlSetupUvAnims). If animation
  * slot 0 has data, find the clump hierarchy, attach it to the skins, OR 0x3000 into its flags and run
  * mdlAnimSet for slot 0. In that case each further slot with an entry table gets a layered hierarchy.
- * Then build the clump draw buckets and ensure material colour backups. For models with motionData, also
+ * Then build the clump draw buckets and ensure material colour backups. For models with pendingEffects, also
  * refresh the effect handles (func_0031ded0). */
 // FUN_00316970
 void mdlSetupLoadedClump(Model* mdl)

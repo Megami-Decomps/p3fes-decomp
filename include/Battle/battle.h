@@ -241,7 +241,7 @@ typedef struct BtlBossVoicePose
 typedef struct BtlBossScript
 {
     u8 unk_00[0x04];
-    BtlBossCameraKey cameraKeysParty[4][2]; // 0x04. Per party member (BtlUnit::unk_9f0), two variants
+    BtlBossCameraKey cameraKeysParty[4][2]; // 0x04. Per party member (BtlUnit::formationSlot), two variants
     BtlBossCameraKey cameraKeysA[2]; // 0x1a4
     BtlBossCameraKey cameraKeysB[2]; // 0x20c
     BtlBossVoicePose commandPosesNoEnemyDown[2]; // 0x274. COMMAND look-at poses when no in-battle enemy with a datUnit is DOWN

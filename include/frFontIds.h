@@ -38,7 +38,7 @@ typedef enum FrFontEffect
 
 /* The `flags` argument of frFontDrawText / frFontDrawTextSpaced / frFontDrawTextWidthScaled (_frFontEx.c); the callers pass 0, 2, 0x10 and 0x18 (CENTER_X | MIDDLE). */
 #define FRFONT_ALIGN_RIGHT    0x02       /* _frFontEx.c: x -= width */
-#define FRFONT_ALIGN_BOTTOM   0x04       /* _frFontEx.c: y -= frFontGetHeight(fontId) */
+#define FRFONT_ALIGN_BOTTOM   0x04       /* _frFontEx.c: y -= frFontGetHeight(fontSlot) */
 #define FRFONT_ALIGN_CENTER_X 0x08       /* _frFontEx.c: x -= width / 2 (takes precedence over right) */
 #define FRFONT_ALIGN_UP_30_PERCENT_HEIGHT   0x10       /* medium: _frFontEx.c: y -= 0.3 * height (only when bit 4 is clear); callers pass 0x10 and 0x18 */
 
@@ -46,11 +46,11 @@ typedef enum FrFontEffect
  * byte is the tag command (frFontBuildText: token = (token << 8) | next byte; command = (u8)token). */
 #define FRFONT_TAG_TOKEN(units, tag) (0xf000 | ((units) << 8) | (tag))
 
-/* The tokens the line commands carry (FrFontLineLayout::commandOwner / commandPending) that frFontDrawListEx, frFontStepNodeIntensity and frFontCommandStep switch on: the token of
+/* The tokens the line commands carry (FrFontLineLayout::waitTag / commandPending) that frFontDrawListEx, frFontStepNodeIntensity and frFontCommandStep switch on: the token of
  * tag 0x14 / 0x15 / 0x46 / 0x47 with two units (FRFONT_TAG_TOKEN(2, tag)) and of tag 0x17 with one. */
 typedef enum FrFontWaitTag
 {
-    FRFONT_WAIT_FRAMES            = 0xf214, /* line wait tag 0x14: frFontDrawListEx counts commandValue down */
+    FRFONT_WAIT_FRAMES            = 0xf214, /* line wait tag 0x14: frFontDrawListEx counts waitFrames down */
     FRFONT_WAIT_VOICE_DELAY       = 0xf215, /* medium: tag 0x15 (this token only): the line carries a delay >= 0 or -1. Between runs a nonnegative delay counts down frame by frame INSTEAD of polling the voice, while -1 polls the voice channel; the line terminal path polls the voice first and then counts the delay down; the completion check polls the voice and tests the delay without decrementing */
     FRFONT_WAIT_AUTO_FRAMES       = 0xf246, /* medium: tag 0x46 */
     FRFONT_WAIT_AUTO_VOICE        = 0xf247, /* medium: tag 0x47 */

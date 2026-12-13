@@ -628,7 +628,7 @@ void brRewardAdvanceState(void)
 }
 
 /* Stores a picked card (persona or suit) as the next reward entry (at most 8) and appends its index to personaIndices
- * or nonPersonaIndices. */
+ * or suitIndices. */
 // FUN_001f6d20
 void brRewardRegisterEntry(const SflResultEntryHeader *header)
 {

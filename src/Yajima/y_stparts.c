@@ -4899,7 +4899,7 @@ u32 Y_StParts_TryRetargetNearestPc(char enemyRow)
     s32 nearestPcIndex;
     s32 inRange;
     YUnitRadius *radius;
-    char newTargetSlot; /* the type of `unk_18` and of Y_Misc_IsFollowerOutsideFormationStates's parameter: as `s8` the int promotion of the `!= 0` test was shared with both (17 edits) */
+    char newTargetSlot; /* the type of `targetPc` and of Y_Misc_IsFollowerOutsideFormationStates's parameter: as `s8` the int promotion of the `!= 0` test was shared with both (17 edits) */
     f32 distanceToTarget;
     s32 kind;
     YUnitCtlWork *work;
@@ -5756,7 +5756,7 @@ u32 Y_StParts_ReplanRouteChase(char enemyRow, char partySlot)
    the call at 0x0044af14 and the member copy after it); the earlier out-pointer prototype was a guess.  The second scan has its own counters: one
    pair for both scans coloured the second scan's row and column the other way round (24 edit instructions). */
 #pragma push
-/* measured: Y_StParts_FindStairsEntrancePos 20 edit instructions without opt_loop_invariants, 0 with: `row << 8` and `blockCol << 4` sit in the
+/* measured: Y_StParts_FindStairsEntrancePos 20 edit instructions without opt_loop_invariants, 0 with: `row << 8` and `blockColumn << 4` sit in the
    inner loops' preheaders (0x00452fb0, 0x00453040). */
 #pragma opt_loop_invariants on
 // FUN_00452F70

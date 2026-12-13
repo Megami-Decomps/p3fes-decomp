@@ -131,7 +131,7 @@ typedef enum ItfMesChoiceState
     ITF_MES_CHOICE_IDLE         = 0, /* no choice open */
     ITF_MES_CHOICE_OPENING      = 1, /* itfMesMngOpenChoice sets 1 */
     ITF_MES_CHOICE_WAIT_INPUT   = 2, /* itfMesUpdateChoice waits for the answer (and for ITF_MES_CHOICE_INTERACTIVE) */
-    ITF_MES_CHOICE_CONFIRM_FADE = 3, /* the confirm fade (confirmFade 0x80 .. 0) */
+    ITF_MES_CHOICE_CONFIRM_FADE = 3, /* the confirm fade (confirmCountdown 0x80 .. 0) */
     ITF_MES_CHOICE_SCROLL_BACK  = 4, /* scrolls the window back */
     ITF_MES_CHOICE_DONE         = -1 /* itfMesCmdWindowChoose returns the cursor when it sees < 0; evtMessageWindowUpdate waits for `itfMesMngGetChoiceState < 0` */
 } ItfMesChoiceState;

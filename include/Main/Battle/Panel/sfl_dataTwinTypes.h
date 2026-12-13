@@ -42,7 +42,7 @@ struct PscModel {
             s32 cardMajorIdOrFlags;
             union /* tagged: mode */
             {
-                s32 arcanaIndex; /* mode 1: card index within the arcana group arcanaGroup */
+                s32 arcanaIndex; /* mode 1: card index within the arcana group cardMajorIdOrFlags */
                 u16 personaId;   /* mode 0: persona portrait */
             } card;               /* 0x174 */
             PscLight b0[4];

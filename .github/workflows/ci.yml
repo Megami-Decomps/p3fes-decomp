@@ -49,6 +49,11 @@ jobs:
           python tools/name_audit.py --gate
           python tools/name_dupes.py --gate
 
+      # A renamed identifier must not survive in the docs, the data-table templates, tool docstrings or comments
+      # (config/rename_history.tsv, config/stale_names_allow.txt).
+      - name: Stale-name gate
+        run: python tools/stale_names.py --check
+
       # Tests that need the compiler or the retail image skip themselves.
       - name: Unit tests
         run: python -m pytest -q tests

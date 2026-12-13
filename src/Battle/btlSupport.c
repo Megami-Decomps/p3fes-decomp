@@ -3338,24 +3338,11 @@ u32 btlVoiceSelectHitBlocked(BtlAction* action, u32 value)
 
 
 
-/* Retail initializes the target-loop result state before dispatch.
- * Keep these aggregate values live across each target's slot loop.
- * The original reconstruction left successfulTargets/finalFlags indeterminate.
- * Retail also selects the nonnegative HP path before the negative callback.
- * This source follows that state transition order intentionally.
- */
 
 
 
 
 
-/* Required existing declarations/notes:
- * - gBtl is the battle-global base; gBtlSkillTable is the 0x2c-byte
- *   attack/effect table, gBtlEnemyDataTable is the 0x3e-byte character table, and
- *   gBtlWeaponTable is the weapon-type x three-column scale table.
- * - btlTargetGetHitReactionAnimId is the preceding target-slot helper.  All other raw FUN_/DAT_
- *   names above remain unnamed because no canonical public API was established.
- */
 
 
 
@@ -3667,24 +3654,6 @@ u32 btlVoiceSelectOrgiaStart(BtlAction* action)
     return 0xffffffff;
 }
 
-/* Required symbol/type notes:
- * - The canonical TU must provide gBtl (Battle work base), gEncountTbl
- *   (the 0x1c-byte effect-flag table base), and gBtlSoundEventSelectors, an array of
- *   four-argument effect callbacks returning signed 64-bit values.
- * - Existing headers provide BtlAction/BtlTarget/BtlUnit, datCalcRand,
- *   datCalcChkBadStatus, datCalcIsDead, datGetFlag, datGetScenarioMode, and
- *   btlUnitFindFromId. If the TU keeps raw retail aliases instead, map these
- *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
- *   FUN_0017D800, and FUN_00289030 respectively.
- * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetAnalyzeTargetUnitId, btlSetAnalyzeTargetUnitId,
- *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
- *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
- *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
- * - btlActionArmTurnTimer intentionally leaves threshold unchanged when both 0x140
- *   and 0x141 are clear, matching retail's uninitialized saved-register path;
- *   normal retail call paths select one of those flags.
- */
 
 /* Removing this loses btlSupportResetNewStatusTurnCounters (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 /* Voice selector 22: Orgia wears off and the bad-status update requests overheat. */

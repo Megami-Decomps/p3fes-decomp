@@ -53,11 +53,11 @@ Read the **first pointer only** in `sBgmAdxStrings` at VA `0x5d4014 + 12 × id`.
 
 All other valid IDs use decimal `%02d.ADX` (minimum two digits). ID 2 at VA `0x5d402c` → `26.ADX` (BGM `0x4b0f000`); 27 → `27.ADX` (BGM `0x4d3e800`). `HSND_BGM_NONE` (−1) means no active BGM, not a stop request or a table index.
 
-In [h_snd.c](../src/h_snd.c), a repeated active ID need not start anything. On change, the game updates channel 0, saves the prior ID in `resetId` and records the new name **before** flag `0x141e` can skip file start. COMM 482 observes logical state, not audible playback.
+In [h_snd.c](../src/h_snd.c), a repeated active ID need not start anything. On change, the game updates channel 0, saves the prior raw ID in `priorRawBgmId` and records the new name **before** flag `0x141e` can skip file start. COMM 482 observes logical state, not audible playback.
 
 **Flag `0x141e` is a skip, not a queued retry.** No dedicated setter or clear was found in US retail. The search covered C setters and computed IDs, calendar and event tables, message tags and all 628 `FLW0` occurrences. After folding additions, none of the 20,431 COMM 8 calls selects this flag (4,907 sites after deduplicating banks through the end of code). All nonconstant COMM 9 arguments come from VM slot 91 in `equip_transfer`; its script writes select equipment flags. `datApplySaveChunk` can replace the bit from chunk `0x11` (size `0x2c0`, payload `+0x280`, mask `0x40000000`). `datClearFlagAll` in `kwlnInitGameData` and `kwlnResetGameDataForNewCycle` clears it; the new-cycle list does not restore it. These are not evidence of a normal scene setting it.
 
-**To start the same ID after a skip:** clear the flag **and** change the active-ID test. For example, in a mod script use COMM 9 (`0x141e`), 390 (stop BGM with a fade duration), then 389 (the desired valid ID). The stop clears `active` and sets `id = −1` on an active channel. Alternatively, request after poll status 3 clears `active`, or after a different ID becomes current. Clearing the bit alone does nothing: COMM 389 also checks the current ID, and the channel-0 update does not replay `resetId` or dispatch starts just because the state is `STARTING`.
+**To start the same ID after a skip:** clear the flag **and** change the active-ID test. For example, in a mod script use COMM 9 (`0x141e`), 390 (stop BGM with a fade duration), then 389 (the desired valid ID). The stop clears `active` and sets `id = −1` on an active channel. Alternatively, request after poll status 3 clears `active`, or after a different ID becomes current. Clearing the bit alone does nothing: COMM 389 also checks the current ID, and the channel-0 update does not replay `priorRawBgmId` or dispatch a start just because the state is 1 (`HSND_CHANNEL_NO_UPDATE_ACTION`: no action pending); only `HSND_CHANNEL_START_ON_UPDATE` and `HSND_CHANNEL_STOP_ON_UPDATE` act.
 
 `H_Snd_StartChannel` rebuilds the `BGM:` path. The retained handle comes from `0054d030` (work size `0054d080`); `0054d1a8` receives −50 when ducking, otherwise −30. ID 61 changes the `0054d220/0054d2b0` pair to 1/10 instead of 30/55. `0054d0a0(handle,"BGM:filename")` is the filename handoff. Preserve the header and loop metadata.
 
@@ -65,7 +65,7 @@ On this channel-0 start path, after the duck argument and path construction:
 
 1. If `0054d130(handle)` is nonzero, call `0054d118(handle, 0)`.
 2. Call `0054d238(handle, 1)`, then `0054d220` and `0054d2b0` with the pair above.
-3. Hand off the path, issue `0054d208(handle, 1)`, then mark active and starting. The changed-ID request also issues `0054d208` before checking the suppression flag.
+3. Hand off the path, issue `0054d208(handle, 1)`, then mark active and set state 1 (`HSND_CHANNEL_NO_UPDATE_ACTION`). The changed-ID request also issues `0054d208` before checking the suppression flag.
 
 This is call order, not a claim about units or success. For the extra clear in `H_Snd_StopChannelNow`, use the [channel map](bindings.md#sound-and-fonts), not the channel-0 start path.
 

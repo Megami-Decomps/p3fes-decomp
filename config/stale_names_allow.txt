@@ -1,0 +1,48 @@
+# Allowed old names for tools/stale_names.py --check: `path-glob | name-or-* | reason`.
+# A row is a reviewed exception, not a way to silence a finding: respell the prose to the current name instead. The list may only shrink.
+#
+# Dated history docs: the function names are those of the day the measurement was written down.
+docs/matching-levers.md | * | dated measurement log: names are those of the day each lever was measured
+docs/recovery_playbook.md | * | dated near-miss recoveries (function names as of the run)
+docs/tu_census.md | * | dated translation-unit census findings (10 Dec)
+docs/y_misc_tu_boundary_evidence.md | * | evidence dump of one day's prototypes
+docs/mdlEffect_tu_boundary_evidence.md | * | evidence dump of one day's prototypes
+#
+# Examples of a name class in the policy pages and tool docstrings: the old spelling is the example.
+docs/naming.md | brRes00233970 | example of a module-plus-address function name
+docs/naming.md | bpRoot001ff350 | example of a module-plus-address function name
+docs/naming.md | bpResReturn0 | round-5 example of a name that says the constant it returns
+docs/naming.md | bpRootReturn0 | round-5 example of a name that says the constant it returns
+docs/naming.md | bpResSetUnused006c | round-5 example of a name that says the member written
+docs/naming.md | AfPackNoop | round-5 example of a name that says what the callee does
+docs/naming.md | unk_18 | example of an owner-struct respelling
+docs/naming.md | unk_4528 | worked example of respelling a gp-relative member
+docs/naming.md | unused1d0 | example of a member name with the offset spelled
+docs/naming.md | unused4 | example of a member name with too few digits
+docs/naming.md | gHeapCursor | example of a global defined in two units
+docs/naming.md | bpTexIsReady | example of a name that claims another module's stem
+docs/naming.md | fclCombine003cf160 | example of a module-plus-address name
+docs/naming.md | btlCameraResetToDefault | example of an outlier name in an unrelated module
+docs/naming.md | frFontDrawListDefault | example of an outlier name in an unrelated module
+docs/naming.md | btlFormationGetIndex | example of a state name the outlier check does not catch
+tools/readability.py | bpRoot001ff350 | docstring example of an address-named function
+tools/readability.py | pbGpffffabe8 | docstring example of a gp-based data placeholder
+tools/readability.py | psGpffffabf0 | docstring example of a gp-based data placeholder
+tools/readability.py | uGpffffabec | docstring example of a gp-based data placeholder
+tools/readability.py | BtlUnitPacket00284f50 | docstring example of an address-suffixed type
+tools/readability.py | gp0xffffaa08 | docstring example of a gp-relative placeholder
+tools/readability.py | EvtPayload00367190 | docstring example of a renamed type in a key rewrite
+tools/name_audit.py | brRes00233970 | docstring example of an address-named function
+tools/name_dupes.py | gSflPanelGlowPulse | docstring example of a float declared in two units
+tools/name_dupes.py | gHeapCursor | docstring example of a global defined in two units
+tools/name_truth.py | bpTexSortVisibleNodes | docstring example of the module-stem rule
+tools/name_truth.py | frFontDrawListDefault | docstring example of an outlier name
+tools/name_truth.py | btlCameraResetToDefault | docstring example of an outlier name
+tools/rename_fields.py | unk_18 | docstring example of a rename plan entry
+tools/symnames.py | PTR_s_tomorrow_006a3bfc | docstring example of a Ghidra placeholder spelling
+docs/toolchain.md | unk_6a | worked example of a Persona 4 -> P3 member respelling
+#
+# Narratives of a past mismatch or a removed name, kept as written.
+docs/linking.md | previousId | h_snd member names of the mismatch the paragraph tells
+include/itfPanelTypes.h | ItfMesFrame | note about a removed duplicate type
+include/Graphics/Model/mdlManager.h | MDL_FLAG_UNK20 | the comment gives the old spelling on purpose ("Was ...")

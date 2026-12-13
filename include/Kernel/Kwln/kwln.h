@@ -33,7 +33,7 @@ static inline s32 kwlnDegreesNotOver180(f32 degrees)
 #define KWLN_FLAG_2DDRAW (1 << 0)  // 0x01
 #define KWLN_FLAG_3DDRAW (1 << 1)  // 0x02
 #define KWLN_FLAG_ERR    (1 << 30) // 0x40000000. A failed camera begin-update (kwlnRoot.c) sets it: kwlnTaskUpdate then skips the draw / UI task band while it is set; a successful begin clears it, and the normal update (kwln.c) also clears it before the tasks run
-/* Set by kwln00198010 at boot, cleared by kwlnRootUpdateTask (states 2 and 5) right before the game root / the file setup runs; kwlnTaskUpdate skips the task band
+/* Set by kwlnInitSubsystems at boot, cleared by kwlnRootUpdateTask (states 2 and 5) right before the game root / the file setup runs; kwlnTaskUpdate skips the task band
  * KWLN_PRIO_DRAW_FIRST .. KWLN_PRIO_DRAW_END while it or KWLN_FLAG_ERR is set (w6-sys: the frame's draw / UI band is held meanwhile). */
 #define KWLN_FLAG_HOLD_DRAW_TASKS 0x80000000
 

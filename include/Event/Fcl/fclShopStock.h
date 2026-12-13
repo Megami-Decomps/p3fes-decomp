@@ -38,7 +38,7 @@ typedef char FclShopAvailabilitySize[(sizeof(FclShopAvailability) == 8) ? 1 : -1
 /* Entry shared by the catalogue and stock-list builders (0x08 bytes). */
 typedef struct FclShopListEntry {
     s16 id;
-    s16 pricePercent;
+    s16 pricePercent; /* Read by the stock-list builder only (fclShopAddStockRowItems: price = base price * pricePercent / 100, or the stock row's default percent when this is not positive); the catalogue builder (fclShopAddEntryListItems) ignores it and keeps the item's base price */
     s8 requiresFlag;
     s8 flags;
     s8 limit;

@@ -58,7 +58,7 @@ typedef enum FldEventType
     FLDEVENT_TYPE_BATTLE_RELOAD_WAIT = 17,   // waits for the hit table, the field script, the battle-effect tasks, the enemy models and the scene, then creates the party panel
     FLDEVENT_TYPE_BATTLE_RESTORE = 18,       // `case 18: case 19:` share one body: recreates the player pad and trans-wall tasks, starts the BGM and the dungeon effect, fades in
     FLDEVENT_TYPE_BATTLE_RESTORE_2 = 19,
-    FLDEVENT_TYPE_BATTLE_FADE_IN = 20,       // waits for the fade, sets FldEvent.unk_f8 = 150 (the post-battle resume timer)
+    FLDEVENT_TYPE_BATTLE_FADE_IN = 20,       // waits for the fade, sets FldEvent.resumeTimer = 150 (the post-battle resume timer)
     FLDEVENT_TYPE_NPC_INTERACT = 0x15,
     FLDEVENT_TYPE_CAMP_OPEN = 23,            // high: waits for the unit fades, releases the units' scene resources, creates the camp task (h_campCreateTask)
     FLDEVENT_TYPE_CAMP_RUNNING = 24,         // high: waits for the camp task; a portal item (FLG_CAMP_PORTAL_ITEM_USED) runs script procedure 3 -> 0x1c, else reloads the hero's model if the weapon or outfit changed

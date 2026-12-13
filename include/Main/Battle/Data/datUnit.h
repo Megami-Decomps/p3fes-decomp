@@ -95,7 +95,8 @@ typedef struct DatCalcSlotEntry
 } DatCalcSlotEntry;
 
 // 0x3e bytes. One record of the enemy data table at 0x007ce410: the initial stats of an enemy unit, its analyze flags, spoils and
-// attack skill (datUnit.c copies the stats into the unit, datCalc.c reads the rest). One type for every user of the table.
+// attack skill. datUnitInit copies only level, HP and SP (and the flag bits) into the DatUnit, which has no stat fields: stats[5], skills[8] and
+// the rest stay in this table and datCalc.c reads them by unit id (datCalcGetNaturalStat reads stats[], datCalcGetUnitSkills the skills). One type for every user of the table.
 typedef struct BtlEnemyData
 {
     u16 flags;         // 0x00. See BtlEnemyFlag
@@ -108,9 +109,9 @@ typedef struct BtlEnemyData
     u16 skills[8];     // 0x0e
     u16 analyzeFlags;  // 0x1e
     u16 exp;           // 0x20
-    DatCalcSlotEntry entries[4]; // 0x22. Spoils: reward persona/card id, weight (datCalcRollEnemySpoils picks one by weight)
+    DatCalcSlotEntry entries[4]; // 0x22. Spoils: item id (an ordinary item, or a key item from 5000 up), weight (datCalcRollEnemySpoils picks one by weight). Item drops, not Persona or Shuffle Time card rolls: btlTargetAddEnemyRewards stores the winner as result.rewards[].dropItemId and brRootAddRewardItems hands it to the item inventory (key items through datAddKeyItem). The Coin payments are a separate table (sflRewardGetCoinRows)
     u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: datCalcRollEnemySpoils only rolls it when this flag is set (datGetFlag)
-    u16 specialSpoilId; // 0x34. The special spoil: a reward persona/card id (datCalcRollEnemySpoils returns it, btlEfficacy stores it as result.rewards[].personaId), 0 for none
+    u16 specialSpoilId; // 0x34. The special spoil: an item id (datCalcRollEnemySpoils returns it, btlTargetAddEnemyRewards stores it as result.rewards[].dropItemId), 0 for none
     u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)
     u8 unused37;         // 0x37
     u8 attackHitRate;  // 0x38. Hit rate percent of the enemy's physical attack: datCalcGetPhysicalAttackStat(unit, 1) returns it, damage term 17 uses it instead of the skill's hitRate

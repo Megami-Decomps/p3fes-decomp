@@ -1702,7 +1702,7 @@ void K_FldUnit_ShowPcModels(void)
 #pragma push
 /* measured: K_FldUnit_ArePcMarkerTasksDone 0 edit instructions with opt_loop_invariants on, 21 without (the unit base is formed once per scan) */
 #pragma opt_loop_invariants on
-/* 1 unless an active party unit still has a live task in unk_17c; finished markers are cleared. */
+/* 1 unless an active party unit still has a live task in markerTask; finished markers are cleared. */
 // Provisional name: no nonzero PC-side assignment identifies a marker
 // FUN_001d1a90
 u32 K_FldUnit_ArePcMarkerTasksDone(void)

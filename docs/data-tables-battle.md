@@ -8,11 +8,11 @@
 
 [Formula slots](#formula-slots) · [AI and scripts](data-tables-ai.md#ai-and-scripts) · [Fusion](data-tables.md#fusion)
 
-[battle.c:66](../src/Battle/battle.c#L66) defines the descriptor shape. `gBtlResDescs` is in SLUS at `0x692d40`, eight descriptors with stride `0xa8`. Two path pointers (0 Journey, 1 alternate/Answer) precede pairs of words from +8: destination slot VA, then a word sometimes equal to payload length. Stop on null destination. [battle.c:758](../src/Battle/battle.c#L758) reads **the file length word**, not that second word: from cursor q, size = LE32(q), payload = q+4, next q = align16(q+4+size); the pool advances by align16(size). Reload through [battle.c:870](../src/Battle/battle.c#L870) can invalidate earlier pointers. [battle.c:831](../src/Battle/battle.c#L831) also patches some shared records for the alternate scenario.
+[battle.c:66](../src/Battle/battle.c#L66) defines the descriptor shape. `gBtlResDescs` is in SLUS at `0x692d40`, eight descriptors with stride `0xa8`. Two path pointers (0 Journey, 1 alternate/Answer) precede pairs of words from +8: destination slot VA, then a word sometimes equal to payload length. Stop on null destination. [battle.c:760](../src/Battle/battle.c#L760) reads **the file length word**, not that second word: from cursor q, size = LE32(q), payload = q+4, next q = align16(q+4+size); the pool advances by align16(size). Reload through [battle.c:872](../src/Battle/battle.c#L872) can invalidate earlier pointers. [battle.c:833](../src/Battle/battle.c#L833) also patches some shared records for the alternate scenario.
 
-**Example.** Agi (ID 1) has signed HP power at `0x4f4 + 44×1 + 0x12 = 0x532` in both skill files (40). The pointer at `0x7ce3f8` is not the record. This is an input, not 40 damage. Only 464 active rows vs 624 attributes and names. Follow the per-hit calculation at [btlTarget.c:3309](../src/Battle/btlTarget.c#L3309).
+**Example.** Agi (ID 1) has signed HP power at `0x4f4 + 44×1 + 0x12 = 0x532` in both skill files (40). The pointer at `0x7ce3f8` is not the record. This is an input, not 40 damage. Only 464 active rows vs 624 attributes and names. Follow the per-hit calculation at [btlTarget.c:3310](../src/Battle/btlTarget.c#L3310).
 
-**Selection and display.** [btlTarget.c:3434-3441](../src/Battle/btlTarget.c#L3434) gives a nonzero explicit result message priority over a passive trigger. The [btlEffect.c:1344](../src/Battle/btlEffect.c#L1344) packet calls the display helper at [btlEffect.c:1033-1036](../src/Battle/btlEffect.c#L1033). Below `0x1000`, it selects a [MSG #4](#bank-5) archive entry (e.g. Tarukaja → `0x48`); otherwise it indexes MSG #1 with `(id - 0x1000) & 0xffff`. Digits go via [bi_main.c:719](../src/Main/Social/bi_main.c#L719).
+**Selection and display.** [btlTarget.c:3435-3442](../src/Battle/btlTarget.c#L3435) gives a nonzero explicit result message priority over a passive trigger. The [btlEffect.c:1344](../src/Battle/btlEffect.c#L1344) packet calls the display helper at [btlEffect.c:1033-1036](../src/Battle/btlEffect.c#L1033). Below `0x1000`, it selects a [MSG #4](#bank-5) archive entry (e.g. Tarukaja → `0x48`); otherwise it indexes MSG #1 with `(id - 0x1000) & 0xffff`. Digits go via [bi_main.c:719](../src/Main/Social/bi_main.c#L719).
 
 <a id="bank-1"></a>
 
@@ -46,7 +46,7 @@ Descriptor 1 at `0x692de8` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L125) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L99) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
+| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L126) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L100) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L769) |
 | #1 · 0x5174 | [`gDatEnemyAffinityRows`](../src/Main/Battle/Data/datCalc.c#L3084) `0x007ce414` | 336 × 32<br>[`DatAffinityRow *`](../src/Main/Battle/Data/datCalc.c#L3080) | [`datCalcGetUnitAffinity`](../src/Main/Battle/Data/datCalc.c#L3123) |
 | #2 · 0x7b84 | [`gDatPersonaAffinityRows`](../include/Main/Battle/Data/datPersona.h#L33) `0x007ce424` | 256 × 32<br>[`DatPersonaAffinityRow *`](../include/Main/Battle/Data/datPersona.h#L28) | [`datPersonaGetAffinity`](../src/Main/Battle/Data/datPersona.c#L147)<br>[`datPersonaGetAffinityByPcId`](../src/Main/Battle/Data/datPersona.c#L159) |
 
@@ -58,7 +58,7 @@ Descriptor 1 at `0x692de8` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L125) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L99) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L782) |
+| #0 · 0x4 | [`gBtlEnemyDataTable`](../include/Main/Battle/Data/datUnit.h#L126) `0x007ce410` | 336 × 62<br>[`BtlEnemyData *`](../include/Main/Battle/Data/datUnit.h#L100) | [`btlTargetAddEnemyRewards`](../src/Battle/btlEfficacy.c#L366)<br>[`btlEfficacyGetResultIndexOnBattleStart`](../src/Battle/btlEfficacy.c#L769) |
 | #1 · 0x5174 | [`gDatEnemyAffinityRows`](../src/Main/Battle/Data/datCalc.c#L3084) `0x007ce414` | 336 × 32<br>[`DatAffinityRow *`](../src/Main/Battle/Data/datCalc.c#L3080) | [`datCalcGetUnitAffinity`](../src/Main/Battle/Data/datCalc.c#L3123) |
 | #2 · 0x7b84 | [`gDatPersonaAffinityRows`](../include/Main/Battle/Data/datPersona.h#L33) `0x007ce424` | 256 × 32<br>[`DatPersonaAffinityRow *`](../include/Main/Battle/Data/datPersona.h#L28) | [`datPersonaGetAffinity`](../src/Main/Battle/Data/datPersona.c#L147)<br>[`datPersonaGetAffinityByPcId`](../src/Main/Battle/Data/datPersona.c#L159) |
 
@@ -169,8 +169,8 @@ Descriptor 5 at `0x693088` · shared
 | #0 · 0x4 | [`gBtlCommandRecords`](../include/Battle/btlAction.h#L288) `0x007ce400` | 464 × 28<br>[`BtlCommandRecord *`](../include/Battle/btlAction.h#L10) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L585)<br>[`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L3794) |
 | #1 · 0x32d4 | [`gBtlPartyRecords`](../include/Battle/battle.h#L521) `0x007ce404` | 336 × 76<br>[`BtlPartyRecord *`](../include/Battle/battle.h#L506) | [`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L4477)<br>[`btlCameraInitStateAnalyze`](../src/Battle/btlCamera.c#L7490) |
 | #2 · 0x96a4 | [`gBtlBossScripts`](../src/Battle/btlVoice.c#L160) `0x007ce4bc` | 22 × 1044<br>[`BtlBossScript *`](../include/Battle/battle.h#L241) | [`btlBossInitEncounter`](../src/Battle/btlVoice.c#L9387) |
-| #3 · 0xf064 | [`gBtlWeaponAttackTimings`](../include/Battle/btlAction.h#L47) `0x007ce4c4` | 8 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2970) |
-| #4 · 0xf0b4 | [`gBtlPartyAttackTimings`](../include/Battle/btlAction.h#L48) `0x007ce4c8` | 9 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2972) |
+| #3 · 0xf064 | [`gBtlWeaponAttackTimings`](../include/Battle/btlAction.h#L47) `0x007ce4c4` | 8 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L854)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2970) |
+| #4 · 0xf0b4 | [`gBtlPartyAttackTimings`](../include/Battle/btlAction.h#L48) `0x007ce4c8` | 9 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L854)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2972) |
 | #5 · 0xf104 | [`gBtlBossAnimRecords`](../src/Battle/btlBossElizabeth.c#L60) `0x007ce4c0` | 31 × 12<br>[`BtlBossAnimRecord *`](../src/Battle/btlBossElizabeth.c#L53) | [`btlBossGetAnimRecordBounds`](../src/Battle/btlBossElizabeth.c#L1773) |
 
 <a id="bank-11"></a>
@@ -181,8 +181,8 @@ Descriptor 6 at `0x693130` · shared
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2307) |
-| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2312) |
+| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L840)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2307) |
+| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L840)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2312) |
 | #2 · 0x14d4 | [`gBtlEnemyActorRecordTable`](../include/Battle/btlActorRecord.h#L55) `0x007ce418` | 336 × 232<br>[`const BtlEnemyActorRecord *`](../include/Battle/btlActorRecord.h#L30) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L572)<br>[`btlActionUsesRangedAttack`](../src/Battle/btlAction.c#L630) |
 | #3 · 0x14564 | [`gBtlPersonaActorRecords`](../include/Battle/btlUnit.h#L424) `0x007ce42c` | 256 × 88<br>[`BtlCharRecord *`](../include/Battle/btlUnit.h#L413) | [`btlBossActionIsStationary`](../src/Battle/btlBossElizabeth.c#L2673)<br>[`btlCameraAllowsSkillSideView`](../src/Battle/btlCamera.c#L250) |
 
@@ -196,14 +196,14 @@ Descriptor 7 at `0x6931d8` · Journey
 |---|---|---|---|
 | AICALC #0 · 0x4 | [`gDatScriptLevelDiffScale`](../src/Main/Battle/Data/datScript.c#L32) `0x007ce46c` | 126 × 4<br>`f32 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L268) |
 | AICALC #1 · 0x204 | [`gDatScriptDamageStepScale`](../src/Main/Battle/Data/datScript.c#L33) `0x007ce470` | 13 × 4<br>`f32 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L293) |
-| AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L785) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
+| AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L787) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
 | AICALC #3 · 0x284 | [`gDatScriptTierPower10`](../src/Main/Battle/Data/datScript.c#L34) `0x007ce478` | 10 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L303) |
 | AICALC #4 · 0x2a4 | [`gDatScriptTierPower21`](../src/Main/Battle/Data/datScript.c#L35) `0x007ce47c` | 20 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L313) |
 | AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1038) |
 | AICALC #6 · 0x2e4 | [`gBtlShuffleChances`](../src/Battle/btlTarget.c#L48) `0x007ce488` | 15 × 1<br>`u8 *` | [`btlTargetRollShuffleTime`](../src/Battle/btlTarget.c#L2376) |
 | AICALC #7 · 0x304 | [`gDatWeaponAttackVariants`](../src/Main/Battle/Data/datCalc.c#L51) `0x007ce48c` | 32 × 1<br>`u8 *` | [`datCalcGetWeaponAttackVariant`](../src/Main/Battle/Data/datCalc.c#L4148) |
-| AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3238) |
-| AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L653) |
+| AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3239) |
+| AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L655) |
 | AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1609) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2079) |
 | AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1610) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2088) |
 | AICALC #12 · 0x424 | [`gBrExpRateByLevelDiff`](../src/Main/Battle/Result/br_data.c#L48) `0x007ce49c` | 21 × 4<br>`const f32 *` | [`brDataAdjustExperience`](../src/Main/Battle/Result/br_data.c#L574)<br>[`brDataAdjustPersonaExperience`](../src/Main/Battle/Result/br_data.c#L610) |
@@ -223,14 +223,14 @@ Descriptor 7 at `0x6931d8` · Answer
 |---|---|---|---|
 | AICALC #0 · 0x4 | [`gDatScriptLevelDiffScale`](../src/Main/Battle/Data/datScript.c#L32) `0x007ce46c` | 126 × 4<br>`f32 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L268) |
 | AICALC #1 · 0x204 | [`gDatScriptDamageStepScale`](../src/Main/Battle/Data/datScript.c#L33) `0x007ce470` | 13 × 4<br>`f32 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L293) |
-| AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L785) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
+| AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L787) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
 | AICALC #3 · 0x284 | [`gDatScriptTierPower10`](../src/Main/Battle/Data/datScript.c#L34) `0x007ce478` | 10 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L303) |
 | AICALC #4 · 0x2a4 | [`gDatScriptTierPower21`](../src/Main/Battle/Data/datScript.c#L35) `0x007ce47c` | 20 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L313) |
 | AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1038) |
 | AICALC #6 · 0x2e4 | [`gBtlShuffleChances`](../src/Battle/btlTarget.c#L48) `0x007ce488` | 15 × 1<br>`u8 *` | [`btlTargetRollShuffleTime`](../src/Battle/btlTarget.c#L2376) |
 | AICALC #7 · 0x304 | [`gDatWeaponAttackVariants`](../src/Main/Battle/Data/datCalc.c#L51) `0x007ce48c` | 32 × 1<br>`u8 *` | [`datCalcGetWeaponAttackVariant`](../src/Main/Battle/Data/datCalc.c#L4148) |
-| AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3238) |
-| AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L653) |
+| AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3239) |
+| AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L655) |
 | AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1609) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2079) |
 | AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1610) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2088) |
 | AICALC #12 · 0x424 | [`gBrExpRateByLevelDiff`](../src/Main/Battle/Result/br_data.c#L48) `0x007ce49c` | 21 × 4<br>`const f32 *` | [`brDataAdjustExperience`](../src/Main/Battle/Result/br_data.c#L574)<br>[`brDataAdjustPersonaExperience`](../src/Main/Battle/Result/br_data.c#L610) |

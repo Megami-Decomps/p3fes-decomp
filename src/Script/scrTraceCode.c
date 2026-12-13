@@ -1016,14 +1016,14 @@ char* scrGetStrPara(s32 paramIdx)
     }
 }
 
-// FUN_0035f060. Set 'retType' of the current script to int and set 'iVal' to 'retVal'
+// FUN_0035f060. Store retVal as an int in the current script's return slot (stackTypes[SCR_STACK_RET] = INTEGER, stackValues[SCR_STACK_RET].iVal; slot 27, include/Script/scr.h), which the CALL / command handler's own C return value does not touch
 void scrSetIntReturnVal(s32 retVal)
 {
     sCurrScript->stackTypes[SCR_STACK_RET] = SCR_STACK_TYPE_INTEGER;
     sCurrScript->stackValues[SCR_STACK_RET].iVal = retVal;
 }
 
-// FUN_0035f080. Set 'retType' of the current script to float and set 'fVal' to 'retVal'
+// FUN_0035f080. Store retVal as a float in the current script's return slot (stackTypes[SCR_STACK_RET] = FLOAT, stackValues[SCR_STACK_RET].fVal; slot 27)
 void scrSetFloatReturnVal(f32 retVal)
 {
     sCurrScript->stackTypes[SCR_STACK_RET] = SCR_STACK_TYPE_FLOAT;

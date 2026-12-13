@@ -38,7 +38,7 @@ typedef struct CampPersonaTextureControlWork
     u32 state;                 // 0x00: asynchronous archive state
     u32 resourceId;            // 0x04: persona texture id
     HCdvd* cdvd;               // 0x08
-    struct RwTexture* texture; // 0x0c: texture taken from parsedTexture
+    struct RwTexture* texture; // 0x0c: texture taken from textureRequest
     void* textureRequest;       // 0x10
     char path[256];            // 0x14
 } CampPersonaTextureControlWork;

@@ -24,7 +24,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'config' / 'data_tables'
 ROWS = {'data-tables.md': 53, 'data-tables-ai.md': 574, 'data-tables-battle.md': 124,
-        'data-tables-data.md': 149, 'data-tables-executable.md': 388}
+        'data-tables-data.md': 149, 'data-tables-executable.md': 390}
 LINK = re.compile(r'\[(`[^`\n]+`|[^\[\]\n]+)\]\(([^)\n]+)\)')
 SOURCE = re.compile(r'\.\./((?:src|include)/(?:\w+/)*[\w.-]+\.[ch])#(.+)')
 MARKER = re.compile(r'^\s*//\s*FUN_([0-9a-fA-F]{8})\b')

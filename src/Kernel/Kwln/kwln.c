@@ -492,6 +492,8 @@ void kwlnInitGameData()
 
     brfInitPartyMemberEquipment();
     brDataGiveHeroPersonaStartExp();
+    /* A new game starts with no companion. When seeding a party, fill only slots 0..2 with companions (never the hero) and leave slot 3 empty:
+     * btlScrCmd_CALL_BATTLE puts the hero at partyUnits[0] and writes slot i to partyUnits[i + 1], so a populated slot 3 lands past partyUnits[4]. */
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);

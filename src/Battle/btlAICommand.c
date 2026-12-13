@@ -1474,7 +1474,7 @@ s32 btlAICommandPickAttackSkill(BtlAction* action, BtlAction* target, s32 mode, 
 
 /* Chooses a recovery skill for the target: Recarm/Samarecarm if the target is dead,
  * Dia/Media/Diarama/Mediarama/Diarahan/Mediarahan/Salvation (via btlAICommandPickSkillClosestToFullHeal) if its HP is
- * at most 60 percent or below maximum, Patra/Me Patra if it has distress/dizzy/fear; otherwise a random candidate; -1
+ * at most 60 percent or below maximum, Patra/Me Patra if it has distress/panic/fear; otherwise a random candidate; -1
  * when the unit has no usable skill of that kind. */
 // FUN_002C5380
 s32 btlAICommandPickRecoverySkill(BtlAction* action, BtlAction* target, s32 element, s32 flag)

@@ -657,8 +657,8 @@ void sflRootBuildCardList(KwlnTask* task)
 #pragma pop
 
 /* Store the card setup parameters of the battle in the Shuffle Time work.
- * Copy level, enemyLevel and requestCode, not killCount or flags. Choose the variant by requestCode;
- * only code 0x1d5 also checks the hero stock for Pixie. */
+ * Copy level, enemyLevel and encountId, not killCount or flags. Choose the variant by encountId;
+ * only encounter 0x1d5 also checks the hero stock for Pixie. */
 // FUN_001f4650
 void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
 {
@@ -695,7 +695,7 @@ void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params)
     }
 }
 
-/* Open the message window for the card the player picked: a Persona card (message 2 and a sound when sflCard002561c0,
+/* Open the message window for the card the player picked: a Persona card (message 2 and a sound when sflCardIsLevelLocked,
  * else the persona name and message 3 when the hero already owns it, 1 for a new one), a Suit card (message 0 with
  * the suit's name), a Blank card (message 4 and a sound); sets flag 0x40 and state 0x11. */
 // FUN_001f4750

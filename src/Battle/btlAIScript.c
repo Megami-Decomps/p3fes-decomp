@@ -2508,7 +2508,7 @@ u32 btlAICommandOppSideIdQueryMyMp(void)
 #pragma push
 /* Removing this loses btlAICommandOppSideIdQueryMyLvO (MATCH nd0 -> MISMATCH nd158) - measured W161. */
 #pragma opt_rebuildconditionals off
-/* Script command: tests the retail AI condition MYLVO (gBtlAiConditionTable[BTLAI_COND_MYLVO]) on the living unit of
+/* Script command: tests the retail AI condition MYLV_O (gBtlAiConditionTable[BTLAI_COND_MYLV_O]) on the living unit of
  * character id param0 on the OPPOSING side of the acting unit, with param1 as the condition argument, and returns the
  * result with scrSetIntReturnVal. */
 // FUN_002CA6A0

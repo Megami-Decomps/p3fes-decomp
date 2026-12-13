@@ -2135,8 +2135,10 @@ u32 K_Cmd_START_TIME_LIMIT_CHECK()
     return true;
 }
 
-/* Script command (blocking): after the time limit ran out, shows the 90-frame time-up phase, flags the hero as dead
- * and starts the game-over script; returns 1 at once when the limit was not reached. */
+/* Script command (blocking): when K_Cmd_START_TIME_LIMIT_CHECK found the clock at zero (stage 1), retries for 90 frames, each frame
+ * stopping the clock and setting FLG_SUPPRESS_DATE_HUD (it only slides the date HUD off screen; it does not flag the hero dead), then
+ * waits for the fade, starts the shared death script (FLDSCR_DIED_IN_TARTAROS) and sets VM result 2; with the limit not reached it sets
+ * result 1 at once. Changing the HUD flag does not change the response: a different timeout response must redirect the script before this launch. */
 // FUN_001c5d80
 u32 K_Cmd_WAIT_TIME_LIMIT_GAME_OVER()
 {

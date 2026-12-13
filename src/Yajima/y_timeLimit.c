@@ -584,7 +584,7 @@ void Y_TimeLimit_DrawClock(void)
 #pragma pop
 #pragma opt_propagation reset
 /* Count the clock down (one second per 30 frames), rebuild its digits and draw the pulsing second marker. While
- * frozen == 0 and seconds != 0: pulsePhase = frames since stopTime; draws the pulsing marker of the current of the
+ * frozen == 0 and seconds != 0: pulsePhase = frames since lastTickFrame (the frame of the last whole-second tick); draws the pulsing marker of the current of the
  * nine gYTimerPulseCells (alpha 255 - 255 sin(pi/30 * phase)). */
 // FUN_0045ACE0
 void Y_TimeLimit_UpdateCountdown(void)

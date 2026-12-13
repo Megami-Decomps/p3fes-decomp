@@ -144,7 +144,7 @@ typedef struct DatGlobal
     u32 flags[FLG_ARR_SIZE];        // 0083a21c. See g_flags.h.
     s32 auxData[128];               // 0083a4dc
     s32 heroMoney;                  // 0083a6dc
-    s16 partyIds[4];                // 0083a6e0
+    s16 partyIds[4];                // 0083a6e0. Companions only, in slots 0..2 (the hero is never stored here; 0 = empty). Keep slot 3 empty: it has no consumer. btlScrCmd_CALL_BATTLE scans all four ids into startInfo.partyUnits[i + 1], so a nonzero partyIds[3] would write partyUnits[4], one past the array (the slot of enmUnits), and the field spawn (K_FldUnit) and the battle panels read only three
     u32 totalBtl;                   // 0083a6e8
     u32 savedFldMajorId;            // 0083a6ec
     u32 savedFldMinorId;            // 0083a6f0

@@ -56,7 +56,7 @@ void bppMainShowForAnalyze(void);
 void bppMainHideForAction(void);
 void bppMainShowForAction(void);
 
-/* bpp_main's work: sfl_res.c's init stores it, bpp_main.c's functions work on it */
+/* bpp_main's work: bppMainInit (bpp_main.c) stores it when bp_root.c's init calls it, and the other bpp_main.c functions work on it */
 extern BppMainWork* gBppMainWork;                // 007ce2f4
 
 #endif

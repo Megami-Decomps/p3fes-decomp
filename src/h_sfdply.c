@@ -183,7 +183,7 @@ typedef struct HSfdMovieDef
     s32 maxWidth;           // 0x0C
     s32 maxHeight;          // 0x10
     s32 usesLoopPlayer;     // 0x14
-    u8 unused0018[0x04]; /* authored column: 20/30/45/60 on the 10 movies P3CT002/003/004/008/010/019_01/021/029/030_02/002_00; no code reads it (H_SfdPlay_UpdateTask only reads rasterKind, path, maxWidth/Height, usesLoopPlayer, fadeEnabled, fadeStartFrame, fadeOutFrames, fadeInFrames). */
+    u8 unused0018[0x04]; /* authored column: 20/30/45/60 on the 10 movies P3CT002/003/004/008/010/019_01/021/029/030_02/002_00; no code reads it (H_SfdPlay_UpdateTask only reads rasterKind, path, maxWidth/Height, usesLoopPlayer, timedFadeOutEnabled, fadeStartFrame, fadeOutFrames, fadeInFrames). */
     s32 timedFadeOutEnabled;        // 0x1C. Enables the timed fade-out (starts at fadeStartFrame), sets the starting vertex alpha and captures fadeOutFrames; the fade-in (fadeInFrames) applies independently, so this is not an all-fades switch
     s16 fadeStartFrame;     // 0x20. Frame at which the fade-out starts
     s16 fadeOutFrames;      // 0x22

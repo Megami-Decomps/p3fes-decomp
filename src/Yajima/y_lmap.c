@@ -329,7 +329,7 @@ void Y_Misc_DestroyLmapProcTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
-/* Create the 'y_lmap proc' task (priority 0x106f), clearing and filling gp0xffffb9b4 with it. Stores the start
+/* Create the 'y_lmap proc' task (priority 0x106f), clearing and filling gYLmapProcTask with it. Stores the start
  * location and four byte arguments from script command 119 in YLmapProcWork. */
 // FUN_00421DE0
 KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
@@ -1030,7 +1030,7 @@ s32 Y_Misc_IsLMapMenuReady(KwlnTask* task)
 #pragma push
 #pragma opt_loop_invariants on
 /* Choose a place in the lmap menu by place id without input. Finds the entry whose slotId == the place id, sets
- * selected to it, clears the entry values, state = 6 (as if Cross was pressed) and gYScrCmdState->unk_07 = 1. */
+ * selected to it, clears the entry values, state = 6 (as if Cross was pressed) and gYScrCmdState->unused0007 = 1. */
 // FUN_00423C10
 void Y_Misc_SelectLMapMenuPlace(KwlnTask* task, s8 slotId)
 {

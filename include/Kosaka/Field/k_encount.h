@@ -115,11 +115,11 @@ typedef char EncountTableSizeCheck[(sizeof(EncountTable) == 0x7c) ? 1 : -1];
 // The three slots of the running encounter tasks (k_battle.c creates them, k_encount.c clears its own on destroy).
 extern KwlnTask* gFldEncounterTasks[3];     // 00875a40
 
-// The four tables the encounter data blob provides; the loader is outside the recovered code.
+// The four tables the encounter data blob provides after the battle encounter table gEncountTbl (#0): btlLoadResourceDesc (battle.c) loads descriptor 4 of gBtlResDescs (BATTLE/ENCOUNT.TBL, ENCOUNT_F.TBL in the Answer; docs/data-tables-battle.md) and copies each blob into the battle resource pool, storing its address in these pointers (#1 areas, #2 maps, #3 group tables, #4 groups).
 extern EncountTable* gFldEncountGroupTables;    // 007ce4ac. Indexed by an area record's groupId
 extern EncounterAreaData* gFldEncountAreas;     // 007ce4b0. Indexed by area id
 extern EncounterMapData* gFldEncountMaps;       // 007ce4b4. 0xc8 bytes per map
-extern EncounterGroup* gFldEncountGroups;       // 007ce4b8. Indexed by an area record's unk_06
+extern EncounterGroup* gFldEncountGroups;       // 007ce4b8. Indexed by an area record's objectGroupId
 
 u32 K_Encount_GetFloorEnemyCount(u16 mapId, u16 flag, u16 areaId);
 u32 K_Encount_GetFloorEnemyMinCount(u16 mapId, u16 flag, u16 areaId);

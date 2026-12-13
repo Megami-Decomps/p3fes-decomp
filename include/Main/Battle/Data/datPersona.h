@@ -9,7 +9,7 @@
 // 0x26e bytes (622 bytes): gDatPersonaPartyLearnTable entry (party/scenario persona)
 typedef struct DatPersonaPartyLearnTable
 {
-    u16 pcId;                           // 0x00. Party member (2..10), also the row of the experience table
+    u16 pcId;                           // 0x00. Party member (2..10). The experience curve is gDatPartyExpCurves[pcId - 2] (nine curves for pc 2..10: Mitsuru, pc 4, uses curve 2), not the row pcId (datPersonaGetExpForLevel)
     u8 unused02[0x02];                    // 0x02
     DatPersonaLearnEntry skills[0x20];  // 0x04
     u8 statGrowth[98][PERSONA_STAT_MAX]; // 0x84. Stat points gained at each level from 2 to 99

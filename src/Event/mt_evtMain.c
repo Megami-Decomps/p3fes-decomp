@@ -4551,7 +4551,7 @@ s32 evtMenuEventSelectCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
 
 
 /* Resource-selection commit of the edit pages: the selected child (shared evtMenuSelectedChild walk), the nth resource of the page's type
- * (`unk_108 + unk_110` counts across the type list, as retail does), and the chosen resource id written back into the child payload by
+ * (`listTop + cursorRow` counts across the type list, as retail does), and the chosen resource id written back into the child payload by
  * field kind. The edited-value mirrors read the stored field back (`menu->fields.i[n] = child->...`), which is what produces retail's
  * store-then-sign-extend order. */
 // FUN_00368F20

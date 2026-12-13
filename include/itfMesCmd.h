@@ -22,7 +22,7 @@ typedef struct ItfMesCmdCtx
     struct FrFontLineLayout* lineLayout; // 0x14 line list built so far
     u8* cursor;        // 0x18 read position in the text: the byte offset of the running tag (typed as a pointer, see text)
     s8 newLinePending;   // 0x1c the next glyph starts a new font line (set by every tag that ran and by a line feed)
-    s8 newPositionPending; // 0x1d the next new line takes its position from text_x / text_position
+    s8 newPositionPending; // 0x1d the next new line takes its position from the running column and row (x / y above)
     u16 revealThreshold;         // 0x1e
 } ItfMesCmdCtx;
 

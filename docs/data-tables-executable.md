@@ -12,7 +12,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 
 | Guest VA · file offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| 0x00692d40 · 0x592dc0 | [`gBtlResDescs`](../src/Battle/battle.c#L83) | 8 × 168<br>[`const BtlResDesc[]`](../src/Battle/battle.c#L72) | [`btlLoadResourceDescs`](../src/Battle/battle.c#L810) |
+| 0x00692d40 · 0x592dc0 | [`gBtlResDescs`](../src/Battle/battle.c#L83) | 8 × 168<br>[`const BtlResDesc[]`](../src/Battle/battle.c#L72) | [`btlLoadResourceDescs`](../src/Battle/battle.c#L812) |
 | 0x0069aa90 · 0x59ab10 | [`gDatFormulaTableNormal`](../include/Main/Battle/Data/datScript.h#L76) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L101) |
 | 0x0069aae0 · 0x59ab60 | [`gDatFormulaTableEasy`](../include/Main/Battle/Data/datScript.h#L77) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L91) |
 | 0x0069ab30 · 0x59abb0 | [`gDatFormulaTableHard`](../include/Main/Battle/Data/datScript.h#L78) | 17 × 4<br>`void (*[])(void)` | [`datScriptRunFormula`](../src/Main/Battle/Data/datScript.c#L96) |
@@ -56,7 +56,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007caea8 · 0x6caf28 | [`gRadToDegFactor`](../src/Kernel/Kwln/kwln.c#L80) | 1 × 4 | [`K_View_GetFov`](../src/Kosaka/k_lbox.c#L373) |
 | 0x007cae58 · 0x6caed8 | [`gPI`](../src/Kernel/Kwln/kwln.c#L81) | 1 × 4 | [`fclShopBgDrawAccessoryBeadedRing`](../src/Event/Fcl/fclDrawSprite.c#L867) |
 | 0x007cadd0 · 0x6cae50 | [`gFloat0p7`](../src/Kernel/Kwln/kwln.c#L82) | 1 × 4 | [`btlActionInitStateChangeFormation`](../src/Battle/btlAction.c#L1410) |
-| 0x007cad1c · 0x6cad9c | [`gAspectRatio`](../src/Kernel/Kwln/kwln.c#L84) | 1 × 4 | [`kwlnInitRenderer`](../src/Kernel/Kwln/kwln.c#L954) |
+| 0x007cad1c · 0x6cad9c | [`gAspectRatio`](../src/Kernel/Kwln/kwln.c#L84) | 1 × 4 | [`kwlnInitRenderer`](../src/Kernel/Kwln/kwln.c#L956) |
 | 0x005e46c0 · 0x4e4740 | [`sMemcardIconBgColor`](../src/Kernel/h_memcard.c#L61) | 4 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L704) |
 | 0x005e4700 · 0x4e4780 | [`sMemcardIconLightDir`](../src/Kernel/h_memcard.c#L68) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L705) |
 | 0x005e4730 · 0x4e47b0 | [`sMemcardIconLightColor`](../src/Kernel/h_memcard.c#L74) | 3 × 16 | [`H_Memcard_StepSave`](../src/Kernel/h_memcard.c#L706) |
@@ -71,7 +71,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cc218 · 0x6cc298 | [`sCollisionSphereColor`](../src/Kosaka/Field/k_fldFrame.c#L50) | 1 × 4 | [`K_FldFrame_UpdateCollisSphereTask`](../src/Kosaka/Field/k_fldFrame.c#L2973) |
 | 0x007cc21c · 0x6cc29c | [`sMoverDebugColor`](../src/Kosaka/Field/k_fldFrame.c#L51) | 1 × 4 | [`K_FldFrame_UpdateCollisMoverTask`](../src/Kosaka/Field/k_fldFrame.c#L3225) |
 | 0x00678f68 · 0x578fe8 | [`sFldrcUpAxis`](../src/Kosaka/Field/k_fldrc.c#L74) | 1 × 12 | [`FldRc_RotateY`](../src/Kosaka/Field/k_fldrc.c#L1947) |
-| 0x00678ab8 · 0x578b38 | [`sKSceneDrawDefaultUp`](../src/Kosaka/Field/k_sceneDraw.c#L38) | 1 × 12 | [`K_ClumpLookAtBasis`](../src/Kosaka/Field/k_sceneDraw.c#L1870) |
+| 0x00678ab8 · 0x578b38 | [`sKSceneDrawDefaultUp`](../src/Kosaka/Field/k_sceneDraw.c#L38) | 1 × 12 | [`K_CameraLookAtBasis`](../src/Kosaka/Field/k_sceneDraw.c#L1870) |
 | 0x007cc1b4 · 0x6cc234 | [`sKskWindowTint`](../src/Kosaka/Field/k_sceneDraw.c#L51) | 1 × 4 | [`K_SceneDraw_UpdateKskListBoxTask`](../src/Kosaka/Field/k_sceneDraw.c#L2536) |
 | 0x007cc148 · 0x6cc1c8 | [`sFldShadowIntcHandler`](../src/Kosaka/Field/k_shadow.c#L73) | 1 × 4 | [`FldShadow_InstallIntcHandler`](../src/Kosaka/Field/k_shadow.c#L766) |
 | 0x00683910 · 0x583990 | [`sFldUnitAxis`](../src/Kosaka/Field/k_unit.c#L61) | 1 × 12 | [`K_FldUnit_SetupPcUnits`](../src/Kosaka/Field/k_unit.c#L459) |
@@ -84,7 +84,7 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x00684330 · 0x5843b0 | [`sFldPosEditDescriptors`](../src/Kosaka/k_fldPosEdit.c#L57) | 2 × 32 | [`K_FldPosEdit_UpdateCreatePosTask`](../src/Kosaka/k_fldPosEdit.c#L77) |
 | 0x00683bb8 · 0x583c38 | [`sKFootstepDir`](../src/Kosaka/k_support.c#L102) | 1 × 12 | [`K_Footstep_Update`](../src/Kosaka/k_support.c#L376) |
 | 0x00683e10 · 0x583e90 | [`sVpadMainMenuDescriptors`](../src/Kosaka/k_vpad.c#L116) | 11 × 32 | [`K_VPad_UpdateFieldEditorTask`](../src/Kosaka/k_vpad.c#L762) |
-| 0x00684400 · 0x584480 | [`sKVpadAxis`](../src/Kosaka/k_vpad.c#L134) | 1 × 12 | [`Vpad_BuildRotatedQuad`](../src/Kosaka/k_vpad.c#L2089) |
+| 0x00684400 · 0x584480 | [`sKVpadAxis`](../src/Kosaka/k_vpad.c#L134) | 1 × 12 | [`K_BuildRotatedXzQuad`](../src/Kosaka/k_vpad.c#L2089) |
 | 0x006844e8 · 0x584568 | [`sQuadTriangleIndices`](../src/Kosaka/k_vpad.c#L154) | 6 × 2 | [`K_SceneDraw_CreateScreenQuads`](../src/Kosaka/k_vpad.c#L2575) |
 | 0x00684120 · 0x5841a0 | [`sVpadNpcCreateDescriptors`](../src/Kosaka/k_vpad.c#L1435) | 8 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1504) |
 | 0x00684220 · 0x5842a0 | [`sVpadPosCreateDescriptors`](../src/Kosaka/k_vpad.c#L1446) | 2 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1511) |
@@ -461,6 +461,8 @@ Elizabeth requests are separate from these price tiers. SLUS pointer [`gFclShopS
 |---|---|---|---|
 | 0x006850c0 · 0x585140 | [`sSflRewardEquipmentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L61) | 33 × 256 | [`sflRewardGetSwordEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1038) |
 | 0x006871c0 · 0x587240 | [`sSflRewardEquipmentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L207) | 33 × 256 | [`sflRewardGetSwordEquipmentRows`](../src/Main/Battle/Panel/baus_main.c#L1038) |
+| 0x006892c0 · 0x589340 | [`gSflRewardPaymentRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L353) | 33 × 192 | [`sflRewardGetCoinRows`](../src/Main/Battle/Panel/baus_main.c#L1043) |
+| 0x0068ab80 · 0x58ac00 | [`gSflRewardPaymentRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L354) | 33 × 192 | [`sflRewardGetCoinRows`](../src/Main/Battle/Panel/baus_main.c#L1043) |
 | 0x0068c440 · 0x58c4c0 | [`sSflRewardStatRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L355) | 33 × 24 | [`sflRewardGetWandRows`](../src/Main/Battle/Panel/baus_main.c#L1049) |
 | 0x0068c760 · 0x58c7e0 | [`sSflRewardStatRowsAnswer`](../src/Main/Battle/Panel/baus_main.c#L391) | 33 × 24 | [`sflRewardGetWandRows`](../src/Main/Battle/Panel/baus_main.c#L1049) |
 | 0x0068ca80 · 0x58cb00 | [`sSflRewardConditionRowsJourney`](../src/Main/Battle/Panel/baus_main.c#L427) | 33 × 26 | [`sflRewardGetCupConditionRows`](../src/Main/Battle/Panel/baus_main.c#L1055) |

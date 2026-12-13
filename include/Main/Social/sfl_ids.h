@@ -18,7 +18,7 @@ typedef enum SflCardType
 /* SflCardWork::state (sflCardUpdate's two switches). Each value is stored by one starter function; the names say what it starts. */
 typedef enum SflCardState
 {
-    SFL_CARD_STATE_IDLE = 0,   /* bpTexPrepareNodes sets 0 */
+    SFL_CARD_STATE_IDLE = 0,   /* sflCardPrepareNodes sets 0 */
     SFL_CARD_STATE_REVEAL = 1, /* medium: sflCardStartReturnAnim: a 12-frame half turn of the selected card */
     SFL_CARD_STATE_SKIP = 2,   /* medium: sflCardSkipShuffle */
     SFL_CARD_STATE_INTRO = 3,  /* medium: sflCardStartIntro */
