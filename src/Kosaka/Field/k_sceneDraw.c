@@ -1180,8 +1180,8 @@ void K_Scene_SetDefaultFieldLight(void)
 /* measured: K_Scene_SetFieldResVisible nd 61 -> 0 with opt_loop_invariants on (retail hoists the -3 mask and the 1 compare ahead of the model loop). */
 #pragma push
 #pragma opt_loop_invariants on
-/* Shows or hides every FLD resource (and Field.fldHidden = !visible); with updateField = 1 also every FLD model
- * resource. */
+/* Show each FLD resource if visible == 1, otherwise hide it. Each FLD sets Field.fldHidden accordingly
+ * (0 when shown, 1 when hidden). If updateField == 1, also show or hide each FLD model resource. */
 // FUN_001a0040
 void K_Scene_SetFieldResVisible(u32 visible, u32 updateField)
 {

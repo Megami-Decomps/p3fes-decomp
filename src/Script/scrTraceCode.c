@@ -1016,7 +1016,7 @@ char* scrGetStrPara(s32 paramIdx)
     }
 }
 
-// FUN_0035f060. Store retVal as an int in the current script's return slot (stackTypes[SCR_STACK_RET] = INTEGER, stackValues[SCR_STACK_RET].iVal; slot 27, include/Script/scr.h), which the CALL / command handler's own C return value does not touch
+// FUN_0035f060. Store retVal as an int in the current script's return slot (stackTypes[SCR_STACK_RET] = INTEGER, stackValues[SCR_STACK_RET].iVal; slot 27, include/Script/scr.h), separate from the COMM handler's C return value (zero yields)
 void scrSetIntReturnVal(s32 retVal)
 {
     sCurrScript->stackTypes[SCR_STACK_RET] = SCR_STACK_TYPE_INTEGER;

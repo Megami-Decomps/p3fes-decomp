@@ -505,7 +505,7 @@ void H_Snd_StopBgmFade(s16 fadeDuration)
     }
 }
 
-/* Starts the BGM id immediately through H_Snd_PlayBgm (nothing is queued); the second argument is not used. */
+/* Calls H_Snd_PlayBgm immediately (nothing is queued). Playback can be skipped; the second argument is unused. */
 // FUN_00109040
 u8 H_Snd_RequestBgm(s16 id, s16 unused)
 {

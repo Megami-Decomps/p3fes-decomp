@@ -520,7 +520,7 @@ u32 btlScrCmd_CALL_BATTLE()
 
     startInfo.partyUnits[0] = datUnitCreatePc(PC_HERO);
     /* Hazard: this scans all four stored party ids (g_data.h partyIds[4]) but partyUnits holds the hero plus three companions: a nonzero
-     * id in slot 3 is written to partyUnits[4], one past the array (it aliases enmUnits, assigned below). Retail only ever fills slots 0..2. */
+     * id in slot 3 would write a unit pointer to partyUnits[4], one past the array at the offset of enmUnits (assigned below). */
     for (i = 0; i < 4; i++)
     {
         currPcId = datGetPartyId(i);

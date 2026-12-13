@@ -242,7 +242,8 @@ here, all fixed without a byte changing:
 
 - a field at the wrong offset: `h_snd` wrote `startMode` (`+0x0E`) where retail writes `requestType`
   (`+0x14`), and `previousId` (`+0x0A`) where retail writes `priorRawBgmId` (`+0x130`); `h_sndcom`'s
-  `func_0010d950` freed `sourceData` (`+0x3C`) where retail frees `input` (`+0x1C`). In `fndiff.py` the
+  `H_SndCom_ReleaseBankSlot` (`0x0010d950`) used to free the field at `+0x3C` (now `sqSource`)
+  where retail frees `hdAddress` (`+0x1C`). In `fndiff.py` the
   retail word's offset minus the object's is constant over one static; the reference that breaks it names
   the field;
 - the wrong static: `h_sfdply`'s init call passed the decode slot array where retail passes the cue table;

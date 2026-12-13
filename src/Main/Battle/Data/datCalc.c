@@ -5173,12 +5173,12 @@ u32 datCalcGetEnemyExperience(DatUnit* unit)
 
 /* W323 measured: opt_loop_invariants on nd407 -> 404, object 716/736; reset nd407. */
 #pragma opt_loop_invariants on
-// One slot entry of the 0x3e-byte record: a skill id and its selection weight.
-
-
-/* Roll the item drop (an item id, key items from 5000 up) of a defeated enemy; not a Persona or card roll.
- * Asserts the unit is an enemy, rolls the weighted spoils table (DatCalcSlotEntry) with datCalcRand and the special
- * spoil with its flag. */
+/* Roll a defeated enemy's item drop (0 for none), not a Persona or card.
+ * Try the special spoil first if its flag is set; on success, set *outFlag to 1 if supplied.
+ * If no special spoil was selected, roll against the combined weight of the eligible entries,
+ * then pick by weight (each DatCalcSlotEntry holds an item ID and weight).
+ * The weighted roll checks a flag for IDs >= 5000. That threshold isn't the inventory test:
+ * datIsKeyItemId accepts only IDs 5000..5127. */
 // FUN_0030bde0
 u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag)
 {

@@ -493,7 +493,7 @@ void kwlnInitGameData()
     brfInitPartyMemberEquipment();
     brDataGiveHeroPersonaStartExp();
     /* A new game starts with no companion. When seeding a party, fill only slots 0..2 with companions (never the hero) and leave slot 3 empty:
-     * btlScrCmd_CALL_BATTLE puts the hero at partyUnits[0] and writes slot i to partyUnits[i + 1], so a populated slot 3 lands past partyUnits[4]. */
+     * btlScrCmd_CALL_BATTLE puts the hero at partyUnits[0] and writes nonempty slot i to partyUnits[i + 1]. Slot 3 would write at index 4, one past the array. */
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);
@@ -687,7 +687,7 @@ void kwlnResetGameDataForNewCycle(void)
     datSetPartyId(0, 0);
     datSetPartyId(1, 0);
     datSetPartyId(2, 0);
-    datSetPartyId(3, 0);
+    datSetPartyId(3, 0); /* Keep empty: btlScrCmd_CALL_BATTLE has room for only three companions after the hero. */
     datResetTotalBtl();
     datClearCharIdBits();
     datInitShufflePickCounter();

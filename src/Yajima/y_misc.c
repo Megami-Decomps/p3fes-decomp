@@ -2602,8 +2602,8 @@ static const RwV3d sSmapEnemyArrowAxis = { 0.0f, 1.0f, 0.0f };
 /* measured: Y_Misc_UpdateSmapFloorTilePositions edit instructions 1 -> 0 with opt_loop_invariants on (hoists the projection out of the tile loop). The centre is initialised
  * from the call (call temporary, then copy), which keeps the snapshot without the propagation / constant-pull pragmas an earlier form needed. */
 #pragma opt_loop_invariants on
-/* Scroll the fixed-floor map sprites so the hero's position stays at the centre of the map window. Rotates (hero
- * or fixed position - focusPosition) by the floor entry's cursorRotation. */
+/* Centre the fixed-floor map on the hero or the fixed position. Rotate (focusPosition - center) by the
+ * floor entry's cursorRotation, then subtract the rotated delta from focusPosition in X and Z. */
 // FUN_0042ADB0
 void Y_Misc_UpdateSmapFloorTilePositions(KwlnTask *task)
 {
@@ -2832,7 +2832,7 @@ void Y_Misc_CreateSmapFloorTileSprites(KwlnTask *task)
 #pragma opt_loop_invariants on
 /* Create the hero cursor of the fixed-floor mini map and place the section sprites. Creates the hero's cursor
  * (Y_StParts_CreateSmapSymbolDirpTask 32x32), gives it the floor selection and the cursorRotation (Y_StParts_SetIconFloorSelection /
- * Y_StParts_SetIconRotation), zeroes focusPosition. */
+ * Y_StParts_SetIconRotation), then zeroes only focusPosition.x and focusPosition.z. */
 // FUN_0042BC10
 void Y_Misc_CreateSmapFloorCursor(KwlnTask *task)
 {
@@ -5234,7 +5234,7 @@ void Y_Misc_SetFollowersCombatOrder(s8 combatOrder)
     gYFollowerCombatOrder = combatOrder;
 }
 #pragma pop
-/* The party unit's state byte: followerModeOrEnemyIndex for a party unit, enemyMode for an enemy, else 0. Retail has it as a standalone function (Y_Misc_GetUnitThinkMode) and expanded into Y_Misc_FindPoisonedMemberNear and Y_Misc_FindBestStatusCureMember. */
+/* The unit's think mode: followerModeOrEnemyIndex for a party unit, enemyMode for an enemy, else 0. Retail has it as a standalone function (Y_Misc_GetUnitThinkMode) and expanded into Y_Misc_FindPoisonedMemberNear and Y_Misc_FindBestStatusCureMember. */
 static inline s8 Y_UnitRowMode(FldUnit *row)
 {
     s8 result;
@@ -6187,8 +6187,8 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
         work->exploreState = 1;
     case 1:
         /* Retail has this loop: `beqz $v0, .-87` at 0x00438a18 goes back to 0x004388bc, the head of this body, testing
-         * exploreDirection.  It never repeats: the only way to reach the test with exploreDirection still 0 is through the block below,
-         * which breaks or leaves for the case 5 tail.  Without the loop the function is one word short (7 edit
+         * exploreDirection. The loop never repeats: a zero direction breaks or leaves for the case 5 tail before
+         * reaching the loop test. Without the loop the function is one word short (7 edit
          * instructions, the missing back edge); earlier lanes recorded that as the floor. */
         do {
             if (work->phase == Y_EXPLORE_LEFT_HAND) {
@@ -6417,9 +6417,9 @@ waitDone:
     }
 }
 #pragma pop
-/* Explore order: when the follower has not yet seen one (chestSighted != 1), looks for the nearest field object within the sight distance that is not
- * yet triggered (the treasure chests) and, when the follower has a model and resource and the object is inside its line of sight (sightFov /
- * sightDist), sets chestSighted = 1 and explore state 6 (walk to it). */
+/* If chestSighted != 1, take the first active object within sightDist in the follower's grid cell.
+ * Reject it if triggered == 1; do not try another. With genusBase and resrc present, a successful
+ * line-of-sight test sets chestSighted = 1 and exploreState = 6. */
 // FUN_00439400
 void Y_Misc_CheckFollowerChestSight(char slot)
 {
@@ -7284,9 +7284,9 @@ short Y_Misc_ChooseFollowerReviveSkill(char slotA, char slotB)
 }
 
 #pragma pop
-/* Walk a follower to a defeated member and revive it. Runs while reviveApproachActive == 1: walks to a point 200
- * units from the defeated member targetSlot (move point at speed 25.6), then calls Y_StParts_FollowerReviveMember
- * (cast the revive skill), goes back to mode 2 or 1 by gYFollowersDispersed; reviveApproachStep steps 0, 1, 2. */
+/* While reviveApproachActive == 1, queue a move point 200 units from the defeated member in targetSlot
+ * at speed 25.6. Once the path is empty, ask Y_StParts_FollowerReviveMember to attempt the revive,
+ * then select explore or follow mode according to gYFollowersDispersed. */
 // FUN_0043BF50
 void Y_Misc_UpdateFollowerReviveApproach(KwlnTask *task)
 {

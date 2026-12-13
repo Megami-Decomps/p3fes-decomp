@@ -295,7 +295,7 @@ typedef struct YPathPoint {
 
 /* Work of a unit control task (FldUnit.thinkTask is its KwlnTask): the enemy task. */
 typedef struct YUnitWork {
-    Y_UNIT_WORK_FIELDS(u8 pad_0008;                  /* 0x0008 the enemy task keeps a byte state here (YUnitCtlWork.chaseTimer) */ u8 pad_0009[3];)
+    Y_UNIT_WORK_FIELDS(u8 pad_0008;                  /* 0x0008 YUnitCtlWork.chaseTimer counts down the chase delay at this offset in the enemy task */ u8 pad_0009[3];)
 } YUnitWork;
 typedef char YUnitWorkSizeCheck[(sizeof(YUnitWork) == 0x1264) ? 1 : -1];
 
@@ -860,9 +860,9 @@ typedef struct YUnitCtlWork {
     char state;             /* 0x00 */
     char unitIndex;         /* 0x01 */
     char mode;              /* 0x02 YEneMode; Y_StParts_SetEneMode writes it, saved as FldUnitSavedState.mode (the enemy kind is FldUnit.enemyKind). */
-    char chaseState;            /* 0x03 Sub-state of the pursuit mode 3 (0 to 0x18; Y_StParts_UpdateEnePursuitMode): 2 to 6 and 7 to 11 are the two copies of the chase steps (Y_StParts_UpdateEneDirectChase / Y_StParts_UpdateEneChaseStatesAlt), 0x13 to 0x16 the route chase; Y_StParts_SetEneMode clears it (YUnitWork.pad_0003 is the same byte) */
-    char wanderState;           /* 0x04 Sub-state of the wander mode 4 (Y_StParts_UpdateEneWanderMode and its open field twin); Y_StParts_SetEneMode clears it (YUnitWork.unitSlot is the same byte) */
-    char engageState;           /* 0x05 Sub-state of the engage mode 5 (Y_StParts_UpdateEneEngageMode); Y_StParts_SetEneMode clears it, Y_StParts_RequestEneEngageFollower sets it to 2 (YUnitWork.pad_0005 is the same byte) */
+    char chaseState;            /* 0x03 Pursuit mode 3. Y_StParts_UpdateEnePursuitMode dispatches 2..6 to Y_StParts_UpdateEneDirectChase and 7..11 to Y_StParts_UpdateEneChaseStatesAlt; 19..22 follow the target route and 25 waits for a return to wander. Y_StParts_SetEneMode clears this byte (same offset as YUnitWork.pad_0003) */
+    char wanderState;           /* 0x04 Sub-state of the wander mode 4 (Y_StParts_UpdateEneWanderMode and its open field twin); Y_StParts_SetEneMode clears it (same offset as YUnitWork.unitSlot in the follower task) */
+    char engageState;           /* 0x05 Sub-state of the engage mode 5 (Y_StParts_UpdateEneEngageMode); Y_StParts_SetEneMode clears it, Y_StParts_RequestEneEngageFollower sets it to 2 (same offset as YUnitWork.pad_0005) */
     u8 pad_06;
     char alertTimer;            /* 0x07 */
     char chaseTimer;            /* 0x08 */

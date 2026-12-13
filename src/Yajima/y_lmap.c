@@ -329,8 +329,8 @@ void Y_Misc_DestroyLmapProcTask(KwlnTask* task)
     RwFree(task->workData);
 }
 
-/* Create the 'y_lmap proc' task (priority 0x106f), clearing and filling gYLmapProcTask with it. Stores the start
- * location and four byte arguments from script command 119 in YLmapProcWork. */
+/* Create the 'y_lmap proc' task (base priority 0x106f) in gYLmapProcTask. Y_Misc_SeqCallMap passes the location
+ * and four more sequence bytes. COMM 119 (Y_Misc_ScrCmd_CALL_LMAP) initializes only the location. */
 // FUN_00421DE0
 KwlnTask* Y_Misc_CreateLmapProcTask(s8 location, s8 param0, s8 param1, s8 param2, s8 param3)
 {

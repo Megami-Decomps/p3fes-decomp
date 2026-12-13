@@ -1371,7 +1371,7 @@ static inline void K_FldEvent_SwingHitLine(FldEvent* work, const RwMatrix* swing
 /* Field event task: the state machine behind walking around a field (idle checks, field hits, object/npc scripts, the
  * attack swing, the battle start and the return to the field, the camp menu and the time limit). 'work->eventType' is the
  * state; every state ends by falling out of the switch to the prompt marker update. Retail expands K_FldEvent_FindObjectWithinDist (the
- * nearest collision object around the hero) in place, see the pragmas on that function. */
+ * first active object in range in the hero's cell) in place, see the pragmas on that function. */
 /* measured: K_FldEvent_UpdateFldEventTask edits 899 -> 472 with opt_loop_invariants on (retail hoists the grid-cell terms
  * of the expanded object search and the table offsets out of the loops); opt_lifetimes on 86 -> 56 together with one counter for
  * both required-flag loops (retail colours the second loop's live range after the hoisted table offset). */

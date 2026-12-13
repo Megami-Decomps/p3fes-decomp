@@ -11,7 +11,7 @@ the old -> new transition of its own object in the same area.*
 [Provisional constants](provisional-enums.md): `enum_provisional` counts written uses, including macro bodies, stores, 0/1 and composite masks, not comments, strings or repeated expansions. `enum_provisional_defs` counts declarations. Neither has a measured hours rate. A new use needs a literal converted to that constant in that file; a new definition needs a conversion to that name. Run `python tools/readability.py --update` before committing (or give `--enum-base REF` for the before tree). Promotion lowers both counts. `python tools/provisional.py enums --check` detects stale use locations; regenerate with `python tools/provisional.py enums`.
 
 The decomp must be completely readable before a mod API is built on it: matching bytes is half of the goal, and this is the other half,
-measured. Scope: 188 first-party source units (357,739 non-blank lines of C in `src/` plus 220 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
+measured. Scope: 188 first-party source units (357,741 non-blank lines of C in `src/` plus 220 first-party headers); the vendor trees (RenderWare, CRI, SCE, libc) are not part of the goal and are reported apart (last section).
 Every category's exact definition is in the docstring of `tools/readability.py` (`python tools/readability.py --help`); the method is libclang over both arms of each unit's `#ifdef NON_MATCHING`.
 
 **Estimated remaining effort: 67 worker-hours** (the effort model below; the plan built on it is in `docs/notes/recovery-inventory-40.md`).
@@ -134,7 +134,7 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | domain | units | lines | functions | FUN_/func_ + fn+addr | provisional (fn / data / field) | unk_ touched | untyped | magic keys | raw offsets | no comment | weak/unreviewed names | est. hours: names | fields | constants | types | docs | provenance+units | **total** |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | battle | 61 | 104,198 | 2,427 | 4 | 0 / 0 / 6 | 8 | 13 | 65 | 12 | 0 | 5 | 0 | 2 | 11 | 2 | 0 | 1 | **17** |
-| persona-skill-item-data | 6 | 51,250 | 1,384 | 0 | 2 / 1 / 0 | 3 | 11 | 42 | 26 | 0 | 0 | 0 | 0 | 6 | 4 | 0 | 0 | **10** |
+| persona-skill-item-data | 6 | 51,252 | 1,384 | 0 | 2 / 1 / 0 | 3 | 11 | 42 | 26 | 0 | 0 | 0 | 0 | 6 | 4 | 0 | 0 | **10** |
 | calendar-social | 24 | 26,089 | 616 | 0 | 2 / 0 / 0 | 0 | 1 | 11 | 5 | 0 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | **3** |
 | field-event-script | 46 | 92,376 | 1,875 | 1 | 3 / 0 / 4 | 3 | 11 | 56 | 9 | 0 | 1 | 0 | 0 | 9 | 2 | 0 | 0 | **12** |
 | ui-menu | 23 | 45,451 | 943 | 0 | 0 / 1 / 0 | 0 | 9 | 54 | 11 | 0 | 0 | 0 | 0 | 9 | 2 | 0 | 0 | **11** |
@@ -156,7 +156,7 @@ The census above reads C; the tables a mod API edits (personas, skills, items, e
 | `Kosaka/Field` | 22,978 | 418 | 0 | 3 / 0 / 3 | 0 | 0 | 0 / 0 | 0 | 4 | 154 | 3 | 0 | 0 | 0 | 3 |
 | `Main/Battle/Cmd` | 14,063 | 322 | 0 | 0 / 0 / 0 | 3 | 1 | 0 / 0 | 0 | 8 | 134 | 0 | 0 | 0 | 0 | 2 |
 | `Main/Battle/Result` | 10,741 | 213 | 0 | 0 / 0 / 0 | 0 | 0 | 1 / 3 | 0 | 1 | 71 | 0 | 0 | 0 | 0 | 2 |
-| `Main/Battle/Data` | 7,129 | 168 | 0 | 0 / 1 / 0 | 0 | 0 | 1 / 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 1 |
+| `Main/Battle/Data` | 7,131 | 168 | 0 | 0 / 1 / 0 | 0 | 0 | 1 / 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 1 |
 | `Kernel` | 2,676 | 55 | 0 | 0 / 0 / 0 | 0 | 0 | 0 / 0 | 0 | 0 | 9 | 11 | 0 | 0 | 0 | 1 |
 | `Main/Social` | 14,224 | 327 | 0 | 0 / 0 / 0 | 0 | 2 | 0 / 0 | 0 | 1 | 23 | 5 | 0 | 0 | 0 | 1 |
 | `Graphics/Effect` | 3,716 | 40 | 0 | 0 / 0 / 0 | 0 | 0 | 0 / 0 | 0 | 1 | 5 | 8 | 0 | 0 | 0 | 1 |
@@ -196,7 +196,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 20 | `src/Battle/btlEffect.c` | battle | 3,811 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 0 |
 | 21 | `src/Yajima/y_misc.c` | field-event-script | 7,263 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 79 | 0 | 0 | 0 | 0 |
 | 22 | `src/Yajima/y_lmap.c` | field-event-script | 1,107 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| 23 | `src/Main/Battle/Data/datCalc.c` | persona-skill-item-data | 5,902 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
+| 23 | `src/Main/Battle/Data/datCalc.c` | persona-skill-item-data | 5,904 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
 | 24 | `src/nmCmdList.c` | ui-menu | 1,189 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 25 | `src/Graphics/Model/mdlFile.c` | engine | 2,731 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 3 | 0 | 0 | 0 |
 | 26 | `src/Battle/btlFormation.c` | battle | 2,505 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
@@ -515,7 +515,7 @@ A module here is one compiled source unit (a `.c` with the parts it includes), t
 | 284 | `include/Main/Battle/Data/datPersonaTypes.h` | persona-skill-item-data | 126 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 285 | `include/Main/Battle/Data/datScript.h` | persona-skill-item-data | 74 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 286 | `include/Main/Battle/Data/datUnit.h` | persona-skill-item-data | 157 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 287 | `src/Main/Battle/Data/datCalc.c` | persona-skill-item-data | 5,902 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
+| 287 | `src/Main/Battle/Data/datCalc.c` | persona-skill-item-data | 5,904 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
 | 288 | `src/Main/Battle/Data/datScript.c` | persona-skill-item-data | 409 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 289 | `src/Main/Battle/Data/datUnit.c` | persona-skill-item-data | 214 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 290 | `include/Main/Battle/Panel/baus_main.h` | battle | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |

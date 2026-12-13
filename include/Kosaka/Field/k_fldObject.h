@@ -20,7 +20,7 @@ typedef struct FldObjectWork
 // 312 bytes. Pickup object placed in the field (gFldObjects[32]). gFldScriptObject is the
 // one the running field script is talking to. Only the first 0x0c bytes are cleared
 // when the object is reset. The event grid (gFldEventUnitGrid) lists the objects of each cell;
-// K_FldEvent_FindObjectWithinDist returns the nearest active one.
+// K_FldEvent_FindObjectWithinDist returns the first active one within range in the viewer's cell.
 typedef struct FldObject
 {
     u32 active;             // 0x00

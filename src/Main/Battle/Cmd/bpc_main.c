@@ -1207,8 +1207,8 @@ void bpcSetEntrySelect(BpcUnitEntry *entry)
     entry->flags |= BPC_ENTRY_SELECT_ANIM;
 }
 
-/* Build the entry list: modes 0 and 1 take every party unit and then every enemy whose flags3 bit 8 is set, mode 2
- * only the enemies whose current action has BTLACTION_ACTIVE_IN_BATTLE set in activeFlags; entryCount is the result. */
+/* All modes require flags3 mask 8. Modes 0 and 1 list party units then enemies. Mode 2 lists only enemies
+ * whose action has BTLACTION_ACTIVE_IN_BATTLE set in activeFlags. Store the final count in entryCount. */
 // FUN_00245A00
 void bpcPopulateEntries(void)
 {

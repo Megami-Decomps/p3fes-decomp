@@ -64,7 +64,7 @@ typedef enum
     BTL_SKILL_FLAG_USER_HP_SACRIFICE = 0x1,    /* An HP-cost skill stays usable when the user's HP equals its cost (datCalcGetSkillUsability allows the equality, not an underpayment); the queued self result then reduces a PC to 1 HP and otherwise marks the user DEAD. Skill IDs 0x28, 0x5f, 0xec, 0x135, 0x157 carry it; only 0x157 costs HP */
     BTL_SKILL_FLAG_WEAPON = 0x2,         /* Physical: the user swings its weapon and moves to the target (datCalcIsWeaponSkill); 16 of 464 rows */
     BTL_SKILL_FLAG_SP_COST_IS_PERCENT = 0x10, /* SP cost only: costRate is a percent of the maximum SP when set, else a flat amount; an HP cost always uses costRate as a percent (datCalcGetSkillCost) */
-    BTL_SKILL_FLAG_CHECK_USEFUL = 0x8,   /* Enables the usefulness checks that can REJECT a command (btlSkillGetUnusableReasonCommand, btlSkillGetUnusableReasonTargets, btlSkillGetTargetBuffReason, btlSkillGetAllTargetsBuffReason in btlVoice.c: no target left, buffs already active, no effect); with the bit clear all four return 0 and nothing is refused on those grounds. It does not make a skill usable: the battle skill list takes a skill by flags2 mask 2 (btlEffect.c), the HP/SP cost check is datCalcGetSkillUsability, and setting the bit on a skill leads to the error banner of btlAction.c's command check, never to permission to use it */
+    BTL_SKILL_FLAG_CHECK_USEFUL = 0x8,   /* Enables the usefulness checks that can REJECT a command (btlSkillGetUnusableReasonCommand, btlSkillGetUnusableReasonTargets, btlSkillGetTargetBuffReason, btlSkillGetAllTargetsBuffReason in btlVoice.c: no target left, buffs already active, no effect); with the bit clear all four return 0 and nothing is refused on those grounds. The command check in btlAction.c shows an error only if the reason maps to a nonzero message ID. List inclusion (flags2 mask 2 in btlEffect.c) and HP/SP cost (datCalcGetSkillUsability) are separate. */
     BTL_SKILL_FLAG_SUPPRESS_MISS_GLYPH = 0x20,
 } BtlSkillFlag;
 
@@ -89,7 +89,7 @@ typedef enum
  * inclusion, separately from usability. Column +0x26 supplies term 21 to formula slot 6. */
 typedef struct BtlSkillData
 {
-    u8 flags;       // 0x00. Bit mask of BtlSkillFlag: 0x1 HP sacrifice, 0x2 physical (the user swings its weapon and moves to the target), 0x8 enables the usefulness checks (CHECK_USEFUL: it does not mean 'usable in battle'), 0x10 SP cost is a percent, 0x20 suppress the miss glyph
+    u8 flags;       // 0x00. Bit mask of BtlSkillFlag: 0x1 HP sacrifice, 0x2 physical (the user swings its weapon and moves to the target), 0x8 enables usefulness checks (CHECK_USEFUL), not automatic rejection or permission, 0x10 SP cost is a percent, 0x20 suppress the miss glyph
     u8 flags2;      // 0x01
     u8 damageClass; // 0x02. Damage class: 1 is physical; necessary but not sufficient for btlSkillAllowsPersonaApproach (character bit 0x10 and the command bit are tested separately)
     u8 costType;    // 0x03. 1 = costs HP, 2 = costs SP

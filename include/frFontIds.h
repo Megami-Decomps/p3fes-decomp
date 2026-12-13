@@ -46,8 +46,8 @@ typedef enum FrFontEffect
  * byte is the tag command (frFontBuildText: token = (token << 8) | next byte; command = (u8)token). */
 #define FRFONT_TAG_TOKEN(units, tag) (0xf000 | ((units) << 8) | (tag))
 
-/* The tokens the line commands carry (FrFontLineLayout::waitTag / commandPending) that frFontDrawListEx, frFontStepNodeIntensity and frFontCommandStep switch on: the token of
- * tag 0x14 / 0x15 / 0x46 / 0x47 with two units (FRFONT_TAG_TOKEN(2, tag)) and of tag 0x17 with one. */
+/* frFontDrawListEx, frFontStepNodeIntensity and frFontPollFinishedGlyphCount switch on FrFontLineLayout::waitTag
+ * (two-unit tokens). frFontStepNodeIntensity tests commandPending separately for the one-unit tag 0x17. */
 typedef enum FrFontWaitTag
 {
     FRFONT_WAIT_FRAMES            = 0xf214, /* line wait tag 0x14: frFontDrawListEx counts waitFrames down */

@@ -1,0 +1,46 @@
+# Recovery inventory 142: s21-fix: follow-up to the s20 recheck
+
+Started from a work branch (`88d8fcd3af`). This is a prose-only pass. I checked the proposed corrections against the code, then reviewed all **50** paired lines of `git diff -U0 0c41c64ebc 518064617b` (the numbering in the s20 sample), plus the other name-bearing changes in `60d65bc3ba..88d8fcd3af`. The locations below refer to the s19 tip. No playthrough, new match claim, or independent rerun of historical compiler-option experiments.
+
+## Walkthrough corrections
+
+- **N01 / R01a** (`btlSkillData.h`): 0x8 enables the four checks, not a guaranteed refusal. In `btlVoice.c:1279-1292` a target and no TRAFURI rejection can still yield 0; `btlAction.c:1590-1611` shows a banner only for a nonzero mapped message, else enters TARGET. The list and cost still have separate tests (`btlEffect.c:1581`, `datCalc.c:3688-3716`).
+- **N04** (`datCalc.c`, `datUnit.h`): the four weighted pairs are item IDs and weights, after the special-spoil attempt. `datCalc.c:5209-5254` filters IDs >=5000 by a flag, not by the inventory predicate. `btlEfficacy.c:332-360` can override or accumulate the drop; `br_root.c:1100-1104,1147-1161` sends IDs 5000..5127 to key-item inventory (`g_data.c:3957-3965`), separate from Persona awards. This describes the code, not a claim of stock key-item drops.
+- **N12** (`bpp_main.c`): the primary animation controls position (`bpp_panel.c:185-189`); `bppPanelUpdateLayout` sets quad colors via `bpTexSetQuadColor` (`bpp_panel.c:360-378,412-428`, `bp_tex.c:463-482`) before rendering.
+- **N09** (`g_data.h`, `kwln.c`, `battle.c`, `docs/modder-joins.md`): marked both clears; slots 0..2 are for companions. COMM 133 uses argument 1 and changes nothing if present. Neither it nor the setter enforces the no-hero convention. Save/restore and removal handle four slots (`g_data.c:2005-2107,2143-2161`), but field spawn and panels read three (`k_unit.c:1132-1142`, `bp_res.c:54-62`). `battle.c:521-533` stores pointers for nonempty slot i at i+1 after the hero. Slot 3 would write at index 4 (+0x14, the offset of `enmUnits` in `btlStartInfo.h`), a static hazard, not an observed retail overflow.
+- **R06a** (`docs/engine-audio.md`, `h_snd.c`): channel 0 polls playback; only 2..5 process deferred start/stop (`h_snd.c:353-426`). Calling `H_Snd_PlayBgm` immediately does not imply starting the file (`:778-794`). **R05a** (`scrTraceCode.c`): COMM, not CALL; native zero yields (`:320-350,382-388`), slot 27 carries the tagged value. **R10b** (`y_timeLimit.c`): `lastTickFrame` is the pulse baseline, also adjusted on resume (`:469-480,603-624`).
+- **R01b** (`btlAICommand.c:1498-1513,1604-1622,1670-1673`): clarified the order of the HP and distress/panic/fear tests and when choice is random. No new identifier change.
+
+## Sweep coverage
+
+| Lines | Owner/use checked | Result |
+|---|---|---|
+| 1–4 | `fclShopMisc.c:3696-3805`, `fclCombine.c:1638-1685`, `fclShopBGManager.c:271-297`, `fclShop.c:4299-4310`, `frFontRaster.c:92-119,372-428` | BUY positions/row count, message 6 resume, glyph permutation and palette stride agree. Retail VA 0x6aee70 holds (42,80); 0x6b09e0 points at 0x6b0890, event 8 is (0,4,6), 0x6b0740 points at 0x411340. The 128 halfwords at 0x6a28f0 and the documented formula give exactly 0..1023. |
+| 5–8 | `h_snd.h:126-142`, `h_snd.c:784`, `h_sndcom.c:77-98,549-564`, `_h_camp_system.c:24-59`, `btlVoice.c:2703-2705`, `h_camp.c:696-702` | `priorRawBgmId` at +0x130 correct. Updated neighboring bank-release function and member names in `docs/linking.md`. Calendar start, formation slot × variant and async texture request agree. |
+| 9–12, 26 | `mt_evtLoadSave.c:777`, `mt_evtMain.c:4577-4593,4969,6717-6723`, `mt_evtMenu.c:297-341,410,1194` | Saved frame offset, saved column/row plus page offsets, cursor argument and resource selection sum agree. |
+| 13–16 | `kwln.c:1066`, `kwlnRoot.c:101-122`, `kwlnTask.c:241-243`, `k_event.c:2540-2544`, `gc_model.c:184-187,385-389`, `gc_res.c:286-295`, `sfl_card.c:2116,2303` | Made task interval half-open and suit sprite minor/major pairing explicit. Fade completion sets resume timer 0x96; card preparation sets IDLE. |
+| 17–20 | `y_misc_internal.h:210-224,859-873,1177-1201`, `y_stparts.c:3751-3759,4105-4113,4370-4375,4440-4465,4627,6183-6185` | Offsets 8, 3, 4, 5 correspond across different views. Clarified countdown and offsets; pursuit also handles state 25, not just through 0x18. |
+| 21–25 | `_frFontEx.c:82-84`, `_frFont.c:934-979,1103-1108,1162-1177,1758-1768`, `itfMesManager.c:2463-2470` | Slot height, wait counter, x/y and confirm countdown agree. Replaced a nonexistent third reader with `frFontPollFinishedGlyphCount`; `commandPending` is tested separately. |
+| 27–30 | `mdlManager.c:141-164,913-915,2031-2045,2436-2456,2575-2607` | Both scale members copied from `MdlAnimKeyState`. Above the angle threshold the blend can rise, not be capped. Clump setup passes `runtimeData.modelEffects`, not the animation resource set's `pendingEffects`; corrected morph bounds and UV setup too. |
+| 31–34 | `k_sceneDraw.c:163-194,1191-1215`, `k_fldFrame.c:285-305`, `k_unit.c:1715-1736`, `bpc_main.c:1235-1269` | List and marker owners agree. Visibility tests exactly 1; the field write is in the FLD loop. `flags3` mask 8 also filters the party and mode 2; mode 2 additionally checks `activeFlags`. |
+| 35–38 | `op_root.c:165-171,339-353,556-569`, `sfl_result.c:638-662`, `y_lmap.c:340-359,803-809,1043-1063`, `y_misc.c:235-241,268-275` | Task bits right; clarified menu key latch. Suit indices and `unused0007` agree. `gYLmapProcTask` gets five sequence bytes via the map callback, but COMM 119 initializes only the location, not four additional script arguments. |
+| 39–43 | `y_misc.c:2103-2106,2623-2641,2843-2856,5242-5254,5320,5355,6193-6229` | `hidden` store agrees. Rotate focus minus center, subtract rotated delta; only x/z are zeroed. Clarified genus-dependent mode byte and that zero direction exits before the loop test. |
+| 44–46 | `k_event.c:737-752`, `y_misc.c:6431-6446,7293-7333`, `y_stparts.c:6953-6957` | First active in range in the cell, no retry if triggered. Also corrected two nearby nearest-object claims (`k_fldObject.h`, `k_event.c`). `targetSlot` indexes the defeated member; revival is an attempt. |
+| 47–50 | `y_stparts.c:4902-4927,5768-5791`, `y_misc.h:52`, `y_misc_internal.h:873`, `h_permixefc.c:453-585,722,798-806`, `h_sfdply.c:384-613` | `char` target, column loop, mixraid header states and timed fade switch agree. Retail movie table 0x5d4b70, 44 × 40 bytes, has the listed ten nonzero +0x18 values and paths. |
+
+Outside the 50, also checked the `MT_Scene_SetResPaused` example (`mt_scene.c:1403-1417`; P4 `config/symbol_names.inferred.txt:159`), `h_campHasCalendarEntry` calendar guide, encounter loader (`battle.c:760-818`), `K_CameraLookAtBasis` / `K_BuildRotatedXzQuad` and the Coin table reader in the template (`k_sceneDraw.c:1870`, `k_vpad.c:2089`, `baus_main.c:1043`). The Stop edits' party learn/curve, price, unit stats, panel setup, MYLV_O, PANIC, aggregate, shuffle and timeout references still point to their code owners. No changes to generated indexes or renaming rules.
+
+## Orpheus references
+
+No code identifier, registry, literal, layout or public key changed. Nothing for Orpheus to rename.
+
+## Gates and commits
+
+`8308b4b9` (walkthroughs), `10be2604` (sweep), `a2b867b2` (weighted roll documentation), `085b2134` (adjacent corrections), `9032f41d` (merge green 611 `474444b7bf`: only `docs/readability.md` and `progress/metrics.json` differed from s19). The first readability run flagged a blank line separating the spoils comment from the marker. The comment now directly precedes the marker. No baseline changed in this batch.
+
+Final pass on `9032f41d`, epyc `p3decomp-ci`, 2026-12-13 06:14–06:39 UTC. Relative to 611, all 23 changed C/header files have identical line counts and matched after stripping comments and normalizing whitespace. Three guide pages changed, plus these notes.
+
+- `verify.py` / `report_cmp.py` vs `merged611.json`: **0 differences**, 14,049 rows, no added, missing or renamed functions. 10,247 MATCH, 3,800 NONMATCHING, 2 STUB, 0 compile errors; first-party 8,238 MATCH / 7 NONMATCHING. The initial comparison against 610 also had zero differences.
+- `reloc_audit --gate`: 0 wrong call targets. `configure.py --force-split`, `ninja -j4`: SHA-1 `3929cd7c02be944f25ec6b924e5f1eab9bc5e9cb` (ELF) and `9203646d9aa48ff24eb4ba4b328b02df468a9483` (loadable image) OK. `link_report`: 258/258 eligible, three library functions linked from retail. Progress snapshot consistent, 99.79% game code.
+- `readability --gate`, provisional checks and enum index, `enum_sites --check`, name audit/dupes/truth, plausibility including `--argcast`, protonames, return, defuse, `ninja protos lint literals data reloc defuse`, prototype conflicts and EOL passed. P4 body/weak checks skipped by name truth (no P4 checkout in container). Existing debt: 5 name-truth, 421 prototype-name disagreements; zero new.
+- Game IDs, data tables, binding index, modder joins and script commands `--check` passed; disc mounted, `P3_RETAIL_ELF` set to the checksum-matched build. `stale_names.py --check`: 0 findings, 1,508 identifiers. `pytest -q tests`: **1,752 passed, 4 skipped, 31 subtests passed**.

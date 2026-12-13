@@ -75,7 +75,7 @@ typedef enum OpRootGameItem
 /* Work area of the opening/ending root task (0x4530 bytes, filled by opRootCreateTask). */
 typedef struct OpRootWork
 {
-    u32 flags;             // 0x0000. 1 running, 2 and 4 a task in memcardTask / configMenuTask, 8 a menu key is held
+    u32 flags;             // 0x0000. 1 running, 2 waiting on memcardTask, 4 waiting on configMenuTask, 8 menu key latch
     s32 mode;              // 0x0004
     KwlnTask* task;        // 0x0008
     KwlnTask* drawTask;    // 0x000c

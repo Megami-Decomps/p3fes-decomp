@@ -109,7 +109,7 @@ typedef struct BtlEnemyData
     u16 skills[8];     // 0x0e
     u16 analyzeFlags;  // 0x1e
     u16 exp;           // 0x20
-    DatCalcSlotEntry entries[4]; // 0x22. Spoils: item id (an ordinary item, or a key item from 5000 up), weight (datCalcRollEnemySpoils picks one by weight). Item drops, not Persona or Shuffle Time card rolls: btlTargetAddEnemyRewards stores the winner as result.rewards[].dropItemId and brRootAddRewardItems hands it to the item inventory (key items through datAddKeyItem). The Coin payments are a separate table (sflRewardGetCoinRows)
+    DatCalcSlotEntry entries[4]; // 0x22. Weighted item drops (item ID and weight), not Persona or Shuffle Time cards. btlTargetAddEnemyRewards can store the roll from datCalcRollEnemySpoils in result.rewards[].dropItemId. brRootAddRewardItems treats IDs 5000..5127 as key items (datIsKeyItemId). The Coin payments are a separate table (sflRewardGetCoinRows)
     u16 specialSpoilFlag; // 0x32. Flag the special spoil needs: datCalcRollEnemySpoils only rolls it when this flag is set (datGetFlag)
     u16 specialSpoilId; // 0x34. The special spoil: an item id (datCalcRollEnemySpoils returns it, btlTargetAddEnemyRewards stores it as result.rewards[].dropItemId), 0 for none
     u8 specialSpoilChance; // 0x36. Percent chance of the special spoil (datCalcRand(100) < this)

@@ -1950,9 +1950,9 @@ static inline MdlAnimEntry* mdlAnimEntryAt(MdlAnimEntryTable* table, s32 index)
 /* The light-space axis the shadow direction is taken from (rotated by shadowLightRotation). */
 static const RwV3d sMdlShadowLightAxis = {0.0f, 0.0f, 1.0f}; // 0x0069ab88
 
-/* Planar shadow pass: fades the shadow alpha toward its target, turns the light direction (a slerp of
- * shadowLightRotation toward the light frame's rotation, at most shadowLightAngleThreshold per frame) into a projection that
- * flattens the model on y = 0, and draws the model and its attached weapons through it in black. */
+/* Fade the shadow alpha and turn shadowLightRotation toward the light frame. For a base blend below 1,
+ * an angle above shadowLightAngleThreshold can raise the blend to threshold / angle, not cap the turn.
+ * Project the model and its attachments onto y = 0 and draw them in black. */
 // FUN_003151D0
 void mdlDrawPlanarShadow(Model* mdl)
 {
@@ -2557,11 +2557,11 @@ Model* mdlSearch(u16 type, u16 id, u16 flags)
 }
 
 /* W323 followups: base pointer nd197 -> nd184; callback symbols nd184 -> nd168; -1 width nd168 -> nd122; hierarchy local nd122 -> nd107; stack-init order nd107 -> nd101. */
-/* Double the atomic entries. If there is a blend track, set up UV animations (mdlSetupUvAnims). If animation
+/* Double the morph target bounding radii. If UV resources exist, call mdlSetupUvAnims. If animation
  * slot 0 has data, find the clump hierarchy, attach it to the skins, OR 0x3000 into its flags and run
  * mdlAnimSet for slot 0. In that case each further slot with an entry table gets a layered hierarchy.
- * Then build the clump draw buckets and ensure material colour backups. For models with pendingEffects, also
- * refresh the effect handles (func_0031ded0). */
+ * Then build the clump draw buckets, ensure material colour backups and pass runtimeData.modelEffects
+ * to func_0031ded0 if non-null. */
 // FUN_00316970
 void mdlSetupLoadedClump(Model* mdl)
 {
