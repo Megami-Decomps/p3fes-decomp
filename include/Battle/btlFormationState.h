@@ -25,7 +25,7 @@ typedef enum
 struct BtlFormationEffectParams {
     u8 type;                   /* 0x00. BtlFormationPlaceType */
     u8 pad01[3];
-    u16 jointIndex;            /* 0x04. Joint of the unit's model (or weapon) the effect follows */
+    u16 helperIdOrRadius;            /* 0x04. Helper id (mdlManager per3 helper family) of the unit's model the effect is placed on; on the 'around' modes a nonzero value is a radius override and zero selects the computed radius */
     u16 gatePlacementOnRoll;                /* 0x06. 0: placed every frame; nonzero: re-placed only when the packet's one-time roll is 50 or more and no placement flag 0x1e is set (btlFormationUpdateEntryEffects) */
     u32 startFrame;            /* 0x08. The entry starts once the packet's counter passes it */
     u8 pad0c[4];
@@ -35,7 +35,7 @@ typedef struct BtlFormationEffectParams BtlFormationEffectParams;
 /* BtlFormationResourceEntry.kind */
 typedef enum
 {
-    BTLFORMATION_ENTRY_NONOWNING = 0xfd, /* the entry borrows an effect it does not own (btlFormationDrawEntries skips it) */
+    BTLFORMATION_ENTRY_NONOWNING = 0xfd, /* the work took the effect pointer over and the resource is marked FD: resource teardown skips it and the work destroys it (btlFormationDestroyWork); btlFormationDrawEntries still draws a nonnull work item (no kind test) */
     BTLFORMATION_ENTRY_ABSENT = 0xfe,    /* no effect */
     BTLFORMATION_ENTRY_REFERENCE = 0xff  /* the effect tree of another entry is cloned */
 } BtlFormationEntryKind;
@@ -72,7 +72,7 @@ typedef struct BtlFormationList {
   u16 count;                  // 0x08. Entries in use
   u16 pad_000a;               // 0x0a. Zero in all 138 lists of the 69 BED files
   u32 unk_000c;               // 0x0c. Read through BtlFormationResourceBlock.unk14
-  u8 fadeMode;                // 0x10. Nonzero: effects fade in with the unit's reach; 1 uses the source unit
+  u8 unitScaleMode;                // 0x10. Unit-reach scaling applied once when the effect is acquired: 1 scales the clamped radius/height from the source unit, any other nonzero value from the target; placement types 0, 1, 6 and 7 only; no alpha change
   u8 pad_0011[3];
   BtlFormationResourceEntry entries[31]; // 0x14
   u8 unused02fc[0x18]; // 0x2fc. BED file data (the 32nd entry slot {0xfe, 0 x15} and 8 zero bytes in all 138 lists), never read: the entry loops stop at entryCount

@@ -9,7 +9,7 @@ void sflPselOverlayStartOpenAnim(void);
 void sflPselDrawScreen(void);
 u32 sflPselOverlayIsAnimating(void);
 void sflPselOverlayStartCloseAnim(void);
-void sflPselAdvanceOpenFrames(void);
+void sflPselOverlayUpdateAnim(void); /* per-frame step of an open or close transition (frame 0..10), then clears the animating flag and draws */
 
 /* sfl_psel2's work: br_item.c's init stores it, sfl_psel2.c's functions work on it */
 extern SflPselOverlayWork* gSflPsel2Work;                // 007ce378

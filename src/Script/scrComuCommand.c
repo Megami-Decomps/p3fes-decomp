@@ -96,7 +96,7 @@ typedef struct {
 } MtEvtNodeList;
 float evtDecodeMoveSpeed(int param);
 
-void evtMenuClearSlots(void);
+void evtResetNonWorkPoolByteCounts(void);
 
 // FUN_0035f1b0
 u32 scrComuIsSocialLinkOpen(void)
@@ -456,6 +456,8 @@ u32 scrComuGetEquippedPersonaId(void)
 }
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
+/* Shows today's shopping offer in the message variables: the four entry ids (0..3, names through datGetItemName), the sales pitch (4), the three
+ * prices (5..7) and three quantities (9..11). Display only: the delivery lists are formatted by scrComuFormatShoppingDeliveryItems. */
 // FUN_0035fdb0
 u32 scrComuPrepareTodayShoppingOffer(void)
 {
@@ -500,8 +502,10 @@ u32 scrComuPrepareTodayShoppingOffer(void)
 }
 
 
+/* Script command COMM 224 (arity 1; next to the shopping handlers COMM 223 / 225): returns the price of slot 0..2 of today's shopping offer
+ * (event->prices[slot]), the word scrComuRegisterShoppingOrder then passes to datRegisterDayEvent for subtraction from the hero's money. */
 // FUN_0035ff80
-u32 scrComuGetDayEventValue(void)
+u32 scrComuGetShoppingOfferPrice(void)
 {
     int slot;
     ComuDayEvent* event;
@@ -702,7 +706,7 @@ u32 scrComuRaiseSocialLinkLevel(void)
     return 1;
 }
 
-/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
+/* Removing this loses scrComuGetShoppingOfferPrice (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 // FUN_00360640
 u32 scrComuSetLinkReversed(void)
 {
@@ -857,7 +861,7 @@ u32 scrComuFindLinkPersona(void)
     found = datFindHeroPersonaForSocialLink(socialLink, &personaId);
     if (found == 1) {
         if (handle >= 0) {
-            itfMesMngSetVariableText(handle, 0, datPersonaGetRow(personaId));
+            itfMesMngSetVariableText(handle, 0, datPersonaGetName(personaId));
         }
         scrSetIntReturnVal(personaId);
     } else {
@@ -917,7 +921,7 @@ u32 scrComuFormatNextPersonaAndInnateSkills(void)
     K_ASSERT(handle >= 0, 0x424);
     K_ASSERT(sEntryListCount > sEntryListIndex, 0x427);
     itfMesMngSetVariable(handle, 0, gPersonaTable[personaId].baseLevel, ITF_MES_VAR_NUMBER);
-    itfMesMngSetVariableText(handle, 1, datPersonaGetRow(personaId));
+    itfMesMngSetVariableText(handle, 1, datPersonaGetName(personaId));
     for (blankSkillIdx = 0; blankSkillIdx < 3; blankSkillIdx++) {
         itfMesMngSetVariableText(handle, blankSkillIdx + 2, comuDataGetBlankText());
     }
@@ -997,16 +1001,16 @@ void evtWorkReset(EvtEventWork* work)
     u32 type;
     EvtWorkSlots slots;
 
-    type = work->type;
+    type = work->allocationAddress;
     slots = work->slots;
     memset(work, 0, sizeof(EvtEventWork));
-    work->type = type;
+    work->allocationAddress = type;
     work->slots = slots;
-    evtMenuClearSlots();
+    evtResetNonWorkPoolByteCounts();
     work->flags |= EVT_FLAG_STOPPED;
     work->limit = 0x21c;
     work->limitMax = work->limit - 1;
-    work->paused = 1;
+    work->memoryStatsEnabled = 1;
 }
 
 

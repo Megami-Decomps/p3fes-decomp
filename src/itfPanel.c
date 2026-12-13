@@ -222,7 +222,7 @@ void itfPnlSetPosition(ItfMesFrameTask* frame, s32 x0, s32 y0, s32 x1, s32 y1, u
     frame->rect[1] = y0;
     frame->rect[2] = x1;
     frame->rect[3] = y1;
-    frame->color = color;
+    frame->positionArg = color;
     if (gItfPnlGeomFuncs[frame->kind] != NULL) {
         gItfPnlGeomFuncs[frame->kind](frame->body, x0, y0, x1, y1);
     }
@@ -239,7 +239,7 @@ void itfPnlSetPositionOffset(ItfMesFrameTask* frame, s32 dx0, s32 dy0, s32 dx1, 
     frame->rect[1] += dy0;
     frame->rect[2] += dx1;
     frame->rect[3] += dy1;
-    frame->color += dColor;
+    frame->positionArg += dColor;
     if (gItfPnlGeomFuncs[frame->kind] != NULL) {
         gItfPnlGeomFuncs[frame->kind](frame->body, frame->rect[0], frame->rect[1], frame->rect[2], frame->rect[3]);
     }
@@ -826,7 +826,7 @@ void itfPnlDrawStrips(ItfMesFrameTask* frame, s32 mode)
     color = &body->top;
     body->bottom.a = frame->rgba[3];
     for (i = 0; i < 3; i++) {
-        fmGslContDrawGouraudQuad(body, color, vertexIndex[i], vertexUv[i], frame->color, mode);
+        fmGslContDrawGouraudQuad(body, color, vertexIndex[i], vertexUv[i], frame->positionArg, mode);
     }
 }
 
@@ -855,10 +855,10 @@ void itfPnlDrawGradient1(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = body->color;
     for (j = 0; j < 3; j++) {
-        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
+        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->positionArg, mode);
     }
     for (k = 0; k < 6; k++) {
-        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient1SideVertexOrder, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient1SideVertexOrder, sideUv[k], 4, frame->positionArg, mode);
     }
 }
 
@@ -887,10 +887,10 @@ void itfPnlDrawGradient2(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = body->color;
     for (j = 0; j < 3; j++) {
-        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->color, mode);
+        fmGslContDrawQuadGridNoop(body, color, gridIndex[j], gridUv[j], 8, frame->positionArg, mode);
     }
     for (k = 0; k < 2; k++) {
-        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient2SideVertexOrder, sideUv[k], 4, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(&body->vertex[k * 4 + 0x10], color, sItfPnlGradient2SideVertexOrder, sideUv[k], 4, frame->positionArg, mode);
     }
 }
 
@@ -920,9 +920,9 @@ void itfPnlDrawQuadEdges(ItfMesFrameTask* frame, s32 mode)
         inset[i][3].x = body->corner[3].x + i * 0x10;
         inset[i][3].y = body->corner[3].y - i * 8;
     }
-    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadEdgesVertexOrder, sItfPnlQuadEdgesColorOrder, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadEdgesVertexOrder, sItfPnlQuadEdgesColorOrder, frame->positionArg, mode);
     for (k = 0; k < 3; k++) {
-        fmGslContDrawQuadSidesNoop(inset, color, insetIndex[k], insetUv[k], 5, frame->color, mode);
+        fmGslContDrawQuadSidesNoop(inset, color, insetIndex[k], insetUv[k], 5, frame->positionArg, mode);
     }
 }
 #pragma opt_loop_invariants reset
@@ -936,7 +936,7 @@ void itfPnlDrawQuad(ItfMesFrameTask* frame, s32 mode)
     body = frame->body;
     color = &body->color;
     color->a = frame->rgba[3];
-    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadVertexOrder, sItfPnlQuadColorOrder, frame->color, mode);
+    fmGslContDrawGouraudQuad(body, color, sItfPnlQuadVertexOrder, sItfPnlQuadColorOrder, frame->positionArg, mode);
 }
 
 /* Keep the unsigned mode view here: matching the signed draw-hook typedef changes 25 normalized bytes at
@@ -952,7 +952,7 @@ void itfPnlDrawBand(ItfMesFrameTask* frame, u32 mode)
     body->bottom.a = frame->rgba[3];
     body = frame->body;
     fmGslContMessageBandDrawNoop(mode, 2, 0);
-    fmGslContDrawQuadGridNoop(body, color, sItfPnlBandVertexOrder, sItfPnlBandStripColorIndices, 6, frame->color, mode);
+    fmGslContDrawQuadGridNoop(body, color, sItfPnlBandVertexOrder, sItfPnlBandStripColorIndices, 6, frame->positionArg, mode);
     fmGslContMessageBandDrawNoop(mode, 0, 0);
 }
 
@@ -977,18 +977,18 @@ void itfPnlDrawWindowFrame(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1];
     bounds[2] = frame->rect[2];
     bounds[3] = frame->rect[3];
-    fmGslContDrawFadeBars(bounds, &tint[0], frame->color, 0x490, mode);
+    fmGslContDrawFadeBars(bounds, &tint[0], frame->positionArg, 0x490, mode);
     tint[1].a = frame->rgba[3] * 0x26 / 128;
     bounds[0] = frame->rect[0] + 0x720;
     bounds[1] = frame->rect[1];
     bounds[2] = bounds[0] + 0x10c0;
     bounds[3] = frame->rect[3];
-    fmGslContDrawFadeBars(bounds, &tint[1], frame->color, 0x680, mode);
+    fmGslContDrawFadeBars(bounds, &tint[1], frame->positionArg, 0x680, mode);
     bounds[0] = frame->rect[0] - 0x140;
     bounds[1] = frame->rect[1] + 0x48;
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3];
-    fmGslContDrawTexturedPieceNoop(bounds, panelUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUv, frame->rgba, frame->positionArg, body->texture, 0, mode);
     if (frame->travel > 0 && frame->textY != frame->rect[1]) {
         alpha = 0x80 - (((frame->textY - frame->rect[1]) << 7) / frame->travel);
     } else {
@@ -999,29 +999,29 @@ void itfPnlDrawWindowFrame(ItfMesFrameTask* frame, s32 mode)
     bounds[1] = frame->rect[1];
     bounds[2] = bounds[0] + 0xc80;
     bounds[3] = frame->rect[3] - 0x48;
-    fmGslContDrawTexturedPieceNoop(bounds, panelUvFlipped, &tint[3], frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUvFlipped, &tint[3], frame->positionArg, body->texture, 0, mode);
     tint[2].a = frame->rgba[3] * 0x46 / 128;
     bounds[0] = frame->rect[0] - 0x140;
     bounds[1] = frame->rect[1] - 0xb8;
     bounds[2] = bounds[0] + 0x1b80;
     bounds[3] = bounds[1] + 0xc0;
-    fmGslContDrawTexturedPieceNoop(bounds, panelUv, &tint[2], frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, panelUv, &tint[2], frame->positionArg, body->texture, 0, mode);
     bounds[0] = frame->rect[0] + 0x8b0;
     bounds[1] = frame->rect[1] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    fmGslContDrawTexturedPieceNoop(bounds, barUvFlipped, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, barUvFlipped, frame->rgba, frame->positionArg, body->texture, 0, mode);
     bounds[0] = bounds[2];
     bounds[2] += 0x1040;
-    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->positionArg, body->texture, 0, mode);
     bounds[0] = frame->rect[0] + 0x1020;
     bounds[1] = frame->rect[3] - 0x10;
     bounds[2] = bounds[0] + 0x710;
     bounds[3] = bounds[1] + 0x10;
-    fmGslContDrawTexturedPieceNoop(bounds, barUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, barUv, frame->rgba, frame->positionArg, body->texture, 0, mode);
     bounds[2] = bounds[0];
     bounds[0] -= 0x1220;
-    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->color, body->texture, 0, mode);
+    fmGslContDrawTexturedPieceNoop(bounds, capUv, frame->rgba, frame->positionArg, body->texture, 0, mode);
 }
 
 /* The eight sprite positions are a local initialiser; retail copies them from a rodata image. */
@@ -1045,57 +1045,57 @@ void itfPnlDrawDialog(ItfMesFrameTask* frame, s32 unusedMode)
   alpha = rgba & 0xff;
   transparency = 0xff - alpha;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 1);
   sprite->x = (float)(int)corners[2];
   sprite->y = (float)(top + corners[3]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 2);
   sprite->x = (float)(int)corners[4];
   sprite->y = (float)(top + corners[5]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 3);
   sprite->x = (float)(int)corners[6];
   sprite->y = (float)(top + corners[7]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 4);
   sprite->x = (float)(int)corners[8];
   sprite->y = (float)(top + corners[9]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 5);
   sprite->x = (float)(int)corners[10];
   sprite->y = (float)(top + corners[11]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 6);
   sprite->x = (float)(int)corners[12];
   sprite->y = (float)(top + corners[13]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 7);
   sprite->x = (float)(int)corners[14];
   sprite->y = (float)(top + corners[15]);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 }
 
 /* Draw hook of frame kind 11 (choice frame of the dialog window): eight corner / edge sprite pairs and a sliding
@@ -1138,128 +1138,128 @@ void itfPnlDrawDialogChoice(ItfMesFrameTask *frame, s32 unusedMode)
   sprite->depth = 0.0f;
   transparency = 0xff - ((u32)count & 0xff);
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x15);
   sprite->x = (float)(coords[2] + 5);
   sprite->y = (float)(coords[3] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x16);
   sprite->x = (float)(coords[4] + 5);
   sprite->y = (float)(coords[5] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x17);
   sprite->x = (float)(coords[6] + 5);
   sprite->y = (float)(coords[7] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x18);
   sprite->x = (float)(coords[8] + 5);
   sprite->y = (float)(coords[9] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x19);
   sprite->x = (float)(coords[10] + 5);
   sprite->y = (float)(coords[11] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x1a);
   sprite->x = (float)(coords[12] + 5);
   sprite->y = (float)(coords[13] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x1b);
   sprite->x = (float)(coords[14] + 5);
   sprite->y = (float)(coords[15] + 5);
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 8);
   sprite->x = (float)(int)firstX;
   sprite->y = (float)(int)firstY;
   sprite->depth = 0.0f;
   sprite->alphaLoss = transparency;
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 9);
   cornerSprite->x = (float)(int)coords[2];
   cornerSprite->y = (float)(int)coords[3];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 10);
   cornerSprite->x = (float)(int)coords[4];
   cornerSprite->y = (float)(int)coords[5];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0xb);
   cornerSprite->x = (float)(int)coords[6];
   cornerSprite->y = (float)(int)coords[7];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0xc);
   cornerSprite->x = (float)(int)coords[8];
   cornerSprite->y = (float)(int)coords[9];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0xd);
   cornerSprite->x = (float)(int)coords[10];
   cornerSprite->y = (float)(int)coords[11];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0xe);
   cornerSprite->x = (float)(int)coords[12];
   cornerSprite->y = (float)(int)coords[13];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0xf);
   cornerSprite->x = (float)(int)coords[14];
   cornerSprite->y = (float)(int)coords[15];
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 
   cornerSprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x11);
   offset = (1.0f - (float)count / 255.0f) * 32.0f;
@@ -1267,8 +1267,8 @@ void itfPnlDrawDialogChoice(ItfMesFrameTask *frame, s32 unusedMode)
   cornerSprite->y = (float)(int)(offset + 379.0f);
   cornerSprite->depth = 0.0f;
   cornerSprite->alphaLoss = transparency;
-  campD8SetSprite(cornerSprite, 1);
-  campD8SubmitSprite(cornerSprite);
+  campD8DrawSpriteNode(cornerSprite, 1);
+  campD8FreeSpriteNode(cornerSprite);
 }
 
 // FUN_003AB2A0
@@ -1378,31 +1378,31 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame, s32 unusedMode)
         sprite->depth = 0.0f;
         transparency = 0xff - ((u32)alpha & 0xff);
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x28);
         sprite->x = 0.0f;
         sprite->y = (f32)(y1 + 0x81);
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         offset = ((0xff - alpha) * -0x8c) / 255;
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x26);
         sprite->x = (f32)(offset + 0x4a);
         sprite->y = 129.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         offset = ((0xff - alpha) * -0x141) / 255;
         itfPnlDrawTriangleStrip(offset, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
         itfPnlDrawTriangleStrip(-offset, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
@@ -1414,30 +1414,30 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame, s32 unusedMode)
         sprite->depth = 0.0f;
         transparency = 0xff - ((u32)alpha & 0xff);
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x28);
         sprite->x = 0.0f;
         sprite->y = (f32)(y1 + 0x81);
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x26);
         sprite->x = 74.0f;
         sprite->y = 129.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         itfPnlDrawTriangleStrip(0, 0, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
         itfPnlDrawTriangleStrip(0, 0, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
         break;
@@ -1448,30 +1448,30 @@ void itfPnlDrawPopup(ItfMesFrameTask* frame, s32 unusedMode)
         sprite->depth = 0.0f;
         transparency = 0xff - ((u32)alpha & 0xff);
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         fclDrawFilledRect(x0, y0, x1, y1, (((alpha * 0xe5) / 255) & 0xff) | 0xb8bfc900);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x27);
         sprite->x = 0.0f;
         sprite->y = 125.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x28);
         sprite->x = 0.0f;
         sprite->y = (f32)(y1 + 0x81);
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, gItfMesWindowSprites, 0x26);
         sprite->x = 74.0f;
         sprite->y = 129.0f;
         sprite->depth = 0.0f;
         sprite->alphaLoss = transparency;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         offset = ((0xff - alpha) * -0xb4) / 255;
         itfPnlDrawTriangleStrip(0, offset, 0.0f, leftTriangle, 3, 0x1b2d38ff, 0);
         itfPnlDrawTriangleStrip(0, -offset, 0.0f, rightTriangle, 3, 0x1b2d38ff, 0);
@@ -1506,21 +1506,21 @@ void itfPnlDrawLabelFrame(ItfMesFrameTask *frame, s32 mode)
   bounds[2] = upper;
   bounds[3] = frame->rect[3];
   fmGslContDrawTexturedPieceNoop(bounds, tileUv, frame->rgba,
-               frame->color, panel->texture, 0, mode);
+               frame->positionArg, panel->texture, 0, mode);
 
   bounds[0] = upper;
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
   fmGslContDrawTiledEdgeNoop(bounds, edgeUv, frame->rgba,
-               frame->color, 0, mode);
+               frame->positionArg, 0, mode);
 
   bounds[0] = frame->rect[2];
   bounds[1] = frame->rect[1];
   bounds[2] = lower;
   bounds[3] = frame->rect[3];
   fmGslContDrawTiledEdgeNoop(bounds, tileUv, frame->rgba,
-               frame->color, 0, mode);
+               frame->positionArg, 0, mode);
 }
 
 /* Draw hook of frame kind 8: three fan quads (fmGslContDrawGouraudQuad) then the textured panel in one piece or in three
@@ -1547,7 +1547,7 @@ void itfPnlDrawTexturedPanel(ItfMesFrameTask* frame, s32 mode)
     color = body->color;
     body->color[1].a = (frame->rgba[3] << 5) >> 7;
     for (i = 0; i < 3; i++) {
-        fmGslContDrawGouraudQuad(strip, color, vertexIndex[i], vertexUv[i], frame->color, mode);
+        fmGslContDrawGouraudQuad(strip, color, vertexIndex[i], vertexUv[i], frame->positionArg, mode);
     }
     if (frame->rect[3] - frame->rect[1] > 0x568) {
         upper = frame->rect[1] + 0x2b4;
@@ -1556,15 +1556,15 @@ void itfPnlDrawTexturedPanel(ItfMesFrameTask* frame, s32 mode)
         bounds[1] = frame->rect[1];
         bounds[2] = frame->rect[2];
         bounds[3] = upper;
-        fmGslContDrawTexturedPieceNoop(bounds, textureTop, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureTop, frame->rgba, frame->positionArg, body->texture, 0, mode);
         bounds[1] = upper;
         bounds[3] = lower;
-        fmGslContDrawTexturedPieceNoop(bounds, textureSeam, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureSeam, frame->rgba, frame->positionArg, body->texture, 0, mode);
         bounds[1] = lower;
         bounds[3] = frame->rect[3];
-        fmGslContDrawTexturedPieceNoop(bounds, textureBottom, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(bounds, textureBottom, frame->rgba, frame->positionArg, body->texture, 0, mode);
     } else {
-        fmGslContDrawTexturedPieceNoop(frame->rect, textureWhole, frame->rgba, frame->color, body->texture, 0, mode);
+        fmGslContDrawTexturedPieceNoop(frame->rect, textureWhole, frame->rgba, frame->positionArg, body->texture, 0, mode);
     }
 }
 
@@ -1590,7 +1590,7 @@ void itfPnlDrawChoiceShade(ItfMesFrameTask *frame, s32 mode)
   rect[2] = frame->rect[2];
   rect[3] = frame->rect[3];
 
-  fmGslContDrawFadeBars(rect, &shade, frame->color, 0x240, mode);
+  fmGslContDrawFadeBars(rect, &shade, frame->positionArg, 0x240, mode);
 }
 
 // FUN_003AC590
@@ -1984,7 +1984,7 @@ s32 itfMesCmdPause20Frames(u32 arg, ItfMesCmdCtx* ctx)
     if (itfMesCmdArg(itfMesCmdData(ctx)) != 0) {
         return 0;
     }
-    gFrFontPauseFrames = 0x14;
+    gFrFontCompletionDelayDraws = 0x14;
     return 0;
 }
 

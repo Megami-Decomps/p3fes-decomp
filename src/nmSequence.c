@@ -229,7 +229,7 @@ void nmCmdListDefaultDrawCallback(s32 drawX, s32 drawY, u32 alpha, void* context
   return;
 }
 // FUN_003C58E0
-void nmCmdListDefaultExitCallback(void)
+void nmCmdListDefaultItemExitCallback(void)
 {
   return;
 }
@@ -254,7 +254,7 @@ NmContext* nmCmdListCreate(u32 flags, u32 extraSize, s32 visibleRows, s32 itemSp
     mgr->drawCallback = nmCmdListDefaultDrawCallback;
     mgr->updateCallback = nmCmdListDefaultUpdateCallback;
     mgr->inputCallback = nmCmdListDefaultInputCallback;
-    mgr->exitCallback = (NmCallback)nmCmdListDefaultExitCallback;
+    mgr->itemExitCallback = (NmCallback)nmCmdListDefaultItemExitCallback;
     mgr->state = NMCMD_STATE_HIDDEN;
     mgr->flags |= NMCMD_FLAG_IDLE;
     mgr->flags |= NMCMD_FLAG_OWNER_DRAWS;

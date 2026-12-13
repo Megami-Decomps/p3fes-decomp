@@ -408,7 +408,7 @@ void opMenuUpdate(void)
                 case 0: id = 0; break;
                 case 1: id = 2; break;
                 case OPROOT_ITEM_CONFIG: id = 4; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x19; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x19; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
                 rowX = 20.0f + rowSlide;
@@ -417,7 +417,7 @@ void opMenuUpdate(void)
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
                 case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: poly[1] = (f32)0x173; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
@@ -432,7 +432,7 @@ void opMenuUpdate(void)
                 case 0: id = 1; break;
                 case 1: id = 3; break;
                 case OPROOT_ITEM_CONFIG: id = 5; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x1a; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x1a; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
                 poly[0] = rowX;
@@ -440,7 +440,7 @@ void opMenuUpdate(void)
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
                 case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: poly[1] = (f32)0x173; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
@@ -455,7 +455,7 @@ void opMenuUpdate(void)
                 case 0: id = 6; break;
                 case 1: id = 7; break;
                 case OPROOT_ITEM_CONFIG: id = 8; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x1b; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x1b; break;
                 }
                 frame = bpTexGetFrame(atlas, id);
                 poly[0] = rowX;
@@ -463,7 +463,7 @@ void opMenuUpdate(void)
                 case 0: poly[1] = 298.0f; break;
                 case 1: poly[1] = (f32)0x143; break;
                 case OPROOT_ITEM_CONFIG: poly[1] = 346.0f; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: poly[1] = (f32)0x173; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: poly[1] = (f32)0x173; break;
                 }
                 poly[2] = (f32)frame->width;
                 poly[3] = (f32)frame->height;
@@ -726,7 +726,7 @@ void opMenuDrawTitleSprite(void)
                 case 0: id = 0; break;
                 case 1: id = 2; break;
                 case OPROOT_ITEM_CONFIG: id = 4; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x19; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x19; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
@@ -737,7 +737,7 @@ void opMenuDrawTitleSprite(void)
                 case 0: id = 6; break;
                 case 1: id = 7; break;
                 case OPROOT_ITEM_CONFIG: id = 8; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x1b; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x1b; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
@@ -754,7 +754,7 @@ void opMenuDrawTitleSprite(void)
                 case 0: id = 1; break;
                 case 1: id = 3; break;
                 case OPROOT_ITEM_CONFIG: id = 5; break;
-                case OPROOT_ITEM_RETURN_TO_TITLE: id = 0x1a; break;
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT: id = 0x1a; break;
             }
             frame = bpTexGetFrameRaster(bpTexGetFrame(atlas, id));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, frame);
@@ -902,7 +902,7 @@ void opMenuStart(void)
         case OPROOT_ITEM_CONFIG:
             choice = 4;
             break;
-        case OPROOT_ITEM_RETURN_TO_TITLE:
+        case OPROOT_ITEM_RETURN_TO_GAME_SELECT:
             choice = 0x19;
             break;
         }
@@ -919,7 +919,7 @@ void opMenuStart(void)
         case OPROOT_ITEM_CONFIG:
             choice = 5;
             break;
-        case OPROOT_ITEM_RETURN_TO_TITLE:
+        case OPROOT_ITEM_RETURN_TO_GAME_SELECT:
             choice = 0x1a;
             break;
         }
@@ -936,7 +936,7 @@ void opMenuStart(void)
         case OPROOT_ITEM_CONFIG:
             choice = 8;
             break;
-        case OPROOT_ITEM_RETURN_TO_TITLE:
+        case OPROOT_ITEM_RETURN_TO_GAME_SELECT:
             choice = 0x1b;
             break;
         }

@@ -592,7 +592,8 @@ void evtSaveWriteSectionTable(void* file, s32 mode, EvtEventWork* work)
 /* measured: evtSaveWriteRecords nd 178 -> 0 with propagation disabled (typed payload copy). */
 #pragma push
 #pragma opt_propagation off
-/* Editor save: writes every child of the event's nodes as 0x3c-byte scene records. */
+/* Editor save: writes a filtered child stream of the event's nodes as 0x3c-byte scene records. Neither normal call writes every kind: mode 2 (PM2) leaves out the
+ * ADX_SE and BGM kinds (5 and 19) and mode 3 (PM3) writes only those. */
 // FUN_0038E660
 void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work)
 {
@@ -617,7 +618,7 @@ void evtSaveWriteRecords(void* file, s32 mode, EvtEventWork* work)
             s32 i;
 
             record.type = node->kind;
-            record.id = child->start;
+            record.startFrame = child->start;
             record.duration = child->duration;
             record.value = child->value;
             record.key = node->resTypeId;
@@ -1030,9 +1031,9 @@ void evtLoadUnitChildren(EvtSceneSource* source, EvtEventWork* work, EvtNode* no
             if (resKey == record->key) {
                 if (format == EVT_MOVIE_FORMAT_PACKED) {
                     packed = &source->packedRecords[i];
-                    id = packed->id;
+                    id = packed->startFrame;
                 } else {
-                    id = record->id;
+                    id = record->startFrame;
                 }
                 child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
                 evtLoadChildFromRecord(source, child, i);
@@ -1100,7 +1101,7 @@ void evtLoadCtlCamNode(EvtSceneSource* source, EvtEventWork* work)
                 u16 kind = format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].type : source->records[i].type;
                 if (kind == EVT_NODE_KIND_CTL_CAM) {
                     child = evtNodeCreateChild(node,
-                        format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].id : source->records[i].id, work);
+                        format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].startFrame : source->records[i].startFrame, work);
                     area = source->records[i].area;
                     child->area = area;
                     child->duration = source->header->format == EVT_MOVIE_FORMAT_PACKED
@@ -1184,7 +1185,7 @@ void evtLoadBustUpNodes(EvtSceneSource* source, EvtEventWork* work)
             }
             slot = payload->choices.arg01;
             child = evtNodeCreateChild(nodes[slot],
-                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].id : source->records[i].id, work);
+                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[i].startFrame : source->records[i].startFrame, work);
             record = &source->records[i];
             quad = record->area;
             child->area = quad;
@@ -1269,7 +1270,7 @@ void evtLoadKomaNodes(EvtSceneSource* source, EvtEventWork* work)
             slot = payload->h00368020.probability1;
             /* Select the start frame from the appropriate file representation. */
             child = evtNodeCreateChild(nodes[slot],
-                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[index].id : source->records[index].id, work);
+                format == EVT_MOVIE_FORMAT_PACKED ? source->packedRecords[index].startFrame : source->records[index].startFrame, work);
             record = &source->records[index];
             quad = record->area;
             child->area = quad;
@@ -1342,10 +1343,10 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_P3EFF) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
-                id = packed->id;
+                id = packed->startFrame;
             } else {
                 record = &source->records[i];
-                id = record->id;
+                id = record->startFrame;
             }
             child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -1380,19 +1381,19 @@ void evtLoadP3EffNodes(EvtSceneSource* source, EvtEventWork* work)
             } else {
                 payload = &source->records[i].payload;
             }
-            child->payload.placement.target.x = payload->placement.target.x;
+            child->payload.placement.rotation.x = payload->placement.rotation.x;
             if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
-            child->payload.placement.target.y = payload->placement.target.y;
+            child->payload.placement.rotation.y = payload->placement.rotation.y;
             if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
                 payload = (EvtChildPayload*)source->packedRecords[i].payload;
             } else {
                 payload = &source->records[i].payload;
             }
-            child->payload.placement.target.z = payload->placement.target.z;
+            child->payload.placement.rotation.z = payload->placement.rotation.z;
         }
     }
 }
@@ -1428,10 +1429,10 @@ void evtLoadCEventNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_C_EVENT) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
-                id = packed->id;
+                id = packed->startFrame;
             } else {
                 record = &source->records[i];
-                id = record->id;
+                id = record->startFrame;
             }
             child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -1518,10 +1519,10 @@ void evtLoadFieldObjNodes(EvtSceneSource* source, EvtEventWork* work)
         if (type == EVT_NODE_KIND_FIELDOBJ) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
                 packed = &source->packedRecords[i];
-                id = packed->id;
+                id = packed->startFrame;
             } else {
                 record = &source->records[i];
-                id = record->id;
+                id = record->startFrame;
             }
             child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -1575,7 +1576,7 @@ void evtLoadPackUnitModel(EvtEventWork* work, EvtNode* node)
     model = mdlCreateFromRmdMemory(MODEL_TYPE_NPC, modelId, modelData, modelSize, 1);
     resId = evtCustomEventResId(node->slot);
     resId = MT_Scene_CreateResModelNpc(resId, 3, model);
-    MT_Scene_SetResActiveById(resId, 1);
+    MT_Scene_SetResVisibleById(resId, 1);
     position.x = (f32)(node->slot * 0x1e);
     position.y = 0.0f;
     position.z = (f32)(-(node->slot * 0x1e));
@@ -1629,11 +1630,11 @@ void evtLoadPackUnitNodes(EvtSceneSource* source, EvtEventWork* work)
         } else {
           payload = &source->records[i].payload;
         }
-        if (node->slot == payload->h00368710.curveType) {
+        if (node->slot == payload->kindPackUnit.byte20) {
           if (format == EVT_MOVIE_FORMAT_PACKED) {
-            id = source->packedRecords[i].id;
+            id = source->packedRecords[i].startFrame;
           } else {
-            id = source->records[i].id;
+            id = source->records[i].startFrame;
           }
           child = (EvtChildNode*)evtNodeCreateChild(node, id, work);
           evtLoadChildFromRecord(source, child, i);
@@ -1765,9 +1766,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[i].id;
+                id = source->packedRecords[i].startFrame;
             } else {
-                id = source->records[i].id;
+                id = source->records[i].startFrame;
             }
             child = evtNodeCreateChild(parent, id, work);
             record = &source->records[i];
@@ -1803,9 +1804,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -1828,9 +1829,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -1862,9 +1863,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -1896,9 +1897,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -1943,9 +1944,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -1983,9 +1984,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -2011,9 +2012,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -2039,9 +2040,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -2085,9 +2086,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -2114,9 +2115,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             EvtShortQuad quad;
 
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[j].id;
+                id = source->packedRecords[j].startFrame;
             } else {
-                id = source->records[j].id;
+                id = source->records[j].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[j];
@@ -2148,9 +2149,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                 }
                 if (slot == payload->kindSlight.half08) {
                     if (format == EVT_MOVIE_FORMAT_PACKED) {
-                        id = source->packedRecords[i].id;
+                        id = source->packedRecords[i].startFrame;
                     } else {
-                        id = source->records[i].id;
+                        id = source->records[i].startFrame;
                     }
                     child = evtNodeCreateChild(node, id, work);
                     record = &source->records[i];
@@ -2203,14 +2204,14 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
                         } else {
                             duration = source->records[i].duration;
                         }
-                        memcpy(child->ownedBlock48, &source->pathBlocks[duration], sizeof(EvtBlock30));
+                        memcpy(child->ownedBlock48, &source->slightBlocks[duration], sizeof(EvtBlock30));
                     } else {
                         if (format == EVT_MOVIE_FORMAT_PACKED) {
                             payload = (EvtChildPayload*)source->packedRecords[i].payload;
                         } else {
                             payload = &source->records[i].payload;
                         }
-                        memcpy(child->ownedBlock48, &source->pathBlocks[payload->kindSlight.half0a],
+                        memcpy(child->ownedBlock48, &source->slightBlocks[payload->kindSlight.half0a],
                                sizeof(EvtBlock30));
                     }
                     if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
@@ -2303,9 +2304,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
             if (type == EVT_NODE_KIND_MESSAGE) {
                 if (format == EVT_MOVIE_FORMAT_PACKED) {
-                    id = source->packedRecords[i].id;
+                    id = source->packedRecords[i].startFrame;
                 } else {
-                    id = source->records[i].id;
+                    id = source->records[i].startFrame;
                 }
                 child = evtNodeCreateChild(node, id, work);
                 record = &source->records[i];
@@ -2361,7 +2362,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
     }
     for (i = 0; i < count; i++) {
         if (source->altRecords[i].type == EVT_NODE_KIND_ADX_SE) {
-            child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
+            child = evtNodeCreateChild(parent, source->altRecords[i].startFrame, work);
             child->area = source->altRecords[i].area;
             child->payload.kindAdxSe.half00 = source->altRecords[i].payload.kindAdxSe.half00;
             child->payload.kindAdxSe.byte02 = source->altRecords[i].payload.kindAdxSe.byte02;
@@ -2384,9 +2385,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             if (type == EVT_NODE_KIND_ADX_BGM) {
                 K_Assert("mt_evtLoadSave.c", 0xd8f);
                 if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
-                    id = source->packedRecords[i].id;
+                    id = source->packedRecords[i].startFrame;
                 } else {
-                    id = source->records[i].id;
+                    id = source->records[i].startFrame;
                 }
                 child = evtNodeCreateChild(parent, id, work);
                 record = &source->records[i];
@@ -2413,7 +2414,7 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
             }
         } else {
             if (source->altRecords[i].type == EVT_NODE_KIND_ADX_BGM) {
-                child = evtNodeCreateChild(parent, source->altRecords[i].id, work);
+                child = evtNodeCreateChild(parent, source->altRecords[i].startFrame, work);
                 child->area = source->altRecords[i].area;
                 child->payload.kindAdxBgm.half00 = source->altRecords[i].payload.kindAdxBgm.half00;
                 child->payload.kindAdxBgm.half02 = source->altRecords[i].payload.kindAdxBgm.half02;
@@ -2431,9 +2432,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
         if (type == EVT_NODE_KIND_FADE) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[i].id;
+                id = source->packedRecords[i].startFrame;
             } else {
-                id = source->records[i].id;
+                id = source->records[i].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -2487,9 +2488,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
         if (type == EVT_NODE_KIND_QUAKE) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[i].id;
+                id = source->packedRecords[i].startFrame;
             } else {
-                id = source->records[i].id;
+                id = source->records[i].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -2519,9 +2520,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
         if (type == EVT_NODE_KIND_PADACT) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[i].id;
+                id = source->packedRecords[i].startFrame;
             } else {
-                id = source->records[i].id;
+                id = source->records[i].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];
@@ -2563,9 +2564,9 @@ s32 evtLoadSceneNodes(EvtSceneSource* source, EvtEventWork* work)
         }
         if (type == EVT_NODE_KIND_MOVIE) {
             if (format == EVT_MOVIE_FORMAT_PACKED) {
-                id = source->packedRecords[i].id;
+                id = source->packedRecords[i].startFrame;
             } else {
-                id = source->records[i].id;
+                id = source->records[i].startFrame;
             }
             child = evtNodeCreateChild(node, id, work);
             record = &source->records[i];

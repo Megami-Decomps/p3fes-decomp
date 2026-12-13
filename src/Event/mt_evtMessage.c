@@ -434,7 +434,7 @@ u32 evtMessagePollCardTextures(EvtMessageWork* work)
 /* measured: default nd 12 -> nd 0 with opt_loop_invariants on. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Saves animation speed and enabled state of every scene character / NPC model before the card effect freezes them. */
+/* Saves animation speed and pause state (wasPaused) of every scene character / NPC model before the card effect freezes them. */
 // FUN_0039F950
 void evtMessageSaveSceneModelStates(EvtMessageWork* work)
 {
@@ -459,14 +459,14 @@ void evtMessageSaveSceneModelStates(EvtMessageWork* work)
         work->resStates = RwMalloc(count * sizeof(EvtMessageResState), 0x40000);
         for (resA = (ResrcModelChar*)MT_Scene_GetResListHead(RESRC_TYPE_MODELCHAR); resA != NULL; resA = (ResrcModelChar*)resA->base.next) {
             work->resStates[index].mdl = resA->mdl;
-            work->resStates[index].enabled = MT_Scene_IsResEnabled(&resA->base);
+            work->resStates[index].wasPaused = MT_Scene_IsResPaused(&resA->base);
             work->resStates[index].animSpeed = resA->mdl->animSlots[0].anim.speed;
             work->resStates[index].res = resA;
             index++;
         }
         for (resB = (ResrcModelChar*)MT_Scene_GetResListHead(RESRC_TYPE_MODELNPC); resB != NULL; resB = (ResrcModelChar*)resB->base.next) {
             work->resStates[index].mdl = resB->mdl;
-            work->resStates[index].enabled = MT_Scene_IsResEnabled(&resB->base);
+            work->resStates[index].wasPaused = MT_Scene_IsResPaused(&resB->base);
             work->resStates[index].animSpeed = resB->mdl->animSlots[0].anim.speed;
             work->resStates[index].res = resB;
             index++;
@@ -632,7 +632,7 @@ void* evtMessageUpdateCardEffDrawProcTask(KwlnTask* task)
         RwV2d screenSize = { 640.0f, 448.0f };
         RwRGBA fadeColor = { 0, 0, 0, 255 };
 
-        fadeColor.a = card->slide;
+        fadeColor.a = card->dimmerAlpha;
         evtDrawRect2D(100.0f, &origin, &screenSize, &fadeColor);
         color = card->tint;
         color.a = card->alpha;
@@ -734,7 +734,7 @@ void evtMessageCreateCardSceneEffect(EvtMessageWork* work, s32 kind)
             mdlEffectSetPackedColor(effect->handle, &colorOut);
             break;
         }
-        MT_Scene_SetResActiveById(*effectId, 1);
+        MT_Scene_SetResVisibleById(*effectId, 1);
     }
 }
 /* measured: evtMessageAttachSceneEffect nd 320 -> 0; keep creation and placement slot lookups separate. */
@@ -778,7 +778,7 @@ void evtMessageAttachSceneEffect(EvtMessageWork *work, s32 slot, u16 actorId)
                 placementIds = work->resIds;
                 effectId = &placementIds[slot];
                 MT_Scene_SetResPlacement(*effectId, &position, NULL);
-                MT_Scene_SetResActiveById(*effectId, 1);
+                MT_Scene_SetResVisibleById(*effectId, 1);
             }
         }
     }

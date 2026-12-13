@@ -23,7 +23,7 @@ typedef enum
     BTLVOICE_PACKET_LOAD = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 0),
     BTLVOICE_PACKET_UNK01 = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 1),
     BTLVOICE_PACKET_PLAY = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 2),
-    BTLVOICE_PACKET_ID = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 3),
+    BTLVOICE_PACKET_LOAD_NAVIGATOR_BANK = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 3), /* id 0xa03: loads the v451001 (partition 4) or v452001 (partition 5, for Mitsuru) navigator voice bank */
     BTLVOICE_PACKET_PLAYCHANNEL = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_VOICE, 4)
 } BtlVoicePacket;
 
@@ -96,7 +96,7 @@ typedef struct BtlVoiceRequest
     u8 unkData1[2];
     s32 arg0;          // 0x08. Second argument of the selector
     s32 arg1;          // 0x0c. Third argument of the selector
-    s16 unused0010; // 0x10. The creator's fourth argument (a halfword store); never read. stores the fourth argument of btlVoiceCreateRequestPacket (named unused): never read, every caller passes 0
+    s16 unused0010; // 0x10. The creator's fifth argument (a halfword store at +0x10; the fourth is the word at +0xc, selectorArg1): never read, every caller passes 0
     u8 unkData2[2];
     s32 state;         // 0x14. 0 pending, 1 playing
 } BtlVoiceRequest;
@@ -116,7 +116,7 @@ void btlBossQueueSummonSceneA(BtlAction* action);
 void btlBossQueueSummonSceneB(BtlAction* action);
 BtlPacket* btlVoiceCreateRequestPacket(BtlAction* action, s32 index, s32 selectorArg0, s32 selectorArg1, s32 unused);
 BtlPacket* btlVoiceCreatePerEfect2EndPacket(void);
-BtlPacket* btlVoiceCreateIdPacket(u16 voiceId);
+BtlPacket* btlVoiceCreateLoadNavigatorBankPacket(u16 voiceId);
 void btlVoiceFreePlaybackBuffers(void);
 BtlPacket* btlVoiceCreatePlayChannelPacket(u16 bank, u16 channel, u16 voiceId, u16 flags);
 void btlAnalyzeMarkElementKnown(BtlAction* action, BtlAction* target, u16 skillId);
@@ -166,9 +166,9 @@ void btlBossOnActionCreate1AF(BtlAction* action);
 void btlBossPlaceUnits1AF(void);
 void btlBossOnActionCreate1B0(BtlAction* action);
 void btlBossPlaceUnits1B0(void);
-void btlBossAdjustResult1A5(BtlAction* source, BtlAction* target, BtlTargetResult* result);
-void btlBossAdjustResult1B4(BtlAction* source, BtlAction* target, BtlTargetResult* result);
-void btlBossAdjustResult(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlBossOnHitResult1A5(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlBossOnHitResult1B4(BtlAction* source, BtlAction* target, BtlTargetResult* result);
+void btlBossOnHitResult(BtlAction* source, BtlAction* target, BtlTargetResult* result);
 void btlVoiceUpdateNoop(void);
 void btlVoiceInit(void);
 
@@ -207,7 +207,7 @@ void btlBossPlaceUnits1B4(void);
 void btlBossEnemyDead1B4(void);
 int btlBossCheck1A0(void);
 int btlBossCheck1A8(void);
-u32 btlGetBossFlag(void);
+u32 btlGetBossStateValue(void);
 u32 btlBoss1ACFirstEnemyHasBuff0B(void);
 
 BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId);
@@ -218,9 +218,9 @@ BtlPacket* btlVoiceCreateEscEfectPlayPacket(void);
 
 BtlPacket* btlVoiceCreateEscEfectEndPacket(void);
 
-u32 btlVoiceIsBattleStartEventRunning(void);
+u32 btlVoicePollBossEventAtBattleStart(void);
 
-u32 btlVoiceIsActionStartEventRunning(void);
+u32 btlVoicePollBossEventAtActionStart(void);
 
 u32 btlVoiceUpdateActionEndEvent(void);
 

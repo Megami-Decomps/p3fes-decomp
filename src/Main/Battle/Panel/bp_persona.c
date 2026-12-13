@@ -49,7 +49,7 @@ DatPersonaWork* datPersonaGetHeroPersonaById(u32 personaId);
 #define BSROOT_INIT_TMXCOUNT 2
 
 // `bpTexCreateFromSpr` returns an opaque rush-panel sprite resource.
-static void* sRushRaster;                        // 007ce3a8
+static void* sRushTexture;                        // 007ce3a8
 static RwRaster* sRasters[BSROOT_INIT_TMXCOUNT]; // 007ce3a0
 
 // FUN_00266EB0
@@ -175,7 +175,7 @@ void bsRootInit(void)
                 break;
 
             case BSROOT_INIT_RUSH:
-                sRushRaster = bpTexCreateFromSpr(file);
+                sRushTexture = bpTexCreateFromSpr(file);
                 break;
         }
     }
@@ -190,9 +190,9 @@ RwRaster* bsRootGetRaster(u32 id)
 }
 
 // FUN_00267390
-void* bsRootGetRushRaster(void)
+void* bsRootGetRushTexture(void)
 {
-    return sRushRaster;
+    return sRushTexture;
 }
 
 // W419 negative probe: gFloat0p787 float-array .sdata alias left opTitleUpdate at nd3280/6340B, window6640B, rate51.74%; reverted.

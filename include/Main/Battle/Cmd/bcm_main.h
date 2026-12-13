@@ -108,7 +108,7 @@ extern BcmWork* gBcmWork;
 void bcmInit(BcmWork* work);
 
 u32 bcmShouldShowSkillIcon(u32 id);
-void bcmInitCommandPanelEntries(BpListWork* panel);
+void bcmInitListSounds(BpListWork* panel);
 void bcmFinishPanelTransition(void);
 void bcmDisableSkillCommand(void);
 void bcmEnableAttackCommand(void);

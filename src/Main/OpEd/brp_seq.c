@@ -112,11 +112,11 @@ void brpSeqShutdown(void)
 
 /* measured: brpSeqStart 6 edit instructions (nd 15) -> 0 with opt_loop_invariants on: retail computes work + i (base first, `addu $v1, $s1, $a1`) and loads the
  * row field at a displacement from it (lhu 0x60 for the initial skills, lbu 0x5a for the stat gains, sh 0x1c4 + 8 * i for the unlocked skill rows), which is the
- * loop-invariant base of the plain `work->initialSkills[i]`, `work->initialBonus.statGains[i]` and `work->unlockedSkills[i]` subscripts. The same
+ * loop-invariant base of the plain `work->workingSkills[i]`, `work->initialBonus.statGains[i]` and `work->upcomingSkills[i]` subscripts. The same
  * pragma gives 0 on brpSeqCommitSkillList. opt_lifetimes alone, opt_propagation off, opt_common_subs off and opt_strength_reduction off: 6 or more. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Starts the level-up sequence for BrpSeqParam {unitId, personaId}: opens the result message window, rolls and
+/* Starts the level-up sequence for BrpSeqParam {suppressBirthReward, personaId}: opens the result message window, rolls and
  * applies the persona's level-ups (initialBonus), snapshots its skills, counts the skills it learns and the
  * upcoming ones, notes the first / last stat with a gain and a pending birth reward, and sets the running flag. */
 // FUN_00272400
@@ -145,7 +145,7 @@ void brpSeqStart(const BrpSeqParam *param)
     work->flags &= ~BRPSEQ_FLAG_EVOLVE_PENDING;
     work->flags &= ~BRPSEQ_FLAG_GIFT_PENDING;
     work->personaId = param->personaId;
-    work->unitId = param->unitId;
+    work->suppressBirthReward = param->suppressBirthReward;
     if ((~work->flags & BRPSEQ_FLAG_WINDOW_OPEN) != 0)
     {
         nmMesWindowOpenCurrent((void *)brResGetData());
@@ -161,8 +161,8 @@ void brpSeqStart(const BrpSeqParam *param)
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
     skills = datPersonaGetSkills(work->persona);
     for (skillIndex = 0; skillIndex < skillCount; skillIndex++)
-        work->initialSkills[skillIndex] = skills[skillIndex];
-    work->initialSkillCount = skillCount;
+        work->workingSkills[skillIndex] = skills[skillIndex];
+    work->workingSkillCount = skillCount;
 
     persona = work->persona;
     difference = (s32)persona->level -
@@ -172,7 +172,7 @@ void brpSeqStart(const BrpSeqParam *param)
                  levelDiff, (u8 *)&work->nextGrowthIndex,
                  (u8 *)&work->growthCount);
 
-    work->unlockedSkillCursor = 0;
+    work->upcomingSkillCursor = 0;
     work->pendingSkillCount = brpSeqCountSkillsToLearn();
     persona = work->persona;
     datPersonaApplyLevelUps(persona, &work->initialBonus);
@@ -194,14 +194,14 @@ void brpSeqStart(const BrpSeqParam *param)
     }
 
     resultCount = (s32)brpSeqCountUpcomingSkills();
-    work->unlockedSkillTotal = resultCount;
+    work->upcomingSkillTotal = resultCount;
     for (resultIndex = 0; resultIndex < resultCount; resultIndex++)
     {
         entry = (DatPersonaLearnEntry *)brpSeqGetLearnEntry(resultIndex);
-        work->unlockedSkills[resultIndex].skillId =
+        work->upcomingSkills[resultIndex].skillId =
             entry->skillId;
         tableEntry = &gPersonaTable[work->persona->id];
-        work->unlockedSkills[resultIndex].requiredLevel =
+        work->upcomingSkills[resultIndex].requiredLevel =
             (u32)entry->level + tableEntry->baseLevel;
     }
 
@@ -305,20 +305,20 @@ void brpSeqUpdate(void)
             switch (work->skillStep) {
             case 0:
                 if (brpParamIsSkillTimerRunning() == 0) {
-                    work->initialSkills[work->initialSkillCount] = work->unlockedSkills[work->unlockedSkillCursor].skillId;
-                    work->initialSkillCount++;
-                    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
-                    nmMesWindowSetCurrentString(1, gSkillNameTable[work->unlockedSkills[work->unlockedSkillCursor].skillId]);
+                    work->workingSkills[work->workingSkillCount] = work->upcomingSkills[work->upcomingSkillCursor].skillId;
+                    work->workingSkillCount++;
+                    nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
+                    nmMesWindowSetCurrentString(1, gSkillNameTable[work->upcomingSkills[work->upcomingSkillCursor].skillId]);
                     nmMesWindowRequestCurrentMessage(BRP_MSG_GETSKILL);
                     work->skillStep = 1;
                 }
                 break;
             case 1:
-                close = work->initialSkillCount < 9;
+                close = work->workingSkillCount < 9;
                 nmMesWindowUpdateCurrent(close);
                 if (nmMesWindowCurrentOpenState() == 0) {
                     nmMesWindowCloseCurrent(close);
-                    if (work->initialSkillCount > 8) {
+                    if (work->workingSkillCount > 8) {
                         brpSeqStartSkillForgetPrompt();
                     } else {
                         brpSeqFinishSkillLearn();
@@ -343,7 +343,7 @@ void brpSeqUpdate(void)
                     } else {
                         index = work->skillCursorRow + work->skillCursorColumn * 4;
                     }
-                    nmMesWindowSetCurrentString(0, gSkillNameTable[work->initialSkills[index]]);
+                    nmMesWindowSetCurrentString(0, gSkillNameTable[work->workingSkills[index]]);
                     nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL_Q);
                     nmMesWindowQueueCurrentChoice(BRP_MSG_RMSKILL_Q_YN);
                     H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
@@ -403,7 +403,7 @@ void brpSeqUpdate(void)
                     } else {
                         index = work->skillCursorRow + work->skillCursorColumn * 4;
                     }
-                    skillId = work->initialSkills[index];
+                    skillId = work->workingSkills[index];
                     if (skillId != 0) {
                         gBrpCursorSkillId = skillId;
                     } else {
@@ -423,15 +423,15 @@ void brpSeqUpdate(void)
                         } else {
                             index = work->skillCursorRow + work->skillCursorColumn * 4;
                         }
-                        skillId = work->initialSkills[index];
+                        skillId = work->workingSkills[index];
                         slot = index;
-                        while (slot < work->initialSkillCount - 1) {
-                            u16* entry = &work->initialSkills[slot];
+                        while (slot < work->workingSkillCount - 1) {
+                            u16* entry = &work->workingSkills[slot];
                             entry[0] = entry[1];
                             slot++;
                         }
-                        work->initialSkillCount--;
-                        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+                        work->workingSkillCount--;
+                        nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
                         nmMesWindowSetCurrentString(1, gSkillNameTable[skillId]);
                         if (index == 8) {
                             nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL0);
@@ -492,7 +492,7 @@ void brpSeqUpdate(void)
                         break;
                     case 1:
                         nmMesWindowCloseCurrent(0);
-                        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+                        nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
                         nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT0);
                         work->birthStep = 1;
                         break;
@@ -509,7 +509,7 @@ void brpSeqUpdate(void)
                 }
                 break;
             case BRP_BIRTH_WAIT_LOAD_AND_FADE:
-                if (brpBirthIsLoading() == 0 && H_Fade_IsFadeOutDone() != 0) {
+                if (brpBirthIsLoading() == 0 && H_Fade_IsIdleOrHolding() != 0) {
                     brpPersonaSetStateBit10();
                     brpParamHide();
                     brLvpnlDisableDrawing();
@@ -522,8 +522,8 @@ void brpSeqUpdate(void)
                     nmMesWindowOpenCurrent((void*)brResGetData());
                     switch (work->rewardKind) {
                     case BRPSEQ_REWARD_EVOLVE:
-                        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
-                        nmMesWindowSetCurrentString(1, datPersonaGetRow(work->evolvePersonaId));
+                        nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
+                        nmMesWindowSetCurrentString(1, datPersonaGetName(work->evolvePersonaId));
                         nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT1);
                         break;
                     case BRPSEQ_REWARD_GIFT:
@@ -539,7 +539,7 @@ void brpSeqUpdate(void)
                             nmMesWindowSetCurrentString(1, datGetItemName(work->giftItemId, 0));
                             break;
                         }
-                        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+                        nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
                         nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT2);
                         break;
                     }
@@ -565,7 +565,7 @@ void brpSeqUpdate(void)
                 }
                 break;
             case BRP_BIRTH_WAIT_FADE:
-                if (H_Fade_IsFadeOutDone() != 0) {
+                if (H_Fade_IsIdleOrHolding() != 0) {
                     brpSeqNextStage();
                 }
                 break;
@@ -597,7 +597,7 @@ void brpSeqUpdate(void)
                         datPersonaSetSkill(work->persona, work->newSkillId);
                         break;
                     case 1:
-                        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+                        nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
                         nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFTCANSEL);
                         break;
                     }
@@ -783,8 +783,8 @@ void brpSeqStartBirthPrompt(void)
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     work->flags &= ~BRPSEQ_FLAG_BIRTH_REWARD;
-    K_ASSERT((~work->unitId & 1) != 0, 0x3ef);
-    name = datPersonaGetRow(work->personaId);
+    K_ASSERT((~work->suppressBirthReward & 1) != 0, 0x3ef);
+    name = datPersonaGetName(work->personaId);
     nmMesWindowSetCurrentString(0, name);
     nmMesWindowRequestCurrentMessage(BRP_MSG_SHIFT);
     nmMesWindowQueueCurrentChoice(BRP_MSG_SHIFT_YN);
@@ -801,7 +801,7 @@ void brpSeqStartSkillChangePrompt(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+    nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
     nmMesWindowSetCurrentString(1, gSkillNameTable[work->oldSkillId]);
     nmMesWindowRequestCurrentMessage(BRP_MSG_SKILLSHIFT);
     nmMesWindowQueueCurrentChoice(BRP_MSG_SHIFT_YN);
@@ -817,13 +817,13 @@ void brpSeqStartSkillForgetPrompt(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    K_ASSERT(work->initialSkillCount == 9, 0x40e);
+    K_ASSERT(work->workingSkillCount == 9, 0x40e);
     nmMesWindowRequestCurrentMessage(BRP_MSG_RMSKILL);
     work->skillStep = 2;
 }
 
 /* measured: brpSeqCommitSkillList 10 edit instructions -> 0 with opt_loop_invariants on: retail keeps work + addIndex * 2 (base first) in a register across the
- * inner scan and loads each row field at the displacement 0x60 from it (lhu 0x60($a1)), which is the loop-invariant `work->initialSkills[addIndex]`
+ * inner scan and loads each row field at the displacement 0x60 from it (lhu 0x60($a1)), which is the loop-invariant `work->workingSkills[addIndex]`
  * read written out in the scan test and the call (an element pointer folds the 0x60 into the address first, 10 edits at every pragma setting; the
  * direct read without the pragma recomputes the base per iteration, 20). opt_lifetimes alone: 20. */
 #pragma push
@@ -856,10 +856,10 @@ void brpSeqCommitSkillList(void)
     {
         existingIndex = 0;
         oldSkill = &current[removeIndex];
-        existingCount = work->initialSkillCount;
+        existingCount = work->workingSkillCount;
         while (existingIndex < existingCount)
         {
-            u16 *existingSkill = &work->initialSkills[existingIndex];
+            u16 *existingSkill = &work->workingSkills[existingIndex];
             if (*existingSkill == *oldSkill)
                 break;
             existingIndex++;
@@ -867,17 +867,17 @@ void brpSeqCommitSkillList(void)
         if (existingIndex >= existingCount)
             datPersonaResetSkill(work->persona, *oldSkill);
     }
-    for (addIndex = 0; addIndex < work->initialSkillCount; addIndex++)
+    for (addIndex = 0; addIndex < work->workingSkillCount; addIndex++)
     {
         currentIndex = 0;
         while (currentIndex < count)
         {
-            if (work->initialSkills[addIndex] == current[currentIndex])
+            if (work->workingSkills[addIndex] == current[currentIndex])
                 break;
             currentIndex++;
         }
         if (currentIndex >= count)
-            datPersonaSetSkill(work->persona, work->initialSkills[addIndex]);
+            datPersonaSetSkill(work->persona, work->workingSkills[addIndex]);
     }
 }
 #pragma pop
@@ -905,12 +905,12 @@ void brpSeqFinishSkillLearn(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    work->unlockedSkillCursor += 1;
+    work->upcomingSkillCursor += 1;
     brpParamReleaseSkillTexts();
     brpParamReleaseLabel();
     brpSeqUpdateParamPanel();
     brpParamDisableSkillCursor();
-    if (work->unlockedSkillCursor < work->pendingSkillCount)
+    if (work->upcomingSkillCursor < work->pendingSkillCount)
     {
         K_ASSERT(gBrpSeqWork != NULL, 0xb0);
         work = gBrpSeqWork;
@@ -925,7 +925,7 @@ void brpSeqFinishSkillLearn(void)
 
 /* Removing this loses brpSeqHasBirthReward (MATCH nd0 -> MISMATCH nd51) - measured W161. */
 #pragma opt_loop_invariants on
-/* Return 1 for a reached birth entry if unitId bit 0 is clear and Persona flag 0x4 is set. Levels are relative to
+/* Return 1 for a reached birth entry if suppressBirthReward bit 0 is clear and Persona flag 0x4 is set. Levels are relative to
  * base. Require room in hero stock, or in equipment instead if flag 0x8 is set. */
 // FUN_002741F0
 u32 brpSeqHasBirthReward(void)
@@ -942,7 +942,7 @@ u32 brpSeqHasBirthReward(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    if ((work->unitId & 1) != 0)
+    if ((work->suppressBirthReward & 1) != 0)
         return 0;
     flags = ~work->persona->flags;
     if ((flags & 4) != 0)
@@ -1281,17 +1281,17 @@ void brpSeqUpdateParamPanel(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    for (i = 0; i < work->initialSkillCount; i++)
+    for (i = 0; i < work->workingSkillCount; i++)
     {
-        u16 *skill = &work->initialSkills[i];
+        u16 *skill = &work->workingSkills[i];
         brpParamAddSkillText(*skill);
     }
     if (brpSeqHasUpcomingSkill() != 0)
     {
         brpParamSetLabel(brpSeqGetUpcomingSkillId());
-        brpParamSetUnlockedSkillLevel(brpSeqGetUpcomingSkillLevel());
+        brpParamSetNextSkillLevel(brpSeqGetUpcomingSkillLevel());
     }
-    brpParamSetUnlockedSkillIndex((u32)brpSeqCountFurtherUpcomingSkills());
+    brpParamSetFurtherUpcomingSkillCount((u32)brpSeqCountFurtherUpcomingSkills());
     for (i = 0; i < 5; i++)
     {
         u8 *gain;
@@ -1313,7 +1313,7 @@ u32 brpSeqHasUpcomingSkill(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    return work->unlockedSkillCursor < work->unlockedSkillTotal;
+    return work->upcomingSkillCursor < work->upcomingSkillTotal;
 }
 
 // FUN_00274D90
@@ -1324,9 +1324,9 @@ u32 brpSeqGetUpcomingSkillId(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    K_ASSERT(work->unlockedSkillCursor < work->unlockedSkillTotal, 0x5de);
-    idx = work->unlockedSkillCursor;
-    return work->unlockedSkills[idx].skillId;
+    K_ASSERT(work->upcomingSkillCursor < work->upcomingSkillTotal, 0x5de);
+    idx = work->upcomingSkillCursor;
+    return work->upcomingSkills[idx].skillId;
 }
 
 // FUN_00274E10
@@ -1337,9 +1337,9 @@ u32 brpSeqGetUpcomingSkillLevel(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    K_ASSERT(work->unlockedSkillCursor < work->unlockedSkillTotal, 0x5e6);
-    idx = work->unlockedSkillCursor;
-    return work->unlockedSkills[idx].requiredLevel;
+    K_ASSERT(work->upcomingSkillCursor < work->upcomingSkillTotal, 0x5e6);
+    idx = work->upcomingSkillCursor;
+    return work->upcomingSkills[idx].requiredLevel;
 }
 
 // FUN_00274E90
@@ -1350,7 +1350,7 @@ s32 brpSeqCountFurtherUpcomingSkills(void)
 
     K_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
-    remaining = work->unlockedSkillTotal - work->unlockedSkillCursor;
+    remaining = work->upcomingSkillTotal - work->upcomingSkillCursor;
     return remaining < 2 ? 0 : remaining - 1;
 }
 
@@ -1430,7 +1430,7 @@ DatPersonaLearnEntry* brpSeqGetLearnEntry(s32 index)
     work = gBrpSeqWork;
     skills = datPersonaGetSkills(work->persona);
     skillCount = (s32)datPersonaCountValidSkills(work->persona);
-    OP_MATCH_ASSERT(index < work->unlockedSkillTotal, 0x638);
+    OP_MATCH_ASSERT(index < work->upcomingSkillTotal, 0x638);
     slot = 0;
     unavailable = 0;
 
@@ -1542,7 +1542,7 @@ void brpSeqStartLevelUpMessage(void)
     OP_MATCH_ASSERT(gBrpSeqWork != NULL, 0xb0);
     work = gBrpSeqWork;
     brLvpnlStartEntranceAnimation();
-    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->personaId));
+    nmMesWindowSetCurrentString(0, datPersonaGetName(work->personaId));
     nmMesWindowRequestCurrentMessage(BRP_MSG_START);
     work->subState = 0;
     work->state = BRPSEQ_STATE_LEVEL_UP_MESSAGE;

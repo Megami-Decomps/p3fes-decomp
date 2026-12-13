@@ -22,7 +22,7 @@ typedef struct BrpBirthWork
     s32 mode;             // 0x0000
     u32 flags;            // 0x0004
     s32 state;            // 0x0008
-    u16 date;             // 0x000c
+    u16 personaId;             // 0x000c. Persona id of the birth (evolvePersonaId from brp_seq): sets the model, and the name and arrival message lookups
     u16 pad_000e;           // 0x000e
     s32 timer;           // 0x0010
     s32 orbitClock;           // 0x0014
@@ -37,7 +37,7 @@ typedef struct BrpBirthWork
     SflResourceManager sflResources; // 0x3730
     u8  pad_37b4[0xc];               // 0x37b4
     SflGroundWork renderWork;        // 0x37c0
-    KwlnTask* message;               // 0xc560
+    KwlnTask* modelTask;               // 0xc560. Model animation task started for the Persona
     u8  tail[0xc];                   // 0xc564
 } BrpBirthWork;                      // 0xc570
 

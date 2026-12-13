@@ -21,7 +21,7 @@ void nmMesWindowSetCurrentDefaultChoice(u8 flag);
 u32 nmMesWindowGetCurrentCursor(void);
 u32 fclDestroyMessage(void);
 u32 nmMesWindowLatchChoice(void);
-void nmMesWindowUpdateCurrentAndRelease(void);
+void nmMesWindowUpdateCurrentWithFrameClose(void);
 
 /* Engine routines called by y_misc.c, y_timeLimit.c (prototypes recovered from call sites). */
 RwV3d Y_Misc_FindSmapStairsEntrance(KwlnTask *task);
@@ -113,7 +113,7 @@ u32 K_Scene_IsBossFloor(void);
 
 
 
-void nmMesWindowUpdateCurrentAndRelease(void);
+void nmMesWindowUpdateCurrentWithFrameClose(void);
 
 /* nm list library (comuData.c) called through the Yajima NmlistManager view of its context. */
 NmlistManager *nmListAllocContext(s32 payloadSize, s32 (*onInsert)(), s32 (*onDestroy)(), s32 (*onCheck)());

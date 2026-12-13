@@ -959,7 +959,7 @@ void* h_campFrStatusUpdateFrStatusDispTask(KwlnTask* task);
 void h_campFrStatusDestroyFrStatusDispTask(KwlnTask* task);
 void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task);
 void h_campFrStatusDestroyPersonaDrawTask(KwlnTask* task);
-KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampFloatPair origin, s16 personaIdx, s16 screenMode, s16 transitionKind, f32 unused);
+KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampFloatPair origin, s16 pcId, s16 screenMode, s16 transitionKind, f32 unused);
 void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task);
 u32 h_campFrStatusGetFlashDrawCommand(KwlnTask* task);
 void h_campFrStatusRequestFlashAnimation(KwlnTask* task, s32 command);
@@ -1119,7 +1119,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
     switch (work->state) {
     case 0:
         h_campFrStatusRequestFlashAnimation(sCampFrStatusFlashTask, CAMP_MEMBER_CMD_PERSONA);
-        work->childTask = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_ETC_DRAW, 100.0f, datGetPersonaId(work->personaIdx), -1);
+        work->childTask = h_campPersonaCreateDispCtlDrawTask(task, KWLN_PRIO_ETC_DRAW, 100.0f, datGetPersonaId(work->pcId), -1);
         work->state = 1;
         break;
     case 1:
@@ -1139,7 +1139,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             }
             origin.x = origin.y = 0.0f;
             level = work->fadeTimer;
-            h_campStatusDrawTransition(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
+            h_campStatusDrawTransition(origin, 100.0f, datPersonaGetByPcId(work->pcId), level);
         } else {
             if (work->opacity != 0xff) {
                 work->opacity += 10;
@@ -1151,7 +1151,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
             }
             origin.x = origin.y = 0.0f;
             level = 0xff - work->opacity;
-            h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
+            h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->pcId), level);
         }
         if (done != 0) {
             if (work->transitionKind == 0) {
@@ -1192,10 +1192,10 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         }
         origin.x = origin.y = 0.0f;
         level = 0xff - work->opacity;
-        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
+        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->pcId), level);
     case CAMP_MEMBER_PERSONA_START_SLIDE_OUT:
         origin.x = origin.y = 0.0f;
-        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), 0);
+        h_campStatusDrawSteady(origin, 100.0f, datPersonaGetByPcId(work->pcId), 0);
         work->fadeTimer = 0;
         work->state = 5;
         break;
@@ -1205,7 +1205,7 @@ void* h_campFrStatusUpdatePersonaDrawTask(KwlnTask* task)
         }
         work->fadeTimer++;
         level = work->fadeTimer;
-        h_campStatusDrawEntering(origin, 100.0f, datPersonaGetByPcId(work->personaIdx), level);
+        h_campStatusDrawEntering(origin, 100.0f, datPersonaGetByPcId(work->pcId), level);
         break;
     }
     return NULL;
@@ -1246,7 +1246,7 @@ u32 h_campFrStatusGetPersonaCommand(KwlnTask* task)
 
 // FUN_00167f40
 KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampFloatPair origin,
-                       s16 personaIdx, s16 screenMode, s16 transitionKind, f32 unused)
+                       s16 pcId, s16 screenMode, s16 transitionKind, f32 unused)
 {
     CampBridgeScreenWork* work;
     KwlnTask* task;
@@ -1261,7 +1261,7 @@ KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, Ca
     }
     work->origin = origin;
     work->active = 1;
-    work->personaIdx = personaIdx;
+    work->pcId = pcId;
     work->screenMode = screenMode;
     work->transitionKind = transitionKind;
     return task;
@@ -1410,7 +1410,7 @@ void* h_campFrStatusUpdateFrStatusFlashDrawTask(KwlnTask* task)
             H_Maestro_SetAlphaMult(work->sourceTask,
                          1.0f - (f32)(s32)work->timer / 10.0f);
         }
-        if (H_Maestro_IsAnimationFinished(work->targetTask) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->targetTask) != 0) {
             if (work->mode != CAMP_MEMBER_BLEND_EQU_TRADE01) {
                 if (work->sourceTask != 0) {
                     kwlnTaskDestroyWithHierarchy(work->sourceTask);
@@ -1631,7 +1631,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
                 list->entries[i].fromStorage = 0;
             }
             work->listB = list;
-            h_campBuildEquippedList(work->drawIdWord, work->listA);
+            h_campBuildEquippedList(work->pcId, work->listA);
             work->state = 2;
         }
         break;
@@ -1642,7 +1642,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         }
         fade = 0xff - work->frame * 0xff / 10;
         origin.x = origin.y = 0.0f;
-        h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, fade);
+        h_campTradeDrawEquipmentList(work->pcId, origin, work->listA, fade);
         break;
     case CAMP_SWAP_FIRST_LIST:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
@@ -1650,7 +1650,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             work->state = 6;
         } else if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) {
             H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
-            h_campBuildChangeEquipmentList(work->listB, work->drawIdWord, work->listA->selectedEntry);
+            h_campBuildChangeEquipmentList(work->listB, work->pcId, work->listA->selectedEntry);
             if (work->listB->entryCount != 0) {
                 work->state = 4;
             } else {
@@ -1662,7 +1662,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
                                     &work->listA->selectedEntry);
         }
         origin.x = origin.y = 0.0f;
-        h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, 0);
+        h_campTradeDrawEquipmentList(work->pcId, origin, work->listA, 0);
         break;
     case CAMP_SWAP_SECOND_LIST:
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0) {
@@ -1683,22 +1683,22 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
             memberIdx = work->listA->entries[work->listA->selectedEntry].sourceIndex;
             heroIdx = work->listB->entries[work->listB->firstVisibleEntry + work->listB->selectedEntry].sourceIndex;
-            itemId = datGetEquipmentId(work->drawIdWord, memberIdx);
-            value720 = datGetEquipmentType(work->drawIdWord, memberIdx);
-            value810 = datGetEquipmentRank(work->drawIdWord, memberIdx);
-            effect = datGetEquipmentEffect(work->drawIdWord, memberIdx);
-            value9f0 = datGetEquipmentAttack(work->drawIdWord, memberIdx);
-            valueae0 = datGetEquipmentAccuracy(work->drawIdWord, memberIdx);
-            valuebd0 = datGetEquipmentDefense(work->drawIdWord, memberIdx);
-            valuecc0 = datGetEquipmentEvasion(work->drawIdWord, memberIdx);
-            datSetEquipmentId(work->drawIdWord, memberIdx, datGetEquipmentId(PC_HERO, heroIdx));
-            datSetEquipmentType(work->drawIdWord, memberIdx, datGetEquipmentType(PC_HERO, heroIdx));
-            datSetEquipmentRank(work->drawIdWord, memberIdx, datGetEquipmentRank(PC_HERO, heroIdx));
-            datSetEquipmentEffect(work->drawIdWord, memberIdx, datGetEquipmentEffect(PC_HERO, heroIdx));
-            datSetEquipmentAccuracy(work->drawIdWord, memberIdx, datGetEquipmentAccuracy(PC_HERO, heroIdx));
-            datSetEquipmentDefense(work->drawIdWord, memberIdx, datGetEquipmentDefense(PC_HERO, heroIdx));
-            datSetEquipmentEvasion(work->drawIdWord, memberIdx, datGetEquipmentEvasion(PC_HERO, heroIdx));
-            datSetEquipmentAttack(work->drawIdWord, memberIdx, datGetEquipmentAttack(PC_HERO, heroIdx));
+            itemId = datGetEquipmentId(work->pcId, memberIdx);
+            value720 = datGetEquipmentType(work->pcId, memberIdx);
+            value810 = datGetEquipmentRank(work->pcId, memberIdx);
+            effect = datGetEquipmentEffect(work->pcId, memberIdx);
+            value9f0 = datGetEquipmentAttack(work->pcId, memberIdx);
+            valueae0 = datGetEquipmentAccuracy(work->pcId, memberIdx);
+            valuebd0 = datGetEquipmentDefense(work->pcId, memberIdx);
+            valuecc0 = datGetEquipmentEvasion(work->pcId, memberIdx);
+            datSetEquipmentId(work->pcId, memberIdx, datGetEquipmentId(PC_HERO, heroIdx));
+            datSetEquipmentType(work->pcId, memberIdx, datGetEquipmentType(PC_HERO, heroIdx));
+            datSetEquipmentRank(work->pcId, memberIdx, datGetEquipmentRank(PC_HERO, heroIdx));
+            datSetEquipmentEffect(work->pcId, memberIdx, datGetEquipmentEffect(PC_HERO, heroIdx));
+            datSetEquipmentAccuracy(work->pcId, memberIdx, datGetEquipmentAccuracy(PC_HERO, heroIdx));
+            datSetEquipmentDefense(work->pcId, memberIdx, datGetEquipmentDefense(PC_HERO, heroIdx));
+            datSetEquipmentEvasion(work->pcId, memberIdx, datGetEquipmentEvasion(PC_HERO, heroIdx));
+            datSetEquipmentAttack(work->pcId, memberIdx, datGetEquipmentAttack(PC_HERO, heroIdx));
             datSetEquipmentId(PC_HERO, heroIdx, itemId);
             datSetEquipmentType(PC_HERO, heroIdx, value720);
             datSetEquipmentRank(PC_HERO, heroIdx, value810);
@@ -1707,23 +1707,23 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
             datSetEquipmentDefense(PC_HERO, heroIdx, valuebd0);
             datSetEquipmentEvasion(PC_HERO, heroIdx, valuecc0);
             datSetEquipmentAttack(PC_HERO, heroIdx, value9f0);
-            datMarkPartyEquipmentPlayerSupplied(work->drawIdWord, memberIdx);
-            h_campBuildEquippedList(work->drawIdWord, work->listA);
+            datMarkPartyEquipmentPlayerSupplied(work->pcId, memberIdx);
+            h_campBuildEquippedList(work->pcId, work->listA);
             work->state = 3;
         } else {
             h_campUpdatePagedCursor(work->listB->entryCount, 5, &work->listB->firstVisibleEntry,
                                     &work->listB->selectedEntry);
         }
         origin.x = origin.y = 0.0f;
-        h_campTradeDrawEquipmentSwap(work->drawIdWord, origin, work->listA, work->listB, 0);
+        h_campTradeDrawEquipmentSwap(work->pcId, origin, work->listA, work->listB, 0);
         break;
     case CAMP_SWAP_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = 3;
         }
         origin.x = origin.y = 0.0f;
-        h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, 0);
+        h_campTradeDrawEquipmentList(work->pcId, origin, work->listA, 0);
         break;
     case CAMP_SWAP_FADE_OUT:
         work->frame--;
@@ -1732,7 +1732,7 @@ void* h_campTradeUpdateEquipmentSwapDrawTask(KwlnTask* task)
         }
         fade = 0xff - work->frame * 0xff / 10;
         origin.x = origin.y = 0.0f;
-        h_campTradeDrawEquipmentList(work->drawIdWord, origin, work->listA, fade);
+        h_campTradeDrawEquipmentList(work->pcId, origin, work->listA, fade);
         break;
     case CAMP_SWAP_STOP:
         return KWLNTASK_STOP;
@@ -1832,7 +1832,7 @@ static inline KwlnTask* campCreateTargetLoadTask(s16 pcId)
     if (task == NULL) {
         return NULL;
     }
-    work->drawIdWord = pcId;
+    work->pcId = pcId;
     work->archive = H_Cdvd_Request("camp/camp_item.pak", 1);
     return task;
 }
@@ -1976,7 +1976,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
             case 1:
                 break;
             }
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             if (work->list->entryCount <= 300) {
                 for (i = 0; i < 20; i++) {
                     if (datGetEquipmentId(-1, i) != 0) {
@@ -2004,7 +2004,7 @@ void* h_campTradeUpdateItemDiscardDrawTask(KwlnTask* task)
         break;
     case CAMP_DISCARD_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = 3;
         }
         origin.x = origin.y = 0.0f;

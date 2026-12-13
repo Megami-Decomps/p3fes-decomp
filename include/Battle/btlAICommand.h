@@ -12,10 +12,10 @@
 typedef enum
 {
     BTLAI_SELECT_REQUIRE_DOWN = 0x1,         /* the candidate must be DOWN */
-    BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS = 0x2, /* the element / weakness must have been analysed (btlAnalyzeIsElementKnown) */
+    BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS = 0x2, /* the element / weakness knowledge gate: non-EC candidates pass, an EC needs either knowledge check (btlAnalyzeIsElementKnown); the affinity itself is tested separately (MYWEAK) */
     BTLAI_SELECT_ALL_CANDIDATES = 0x4,       /* return every candidate instead of one random one */
-    BTLAI_SELECT_FAIL_IF_NONE = 0x8,         /* return the rejected result when nobody qualifies */
-    BTLAI_SELECT_REQUIRE_ATTACK_SKILL = 0x10, /* the candidate must have an attack skill */
+    BTLAI_SELECT_FAIL_IF_NONE = 0x8,         /* on an empty filtered set return zero, not the rejected predicate value (the prefilter fast path is separate) */
+    BTLAI_SELECT_REQUIRE_ATTACK_AGAINST_CANDIDATE = 0x10, /* the actor's own options must include an attack skill against the candidate (weapon skill 0 counts): actor first, candidate second, no runtime-use claim */
     BTLAI_SELECT_OPPOSING_SIDE = 0x20,       /* collect the opposing side */
     BTLAI_SELECT_NOMAL = BTLAI_SELECT_OPPOSING_SIDE | BTLAI_SELECT_FAIL_IF_NONE | BTLAI_SELECT_ALL_CANDIDATES, /* 0x2c */
     BTLAI_SELECT_NOMAL_DOWN = BTLAI_SELECT_NOMAL | BTLAI_SELECT_REQUIRE_DOWN,                                    /* 0x2d */
@@ -30,7 +30,7 @@ s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value);
 u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId);
-u32 btlAICommandNomalCheckNoGate(BtlAction* action, u32 skillId);
+u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 skillId);
 s32 btlCond_ENNOMAL(BtlAction *action, u32 value);
 s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value);
 s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value);

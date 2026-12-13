@@ -67,7 +67,7 @@ typedef struct BrpSeqWork
     u32 flags;                  // 0x000
     u16 personaId;              // 0x004
     u16 pad_0x06;               // 0x006
-    u32 unitId;                 // 0x008
+    u32 suppressBirthReward;    // 0x008. Copy of BrpSeqParam.suppressBirthReward: bit 0 blocks the birth reward (state 5 asserts it clear before the prompt)
     u32 pad_0x0c;               // 0x00c
     s32 state;                  // 0x010
     u32 subState;               // 0x014
@@ -80,9 +80,9 @@ typedef struct BrpSeqWork
     DatPersonaWork *persona;    // 0x030
     DatPersonaNormalLearnTable *growthTable;// 0x034
     DatPersonaLevelUpResult initialBonus; // 0x038. Level difference and natural stat gains, filled by datPersonaRollLevelUps
-    u16 initialSkills[8];       // 0x060
+    u16 workingSkills[8];       // 0x060. The edited skill list: copied from the persona, appended to when a skill is learned, compacted after a forget; shown as the edited list and reconciled with the persona skills. Layout hazard: the cursor can select index 8, the ninth slot, which would sit at +0x70 (pad_0x70), outside this array; left unwidened
     u32 pad_0x70;               // 0x070
-    s32 initialSkillCount;      // 0x074
+    s32 workingSkillCount;      // 0x074
     s32 nextGrowthIndex;        // 0x078
     s32 growthCount;            // 0x07c
     u16 evolvePersonaId;        // 0x080
@@ -94,12 +94,12 @@ typedef struct BrpSeqWork
     u16 newSkillId;             // 0x0a2. Skill the swap learns
     s32 rewardKind;             // 0x0a4. 0: evolved persona, 1: gift item
     u8 pad_0xa8[0x108];         // 0x0a8
-    s32 unlockedSkillCursor;    // 0x1b0
+    s32 upcomingSkillCursor;    // 0x1b0. Cursor in upcomingSkills
     s32 pendingSkillCount;      // 0x1b4
     s32 skillCursorColumn;      // 0x1b8. Column 2 selects the ninth skill.
     s32 skillCursorRow;         // 0x1bc. Remembered row; column 2 displays row 1 instead.
-    s32 unlockedSkillTotal;     // 0x1c0
-    BrpUnlockedSkill unlockedSkills[9]; // 0x1c4. The 0x210 BrRootWork reserves ends after nine rows
+    s32 upcomingSkillTotal;     // 0x1c0. Entries of upcomingSkills: skills the persona has not learned above its pre-gain level, with no ceiling at the current level, so future entries are shown too (pendingSkillCount, separate, is what learning stops at)
+    BrpUnlockedSkill upcomingSkills[9]; // 0x1c4. The 0x210 BrRootWork reserves ends after nine rows
 } BrpSeqWork;
 
 typedef char BrpSeqWork_size_must_be_0x20c[

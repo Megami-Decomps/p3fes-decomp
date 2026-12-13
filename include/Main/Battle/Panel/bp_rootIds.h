@@ -89,7 +89,7 @@ typedef enum BpEffectOption
 
 #define BP_PALETTE_FLAG_HAS_COLORS 0x1
 
-/* BpResWork.destroyFlags records resources that can be released. */
+/* BpResWork.readyFlags: resources whose creation finished (the getters require these bits; cleanup is guarded by them); requestFlags is separate. */
 typedef enum BpResourceReady
 {
     BP_RES_READY_PANEL = 0x1,

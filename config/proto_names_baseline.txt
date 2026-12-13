@@ -71,8 +71,6 @@ RwStreamRead 2 bytes/length
 RwV3dTransformVector 0 out/vectorOut
 RwV3dTransformVector 1 in/vectorIn
 ThunderInstanceCreate 1 params/source
-Y_Misc_ChooseFollowerHealSkill 0 casterSlot/user
-Y_Misc_ChooseFollowerHealSkill 1 target/targetSlot
 Y_Misc_DrawTmxQuad 1 color/packedRgba
 Y_Misc_EaseValue 0 mode/type
 Y_Misc_FindNearestStairsPos 0 outPosition/output
@@ -104,6 +102,8 @@ Y_Misc_SetFollowerMode 1 mode/value
 Y_Misc_SetFollowersCombatOrder 0 combatOrder/value
 Y_Misc_SetLmapModelProcRoute 2 destination/unk
 Y_Misc_SetStaireDispPosition 1 position/screenPosition
+Y_Misc_TryCastFollowerHeals 0 casterSlot/user
+Y_Misc_TryCastFollowerHeals 1 target/targetSlot
 Y_StParts_AreOtherKyotoNpcsWaiting 0 npcSlot/slot
 Y_StParts_CheckKyotoNpcNotice 1 npcSlot/slot
 Y_StParts_CheckKyotoNpcSightWhileWaiting 1 npcSlot/slot
@@ -158,18 +158,17 @@ bpTutInit 0 tutorialWork/work
 bppPanelInit 0 object/panel
 brDataChooseShiftPersona 0 entryId/personaId
 brRewardRegisterEntry 0 entry/header
-btlBossAdjustResult1B4 0 action/source
-btlBossAdjustResult1B4 1 action2/target
 btlBossGetAttackAnimationByElement 1 id/index
+btlBossOnHitResult1B4 0 action/source
+btlBossOnHitResult1B4 1 action2/target
 btlCameraAdvanceKeyframes 1 deltaTime/step
 btlCameraBuildTargetOnlyFrames 1 first/firstScale
 btlCameraUnitAnimFinished 1 unit/unitPtr
-btlCommandIsMovement 2 allowMove/third
 btlEffectCreateCrossfadePacket 0 mode/type
 btlEffectFormatSkillBedPath 0 skillId/value
 btlFormationCreatePacket 2 target/targetUnit
 btlFormationDrawEntries 0 formation/work
-btlFormationSetSlot 0 formation/state
+btlFormationSetSourceResource 0 formation/state
 btlFormationUpdateEntryEffects 0 formation/work
 btlMainBlendCameraKeyFrames 1 first/start
 btlMainBlendCameraKeyFrames 2 end/second
@@ -177,6 +176,7 @@ btlMainBlendCameraKeyFrames 3 t/weight
 btlMainCreateFadePacket 0 duration/param
 btlMainCreateFadePacket 1 flags/mode
 btlMainCurveSetFourPoses 0 camera/curve
+btlSkillAllowsPersonaApproach 2 allowMove/third
 btlSkillGetUnusableReasonTargets 2 mode/value
 btlUnitCreateAnimBlendPacket 1 blendFrameCount/first
 btlUnitCreateAnimBlendPacket 2 second/speed
@@ -192,9 +192,9 @@ btlUnitGetModelAnimFrameCount 2 scale/speed
 btlUnitUpdateBackstepPacket 0 work/workData
 btlVoiceStartAnalyzeVoice 0 result/voiceId
 btlVoiceUpdateRequestPacket 0 work/workData
+campD8DrawSpriteNode 0 node/sprite
 campD8DrawSpriteTintedKeepStates 1 atlas/blob
 campD8DrawSpriteTintedKeepStates 5 alpha/alphaCutoff
-campD8SetSprite 0 node/sprite
 comuDataGetLinkType 0 comuId/socialLink
 comuGetEventPlaceName 0 index/placeId
 comuTimerCreateProcessTask 1 time/timeSlot
@@ -202,7 +202,6 @@ cosf 0 angle/value/x
 datAddSocialLinkExp 1 amount/value
 datApplyPcSkill 2 id/skillId
 datCalcGetUnitAffinity 1 element/elementIndex
-datCanPcSkillTakeEffect 2 id/skillId
 datClearSavedEquipmentSlot 0 pcId/value
 datClearSavedEquipmentSlot 1 index/slot
 datCreateEquipmentRolled 0 id/itemId
@@ -212,6 +211,7 @@ datGetArmorRecord 0 armorId/itemId
 datGetEquipmentAccuracy 1 equipmentIdx/slot
 datGetEquipmentAttack 1 equipmentIdx/slot
 datGetEquipmentEvasion 1 equipmentIdx/slot
+datGetPcSkillNoEffectFlags 2 id/skillId
 datGetSecondComuEvent 0 outComuId/outValue
 datGetSkillUseClass 0 id/skillId
 datGetWeaponRecord 0 itemId/weaponId
@@ -315,7 +315,7 @@ frFontListRowPosition 2 line/list
 frFontListRowWidth 1 line/list
 frFontPollFinishedGlyphCount 0 line/list
 frFontRasterDrawGlyph 1 y/yFixed
-frFontSetListMode 0 line/list
+frFontSetListRevealSpeed 0 line/list
 frFontSetListRevealThreshold 0 line/list
 frFontSetListSlot 0 line/list
 func_00464020 0 collision/world
@@ -338,10 +338,10 @@ func_0057f768 0 data/params
 gcPoseBuildRandomPositionControlPoints 0 pose/state
 gcPoseBuildRandomRotationControlPoints 0 pose/state
 gcResRequestPersonaCardTexture 0 id/value
-h_campStatusDrawSkillValues 2 bonus/preview
-h_campStatusDrawSkillValues 4 alpha/fade
 h_campStatusDrawStatValues 2 bonus/preview
 h_campStatusDrawStatValues 4 alpha/fade
+h_campStatusDrawTotalStatValues 2 bonus/preview
+h_campStatusDrawTotalStatValues 4 alpha/fade
 h_campSystemUpdateMenuRecords 0 items/transitions
 h_campTradeDrawEquipmentDetail 3 alpha/fade
 h_perefect2GetCampResource 0 index/resourceIndex
@@ -351,7 +351,7 @@ h_permixefcDrawPartyPnlNormal 0 subPanel/work
 h_permixefcDrawPartyPnlSub 0 subPanel/work
 h_permixefcGetBtlEscEfectFrame 0 task/voiceMovie
 h_permixefcGetPerEfcMixraidFrame 0 mixraidTask/task
-h_permixefcIsBtlEscEfectHeld 0 task/voiceMovie
+h_permixefcHasBtlEscEfectReachedHoldFrame 0 task/voiceMovie
 h_permixefcIsBtlEscEfectReady 0 task/voiceMovie
 h_permixefcReleaseBtlEscEfect 0 task/voiceMovie
 h_permixefcSetAreaPanelLabel 0 areaPanelTask/task

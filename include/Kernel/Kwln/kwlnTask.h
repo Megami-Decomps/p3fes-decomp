@@ -124,7 +124,8 @@ typedef enum KwlnTaskScope
 #define KWLN_PRIO_DRAW_FIRST 0x816
 #define KWLN_PRIO_DRAW_END   0x1CE6
 /* kwlnTaskUpdate skips the corresponding priority range while a gate is set. Range A is unmapped.
- * Range B covers the draw tasks from '2D Draw Begin' (4196) up to 'etc Draw End' (7379); k_vpad.c
+ * Range B is [KWLN_PRIO_GATE_B_BEGIN, KWLN_PRIO_GATE_B_END) = [4196, 7386): from '2D Draw Begin' (4196) through 7385, so it also holds H_SfdPlay (7383) and
+ * 'edsr draw' (7384) beyond 'etc Draw End' (7379); 7385 is inside the range though no task is known there. k_vpad.c
  * closes gate B for the kwlnTaskMain call during screenshot capture, then reopens it. */
 #define KWLN_PRIO_GATE_A_BEGIN 0x833
 #define KWLN_PRIO_GATE_A_END   0x103E

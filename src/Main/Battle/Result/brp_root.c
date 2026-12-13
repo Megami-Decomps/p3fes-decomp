@@ -178,12 +178,12 @@ void brpRootSetupPersonaDisplay(struct KwlnTask *statusTask, u16 personaId)
     if (brDataHasUpcomingSkill(persona) != 0)
     {
         brpParamSetLabel(skills[0]);
-        brpParamSetUnlockedSkillLevel(brDataGetNextSkillLevel(persona));
+        brpParamSetNextSkillLevel(brDataGetNextSkillLevel(persona));
     }
     if (count > 1)
-        brpParamSetUnlockedSkillIndex((u32)(count - 1));
+        brpParamSetFurtherUpcomingSkillCount((u32)(count - 1));
     else
-        brpParamSetUnlockedSkillIndex(0);
+        brpParamSetFurtherUpcomingSkillCount(0);
     {
         u32 stat;
         s32 statIndex;

@@ -289,7 +289,7 @@ typedef enum SflResultFlags
     SFL_RESULT_FLAG_DEFER_FIRST_UPDATE      = 0x2,
     SFL_RESULT_FLAG_HAS_PERSONAS            = 0x8,
     SFL_RESULT_FLAG_STOCK_OVERFLOW          = 0x10,
-    SFL_RESULT_FLAG_HAS_NON_PERSONAS        = 0x20,
+    SFL_RESULT_FLAG_HAS_SUITS        = 0x20, /* suitCount != 0: at least one Minor Arcana (suit) card among the entries; blank cards do not set it */
     SFL_RESULT_FLAG_LAST_ENTRY_REACHED      = 0x40,
     SFL_RESULT_FLAG_CARD_TEXTURES_REQUESTED = 0x80,
     SFL_RESULT_FLAG_FADE1_ACTIVE            = 0x100,

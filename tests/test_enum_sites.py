@@ -31,7 +31,7 @@ class GameIdHeaders(unittest.TestCase):
                                    ("charIds", "CharId", 0x150), ("arcanaIds", "ArcanaId", 32)):
             vals = enum_values(header, tag)
             rows = {k: v for k, v in vals.items()
-                    if not k.endswith("_COUNT") and "_PARTY_" not in k and "_RECIPE_" not in k}
+                    if not k.endswith("_COUNT") and not k.endswith("_RANGE_END") and "_PARTY_" not in k and "_RECIPE_" not in k}
             self.assertEqual(len(rows), count, header)
             self.assertEqual(sorted(rows.values()), list(range(count)), header)
 
@@ -259,7 +259,7 @@ class Replacer(unittest.TestCase):
         src = ("void f(s32 major, MtScene* scene) {\n"
                "    if ((major == FLD_MAJOR_ADAMAH && scene->fldMinorId == 0x33) || (mapMajor == FLD_MAJOR_ABYSS_OF_TIME && minorId == 3) ||\n"
                "        (majorId == FLD_MAJOR_ANSWER_PAULOWNIA_MALL && minorId == 3) || (majorId == FLD_MAJOR_THEBEL && minorId == 7) ||\n"
-               "        (50 == scene->fldMinorId && FLD_MAJOR_ANSWER_BLOCK_7 == fldMajorId) || (xmajor == FLD_MAJOR_ADAMAH && minorId == 50) ||\n"
+               "        (50 == scene->fldMinorId && FLD_MAJOR_ANSWER_DUNGEON_47 == fldMajorId) || (xmajor == FLD_MAJOR_ADAMAH && minorId == 50) ||\n"
                "        (fldMajor == FLD_MAJOR_ADAMAH && scene->fldMinorId == 0x34) || (fldMajor != FLD_MAJOR_ABYSS_OF_TIME || scene->fldMinorId != 2)) {}\n}\n")
         m = E.mask_text(src)
         rules = [r for r in E.RULES if r["name"] == "fldminor-pair"]
@@ -393,7 +393,7 @@ class Replacer(unittest.TestCase):
         self.assertEqual((moon["MOON_PHASE_FIRST_QUARTER"], moon["MOON_PHASE_FULL_MOON"], moon["MOON_PHASE_LAST_QUARTER"],
                           moon["MOON_PHASE_NEW_MOON"]), (6, 14, 22, 29))
         cond = E.parse_enum("include/datCalendarCondition.h", "CalendarCondition")
-        self.assertEqual((cond["CALENDAR_COND_DATE"], cond["CALENDAR_COND_SATURDAY"], cond["CALENDAR_COND_HOLIDAY_OR_SUNDAY"],
+        self.assertEqual((cond["CALENDAR_COND_MONTH_START_OFFSET_AND_DAY"], cond["CALENDAR_COND_SATURDAY"], cond["CALENDAR_COND_HOLIDAY_OR_SUNDAY"],
                           cond["CALENDAR_COND_NOT_SUNDAY"]), (0, 7, 100, 101))
         aiges = E.parse_enum("include/datCalendar.h", "CalendarAigesState")
         self.assertEqual((aiges["CLND_AIGES_STATE_STOP_DELAY"], aiges["CLND_AIGES_STATE_DEBUG_BROWSER"]), (8, 10))

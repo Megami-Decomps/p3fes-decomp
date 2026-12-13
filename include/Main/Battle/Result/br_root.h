@@ -144,9 +144,9 @@ void brRootFadeOutLevelUp(void);
 
 u32 brRootIsResultActive(KwlnTask* task);
 
-void brRootBeginFadeOut(KwlnTask* task);
+void brRootRequestIntro(KwlnTask* task);
 
-u32 brRootIsFadeOutPending(KwlnTask* task);
+u32 brRootIsIntroPending(KwlnTask* task);
 
 void brRootBeginResult(KwlnTask* task);
 

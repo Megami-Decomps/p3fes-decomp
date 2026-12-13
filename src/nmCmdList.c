@@ -23,7 +23,7 @@ typedef u32 undefined3;
 typedef u32 int3;
 #define CONCAT13(a,b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 
-extern s32 sNmItemMessageHandles[13];
+extern s32 sNmHelpAndMessageHandles[13];
 #include "Event/Fcl/fclTrace.h"
 
 #ifndef CONCAT44
@@ -59,15 +59,16 @@ void nmCmdListSetItemCallback(NmContext* ctx, NmItemCallback callback)
     nmContextManager(ctx)->itemCallback = callback;
 }
 // FUN_003C5F40
-void nmCmdListSetExitCallback(NmContext* ctx, NmCallback callback)
+void nmCmdListSetItemExitCallback(NmContext* ctx, NmCallback callback)
 {
     if (callback == NULL) {
         K_Assert("nmCmdList.c", 0x181);
     }
-    nmContextManager(ctx)->exitCallback = callback;
+    nmContextManager(ctx)->itemExitCallback = callback;
 }
 /* Removes NODE from the command list, renumbers the nodes behind it and keeps the manager's top node within the visible window.
- * Returns the node that followed NODE: retail leaves nmListRemoveAndFreeNode's result in $v0 from the call to the `jr` (no later write), stores
+ * Returns what nmListRemoveAndFreeNode returns: the previous node when NODE was the tail of a longer list, the next node for the head or an interior node, NULL for a
+ * singleton. Retail leaves that result in $v0 from the call to the `jr` (no later write), stores
  * it to mgr->topNode from $v0 (0x003C5FF8) and walks the rest of the list through a copy in $a1 (0x003C5FE8). */
 // FUN_003C5FA0
 NmNode* nmCmdListRemoveItem(NmContext* ctx, NmNode* node)
@@ -133,7 +134,7 @@ u32 nmCmdListOnCreateItem(void* context, void* nodeArg)
 u32 nmCmdListOnDestroyItem(void* context, void* node)
 {
     NmContext* ctx = context;
-    nmContextManager(ctx)->exitCallback();
+    nmContextManager(ctx)->itemExitCallback();
     return 0;
 }
 // W419 staged call-argument locals for nmCmdListDrawItem; nd28/object324 was unchanged.
@@ -275,8 +276,8 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
     mgr = ctx->work;
     mgr->flags &= ~NMCMD_FLAG_CONFIRMED;
     mgr->flags &= ~NMCMD_FLAG_CANCELLED;
-    mgr->flags &= ~NMCMD_FLAG_MOVED_UP;
-    mgr->flags &= ~NMCMD_FLAG_MOVED_DOWN;
+    mgr->flags &= ~NMCMD_FLAG_MOVED_BACKWARD;
+    mgr->flags &= ~NMCMD_FLAG_MOVED_FORWARD;
     mgr->flags &= ~NMCMD_FLAG_PAGED_UP;
     mgr->flags &= ~NMCMD_FLAG_PAGED_DOWN;
     flags = mgr->flags;
@@ -285,32 +286,32 @@ u32 nmCmdListUpdateInput(NmContext* ctx)
             if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_LEFT)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
-                    mgr->flags |= NMCMD_FLAG_MOVED_UP;
+                    mgr->flags |= NMCMD_FLAG_MOVED_BACKWARD;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) ||
                        (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_RIGHT)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
-                    mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
+                    mgr->flags |= NMCMD_FLAG_MOVED_FORWARD;
                 }
             }
         } else {
             if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
                 if (nmCmdListCursorUp(ctx) != NULL) {
-                    mgr->flags |= NMCMD_FLAG_MOVED_UP;
+                    mgr->flags |= NMCMD_FLAG_MOVED_BACKWARD;
                 }
             } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) ||
                        (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN)) {
                 node = nmAdvanceCursorAndScroll(ctx);
                 if (node != NULL) {
-                    mgr->flags |= NMCMD_FLAG_MOVED_DOWN;
+                    mgr->flags |= NMCMD_FLAG_MOVED_FORWARD;
                 }
             }
         }
 
         flags = mgr->flags;
-        if ((flags & NMCMD_FLAG_MOVED_UP) == 0 && (flags & NMCMD_FLAG_MOVED_DOWN) == 0) {
+        if ((flags & NMCMD_FLAG_MOVED_BACKWARD) == 0 && (flags & NMCMD_FLAG_MOVED_FORWARD) == 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_L2) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_L2)) {
                 NmManager* pageMgr;
@@ -516,17 +517,17 @@ u32 nmCmdListWasPagedUp(NmContext* ctx)
     return nmContextManager(ctx)->flags & NMCMD_FLAG_PAGED_UP;
 }
 // FUN_003C6CE0
-u32 nmCmdListGetMovedDown(NmContext* ctx)
+u32 nmCmdListGetMovedForward(NmContext* ctx)
 {
-    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_DOWN) != 0) {
+    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_FORWARD) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
 }
 // FUN_003C6D10
-u32 nmCmdListGetMovedUp(NmContext* ctx)
+u32 nmCmdListGetMovedBackward(NmContext* ctx)
 {
-    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_UP) != 0) {
+    if ((nmContextManager(ctx)->flags & NMCMD_FLAG_MOVED_BACKWARD) != 0) {
         return (u32)ctx->list.cursor;
     }
     return 0;
@@ -673,12 +674,12 @@ void nmCmdListSortItems(NmContext* ctx, NmCompareFunc compare, s32 reserved)
     nmContextManager(ctx)->topNode = ctx->list.head;
     nmCmdListUpdateScroll(ctx);
 }
-/* measured: nmQuatSlerp nd 132 -> 0 with scoped CSE disabled; keep the
+/* measured: nmQuatSlerpRetailVariant nd 132 -> 0 with scoped CSE disabled; keep the
  * retail dot products and the four component reloads separate. */
 #pragma push
 #pragma opt_common_subs off
 // FUN_003C7070
-void nmQuatSlerp(RtQuat* out, const RtQuat* first, const RtQuat* second, f32 weight)
+void nmQuatSlerpRetailVariant(RtQuat* out, const RtQuat* first, const RtQuat* second, f32 weight)
 {
     f32 inheritedComponent;
     f32 firstX = first->imag.x;
@@ -918,7 +919,7 @@ u32 nmMesWindowCloseCurrent(s32 release)
     return 1;
 }
 // FUN_003C7700
-u32 nmMesWindowReleaseCurrent(void)
+u32 nmMesWindowCloseCurrentAndReleaseRowText(void)
 {
     u32 result;
     NmMesWindow* win;
@@ -1008,7 +1009,7 @@ u32 nmMesWindowLatchChoice(void)
     return result;
 }
 /* Per-frame state machine of the current message window: waits for the message, opens the queued choice and waits
- * for its answer, then closes it (freeing the window when `release` is set). */
+ * for its answer, then closes it (when `release` is set the CLOSING state releases the row text; the handle is retained). */
 // FUN_003C7990
 void nmMesWindowUpdateCurrent(s32 release)
 {
@@ -1047,7 +1048,7 @@ void nmMesWindowUpdateCurrent(s32 release)
 // FUN_003C7B90
 
 
-void nmMesWindowUpdateCurrentAndRelease(void)
+void nmMesWindowUpdateCurrentWithFrameClose(void)
 
 
 
@@ -1108,7 +1109,7 @@ NmMesWindow* nmMesWindowGetCurrent(void)
 
 u32 nmMesWindowGetHandle(s32 index)
 {
-  return sNmItemMessageHandles[index];
+  return sNmHelpAndMessageHandles[index];
 }
 // FUN_003C7D80
 
@@ -1119,7 +1120,7 @@ void nmMesWindowInstallHandle(s32 index, struct BmdHeader *message)
 
   value = itfMesMngInitialize(message);
 
-  sNmItemMessageHandles[index] = value;
+  sNmHelpAndMessageHandles[index] = value;
 }
 
 // FUN_003C7DD0
@@ -1127,10 +1128,10 @@ void nmMesWindowReleaseHandle(int index)
 {
   s32 handle;
 
-  handle = sNmItemMessageHandles[index];
+  handle = sNmHelpAndMessageHandles[index];
   if (handle >= 0) {
     itfMesMngDestroyHandle(handle);
-    sNmItemMessageHandles[index] = -1;
+    sNmHelpAndMessageHandles[index] = -1;
   }
 }
 // FUN_003C7E20
@@ -1146,7 +1147,7 @@ void nmHelpMessageDraw(s32 x, s32 y, f32 scale, u32 color, u32 style, u32 effect
 #pragma opt_propagation off
 #pragma opt_lifetimes on
 /* Help category 0 (NM_HELP_ITEM): ids >= 5000 use itemTables[5], otherwise datGetItemCategory selects the
- * entry. Item category 4 maps to sNmItemMessageHandles[5], the datItemHelp.bmd bank loaded by
+ * entry. Item category 4 maps to sNmHelpAndMessageHandles[5], the datItemHelp.bmd bank loaded by
  * datLoadHelpAndItemTables, not necessarily handle 5. Item 4001 selects record 1. The check rejects only
  * count < index, so index == count passes. style/effect are font slot/palette (shop callers pass 1/5;
  * itfMesMngDrawRecordText maps effect 10 to palette 5 at 85% alpha). itfMesRecordFixup relocates a BMD
@@ -1178,39 +1179,39 @@ u32 nmHelpMessageDrawWithFlags(s32 x, s32 y, f32 scale, u32 color, s32 style, s3
         /* The upper half holds the effect index in this format. */
         s32 itemClass = datGetItemCategory(itemId);
         s32 index = itemTables[itemClass];
-        handle = sNmItemMessageHandles[index];
+        handle = sNmHelpAndMessageHandles[index];
         record = datGetItemIndexInCategory(itemId);
         if (itfMesMngGetRecordCount(handle) < (u32)record) {
             return 0;
         }
         item >>= 16;
-        if (itfMesMngGetRecordCount(sNmItemMessageHandles[4]) < (u32)item) {
+        if (itfMesMngGetRecordCount(sNmHelpAndMessageHandles[4]) < (u32)item) {
             return 0;
         }
-        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], item);
+        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmHelpAndMessageHandles[4], item);
         return 0;
     }
     case 2: {
         s32 itemId = (u16)datGetEquipmentId(PC_HERO, item);
         s32 itemClass = datGetItemCategory(itemId);
         s32 index = itemTables[itemClass];
-        handle = sNmItemMessageHandles[index];
+        handle = sNmHelpAndMessageHandles[index];
         record = datGetItemIndexInCategory(itemId);
         if (itfMesMngGetRecordCount(handle) < (u32)record) {
             return 0;
         }
-        effectCount = itfMesMngGetRecordCount(sNmItemMessageHandles[4]);
+        effectCount = itfMesMngGetRecordCount(sNmHelpAndMessageHandles[4]);
         if (effectCount < datGetEquipmentEffect(PC_HERO, item)) {
             return 0;
         }
-        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmItemMessageHandles[4], datGetEquipmentEffect(PC_HERO, item));
+        itfMesMngDrawRecordTextPair(x, y, scale, color, style, effect, 1, handle, record, sNmHelpAndMessageHandles[4], datGetEquipmentEffect(PC_HERO, item));
         return 0;
     }
     default:
         tableIndex = categoryTables[category];
         break;
     }
-    handle = sNmItemMessageHandles[tableIndex];
+    handle = sNmHelpAndMessageHandles[tableIndex];
     if (itfMesMngGetRecordCount(handle) < (u32)item) {
         return 0;
     }
@@ -1263,7 +1264,7 @@ u32 nmMesWindowApplyCurrentPresetByMode(s32 mode)
     return 0;
 }
 // FUN_003C83B0
-u32 nmMesWindowCurrentHasOpenFrame(void)
+u32 nmMesWindowCurrentHasActiveMainOrLabelFrame(void)
 {
     NmMesWindow* win;
     u32 status;

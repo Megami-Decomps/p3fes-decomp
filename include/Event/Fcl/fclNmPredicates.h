@@ -7,8 +7,8 @@
 /* Subset of nmList.h and nmCmdList.h, pending migration of legacy Fcl declarations. */
 u32 nmCmdListUpdate(NmContext* ctx);
 u32 nmCmdListDraw(NmContext* ctx);
-u32 nmCmdListGetMovedDown(NmContext* ctx);
-u32 nmCmdListGetMovedUp(NmContext* ctx);
+u32 nmCmdListGetMovedForward(NmContext* ctx);
+u32 nmCmdListGetMovedBackward(NmContext* ctx);
 u32 nmCmdListWasPagedDown(NmContext* ctx);
 u32 nmCmdListWasPagedUp(NmContext* ctx);
 

@@ -68,7 +68,7 @@ typedef union
 // 252 bytes
 typedef struct ScrData
 {
-    char scrName[24];                     // 0x00. Name of the current procedure (same as task->taskName)
+    char scrName[24];                     // 0x00. Name of the ENTRY procedure the script process was started with (copied by scrScriptProcess, used to create tasks); JMP/CALL move pc without updating it, so it is not necessarily the current procedure and need not match a task
     s32 pc;                               // 0x18. Program counter
     s32 sp;                               // 0x1c. Stack pointer
     s8 stackTypes[SCR_STACK_MAX];         // 0x20. Stack tags; see ScrStackType.

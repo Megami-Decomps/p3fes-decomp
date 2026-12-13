@@ -366,8 +366,8 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                         work->loadRequest = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, K_FldDungeon_GetScrMemory(),
                                                                           K_FldDungeon_GetScrSize(), FLDDNG_PROC_FLOOR_INIT);
                     }
-                    work->blockScriptRequest =
-                        K_FldDungeon_RequestBlockScript(K_FldDungeon_GetCurrentFloorData()->blockId);
+                    work->numberedScriptRequest =
+                        K_FldDungeon_RequestNumberedScript(K_FldDungeon_GetCurrentFloorData()->dungeonScriptId);
                 }
             }
             work->state++;
@@ -408,7 +408,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             }
             K_FldUnit_SetEnemyPopPaused(sField.reaperTask, 1);
             Y_StParts_SetEnemiesPaused(1);
-            if (K_FldDungeon_IsRequestLoaded(work->blockScriptRequest) == 0)
+            if (K_FldDungeon_IsRequestLoaded(work->numberedScriptRequest) == 0)
             {
                 break;
             }
@@ -460,7 +460,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case FLDROOT_STATE_START_FIELD_SCRIPT:
-            if (H_Fade_IsFadeOutDone() == 0)
+            if (H_Fade_IsIdleOrHolding() == 0)
             {
                 break;
             }
@@ -475,11 +475,11 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 }
                 else if (work->majorId >= 0x14 && work->majorId <= FLD_MAJOR_JOURNEY_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->request.fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->numberedScriptRequest->request.fileMemory, 0);
                 }
                 else if (work->majorId >= FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN && work->majorId <= FLD_MAJOR_ANSWER_BLOCK_LAST && work->minorId == 0)
                 {
-                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->blockScriptRequest->request.fileMemory, 0);
+                    work->loadRequest = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, work->numberedScriptRequest->request.fileMemory, 0);
                 }
                 else if (work->majorId < 0x14 || (work->majorId > FLD_MAJOR_JOURNEY_BLOCK_LAST && work->majorId < FLD_MAJOR_ANSWER_BLOCK_SCRIPT_MIN) ||
                          work->majorId > FLD_MAJOR_ANSWER_BLOCK_LAST)
@@ -498,10 +498,10 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
                 {
                     break;
                 }
-                if (work->blockScriptRequest != 0)
+                if (work->numberedScriptRequest != 0)
                 {
-                    H_Cdvd_Destroy(work->blockScriptRequest);
-                    work->blockScriptRequest = 0;
+                    H_Cdvd_Destroy(work->numberedScriptRequest);
+                    work->numberedScriptRequest = 0;
                 }
             }
             sField.playerPadTask =
@@ -590,7 +590,7 @@ void* K_Field_UpdateRootTask(KwlnTask* fldRootTask)
             break;
 
         case FLDROOT_STATE_FADE_OUT_CHANGE_SEQ:
-            if (H_Fade_IsFadeOutDone() == 0)
+            if (H_Fade_IsIdleOrHolding() == 0)
             {
                 break;
             }
@@ -676,7 +676,7 @@ void K_Field_DestroyRootTask(KwlnTask* fldRootTask)
 // FUN_001ba5f0 MATCHING
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
                         u16 entryId, s16 fieldVariant, s16 altMinorId, u32 flags,
-                        u8 minRooms, u8 maxRooms, s16 teleportChance, s32 eventId,
+                        u8 minOccupiedCells, u8 maxOccupiedCells, s16 teleportChance, s32 eventId,
                         s32 variantId, s32 subVariantId, s32 useAllocatedTables)
 {
     KwlnTask* fldRootTask;
@@ -714,8 +714,8 @@ KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
         workData->altMinorId = altMinorId;
         workData->entryId = entryId;
         sField.flags38 = flags;
-        sField.dungeonMinRooms = minRooms;
-        sField.dungeonMaxRooms = maxRooms;
+        sField.dungeonMinOccupiedCells = minOccupiedCells;
+        sField.dungeonMaxOccupiedCells = maxOccupiedCells;
         sField.teleportChance = (u16)teleportChance;
         K_Fldrc_RequestFldPac((s16)majorId, (s16)minorId);
         if (majorId >= 0x1e)

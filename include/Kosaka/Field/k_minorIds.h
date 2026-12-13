@@ -94,7 +94,7 @@ typedef enum
 } FldMinorIdGodaigo;
 
 // Enum to use with the Tartarus block majors FLD_MAJOR_THEBEL .. FLD_MAJOR_ADAMAH (21..26), FLD_MAJOR_JOURNEY_BLOCK_7 (27) and
-// FLD_MAJOR_ANSWER_BLOCK_1 .. 7 (41..47). Minor 0 is the generated floor of the block (the random dungeon layouts); 50..53 are fixed floors that the
+// FLD_MAJOR_ANSWER_DUNGEON_41 .. 47 (the Answer's field IDs, 41..47). Minor 0 is the generated floor of the block (the random dungeon layouts); 50..53 are fixed floors that the
 // code names by minor only (the disc has F021_050 / F022_050 and _051 packs: the old FLD_MINOR_THEBEL_FINAL / ARQA_FINAL labels were contradicted by it).
 // The names are id names: they claim nothing about the role of a fixed floor.
 typedef enum

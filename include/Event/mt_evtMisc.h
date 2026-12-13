@@ -7,7 +7,7 @@ u32 evtGetCutFlag(s32 index);
 void evtCopyChildToClipboard(u32 kind, const EvtChildNode* child); /* copies a child into the easing clipboard */
 void evtPasteControlCameraClipboard(s32 kind, EvtChildNode* child);       /* pastes the clipboard into a child of the same kind */
 u32 evtChildHasPathBlock(EvtChildNode* child);
-u32 evtSlotTableIdle(void);
+u32 evtPoolByteCountsZeroExceptWorkAndPm(void);
 void evtDrawType08ResourceAxes(void);
 void evtResourceBackupRestore(EvtEventWork* work);
 void evtChildTemplateFree(void);

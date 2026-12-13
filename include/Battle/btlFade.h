@@ -14,5 +14,5 @@ s32 btlFadeAllowsBattleTransition(void);
 s32 btlFadeIsActive(void);
 
 // Preserves the retail u64 callback ABI while exposing its boolean predicate.
-u32 btlFadeSuppressesFormationUpdates(void);
+u32 btlFadeBlocksMenuAndHpGauges(void);
 #endif

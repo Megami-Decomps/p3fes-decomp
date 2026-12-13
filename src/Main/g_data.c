@@ -406,8 +406,9 @@ static inline u8 datGetLevelFromExp_impl(s32 exp)
     }
     return MAX_CHARACTER_LEVEL;
 }
-/* Count of item `index` held by `pcId`: the hero's consumable stock (ids from 4000), the shared stock (pc id -1), or the id/value pairs of a
- * pc in the 0x100.. range (record pcId - 0x100 of gPcs, written as gPartyPcs[pcId - 0x102]: gPartyPcs is gPcs biased by two). */
+/* Count of item `index` held by `pcId`: the hero's consumable stock (ids from 4000), the shared stock (pc id -1), or, for pcId >= 0x100 (record
+ * pcId - 0x100 of gPcs, written as gPartyPcs[pcId - 0x102]: gPartyPcs is gPcs biased by two), the value of the first id/value pair whose id equals
+ * pcId ITSELF: `index` is not used on that path, and any other pcId returns 0. */
 static inline u16 datGetItemCount_impl(s16 pcId, s16 index)
 {
     s32 i;
@@ -912,8 +913,10 @@ u32 datGetPersonaId(s16 pcId)
     return pc[pcId - 2].persona.id;
 }
 
+/* The hero's equipped persona as a stock SLOT (the signed halfword at heroPersona.equippedPersona), not a persona id: datGetPersonaId indexes
+ * the hero stock with it before reading an id. Declared without a prototype: one caller passes an argument (1). */
 // FUN_0016c910
-s32 datGetEquippedPersona()
+s32 datGetEquippedHeroPersonaSlot()
 {
     return gGlobalWork.heroPersona.equippedPersona;
 }
@@ -1108,8 +1111,9 @@ void datInitUnit(s16 pcId)
     gPcs[pcId].unit.id2 = pcId;
     gPcs[pcId].unit.aiTactic = AI_TACTIC_ACT_FREELY;
 }
+/* Stores the hero's level only (pcId 1; any other pcId asserts, unlike datSetHp). The level is not derived from the experience here. */
 // FUN_0016cef0
-void datSetLevel(s16 pcId, u8 level)
+void datSetHeroLevel(s16 pcId, u8 level)
 {
     if (IS_HERO(pcId))
     {
@@ -1192,8 +1196,9 @@ void datSetCouragePoint(s16 pcId, s16 couragePoint)
     gPcs[pcId].socialStats.couragePoint = couragePoint;
 }
 
+/* Stores the hero's accumulated experience only (pcId 1; any other pcId asserts); the game init writes the starting value through it. */
 // FUN_0016d230
-void datSetExp(s16 pcId, u32 exp)
+void datSetHeroExp(s16 pcId, u32 exp)
 {
     if (IS_HERO(pcId))
     {
@@ -1248,7 +1253,7 @@ u32 datGetExpUntilNextLevel(s16 pcId)
 /* Adds expGain to the hero's experience (the only member it handles; any other pcId asserts) and returns whether the level that the new
  * experience gives differs from the stored level. The add happens here: brRootDistributeBattleExperience discards the result and sets the level next. */
 // FUN_0016D560
-u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain)
+u8 datAddHeroExpAndCheckLevelChange(s16 pcId, u32 expGain)
 {
     u8 level;
     u8 levelFromExp;
@@ -2925,9 +2930,9 @@ u16 datGetItemCount(s16 pcId, s16 itemId)
 
 #pragma push
 #pragma opt_loop_invariants on
-/* Sets the count of consumable item `itemId` for a holder: the hero's itemCounts, the shared stock (pcId -1) or the
- * {id, value} pairs of a pc id >= 0x100 (the matching pair, else the first free one, gets the count; its id is cleared
- * when the count is 0).
+/* Sets the count of consumable item `itemId` for a holder: the hero's itemCounts, the shared stock (pcId -1) or, for pcId >= 0x100, the
+ * {id, value} pairs: the pair whose id equals pcId ITSELF gets the count (`itemId` is not used on that path), else the first free pair (id 0)
+ * gets it; neither path installs a nonzero id, and a zero count clears the id. Any other pcId stores nothing.
  * Asserts the count <= 99. */
 // FUN_00170860
 void datSetItemCount(s16 pcId, s16 itemId, u16 count)

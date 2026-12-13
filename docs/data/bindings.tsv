@@ -280,7 +280,7 @@ gEffectRecordCallbacks	1	8	position	0x69be74	0x329430	ParticleSetEmitterPosition
 gEffectRecordCallbacks	1	9	orientation	0x69be78	0x329460	ParticleSetEmitterRotation	inferred	src/Graphics/Model/mdlEffect.c	void ParticleSetEmitterRotation(u8 *particle, u32 *rotation)
 gEffectRecordCallbacks	1	10	scale	0x69be7c	0x3294a0	mdlEffectSetScaleAndNotify	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectSetScaleAndNotify(EffParticleInstance *instance, f32 scale)
 gEffectRecordCallbacks	1	11	vector	0x69be80	0x0	NULL	-	-	-
-gEffectRecordCallbacks	1	12	tint	0x69be84	0x329490	mdlSetObjectHeaderValue	inferred	src/Graphics/Model/mdlEffect.c	void mdlSetObjectHeaderValue(EffParticleInstance* object, u32 value)
+gEffectRecordCallbacks	1	12	tint	0x69be84	0x329490	ParticleSetPackedColor	inferred	src/Graphics/Model/mdlEffect.c	void ParticleSetPackedColor(EffParticleInstance* object, u32 value)
 gEffectRecordCallbacks	2	0	create	0x69be88	0x332370	TrackCreateFromScript	inferred	src/Graphics/Model/mdlEffect.c	EffTrackInstance *TrackCreateFromScript(EffSourceDescriptor *descriptor)
 gEffectRecordCallbacks	2	1	slot1	0x69be8c	0x332f10	TrackRefresh	p4-twin	src/Graphics/Model/mdlEffect.c	void TrackRefresh(EffTrackInstance *track)
 gEffectRecordCallbacks	2	2	advance	0x69be90	0x332b60	TrackUpdateSlots	inferred	src/Graphics/Model/mdlEffect.c	void TrackUpdateSlots(EffTrackInstance *track)
@@ -379,7 +379,7 @@ gEffectRecordCallbacks	9	3	update	0x69c000	0x3473b0	mdlEffectRenderFlares	inferr
 gEffectRecordCallbacks	9	4	destroy	0x69c004	0x347300	mdlEffectDestroyGridObject	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectDestroyGridObject(u8 *instance)
 gEffectRecordCallbacks	9	5	clone	0x69c008	0x347350	mdlEffectCreateGridFromInstance	inferred	src/Graphics/Model/mdlEffect.c	void *mdlEffectCreateGridFromInstance(MdlEffectBeamWork *source)
 gEffectRecordCallbacks	9	6	slot6	0x69c00c	0x0	NULL	-	-	-
-gEffectRecordCallbacks	9	7	reset	0x69c010	0x347380	mdlEffectResetEmitterTicks	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectResetEmitterTicks(u8 *instance)
+gEffectRecordCallbacks	9	7	reset	0x69c010	0x347380	mdlEffectResetFlareAge	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectResetFlareAge(u8 *instance)
 gEffectRecordCallbacks	9	8	position	0x69c014	0x347ce0	mdlEffectStoreQuad	inferred	src/Graphics/Model/mdlEffect.c	u_long128 mdlEffectStoreQuad(u_long128 *dst,const u_long128 *src)
 gEffectRecordCallbacks	9	9	orientation	0x69c018	0x0	NULL	-	-	-
 gEffectRecordCallbacks	9	10	scale	0x69c01c	0x0	NULL	-	-	-
@@ -559,7 +559,7 @@ gEffectRecordCallbacks	23	1	slot1	0x69c2d0	0x351250	mdlEffectAdvanceAndUpdateScr
 gEffectRecordCallbacks	23	2	advance	0x69c2d4	0x3505b0	mdlEffectIncrementScreenSpriteAge	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectIncrementScreenSpriteAge(u8 *instance)
 gEffectRecordCallbacks	23	3	update	0x69c2d8	0x3505d0	mdlEffectUpdateScreenSprite	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectUpdateScreenSprite(u8 *instance)
 gEffectRecordCallbacks	23	4	destroy	0x69c2dc	0x3503e0	mdlEffectScreenSpriteRelease	p4-twin	src/Graphics/Model/mdlEffect.c	void mdlEffectScreenSpriteRelease(MdlEffectGlowWork *sprite)
-gEffectRecordCallbacks	23	5	clone	0x69c2e0	0x350450	mdlEffectCloneHelperInstance	p4-twin	src/Graphics/Model/mdlEffect.c	void *mdlEffectCloneHelperInstance(MdlEffectGlowWork *source)
+gEffectRecordCallbacks	23	5	clone	0x69c2e0	0x350450	mdlEffectCloneScreenSprite	inferred	src/Graphics/Model/mdlEffect.c	void *mdlEffectCloneScreenSprite(MdlEffectGlowWork *source)
 gEffectRecordCallbacks	23	6	slot6	0x69c2e4	0x350500	mdlEffectScreenSpriteCopyResource	p4-twin	src/Graphics/Model/mdlEffect.c	void mdlEffectScreenSpriteCopyResource(MdlEffectGlowWork *destination, const MdlEffectGlowWork *source)
 gEffectRecordCallbacks	23	7	reset	0x69c2e8	0x3505a0	mdlEffectResetScreenSpriteAge	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectResetScreenSpriteAge(u8 *instance)
 gEffectRecordCallbacks	23	8	position	0x69c2ec	0x0	NULL	-	-	-
@@ -625,7 +625,7 @@ gEffectRecordCallbacks	28	2	advance	0x69c3d8	0x34db30	ObjectParticleUpdateRecord
 gEffectRecordCallbacks	28	3	update	0x69c3dc	0x34e390	ObjectParticleAppendNode	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleAppendNode(ObjectParticleInstance *node)
 gEffectRecordCallbacks	28	4	destroy	0x69c3e0	0x34d670	ObjectParticleFree	p4-twin	src/Graphics/Model/mdlEffect.c	void ObjectParticleFree(u8 *particle)
 gEffectRecordCallbacks	28	5	clone	0x69c3e4	0x34d6f0	ObjectParticleCreateFromParent	inferred	src/Graphics/Model/mdlEffect.c	ObjectParticleInstance *ObjectParticleCreateFromParent(const ObjectParticleInstance *source)
-gEffectRecordCallbacks	28	6	slot6	0x69c3e8	0x34d810	ObjectParticleShareClump	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleShareClump(ObjectParticleInstance *dst, const ObjectParticleInstance *src)
+gEffectRecordCallbacks	28	6	slot6	0x69c3e8	0x34d810	ObjectParticleCloneClumpBinding	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleCloneClumpBinding(ObjectParticleInstance *dst, const ObjectParticleInstance *src)
 gEffectRecordCallbacks	28	7	reset	0x69c3ec	0x34db00	ObjectParticleResetEmitterTicks	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleResetEmitterTicks(u8 *particle)
 gEffectRecordCallbacks	28	8	position	0x69c3f0	0x34e420	ObjectParticleStorePosition	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleStorePosition(u8 *instance, u32 *position)
 gEffectRecordCallbacks	28	9	orientation	0x69c3f4	0x34e450	ObjectParticleStoreRotation	inferred	src/Graphics/Model/mdlEffect.c	void ObjectParticleStoreRotation(u8 *instance, u32 *rotation)
@@ -726,9 +726,9 @@ gEffKindBlockKinds	0	3	clone	0x69ccfc	0x0	NULL	-	-	-
 gEffKindBlockKinds	0	4	advance	0x69cd00	0x0	NULL	-	-	-
 gEffKindBlockKinds	0	5	update	0x69cd04	0x0	NULL	-	-	-
 gEffKindBlockKinds	1	0	setup	0x69cd0c	0x0	NULL	-	-	-
-gEffKindBlockKinds	1	1	create	0x69cd10	0x352e10	btlEplNewIdHandle	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplNewIdHandle(u32 unused, u16 mode, void *source, u32 size)
-gEffKindBlockKinds	1	2	release	0x69cd14	0x352f20	btlEplFreeIdHandle	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeIdHandle(Model **work)
-gEffKindBlockKinds	1	3	clone	0x69cd18	0x352eb0	btlEplNewIdHandleFromUnit	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplNewIdHandleFromUnit(MdlEffectCloneSource *source)
+gEffKindBlockKinds	1	1	create	0x69cd10	0x352e10	btlEplCreateUnitLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplCreateUnitLightModelWork(u32 unused, u16 mode, void *source, u32 size)
+gEffKindBlockKinds	1	2	release	0x69cd14	0x352f20	btlEplFreeUnitLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeUnitLightModelWork(Model **work)
+gEffKindBlockKinds	1	3	clone	0x69cd18	0x352eb0	btlEplCloneUnitLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplCloneUnitLightModelWork(MdlEffectCloneSource *source)
 gEffKindBlockKinds	1	4	advance	0x69cd1c	0x352f70	btlEplStepUnitFadeInOut	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepUnitFadeInOut(BtlEplEffect *effect)
 gEffKindBlockKinds	1	5	update	0x69cd20	0x0	NULL	-	-	-
 gEffKindBlockKinds	2	0	setup	0x69cd28	0x0	NULL	-	-	-
@@ -744,10 +744,10 @@ gEffKindBlockKinds	3	3	clone	0x69cd50	0x0	NULL	-	-	-
 gEffKindBlockKinds	3	4	advance	0x69cd54	0x3542a0	btlEplStepUnitRgbaFade	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepUnitRgbaFade(u8 *effect)
 gEffKindBlockKinds	3	5	update	0x69cd58	0x0	NULL	-	-	-
 gEffKindBlockKinds	4	0	setup	0x69cd60	0x0	NULL	-	-	-
-gEffKindBlockKinds	4	1	create	0x69cd64	0x354b20	btlEplAllocColorValueTarget	inferred	src/Graphics/Model/mdlEffect.c	void* btlEplAllocColorValueTarget(void)
-gEffKindBlockKinds	4	2	release	0x69cd68	0x354b50	btlEplFreeColorValueTarget	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeColorValueTarget(void *instance)
+gEffKindBlockKinds	4	1	create	0x69cd64	0x354b20	btlEplAllocFieldLightPair	inferred	src/Graphics/Model/mdlEffect.c	void* btlEplAllocFieldLightPair(void)
+gEffKindBlockKinds	4	2	release	0x69cd68	0x354b50	btlEplFreeFieldLightPair	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeFieldLightPair(void *instance)
 gEffKindBlockKinds	4	3	clone	0x69cd6c	0x0	NULL	-	-	-
-gEffKindBlockKinds	4	4	advance	0x69cd70	0x354b80	btlEplStepColorValueTargetFade	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepColorValueTargetFade(u8 *effect)
+gEffKindBlockKinds	4	4	advance	0x69cd70	0x354b80	btlEplStepFieldLightPairFade	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepFieldLightPairFade(u8 *effect)
 gEffKindBlockKinds	4	5	update	0x69cd74	0x0	NULL	-	-	-
 gEffKindBlockKinds	5	0	setup	0x69cd7c	0x0	NULL	-	-	-
 gEffKindBlockKinds	5	1	create	0x69cd80	0x355670	btlEplAllocColor	inferred	src/Graphics/Model/mdlEffect.c	void* btlEplAllocColor(void)
@@ -756,9 +756,9 @@ gEffKindBlockKinds	5	3	clone	0x69cd88	0x0	NULL	-	-	-
 gEffKindBlockKinds	5	4	advance	0x69cd8c	0x3556d0	btlEplStepColorFade	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepColorFade(u8 *effect)
 gEffKindBlockKinds	5	5	update	0x69cd90	0x0	NULL	-	-	-
 gEffKindBlockKinds	6	0	setup	0x69cd98	0x0	NULL	-	-	-
-gEffKindBlockKinds	6	1	create	0x69cd9c	0x355dd0	btlEplNewWideIdHandle	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectCloneBlock *btlEplNewWideIdHandle(u32 unused, u16 mode, void *source, u32 size)
-gEffKindBlockKinds	6	2	release	0x69cda0	0x355ee0	btlEplFreeWideIdHandle	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeWideIdHandle(Model **work)
-gEffKindBlockKinds	6	3	clone	0x69cda4	0x355e70	btlEplNewWideIdHandleFromUnit	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectCloneBlock *btlEplNewWideIdHandleFromUnit(MdlEffectCloneSource *source)
+gEffKindBlockKinds	6	1	create	0x69cd9c	0x355dd0	btlEplCreateLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectCloneBlock *btlEplCreateLightModelWork(u32 unused, u16 mode, void *source, u32 size)
+gEffKindBlockKinds	6	2	release	0x69cda0	0x355ee0	btlEplFreeLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeLightModelWork(Model **work)
+gEffKindBlockKinds	6	3	clone	0x69cda4	0x355e70	btlEplCloneLightModelWork	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectCloneBlock *btlEplCloneLightModelWork(MdlEffectCloneSource *source)
 gEffKindBlockKinds	6	4	advance	0x69cda8	0x355f30	btlEplStepLightFadeInOut	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepLightFadeInOut(u8 *effect)
 gEffKindBlockKinds	6	5	update	0x69cdac	0x0	NULL	-	-	-
 gEffKindBlockKinds	7	0	setup	0x69cdb4	0x0	NULL	-	-	-
@@ -768,15 +768,15 @@ gEffKindBlockKinds	7	3	clone	0x69cdc0	0x0	NULL	-	-	-
 gEffKindBlockKinds	7	4	advance	0x69cdc4	0x3569e0	btlEplUnitApplyMotion	inferred	src/Graphics/Model/mdlEffect.c	void btlEplUnitApplyMotion(const MdlEffectMotionRequest* request)
 gEffKindBlockKinds	7	5	update	0x69cdc8	0x0	NULL	-	-	-
 gEffKindBlockKinds	8	0	setup	0x69cdd0	0x0	NULL	-	-	-
-gEffKindBlockKinds	8	1	create	0x69cdd4	0x356b00	btlEplNewZeroedIdHandle	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplNewZeroedIdHandle(u32 unused, u16 mode, void *source, u32 size)
-gEffKindBlockKinds	8	2	release	0x69cdd8	0x356c20	btlEplFreeZeroedIdHandle	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeZeroedIdHandle(Model **work)
-gEffKindBlockKinds	8	3	clone	0x69cddc	0x356ba0	btlEplNewZeroedIdHandleFromUnit	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplNewZeroedIdHandleFromUnit(MdlEffectCloneSource *source)
+gEffKindBlockKinds	8	1	create	0x69cdd4	0x356b00	btlEplCreatePlacementModelWork	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplCreatePlacementModelWork(u32 unused, u16 mode, void *source, u32 size)
+gEffKindBlockKinds	8	2	release	0x69cdd8	0x356c20	btlEplFreePlacementModelWork	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreePlacementModelWork(Model **work)
+gEffKindBlockKinds	8	3	clone	0x69cddc	0x356ba0	btlEplClonePlacementModelWork	inferred	src/Graphics/Model/mdlEffect.c	Model **btlEplClonePlacementModelWork(MdlEffectCloneSource *source)
 gEffKindBlockKinds	8	4	advance	0x69cde0	0x356c70	btlEplStepUnitPlacement	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepUnitPlacement(BtlEplEffect *effect)
 gEffKindBlockKinds	8	5	update	0x69cde4	0x0	NULL	-	-	-
 gEffKindBlockKinds	9	0	setup	0x69cdec	0x0	NULL	-	-	-
 gEffKindBlockKinds	9	1	create	0x69cdf0	0x356fd0	btlEplNewCameraModel	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectRandomBlock *btlEplNewCameraModel(float ignored, u32 matrixAddress, u16 mode, void *source, u32 arg)
 gEffKindBlockKinds	9	2	release	0x69cdf4	0x357170	btlEplFreeCameraModel	inferred	src/Graphics/Model/mdlEffect.c	void btlEplFreeCameraModel(Model **work)
-gEffKindBlockKinds	9	3	clone	0x69cdf8	0x3570b0	btlEplNewCameraModelFromUnit	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectRandomBlock *btlEplNewCameraModelFromUnit(const MdlEffectKindBlock40 *object)
+gEffKindBlockKinds	9	3	clone	0x69cdf8	0x3570b0	btlEplCloneCameraModelWork	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectRandomBlock *btlEplCloneCameraModelWork(const MdlEffectKindBlock40 *object)
 gEffKindBlockKinds	9	4	advance	0x69cdfc	0x3571c0	btlEplStepCameraModel	inferred	src/Graphics/Model/mdlEffect.c	void btlEplStepCameraModel(BtlEplEffect* effect)
 gEffKindBlockKinds	9	5	update	0x69ce00	0x0	NULL	-	-	-
 gEffKindBlockKinds	10	0	setup	0x69ce08	0x0	NULL	-	-	-
@@ -905,7 +905,7 @@ gFrFontTagHandlers	59	0	tag	0x6a245c	0x3ae9b0	itfMesCmdInsertWeekday	inferred	sr
 gFrFontTagHandlers	60	0	tag	0x6a2460	0x3aea50	itfMesCmdSetResourceMotion	inferred	src/frTagTable.c	u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 gFrFontTagHandlers	61	0	tag	0x6a2464	0x3aec20	itfMesCmdInsertSkillAttributeGlyph	inferred	src/frTagTable.c	u32 itfMesCmdInsertSkillAttributeGlyph(u32 unused, ItfMesCmdCtx* ctx)
 gFrFontTagHandlers	62	0	tag	0x6a2468	0x3aed10	itfMesCmdInsertLinkTitle	inferred	src/frTagTable.c	u32 itfMesCmdInsertLinkTitle(u32 arg, ItfMesCmdCtx* ctx)
-gFrFontTagHandlers	63	0	tag	0x6a246c	0x3aee00	itfMesCmdSetDefaultRevealSpeed	inferred	src/frTagTable.c	u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
+gFrFontTagHandlers	63	0	tag	0x6a246c	0x3aee00	itfMesCmdSetRevealPreset	inferred	src/frTagTable.c	u32 itfMesCmdSetRevealPreset(u32 arg, ItfMesCmdCtx* ctx)
 gFrFontTagHandlers	64	0	tag	0x6a2470	0x3aee20	itfMesCmdHideChoiceIf	inferred	src/frTagTable.c	u32 itfMesCmdHideChoiceIf(u32 arg, ItfMesCmdCtx* context)
 gFrFontTagHandlers	65	0	tag	0x6a2474	0x3af110	itfMesCmdChoiceAction	inferred	src/frTagTable.c	u32 itfMesCmdChoiceAction(u32 arg, ItfMesCmdCtx* ctx)
 gFrFontTagHandlers	66	0	tag	0x6a2478	0x3af3a0	frTagTableReadArguments01	inferred	src/frTagTable.c	u32 frTagTableReadArguments01(u32 unused, ItfMesCmdCtx* ctx)

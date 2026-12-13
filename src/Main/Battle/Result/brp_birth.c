@@ -85,7 +85,7 @@ void brpBirthStartScene(void)
     case 0:
         sflDataSetupLayoutPanel(&work->frame);
         frame = &work->frame;
-        pscModelSetPersonaSpriteId(frame, work->date);
+        pscModelSetPersonaSpriteId(frame, work->personaId);
         break;
     case 1:
         sflDataSetupFramePanel(&work->frame);
@@ -145,10 +145,10 @@ void brpBirthStartPersonaShift(s32 date)
 
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
-    work->date = (u16)date;
-    work->message = psModelCreateTask(NULL, 1);
+    work->personaId = (u16)date;
+    work->modelTask = psModelCreateTask(NULL, 1);
     work->flags |= BRP_BIRTH_FLAG_HAS_MODEL_TASK;
-    psModelSetPersona(work->message, work->date);
+    psModelSetPersona(work->modelTask, work->personaId);
     brpResRequestBirthArchive();
     gcResRequestPersonaCardTexture(date);
     work->mode = 0;
@@ -208,7 +208,7 @@ void brpBirthDestroy(void)
     }
     if ((work->flags & BRP_BIRTH_FLAG_MODEL_START_ATTEMPTED) != 0)
     {
-        kwlnTaskDestroyWithHierarchy(work->message);
+        kwlnTaskDestroyWithHierarchy(work->modelTask);
     }
     if ((work->flags & BRP_BIRTH_FLAG_CARD_REQUESTS_DRAINED) != 0)
     {
@@ -248,9 +248,9 @@ void brpBirthUpdate(void)
         switch (work->mode) {
         case 0:
             if (~flags & 4) {
-                if (psModelIsReady(work->message) != 0)
+                if (psModelIsReady(work->modelTask) != 0)
                     break;
-                psModelStartAnim(work->message, 0, 0, 1);
+                psModelStartAnim(work->modelTask, 0, 0, 1);
                 work->flags |= BRP_BIRTH_FLAG_MODEL_START_ATTEMPTED;
             }
             if ((~work->flags & 8) && gcResHasPendingRequests() == 0)
@@ -271,7 +271,7 @@ void brpBirthUpdate(void)
         sflGroundUpdate();
         switch (work->state) {
         case 1:
-            if (H_Fade_IsFadeOutDone() != 0) {
+            if (H_Fade_IsIdleOrHolding() != 0) {
                 work->timer = 0;
                 work->state = 2;
             }
@@ -344,7 +344,7 @@ void brpBirthUpdate(void)
             break;
         case BRP_BIRTH_STATE_FADE_CARD_OUT:
             if (work->timer == 30) {
-                psModelAddFlags(work->message, 1);
+                psModelAddFlags(work->modelTask, 1);
                 K_ASSERT(~work->flags & 0x100, 0x1d6);
                 work->objects[3] = mdlEffectCreateFromResource(brpResGetArchiveData(3));
                 work->flags |= BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_3;
@@ -364,8 +364,8 @@ void brpBirthUpdate(void)
         case BRP_BIRTH_STATE_WAIT_COMBINE_MESSAGES:
             if (brpResIsCombineMessagesLoading() == 0) {
                 nmMesWindowOpenCurrent(brpResGetCombineMessages());
-                nmMesWindowSetCurrentString(1, datPersonaGetRow(work->date));
-                nmMesWindowRequestCurrentMessage(datGetPersonaArrivalMessage(work->date));
+                nmMesWindowSetCurrentString(1, datPersonaGetName(work->personaId));
+                nmMesWindowRequestCurrentMessage(datGetPersonaArrivalMessage(work->personaId));
                 work->state = 11;
             }
             break;
@@ -379,7 +379,7 @@ void brpBirthUpdate(void)
             }
             break;
         case BRP_BIRTH_STATE_EXIT:
-            if (H_Fade_IsFadeOutDone() != 0) {
+            if (H_Fade_IsIdleOrHolding() != 0) {
                 if (work->flags & BRP_BIRTH_FLAG_HAS_EFFECT_SLOT_0) {
                     mdlEffectDestroy(work->objects[0]);
                     work->flags &= ~0x10u;
@@ -471,7 +471,7 @@ void brpBirthUpdate(void)
         }
         RtQuatRotate(&frame->rotation, &axis, angle, rwCOMBINEREPLACE);
         if (work->flags & BRP_BIRTH_FLAG_HAS_MODEL_TASK)
-            psModelSetPersona(work->message, work->date);
+            psModelSetPersona(work->modelTask, work->personaId);
     }
 }
 

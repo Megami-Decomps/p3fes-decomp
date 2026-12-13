@@ -38,7 +38,7 @@ typedef struct RuntimeVec3
 struct RuntimeWork
 {
     u32 flags;
-    u32 requestFlags;
+    u32 packInput;
     u32 completedFlags;
     u32 state;
     u32 phase;
@@ -257,8 +257,8 @@ typedef struct AfPackSectionRecord
     u16 parameter;        // 0x02
     u16 material;         // 0x04
     u8 pad_0006[2];
-    s32 start;            // 0x08
-    s32 end;              // 0x0c
+    s32 firstHelperKey;            // 0x08
+    s32 secondHelperKey;              // 0x0c
     u16 capacity;         // 0x10
     u16 sectionCount;     // 0x12
 } AfPackSectionRecord;
@@ -389,7 +389,7 @@ AfPack* AfPackBindResource(const void* resourceData)
             break;
         }
     }
-    size += header->sectionCount * sizeof(AfPackTiming);
+    size += header->sectionCount * sizeof(AfPackEndpointKeys);
     base = RwMalloc(size, rwMEMHINTDUR_GLOBAL);
     node = (AfPack*)base;
     base = base + 0x24;
@@ -414,7 +414,7 @@ AfPack* AfPackBindResource(const void* resourceData)
             break;
         }
     }
-    node->timing = (AfPackTiming*)base;
+    node->endpointKeys = (AfPackEndpointKeys*)base;
     node->flags = header->flags;
     node->sectionCount = header->sectionCount;
     node->parameterCount = header->parameterCount;
@@ -432,9 +432,9 @@ AfPack* AfPackBindResource(const void* resourceData)
         dst->tailMid = src->values[5];
         dst->tailPrev = src->values[6];
         dst->width[0] = src->values[7];
-        dst->alpha[0] = src->values[8];
+        dst->turnWeight[0] = src->values[8];
         dst->width[1] = src->values[9];
-        dst->alpha[1] = src->values[10];
+        dst->turnWeight[1] = src->values[10];
         dst->scale = src->values[11];
         dst->unused0030 = src->values[12];
     }
@@ -555,12 +555,12 @@ AfPack* AfPackBindResource(const void* resourceData)
         switch (header->kind)
         {
         case AFPACK_KIND_BASIC:
-            node->timing[sectionIndex].start = src->start;
-            node->timing[sectionIndex].end = src->end;
+            node->endpointKeys[sectionIndex].firstHelperKey = src->firstHelperKey;
+            node->endpointKeys[sectionIndex].secondHelperKey = src->secondHelperKey;
             break;
         case AFPACK_KIND_EXTENDED:
-            node->timing[sectionIndex].start = src->start;
-            node->timing[sectionIndex].end = src->end;
+            node->endpointKeys[sectionIndex].firstHelperKey = src->firstHelperKey;
+            node->endpointKeys[sectionIndex].secondHelperKey = src->secondHelperKey;
             break;
         }
         switch (header->kind)
@@ -719,7 +719,7 @@ s32 AfPackIsActive(RuntimeListNode* node)
     return !(node->flags & AFTER_NODE_RELEASED);
 }
 
-// Update, retire, and render every active field runtime node.
+// Updates released and update-requested nodes, retires nodes whose sections have no further commands, then draws the surviving released or draw-requested ones (not every active node).
 // FUN_001EF060
 void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
 {
@@ -751,7 +751,7 @@ void* AfPackUpdateAfterEffectRenderTask(KwlnTask* task)
         active = 0;
         for (index = 0; index < node->input->sectionCount; index++)
         {
-            active |= AfPackHasEntries(&node->resets[index]);
+            active |= AfPackSectionHasPendingCommands(&node->resets[index]);
         }
 
         if (active == 0)

@@ -253,14 +253,14 @@ void gcPoseUpdate(void* camera)
                                 }
                             }
                             if (data->flags & GC_TRANSLATION_RUNNING) {
-                                switch (data->active) {
+                                switch (data->interpolationMode) {
                                     case 0:
                                         t = (f32)pose->field_0x10 / (f32)data->duration;
-                                        value = data->direction;
-                                        other = data->acceleration;
-                                        other.x -= data->direction.x;
-                                        other.y -= data->direction.y;
-                                        other.z -= data->direction.z;
+                                        value = data->initialVelocityOrLinearStart;
+                                        other = data->accelerationOrLinearEnd;
+                                        other.x -= data->initialVelocityOrLinearStart.x;
+                                        other.y -= data->initialVelocityOrLinearStart.y;
+                                        other.z -= data->initialVelocityOrLinearStart.z;
                                         other.x *= t;
                                         other.y *= t;
                                         other.z *= t;
@@ -275,12 +275,12 @@ void gcPoseUpdate(void* camera)
                                         f32 z;
                                         t = (f32)pose->field_0x10 / 1966080.0f;
                                         half = 0.5f * t;
-                                        x = data->acceleration.x * half;
-                                        y = data->acceleration.y * half;
-                                        z = data->acceleration.z * half;
-                                        x += data->direction.x;
-                                        y += data->direction.y;
-                                        z += data->direction.z;
+                                        x = data->accelerationOrLinearEnd.x * half;
+                                        y = data->accelerationOrLinearEnd.y * half;
+                                        z = data->accelerationOrLinearEnd.z * half;
+                                        x += data->initialVelocityOrLinearStart.x;
+                                        y += data->initialVelocityOrLinearStart.y;
+                                        z += data->initialVelocityOrLinearStart.z;
                                         x *= t;
                                         y *= t;
                                         z *= t;
@@ -437,11 +437,11 @@ void gcPoseUpdate(void* camera)
                                 }
                             }
                             if (data->flags & GC_ROTATION_MOTION_RUNNING) {
-                                switch (data->active) {
+                                switch (data->interpolationMode) {
                                     case 0: {
                                         GcPoseRotationKinematics* motion = &data->motion;
                                         t = (f32)pose->field_0x10 / (f32)data->duration;
-                                        RtQuatRotate(&pose->state.rotation.value, &motion->target,
+                                        RtQuatRotate(&pose->state.rotation.value, &motion->axis,
                                                      360.0f * ((motion->startAngle + t * (motion->endAngle - motion->startAngle)) / 6.2831855f),
                                                      rwCOMBINEREPLACE);
                                         break;
@@ -449,7 +449,7 @@ void gcPoseUpdate(void* camera)
                                     case 1: {
                                         GcPoseRotationKinematics* motion = &data->motion;
                                         t = (f32)pose->field_0x10 / 1966080.0f;
-                                        RtQuatRotate(&pose->state.rotation.value, &motion->target,
+                                        RtQuatRotate(&pose->state.rotation.value, &motion->axis,
                                                      360.0f * ((motion->startAngle + (motion->velocity * t + 0.5f * motion->acceleration * t * t)) / 6.2831855f),
                                                      rwCOMBINEREPLACE);
                                         break;
@@ -966,9 +966,9 @@ void gcPoseStopTranslation(GcPosePositionController *pose)
 void gcPoseStartLinearTranslation(GcPosePositionController *pose, RwV3d *target, int frames)
 {
     K_ASSERT(pose->mode == 3, 0x471);
-    pose->data.translation.active = 0;
-    pose->data.translation.acceleration = *target;
-    pose->data.translation.direction = pose->value;
+    pose->data.translation.interpolationMode = 0;
+    pose->data.translation.accelerationOrLinearEnd = *target;
+    pose->data.translation.initialVelocityOrLinearStart = pose->value;
     pose->field_0x10 = 0;
     pose->data.translation.duration = frames << 0x10;
     pose->data.translation.flags |= GC_TRANSLATION_RUNNING;
@@ -1004,9 +1004,9 @@ void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d 
     fixedFrames = frames << 16;
     duration = (f32)fixedFrames / 1966080.0f;
     state = &work->data.translation;
-    state->active = 1;
-    acceleration = &state->acceleration;
-    state->direction = *direction;
+    state->interpolationMode = 1;
+    acceleration = &state->accelerationOrLinearEnd;
+    state->initialVelocityOrLinearStart = *direction;
     state->target = *target;
     state->start = work->value;
 
@@ -1084,7 +1084,7 @@ void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target
 
     fixedFrames = frames << 16;
     duration = (f32)fixedFrames / 1966080.0f;
-    work->data.translation.active = 1;
+    work->data.translation.interpolationMode = 1;
     work->data.translation.target = *target;
     work->data.translation.start = work->value;
 
@@ -1099,12 +1099,12 @@ void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target
             work->data.translation.start.z;
     z = delta * factor;
 
-    work->data.translation.acceleration.x = -1.0f * x;
-    work->data.translation.acceleration.y = -1.0f * y;
-    work->data.translation.acceleration.z = -1.0f * z;
-    work->data.translation.direction.x = x * duration;
-    work->data.translation.direction.y = y * duration;
-    work->data.translation.direction.z = z * duration;
+    work->data.translation.accelerationOrLinearEnd.x = -1.0f * x;
+    work->data.translation.accelerationOrLinearEnd.y = -1.0f * y;
+    work->data.translation.accelerationOrLinearEnd.z = -1.0f * z;
+    work->data.translation.initialVelocityOrLinearStart.x = x * duration;
+    work->data.translation.initialVelocityOrLinearStart.y = y * duration;
+    work->data.translation.initialVelocityOrLinearStart.z = z * duration;
 
     work->field_0x10 = 0;
     work->data.translation.duration = fixedFrames;
@@ -1127,7 +1127,7 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
 
     fixedFrames = frames << 16;
     duration = (f32)fixedFrames / 1966080.0f;
-    work->data.translation.active = 1;
+    work->data.translation.interpolationMode = 1;
     work->data.translation.target = *target;
     work->data.translation.start = work->value;
 
@@ -1141,11 +1141,11 @@ void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target,
     delta = work->data.translation.target.z -
             work->data.translation.start.z;
     acceleration.z = delta * factor;
-    work->data.translation.acceleration = acceleration;
+    work->data.translation.accelerationOrLinearEnd = acceleration;
 
-    work->data.translation.direction.x = 0;
-    work->data.translation.direction.y = 0;
-    work->data.translation.direction.z = 0;
+    work->data.translation.initialVelocityOrLinearStart.x = 0;
+    work->data.translation.initialVelocityOrLinearStart.y = 0;
+    work->data.translation.initialVelocityOrLinearStart.z = 0;
     work->field_0x10 = 0;
     work->data.translation.duration = fixedFrames;
     work->data.translation.flags |= GC_TRANSLATION_RUNNING;
@@ -1214,8 +1214,8 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
 
     state = &work->state.rotation.data.motion;
     motion = &state->motion;
-    state->active = 1;
-    motion->target = *target;
+    state->interpolationMode = 1;
+    motion->axis = *target;
     motion->startAngle = startAngle;
     motion->endAngle = endAngle;
     RtQuatRotate(&work->state.rotation.value, target,

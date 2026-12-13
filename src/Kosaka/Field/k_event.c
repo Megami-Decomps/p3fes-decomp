@@ -79,7 +79,7 @@ u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat,
                                f32 fov);
 
 
-extern void K_Abort(const char* message, const char* file, s32 line);
+extern void K_AbortStub(const char* message, const char* file, s32 line);
 extern void K_FldEvent_ReleaseTableData(void);
 extern u32 K_FldEvent_AreOrdersAllowed(void);
 extern u32 K_FldEvent_WillEnemyEngage(const FldUnit* unit);
@@ -1299,12 +1299,12 @@ extern KwlnTask* K_FldDungeon_CreateTransWallCtlTask(KwlnTask* parentTask, KwlnT
 extern void K_FldDungeon_SetTransWallCollisionTask(KwlnTask* task, KwlnTask* collisCtlTask);
 extern KwlnTask* K_FldCamera_CreateFieldCameraControlerTask(KwlnTask* rootTask);
 extern void K_Encount_DestroyTasks(void);
-extern void K_FldUnit_ApplyPcWeaponAnims(void);
+extern void K_FldUnit_RestorePcAttachmentEffectLayers(void);
 extern s32 K_FldUnit_SetupPcUnits(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
 extern u32 K_Fldrc_IsFpcLoaded(void);
 extern s32 K_Data_SelectNpcTalkMessage(void* record, void* conditions, s32 byteSize);
-extern void nmMesWindowUpdateCurrentAndRelease(void);
+extern void nmMesWindowUpdateCurrentWithFrameClose(void);
 /* kept old-style: Y_Misc_IsSmapDrawReady returns u8 (y_misc.h), but retail does not narrow the result here; the u8 prototype adds an andi at both calls
    and moves K_FldEvent_UpdateFldEventTask nd 7752 -> 7897 */
 extern void func_004c43b0(void);
@@ -1472,7 +1472,7 @@ void* K_FldEvent_UpdateFldEventTask(KwlnTask* fldEventTask)
         if (work->objScrTask != NULL) {
             kwlnTaskDestroyWithHierarchy(work->objScrTask);
         }
-        datSetFlag(FLG_HERO_DIED, 1);
+        datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
         work->eventType = FLDEVENT_TYPE_HERO_DIED_FADE;
         work->heroDeathFadeStarted = 1;
     }
@@ -2319,7 +2319,7 @@ swing:
             }
             K_FldUnit_DestroyPcBadstatTasks();
             Y_StParts_SaveThinkStates();
-            K_FldUnit_ApplyPcWeaponAnims();
+            K_FldUnit_RestorePcAttachmentEffectLayers();
             K_FldUnit_ReleasePcSceneRes(1);
             K_FldUnit_ReleaseEcSceneRes(1);
             K_Encount_DestroyTasks();
@@ -2391,7 +2391,7 @@ swing:
                 if (work->objScrTask != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->objScrTask);
                 }
-                datSetFlag(FLG_HERO_DIED, 1);
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
                 work->eventType = FLDEVENT_TYPE_HERO_DIED_WAIT;
             } else {
                 if (battleResult > 0) {
@@ -2407,7 +2407,7 @@ swing:
                     K_Fldrc_DestroyFldPac();
                     K_Fldrc_DestroyFldFpc();
                     work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
-                    datSetFlag(FLG_HERO_DIED, 1);
+                    datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
                     work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;
                 } else {
                     for (k = 1; k < 4; k++) {
@@ -2538,13 +2538,13 @@ swing:
         }
         break;
     case FLDEVENT_TYPE_BATTLE_FADE_IN:
-        if (H_Fade_IsFadeOutDone() != 0) {
+        if (H_Fade_IsIdleOrHolding() != 0) {
             work->resumeTimer = 0x96;
             work->eventType = FLDEVENT_TYPE_IDLE;
         }
         break;
     case FLDEVENT_TYPE_NPC_INTERACT:
-        nmMesWindowUpdateCurrentAndRelease();
+        nmMesWindowUpdateCurrentWithFrameClose();
         if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
             (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DORM && work->npcAnimId < 4)) {
@@ -2557,7 +2557,7 @@ swing:
             }
         }
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             fclDestroyMessage();
             if ((gMtScene->fldMajorId != FLD_MAJOR_DORM && gMtScene->fldMajorId != FLD_MAJOR_ANSWER_DORM) ||
                 (gMtScene->fldMajorId == FLD_MAJOR_DORM && work->npcAnimId < 4) ||
@@ -2735,7 +2735,7 @@ swing:
         kwlnTaskExists(work->objScrTask);
         break;
     case FLDEVENT_TYPE_HERO_DIED_FADE:
-        if (H_Fade_IsFadeOutDone() != 0) {
+        if (H_Fade_IsIdleOrHolding() != 0) {
             Y_TimeLimit_Stop();
             work->objScrTask = scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, gFldScrSize, FLDSCR_DIED_IN_TARTAROS);
             work->eventType = FLDEVENT_TYPE_HERO_DIED_SCRIPT;

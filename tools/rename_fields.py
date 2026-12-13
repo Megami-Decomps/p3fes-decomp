@@ -397,6 +397,11 @@ def build(plan, scan_result, root=REPO, allow_decl_mismatch=False):
         texts[rel] = set_tags(data.decode("latin-1"), plan, {k: [ln for _r, ln in v] for k, v in by_file.items()}, registered_old)
     dup = duplicate_members(texts, {e["struct"] for e in plan})
     if dup:
+        # a duplicate the files already had (the same member name in two arms of nested unions) is not made by this run
+        before = {rel: (root / rel).read_bytes().decode("latin-1") for rel in texts if (root / rel).is_file()}
+        known = set(duplicate_members(before, {e["struct"] for e in plan}))
+        dup = [d for d in dup if d not in known]
+    if dup:
         raise FieldError("a new name is already a member of the struct: " + ", ".join(f"{o}.{m}" for o, m in sorted(set(dup))))
     new_registry = registry_text(reg_raw, plan, registered_old) if (reg_raw or nprov_entries(plan)) else reg_raw
     return texts, new_registry, reg_raw, counts, decls, skipped, registered_old

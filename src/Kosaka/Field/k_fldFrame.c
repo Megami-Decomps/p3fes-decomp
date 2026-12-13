@@ -1027,7 +1027,7 @@ void K_FldFrame_StartFieldBgm(void)
             }
             if (clndIsDateInRange(CALENDAR_MONTH_MARCH, 1, CALENDAR_MONTH_MARCH, 5) == 1)
             {
-                H_Snd_PlayBgm(HSND_BGM_UNK_58, 1);
+                H_Snd_PlayBgm(HSND_BGM_ADX_92, 1);
                 return;
             }
         }
@@ -1154,8 +1154,9 @@ void K_FldFrame_StartFieldAmbience(void)
     H_Snd_StopChannelNow(HSND_CHANNEL_AMBIENCE, 0);
 }
 
-/* Update of the Reaper's 'death se' task: plays sound 0x22 every 150 frames while `running` is 1, otherwise 0x21
- * every 150 frames when the unit is within 2600 units of the hero and 0x20 every 180 frames when it is farther. */
+/* Update of the Reaper's 'death se' task: plays the REAPER_RUNNING cue while `running` is 1, otherwise REAPER_NEAR when the unit is within 2600
+ * units of the hero and REAPER_FAR when it is farther. One timer is shared by all branches and is tested (> 150, or > 180 for far) before it is
+ * incremented, starting from the zeroed work: with stable conditions the first cue plays on update 152 (182 for far), then every 151 (181) updates. */
 // FUN_001aa8f0
 void* K_FldFrame_UpdateDeathSeTask(KwlnTask* task)
 {
@@ -1691,7 +1692,7 @@ RpCollisionTriangle* FldFrame_CollectSphereHits(RpIntersection* intersection,
     {
         return triangle;
     }
-    if (fabsf(normal.y) > gSflPanelGlowPulse)
+    if (fabsf(normal.y) > gFloat0p4)
     {
         return triangle;
     }
@@ -2078,7 +2079,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
 
     if (K_Field_Get()->rcRes[0]->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
-        FldFrame_SphereSweepWorld(K_Field_Get()->rcRes[0]->staticCollision,
+        FldFrame_SphereSweepWorld(K_Field_Get()->rcRes[0]->staticWorldOrBuckets,
                                   pos, translation, sphereCollisRadius);
         return;
     }
@@ -2105,7 +2106,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
+                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->primaryWorldOrClump;
                 break;
             }
             fldRes = fldRes->next;
@@ -2113,7 +2114,7 @@ void K_FldFrame_HandleCollis(const RwV3d* pos, RwV3d* translation, f32 sphereCol
     }
     else
     {
-        collisionWorld = K_Field_Get()->rcRes[0]->collisionWorld;
+        collisionWorld = K_Field_Get()->rcRes[0]->primaryWorldOrClump;
     }
 
     FldFrame_ResolveSphereMove(collisionWorld, pos, translation, sphereCollisRadius, resTypeId);
@@ -2245,7 +2246,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
 
     if (K_Field_Get()->rcRes[0]->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
-        void* staticCollision = K_Field_Get()->rcRes[0]->staticCollision;
+        void* staticCollision = K_Field_Get()->rcRes[0]->staticWorldOrBuckets;
 
         staticRaycast.hitPointDst = hitPointDst;
         staticRaycast.didHit = false;
@@ -2275,7 +2276,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
         {
             if (fldRes->resTypeId == gridResTypeId)
             {
-                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->collisionWorld;
+                collisionWorld = ((FldrcRes*)((ResrcFld*)fldRes)->fieldData)->primaryWorldOrClump;
                 break;
             }
             fldRes = fldRes->next;
@@ -2283,7 +2284,7 @@ u32 K_FldFrame_Raycast(RwLine line, RwV3d* hitPointDst)
     }
     else
     {
-        collisionWorld = K_Field_Get()->rcRes[0]->collisionWorld;
+        collisionWorld = K_Field_Get()->rcRes[0]->primaryWorldOrClump;
     }
 
     raycast.hitPointDst = hitPointDst;
@@ -2699,9 +2700,9 @@ s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask)
 }
 
 // FUN_001ad930
-u32 K_FldFrame_CtlGetTotalDist(KwlnTask* collisCtlTask)
+u32 K_FldFrame_CtlGetRequestedDistTotal(KwlnTask* collisCtlTask)
 {
-    return ((CollisCtl*)collisCtlTask->workData)->totalDist;
+    return ((CollisCtl*)collisCtlTask->workData)->requestedDistTotal;
 }
 
 // FUN_001ad940
@@ -2803,7 +2804,7 @@ void K_FldFrame_CtlMoveInDir(f32 dist, KwlnTask* collisCtlTask, const RwV3d* nor
         velocity.y *= dist;
         velocity.z *= dist;
         
-        ctl->totalDist += (u32)dist;
+        ctl->requestedDistTotal += (u32)dist;
         ctl->velocity = velocity;
 
         ctl->state = COLLISCTL_STATE_DIRTY;
@@ -2876,7 +2877,7 @@ void K_FldFrame_CtlMoveForward(KwlnTask* collisCtlTask, f32 dist)
         velocity.y *= dist;
         velocity.z *= dist;
 
-        ctl->totalDist += (u32)dist;
+        ctl->requestedDistTotal += (u32)dist;
         ctl->velocity = velocity;
 
         ctl->state = COLLISCTL_STATE_DIRTY;

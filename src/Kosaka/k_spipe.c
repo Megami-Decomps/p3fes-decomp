@@ -800,13 +800,13 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
     if (collisionKind == 0)
     {
         field = sceneResource->fieldData;
-        if (field->shadowCollision != NULL)
+        if (field->shadowWorldOrClump != NULL)
         {
-            collisionWorld = field->shadowCollision;
+            collisionWorld = field->shadowWorldOrClump;
         }
         else
         {
-            collisionWorld = field->collisionWorld;
+            collisionWorld = field->primaryWorldOrClump;
         }
         func_00464020(collisionWorld, intersection, FldShadow_ProjectTriangle, projection);
     }
@@ -902,9 +902,9 @@ s32 FldShadow_ProjectOntoWorld(RwCamera* shadowCamera, RwRaster* shadowRaster, s
             ResrcFld* resource = resources[index];
 
             field = resource->fieldData;
-            if (field->shadowCollision != NULL)
+            if (field->shadowWorldOrClump != NULL)
             {
-                func_004916d0(field->shadowCollision, FldShadow_ProjectAtomic, &context);
+                func_004916d0(field->shadowWorldOrClump, FldShadow_ProjectAtomic, &context);
             }
             else
             {

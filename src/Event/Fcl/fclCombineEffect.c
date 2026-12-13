@@ -998,7 +998,7 @@ u32 fclCmbEffCmdRotate(FclCmbEffWork *work, FclCmbEffCmdNode *node)
     /* retail snapshots both quaternions into scratch slots (memcpy calls) around the slerp */
     memcpy(&from, &startQuat, sizeof(RtQuat));
     memcpy(&to, &targetQuat, sizeof(RtQuat));
-    nmQuatSlerp(&slerped, &from, &to,
+    nmQuatSlerpRetailVariant(&slerped, &from, &to,
                  (1.0f + sinf(-1.57079633f + (3.14159265f * (f32)node->frame) / (f32)cmd->duration)) / 2.0f);
     memcpy(&blended, &slerped, sizeof(RtQuat));
     switch (cmd->key.kind) {

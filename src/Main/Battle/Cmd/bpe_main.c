@@ -144,8 +144,8 @@ void bpeUpdate(void)
                 nmMesWindowCloseCurrent(0);
                 fclDestroyMessage();
                 nmMesWindowOpenCurrent(cursor);
-                nmMesWindowSetCurrentString(0, datPersonaGetRow(work->actor));
-                nmMesWindowSetCurrentString(1, datPersonaGetRow(work->target));
+                nmMesWindowSetCurrentString(0, datPersonaGetName(work->firstPersonaId));
+                nmMesWindowSetCurrentString(1, datPersonaGetName(work->secondPersonaId));
                 nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, work->result, ITF_MES_VAR_SKILL_NAME);
                 nmMesWindowRequestCurrentMessage(0);
                 work->mode = 1;
@@ -194,15 +194,15 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
         work->mode = 0;
     } else {
         nmMesWindowOpenCurrent(second);
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(actor));
-        nmMesWindowSetCurrentString(1, datPersonaGetRow(target));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(actor));
+        nmMesWindowSetCurrentString(1, datPersonaGetName(target));
         nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, ITF_MES_VAR_SKILL_NAME);
         nmMesWindowRequestCurrentMessage(0);
         work->mode = 1;
     }
     work->result = result;
-    work->actor = actor;
-    work->target = target;
+    work->firstPersonaId = actor;
+    work->secondPersonaId = target;
     work->flags |= BPE_FLAG_ACTIVE;
 }
 

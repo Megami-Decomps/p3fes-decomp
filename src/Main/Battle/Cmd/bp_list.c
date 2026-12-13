@@ -170,10 +170,10 @@ void bpListPlaySound(BpListWork* state, s32 mode)
     switch (sound->bank)
     {
     case 0:
-        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, sound->cue, sound->variant, sound->pan);
+        H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, sound->cueSlot, sound->setNumber, sound->sequenceNumber);
         return;
     case 1:
-        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, sound->cue, sound->variant, sound->pan);
+        H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, sound->cueSlot, sound->setNumber, sound->sequenceNumber);
         break;
     }
 }

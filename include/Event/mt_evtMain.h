@@ -54,7 +54,7 @@ s32 evtWorkCountChildrenByGroup(s32 mode, EvtEventWork* work);
 void evtMainStepFrameByPad(EvtEventWork* work);
 void evtMainToggleCameraMode(EvtEventWork* work);
 void evtWorkResetOpenMessageWindow(EvtEventWork* work);
-void evtMainFormatMemoryTotalIfPaused(EvtEventWork* work);
+void evtMainFormatMemoryTotalIfEnabled(EvtEventWork* work);
 void evtMainPlayKeyedNode(EvtNode* node, EvtChildNode* next, EvtChildNode* active, s32 frame, EvtEventWork* work);
 EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node);
 EvtChildNode* evtUnitUpdateScaleChange(u32 frame, EvtNode* node);

@@ -9,8 +9,8 @@ typedef struct BpeWork
     u32 flags;       // 0x00
     s32 mode;        // 0x04
     u16 result;      // 0x08
-    u16 actor;       // 0x0a
-    u16 target;      // 0x0c
+    u16 firstPersonaId;       // 0x0a. First Persona of the fusion recipe (shown by name; neither is a battle target)
+    u16 secondPersonaId;      // 0x0c. Second Persona of the recipe
     u8 pad_000e[2];    // 0x0e
 } BpeWork;
 typedef char BpeWorkSizeCheck[(sizeof(BpeWork) == 0x10) ? 1 : -1];

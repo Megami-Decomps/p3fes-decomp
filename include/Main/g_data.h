@@ -165,7 +165,7 @@ typedef char DatGlobal_shopStockHistory_at_0x4634[
 typedef char DatGlobal_charIdBits_at_0x46c4[offsetof(DatGlobal, charIdBits) == 0x46c4 ? 1 : -1];
 typedef char DatGlobal_size_must_be_0x4898[sizeof(DatGlobal) == 0x4898 ? 1 : -1];
 
-// 0x28 bytes. Weapon row of the item table (ids 0 to 999). attack/accuracy are the base stats a rolled DatEquipment scales by its rank band
+// 0x28 bytes. Weapon row of the item table (id band 0 to 999; the US table has 255 rows). attack/accuracy are the base stats a rolled DatEquipment scales by its rank band
 typedef struct DatWeaponRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
@@ -186,7 +186,7 @@ typedef struct DatWeaponRecord
     s32 tradeValue;   // 0x24. Value the trade-in shops read (fclShopTradePrice)
 } DatWeaponRecord;
 
-// 0x20 bytes. Armor row of the item table (ids 1000 to 1999)
+// 0x20 bytes. Armor row of the item table (id band 1000 to 1999; the US table has 128 rows)
 typedef struct DatArmorRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
@@ -204,7 +204,7 @@ typedef struct DatArmorRecord
     s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatArmorRecord;
 
-// 0x20 bytes. Footwear (boots) row of the item table (ids 2000 to 2999)
+// 0x20 bytes. Footwear (boots) row of the item table (id band 2000 to 2999; the US table has 97 rows)
 typedef struct DatFootwearRecord
 {
     u16 rankTable;    // 0x00. Index of the rank weights for the random roll
@@ -222,7 +222,7 @@ typedef struct DatFootwearRecord
     s32 tradeValue;   // 0x1c. Value the trade-in shops read (fclShopTradePrice)
 } DatFootwearRecord;
 
-// 0x24 bytes. Accessory row of the item table (ids 3000 to 3999)
+// 0x24 bytes. Accessory row of the item table (id band 3000 to 3999; the US table has 150 rows)
 typedef struct DatAccessoryRecord
 {
     u32 type;         // 0x00
@@ -309,11 +309,13 @@ extern DatRankScaleRow* gDatRankScaleTable;
 // register; declared `u8[]` the address folds into the field offsets (5 edit words).
 extern u32 gItemTblFile[];
 
-// The tables datParseItemTblFile points into the loaded table blob (one pointer each; every row is sized as the struct says)
-extern DatWeaponRecord* gDatWeaponRecords;      // 007cdfe4. Ids 0 to 999
-extern DatArmorRecord* gDatArmorRecords;      // 007cdfdc. Ids 1000 to 1999
-extern DatFootwearRecord* gDatFootwearRecords;      // 007cdfd8. Ids 2000 to 2999
-extern DatAccessoryRecord* gDatAccessoryRecords;      // 007cdfd4. Ids 3000 to 3999
+// The tables datParseItemTblFile points into the loaded table blob (one pointer each; every row is sized as the struct says). The id ranges are the
+// thousand-wide dispatch bands of the item id (datGetResource0..3_impl subtract the band base), NOT table capacities or name counts: the US ITEMTBL.BIN and
+// AEGIS_ITEMTBL.BIN both hold 255 / 128 / 97 / 150 rows, and a row inside a band is not necessarily a usable item.
+extern DatWeaponRecord* gDatWeaponRecords;      // 007cdfe4. Band ids 0 to 999 (255 rows)
+extern DatArmorRecord* gDatArmorRecords;      // 007cdfdc. Band ids 1000 to 1999 (128 rows)
+extern DatFootwearRecord* gDatFootwearRecords;      // 007cdfd8. Band ids 2000 to 2999 (97 rows)
+extern DatAccessoryRecord* gDatAccessoryRecords;      // 007cdfd4. Band ids 3000 to 3999 (150 rows)
 extern DatRankWeightRow* gDatRankWeightRows;  // 007cdfc4
 extern DatStatRangeRow* gDatStatRangeRows;    // 007cdfc0
 extern DatEffectPricingRow* gDatEffectPricingRows; // 007cdfc8
@@ -387,14 +389,14 @@ u8 datGetLevel(s16 pcId);
 u16 datGetHp(s16 pcId);
 u16 datGetMaxHp(s16 pcId);
 u16 datGetSp(s16 pcId);
-s32 datGetEquippedPersona();
+s32 datGetEquippedHeroPersonaSlot();
 u32 datGetPersonaId(s16 pcId);
 u32 datGetBadStatusNoDown(s16 pcId);
 void datSetBadStatus(s16 pcId, u32 flags);
 void datSetOldFatigueCounter(s16 pcId, u16 oldFatigueCounter);
 void datClearBadStatus(s16 pcId, u32 flags);
 u32 datGetExpUntilNextLevel(s16 pcId);
-u8 datAddExpAndCheckLevelUp(s16 pcId, u32 expGain);
+u8 datAddHeroExpAndCheckLevelChange(s16 pcId, u32 expGain);
 void datSetAiTactic(s16 pcId, s16 aiTacticId);
 s32 datGetMoney(void);
 void datSetMoney(u32 money);
@@ -407,8 +409,8 @@ void datSetFatigueCounter(s16 pcId, u16 fatigueCounter);
 void datAddFatigueCounter(s16 pcId, s16 delta);
 void datSetHp(s16 pcId, s16 hp);
 void datSetSp(s16 pcId, s16 sp);
-void datSetLevel(s16 pcId, u8 level);
-void datSetExp(s16 pcId, u32 exp);
+void datSetHeroLevel(s16 pcId, u8 level);
+void datSetHeroExp(s16 pcId, u32 exp);
 u16 datGetFatigueCounter(s16 pcId);
 u16 datGetOldFatigueCounter(s16 pcId);
 s16 datGetDaysSinceApr5(void);

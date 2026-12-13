@@ -20,7 +20,7 @@ typedef struct EffThunderInstance {
     u8 pad38[8];
 } EffThunderInstance;
 
-/* Kinds 1 and 4 have 0x88-byte parameters in the retail table at 0x00713E70.
+/* Kinds 1 and 4 have 0x88-byte parameters in the retail kind table at 0x0069C5D0 (row 0 null, rows at 0x69c5e8 / 0x69c618 / 0x69c630; 0x00713E70 is not that table).
  * Kind 3 adds the orbit extension below, for a complete 0xAC-byte record. */
 typedef struct EffThunderParameters {
     EffectTintKeys tint;
@@ -32,9 +32,9 @@ typedef struct EffThunderParameters {
     u8 pad48[4];
     u32 waves;
     f32 amplitude;
-    f32 lengthScale;
-    f32 lengthSpread;
-    u8 visible;
+    f32 bendAngle;
+    f32 bendAngleVariation;
+    u8 zTestEnabled;
     u8 pad5D[0xB];
     f32 fadeStart;
     f32 fadeEnd;

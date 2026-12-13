@@ -36,7 +36,7 @@
 #include "GameIds/btlCommandIds.h"
 #include "pcId.h"
 
-void FUN_00215770();
+void bsaMainReleaseAnalyzeText();
 void bpResShutdown();
 void bsaMainBeginAnalyze();
 void basClearAnalyzePending(void); // bas_main.c
@@ -282,7 +282,7 @@ void bpRootDestroy(KwlnTask* btlPanelTask)
     bausShutdown();
     bcmDestroy();
     bppMainShutdown();
-    FUN_00215770(workData + 0x466c);
+    bsaMainReleaseAnalyzeText(workData + 0x466c);
     bpResShutdown(workData + 0x7023);
     bpSelectShutdown();
     sBtlPanelTask = NULL;

@@ -41,7 +41,7 @@ typedef struct GcResWork
     void* cardResources[7];        // 0x20
     void* miscResources[2];        // 0x3c
     u32 unused44; // 0x44. Only gcResInit stores 0, nothing reads it
-    u32 pendingCount;              // 0x48
+    u32 miscRasterRequestCounter;  // 0x48. A counter, not a count of requests: gcResInit stores 0, a flag-4 reentry of the misc request increments it, and slot-1 raster completion sets it to 1 while the pending bits clear (the pending requests themselves are the 32 separate flags polled elsewhere)
     GcResPair pairs[0x10];         // 0x4c
     GcResPersona personas[0x10];   // 0x18c
     GcResRequest requests[0x20];   // 0x28c

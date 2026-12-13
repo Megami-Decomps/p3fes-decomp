@@ -8,7 +8,6 @@
  * nmCmdList.h so units with their own nm declarations (the Fcl unity) can share it.
  *
  * Left in nmCmdList.h on purpose, because Fcl's retail callers need another form (measured):
- *   nmMesWindowGetCurrentChoice  `s8`: the definition only matches as s8, Fcl declares `s32`;
  *   fclDestroyMessage / nmMesWindowQueueCurrentChoice  Fcl declares `void`, the definition returns u32;
  *   nmMesWindowRequestCurrentMessage                 Fcl calls it unprototyped (full-width pass-through; `(u64)` demotes five Fcl functions). */
 
@@ -45,7 +44,7 @@ u32 nmMesWindowCloseCurrent(s32 release);
 s32 nmMesWindowGetCurrentChoice(void);
 u32 nmMesWindowLatchChoice(void);
 /* The shop checks the full result (003E711C-003E7124). */
-u32 nmMesWindowCurrentHasOpenFrame(void);
+u32 nmMesWindowCurrentHasActiveMainOrLabelFrame(void);
 void nmMesWindowSetCurrentString(s32 slot, const void* text);
 void nmMesWindowSetCurrentRunning(s32 running);
 void nmMesWindowInstallHandle(s32 index, struct BmdHeader *message);

@@ -14,9 +14,9 @@
 |---|---|---|---|---|---|---|---|---|
 | `BgmId` | 27 | 28 | 29 | 30 | 31 | 113 | 114 | Journey 2, Answer 106 |
 
-Battle mask `0x40` gates the BGM helpers. Check the INIT fade and UNITCREATE packet wait. `btlMainUpdateStateExit` waits for packets and the support record; `btlSoundStopBattleBgm` stops channels 2–4 and BGM when enabled.
+Battle mask `0x40` gates the BGM helpers. Check the INIT fade and UNITCREATE packet wait. `btlMainUpdateStateExit` waits for packets and the support record; `btlSoundStopBattleBgmAndChannels2To4` stops channels 2–4 and BGM when enabled.
 
-**Results are separate.** `brRootUpdateBattleResultTask` requires flag `0x2000` from `brRootBeginFadeOut` and the corresponding card/archive load in `completedFlags`. With work flag 2 (Shuffle Time result copied from result mask 1), it needs completion mask 1 and requests ID 78. Otherwise it needs completion mask 2 and requests ID 60. `78.ADX` and `60.ADX` are separate files with identical retail SHA-1 `ff31c9d65c919cf44ef02df7e015708cb2b21bee`.
+**Results are separate.** `brRootUpdateBattleResultTask` requires flag `0x2000` from `brRootRequestIntro` and the corresponding card/archive load in `completedFlags`. With work flag 2 (Shuffle Time result copied from result mask 1), it needs completion mask 1 and requests ID 78. Otherwise it needs completion mask 2 and requests ID 60. `78.ADX` and `60.ADX` are separate files with identical retail SHA-1 `ff31c9d65c919cf44ef02df7e015708cb2b21bee`.
 
 ## Field music and party orders
 
@@ -91,7 +91,7 @@ The executed skill selects BTL `SKILL/001.SE` for Agi (BTL `0x4bcf000`). `btlSou
 
 | Use | Call tuple | When requested |
 |---|---|---|
-| Cast | `(2,4,0,0)` | State 0 of `btlSoundUpdateCueQueuePacket`, not throttled here |
+| Cast | `(2,4,0,0)` | State 0 of `btlSoundUpdateDynamicCuePacket`, not throttled here |
 | Ordinary hit | `(2,5..8,0,1)` | State 1 only when age is −1; rotates 5 through 8, otherwise drops the request |
 | Absorb | `(1,12,2,7)` | Stops a changed pair at registration and suppresses repeats per slot |
 | Repel | `(1,13,2,6)` | Same per-slot policy; a first-target repel can also request a hit |

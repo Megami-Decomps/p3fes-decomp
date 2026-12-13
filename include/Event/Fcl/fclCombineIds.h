@@ -23,7 +23,7 @@ typedef enum FclCombineMessage {
     FCL_COMBINE_MSG_LINK_NOT_ESTABLISHED = 10, /* the link is the Persona's source of power but is not established yet */
     FCL_COMBINE_MSG_PERSONA_EMERGED = 11,    /* "the Persona <name> has emerged from the sea of your soul" */
     FCL_COMBINE_MSG_INTERESTING_COMBINATION = 12, /* a special recipe is complete in the stock (fclCombineHasCompleteRecipe) */
-    FCL_COMBINE_MSG_SPREAD_PREVIEW = 13,     /* "if you perform a <spread> fusion, the following will result" (string 0: fclCombineGetSpreadName) */
+    FCL_COMBINE_MSG_SPREAD_PREVIEW = 13,     /* "if you perform a <spread> fusion, the following will result" (string 0: fclCombineGetSpreadPreviewNameOrNull) */
     FCL_COMBINE_MSG_ACCIDENT = 14,           /* "it did not turn out as we expected": session flag FCL_SESSION_ACCIDENT */
     FCL_COMBINE_MSG_WILD_CARD = 15,          /* "this is a Wild Card": session flag FCL_SESSION_WILD_CARD, which only a recipe picker forwards and no accident roll reaches */
     FCL_COMBINE_MSG_HEART_ITEM_FIRST = 16,   /* the one-time Heart Item explanation, guarded by FLG_FUSION_HEART_ITEM_EXPLAINED */
@@ -136,7 +136,7 @@ typedef enum FclPanelNodePhase {
 #define FCL_CONFIRM_OWNED_NOTICE 0x8 /* the already-owned message was shown */
 
 /* Bits of FclCombineMain::flags (the fusion screen). Medium; named FCL_COMBINE_MAIN_* because the screen's work is FclCombineMain. */
-#define FCL_COMBINE_MAIN_LEVELUP_ACTIVE 0x1 /* the EXP award / level-up pages run (session state 30 sets it): the per-frame nmMesWindowUpdateCurrentAndRelease is skipped */
+#define FCL_COMBINE_MAIN_LEVELUP_ACTIVE 0x1 /* the EXP award / level-up pages run (session state 30 sets it): the per-frame nmMesWindowUpdateCurrentWithFrameClose is skipped */
 #define FCL_COMBINE_MAIN_DRAW_FRONT 0x2     /* set by the fclCombineDraw task while it draws panel modes 2-9 */
 
 /* Bits of FclCombineResult::flags. Medium. Bits 0x8 / 0x10 are tested by the confirm code but no unit sets them. */
@@ -197,7 +197,8 @@ typedef enum FclCombineSpreadState {
 } FclCombineSpreadState;
 
 /* FclCombineMain::state, the state machine of fclCombineUpdateSequence (the whole screen). High, except 14 and 15, which nothing sets
- * (the old talk-message path was replaced by the HELP node). */
+ * (the old talk-message path was replaced by the HELP node). No ordinary edge into 14 was found, but 15 has a writer: state 14 stores 15 before
+ * its message is selected and falls through on success (fclBankManager.c); that write is not observed reachability. */
 typedef enum FclCombineState {
     FCL_COMBINE_STATE_INIT = 1,
     FCL_COMBINE_STATE_FINISH = 2,                /* returns 1: the nm sequence finishes */
@@ -212,8 +213,8 @@ typedef enum FclCombineState {
     FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT = 11,  /* wait for the message window */
     FCL_COMBINE_STATE_SPREAD_START = 12,         /* create the SPREAD node */
     FCL_COMBINE_STATE_SPREAD_WAIT = 13,          /* back to 8 */
-    FCL_COMBINE_STATE_UNUSED_14 = 14,            /* medium: nothing sets it */
-    FCL_COMBINE_STATE_UNUSED_15 = 15,            /* medium: nothing sets it */
+    FCL_COMBINE_STATE_UNUSED_14 = 14,            /* medium: no ordinary edge into it found (TALK routes to HELP) */
+    FCL_COMBINE_STATE_UNUSED_15 = 15,            /* medium: written by state 14 before its message is selected; reachability not observed */
     FCL_COMBINE_STATE_HELP_START = 16,           /* create the HELP node */
     FCL_COMBINE_STATE_HELP_WAIT = 17             /* back to 8 */
 } FclCombineState;

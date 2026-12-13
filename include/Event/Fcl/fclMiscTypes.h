@@ -30,7 +30,7 @@ void psStatusSetTabIndex(KwlnTask* task, s8 value);
 s8 psStatusGetTabIndex(KwlnTask* task);
 void psStatusSetFadeInFrames(KwlnTask* task, s16 frames);
 void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames);
-void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB);
+void psStatusSetSlideTo15Frames(KwlnTask* task, s32 unusedA, s32 unusedB);
 /* Retail kwlnTaskCreate(parent, name, priority, update, destroy, workData). The scheduler passes the task,
  * not workData. Zero keeps update; nonzero replaces it. On a running task -1 requests hierarchy destruction. */
 KwlnTask* psModelCreateTask(KwlnTask* parent, s32 kind);
@@ -65,8 +65,8 @@ typedef struct FclMiscEffectRecord
     f32 angle;                 // 0x0c
     s16 opacity;               // 0x10. Alpha is scaled by opacity / 255
     u8 pad_12[10];             // 0x12
-    s16 viewWidth;             // 0x1c. View offset x is viewWidth / 640
-    s16 viewHeight;            // 0x1e. View offset y is viewHeight / 448
+    s16 viewOffsetX;             // 0x1c. View offset x is viewOffsetX / 640 (a signed offset, not a width: 218 records of FACILITY/PS_MODEL.BIN group 1 hold (-140, -13))
+    s16 viewOffsetY;            // 0x1e. View offset y is viewOffsetY / 448
 } FclMiscEffectRecord;
 
 typedef struct FclMiscEffectWork

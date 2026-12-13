@@ -115,10 +115,10 @@ typedef struct MdlEffectBezierParameters {
  * offset of the end point, the travel and rotation speeds, the length of the start-to-end offset (stored as the
  * square-root unit's raw bits), the curve progress and the size, spin and angle scales. */
 typedef struct MdlEffectBezierState {
-    f32 control0[3], control1[3], control2[3];
+    f32 control0[3], control1[3], spinAxisPoint[3];
     f32 offset[3];
     f32 rotationSpeed, travelSpeed, length, progress;
-    f32 opacity, spin, scale;
+    f32 sizeScale, angleOffset, angleScale;
 } MdlEffectBezierState;
 
 

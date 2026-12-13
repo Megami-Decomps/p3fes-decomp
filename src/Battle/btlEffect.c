@@ -70,7 +70,7 @@ typedef struct BtlFormationWork {
   u32 list;
   u32 argument5;
   u8 padding0c[4];
-  s32 sentinel;
+  s32 packedColor;
   u8 random;
   u8 padding15[3];
   u32 argument3;
@@ -86,7 +86,7 @@ typedef struct BtlFormationWork {
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
 extern const char* datGetItemName(s16 id, s16 rank);
-extern BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
+extern BtlPacket* btlPacketFindWaitTargetByUid(u64 uid, u64 mask);
 extern s32 btlTargetCanToggleRush(void);
 extern void mdlDraw(Model* mdl);
 /* Old-style on purpose (measured): retail calls these two without narrowing or, for func_0045a430, without an argument; the prototypes in
@@ -104,7 +104,7 @@ extern char* gBtlEffectShadowBedPaths[1];
 
 
 /* Target forward declarations. */
-extern void btlFormationResetState(BtlFormationWork* work);
+extern void btlFormationDestroyWork(BtlFormationWork* work);
 extern void btlFormationUpdateEntryEffects(void* formation);
 extern void btlFormationDrawEntries(void* formation);
 /* Work of the formation dispatch packet: the three arguments handed on to mdlEffectSetSelectedUnitsTriple. */
@@ -257,7 +257,7 @@ void btlEffectResetEntry(u16 *node)
 {
     BtlEffectNode *nodeState = (BtlEffectNode *)(node);
   if (((BtlEffectNode *)(node))->formation != NULL) {
-    btlFormationResetState((BtlFormationWork *)((BtlEffectNode *)(node))->formation);
+    btlFormationDestroyWork((BtlFormationWork *)((BtlEffectNode *)(node))->formation);
     nodeState->formation = NULL;
   }
   if (((BtlEffectNode *)(node))->effect != NULL) {
@@ -280,7 +280,7 @@ void btlEffectResetEntry(u16 *node)
 void btlEffectReleaseNode(BtlEffectNode* node)
 {
     if (node->formation != NULL) {
-        btlFormationResetState((BtlFormationWork*)node->formation);
+        btlFormationDestroyWork((BtlFormationWork*)node->formation);
         node->formation = NULL;
     }
     if (node->effect != NULL) {
@@ -414,7 +414,7 @@ BtlEffectNode* btlEffectAllocEntry(BtlEffectPool* pool)
             entry = pool->node[index];
             formation = (BtlFormationWork*)entry->formation;
             if (formation != NULL) {
-                btlFormationResetState(formation);
+                btlFormationDestroyWork(formation);
                 entry->formation = NULL;
             }
             if (entry->effect != NULL) {
@@ -453,7 +453,7 @@ u32 btlEffectFreeEntry(BtlEffectPool* pool, BtlEffectNode* entry)
         if (pool->node[index] == entry) {
             formation = (BtlFormationWork*)entry->formation;
             if (formation != NULL) {
-                btlFormationResetState(formation);
+                btlFormationDestroyWork(formation);
                 entry->formation = NULL;
             }
             if (entry->effect != NULL) {
@@ -571,7 +571,7 @@ void btlEffectHandleRefresh(BtlEffectHandle* handle)
         if ((handle->flags & BTLEFFECT_HANDLE_REBUILD) != 0) {
             node = handle->node;
             if (node->formation != NULL) {
-                btlFormationResetState((BtlFormationWork*)node->formation);
+                btlFormationDestroyWork((BtlFormationWork*)node->formation);
                 node->formation = NULL;
             }
             if (node->effect != NULL) {
@@ -592,7 +592,7 @@ void btlEffectHandleRefresh(BtlEffectHandle* handle)
             }
             if (handle->formationId != -1) {
                 handle->placement = gBtl->effectFormations[handle->formationId];
-                btlFormationCopyDefault(handle->placement);
+                btlFormationRetainState(handle->placement);
                 formation = btlFormationCreateWork(handle->placement, 1, handle->owner, handle->owner, 0);
                 handle->node->formation = (u8*)formation;
             }
@@ -801,7 +801,7 @@ u32 btlEffectUpdateLoadPacket(void* workData)
                 for (firstIndex = 0; firstIndex < 0x3c; firstIndex = firstIndex + 1) {
                     resource = H_Cdvd_ArchiveGetFile(gBtl->effectResource, firstIndex, &fileSize);
                     gBtl->effectFormations[firstIndex] = btlFormationAllocState(BTLFORMATION_ALLOC_CACHED);
-                    btlFormationSetSlot(gBtl->effectFormations[firstIndex], resource);
+                    btlFormationSetSourceResource(gBtl->effectFormations[firstIndex], resource);
                 }
                 gBtl->flags = gBtl->flags | BTL_FLAG_EFFECT_FORMATIONS_LOADED;
                 return 1;
@@ -816,7 +816,7 @@ u32 btlEffectUpdateLoadPacket(void* workData)
             data = RwMalloc(bank->request.fileSize, rwMEMHINTDUR_GLOBAL);
             size = bank->request.fileSize;
             memcpy(data, bank->request.fileMemory, size);
-            btlFormationSetSlot(gBtl->effectFormations[secondIndex], data);
+            btlFormationSetSourceResource(gBtl->effectFormations[secondIndex], data);
             H_Cdvd_Destroy(bank);
         }
         gBtl->flags = gBtl->flags | BTL_FLAG_EFFECT_FORMATIONS_LOADED;
@@ -857,7 +857,7 @@ void btlEffectLoadShadowFormations(void)
         data = RwMalloc(bank->request.fileSize, rwMEMHINTDUR_GLOBAL);
         size = bank->request.fileSize;
         memcpy(data, bank->request.fileMemory, size);
-        btlFormationSetSlot(gBtlShadowFormations[index], data);
+        btlFormationSetSourceResource(gBtlShadowFormations[index], data);
         H_Cdvd_Destroy(bank);
     }
 }
@@ -1025,7 +1025,7 @@ void btlEffectShowSkillCastMessage(BtlUnit* unit, u32 skill)
             name = gDatCharNames[id].text;
             break;
         case 2:
-            name = datPersonaGetRow(id);
+            name = datPersonaGetName(id);
             break;
         }
         itfMesMngSetVariableText(gBtl->mesHandleIdx, 0, name);
@@ -2047,7 +2047,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
     BpRootCommandResult result;
     u16 inputResult;
 
-    if (btlFadeSuppressesFormationUpdates() != 0) {
+    if (btlFadeBlocksMenuAndHpGauges() != 0) {
         return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & BTL_FLAG2_UNK04) != 0) {
@@ -2135,7 +2135,7 @@ void* btlEffectUpdateBattleCommandCalcTask(KwlnTask* task)
                 work->state = BTL_CMD_CALC_READY;
                 break;
             case BTL_COMMAND_ANALYZE:
-                btlSetPreloadTarget(result.unitId);
+                btlSetAnalyzeTargetUnitId(result.unitId);
                 work->state = BTL_CMD_CALC_ANALYZE;
                 break;
             case BTL_COMMAND_ESCAPE:
@@ -2160,7 +2160,7 @@ void* btlEffectUpdateBattleCommandDrawTask(KwlnTask* task)
     FormationMenuState* entry;
     void (*callback)(FormationMenuState*, u32, u32, BtlAction*);
 
-    if (btlFadeSuppressesFormationUpdates() != 0) {
+    if (btlFadeBlocksMenuAndHpGauges() != 0) {
         return KWLNTASK_CONTINUE;
     }
     if ((gBtl->flags2 & BTL_FLAG2_UNK04) != 0) {
@@ -2424,7 +2424,7 @@ void btlEffectDrawAllUnitHpGauges(void)
     f32 zero;
     u32 callColor;
 
-    if ((((gBtl->stateWork.currState != BTL_STATE_TEST) && (btlFadeSuppressesFormationUpdates() == 0)) &&
+    if ((((gBtl->stateWork.currState != BTL_STATE_TEST) && (btlFadeBlocksMenuAndHpGauges() == 0)) &&
          ((gBtl->flags2 & BTL_FLAG2_UNK04) == 0)) &&
         ((gBtl->flags & BTL_FLAG_COMBAT_ACTIVE) != 0)) {
         for (listIndex = 0; listIndex < 4; listIndex = listIndex + 1) {
@@ -2786,7 +2786,7 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
                 }
             }
         } while (swapped != 0);
-        current = btlFormationCurrentEntry(selection);
+        current = btlTargetSelectionCurrentAction(selection);
         for (k = 0; k < count; k++) {
             if (entries[k].action == current) {
                 break;
@@ -2852,7 +2852,7 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
                 }
             } while (swapped != 0);
         }
-        current = btlFormationCurrentEntry(selection);
+        current = btlTargetSelectionCurrentAction(selection);
         for (k = 0; k < count; k++) {
             if (entries[k].action == current) {
                 break;
@@ -2885,19 +2885,19 @@ void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selec
 #pragma pop
 
 // FUN_002C0880
-BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection)
+BtlAction* btlTargetSelectionCurrentAction(BtlTargetSelection* selection)
 {
     return selection->entries[selection->selected];
 }
 
 // FUN_002C08A0
-void btlFormationEntrySetSelected(BtlTargetSelection* selection, const BtlAction* target)
+void btlTargetSelectionSaveUid(BtlTargetSelection* selection, const BtlAction* target)
 {
     selection->targetUid = target->uid;
 }
 
 // FUN_002C08B0
-void btlFormationEntryCopySelected(BtlTargetSelection* destination, const BtlTargetSelection* source)
+void btlTargetSelectionCopySavedUid(BtlTargetSelection* destination, const BtlTargetSelection* source)
 {
     destination->targetUid = source->targetUid;
 }
@@ -4222,7 +4222,7 @@ s32 btlCond_ENALLHP(BtlAction *action, s32 percent)
 #pragma pop
 
 #pragma push
-/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppActionId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma pop
 #pragma opt_loop_invariants on

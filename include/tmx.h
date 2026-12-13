@@ -9,7 +9,7 @@
 typedef enum TmxPixelFormat
 {
     TMX_PSMCT32 = 0x00,  /* 32 bit */
-    TMX_PSMCT24 = 0x01,  /* 24 bit (the loader copies 4 bytes per pixel) */
+    TMX_PSMCT24 = 0x01,  /* 24 bit: the raster transfer is requested as width * height * 4 bytes (uttmx.c), while the RGB decoder tmxConvertRgb24 (h_sndcom.c) reads 3 source bytes per pixel and writes alpha 255 */
     TMX_PSMCT16 = 0x02,  /* 16 bit */
     TMX_PSMCT16S = 0x0a, /* 16 bit */
     TMX_PSMT8 = 0x13,    /* 8 bit indexed (raster flag 0x2000) */

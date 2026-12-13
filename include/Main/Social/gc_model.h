@@ -37,7 +37,7 @@ void pscModelSetAxisScale(PscModel* work, const RwV3d* value);
 void pscModelSetSpriteRotation(PscModel* work, const RtQuat* value);
 void pscModelSetPersonaSpriteLocked(PscModel* work);
 void pscModelMarkPersonaSpriteRangeCard(PscModel* work);
-void pscModelSetSuitSpriteScale(PscModel* work, f32 value);
+void pscModelSetSuitOverlayAlphaScale(PscModel* work, f32 value);
 f32 pscModelPanelScale(const PscModel* model, f32 scale);
 void pscModelInitQuadVertices(PscLight* quad);
 void pscModelBuildTileVertices(PanelTileMesh* mesh, struct PscModel* transform);

@@ -46,7 +46,7 @@ u16 MT_Scene_CreateResType06(u32 resId, const void* effectSrc, u32 param);
 typedef struct MtMiscKomaEntry
 {
     u32 state;      // 0x00: 0 idle, 1 and 2 playing
-    u32 visible;    // 0x04: set when the entry has data
+    u32 startRequested;    // 0x04: sticky start request: set to 1 when the entry has data, left alone when state and handle are reset (the start is gated on state 2)
     KwlnTask* data; // 0x08
 } MtMiscKomaEntry;
 
@@ -98,7 +98,7 @@ void mtMiscDestroyAllKomaSlots(void);
 
 typedef struct {
   u32 state;
-  u32 active;
+  u32 startRequested;
   KwlnTask* handle;
 } EvtEffectSlot;
 typedef int (*code)(...);
@@ -321,7 +321,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
     source->recordCount = 0;
     source->pm2Section05 = NULL;
     source->pm2Section05Count = 0;
-    source->pathBlocks = NULL;
+    source->slightBlocks = NULL;
     source->countC0 = 0;
     source->pm2Section14 = NULL;
     source->pm2Section14Count = 0;
@@ -375,7 +375,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
             source->pm2Section05Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_SLIGHT_BLOCKS:
-            source->pathBlocks = (EvtBlock30*)(pm2->image + section->offset);
+            source->slightBlocks = (EvtBlock30*)(pm2->image + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_SFOG_BLOCKS:
@@ -1086,11 +1086,11 @@ void mtMiscRequestSphereMarker(f32 scale, EvtEventWork* work, RwV3d* position)
   RwV3d offset;
 
   if (work != 0) {
-    work->effectPending = 1;
-    work->effectScale = scale;
+    work->markerSphereRequested = 1;
+    work->markerSphereRadius = scale;
     offset = *position;
-    work->effectOffset = offset;
-    work->effectOffset.y = 1.2f * scale + work->effectOffset.y;
+    work->markerSphereCenter = offset;
+    work->markerSphereCenter.y = 1.2f * scale + work->markerSphereCenter.y;
   }
 }
 
@@ -1115,13 +1115,13 @@ void* mtMiscUpdateEventDraw3DTask(KwlnTask* task)
       evtDrawType08ResourceAxes();
       work->resAxisRequest = 0;
     }
-    if (work->effectPending == 1) {
+    if (work->markerSphereRequested == 1) {
       color.r = 0x14;
       color.g = 0x14;
       color.b = 0xff;
       color.a = 0xff;
-      primSphereLine3D(&work->effectOffset, work->effectScale, &color, 1);
-      work->effectPending = 0;
+      primSphereLine3D(&work->markerSphereCenter, work->markerSphereRadius, &color, 1);
+      work->markerSphereRequested = 0;
     }
     mtMiscDrawDebugPath(work);
     frame = kwlnGetMainCamera();
@@ -1306,7 +1306,7 @@ void mtMiscSetSlotRes(EvtEffectTable* table, int slotIndex, int entryIndex, u32 
     if (lookupResult != NULL) {
       resourceId = MT_Scene_CreateResType06((u16)(slotIndex + 0xc8), lookupResult, param);
       printf("create effect resource =%x\n", resourceId);
-      MT_Scene_SetResActiveById(resourceId, 1);
+      MT_Scene_SetResVisibleById(resourceId, 1);
       table->slots[slotIndex] = resourceId;
     }
   }
@@ -1399,7 +1399,7 @@ void* mtMiscUpdateKomaManagerTask(KwlnTask* task)
             ((result = H_Maestro_IsCutInLoaded(slots[i].handle)) == 1)) {
             slots[i].state = 2;
         }
-        if ((slots[i].state == 2) && (slots[i].active == 1)) {
+        if ((slots[i].state == 2) && (slots[i].startRequested == 1)) {
             H_Maestro_StartCutIn(slots[i].handle);
             slots[i].state = 3;
         }
@@ -1464,7 +1464,7 @@ s32 mtMiscStartKoma(s32 slot, s32 x, s32 y, s32 packA, s32 packB, s32 packC, s32
     table->entries[slot].state = 1;
     table->entries[slot].data = H_Maestro_CreateCutInPlayerTask(komaTask, color);
     H_Maestro_SetCutInPosition(table->entries[slot].data, position);
-    table->entries[slot].visible = 0;
+    table->entries[slot].startRequested = 0;
     fclBankManagerEndHidden();
     return 1;
 }
@@ -1489,7 +1489,7 @@ u32 mtMiscShowKoma(s32 slot)
   if (entry->data == 0) {
     return 0;
   }
-  entry->visible = 1;
+  entry->startRequested = 1;
   return 1;
 }
 // FUN_00396ED0

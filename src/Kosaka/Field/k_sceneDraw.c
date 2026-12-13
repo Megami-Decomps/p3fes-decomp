@@ -1959,9 +1959,10 @@ void K_Scene_DestroyTextureList(KSceneListNode* list)
 }
 
 // FUN_001a1540
-/* Retail ignores the arguments and returns 0; callers pass a K_Assert-like
- * (value, unused, line, file) set, so the prototype accepts four. */
-void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* file)
+/* Retail ignores its arguments and returns 0 without any call (SLUS 1a1540-48). Callers pass diagnostic context (a task or 0, 0, a number
+ * 0xb4 / 0x178 / 0x184 / 0x190 and a message string) and ignore the result; no display operation and no coordinates are proved, so the
+ * prototype only accepts the four arguments: (value, unused, number, message). */
+void* K_SceneDraw_DebugTextReturnNull(s32 value, s32 unused, s32 number, const char* message)
 {
     return KWLNTASK_CONTINUE;
 }

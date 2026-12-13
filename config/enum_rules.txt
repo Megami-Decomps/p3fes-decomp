@@ -176,7 +176,7 @@ rule r5e1-skill-original
   family: skill
   names: originalSpecificId
   files: ^src/Battle/btlAction\.c$
-  evidence: F:BtlTarget.originalSpecificId: CODE[originalSpecificId is the skill id before fusion-spell substitution (datCalcIsFusionSpell(originalSpecificId); btlVoiceCreateMixRaidPacket(charId, originalSpecificId))] | RETAIL[0x113 Infinity, 0x114 Valhalla, 0x117 Cadenza, 0x11c Best Friends, 0x11d Shadow Hound
+  evidence: F:BtlTarget.originalSpecificId: CODE[originalSpecificId is the skill id before fusion-spell substitution (datCalcInFusionSpellIdRange(originalSpecificId); btlVoiceCreateMixRaidPacket(charId, originalSpecificId))] | RETAIL[0x113 Infinity, 0x114 Valhalla, 0x117 Cadenza, 0x11c Best Friends, 0x11d Shadow Hound
 
 rule r5e1-skill-campc
   kind: cmp
@@ -355,7 +355,7 @@ rule r5e1-targetside-call
   evidence: A:btlTargetSelectionCollectUnits:2, A:btlCondCollectSideUnits:3: CODE[btlTargetSelectionCollectUnits(action, selection, sideFlags, filterFlags, ...) builds `mask` from sideFlags: bit 1 = the actor's own side, bit 2 = the opposite side, bit 4 = persona units; btlTargetSelectionCollectForSkill feeds i
 
 family f-aiselect
-  values: BTLAI_SELECT_REQUIRE_DOWN=1, BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS=2, BTLAI_SELECT_ALL_CANDIDATES=4, BTLAI_SELECT_FAIL_IF_NONE=8, BTLAI_SELECT_REQUIRE_ATTACK_SKILL=0x10, BTLAI_SELECT_OPPOSING_SIDE=0x20
+  values: BTLAI_SELECT_REQUIRE_DOWN=1, BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS=2, BTLAI_SELECT_ALL_CANDIDATES=4, BTLAI_SELECT_FAIL_IF_NONE=8, BTLAI_SELECT_REQUIRE_ATTACK_AGAINST_CANDIDATE=0x10, BTLAI_SELECT_OPPOSING_SIDE=0x20
   include: Battle/btlAICommand.h
   compose: yes
 
@@ -480,7 +480,7 @@ rule r5e1-formwork-flags
   evidence: L:btlFormationGetFlags:result: CODE[btlFormationGetFlags(descriptor) packs the descriptor into the work word: targetSurvived -> 0x80, repelled -> 1, descriptor flags 0x400 / 0x100 / 4 / 2 -> 2 / 4 / 0x10 / 8, options 2 / 4 -> 0x20 / 0x40] | NAMES[BtlFormationDescriptor field names]
 
 family f-packet-create
-  values: BTLUNIT_PACKET_SETANIMFRAME=0x102, BTLUNIT_PACKET_ANIMBLEND=0x103, BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLUNIT_PACKET_RESNULLIFIEDANIM=0x107, BTLUNIT_PACKET_ARCMOVE=0x108, BTLUNIT_PACKET_ENMDODGEANIM=0x109, BTLUNIT_PACKET_MODEL=0x10f, BTLUNIT_PACKET_RESRELEASE=0x110, BTLUNIT_PACKET_CUELOAD=0x111, BTLUNIT_PACKET_COLORFADE=0x112, BTLUNIT_PACKET_SHOW=0x113, BTLUNIT_PACKET_HIDE=0x114, BTLUNIT_PACKET_SHOWWEAPONS=0x115, BTLUNIT_PACKET_HIDEWEAPONS=0x116, BTLEFFECT_PACKET_FORMATION=0x301, BTLEFFECT_PACKET_SELFEFFECT=0x302, BTLEFFECT_PACKET_LOAD=0x306, BTLEFFECT_PACKET_CROSSFADE=0x308, BTLEFFECT_PACKET_FADEOUT=0x30a, BTLEFFECT_PACKET_NAMED=0x400, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_TEXT=0x505, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLMESSAGE_PACKET_BATTLEPANELLOAD=0x508, BTLMESSAGE_PACKET_FUSIONSPELL=0x50b, BTLMESSAGE_PACKET_FINISHEFFECT=0x50c, BTLMAIN_PACKET_COLORLERP=0x600, BTLMAIN_PACKET_TIMING=0x601, BTLMAIN_PACKET_COLORWORK=0x602, BTLMAIN_PACKET_FADE=0x603, BTLMAIN_PACKET_TINT=0x604, BTLMAIN_PACKET_COLORFADE=0x605, BTLMAIN_PACKET_OTHERUNITSFADEOUT=0x606, BTLMAIN_PACKET_UNITFADEIN=0x607, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_ACTION=0x701, BTLTARGET_PACKET_COMMANDCOST=0x702, BTLTARGET_PACKET_RECORD=0x703, BTLTARGET_PACKET_TARGET=0x800, BTLTARGET_PACKET_SIMPLE=0x801, BTLTARGET_PACKET_EMPTY=0x802, BTLSOUND_PACKET_BANKLOAD=0x803, BTLSOUND_PACKET_CUE=0x901, BTLSOUND_PACKET_CHANNELCUE=0x902, BTLSOUND_PACKET_CUEQUEUE=0x904, BTLSOUND_PACKET_STREAM=0x905, BTLSOUND_PACKET_STREAMCUE=0x907, BTLSOUND_PACKET_UNITCUE=0x908, BTLSOUND_PACKET_SETCUEFLAG20=0x909, BTLSOUND_PACKET_CLEARCUEFLAG20=0x90a, BTLVOICE_PACKET_LOAD=0xa00, BTLVOICE_PACKET_PLAY=0xa02, BTLVOICE_PACKET_ID=0xa03, BTLVOICE_PACKET_PLAYCHANNEL=0xa04, BTLFORMATION_PACKET_MOVE=0xb00, BTLFORMATION_PACKET_STEP=0xb01, BTLFORMATION_PACKET_TURN=0xb02, BTLMOVIE_PACKET_PEREFECT0=0xc00, BTLMOVIE_PACKET_PEREFECT0PLAY=0xc01, BTLMOVIE_PACKET_PEREFECT0END=0xc02, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLMOVIE_PACKET_PEREFECT1PLAY=0xc04, BTLMOVIE_PACKET_PEREFECT1END=0xc05, BTLMOVIE_PACKET_PEREFECT2=0xc06, BTLMOVIE_PACKET_PEREFECT2END=0xc07, BTLMOVIE_PACKET_ENDMOVIE2=0xc08, BTLMOVIE_PACKET_MIXRAID=0xc09, BTLMOVIE_PACKET_MIXRAIDPLAY=0xc0a, BTLMOVIE_PACKET_ESCEFECT=0xc0b, BTLMOVIE_PACKET_ESCEFECTPLAY=0xc0c, BTLMOVIE_PACKET_ESCEFECTEND=0xc0d, BTLTARGET_PACKET_SPAWNACTIONPROC=0xd00
+  values: BTLUNIT_PACKET_SETANIMFRAME=0x102, BTLUNIT_PACKET_ANIMBLEND=0x103, BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLUNIT_PACKET_SIDE_SHAKE=0x107, BTLUNIT_PACKET_ARCMOVE=0x108, BTLUNIT_PACKET_ENMDODGEANIM=0x109, BTLUNIT_PACKET_MODEL=0x10f, BTLUNIT_PACKET_RESRELEASE=0x110, BTLUNIT_PACKET_CUELOAD=0x111, BTLUNIT_PACKET_COLORFADE=0x112, BTLUNIT_PACKET_SHOW=0x113, BTLUNIT_PACKET_HIDE=0x114, BTLUNIT_PACKET_SHOWWEAPONS=0x115, BTLUNIT_PACKET_HIDEWEAPONS=0x116, BTLEFFECT_PACKET_FORMATION=0x301, BTLEFFECT_PACKET_SELFEFFECT=0x302, BTLEFFECT_PACKET_LOAD=0x306, BTLEFFECT_PACKET_CROSSFADE=0x308, BTLEFFECT_PACKET_FADEOUT=0x30a, BTLEFFECT_PACKET_NAMED=0x400, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_TEXT=0x505, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLMESSAGE_PACKET_BATTLEPANELLOAD=0x508, BTLMESSAGE_PACKET_FUSIONSPELL=0x50b, BTLMESSAGE_PACKET_FINISHEFFECT=0x50c, BTLMAIN_PACKET_COLORLERP=0x600, BTLMAIN_PACKET_FIELD_LIGHT_BLEND=0x601, BTLMAIN_PACKET_COLORWORK=0x602, BTLMAIN_PACKET_FADE=0x603, BTLMAIN_PACKET_TINT=0x604, BTLMAIN_PACKET_COLORFADE=0x605, BTLMAIN_PACKET_OTHERUNITSFADEOUT=0x606, BTLMAIN_PACKET_UNITFADEIN=0x607, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_ONE_MORE_COUNT=0x701, BTLTARGET_PACKET_COMMANDCOST=0x702, BTLTARGET_PACKET_BUFF_CLEAR=0x703, BTLSOUND_PACKET_REQUEST_RECORD=0x800, BTLSOUND_PACKET_DIRECT_RECORD=0x801, BTLTARGET_PACKET_EMPTY=0x802, BTLSOUND_PACKET_BANKLOAD=0x803, BTLSOUND_PACKET_CUE=0x901, BTLSOUND_PACKET_CHANNELCUE=0x902, BTLSOUND_PACKET_DYNAMIC_CUE=0x904, BTLSOUND_PACKET_STREAM=0x905, BTLSOUND_PACKET_STREAMCUE=0x907, BTLSOUND_PACKET_UNITCUE=0x908, BTLSOUND_PACKET_SETCUEFLAG20=0x909, BTLSOUND_PACKET_CLEARCUEFLAG20=0x90a, BTLVOICE_PACKET_LOAD=0xa00, BTLVOICE_PACKET_PLAY=0xa02, BTLVOICE_PACKET_LOAD_NAVIGATOR_BANK=0xa03, BTLVOICE_PACKET_PLAYCHANNEL=0xa04, BTLFORMATION_PACKET_MOVE=0xb00, BTLFORMATION_PACKET_STEP=0xb01, BTLFORMATION_PACKET_PLACE_PERSONA=0xb02, BTLMOVIE_PACKET_PEREFECT0=0xc00, BTLMOVIE_PACKET_PEREFECT0PLAY=0xc01, BTLMOVIE_PACKET_PEREFECT0END=0xc02, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLMOVIE_PACKET_PEREFECT1PLAY=0xc04, BTLMOVIE_PACKET_PEREFECT1END=0xc05, BTLMOVIE_PACKET_PEREFECT2=0xc06, BTLMOVIE_PACKET_PEREFECT2END=0xc07, BTLMOVIE_PACKET_ENDMOVIE2=0xc08, BTLMOVIE_PACKET_MIXRAID=0xc09, BTLMOVIE_PACKET_MIXRAIDPLAY=0xc0a, BTLMOVIE_PACKET_ESCEFECT=0xc0b, BTLMOVIE_PACKET_ESCEFECTPLAY=0xc0c, BTLMOVIE_PACKET_ESCEFECTEND=0xc0d, BTLTARGET_PACKET_SPAWNACTIONPROC=0xd00
   include: Battle/btlUnit.h
 
 rule r5e1-packet-create
@@ -490,7 +490,7 @@ rule r5e1-packet-create
   evidence: A:btlPacketCreate:0: CODE[btlUnitCreateSetAnimFramePacket() is the only creator that passes id 0x102 to btlPacketCreate(id, workDataSize); the id's high byte is the module (BTLPACKET_MAKE_ID(module, n): 1 unit, 3 effect, 4 named effect, 5 messages, 6 main, 7/8 target, 9 sound, 0xa voice, 0xb formati
 
 family f-packet-countbyid
-  values: BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLEFFECT_PACKET_FORMATION=0x301, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_TARGET=0x800, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLBATTLE_PACKET_REMOVEFLAGS=0xff03
+  values: BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLEFFECT_PACKET_FORMATION=0x301, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLTARGET_PACKET_RESULT=0x700, BTLSOUND_PACKET_REQUEST_RECORD=0x800, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLBATTLE_PACKET_REMOVEFLAGS=0xff03
   include: Battle/btlUnit.h
 
 rule r5e1-packet-countbyid
@@ -678,7 +678,7 @@ rule r5e1-btlcommandrecord
   member: flags
   recv: gBtlCommandRecords\[.*\]\.$
   files: ^src/(Battle|Main/Battle)/
-  func: btlActionShouldMoveToTarget|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlCameraAllowsSkillSideView|btlCameraCommandHasFlag4000|btlCameraPrefersSkillSideView|btlCommandGetPlacementCategory|btlCommandIsMovement
+  func: btlActionShouldMoveToTarget|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlActionUpdateStateSummon|btlCameraAllowsSkillSideView|btlCameraCommandHasFlag4000|btlCameraPrefersSkillSideView|btlSkillGetPersonaAnimAndPlacementKind|btlSkillAllowsPersonaApproach
   evidence: F:BtlCommandRecord.flags: CODE[btlCameraCommandHasFlag4000 = `gBtlCommandRecords[id].flags & 0x4000`; btlCameraSkillExecEcBuildGroupFrames / ...PcBuildFrames use it as `fixedShot` / `specialMode` and switch on exactly the skills 0x26/0x27/0x2c/0x38; btlActionUpdateStateSkill: the forced-camera branch]
 
 family f-btlskilldata-flags
@@ -706,7 +706,7 @@ rule r5e1-btltargetresult
   member: flags
   recv: (?:results\[[^\]]*\]\.|result(?:->|\.)|hit->)$
   files: ^src/(Battle|Main/Battle)/
-  func: btlActionAnyTargetResultHasStumble|btlActionHasKnockdownOrStumble|btlActionUpdateStateAttack|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlBossAdjustResult1A5|btlBossAdjustResult1B4|btlTargetCalcActionResults|btlTargetGetHitReactionAnimId|btlTargetUpdateResultPacket
+  func: btlActionAnyTargetResultHasStumble|btlActionHasKnockdownOrStumble|btlActionUpdateStateAttack|btlActionUpdateStateRoundUp|btlActionUpdateStateSkill|btlBossOnHitResult1A5|btlBossOnHitResult1B4|btlTargetCalcActionResults|btlTargetGetHitReactionAnimId|btlTargetUpdateResultPacket
   evidence: F:BtlTargetResult.flags: CODE[btlTargetCalcActionResults sets it from `stumbles`; btlActionUpdateStateAttack skips the look-at / plays the slip when set; btlTargetGetHitReactionAnimId; btlActionAnyTargetResultHasStumble] | NAMES[field comment: 'the attacker stumbles after missing this target (datCal
 
 family f-btlunit-flags3
@@ -732,11 +732,11 @@ rule r5e1-btlunit-flags2
   family: f-btlunit-flags2
   member: flags2
   files: ^src/(Battle|Main/Battle)/
-  func: btlActionUpdateStateReinforce|btlBossUpdateDeactivateSummonerPacket|btlBoss1A8UpdateStatueOnPacket|btlBossUpdateUnit|btlBossUpdateUnit1A5|btlBossUpdateUnit1A6|btlBossUpdateUnit1A8|btlBossUpdateUnit1B4|btlBossVoiceScene1A6AttackStep|btlCameraUnitAnimFinished|btlFormationGetEntryRotation|btlFormationPlaceAtHelper|btlFormationPlaceAtWeaponHelper0|btlFormationPlaceAtWeaponHelper1|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket|btlSoundUpdateDisableCueStartIdsPacket|btlUnitApplyModelMode|btlUnitGetCurrentAnimId|btlUnitIsPlayingIdleAnim|btlUnitIsPlayingMoveAnim|btlUnitSetAnimFrame|btlVoiceUpdateRequestPacket
+  func: btlActionUpdateStateReinforce|btlBossUpdateDeactivateSummonerPacket|btlBoss1A8UpdateStatueOnPacket|btlBossUpdateUnit|btlBossUpdateUnit1A5|btlBossUpdateUnit1A6|btlBossUpdateUnit1A8|btlBossUpdateUnit1B4|btlBossVoiceScene1A6AttackStep|btlCameraUnitAnimFinished|btlFormationGetEntryRotation|btlFormationPlaceAtHelper|btlFormationPlaceAtWeaponHelper0|btlFormationPlaceAtWeaponHelper1|btlMainUpdateColorWorkPacket|btlMainUpdateFadePacket|btlSoundUpdateDisableCueStartIdsPacket|btlUnitApplyModelMode|btlUnitGetCurrentAnimId|btlUnitMatchesIdleAnimId|btlUnitIsPlayingMoveAnim|btlUnitSetAnimFrame|btlVoiceUpdateRequestPacket
   evidence: F:BtlUnit.flags2: existing macro (btlUnitAnimate returns at once when UPDATE is clear; btlUnitUpdateRotateTowardUnitPacket sets DIRTY after a rotation); 28 sites in btlVoice.c / btlFormation.c / btlMain.c still spell the literal
 
 family f-btlunit-animflags
-  values: BTLUNIT_ANIM_FLAG_RESNULLIFIED=1, BTLUNIT_ANIM_FLAG_HOLD_END=4
+  values: BTLUNIT_ANIM_FLAG_SIDE_SHAKE=1, BTLUNIT_ANIM_FLAG_HOLD_END=4
   include: Battle/btlUnit.h
   compose: yes
 
@@ -745,7 +745,7 @@ rule r5e1-btlunit-animflags
   family: f-btlunit-animflags
   member: animFlags
   files: ^src/(Battle|Main/Battle)/
-  func: btlEplUnitApplyMotion|btlUnitAnimate|btlUnitUpdateAnimation|btlUnitUpdateResNullifiedAnimPacket
+  func: btlEplUnitApplyMotion|btlUnitAnimate|btlUnitUpdateAnimation|btlUnitUpdateSideShakePacket
   evidence: F:BtlUnit.animFlags: CODE[btlUnitUpdateAnimation: 2 -> speed 0 (freeze); 4 -> hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for animations 7 and 15); 8 -> skip the automatic move / idle switching for one update and is cleared at the end; 1 is set while the resistance-nullifie
 
 family f-btlunit-stateflags
@@ -762,7 +762,7 @@ rule r5e1-btlunit-stateflags
   evidence: F:BtlUnit.stateFlags: existing unit-local enum of btlUnit.c (`unit->stateFlags & MOVE_PACKET_TELEPORT`): move BtlMovePacketFlags to btlUnit.h
 
 family f-voiceplayback
-  values: BTLVOICE_PLAYBACK_PLAYING=1
+  values: BTLVOICE_PLAYBACK_ACTION_BANK_READY=1
   include: Battle/battle.h
   compose: yes
 
@@ -797,11 +797,11 @@ rule r5e1-b64flags
   family: f-b64flags
   member: flags
   files: ^src/Battle/btlCamera\.c$
-  func: btlCameraAttackDownPApplyEntry|btlCameraB64GetCurrentEntry|btlCameraB64InitWork|btlCameraIsEnabled
-  evidence: F:B64CameraWork.flags: NAMES[reviewed field comment 'Bit 0: the script player is running'] | CODE[btlCameraB64InitWork sets the bit, btlCameraIsEnabled / btlCameraB64GetCurrentEntry test it]
+  func: btlCameraAttackDownPApplyEntry|btlCameraB64GetCurrentEntry|btlCameraB64InitWork|btlCameraB64IsRunning
+  evidence: F:B64CameraWork.flags: NAMES[reviewed field comment 'Bit 0: the script player is running'] | CODE[btlCameraB64InitWork sets the bit, btlCameraB64IsRunning / btlCameraB64GetCurrentEntry test it]
 
 family f-curveflags
-  values: BTLCAMERA_CURVE_FLAG_NO_KEYS=1
+  values: BTLCAMERA_CURVE_FLAG_BYPASS_SPLINE=1
   include: Battle/btlCamera.h
   compose: yes
 
@@ -840,7 +840,7 @@ rule r5e1-btlflag2
   evidence: F:Battle.flags2: CODE[btlEffectUpdateBattleCommandCalcTask sets the battle-command script flags 0x140c / 0x1409 while it is set and clears them otherwise; the draw task comment says 'while a list menu is open (flags2 0x2000000) calls each menu record's onDraw'; btlEffectListMenuSkillOnInput / OnDraw
 
 family f-btlpacket-flags
-  values: BTLPACKET_FLAG_WAIT_TARGET=0x20, BTLPACKET_FLAG_AUTO_DESTROY=1, BTLPACKET_FLAG_10=0x10
+  values: BTLPACKET_FLAG_WAIT_TARGET=0x20, BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE=1, BTLPACKET_FLAG_10=0x10
   include: Battle/btlPacket.h
   compose: yes
 
@@ -855,16 +855,16 @@ rule r5e1-btlpacket-flags
   evidence: F:BtlPacket.flags: CODE[btlActionUpdateStateSkill/Attack drop the WAIT_TARGET bit (0x20) of a packet once its target packet exists: `packet->flags &= 0xdf` (17 sites)] | NAMES[btlPacket.h BTLPACKET_FLAG_* macros (AUTO_DESTROY 1, DESTROY_REQUESTED 4, REGISTERED 8, 10, WAIT_TARGET 0x20), the u8 field
 
 family f-voiceplayback-id
-  values: BTLVOICE_PLAYBACK_ID_LOADED=1
+  values: BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED=1
   include: Battle/battle.h
   compose: yes
 
 rule r5e1-voiceplayback-id
   kind: flagbits
   family: f-voiceplayback-id
-  member: idFlags
+  member: navigatorLoadFlags
   files: ^src/Battle/btl(Support|Voice)\.c$
-  evidence: F:BtlVoicePlayback.idFlags: NAMES[reviewed field comment 'Bit 0: the ID voice finished loading'] | CODE[btlVoiceUpdateIdPacket tests / sets it; btlVoiceFreePlaybackBuffers clears it with 0xfffe]
+  evidence: F:BtlVoicePlayback.navigatorLoadFlags: NAMES[reviewed field comment 'Bit 0: the ID voice finished loading'] | CODE[btlVoiceUpdateLoadNavigatorBankPacket tests / sets it; btlVoiceFreePlaybackBuffers clears it with 0xfffe]
 
 family f-blocked-command-call
   values: BTL_COMMAND_SKILL=2, BTL_COMMAND_ITEM=3, BTL_COMMAND_PERSONA_CHANGED=5, BTL_COMMAND_ESCAPE=6, BTL_COMMAND_WAIT=7
@@ -913,7 +913,7 @@ rule r5e1-hsnd-calls
   family: f-hsnd-calls
   calls: H_Snd_StopChannelNow:0,H_Snd_IsAuxStreamActive:0,H_Snd_StartAfsTrack:1
   files: ^src/(Battle|Main/Battle)/
-  evidence: A:btlSoundCreateStreamPacket:0, A:H_Snd_PlayFile:0, A:H_Snd_StopChannelNow:0: CODE[channel 3 carries one-shot ADX files: boss scene lines `btlSoundCreateStreamPacket(3, "E1A0_99.ADX")` (btlVoice.c, 14 sites), the result jingle `H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX")` (br_root.c), btlSoundStopBattleBgm stops 2, 3 and 4
+  evidence: A:btlSoundCreateStreamPacket:0, A:H_Snd_PlayFile:0, A:H_Snd_StopChannelNow:0: CODE[channel 3 carries one-shot ADX files: boss scene lines `btlSoundCreateStreamPacket(3, "E1A0_99.ADX")` (btlVoice.c, 14 sites), the result jingle `H_Snd_PlayFile(3, "SOUND2\\EVENT\\EVE_530.ADX")` (br_root.c), btlSoundStopBattleBgmAndChannels2To4 stops 2, 3 and 4
 
 family f-badstatus-local
   defines: include/Main/Battle/Data/datUnit.h UNIT_BADSTATUS_
@@ -982,8 +982,8 @@ rule r5e1-encount-opening
   func: btlTargetGetOpeningSide
   evidence: btlTargetGetOpeningSide tests BtlEncountTable.flags: bit 8 = no opening side (returns 0), 0x10 = enemies first (returns 2), 0x800 = party first (returns 1); btlMainInitStateUnitCreate switches on the result
 
-# Added by the apply lane: the 16 sites of the HIGH rows A:btlSoundArmRecordRequest:0 / A:btlTargetCreateSimplePacket:0 (BTLSOUND_EVENT_DIRECT_RECORD) have no rule in the reviewed
-# file (the existing btlsoundevent-call rule selects btlSoundRequestRecord:1 / btlTargetCreateTargetPacket:1, not these two callees).
+# Added by the apply lane: the 16 sites of the HIGH rows A:btlSoundArmRecordRequest:0 / A:btlSoundCreateDirectRecordPacket:0 (BTLSOUND_EVENT_DIRECT_RECORD) have no rule in the reviewed
+# file (the existing btlsoundevent-call rule selects btlSoundRequestRecord:1 / btlSoundCreateRecordRequestPacket:1, not these two callees).
 family f-soundevent-direct
   values: BTLSOUND_EVENT_DIRECT_RECORD=0x20
   include: Battle/btlEfficacy.h
@@ -991,7 +991,7 @@ family f-soundevent-direct
 rule r5e1-soundevent-direct
   kind: call
   family: f-soundevent-direct
-  calls: btlSoundArmRecordRequest:0,btlTargetCreateSimplePacket:0
+  calls: btlSoundArmRecordRequest:0,btlSoundCreateDirectRecordPacket:0
   evidence: gBtlSoundEventSelectors (0x6978f0) has a function for the events 0..0x1f and NULL for 0x20, so btlSoundRequestRecord(0x20) would do nothing; the 16 callers (btlVoice.c, btlTarget.c, bcm_main.c) pass 0x20 and the record id as the second argument and the record is armed directly
 
 # Added by the apply lane: census sites of the reviewed rows that no rule of the reviewed file selects (found with `enum_sites.py --check --rows ... --raw`).
@@ -1074,7 +1074,7 @@ rule r5e1-shadow-clear
   evidence: Model.shadowFlags is a u8: the battle code clears MDL_SHADOW_FLAG_UNK20 (0xdf) and PRIMARY_LIGHT | STRAIGHT_DOWN (0xfa) of a unit's shadow
 
 family f-voiceplayback-clear
-  values: BTLVOICE_PLAYBACK_PLAYING=1
+  values: BTLVOICE_PLAYBACK_ACTION_BANK_READY=1
   include: Battle/btlVoice.h
 
 rule r5e1-voiceplayback-clear
@@ -1087,17 +1087,17 @@ rule r5e1-voiceplayback-clear
   evidence: BtlVoicePlayback.flags (u16) bit 1 = playing; `&= 0xfffe` clears it
 
 family f-voiceplayback-id-clear
-  values: BTLVOICE_PLAYBACK_ID_LOADED=1
+  values: BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED=1
   include: Battle/btlVoice.h
 
 rule r5e1-voiceplayback-id-clear
   kind: flagbits
   family: f-voiceplayback-id-clear
-  member: idFlags
+  member: navigatorLoadFlags
   recv: ^gBtl->voicePlayback\.$
   files: ^src/Battle/btlVoice\.c$
   invert: 16
-  evidence: BtlVoicePlayback.idFlags (u16) bit 1 = id bank loaded; `&= 0xfffe` clears it
+  evidence: BtlVoicePlayback.navigatorLoadFlags (u16) bit 1 = id bank loaded; `&= 0xfffe` clears it
 
 family f-targetside-clear
   values: BTL_TARGET_SIDE_OWN=1, BTL_TARGET_SIDE_OPPOSING=2
@@ -1127,10 +1127,10 @@ rule r5e1-collectforskill-filter-clear
   invert: 8
   evidence: btlTargetSelectionCollectForSkill turns a self-only filter into exclude-self with `filter &= 0xfe; filter |= 2` (u8 filter = BtlSkillData.targetFilterFlags)
 
-# Added by the apply lane: the HIGH half of the reviewer's r5e1-btlflag-clear-m (the proposer's r5e1-btlflag-clear is missing from the reviewed file): ~BTL_FLAG_MULTIENEMY at the 22 long-spelling
+# Added by the apply lane: the HIGH half of the reviewer's r5e1-btlflag-clear-m (the proposer's r5e1-btlflag-clear is missing from the reviewed file): ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED at the 22 long-spelling
 # clears of btlBossInitEncounter; the 0xfbffffff clears (BTL_FLAG_COMBO_ATTACKS, MEDIUM, held) stay numeric.
 family f-btlflag-clear
-  values: BTL_FLAG_MULTIENEMY=0x10000
+  values: BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED=0x10000
   include: Battle/battle.h
 
 rule r5e1-btlflag-clear
@@ -1421,8 +1421,8 @@ rule r5e3-noeffect
   family: r5e3-noeffect
   names: result
   files: Battle/Data/datCalc\.c$
-  func: datCalcWouldSkillHaveEffect
-  evidence: result of datCalcWouldSkillHaveEffect collects 1 HP already full, 2 SP already full, 4 nothing to cure, 0xffff nothing at all
+  func: datCalcGetSkillNoEffectMask
+  evidence: result of datCalcGetSkillNoEffectMask collects 1 HP already full, 2 SP already full, 4 nothing to cure, 0xffff nothing at all
 
 family r5e3-unitflag
   defines: include/Main/Battle/Data/datUnit.h UNIT_FLAG_
@@ -1562,8 +1562,8 @@ rule r5e3-camp-affinity-row
   family: r5e3-camprow
   names: i
   files: Camp/_h_camp_status\.c$
-  func: h_campStatusDrawStatLabels
-  evidence: h_campStatusDrawStatLabels loops over the nine affinity rows of the camp status panel (Slash .. Wind, Light, Dark) and switches the display row, not an element id
+  func: h_campStatusDrawAffinityMarks
+  evidence: h_campStatusDrawAffinityMarks loops over the nine affinity rows of the camp status panel (Slash .. Wind, Light, Dark) and switches the display row, not an element id
 
 # ------------------------------------------------------------------ sounds (common SE bank only)
 family r5e3-uisound
@@ -1955,7 +1955,7 @@ rule e2-restype-backup
   func: evtResourceBackupSave
   evidence: evtResourceBackupSave's switch over the resource type of the backed-up resource: ResrcType values (1 model char, 3 model npc, 5 light npc, 7 camera, 12 field)
 family e2resflag
-  values: RESRC_FLAG_MOVING=0x1, RESRC_FLAG_VISIBLE=0x2, RESRC_FLAG_ROTATING=0x4, RESRC_FLAG_DIRTY=0x8, RESRC_FLAG_SKIP=0x20, RESRC_FLAG_PATH_LOOP=0x40, RESRC_FLAG_SCALAR=0x400, RESRC_FLAG_MOTION_QUEUED=0x2000, RESRC_FLAG_FADING=0x4000, RESRC_FLAG_SCALING=0x8000, RESRC_FLAG_CUSTOM_LIGHT=0x80000000
+  values: RESRC_FLAG_MOVING=0x1, RESRC_FLAG_VISIBLE=0x2, RESRC_FLAG_ROTATING=0x4, RESRC_FLAG_PAUSED=0x8, RESRC_FLAG_SKIP=0x20, RESRC_FLAG_PATH_LOOP=0x40, RESRC_FLAG_SCALAR=0x400, RESRC_FLAG_MOTION_QUEUED=0x2000, RESRC_FLAG_FADING=0x4000, RESRC_FLAG_SCALING=0x8000, RESRC_FLAG_CUSTOM_LIGHT=0x80000000
   include: Scene/resrcManager.h
 rule e2-resrc-flags-scene
   kind: flagbits
@@ -1963,7 +1963,7 @@ rule e2-resrc-flags-scene
   member: flags
   recv: (?:res|resource|resListHead)(?:->base)?(?:->|\.)$
   files: ^src/Scene/mt_scene(Func)?\.c$
-  evidence: Resrc::flags in the scene manager: the macros of resrcManager.h (1 moving, 4 rotating, 8 dirty, 0x20 skip, 0x40 path loop, 0x400 scalar, 0x2000 motion queued, 0x4000 fading, 0x8000 scaling) plus the bit 2 MT_Scene_SetResActive sets and clears (visible)
+  evidence: Resrc::flags in the scene manager: the macros of resrcManager.h (1 moving, 4 rotating, 8 dirty, 0x20 skip, 0x40 path loop, 0x400 scalar, 0x2000 motion queued, 0x4000 fading, 0x8000 scaling) plus the bit 2 MT_Scene_SetResVisible sets and clears (visible)
 rule e2-resrc-flags-field
   kind: flagbits
   family: e2resflag
@@ -2218,7 +2218,7 @@ rule e2-datclear-call
   kind: call
   family: e2datclear
   calls: datClearBadStatus:1
-  evidence: datClearBadStatus(pcId, 0x80000) revives a party member: K_Cmd_REVIVE_FROM_DOWN tests datGetBadStatusNoDown(pc) & 0x80000, sets hp 1 and clears the same bit (retail bytes 0x001c2f4c / 0x001c2f78); UNIT_BADSTATUS_DEAD = (1 << 19)
+  evidence: datClearBadStatus(pcId, 0x80000) revives a party member: K_Cmd_REVIVE_DEAD_PC tests datGetBadStatusNoDown(pc) & 0x80000, sets hp 1 and clears the same bit (retail bytes 0x001c2f4c / 0x001c2f78); UNIT_BADSTATUS_DEAD = (1 << 19)
 family e2sceneopt
   values: EVT_SCENE_OPTION_VOICE_FILE_LOAD=1, EVT_SCENE_OPTION_MESSAGE_TYPE=2, EVT_SCENE_OPTION_BATTLE_BLUR=4, EVT_SCENE_OPTION_MESSAGE_WINDOW=8
   include: Event/mt_evtIds.h
@@ -2383,7 +2383,7 @@ rule e2-heal-skill-switch
   family: e2healskill
   switchexpr: bestSkillIndex
   files: ^src/Yajima/y_misc\.c$
-  func: Y_Misc_ChooseFollowerHealSkill
+  func: Y_Misc_TryCastFollowerHeals
   evidence: bestSkillIndex is the dense index into heal[6] that Y_HEAL_CASE(0..5) fills in the order Dia, Diarama, Diarahan, Media, Mediarama, Mediarahan; the final switch lets the three group skills (3 / 4 / 5) heal every other party member
 
 # manifest family:a6e-021-AfterCommandFlag (a6engine)
@@ -2398,7 +2398,7 @@ family a6e-022-AfterCommandFlag
 
 # manifest family:a6e-024-AfterInterpolationFlag (a6engine)
 family a6e-024-AfterInterpolationFlag
-  values: AFTER_INTERP_REQUESTED=1
+  values: AFTER_INTERP_FADE_ACTIVE=1
   include: Graphics/Effect/effAfterIds.h
 
 # manifest family:a6e-025-AfterInterpolationFlag (a6engine)
@@ -2823,7 +2823,7 @@ family a6e-443-kwlnscope
 
 # manifest family:a6e-444-mdlflag (a6engine)
 family a6e-444-mdlflag
-  values: MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS=0x800
+  values: MDL_FLAG_SPECIAL_TRANS_SECOND_PASS_VISIBLE_ATOMICS=0x800
   include: Graphics/Model/mdlManager.h
 
 # manifest family:a6e-446-mdllookflag (a6engine)
@@ -3185,7 +3185,7 @@ rule a6e-064-HSfdDecodeState
   family: a6e-064-HSfdDecodeState
   files: ^(?:src/h_sndcom\.c)$
   names: state
-  recv: ^(?:sSfdDecodeSlots\[i\]\.)$
+  recv: ^(?:sSndBankSlots\[i\]\.)$
   func: (?:H_SndCom_UpdateBankSlots)
   evidence: The sound bank state machine reads HD, BD and SQ in sequence before uploading the bank.
 
@@ -3505,7 +3505,7 @@ rule a6e-145-MaestroOutputFlags
   member: flags
   recv: ^(?:node->blob->output\[node->outputIndex\]\.)$
   positive_only: yes
-  func: (?:campD8SetSprite)
+  func: (?:campD8DrawSpriteNode)
   evidence: Output flags select the UV flips and untextured drawing path.
 
 # manifest rule:a6e-148-MaestroSceneVoiceId (a6engine)
@@ -3626,7 +3626,7 @@ rule a6e-216-MdlEffectBinding
   kind: call
   family: a6e-216-MdlEffectBinding
   files: ^(?:src/Graphics/Model/mdlEffect\.c)$
-  calls: ParticleSetMaterialSlot:2
+  calls: ParticlePreparePTankGeometry:2
   evidence: Resource binding distinguishes a track, clump, texture id, primitive records, child trees and TLP.
 
 # manifest rule:a6e-219-MdlEffectBinding (a6engine)
@@ -3666,7 +3666,7 @@ rule a6e-233-MdlEffectBinding
   files: ^(?:src/Graphics/Model/mdlEffect\.c)$
   names: options
   recv: ^$
-  func: (?:ParticleSetMaterialSlot)
+  func: (?:ParticlePreparePTankGeometry)
   evidence: Resource binding distinguishes a track, clump, texture id, primitive records, child trees and TLP.
 
 # manifest rule:a6e-236-MdlEffectBinding (a6engine)
@@ -3740,7 +3740,7 @@ rule a6e-267-MdlTrackEntryFlag
   family: a6e-267-MdlTrackEntryFlag
   files: ^(?:src/Graphics/Model/mdlManager\.c)$
   member: flags
-  recv: ^(?:mdlTrackAt\([^()]+\)->|(?:tracks|blendTrack)->entries\[[^\]]+\]\.)$
+  recv: ^(?:mdlTrackAt\([^()]+\)->|(?:tracks|uvResources)->entries\[[^\]]+\]\.)$
   positive_only: yes
   callchain: yes
   func: (?:mdlStreamParseChunks|mdlStreamPollRequests)
@@ -3834,7 +3834,7 @@ rule a6e-351-char
   files: ^(?:src/Graphics/Model/mdlFile\.c)$
   names: id
   recv: ^$
-  func: (?:mdlCueIsStreamedOnly)
+  func: (?:mdlSkipsEnemyCueLoad)
   evidence: The streamed-only NPC test selects the statue character ids.
 
 # manifest rule:a6e-354-hsfdid (a6engine)
@@ -6298,8 +6298,8 @@ rule a6f-yname-erase-op-cmp
   names: operation
   recv: ^$
   files: ^src/Yajima/y_timeLimit\.c$
-  func: yTimeLimitUpdateInput
-  evidence: Circle-button erase operations in yTimeLimitUpdateInput.
+  func: yTimeNameUpdateInput
+  evidence: Circle-button erase operations in yTimeNameUpdateInput.
 
 # manifest rule:a6f-yname-launch-phase-cmp (a6field)
 rule a6f-yname-launch-phase-cmp
@@ -7782,7 +7782,7 @@ rule a6b-358-BrRootFlag
   kind: flagbits
   family: a6b-358-BrRootFlag
   files: ^(?:src/Main/Battle/Result/br_root\.c)$
-  func: (?:brRootDistributeBattleExperience|brRootBeginFadeOut|brRootBeginResult|brRootCalculateAndApplyExperience|brRootCanPrefetchFieldArchives|brRootCreateBattleResultTask|brRootDispatchPostExp|brRootInitFromBattleResult|brRootIsFadeOutPending|brRootIsResultActive|brRootShowRewardPanel|brRootShutdownSubsystems|brRootUpdateBattleResultTask)
+  func: (?:brRootDistributeBattleExperience|brRootRequestIntro|brRootBeginResult|brRootCalculateAndApplyExperience|brRootCanPrefetchFieldArchives|brRootCreateBattleResultTask|brRootDispatchPostExp|brRootInitFromBattleResult|brRootIsIntroPending|brRootIsResultActive|brRootShowRewardPanel|brRootShutdownSubsystems|brRootUpdateBattleResultTask)
   member: flags
   recv: ^(?:\(\(BrRootWork\*\)task->workData\)->|root->|rootWork->|work->)$
   positive_only: yes
@@ -7966,7 +7966,7 @@ rule a6b-445-BtlAiUnitId
   kind: call
   family: a6b-445-BtlAiUnitId
   files: ^(?:src/Battle/btlAIScript\.c)$
-  func: (?:btlAICommandPickNormalCandidate|btlAICommandPickNormalCandidateAlt|btlAICommandPickNormalCandidateGated|btlAICommandPickWeakCandidate|btlAICommandPickWeakCandidateGated|btlAICommandScriptFindAllyWithoutHojoUnitId|btlAICommandScriptFindElementTargetIsWeakTo|btlAICommandScriptFindHighestLevelImmuneUnitId|btlAICommandScriptFindHighestLevelNomalUnitId|btlAICommandScriptFindHighestLevelOppUnitId|btlAICommandScriptFindLowestHpNomalDwUnitId|btlAICommandScriptFindLowestHpNomalStUnitId|btlAICommandScriptFindLowestHpNomalUnitId|btlAICommandScriptFindLowestHpWeakDwUnitId|btlAICommandScriptFindLowestHpWeakStUnitId|btlAICommandScriptFindLowestHpWeakUnitId|btlAICommandScriptFindOppWithoutHojoUnitId|btlAICommandScriptFindRandomHealthyNomalUnitId|btlAICommandScriptFindWeakUnitId)
+  func: (?:btlAICommandPickNormalCandidate|btlAICommandPickDownNormalCandidate|btlAICommandPickStandingNormalCandidate|btlAICommandPickDownWeakCandidate|btlAICommandPickStandingWeakCandidate|btlAICommandScriptFindAllyWithoutHojoActionId|btlAICommandScriptFindElementTargetIsWeakTo|btlAICommandScriptFindHighestLevelNonNomalIgnoringKarnActionId|btlAICommandScriptFindNomalActionIdByLevelAndHp|btlAICommandScriptFindHighestLevelOppActionId|btlAICommandScriptFindLowestHpNomalDwActionId|btlAICommandScriptFindLowestHpNomalStActionId|btlAICommandScriptFindLowestHpNomalActionId|btlAICommandScriptFindLowestHpWeakDwActionId|btlAICommandScriptFindLowestHpWeakStActionId|btlAICommandScriptFindLowestHpWeakActionId|btlAICommandScriptFindOppWithoutHojoActionId|btlAICommandScriptFindRandomAilmentFreeNomalActionId|btlAICommandScriptFindActionIdViaWeakSelection)
   calls: scrSetIntReturnVal:0
   arglit: \s*(?P<literal>0xffffffff)\s*
   evidence: Only unsuccessful AI unit and element searches; script calls compare their result with -1.
@@ -8386,7 +8386,7 @@ rule a6b-600-BtlSoundRecord
   family: a6b-600-BtlSoundRecord
   files: ^(?:src/Battle/btlVoice\.c)$
   func: (?:btlBossVoiceScene1A1Init|btlBossVoiceScene1A4Char115Init|btlBossVoiceScene1A6AttackUpdate|btlBossVoiceScene1A8Init|btlBossVoiceScene1B4Init)
-  calls: btlTargetCreateSimplePacket:1
+  calls: btlSoundCreateDirectRecordPacket:1
   evidence: Direct support voice indices match the BSV402 and AEGIS voice records and their triggers.
 
 # manifest rule:a6b-607-BtlSoundRequestFlag (a6battle)
@@ -8395,7 +8395,7 @@ rule a6b-607-BtlSoundRequestFlag
   family: a6b-607-BtlSoundRequestFlag
   files: ^(?:src/Battle/btlAction\.c)$
   func: (?:btlActionInitStateAssist|btlActionUpdateStateEscape|btlActionUpdateStateReinforce)
-  calls: btlTargetCreateTargetPacket:4
+  calls: btlSoundCreateRecordRequestPacket:4
   evidence: The target packet requests interruption of the current voice.
 
 # manifest rule:a6b-612-BtlTargetResultFlag (a6battle)
@@ -8415,7 +8415,7 @@ rule a6b-615-BtlUid
   family: a6b-615-BtlUid
   files: ^(?:src/Battle/btlMain\.c|src/Battle/btlVoice\.c)$
   func: (?:btlBossVoiceScene1ACAUpdate|btlBossVoiceScene1ACBUpdate|btlBossVoiceScene1ACFormUpdate|btlMainUpdateStateRevival)
-  calls: btlPacketFindFirstByActionUID:1
+  calls: btlPacketFindFirstWaitTargetByActionUID:1
   evidence: The packet lookup uses the existing 62-bit action UID limit.
 
 # manifest rule:a6b-618-BtlUnitAnimMode (a6battle)
@@ -8690,7 +8690,7 @@ rule a6b-707-CharId
   kind: cmp
   family: a6b-707-CharId
   files: ^(?:src/Battle/btlBossElizabeth\.c|src/Battle/btlVoice\.c)$
-  func: (?:btlBoss1a6GetAnimation|btlBossAdjustResult1B4|btlBossFindJointPairFacingTarget|btlBossOnActionCreate1B4|btlBossOnUnitLoad|btlBossUpdateUnit1B4|btlBossVoiceScene1B4Init)
+  func: (?:btlBoss1a6GetAnimation|btlBossOnHitResult1B4|btlBossFindJointPairFacingTarget|btlBossOnActionCreate1B4|btlBossOnUnitLoad|btlBossUpdateUnit1B4|btlBossVoiceScene1B4Init)
   names: charId
   recv: ^(?:gBtl->bossSlots\[0\]\.unit->|iter->|target->|unit->)$
   evidence: Enemy-only checks use the character IDs from encounter/model records, not party IDs.
@@ -8876,7 +8876,7 @@ rule a6b-755-MdlCueOwnerFlag
   files: ^(?:src/Battle/btlUnit\.c|src/Graphics/Model/mdlFile\.c)$
   func: (?:btlUnitApplyModelMode|mdlCueOwnerScheduleAnimCue)
   member: flags
-  recv: ^(?:owner->|unit->mdl->runtimeData\.cueState\.owner\.)$
+  recv: ^(?:owner->|unit->mdl->runtimeData\.cueAndEffectState\.owner\.)$
   positive_only: yes
   evidence: Cue owner flags select animation cues and start IDs, not cue load progress.
 
@@ -8887,7 +8887,7 @@ rule a6b-756-MdlCueOwnerFlag
   files: ^(?:src/Battle/btlSupport\.c|src/Graphics/Model/mdlFile\.c)$
   func: (?:btlSoundUpdateEnableCueStartIdsPacket|btlVoiceUpdateRequestPacket|mdlCueOwnerInit|mdlCueOwnerScheduleAnimCue)
   member: flags
-  recv: ^(?:action->unit->mdl->runtimeData\.cueState\.owner\.|owner->|unit->mdl->runtimeData\.cueState\.owner\.)$
+  recv: ^(?:action->unit->mdl->runtimeData\.cueAndEffectState\.owner\.|owner->|unit->mdl->runtimeData\.cueAndEffectState\.owner\.)$
   positive_only: yes
   evidence: Cue owner flags select animation cues and start IDs, not cue load progress.
 
@@ -11167,7 +11167,7 @@ rule a6ui-0496-FclMoneyFadeFlags-flagbits
   kind: flagbits
   family: a6ui-0496-FclMoneyFadeFlags
   files: ^(?:src/Event/Fcl/fclShop\.c)$
-  func: (?:fclShopMoneyNodeFade|fclShopMoneyNodeUpdate)
+  func: (?:fclShopMoneyNodeRequestSlide|fclShopMoneyNodeUpdate)
   member: flags
   recv: ^work->$
   positive_only: yes
@@ -12189,7 +12189,7 @@ rule a6ui-0937-SflCardFlags-flagbits
   files: ^(?:src/Main/Social/sfl_card\.c)$
   func: (?:sflCardConfirmSelection|sflCardRequestNodeTextures|sflCardIsBusy|sflCardIsExiting|sflCardIsIntroPlaying|sflCardIsLoadPending|sflCardIsSkipping|sflCardPrepareNodes|sflCardRevealSelectedSilent|sflCardSkipShuffle|sflCardStartExit|sflCardStartIntro|sflCardStartReturnAnim|sflCardStartSelection|sflCardStartShuffleSpin|sflCardUpdate)
   member: flags
-  recv: ^(?:BP_TEX_GLOBAL->|gSflCard->|work->)$
+  recv: ^(?:SFL_CARD_WORK->|gSflCard->|work->)$
   positive_only: yes
   evidence: F:SflCardWork.flags: Begin/EndRender, Start/ConfirmSelection, IsShuffleActive, IsBusy, IsSkipping, IsIntroPlaying, IsExiting and IsShuffleSpinning. FinishNodeStreams sets 0x400 with 0x200; ReleaseStreams clears 0x400, not the loading bit.
 
@@ -12198,7 +12198,7 @@ rule a6ui-0952-SflCardNodeFlags-flagbits
   kind: flagbits
   family: a6ui-0952-SflCardNodeFlags
   files: ^(?:src/Main/Social/sfl_card\.c)$
-  func: (?:sflCardAddBlankNode|sflCardAddPersonaNode|sflCardAddSuitNode|sflCardApplyActions|sflCardDestroyNode|sflCardDumpNodes|sflCardExpandRootNode|sflCardFindRootByIndex|sflCardFindNodeByIndex|sflCardGetCurrentNode|sflCardCountRootNodes|sflCardHasPendingNode|sflCardInitNodePose|sflCardIsCursed|sflCardIsLevelLocked|sflCardPrepareNodes|sflCardQueueNodePair|sflCardQueueNodeRange|sflCardReleaseStreams|sflCardRemoveNodeAt|sflCardSetCursed|sflCardSetLevelLocked|sflCardSetNodePos|sflCardShuffleCards|sflCardShuffleNodes|sflCardStartReturnAnim|sflCardUpdate|sflCardUpdateNode)
+  func: (?:sflCardAddBlankNode|sflCardAddPersonaNode|sflCardAddSuitNode|sflCardApplyActions|sflCardDestroyNode|sflCardDumpNodes|sflCardExpandRootNode|sflCardFindRootByIndex|sflCardFindNodeByIndex|sflCardGetCurrentNode|sflCardCountRootNodes|sflCardHasPendingNode|sflCardInitNodePose|sflCardIsCursed|sflCardIsLevelLocked|sflCardPrepareNodes|sflCardQueueNodePair|sflCardQueueNodeRange|sflCardReleaseStreams|sflCardQueueOpenStack|sflCardSetCursed|sflCardSetLevelLocked|sflCardGetRootPosition|sflCardShuffleCards|sflCardShuffleNodes|sflCardStartReturnAnim|sflCardUpdate|sflCardUpdateNode)
   member: flags
   block_guard: (?m)^(?!.*\bK_ASSERT\s*\().*\Z
   recv: ^(?:child->|leaf->|leaves\[k\]->|left->|node->|right->|scan->|secondScan->)$
@@ -13117,7 +13117,7 @@ family a7uie-u871-McWindowMotion
 
 # manifest family:a7uie-u885-OpRootMenuItem (a7uie)
 family a7uie-u885-OpRootMenuItem
-  values: OPROOT_ITEM_RETURN_TO_TITLE=3
+  values: OPROOT_ITEM_RETURN_TO_GAME_SELECT=3
   include: -
 
 # manifest family:a7uie-u890-PsModelFlags (a7uie)
@@ -13324,7 +13324,7 @@ rule a7uie-e255-MdlPipelineId-call
   kind: call
   family: a7uie-e255-MdlPipelineId
   files: ^src/Graphics/Model/mdlManager\.c$
-  func: mdlSetupAtomicMatFX
+  func: mdlSetupLargeSkinAtomicAndMaterialPipelines
   calls: func_0046a890:0
   evidence: A:func_0046a890:0: Branch selects pipeline after skin word-zero count >64. Retail 116 skin headers 7b/39 vs 37/20 distinguish total bones from palette size. Caller-specific.
 
@@ -13471,9 +13471,9 @@ rule a7uie-e341-CharId-switchexpr
   kind: switchexpr
   family: a7uie-e341-CharId
   files: ^src/Graphics/Model/mdlFile\.c$
-  func: mdlCueIsStreamedOnly
+  func: mdlSkipsEnemyCueLoad
   switchexpr: id
-  evidence: L:mdlCueIsStreamedOnly:id: Type-2 streamed-only switch uses the enemy character namespace corroborated by retail model/message tables. Reuse generated numeric ID without assigning a boss name.
+  evidence: L:mdlSkipsEnemyCueLoad:id: Type-2 streamed-only switch uses the enemy character namespace corroborated by retail model/message tables. Reuse generated numeric ID without assigning a boss name.
 
 # manifest rule:a7uie-e366-hsndchannel-call (a7uie)
 rule a7uie-e366-hsndchannel-call
@@ -13543,7 +13543,7 @@ rule a7uie-t581-64-UnitFlags-flagbits
   kind: flagbits
   family: a7uie-t581-64-UnitFlags
   files: ^(?:src/Battle/btlVoice\.c|src/Main/Battle/Data/datCalc\.c)$
-  func: (?:btlBossAdjustResult1B4|btlBossOnActionCreate1A4|btlBossOnActionCreate1A7|btlBossOnActionCreate1B1To1B3|btlBossOnActionCreate1B4|datCalcResolveLethalHitGuard)
+  func: (?:btlBossOnHitResult1B4|btlBossOnActionCreate1A4|btlBossOnActionCreate1A7|btlBossOnActionCreate1B1To1B3|btlBossOnActionCreate1B4|datCalcResolveLethalHitGuard)
   member: flags
   recv: ^(?:datUnit->|unit->|unit->datUnit->)$
   positive_only: yes
@@ -14112,7 +14112,7 @@ rule a7uie-u938-SflCardFlags-flagbits
   files: ^src/Main/Social/sfl_card\.c$
   func: (?:sflCardIsShuffleActive|sflCardShuffleNodes|sflCardUpdate)
   member: flags
-  recv: ^(?:BP_TEX_GLOBAL->|work->)$
+  recv: ^(?:SFL_CARD_WORK->|work->)$
   positive_only: yes
   evidence: F:SflCardWork.flags: Opcode 8 and independently reviewed skip path agree with permutation lifetime. Work 0x10 brackets shuffle; node 0x40 latches offset until return launch, not motion completion.
 
@@ -14726,7 +14726,7 @@ rule a7rg-BtlCommandFlag-b469
   kind: flagbits
   family: a7rg-BtlCommandFlag-b469
   files: ^(?:src/Battle/btlAction\.c|src/Battle/btlTarget\.c|src/Battle/btlUnit\.c)$
-  func: (?:btlActionShouldMoveToTarget|btlCommandGetPlacementCategory|btlCommandIsMovement)
+  func: (?:btlActionShouldMoveToTarget|btlSkillGetPersonaAnimAndPlacementKind|btlSkillAllowsPersonaApproach)
   member: flags
   recv: ^gBtlCommandRecords\[(?:specificId|skillId|commandId|id)\]\.$
   positive_only: yes
@@ -14737,7 +14737,7 @@ rule a7rg-BtlCommandFlag-b471
   kind: flagbits
   family: a7rg-BtlCommandFlag-b471
   files: ^(?:src/Battle/btlUnit\.c)$
-  func: btlCommandGetPlacementCategory
+  func: btlSkillGetPersonaAnimAndPlacementKind
   member: flags
   recv: ^gBtlCommandRecords\[(?:specificId|skillId|commandId|id)\]\.$
   positive_only: yes
@@ -15544,7 +15544,7 @@ rule med-battle-b517-mask
   kind: flagbits
   family: med-battle-b517-mask
   files: ^(?:src/Battle/btlFormation\.c)$
-  func: (?:btlFormationCopyDefault|btlFormationInitNamedPacket|btlFormationReleaseState|btlFormationUpdateEntryEffects|btlFormationUpdateNamedPacket)
+  func: (?:btlFormationRetainState|btlFormationInitNamedPacket|btlFormationReleaseState|btlFormationUpdateEntryEffects|btlFormationUpdateNamedPacket)
   member: flags
   recv: ^(?:work->)?state->$
   positive_only: yes
@@ -15774,7 +15774,7 @@ rule med-battle-b762-mask
   kind: flagbits
   family: med-battle-b762-mask
   files: ^(?:src/Main/Battle/Panel/op_title\.c)$
-  func: (?:opTitleIsReady|opTitleSetup|opTitleStartIntro|opTitleStartOutro|opTitleUpdate)
+  func: (?:opTitleIsTransitionActive|opTitleSetup|opTitleStartIntro|opTitleStartOutro|opTitleUpdate)
   member: flags
   recv: ^(?:work|sOpTitle)->$
   positive_only: yes

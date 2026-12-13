@@ -47,7 +47,6 @@ void mdlStreamSetPacked(Model* mdl, u32 value);
 void mdlClumpEnableEnvMapState(void* clump);
 extern RwSphere* func_004912b0(void* atomic);
 extern void mdlAttachmentMarkDirty(void* attachment);
-extern void func_00320640(u32 track, f32 start, f32 end);
 extern void mdlEffectDrawImmediateLayer(s32 mode);
 
 extern RwMatrix* FUN_004c2f30(RwMatrix* dst, const RwMatrix* left, const RwMatrix* right);
@@ -55,8 +54,8 @@ extern s32 K_Clump_CountIntUsrData(RpClump* object, const char* name);
 void func_00320290(void* resource);
 void mdlAnimSlotInit(MdlAnimSlot* slot);
 void mdlAnimSlotRelease(MdlAnimSlot* slot);
-void mdlReleaseAnimEntryTable(MdlAnimEntryTable* table);
-void mdlReleaseBlendTrack(MdlAnimResource* table);
+void mdlReleaseMaterialTrackTable(MdlAnimEntryTable* table);
+void mdlReleaseUvAnimResources(MdlAnimResource* table);
 void mdlUvAnimSet(RpClump* clump, MdlAnimControl* state, s16 id, u16 blendFrameCount, u16 flags);
 void mdlAnimSlotSet(MdlAnimSlot* slot, s16 id, u16 blendFrameCount, u16 flags);
 RtAnimInterpolator* func_004b6e10(s32 numNodes, s32 maxKeyFrameSize);
@@ -92,9 +91,7 @@ extern void func_004699b0(u32 object, s32 a, s32 b);
 extern void func_004b97d0(u32 object, s32 a, s32 b);
 extern u32 func_00466710(void* frame);
 extern s32 func_00466720(void* frame);
-extern void mdlMatAnimApplyWithPivot(u8 **list, f32 scale1, f32 scale2);
 extern void mdlMatAnimBlendListByTable(int *oldTrack, f32 oldTime, f32 otherTime, f32 blendFactor, int *currentTrack);
-extern void func_00320380(int *track, f32 sampleTime);
 extern void func_00320770(int *track);
 extern f32 func_00320810(void* animation);
 void mdlSetupLoadedClump(Model* mdl);
@@ -113,22 +110,22 @@ extern char* func_0048ef80(RpUserDataArray* array, s32 index);
 u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot, MdlLookAt* lookAt, RwMatrix* parentMatrix);
 void mdlHierarchyScaleHook(u8* matrix, int keyFrame);
 void mdlHierarchyUpdateWithScaleKey(RpHAnimHierarchy *hierarchy, MdlAnimSlot *slot);
-void* mdlSetupAtomicMatFX(void* atomic, void* data);
+void* mdlSetupLargeSkinAtomicAndMaterialPipelines(void* atomic, void* data);
 RtAnimInterpolator* mdlAnimSlotLoopCallback(RtAnimInterpolator* animation, void* data);
 void mdlTrackPlayerUpdate(MdlTrackPlayer *player, MdlAnim *anim);
 int mdlAppendUniqueListEntry(int entry, void* listData);
 void* mdlForEachAtomicListEntry(void* atomic, void* data);
-void* mdlAnimLoopRewind(void* interpolator, u16* control);
+void* mdlUvAnimFinishNonLooping(void* interpolator, u16* control);
 RtAnimInterpolator* mdlAnimLoopCallback(RtAnimInterpolator* animation, void* control);
 const char* mdlGetMaterialNameUserData(void* material);
-void* mdlSetupMatFXMaterials(void* atomic, void* data);
+void* mdlSetupLargeSkinMaterialPipelines(void* atomic, void* data);
 void* mdlFindFrameById(void* object, void* data);
 int mdlComputeAttachMatrix(RwMatrix* destination, MdlRuntimeBlock* tableData, u32 attachmentId, RpClump* clumpData);
 void* mdlEnsureAtomicMatColors(void* atomic, void* data);
 void* mdlMatColorScaleCallback(void* atomic, void* context);
 void mdlClumpApplyMatColorScale(RpClump* clump, const RwRGBA* color, u16 flags);
 u32 mdlMatColorUncoloredCallback(void* atomic, u32* uncolored);
-void* mdlDoubleAtomicEntryW(void* atomic);
+void* mdlDoubleAtomicMorphBoundsRadii(void* atomic);
 u32 mdlStreamParseChunks(Model* mdl);
 u32 mdlStreamPollRequests(Model* mdl);
 /* ---- plausible declarations ---- */
@@ -191,15 +188,15 @@ MdlAnimEntryTable* mdlCreateAnimEntryTable(u16 animCount)
     matrixFlags = rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;
     for (i = 0; i < table->count; i++)
     {
-        table->entries[i].identityMat.right.x = table->entries[i].identityMat.up.y =
-            table->entries[i].identityMat.at.z = one;
-        table->entries[i].identityMat.right.y = table->entries[i].identityMat.right.z =
-            table->entries[i].identityMat.up.x = 0.0f;
-        table->entries[i].identityMat.up.z = table->entries[i].identityMat.at.x =
-            table->entries[i].identityMat.at.y = 0.0f;
-        table->entries[i].identityMat.pos.x = table->entries[i].identityMat.pos.y =
-            table->entries[i].identityMat.pos.z = 0.0f;
-        table->entries[i].identityMat.flags |= matrixFlags;
+        table->entries[i].clipMatrix.right.x = table->entries[i].clipMatrix.up.y =
+            table->entries[i].clipMatrix.at.z = one;
+        table->entries[i].clipMatrix.right.y = table->entries[i].clipMatrix.right.z =
+            table->entries[i].clipMatrix.up.x = 0.0f;
+        table->entries[i].clipMatrix.up.z = table->entries[i].clipMatrix.at.x =
+            table->entries[i].clipMatrix.at.y = 0.0f;
+        table->entries[i].clipMatrix.pos.x = table->entries[i].clipMatrix.pos.y =
+            table->entries[i].clipMatrix.pos.z = 0.0f;
+        table->entries[i].clipMatrix.flags |= matrixFlags;
     }
 
     table->refCount = 1;
@@ -237,7 +234,7 @@ void mdlAnimResourceSetUpdate(MdlAnimResourceSet* resources, Model* mdl)
             func_0031e2c0(attachment);
         }
         if (resources->pendingAttachment != NULL) {
-            func_0031e270(resources->pendingAttachment, mdl);
+            mdlCreateAttachmentAfPack(resources->pendingAttachment, (u32)mdl);
         }
         resources->attachment = resources->pendingAttachment;
         resources->attachmentDirty = 0;
@@ -603,7 +600,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                                     const f32 z = fromWeight * fromWeight;
                                     f32 polynomial = sMdlManagerSinC13A * z + (-2.505076e-08f);
 
-                                    polynomial = z * polynomial + sBtlCameraSinC9B;
+                                    polynomial = z * polynomial + gSinPolyC9B;
                                     polynomial = z * polynomial + (-0.0001984127f);
                                     polynomial = z * polynomial + 0.008333334f;
                                     polynomial = z * polynomial + gSinPolyC3A;
@@ -618,7 +615,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                                     const f32 z = toWeight * toWeight;
                                     f32 polynomial = sMdlManagerSinC13A * z + (-2.505076e-08f);
 
-                                    polynomial = z * polynomial + sBtlCameraSinC9B;
+                                    polynomial = z * polynomial + gSinPolyC9B;
                                     polynomial = z * polynomial + (-0.0001984127f);
                                     polynomial = z * polynomial + 0.008333334f;
                                     polynomial = z * polynomial + gSinPolyC3A;
@@ -681,7 +678,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                                         const f32 z = fromWeight * fromWeight;
                                         f32 polynomial = sMdlManagerSinC13B * z + (-2.505076e-08f);
 
-                                        polynomial = z * polynomial + sBtlCameraSinC9B;
+                                        polynomial = z * polynomial + gSinPolyC9B;
                                         polynomial = z * polynomial + (-0.0001984127f);
                                         polynomial = z * polynomial + 0.008333334f;
                                         polynomial = z * polynomial + gSinPolyC3A;
@@ -696,7 +693,7 @@ u32 mdlHierarchyUpdateWithLookAt(RpHAnimHierarchy* hierarchy, MdlAnimSlot* slot,
                                         const f32 z = toWeight * toWeight;
                                         f32 polynomial = sMdlManagerSinC13B * z + (-2.505076e-08f);
 
-                                        polynomial = z * polynomial + sBtlCameraSinC9B;
+                                        polynomial = z * polynomial + gSinPolyC9B;
                                         polynomial = z * polynomial + (-0.0001984127f);
                                         polynomial = z * polynomial + 0.008333334f;
                                         polynomial = z * polynomial + gSinPolyC3A;
@@ -965,7 +962,7 @@ void mdlSetupMatFXMaterial(RpMaterial* material)
 /* RpClumpForAllAtomics callback: for a skinned atomic with more than 0x40 bones, select pipeline 0x1001f and run
  * mdlSetupMatFXMaterial on each of its materials. */
 // FUN_00312F90
-void* mdlSetupAtomicMatFX(void* atomic, void* data)
+void* mdlSetupLargeSkinAtomicAndMaterialPipelines(void* atomic, void* data)
 {
     struct RpAtomic* modelAtomic = (struct RpAtomic*)atomic;
     RpGeometry* geometry;
@@ -1264,7 +1261,7 @@ void mdlAnimSlotSet(MdlAnimSlot* slot, s16 id, u16 blendFrameCount, u16 flags)
 // FUN_00313BE0
 
 
-void mdlReleaseAnimEntryTable(MdlAnimEntryTable* table)
+void mdlReleaseMaterialTrackTable(MdlAnimEntryTable* table)
 {
     u16 i;
 
@@ -1314,7 +1311,7 @@ void mdlTrackPlayerUpdate(MdlTrackPlayer *player, MdlAnim *anim)
             mdlMatAnimBlendListByTable(oldTrack, anim->oldTime, 0.0f, anim->blendFactor, track);
         } else {
             if (track != NULL) {
-                mdlMatAnimApplyWithPivot(track, 0.0f, 1.0f - anim->blendFactor);
+                mdlMatAnimBlendTowardBaseColor(track, 0.0f, 1.0f - anim->blendFactor);
             }
         }
         player->current = track;
@@ -1331,9 +1328,9 @@ void mdlTrackPlayerUpdate(MdlTrackPlayer *player, MdlAnim *anim)
                 } else {
                     time = anim->currTime;
                 }
-                func_00320380(track, time);
+                mdlMatAnimSampleAndApply(track, time);
             } else {
-                func_00320380(track, anim->currTime);
+                mdlMatAnimSampleAndApply(track, anim->currTime);
                 length = func_00320810(track);
                 if (anim->currTime > length) {
                     mdlAnimSlotLoopCallback(NULL, anim);
@@ -1345,7 +1342,7 @@ void mdlTrackPlayerUpdate(MdlTrackPlayer *player, MdlAnim *anim)
 }
 
 // FUN_00313E60
-void mdlReleaseBlendTrack(MdlAnimResource* table)
+void mdlReleaseUvAnimResources(MdlAnimResource* table)
 {
     MdlAnimResourceEntry* entry;
     s32 entryIndex;
@@ -1434,7 +1431,7 @@ void mdlKeyFrameInterpolateNoop(void* destination, void* source, void* next, RwR
 }
 
 // FUN_003140C0
-void* mdlAnimLoopRewind(void* interpolator, u16* control)
+void* mdlUvAnimFinishNonLooping(void* interpolator, u16* control)
 {
     s16 rawIndex;
     u16 count;
@@ -1617,7 +1614,7 @@ void* mdlAtomicRefreshMatFXMode(struct RpAtomic* atomic)
 /* RpClumpForAllAtomics callback: for a skinned atomic with more than 0x40 bones, run mdlSetupMatFXMaterial on each
  * material (the variant that leaves the atomic's own pipeline alone). */
 // FUN_00314650
-void* mdlSetupMatFXMaterials(void* atomic, void* data)
+void* mdlSetupLargeSkinMaterialPipelines(void* atomic, void* data)
 {
     RpGeometry* geometry;
     int materialCount;
@@ -1657,10 +1654,10 @@ void mdlUvAnimSetTime(MdlTrackAnim* state, f32 frame)
     s32 kind;
     RtAnimInterpolator* interp;
 
-    if ((state->blendTrack != NULL) && (state->blendTrack->uvMaterials != 0)) {
+    if ((state->uvResources != NULL) && (state->uvResources->uvMaterials != 0)) {
         state->currTime = frame;
-        state->timeCopy = frame;
-        sequence = state->blendTrack->uvMaterials;
+        state->secondaryTime = frame;
+        sequence = state->uvResources->uvMaterials;
         for (item = (u32*)func_004c21d0(sequence); item != (u32*)func_004c21e0(sequence); item++) {
             kind = func_00469030(*item);
             switch (kind) {
@@ -1760,7 +1757,7 @@ void mdlUvAnimSet(RpClump* clump, MdlAnimControl* control, s16 id, u16 blendFram
                         interpolator->keyFrameBlendCB = mdlKeyFrameBlendCopy;
                         interpolator->keyFrameInterpolateCB = mdlKeyFrameInterpolateCopy;
                     } else {
-                        func_004b7010(interpolator, mdlAnimLoopRewind, control);
+                        func_004b7010(interpolator, mdlUvAnimFinishNonLooping, control);
                         interpolator->keyFrameBlendCB = animation->interpInfo->keyFrameBlendCB;
                         interpolator->keyFrameInterpolateCB = animation->interpInfo->keyFrameInterpolateCB;
                     }
@@ -1776,7 +1773,7 @@ void mdlUvAnimSet(RpClump* clump, MdlAnimControl* control, s16 id, u16 blendFram
                 }
             }
         }
-        RpClumpForAllAtomics(clump, mdlSetupMatFXMaterials, 0);
+        RpClumpForAllAtomics(clump, mdlSetupLargeSkinMaterialPipelines, 0);
         RpClumpForAllAtomics(clump, mdlAtomicRefreshMatFXMode, 0);
     } else {
         objects = resource->uvMaterials;
@@ -1844,7 +1841,7 @@ void mdlUvAnimUpdate(MdlAnimControl* state)
                             func_004b7010(interpolator, mdlAnimLoopCallback, state);
                             func_004b7240(interpolator, step);
                         } else {
-                            func_004b7010(interpolator, mdlAnimLoopRewind, state);
+                            func_004b7010(interpolator, mdlUvAnimFinishNonLooping, state);
                             if (interpolator->keyFrameBlendCB != mdlKeyFrameBlendNoop &&
                                 interpolator->keyFrameInterpolateCB != mdlKeyFrameInterpolateNoop) {
                                 func_004b74c0(interpolator, state->secondaryTime);
@@ -1859,7 +1856,7 @@ void mdlUvAnimUpdate(MdlAnimControl* state)
                             interp->keyFrameInterpolateCB == mdlKeyFrameInterpolateCopy) {
                             func_004b7010(interp, mdlAnimLoopCallback, state);
                         } else {
-                            func_004b7010(interp, mdlAnimLoopRewind, state);
+                            func_004b7010(interp, mdlUvAnimFinishNonLooping, state);
                         }
                     }
                 }
@@ -2032,14 +2029,14 @@ void mdlDrawPlanarShadow(Model* mdl)
                   mdl->shadowLightRotation.imag.z * blended.imag.z + mdl->shadowLightRotation.real * blended.real;
         }
         angle = 2.0f * acosf(dot);
-        if (mdl->shadowLightBlend < 1.0f) {
-            if (angle > mdl->shadowLightMaxAngle) {
-                t = mdl->shadowLightMaxAngle / angle;
-                if (t < mdl->shadowLightBlend) {
-                    t = mdl->shadowLightBlend;
+        if (mdl->shadowLightBaseBlend < 1.0f) {
+            if (angle > mdl->shadowLightAngleThreshold) {
+                t = mdl->shadowLightAngleThreshold / angle;
+                if (t < mdl->shadowLightBaseBlend) {
+                    t = mdl->shadowLightBaseBlend;
                 }
             } else {
-                t = mdl->shadowLightBlend;
+                t = mdl->shadowLightBaseBlend;
             }
             func_004be310(&mdl->shadowLightRotation, &target, &cache);
             if (t <= 0.0f) {
@@ -2123,7 +2120,7 @@ void mdlDrawPlanarShadow(Model* mdl)
         projection.up.y = 0.01f;
         projection.up.z = -direction.z / direction.y;
         frame = mdl->clump->object.parent;
-        RwMatrixMultiply(&world, &mdl->identityMat, &mdl->mat);
+        RwMatrixMultiply(&world, &mdl->clipMatrix, &mdl->mat);
         RwMatrixMultiply(&transform, &world, &projection);
         RwFrameTransform(frame, &transform, rwCOMBINEREPLACE);
         if (mdl->animSlots[0].lookAt.flags & MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT) {
@@ -2154,7 +2151,7 @@ void mdlDrawPlanarShadow(Model* mdl)
                 if (!(wpnMdl->flags & MDL_FLAG_NODRAW)) {
                     clump = wpnMdl->clump;
                     frame = clump->object.parent;
-                    RwMatrixMultiply(&world, &wpnMdl->identityMat, &wpnMdl->mat);
+                    RwMatrixMultiply(&world, &wpnMdl->clipMatrix, &wpnMdl->mat);
                     RwMatrixMultiply(&transform, &world, &projection);
                     RwFrameTransform(frame, &transform, rwCOMBINEREPLACE);
                     animated = 0;
@@ -2237,7 +2234,7 @@ void mdlDrawSpecialTransparent(Model* mdl)
     }
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, fog);
 
-    if (mdl->clumpState == NULL || (mdl->flags & MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS)) {
+    if (mdl->clumpState == NULL || (mdl->flags & MDL_FLAG_SPECIAL_TRANS_SECOND_PASS_VISIBLE_ATOMICS)) {
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)mdl->gsAlpha1Reg);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)mdl->gsTest1Reg);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -2433,10 +2430,10 @@ void mdlApplyScaleChunk(Model* mdl, const MdlScaleChunk* chunk)
 #pragma pop
 
 #pragma push
-/* Removing this loses FUN_003165e0 (MATCH nd0 -> MISMATCH nd51) - measured W161. */
+/* Removing this loses mdlDoubleAtomicMorphBoundsRadii (MATCH nd0 -> MISMATCH nd51) - measured W161. */
 #pragma opt_loop_invariants on
 // FUN_003165E0
-void* mdlDoubleAtomicEntryW(void* atomic)
+void* mdlDoubleAtomicMorphBoundsRadii(void* atomic)
 {
     RpGeometry* geometry;
     u32 targetCount;
@@ -2477,28 +2474,28 @@ Model* mdlInit(u16 type, u16 id)
     mdl->color.g = 0xff;
     mdl->color.b = 0xff;
     mdl->color.a = 0xff;
-    mdl->runtimeData.cueState.tint = mdl->color;
+    mdl->runtimeData.cueAndEffectState.tint = mdl->color;
     mdl->type = type;
     mdl->id = id;
     mdl->gsAlpha1Reg = 0x44;
     mdl->gsTest1Reg = 0x717fb;
     RwMatrixSetIdentity(&mdl->mat);
-    RwMatrixSetIdentity(&mdl->identityMat);
+    RwMatrixSetIdentity(&mdl->clipMatrix);
     mdl->scale.x = 1.0f;
     mdl->scale.y = 1.0f;
     mdl->scale.z = 1.0f;
-    mdl->runtimeData.cueState.mode = MDL_EFFECT_LAYER_3D;
+    mdl->runtimeData.cueAndEffectState.effectLayer = MDL_EFFECT_LAYER_3D;
     for (i = 0; i < MDL_ANIM_SLOT_COUNT; i++)
     {
         mdlAnimSlotInit(&mdl->animSlots[i]);
     }
     mdl->trackCurrent = 0;
-    mdl->trackAnim.isAnimEnd = 1;
-    mdl->trackAnim.id = -1;
-    mdl->trackAnim.speed = 1.0f;
-    memset(&mdl->trackAnim.unk_1c, 0, 8);
-    mdl->trackAnim.unused001e = 1;
-    mdl->trackAnim.unused0020 = 1.0f;
+    mdl->uvAnim.isAnimEnd = 1;
+    mdl->uvAnim.id = -1;
+    mdl->uvAnim.speed = 1.0f;
+    memset(&mdl->uvAnim.unk_1c, 0, 8);
+    mdl->uvAnim.unused001e = 1;
+    mdl->uvAnim.unused0020 = 1.0f;
     mdl->shadowFlags = 0;
     mdl->shadowMinDirY = 0;
     mdl->shadowMinDirYTarget = 0;
@@ -2506,7 +2503,7 @@ Model* mdlInit(u16 type, u16 id)
     mdl->shadowAlpha = 0xa0;
     mdl->shadowAlphaTarget = 0xa0;
     mdl->shadowAlphaStep = 0;
-    mdlCueOwnerInit(&mdl->runtimeData.cueState.owner);
+    mdlCueOwnerInit(&mdl->runtimeData.cueAndEffectState.owner);
     for (i = 0; i < 5; i++)
     {
         mdlAttachedWpnSetHelperId(mdl, i, -1);
@@ -2575,10 +2572,10 @@ void mdlSetupLoadedClump(Model* mdl)
     void** parentField;
     MdlAnimSlot* slot;
 
-    RpClumpForAllAtomics(mdl->clump, mdlDoubleAtomicEntryW, NULL);
-    if (mdl->trackAnim.blendTrack != NULL)
+    RpClumpForAllAtomics(mdl->clump, mdlDoubleAtomicMorphBoundsRadii, NULL);
+    if (mdl->uvAnim.uvResources != NULL)
     {
-        mdlSetupUvAnims(&mdl->trackAnim, mdl->clump);
+        mdlSetupUvAnims(&mdl->uvAnim, mdl->clump);
     }
     if (mdlAnimSlotHasData(mdl, 0) != 0)
     {
@@ -2588,7 +2585,7 @@ void mdlSetupLoadedClump(Model* mdl)
         func_004cb6e0(*parentField, mdlFindFrameHierarchy, &hierarchy);
         /* retail stores the field and passes the value at the call */
         RpClumpForAllAtomics(clump, mdlAtomicBindHierarchy, mdl->animSlots[0].anim.hierarchy = hierarchy);
-        RpClumpForAllAtomics(clump, mdlSetupAtomicMatFX, *parentField);
+        RpClumpForAllAtomics(clump, mdlSetupLargeSkinAtomicAndMaterialPipelines, *parentField);
         K_Clump_UpdateObjects(clump, mdl->animSlots[0].anim.hierarchy);
         mdl->animSlots[0].anim.hierarchy->flags |= 0x3000;
         mdlAnimSet(mdl, 0, 0, 0, 1);
@@ -2605,9 +2602,9 @@ void mdlSetupLoadedClump(Model* mdl)
     }
     mdl->clumpState = K_Clump_CreateBuckets(mdl->clump);
     RpClumpForAllAtomics(mdl->clump, mdlEnsureAtomicMatColors, NULL);
-    if (mdl->runtimeData.motionData != NULL)
+    if (mdl->runtimeData.modelEffects != NULL)
     {
-        func_0031ded0(mdl->runtimeData.motionData);
+        func_0031ded0(mdl->runtimeData.modelEffects);
     }
 }
 #pragma pop
@@ -2702,7 +2699,7 @@ Model* mdlCreateFromArchive(u16 type, u16 id, HCdvd* archive, u32 readMode)
         mdlStreamSetRmdFileMemory(model, &rmd);
         mdlStreamRead(model);
         memory = H_Cdvd_ArchiveGetFile(archive, MDL_PACK_CUE, &fileSize);
-        mdlCueOwnerSetData(&model->runtimeData.cueState.owner, type, id, memory, fileSize);
+        mdlCueOwnerSetData(&model->runtimeData.cueAndEffectState.owner, type, id, memory, fileSize);
         return model;
     }
 }
@@ -2802,7 +2799,7 @@ u32 mdlStreamRead(Model* mdl)
             return false;
         }
 
-        if (!mdlCueOwnerPoll(&mdl->runtimeData.cueState.owner))
+        if (!mdlCueOwnerPoll(&mdl->runtimeData.cueAndEffectState.owner))
         {
             return false;
         }
@@ -2812,7 +2809,7 @@ u32 mdlStreamRead(Model* mdl)
     }
     else
     {
-        if (!mdlCueOwnerPoll(&mdl->runtimeData.cueState.owner))
+        if (!mdlCueOwnerPoll(&mdl->runtimeData.cueAndEffectState.owner))
         {
             return false;
         }
@@ -2850,7 +2847,7 @@ u32 mdlStreamRead(Model* mdl)
  * mdlStreamParseChunks and the async collector mdlStreamPollRequests: expanded inline, their locals take the saved registers
  * retail gives the size and the new table (mdlStreamParseChunks: 38 -> 12 edit instructions with the track table and
  * resource set allocators). */
-static inline MdlBlendTrack* mdlAllocBlendTrack(u16 count)
+static inline MdlBlendTrack* mdlAllocUvAnimResources(u16 count)
 {
     MdlBlendTrack* blendTrack;
     u32 size;
@@ -2967,24 +2964,24 @@ void mdlCopy(const Model* src, Model* dst)
         trackTable->references++;
         dst->trackTable = trackTable;
     }
-    blendTrack = src->trackAnim.blendTrack;
+    blendTrack = src->uvAnim.uvResources;
     if (blendTrack != NULL) {
         blendTrack->references++;
-        dst->trackAnim.blendTrack = blendTrack;
-        mdlSetupUvAnims(&dst->trackAnim, dst->clump);
-        dst->trackAnim.isAnimEnd = 1;
+        dst->uvAnim.uvResources = blendTrack;
+        mdlSetupUvAnims(&dst->uvAnim, dst->clump);
+        dst->uvAnim.isAnimEnd = 1;
     }
     block = src->runtimeData.refCountedData;
     if (block != NULL) {
         block->references++;
         dst->runtimeData.refCountedData = block;
     }
-    if (src->runtimeData.motionData != NULL) {
-        dst->runtimeData.motionData = mdlEffectListCopyReversedShared(src->runtimeData.motionData);
-        func_0031ded0(dst->runtimeData.motionData);
+    if (src->runtimeData.modelEffects != NULL) {
+        dst->runtimeData.modelEffects = mdlEffectListCopyReversedShared(src->runtimeData.modelEffects);
+        func_0031ded0(dst->runtimeData.modelEffects);
     }
-    if (src->runtimeData.cueState.owner.cue != NULL) {
-        mdlCueRetain(&dst->runtimeData.cueState, &src->runtimeData.cueState);
+    if (src->runtimeData.cueAndEffectState.owner.cue != NULL) {
+        mdlCueRetain(&dst->runtimeData.cueAndEffectState, &src->runtimeData.cueAndEffectState);
     }
     if (mdlAnimSlotHasData(dst, 0) != 0) {
         mdlAnimSet(dst, 0, 0, 0, 1);
@@ -3037,14 +3034,14 @@ void mdlDestroy(Model* mdl)
     }
     if (mdl->unk_35c != NULL)
     {
-        mdlReleaseAnimEntryTable(mdl->unk_35c);
+        mdlReleaseMaterialTrackTable(mdl->unk_35c);
         mdl->unk_35c = NULL;
     }
-    data = mdl->trackAnim.blendTrack;
+    data = mdl->uvAnim.uvResources;
     if (data != NULL)
     {
-        mdlReleaseBlendTrack(data);
-        mdl->trackAnim.blendTrack = NULL;
+        mdlReleaseUvAnimResources(data);
+        mdl->uvAnim.uvResources = NULL;
     }
     block = mdl->runtimeData.refCountedData;
     if (block != NULL)
@@ -3070,11 +3067,11 @@ void mdlDestroy(Model* mdl)
         }
     }
     AfPackReleaseByOwner(mdl);
-    if (mdl->runtimeData.motionData != NULL)
+    if (mdl->runtimeData.modelEffects != NULL)
     {
-        mdlEffectListDestroy(mdl->runtimeData.motionData);
+        mdlEffectListDestroy(mdl->runtimeData.modelEffects);
     }
-    mdlCueRelease(&mdl->runtimeData.cueState.owner.cue);
+    mdlCueRelease(&mdl->runtimeData.cueAndEffectState.owner.cue);
     if (mdl->prev != NULL)
     {
         mdl->prev->next = mdl->next;
@@ -3100,7 +3097,7 @@ void mdlUpdateModelMatrix(Model* model)
     void* frame;
 
     frame = model->clump->object.parent;
-    FUN_004c2f30(&matrix, &model->identityMat, (void*)model);
+    FUN_004c2f30(&matrix, &model->clipMatrix, (void*)model);
     FUN_004cb7f0(frame, &matrix, 0);
     mdlSetAttachedWpnParentMatrix(model, &matrix);
 }
@@ -3123,7 +3120,7 @@ void mdlUpdate(Model* mdl)
     if (mdl->flags & MDL_FLAG_STREAMDONE)
     {
         frame = mdl->clump->object.parent;
-        FUN_004c2f30(&matrix, &mdl->identityMat, (void*)mdl);
+        FUN_004c2f30(&matrix, &mdl->clipMatrix, (void*)mdl);
         FUN_004cb7f0(frame, &matrix, 0);
         mdlSetAttachedWpnParentMatrix(mdl, &matrix);
         previous = NULL;
@@ -3138,11 +3135,11 @@ void mdlUpdate(Model* mdl)
                 previous = mdlAnimSlotUpdate(&mdl->animSlots[i], previous);
             }
         }
-        mdlUvAnimUpdate((MdlAnimControl*)&mdl->trackAnim);
-        if (mdl->runtimeData.motionData != NULL)
+        mdlUvAnimUpdate((MdlAnimControl*)&mdl->uvAnim);
+        if (mdl->runtimeData.modelEffects != NULL)
         {
-            func_0031dda0(mdl->runtimeData.motionData, &mdl->scale);
-            mdlEffectListUpdatePoses(mdl->runtimeData.motionData, mdl);
+            func_0031dda0(mdl->runtimeData.modelEffects, &mdl->scale);
+            mdlEffectListUpdatePoses(mdl->runtimeData.modelEffects, mdl);
         }
         for (j = 0; j < MDL_ANIM_SLOT_COUNT; j++)
         {
@@ -3153,14 +3150,14 @@ void mdlUpdate(Model* mdl)
                 mdlAnimResourceSetUpdate(slot->anim.resources, mdl);
             }
         }
-        mdlCueOwnerUpdate(&mdl->runtimeData.cueState.owner);
+        mdlCueOwnerUpdate(&mdl->runtimeData.cueAndEffectState.owner);
         for (k = 0; k < MDL_ATTACHED_WPN_COUNT; k++)
         {
             if (mdlAttachedWpnAt(mdl, k)->flags & MDL_ATTACHED_WPN_ENABLED)
             {
                 if (mdlAttachedWpnAt(mdl, k)->wpnMdl != NULL && mdlPollAttachedWpnReady(mdl, k) != 0)
                 {
-                    mdlAttachedWpnAt(mdl, k)->wpnMdl->identityMat = mdl->identityMat;
+                    mdlAttachedWpnAt(mdl, k)->wpnMdl->clipMatrix = mdl->clipMatrix;
                     if (mdlAttachedWpnAt(mdl, k)->helperId != -1)
                     {
                         mdlGetHelperMatrix(mdl, mdlAttachedWpnAt(mdl, k)->helperId, mdlGetMatrix(mdlAttachedWpnAt(mdl, k)->wpnMdl));
@@ -3239,7 +3236,7 @@ void mdlDraw(Model* mdl)
             } else {
                 mdlDrawSpecialTransparent(mdl);
             }
-            if (mdl->runtimeData.motionData != NULL) {
+            if (mdl->runtimeData.modelEffects != NULL) {
                 plain = 1;
                 if (mdl->flags & MDL_FLAG_UNK8000) {
                     clump = mdl->clump;
@@ -3255,10 +3252,10 @@ void mdlDraw(Model* mdl)
                         real.g = (f32)(u32)mdl->color.g * (1.0f / 255.0f);
                         real.b = (f32)(u32)mdl->color.b * (1.0f / 255.0f);
                         real.a = (f32)(u32)mdl->color.a * (1.0f / 255.0f);
-                        tint.r = (f32)(u32)mdl->runtimeData.cueState.tint.r * (1.0f / 255.0f);
-                        tint.g = (f32)(u32)mdl->runtimeData.cueState.tint.g * (1.0f / 255.0f);
-                        tint.b = (f32)(u32)mdl->runtimeData.cueState.tint.b * (1.0f / 255.0f);
-                        tint.a = (f32)(u32)mdl->runtimeData.cueState.tint.a * (1.0f / 255.0f);
+                        tint.r = (f32)(u32)mdl->runtimeData.cueAndEffectState.tint.r * (1.0f / 255.0f);
+                        tint.g = (f32)(u32)mdl->runtimeData.cueAndEffectState.tint.g * (1.0f / 255.0f);
+                        tint.b = (f32)(u32)mdl->runtimeData.cueAndEffectState.tint.b * (1.0f / 255.0f);
+                        tint.a = (f32)(u32)mdl->runtimeData.cueAndEffectState.tint.a * (1.0f / 255.0f);
                         real.r *= tint.r;
                         real.g *= tint.g;
                         real.b *= tint.b;
@@ -3267,12 +3264,12 @@ void mdlDraw(Model* mdl)
                         quantized.g = (s32)(0.5f + 255.0f * real.g);
                         quantized.b = (s32)(0.5f + 255.0f * real.b);
                         quantized.a = (s32)(0.5f + 255.0f * real.a);
-                        mdlEffectListSetColor(mdl->runtimeData.motionData, &quantized);
+                        mdlEffectListSetColor(mdl->runtimeData.modelEffects, &quantized);
                         if ((s32)quantized.a > 0) {
-                            mdlEffectListFlushInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
+                            mdlEffectListFlushInLayer(mdl->runtimeData.modelEffects, mdl->runtimeData.cueAndEffectState.effectLayer);
                         }
                     } else {
-                        mdlEffectListFlushInLayer(mdl->runtimeData.motionData, mdl->runtimeData.cueState.mode);
+                        mdlEffectListFlushInLayer(mdl->runtimeData.modelEffects, mdl->runtimeData.cueAndEffectState.effectLayer);
                     }
                     drawn = 1;
                 }
@@ -3285,7 +3282,7 @@ void mdlDraw(Model* mdl)
                     if (!(mdl->flags & MDL_FLAG_KEEP_EFFECT_COLOR)) {
                         mdl->animSlots[i].anim.resources->color = mdl->color;
                     }
-                    mode = mdl->runtimeData.cueState.mode;
+                    mode = mdl->runtimeData.cueAndEffectState.effectLayer;
                     resources = mdl->animSlots[i].anim.resources;
                     if (resources->effects != NULL) {
                         mdlEffectListSetColor(resources->effects, &resources->color);
@@ -3324,7 +3321,7 @@ void mdlDraw(Model* mdl)
             if (mdl->type != MODEL_TYPE_NPC && !(mdl->flags & MDL_FLAG_UNK8000) && (s32)mdl->color.a > 0) {
                 if (mdl->trackTable != NULL) {
                     if (mdl->trackCurrent != 0) {
-                        func_00320640(mdl->trackCurrent, 0.0f, 1.0f);
+                        mdlMatAnimBlendTowardBaseColor((MdlMatAnimNode **)mdl->trackCurrent, 0.0f, 1.0f);
                     }
                 }
                 for (m = 0; m < MDL_ATTACHED_WPN_COUNT; m++) {
@@ -3333,7 +3330,7 @@ void mdlDraw(Model* mdl)
                             player = (MdlTrackPlayer*)&mdlAttachedWpnAt(mdl, m)->wpnMdl->trackTable;
                             if (player->tracks != NULL) {
                                 if (player->current != NULL) {
-                                    func_00320640((u32)player->current, 0.0f, 1.0f);
+                                    mdlMatAnimBlendTowardBaseColor(player->current, 0.0f, 1.0f);
                                 }
                             }
                         }
@@ -3341,7 +3338,7 @@ void mdlDraw(Model* mdl)
                 }
             }
         }
-        if (drawn == 1 && mdl->runtimeData.cueState.mode == MDL_EFFECT_LAYER_IMMEDIATE) {
+        if (drawn == 1 && mdl->runtimeData.cueAndEffectState.effectLayer == MDL_EFFECT_LAYER_IMMEDIATE) {
             mdlEffectDrawImmediateLayer(8);
         }
     }
@@ -3363,18 +3360,18 @@ u32 mdlAnimSet(Model* mdl, u16 slotIdx, s16 id, u16 blendFrameCount, u16 flags)
             if (id >= 0 && MDL_ANIM_HAS_CLIP(mdl->animSlots[0].anim.table, id))
             {
                 entry = &mdl->animSlots[0].anim.table->entries[id];
-                mdl->identityMat = entry->identityMat;
+                mdl->clipMatrix = entry->clipMatrix;
             }
             else
             {
-                RwMatrixSetIdentity(&mdl->identityMat);
+                RwMatrixSetIdentity(&mdl->clipMatrix);
             }
-            mdlUvAnimSet(mdl->clump, (MdlAnimControl*)&mdl->trackAnim, id, blendFrameCount, flags);
+            mdlUvAnimSet(mdl->clump, (MdlAnimControl*)&mdl->uvAnim, id, blendFrameCount, flags);
         }
         mdlAnimSlotSet(&mdl->animSlots[slotIdx], id, blendFrameCount, flags);
-        if (mdl->runtimeData.cueState.owner.cue != NULL && (flags & 0x40) == 0 && slotIdx == 0)
+        if (mdl->runtimeData.cueAndEffectState.owner.cue != NULL && (flags & 0x40) == 0 && slotIdx == 0)
         {
-            mdlCueOwnerScheduleAnimCue(&mdl->runtimeData.cueState.owner, id, blendFrameCount);
+            mdlCueOwnerScheduleAnimCue(&mdl->runtimeData.cueAndEffectState.owner, id, blendFrameCount);
         }
         for (i = 0; i < MDL_ATTACHED_WPN_COUNT; i++)
         {
@@ -3503,7 +3500,7 @@ void mdlAnimSetFrame(Model* mdl, u16 slotIdx, f32 frame)
     }
     if (slotIdx == 0)
     {
-        mdlUvAnimSetTime(&mdl->trackAnim, scaledFrame);
+        mdlUvAnimSetTime(&mdl->uvAnim, scaledFrame);
     }
 }
 
@@ -3591,7 +3588,7 @@ void mdlAnimSetSpeed(Model* mdl, u16 slotIdx, f32 speed)
     mdl->animSlots[slotIdx].anim.speed = speed;
     if (slotIdx == 0)
     {
-        mdl->trackAnim.speed = speed;
+        mdl->uvAnim.speed = speed;
     }
 }
 
@@ -4037,12 +4034,12 @@ void mdlSetEffectLayer(Model* mdl, u16 layer)
 {
     u16 i;
 
-    mdl->runtimeData.cueState.mode = layer;
+    mdl->runtimeData.cueAndEffectState.effectLayer = layer;
     for (i = 0; i < MDL_ATTACHED_WPN_COUNT; i++) {
         /* first access through the element address: retail adds base + scaled index there and the later subscript reuses that sum (matching-levers E.5) */
         MdlAttachedWpn* wpn = &mdl->attachedWpns[i];
         if ((wpn->flags & MDL_ATTACHED_WPN_ENABLED) != 0 && mdl->attachedWpns[i].wpnMdl != NULL) {
-            mdl->attachedWpns[i].wpnMdl->runtimeData.cueState.mode = layer;
+            mdl->attachedWpns[i].wpnMdl->runtimeData.cueAndEffectState.effectLayer = layer;
         }
     }
 }
@@ -4275,9 +4272,9 @@ void mdlStreamSetPacked(Model* mdl, u32 value)
 // FUN_00319910
 void mdlStreamDestroy(Model* mdl)
 {
-    if (mdl->stream->trackRequests != NULL)
+    if (mdl->stream->clipUvDictionaryRequests != NULL)
     {
-        RwFree(mdl->stream->trackRequests);
+        RwFree(mdl->stream->clipUvDictionaryRequests);
     }
 
     RwFree(mdl->stream);
@@ -4391,31 +4388,31 @@ u32 mdlStreamParseChunks(Model* mdl)
             break;
         case MDL_RMD_CHUNK_UV_ANIM_DICTIONARY:
             if (mdl->flags & MDL_FLAG_STREAMSYNC) {
-                if (mdl->trackAnim.blendTrack == NULL) {
-                    mdl->trackAnim.blendTrack = mdlAllocBlendTrack(capacity);
+                if (mdl->uvAnim.uvResources == NULL) {
+                    mdl->uvAnim.uvResources = mdlAllocUvAnimResources(capacity);
                 }
                 data = func_004b79d0(DAT_0077e4e0, stream->rws);
                 if (mdl->clump == NULL) {
-                    mdl->trackAnim.blendTrack->dictionary = data;
+                    mdl->uvAnim.uvResources->dictionary = data;
                     func_004b7760(DAT_0077e4e0, data);
                 } else {
-                    mdl->trackAnim.blendTrack->entries[stream->index].track = data;
+                    mdl->uvAnim.uvResources->entries[stream->index].track = data;
                 }
             } else {
                 if (stream->clumpSource == NULL && stream->clumpRequest == NULL) {
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->blendRequest = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
+                    stream->baseUvDictionaryRequest = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x1421);
                 } else {
-                    if (stream->trackRequests == NULL) {
-                        stream->trackRequests = RwMalloc(capacity * sizeof(void*), rwMEMHINTDUR_GLOBAL);
-                        memset(stream->trackRequests, 0, capacity * sizeof(void*));
+                    if (stream->clipUvDictionaryRequests == NULL) {
+                        stream->clipUvDictionaryRequests = RwMalloc(capacity * sizeof(void*), rwMEMHINTDUR_GLOBAL);
+                        memset(stream->clipUvDictionaryRequests, 0, capacity * sizeof(void*));
                     }
                     position = stream->rws->source.memory.position;
                     section.start = stream->rmd.memory + position;
                     section.length = stream->rmd.size - position;
-                    stream->trackRequests[stream->index] = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
+                    stream->clipUvDictionaryRequests[stream->index] = hsfdAsyncRequest(HSFD_ASYNC_ANIMATION, NULL, NULL, 0, RwStreamOpen(rwSTREAMMEMORY, 1, &section), NULL, 0, NULL, DAT_0077e4e0, NULL, __FILE__, 0x142e);
                 }
                 RwStreamSkip(stream->rws, chunk.length);
             }
@@ -4478,7 +4475,7 @@ u32 mdlStreamParseChunks(Model* mdl)
                         mdlTrackAt(tracks->entries, index)->flags |= MDL_TRACK_ENTRY_BORROWED;
                     }
                 }
-                blendTrack = mdl->trackAnim.blendTrack;
+                blendTrack = mdl->uvAnim.uvResources;
                 if (blendTrack != NULL && blendTrack->count > sourceIndex) {
                     if (mdlTrackAt(blendTrack->entries, sourceIndex)->track != NULL) {
                         index = stream->index;
@@ -4567,10 +4564,10 @@ u32 mdlStreamParseChunks(Model* mdl)
             RwStreamSkip(stream->rws, effect.skip);
             payload = stream->rmd.memory + stream->rws->source.memory.position;
             if (mdl->clump == NULL && stream->clumpSource == NULL) {
-                if (mdl->runtimeData.motionData == NULL) {
-                    mdl->runtimeData.motionData = mdlEffectListCreate();
+                if (mdl->runtimeData.modelEffects == NULL) {
+                    mdl->runtimeData.modelEffects = mdlEffectListCreate();
                 }
-                list = mdl->runtimeData.motionData;
+                list = mdl->runtimeData.modelEffects;
             } else {
                 if (mdl->animSlots[stream->layer].anim.resources == NULL) {
                     mdl->animSlots[stream->layer].anim.resources = mdlAllocAnimResources(capacity);
@@ -4661,32 +4658,32 @@ u32 mdlStreamPollRequests(Model* mdl)
             allReady = 0;
         }
     }
-    if (stream->blendRequest != NULL) {
-        blendDictionary = hsfdAsyncTakeResult(stream->blendRequest, &ready, &handle);
+    if (stream->baseUvDictionaryRequest != NULL) {
+        blendDictionary = hsfdAsyncTakeResult(stream->baseUvDictionaryRequest, &ready, &handle);
         if (ready == 1) {
-            if (mdl->trackAnim.blendTrack == NULL) {
-                mdl->trackAnim.blendTrack = mdlAllocBlendTrack(stream->capacities[0]);
+            if (mdl->uvAnim.uvResources == NULL) {
+                mdl->uvAnim.uvResources = mdlAllocUvAnimResources(stream->capacities[0]);
             }
-            mdl->trackAnim.blendTrack->dictionary = blendDictionary;
+            mdl->uvAnim.uvResources->dictionary = blendDictionary;
             func_004b7760(DAT_0077e4e0, blendDictionary);
             RwStreamClose(handle, NULL);
-            stream->blendRequest = NULL;
+            stream->baseUvDictionaryRequest = NULL;
         } else {
             allReady = 0;
             blendReady = 0;
         }
     }
-    if (stream->trackRequests != NULL) {
+    if (stream->clipUvDictionaryRequests != NULL) {
         for (i = 0; i < stream->capacities[0]; i++) {
-            if (stream->trackRequests[i] != NULL) {
-                data = hsfdAsyncTakeResult(stream->trackRequests[i], &ready, &handle);
+            if (stream->clipUvDictionaryRequests[i] != NULL) {
+                data = hsfdAsyncTakeResult(stream->clipUvDictionaryRequests[i], &ready, &handle);
                 if (ready == 1) {
-                    if (mdl->trackAnim.blendTrack == NULL) {
-                        mdl->trackAnim.blendTrack = mdlAllocBlendTrack(stream->capacities[0]);
+                    if (mdl->uvAnim.uvResources == NULL) {
+                        mdl->uvAnim.uvResources = mdlAllocUvAnimResources(stream->capacities[0]);
                     }
-                    mdl->trackAnim.blendTrack->entries[(u16)i].track = data;
+                    mdl->uvAnim.uvResources->entries[(u16)i].track = data;
                     RwStreamClose(handle, NULL);
-                    stream->trackRequests[i] = NULL;
+                    stream->clipUvDictionaryRequests[i] = NULL;
                 } else {
                     allReady = 0;
                 }
@@ -4753,9 +4750,9 @@ u32 mdlStreamPollRequests(Model* mdl)
                                 tracks->entries[(u16)j].track = tracks->entries[(u16)map].track;
                                 tracks->entries[(u16)j].flags |= MDL_TRACK_ENTRY_BORROWED;
                             }
-                            if (mdl->trackAnim.blendTrack != NULL && map < mdl->trackAnim.blendTrack->count &&
-                                mdl->trackAnim.blendTrack->entries[map].track != NULL) {
-                                blendTrack = mdl->trackAnim.blendTrack;
+                            if (mdl->uvAnim.uvResources != NULL && map < mdl->uvAnim.uvResources->count &&
+                                mdl->uvAnim.uvResources->entries[map].track != NULL) {
+                                blendTrack = mdl->uvAnim.uvResources;
                                 blendTrack->entries[(u16)j].track = blendTrack->entries[(u16)map].track;
                                 blendTrack->entries[(u16)j].flags |= MDL_TRACK_ENTRY_BORROWED;
                             }
@@ -4823,7 +4820,7 @@ u32 mdlStreamAdvance(Model* mdl)
                     stream->rmd.memory = H_Cdvd_ArchiveGetFile(stream->cdvd, MDL_PACK_RMD, &fileSize);
                     stream->rmd.size = fileSize;
                     fileData = H_Cdvd_ArchiveGetFile(stream->cdvd, MDL_PACK_CUE, &fileSize);
-                    mdlCueOwnerSetData(&mdl->runtimeData.cueState.owner, mdl->type, mdl->id, fileData, fileSize);
+                    mdlCueOwnerSetData(&mdl->runtimeData.cueAndEffectState.owner, mdl->type, mdl->id, fileData, fileSize);
                 }
                 stream->state = 2;
             }

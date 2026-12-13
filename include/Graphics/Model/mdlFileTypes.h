@@ -28,10 +28,10 @@ typedef struct MdlFileSharedResource {
     u8 pad8[0x8];
 } MdlFileSharedResource;
 
-/* 8-byte handle that shares a MdlFileSharedResource and carries a device handle. */
+/* 8-byte handle that shares a MdlFileSharedResource and carries an AfPack instance (the afterimage effect, not a device handle). */
 typedef struct MdlRefWrapper {
     MdlFileSharedResource *resource; /* +0x0 */
-    u32 handle; /* +0x4 */
+    u32 handle; /* +0x4: the AfPack instance created by mdlCreateAttachmentAfPack (AfPackRelease frees it) */
 } MdlRefWrapper;
 
 /* Material pointers follow this header in the same allocation. The counting pass

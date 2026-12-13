@@ -45,7 +45,7 @@ MtScene* gMtScene = &gMtSceneData; // 007cd540
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
 extern f32 gMtSceneRadToDeg;
-extern f32 gFldShadowFarScale;
+extern f32 gFloat0p001;
 void MT_Scene_Load(s32 fldMajorId, s32 fldMinorId);
 MtScene* MT_Scene_GetScene(void);
 u16 MT_Scene_CreateResLightChar(u16 resId);
@@ -674,7 +674,7 @@ u16 MT_Scene_CreateResType11(u16 resId, void* handle)
         else
         {
             res->handle = handle;
-            res->base.flags |= RESRC_FLAG_DIRTY;
+            res->base.flags |= RESRC_FLAG_PAUSED;
         }
     }
 
@@ -708,16 +708,16 @@ u16 MT_Scene_CreateResFld(u16 resId, FldrcRes* data)
         else
         {
             res->fieldData = data;
-            res->base.flags |= RESRC_FLAG_DIRTY;
+            res->base.flags |= RESRC_FLAG_PAUSED;
         }
     }
 
     return resTypeId;
 }
-/* Creates a field hit (type 13) resource: centre, three extents and colour, with its quad built by
+/* Creates a field hit (type 13) resource: centre, quad width / depth / angle (not XYZ extents) and colour, with its quad built by
  * K_BuildRotatedXzQuad. */
 // FUN_003B6870
-u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
+u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 quadWidth, f32 quadDepth, f32 quadAngle, RwRGBA color)
 {
     u16 resTypeId;
     ResrcFldHit* res;
@@ -738,20 +738,20 @@ u16 MT_Scene_CreateResFldHit(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
         else
         {
             res->center = *center;
-            res->extent[0] = extentX;
-            res->extent[1] = extentY;
-            res->extent[2] = extentZ;
+            res->quadParams[0] = quadWidth;
+            res->quadParams[1] = quadDepth;
+            res->quadParams[2] = quadAngle;
             res->color = color;
-            K_BuildRotatedXzQuad(res->vertices, center, extentX, extentY, extentZ);
-            res->base.flags |= RESRC_FLAG_DIRTY;
+            K_BuildRotatedXzQuad(res->vertices, center, quadWidth, quadDepth, quadAngle);
+            res->base.flags |= RESRC_FLAG_PAUSED;
         }
     }
     return resTypeId;
 }
-/* Creates a type-21 hit resource (centre, extents, colour) like MT_Scene_CreateResFldHit; used for the extended light
+/* Creates a type-21 hit resource (centre, quad width / depth / angle, colour) like MT_Scene_CreateResFldHit; used for the extended light
  * records of HBN files. */
 // FUN_003B69A0
-u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY, f32 extentZ, RwRGBA color)
+u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 quadWidth, f32 quadDepth, f32 quadAngle, RwRGBA color)
 {
     u16 resTypeId;
     ResrcFldHit* res;
@@ -772,12 +772,12 @@ u16 MT_Scene_CreateResType21(u16 resId, RwV3d* center, f32 extentX, f32 extentY,
         else
         {
             res->center = *center;
-            res->extent[0] = extentX;
-            res->extent[1] = extentY;
-            res->extent[2] = extentZ;
+            res->quadParams[0] = quadWidth;
+            res->quadParams[1] = quadDepth;
+            res->quadParams[2] = quadAngle;
             res->color = color;
-            K_BuildRotatedXzQuad(res->vertices, center, extentX, extentY, extentZ);
-            res->base.flags |= RESRC_FLAG_DIRTY;
+            K_BuildRotatedXzQuad(res->vertices, center, quadWidth, quadDepth, quadAngle);
+            res->base.flags |= RESRC_FLAG_PAUSED;
         }
     }
     return resTypeId;
@@ -799,7 +799,7 @@ u16 MT_Scene_CreateResType14(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 // FUN_003B6B90
@@ -819,7 +819,7 @@ u16 MT_Scene_CreateResType15(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
  
@@ -842,7 +842,7 @@ u16 MT_Scene_CreateResType16(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 // FUN_003B6D10
@@ -862,7 +862,7 @@ u16 MT_Scene_CreateResType17(u16 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 // FUN_003B6DD0
@@ -882,7 +882,7 @@ u16 MT_Scene_CreateResType18(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 // FUN_003B6E90
@@ -902,7 +902,7 @@ u16 MT_Scene_CreateResType19(u32 resId, RwV3d* vec, f32 value)
     }
     ((ResrcVecParam*)res)->vec100 = *vec;
     ((ResrcVecParam*)res)->value10c = value;
-    res->flags |= RESRC_FLAG_DIRTY;
+    res->flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 /* Creates a type-20 resource with the given id: stores the state, a scalar, a copy of the field matrix, a vector and two further values, and sets
@@ -931,7 +931,7 @@ u16 MT_Scene_CreateResType20(u32 resId, u32 state, f32 value, RwMatrix* matrix, 
     res->vec10c = *vec;
     res->value118 = value118;
     res->value11c = value11c;
-    res->base.flags |= RESRC_FLAG_DIRTY;
+    res->base.flags |= RESRC_FLAG_PAUSED;
     return resTypeId;
 }
 /* Measured W389: opt_loop_invariants on, with/without nd 100/98, object 972/972 (window 976). */
@@ -1247,7 +1247,7 @@ RwMatrix MT_Scene_BuildResMatrix(RwV3d *position, RwV3d *rotation)
 /* Euler angles (pitch, yaw, roll in degrees) and translation of a placement matrix. Each angle is found by building the
  * rotation that undoes the previous ones and measuring the angle between a unit vector and its reference axis (acosf, sign
  * from a component); the roll first, then the pitch, then the yaw. RwV3dNormalize is called on a copy of the vector it
- * writes (retail copies it into one shared temporary before every call). The 0.001f epsilon is gFldShadowFarScale's value.
+ * writes (retail copies it into one shared temporary before every call). The 0.001f epsilon is gFloat0p001's value.
  * measured: MT_Scene_MatrixToPlacement fnalign edit instructions 154 -> 54 with the vector locals in reverse stack order (the first declared
  * sits highest), 54 -> 27 with the pos pointer and the pointer/float declaration order, 27 -> 0 with the dot products written
  * x, y, z. The locals' declaration order fixes the stack layout and the float registers. */
@@ -1308,7 +1308,7 @@ void MT_Scene_MatrixToPlacement(const RwMatrix* matrix, RwV3d* rotation, RwV3d* 
     diffRoll.x = up->x - unitUp.x;
     diffRoll.y = up->y - unitUp.y;
     diffRoll.z = up->z - unitUp.z;
-    if (RwV3dLength(&diffRoll) <= gFldShadowFarScale) {
+    if (RwV3dLength(&diffRoll) <= gFloat0p001) {
         roll = 0.0f;
     } else {
         roll = gMtSceneRadToDeg * acosf(up->x * unitUp.x + up->y * unitUp.y + up->z * unitUp.z);
@@ -1333,7 +1333,7 @@ void MT_Scene_MatrixToPlacement(const RwMatrix* matrix, RwV3d* rotation, RwV3d* 
     diffPitch.x = heading.x - axis.x;
     diffPitch.y = heading.y - axis.y;
     diffPitch.z = heading.z - axis.z;
-    if (RwV3dLength(&diffPitch) <= gFldShadowFarScale) {
+    if (RwV3dLength(&diffPitch) <= gFloat0p001) {
         pitch = 0.0f;
     } else {
         pitch = gMtSceneRadToDeg * acosf(heading.x * axis.x + heading.y * axis.y + heading.z * axis.z);
@@ -1362,7 +1362,7 @@ void MT_Scene_MatrixToPlacement(const RwMatrix* matrix, RwV3d* rotation, RwV3d* 
     diffYaw.x = heading.x - axis.x;
     diffYaw.y = heading.y - axis.y;
     diffYaw.z = heading.z - axis.z;
-    if (RwV3dLength(&diffYaw) <= gFldShadowFarScale) {
+    if (RwV3dLength(&diffYaw) <= gFloat0p001) {
         yaw = 0.0f;
     } else {
         yaw = gMtSceneRadToDeg * acosf(heading.x * axis.x + heading.y * axis.y + heading.z * axis.z);
@@ -1409,11 +1409,11 @@ u32 MT_Scene_SetResPaused(Resrc* res, int enabled)
 
     if (enabled == 1)
     {
-        res->flags |= RESRC_FLAG_DIRTY;
+        res->flags |= RESRC_FLAG_PAUSED;
     }
     else
     {
-        res->flags &= ~RESRC_FLAG_DIRTY;
+        res->flags &= ~RESRC_FLAG_PAUSED;
     }
 
     return 1;
@@ -1437,25 +1437,26 @@ u32 MT_Scene_SetResPausedById(u16 resTypeId, int enabled)
     {
         if (enabled == 1)
         {
-            res->flags |= RESRC_FLAG_DIRTY;
+            res->flags |= RESRC_FLAG_PAUSED;
         }
         else
         {
-            res->flags &= ~RESRC_FLAG_DIRTY;
+            res->flags &= ~RESRC_FLAG_PAUSED;
         }
 
         return 1;
     }
 }
+/* Reads the paused bit 8 (RESRC_FLAG_PAUSED) of MT_Scene_SetResPaused; 0 for NULL. A pending RESRC_FLAG_SKIP can still advance a paused resource. */
 // FUN_003B83A0
-s32 MT_Scene_IsResEnabled(Resrc* res)
+s32 MT_Scene_IsResPaused(Resrc* res)
 {
     if (res == NULL)
     {
         return 0;
     }
 
-    return (res->flags & RESRC_FLAG_DIRTY) != 0;
+    return (res->flags & RESRC_FLAG_PAUSED) != 0;
 }
 // FUN_003B83D0
 void MT_Scene_SkipAllResFrames(u32 frames)

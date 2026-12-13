@@ -86,7 +86,8 @@ void frFontRasterDestroyCache(void)
   return;
 
 }
-/* Ages every cache entry and moves the expired ones to the free list (LRU eviction). */
+/* Ages the active entries (age - 1, unless the entry is marked KEEP_WHILE_REFERENCED and still referenced) and moves the ones whose age goes below zero
+ * to the free list: age-based expiry, not a strict LRU (a hit only sets age to 1 without reordering, and the free head becomes the active tail). */
 // FUN_003B3770
 void frFontRasterEvictExpired(void)
 {

@@ -156,7 +156,7 @@ u32 fclShopBgAdvanceMaestroRow(FclShopBgManager* work, FclShopBgLayer* row, cons
                 return 2;
             }
         }
-        H_Maestro_IsAnimationFinished(group->task);
+        H_Maestro_IsNotDrawingOrNearEnd(group->task);
         return 1;
     } else {
         return 1;
@@ -177,17 +177,17 @@ u32 fclShopBgAdvanceMoneySync(u32 unused0, FclShopBgObject *object, FclShopBgMes
             break;
         case 2:
         case 4:
-            fclShopMoneyNodeFade(1);
+            fclShopMoneyNodeRequestSlide(1);
             break;
         case 1:
         case 3:
-            fclShopMoneyNodeFade(0);
+            fclShopMoneyNodeRequestSlide(0);
             break;
         case 5:
-            fclShopMoneyNodeFade(2);
+            fclShopMoneyNodeRequestSlide(2);
             break;
         case 6:
-            fclShopMoneyNodeFade(3);
+            fclShopMoneyNodeRequestSlide(3);
         }
     }
     return 1;

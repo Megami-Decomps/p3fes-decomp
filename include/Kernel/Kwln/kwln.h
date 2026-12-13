@@ -23,15 +23,16 @@ void kwlnCameraResizeView(RwCamera* camera, KwlnCameraView* requestedView, f32 s
 #define DEG_TO_RAD(deg) (gPI * (deg) / 180.0f)
 #define RAD_TO_DEG(rad) (gRadToDegFactor * (rad))
 
-// Degrees wrap: true while `degrees` has not passed a half turn. The wrap loops in h_cutin.c and datCalendar.c test the negation.
-static inline s32 kwlnDegreesWithinHalfTurn(f32 degrees)
+// True unless `degrees` is above 180: the exact negation of `degrees > 180.0f`, so it is not a range test (-270 and an unordered value pass too).
+// The wrap loops in h_cutin.c and datCalendar.c test the negation to subtract a turn and wrap values below -180 in their else arm.
+static inline s32 kwlnDegreesNotOver180(f32 degrees)
 {
     return !(degrees > 180.0f);
 }
 
 #define KWLN_FLAG_2DDRAW (1 << 0)  // 0x01
 #define KWLN_FLAG_3DDRAW (1 << 1)  // 0x02
-#define KWLN_FLAG_ERR    (1 << 30) // 0x40000000. A failed camera begin-update (kwlnRoot.c) sets it: kwlnTaskUpdate then skips the draw / UI task band until the next successful begin clears it
+#define KWLN_FLAG_ERR    (1 << 30) // 0x40000000. A failed camera begin-update (kwlnRoot.c) sets it: kwlnTaskUpdate then skips the draw / UI task band while it is set; a successful begin clears it, and the normal update (kwln.c) also clears it before the tasks run
 /* Set by kwln00198010 at boot, cleared by kwlnRootUpdateTask (states 2 and 5) right before the game root / the file setup runs; kwlnTaskUpdate skips the task band
  * KWLN_PRIO_DRAW_FIRST .. KWLN_PRIO_DRAW_END while it or KWLN_FLAG_ERR is set (w6-sys: the frame's draw / UI band is held meanwhile). */
 #define KWLN_FLAG_HOLD_DRAW_TASKS 0x80000000
@@ -69,16 +70,16 @@ extern f32 gRadToDegFactor3;                // 007cafa0. 180 / pi, a third poole
 extern f32 gFltMax;                         // 007caefc. FLT_MAX
 extern f32 gColorByteScale;                 // 007cae4c. 1 / 255: unpacked RGBA bytes to unit floats (effect vertex colours)
 extern f32 gBtlCameraFocusRatio;            // 007cad88. 0.35: the battle camera's focus point sits this share of the way to the target
-extern f32 gBtlCameraFovDefault; // 007cad60
-extern f32 gBtlCameraWideRadiusScale; // 007cad6c
+extern f32 gFloat1p2; // 007cad60
+extern f32 gFloat0p9; // 007cad6c
 extern f32 gBtlCurveKeyPeriod; // 007cafb8
-extern f32 gFldShadowViewScale; // 007cadb0
-extern f32 gSflPanelGlowPulse; // 007cad78
-extern f32 gSflPanelSecondaryScale; // 007cae0c
+extern f32 gFloat1p1; // 007cadb0
+extern f32 gFloat0p4; // 007cad78
+extern f32 gFloat1p6; // 007cae0c
 extern f32 gSinPolyC3A; // 007cad48
-extern f32 sBtlCameraSinC9A; // 0x007CAD3C
-extern f32 gBtlUnitArcScaleLimit; // 007caea4. 0.99f: the arc packet counts as finished at this scale
-extern f32 sBtlCameraSinC9B; // 0x007CAE08
+extern f32 gSinPolyC9A; // 0x007CAD3C
+extern f32 gFloat0p99; // 007caea4. 0.99f: the arc packet counts as finished at this scale
+extern f32 gSinPolyC9B; // 0x007CAE08
 extern f32 gSceneCurveStep;                 // 007cb0b8. 0.05: parameter step of the scene camera curves
 extern f32 gFclShopDimAlphaScale;           // 007cad80. 0.55: alpha share of a dimmed shop list row
 extern f32 gFclShopPanelAlphaScale;         // 007caef0. 0.82: alpha share of the shop panels

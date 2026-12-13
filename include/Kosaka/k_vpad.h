@@ -102,7 +102,7 @@ f32 effAfterSideSegmentLength(const RuntimeInterpolation* history, s32 section, 
 f32 effAfterSectionTurnFactor(const RuntimeInterpolation* history, s32 section);
 void effAfterStartFade(f32 value, RuntimeInterpolation* interp);
 void effAfterResetTrail(RuntimeInterpolation* interp);
-s32 AfPackHasEntries(const RuntimeResetEntry* entry);
+s32 AfPackSectionHasPendingCommands(const RuntimeResetEntry* entry);
 extern f32 gFldPadDefaultMoveSpeed; // 007ce230
 extern f32 gFldPadRunSpeedScale; // 007ce234
 extern f32 gFldPadCameraTurnStep; // 007ce22c

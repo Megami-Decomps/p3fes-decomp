@@ -124,7 +124,7 @@ static const s16 sCardLevels[9] = { 2, 2, 2, 3, 4, 5, 5, 6, 6 };
 void sflRootBuildCardList(KwlnTask* task)
 {
     BrCardWork* work;
-    const SflBlankRanges* blankRanges;
+    const SflSuitRankRanges* blankRanges;
     const SflSpanWeights* spanWeights;
     const SflActionRow* actionRows;
     const SflCardRange* cardRanges;
@@ -132,7 +132,7 @@ void sflRootBuildCardList(KwlnTask* task)
     s32 nextCard;
     const SflCardRank* rank;
     const BtlEncountTable* encount;
-    const SflBlankRanges* blank;
+    const SflSuitRankRanges* blank;
     s32 first;
     s32 last;
     const SflCardRange* range;
@@ -157,14 +157,14 @@ void sflRootBuildCardList(KwlnTask* task)
     s32 k;
     u32 resultFlags;
     u32 roll;
-    const SflRewardRow* reward;
+    const SflShuffleProfile* reward;
     u32 total;
     u32 value;
     s32 slotCount;
     s32 slotLimit;
     s32 sum;
     s32 picked;
-    const SflRewardRow* rewardRows;
+    const SflShuffleProfile* rewardRows;
     s32 reserved;
     s32 j;
     s32 usedCount;
@@ -430,14 +430,14 @@ void sflRootBuildCardList(KwlnTask* task)
     } else {
         slotLimit = 3;
     }
-    if (rank->rewardRow - 1 < 0) {
+    if (rank->shuffleProfileColumn - 1 < 0) {
         K_Assert("sfl_root.c", 0x616);
     }
-    work->rewardAction = actionRows[slotLimit][rank->rewardRow - 1];
-    reward = &rewardRows[work->rewardAction];
+    work->shuffleProfileIndex = actionRows[slotLimit][rank->shuffleProfileColumn - 1];
+    reward = &rewardRows[work->shuffleProfileIndex];
     total = 0;
     for (i = 0; i < 6; i++) {
-        total += reward->points[i].weight;
+        total += reward->rateChoices[i].weight;
     }
     if (total == 0) {
         K_Assert("sfl_root.c", 0x627);
@@ -445,7 +445,7 @@ void sflRootBuildCardList(KwlnTask* task)
     roll = RpRandom() % total;
     value = 0;
     for (i = 0; i < 6; i++) {
-        value += reward->points[i].weight;
+        value += reward->rateChoices[i].weight;
         if (roll < value) {
             break;
         }
@@ -453,10 +453,10 @@ void sflRootBuildCardList(KwlnTask* task)
     if (i >= 6) {
         K_Assert("sfl_root.c", 0x631);
     }
-    work->rewardValue = reward->points[i].value;
+    work->shuffleRateIndex = reward->rateChoices[i].value;
     total = 0;
     for (i = 0; i < 3; i++) {
-        total += reward->bonus[i].weight;
+        total += reward->speedChoices[i].weight;
     }
     if (total == 0) {
         K_Assert("sfl_root.c", 0x63c);
@@ -464,7 +464,7 @@ void sflRootBuildCardList(KwlnTask* task)
     roll = RpRandom() % total;
     value = 0;
     for (i = 0; i < 3; i++) {
-        value += reward->bonus[i].weight;
+        value += reward->speedChoices[i].weight;
         if (roll < value) {
             break;
         }
@@ -472,7 +472,7 @@ void sflRootBuildCardList(KwlnTask* task)
     if (i >= 3) {
         K_Assert("sfl_root.c", 0x646);
     }
-    work->rewardPoints = reward->bonus[i].value;
+    work->shuffleSpeedIndex = reward->speedChoices[i].value;
     switch (mode) {
     case 0:
         cardCount = 4;
@@ -710,7 +710,7 @@ void sflRootShowPickedCardMessage(KwlnTask *task)
             nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIN);
             H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 15, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_LOCKED_OR_BLANK);
         } else {
-            nmMesWindowSetCurrentString(0, datPersonaGetRow(card->header.data.personaCard.id));
+            nmMesWindowSetCurrentString(0, datPersonaGetName(card->header.data.personaCard.id));
             if (sflRootHasHeroPersona(card->header.data.personaCard.id) != 0) {
                 nmMesWindowRequestCurrentMessage(SFL_MSG_SHOW_AFTER_PERSONAIG);
             } else {
@@ -737,27 +737,27 @@ void sflRootRequestGroundArchive(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     sflResRequestGroundArchive();
-    work->flags |= BR_CARD_FLAG_LOADING;
+    work->flags |= BR_CARD_FLAG_GROUND_ARCHIVE_PENDING;
 }
 
 // FUN_001f4910
-u32 sflRootIsCardLoading(KwlnTask *task)
+u32 sflRootIsGroundArchivePending(KwlnTask *task)
 {
-    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_LOADING;
+    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_GROUND_ARCHIVE_PENDING;
 }
 
 // FUN_001f4930
-void sflRootBeginCardFadeOut(KwlnTask *task)
+void sflRootStartGroundBanners(KwlnTask *task)
 {
     BrCardWork *work = task->workData;
     sflGroundStartBanners();
-    work->flags |= BR_CARD_FLAG_FADING_OUT;
+    work->flags |= BR_CARD_FLAG_GROUND_BANNERS_PENDING;
 }
 
 // FUN_001f4970
-u32 sflRootIsCardFadeOutPending(KwlnTask *task)
+u32 sflRootAreGroundBannersPending(KwlnTask *task)
 {
-    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_FADING_OUT;
+    return ((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_GROUND_BANNERS_PENDING;
 }
 
 // FUN_001f4990
@@ -827,8 +827,8 @@ void sflRootCreateShuffleCommand(void)
     sflScriptQueueWaitCommand(10);
     printf("sfl : num_root\n", count = sflCardGetRootCount());
     printf("\n");
-    rates += work->rewardValue;
-    speed += work->rewardPoints;
+    rates += work->shuffleRateIndex;
+    speed += work->shuffleSpeedIndex;
     start = speed->start;
     end = speed->end;
     rateTotal = 0.0f;
@@ -1105,7 +1105,7 @@ u32 sflRootAreCardLoadsIdle(KwlnTask* task)
 
     K_ASSERT(gBrCard != NULL, 0xfe);
     card = gBrCard;
-    if ((((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_LOADING) != 0) {
+    if ((((BrCardWork *)task->workData)->flags & BR_CARD_FLAG_GROUND_ARCHIVE_PENDING) != 0) {
         result = 0;
     } else if (card->state == BR_CARD_STATE_CREATED) {
         result = 0;

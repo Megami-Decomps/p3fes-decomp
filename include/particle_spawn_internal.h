@@ -33,7 +33,7 @@ typedef struct EffectPackedOpacityKeys {
     union {
         s32 signedValue;
         u16 half[2];
-    } resourceId; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
+    } drawSlotWord; /* +0x04: the geometry resource the colour callbacks bind; the sampler never reads it */
     f32 fadeInFraction;
     f32 fadeOutFraction;
 } EffectPackedOpacityKeys;

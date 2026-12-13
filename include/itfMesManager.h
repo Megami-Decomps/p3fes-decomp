@@ -116,8 +116,8 @@ typedef struct ItfMesSelection
     FrFontLineLayout* list; // 0x0c font list
     u32 hiddenMask;    // 0x10
     s16 state;         // 0x14
-    s16 cursor;        // 0x16
-    s16 selected;      // 0x18 -1 = none
+    s16 cursorOrResultIndex;        // 0x16. Dual use: the choice cursor and the result index the action / script consumes; on Cross it is mapped through hiddenMask (highlightedRow is left alone). -1 = none
+    s16 highlightedRow;      // 0x18. The row the draw highlights; -1 = none. Direct bindings do not use the Cross remapping
     s16 count;         // 0x1a
     u32 unused1c; // 0x1c. Only itfMesChoiceReset zeroes it and itfMesMeasureCenteredChoiceRows stores the x of the widest row here, nothing reads it
     u32 widestRowWidth;        // 0x20
@@ -182,11 +182,11 @@ typedef struct ItfMes
     void (*callback)(void);    // 0x1e4
 } ItfMes;
 
-/* Slot of a manager entry: a loaded message and the copy shown through it. */
+/* Slot of a manager entry: a loaded message and a pointer alias of it (the same value is stored twice). */
 typedef struct ItfMesSlot
 {
     ItfMes* mes;       // 0x00
-    ItfMes* shown;     // 0x04
+    ItfMes* mesAlias;     // 0x04. Pointer alias of mes: both are cleared and the object is freed once; not a distinct shown copy and no visibility role
 } ItfMesSlot;
 
 /* Entry of the manager pool (0x40 entries of 0x34 bytes at 0x959ee0). */
@@ -213,7 +213,7 @@ typedef struct ItfMesManager
 {
     s32 windowCount;   // 0x00
     u32 frameBase;     // 0x04
-    u32 flushCount;    // 0x08
+    u32 drawTaskTicks;    // 0x08. Draw-task invocations: zeroed at init, incremented once per DrawMsgMng pass (empty passes included); not flushes, messages or necessarily video frames
     u16 flags;         // 0x0c bit 1: draw pending
     u8 pad_0e[0x02];
     FmGslContPool pool; // 0x10 the entries below are its records
@@ -362,7 +362,7 @@ s32 itfMesListLineCount(FrFontLineLayout* first, FrFontLineLayout* last);
 void itfMesListSetDepthBits(FrFontLineLayout* line, u32 color);
 void itfMesListSetAlpha(FrFontLineLayout* line, u32 alpha);
 s32 itfMesListWidth(FrFontLineLayout* line);
-void itfMesListEnableVisible(FrFontLineLayout* line);
+void itfMesFastForwardPlainRuns(FrFontLineLayout* line);
 void itfMesClearSlots(ItfMesAllocationSlots* slots);
 void itfMesUpdateChoice(ItfMes* object);
 void itfMesScrollWindow(ItfMes* object, s32 dy);

@@ -12,7 +12,7 @@ typedef enum OpRootMenuItem
     OPROOT_ITEM_LOAD_GAME       = 0, /* Cross -> BGM stop + fade, opRootStartLoadGame (the memory card window in load mode); named from the action (the row sprites were not read) */
     OPROOT_ITEM_NEW_GAME        = 1, /* Cross -> gmRootSetResult(0) + fade-out + mode 7; gm_root: result 0 = clndCreateNewGameTask / Aiges calendar with datSetScenarioIndex(0) */
     OPROOT_ITEM_CONFIG          = 2, /* Cross -> mode 15 opRootStartConfigMenu (h_campSystemCreateConfigMenuDrawTask) */
-    OPROOT_ITEM_RETURN_TO_TITLE = 3 /* medium: Cross -> the 2-item game list again (opMenuShowGameList + select 0, mode 0x11); the w5 README's u-title route calls it RETURN TO TITLE */
+    OPROOT_ITEM_RETURN_TO_GAME_SELECT = 3 /* Cross -> resets the selection and returns to the 2-item game list (opMenuShowGameList + select 0, mode 0x11 GAME_SELECT); named by its destination, not by sprite text (the w5 README's u-title route calls it RETURN TO TITLE) */
 } OpRootMenuItem;
 
 typedef enum OpRootFlags

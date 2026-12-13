@@ -76,7 +76,7 @@ typedef struct SflResultWork
     u32 unused10; // 0x10. Only brRewardStart stores 0, nothing reads it
     u32 pad_14;                       // 0x0014
     u32 expPercent;                     // 0x0018. Experience percentage of the battle reward: 100, times a Minor Arcana card's amount / 100
-    u32 nonPersonaIndices[8];           // 0x001c
+    u32 suitIndices[8];           // 0x001c. Entry indices of the SFL_CARD_SUIT cards only (a blank card is a distinct tag and is not collected here)
     u32 personaIndices[8];              // 0x003c
     SflResultEntry entries[8];          // 0x005c
     s32 entryCount;                     // 0x33dc
@@ -84,11 +84,11 @@ typedef struct SflResultWork
     u16 obtainedIds[8];                 // 0x33f0. Incoming personas the hero keeps (copied to the battle result)
     s32 dismissedCount;                 // 0x3400
     s32 obtainedCount;                  // 0x3404
-    s32 nonPersonaCursor;               // 0x3408
+    s32 suitCursor;               // 0x3408
     s32 personaCursor;                  // 0x340c
     s32 dismissedCursor;                // 0x3410. Index into dismissedIds while the messages run
     s32 obtainedCursor;                 // 0x3414. Index into obtainedIds while the messages run
-    s32 nonPersonaCount;                // 0x3418
+    s32 suitCount;                // 0x3418
     s32 personaCount;                   // 0x341c
     DatEquipment rewardEquipment[8];    // 0x3420. Equipment records granted by the reward script
     s32 rewardEquipmentCount;           // 0x34c0

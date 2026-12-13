@@ -48,7 +48,7 @@ typedef struct SflPselWork
 {
     u32 flags;                          // 0x0000
     s32 entryCount;                     // 0x0004
-    u32 totalPersonaCount;              // 0x0008
+    u32 stockCapacity;                  // 0x0008. Flag-based stock capacity (datPersonaGetHeroStockCapacity), separate from the current count (activeCount) and from entryCount; the capacity digits show it
     s32 visibleCount;                   // 0x000c
     SflPselEntry entries[20];           // 0x0010
     SflPselPanel panels[8];             // 0x0150
@@ -62,7 +62,7 @@ typedef struct SflPselWork
     SflPselSprite footer[2];            // 0x5540 (left, right)
     SflPselSprite countFrame;           // 0x5740
     SflPselSprite activeCountDigits[2]; // 0x5840
-    SflPselSprite totalCountDigits[2];  // 0x5a40
+    SflPselSprite stockCapacityDigits[2];  // 0x5a40
     f32 listAlpha;                      // 0x5c40
     s32 fadeFrame;                      // 0x5c44
     u32 fadeDir;                        // 0x5c48
@@ -88,7 +88,7 @@ typedef struct SflPselOverlayWork
 {
     u32 flags;                  // 0x000
     u32 mode;                   // 0x004
-    s32 frame;                  // 0x008. Frames since the panels opened
+    s32 frame;                  // 0x008. Frame (0..10) of the current open or close transition; both modes count up and reset it (sflPselOverlayUpdateAnim)
     u32 pad_0c;                // 0x00c
     RwIm2DVertex bg0[4];        // 0x010
     RwIm2DVertex bg1[4];        // 0x110

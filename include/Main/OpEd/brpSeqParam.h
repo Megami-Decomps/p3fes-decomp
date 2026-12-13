@@ -4,7 +4,7 @@
 #include "type.h"
 
 typedef struct BrpSeqParam {
-    u32 unitId;             /* 0x00 */
+    u32 suppressBirthReward;             /* 0x00. Bit 0 set blocks the birth reward (br_root.c passes 0, the fclCombine level-up scene 1); not a unit id */
     u16 personaId;          /* 0x04 */
     u16 pad_0x06;           /* 0x06 */
 } BrpSeqParam;

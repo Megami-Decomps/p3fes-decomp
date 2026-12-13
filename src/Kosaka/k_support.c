@@ -160,7 +160,7 @@ static inline s32 PeriodicReaperIs(s32 state)
     return (K_FldUnit_GetReaperCountdownStage(K_Field_Get()->reaperTask) == state) ? 1 : 0;
 }
 
-/* Lists the active party members that are down: the scan of the K_Encount_ListPartyBelow30PercentHp family that has no out-of-line copy.
+/* Lists the active party members that are down: the scan of the K_Encount_ListFollowersBelow30PercentHp family that has no out-of-line copy.
  * It is a helper with locals of its own: retail colours its counter before the slot search that precedes it, which
  * a local of K_Support_UpdateSupporterProcTask cannot be (those are numbered ahead of every expanded helper's). */
 static inline s32 PeriodicListDown(EncounterRecord* record)
@@ -238,21 +238,21 @@ void* K_Support_UpdateSupporterProcTask(KwlnTask* task)
             /* A check that compiles to nothing: only its slot search (with the assert) is left at 0x001d9bd8. */
             slot = PeriodicFindFreeSlot(work);
             slot = PeriodicFindFreeSlot(work);
-            if (K_Encount_ListPartyBelow30PercentHp(&work->records[slot]) != 0)
+            if (K_Encount_ListFollowersBelow30PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_30);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
-            if (K_Encount_ListPoisonedPartyAbove30PercentHp(&work->records[slot]) != 0)
+            if (K_Encount_ListPoisonedFollowersAtLeast30PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_BADSTATE);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
                 work->state = 3;
             }
             slot = PeriodicFindFreeSlot(work);
-            if (K_Encount_ListPartyBetween30And60PercentHp(&work->records[slot]) != 0)
+            if (K_Encount_ListFollowersFrom30ToUnder60PercentHp(&work->records[slot]) != 0)
             {
                 work->scriptTask[slot] = scrCreateTaskFromHeader(KWLN_PRIO_GAME_ROOT_BASE, gFldFukaScript, FLDSUPPORT_PROC_HP_UNDER_60);
                 scrSetUserData(work->scriptTask[slot], &work->records[slot]);
@@ -1037,13 +1037,13 @@ u32 K_Support_FieldHasPartyPanel(void)
     {
         result = 1;
     }
-    if ((majorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-        (majorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50))
+    if ((majorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+        (majorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50))
     {
         result = 1;
     }
@@ -1296,13 +1296,13 @@ u32 K_Support_GetIdleAnimId(s32 charId)
             (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
@@ -1518,13 +1518,13 @@ s32 K_Support_GetWalkAnimId(s32 charId)
             (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
@@ -1747,13 +1747,13 @@ s32 K_Support_GetRunAnimId(s32 charId)
             (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
@@ -1922,21 +1922,21 @@ s32 K_Support_GetFidgetAnimId(s32 charId)
             (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             /* Fields 41..47 are listed twice: retail tests them again at 0x001df914. */
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+            (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
             (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))

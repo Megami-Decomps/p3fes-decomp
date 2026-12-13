@@ -163,7 +163,7 @@ typedef struct FclResultNodeWork {
 /* Constructors and consumers of the shop node's owned contexts. */
 NmContext *fclShopCreateBuyListOrCheckNewRows(s32 shopMode, u32 flags);
 void fclShopMarkNewRows(NmContext *owner, NmContext *nmlist);
-u32 fclShopHasNewRows(NmContext *owner, NmContext *nmlist);
+u32 fclShopConsumeMatchesUntilNewRow(NmContext *owner, NmContext *nmlist);
 NmContext *fclShopCreateSellList(s32 mode);
 NmContext *fclShopCreateWeaponFusionBaseList(s32 menuId);
 NmContext *fclShopCreateFusionPersonaList(u16 title, FclShopItem *item);
@@ -209,7 +209,7 @@ typedef union FclShopSlotValue { /* tagged: kind */
     u32 word;
     struct FclShopSlotItem {
         u16 id;     /* 0x00 */
-        s16 category : 4;
+        s16 rankIndex : 4;  /* bits 24..27 of the packed item: the rank (name-column) index datGetItemName subscripts and datGetEquipmentRank is compared with; any rank substitutes 2. Item view only: the actual category is computed separately, and reward generation uses this nibble for RNG gating, not as a rolled rank */
         s16 effect : 8;
         s16 pad_bit12 : 4;
     } item;
@@ -299,33 +299,35 @@ typedef struct FclShopRangeTable {
     u32 count;              /* 0x04 */
 } FclShopRangeTable;
 
-/* Row of a table keyed by item slot (6 bytes). */
+/* Row of a table keyed by Persona ID (6 bytes; nine rows at 6ad190, including keys 146 and 169): the Fool branch retrieves its overrides by Persona ID. */
 typedef struct FclShopSlotRow {
-    u16 slot;           /* 0x00 */
+    u16 personaId;           /* 0x00 */
     u8 stat0;           /* 0x02 */
     u8 stat1;           /* 0x03 */
     u8 effect;          /* 0x04 */
     u8 pad_05;          /* 0x05 */
 } FclShopSlotRow;
 
-/* Skill-card tables read through small data, each a row pointer and a row count. */
-/* Skill a persona always teaches (4 bytes). */
-typedef struct FclShopPersonaSkill {
+/* Fusion-weapon tables read through small data, each a row pointer and a row count. */
+/* Weapon a Persona yields in the weapon fusion (4 bytes; sixteen rows at 6ad1d0, e.g. Persona 57 -> weapon 12 Balmung, 166 -> weapon 55 Lucifer's Blade; weaponId
+ * resolves through the weapon table 5dddc0 + 20 * id + 8). Not a skill. */
+typedef struct FclShopPersonaWeapon {
     u16 persona;        /* 0x00 */
-    u16 skill;          /* 0x02 */
-} FclShopPersonaSkill;
+    u16 weaponId;          /* 0x02 */
+} FclShopPersonaWeapon;
 
-/* Key a card item is listed under (4 bytes). */
+/* Key a fusion input weapon ID is mapped to, a Nihil key (4 bytes); `item` is the input weapon ID. */
 typedef struct FclShopItemKey {
     s16 item;           /* 0x00 */
     u16 key;            /* 0x02 */
 } FclShopItemKey;
 
-/* Skill a key teaches to a persona whose strongest stats overlap `affinity` (16 bytes). */
+/* Fusion weapon a key yields for a Persona whose strongest stats overlap `affinity` (16 bytes; 25 rows at 6ace30 whose weapon IDs match the 24 reverse mappings
+ * at 6acce0, one output repeated). */
 typedef struct FclShopKeyRule {
     u32 affinity;       /* 0x00. Bits of the stat mask fclShopGetPersonaStatMask builds */
     u16 key;            /* 0x04 */
-    u16 skill;          /* 0x06 */
+    u16 weaponId;          /* 0x06 */
     FclShopRangeTable ranges; /* 0x08 */
 } FclShopKeyRule;
 
@@ -350,7 +352,7 @@ typedef struct FclShopCalendar {
 } FclShopCalendar;
 
 int fclShopMiscBgManagerControlMaestro(FclShopBgManager* work, KwlnTask* maestro, s32 phase);
-u32 H_Maestro_IsAnimationFinished(KwlnTask *hmaestroTask);
+u32 H_Maestro_IsNotDrawingOrNearEnd(KwlnTask *hmaestroTask);
 
 u32 fclShopGetPendingDeliveryState(FclShopCalendar *calendar);
 u32 fclShopRequestRequirementMet(s16 requestId);
@@ -383,26 +385,28 @@ typedef struct FclShopWeightRow {
     u32 limit;      /* 0x04 */
 } FclShopWeightRow;
 
-/* Skill record referenced by a skill list row. */
+/* Alias view of a Persona row referenced by a row of the Persona picker list: the Persona ID halfword at 0x02 and the level byte at 0x04 (matching
+ * datPersonaTypes.h); the price of the real row is at 0x08. */
 typedef struct FclShopSkillInfo {
     u8 pad_00[2];       /* 0x00 */
-    u16 index;          /* 0x02. Skill table index */
-    u8 cost;            /* 0x04 */
+    u16 personaId;          /* 0x02. Skill table index */
+    u8 level;            /* 0x04 */
 } FclShopSkillInfo;
 
-/* Data of one row of the skill list. */
+/* Data of one row of the weapon fusion result list: the word at 0x18 is the item attribute word packed from the result item (its low byte selects the icon frame
+ * pair, frame 2 * low byte + row), the halfword at 0x1c is the result item ID (zero dims the candidate). */
 typedef struct FclShopSkillNode {
     u32 flags;                  /* 0x00. 0x10 dim, 0x40 current */
     u8 pad_04[0x10];            /* 0x04 */
     DatPersonaWork *persona;    /* 0x14 */
     union {
-        u32 elementBits;        /* 0x18. Written as a word by the persona list, read as a byte by the row draw */
+        u32 resultItemAttrs;        /* 0x18. Written as a word by the persona list, read as a byte by the row draw */
         struct {
-            u8 element;         /* 0x18 */
+            u8 resultIconIndex;         /* 0x18 */
             u8 pad_19[3];       /* 0x19 */
         };
     };
-    s16 amount;                 /* 0x1c */
+    s16 resultItemId;                 /* 0x1c */
 } FclShopSkillNode;
 
 struct FclShopBgLayer;
@@ -451,10 +455,10 @@ typedef struct FclShopIdTable24 {
     s16 id[24];
 } FclShopIdTable24;
 
-/* Data of one row of a skill picker list: flags and the skill record. */
+/* Data of one row of the Persona picker list: flags and the Persona record. */
 typedef struct FclShopSkillPickNode {
     u32 flags;                  /* 0x00 */
-    FclShopSkillInfo *info;     /* 0x04 */
+    FclShopSkillInfo *persona;     /* 0x04 */
 } FclShopSkillPickNode;
 
 /* View of the shared 0x58-byte shop list work area (nmCmdListCreate). Mask 1 in flags, set by

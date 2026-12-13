@@ -119,7 +119,7 @@ extern f32 gSflPanelGlowAngle;
 
 /* The base quad is scaled by the literal 1.0f: retail's first scale loop (0x0023DC44) keeps its test and increment and has no body,
  * because b210 folds a literal factor (and not a variable, a `const` or an inline argument). The secondary quad's real scale
- * is gSflPanelSecondaryScale. */
+ * is gFloat1p6. */
 #define SFL_PANEL_BASE_SCALE 1.0f
 
 /* measured: sflPanelUpdateQuads fnalign edit instructions 297 -> 157 with opt_loop_invariants (hoists the constants out of the quad
@@ -215,8 +215,8 @@ void sflPanelUpdateQuads(void)
         layout[3][1] = 64.0f;
         for (k = 0; k < 4; k++) {
             point = layout[k];
-            point[0] *= gSflPanelSecondaryScale;
-            point[1] *= gSflPanelSecondaryScale;
+            point[0] *= gFloat1p6;
+            point[1] *= gFloat1p6;
         }
         for (k = 0; k < 4; k++) {
             point = layout[k];
@@ -310,7 +310,7 @@ void sflPanelUpdateQuads(void)
         center[1] = 182.0f;
         if (panel->frame < 7) {
             t = (f32)panel->frame / 7.0f;
-            ramp = 1.0f + gSflPanelGlowPulse * (1.0f - t);
+            ramp = 1.0f + gFloat0p4 * (1.0f - t);
         } else {
             ramp = 1.0f;
         }
@@ -359,10 +359,10 @@ void sflPanelUpdateQuads(void)
             glowScale = 1.0f;
         } else if (panel->frame < 0xF) {
             t = (f32)(panel->frame - 7) / 8.0f;
-            glowScale = 1.0f + gSflPanelGlowPulse * (1.0f - t);
+            glowScale = 1.0f + gFloat0p4 * (1.0f - t);
         } else if (panel->frame < 0x1A) {
             t = (f32)(panel->frame - 0xF) / 11.0f;
-            glowScale = 1.0f + gSflPanelGlowPulse * t;
+            glowScale = 1.0f + gFloat0p4 * t;
         } else {
             glowScale = 1.0f;
         }

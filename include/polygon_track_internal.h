@@ -9,9 +9,9 @@
 typedef struct EffTrackRecord {
     u16 segments;
     u8 pad2[2];
-    u32 drawStart;
+    u32 particleUpdateStartTick;
     s32 colors[4]; /* +0x08: ribbon colour inputs */
-    f32 width;
+    f32 particleScaleTenths;
 } EffTrackRecord;
 
 /* The ribbon set of a track: the camera origin, the ribbon strips and their head caps (two multipart

@@ -35,7 +35,7 @@ typedef struct {
   u32 _pad_dc;
   u32 menuArg;
   u8 _pad_e4[0x860];
-  u32 resourceHandles[7];
+  u32 panelHandles[7];
 } EvtMenuState;
 
 u32 FUN_001005b0(f32 scale, KwlnTask* parent, RwV2d position, EvtMenuIconDesc* desc, u32 color);
@@ -638,11 +638,11 @@ s32 evtMenuNodeOffsetPage(s32 column, s32 row, EvtEventWork* menu)
         /* Compare the child count relative to one full page. */
         childCount -= 20;
         if (childCount >= 0) {
-            menu->cursor = childCount + 1;
-            menu->scroll = 19;
+            menu->childListTop = childCount + 1;
+            menu->childCursorRow = 19;
         } else {
-            menu->cursor = 0;
-            menu->scroll = childCount + 20;
+            menu->childListTop = 0;
+            menu->childCursorRow = childCount + 20;
         }
         return -1;
     } else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) {
@@ -651,8 +651,8 @@ s32 evtMenuNodeOffsetPage(s32 column, s32 row, EvtEventWork* menu)
         } else {
             menu->childCursor158 = 1;
         }
-        menu->cursor = 0;
-        menu->scroll = 0;
+        menu->childListTop = 0;
+        menu->childCursorRow = 0;
         return -1;
     }
     return -((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CIRCLE) != 0);
@@ -713,7 +713,7 @@ void evtMenuMotionChangeDrawRow(s32 column, s32 row, s32 page, EvtEventWork* wor
     model = work->motionResource->mdl;
     memset(&edited.value, 0, 4);
     edited.value = work->value16c;
-    if (work->editedPage == page)
+    if (work->motionCursorRow == page)
     {
         style = 4;
     }
@@ -861,16 +861,16 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
         return 0;
     }
     if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_UP) {
-        if (menu->editedPage == 0) {
-            menu->editedPage = 0xb;
+        if (menu->motionCursorRow == 0) {
+            menu->motionCursorRow = 0xb;
         } else {
-            menu->editedPage--;
+            menu->motionCursorRow--;
         }
     } else if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_DOWN) {
-        if (menu->editedPage == EVT_MOTION_ROW_SECOND_SPEED) {
-            menu->editedPage = 0;
+        if (menu->motionCursorRow == EVT_MOTION_ROW_SECOND_SPEED) {
+            menu->motionCursorRow = 0;
         } else {
-            menu->editedPage++;
+            menu->motionCursorRow++;
         }
     }
     edited.value = menu->value16c;
@@ -882,7 +882,7 @@ s32 evtMenuMotionChangePage(s32 column, s32 row, EvtEventWork* menu)
     if (type == 1) {
         edited.bytes[0] = 0;
     }
-    switch (menu->editedPage) {
+    switch (menu->motionCursorRow) {
     case 0:
         if (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_RIGHT) {
             if (type > 0) {
@@ -2464,8 +2464,8 @@ void evtMenuResourcePickDrawRow(s32 column, s32 row, u32 index, EvtEventWork* me
 
 /* Resource picker: lists the scene resources of type menu->listResType (row 0 = "-------" none, then "RESID  %d" for
  * each) with the cursor at menu->listTop + cursorRow, previewing the highlighted one (colour flash on models of type
- * 10 / effects of type 11, a position marker otherwise); Cross confirms, Circle cancels; restores the preview colour
- * on leave.
+ * 10 / effects of type 11, a position marker otherwise); Cross confirms, Circle cancels. On leave it restores the preview colour of a type-10 model (when its handle at
+ * +0x860 is set) and clears that handle; the type-11 colour is restored separately when the pick changes to none or another effect.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */
 // FUN_00374AF0
@@ -3923,7 +3923,7 @@ void evtMenuChildListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
         entry = entry->next;
       }
     }
-    if (index == menu->cursor + menu->scroll) {
+    if (index == menu->childListTop + menu->childCursorRow) {
       state = menu->state;
       if (state == 5) {
         style = 4;
@@ -3954,12 +3954,13 @@ void evtMenuChildListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* menu)
 #pragma push
 #pragma opt_lifetimes on
 /* Lists the selected node's children (the keyed frames), one row per child plus a "----- NEW FRAME -----" row, 17
- * rows visible: Up/Down scroll (menu->cursor / scroll), Left/Right move over the columns of the row
- * (menu->childCursor158), Cross opens the edit page of that column (1), Square deletes (-2), Select / Start copy /
- * paste a child (Triangle + Select / Start: the whole node), Up on the first row / Down on the last go to the node
- * offset page (-4), Circle leaves.
- * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
- * (Circle: the page is popped). */
+ * rows visible: Up/Down scroll (the list top first, the cursor row second), Left/Right move over the columns of the row
+ * (menu->childCursor158), Cross opens the edit page of that column (1), Square without Triangle deletes (-2), Select / Start without Triangle copy / paste the
+ * selected child (a control-camera child pastes its duration, payload and area only; UNIT / PACK_UNIT children use the child templates elsewhere), with Triangle held
+ * Select copies and Start pastes the whole node's template, Up on the first row / Down on the last go to the node offset page (-4) only for node kinds with offset
+ * parts (gEvtNodeOffsetParts), Circle leaves.
+ * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs), -1 (Circle, or a kind without label rows: the
+ * page is popped), -2 (Square: delete) or -4 (offset page). */
 // FUN_003798F0
 s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
 {
@@ -3980,7 +3981,7 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
             return -1;
         }
 
-        evtMenuDrawList(column, row, 40, 18, menu->cursor, node->childCount + 1, menu,
+        evtMenuDrawList(column, row, 40, 18, menu->childListTop, node->childCount + 1, menu,
                     evtMenuChildListDrawTitle, evtMenuChildListDrawRow);
         if (menu->state != EVT_MENU_PAGE_CHILD_LIST) {
             return 0;
@@ -3994,7 +3995,7 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
         if (gEvtNodeOffsetParts[node->kind].count != 0) {
             buttons = gPads[HPAD_PORT_1].btn.justPressed;
             if (buttons & HPAD_BTN_UP) {
-                if (menu->cursor + menu->scroll == 0) {
+                if (menu->childListTop + menu->childCursorRow == 0) {
                     return -4;
                 }
             } else if (buttons & HPAD_BTN_DOWN) {
@@ -4002,13 +4003,13 @@ s32 evtMenuChildListPage(s32 column, s32 row, EvtEventWork* menu)
                 for (child = node->childHead; child != NULL; child = child->next) {
                     index++;
                 }
-                if (index == menu->cursor + menu->scroll) {
+                if (index == menu->childListTop + menu->childCursorRow) {
                     return -4;
                 }
             }
         }
 
-        evtMenuMoveListCursor(&menu->cursor, &menu->scroll, totalRows, visibleRows, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
+        evtMenuMoveListCursor(&menu->childListTop, &menu->childCursorRow, totalRows, visibleRows, 0, HPAD_BTN_DOWN, HPAD_BTN_UP);
         evtMenuMoveListCursor(NULL, &menu->childCursor158, labelCount, labelCount, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
 
         buttons = gPads[HPAD_PORT_1].btn.justPressed;
@@ -4087,14 +4088,14 @@ void evtMenuNodeListDrawRow(s32 column, s32 row, s32 index, EvtEventWork* work)
         for (i = 0; i < index; i++) {
             node = node->next;
         }
-        if (index == work->nodeListTop + work->nodePageTop) {
+        if (index == work->nodeListTop + work->nodeCursorRow) {
             s32 nameRow;
             s32 nameIndex;
             if (work->state == EVT_MENU_PAGE_NODE_LIST) {
                 style = 4;
                 work->childCursor158 = 0;
-                work->scroll = 0;
-                work->cursor = 0;
+                work->childCursorRow = 0;
+                work->childListTop = 0;
                 work->node = node;
             }
             else {
@@ -4184,7 +4185,7 @@ s32 evtMenuNodeListPage(s32 column, s32 row, EvtEventWork* menu)
     if (nodeCount < visibleRows) {
         visibleRows = nodeCount;
     }
-    evtMenuMoveListCursor(&menu->nodeListTop, &menu->nodePageTop, nodeCount, visibleRows, 0,
+    evtMenuMoveListCursor(&menu->nodeListTop, &menu->nodeCursorRow, nodeCount, visibleRows, 0,
                 HPAD_BTN_DOWN, HPAD_BTN_UP);
     evtMenuMoveListCursor(NULL, NULL, 1, 1, 0, HPAD_BTN_RIGHT, HPAD_BTN_LEFT);
     buttons = gPads[HPAD_PORT_1].btn.justPressed;
@@ -4974,7 +4975,7 @@ void evtMenuRotChangeDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu)
       if (child->payload.angle.footstepEnable != 0) {
         depth = evtMenuLayerDepth(menu->layer);
         evtMenuDrawText((column + 0xc) * 0xc, y, depth, style, "TRUE ch%d %d %d",
-                        child->payload.angle.footstepStream,child->payload.angle.footstepPeriod,
+                        child->payload.angle.footstepCueSlotMinusOne,child->payload.angle.footstepPeriod,
                         child->payload.angle.footstepDelay);
       }
       else {
@@ -5248,7 +5249,7 @@ void evtMenuDirectMoveDrawRow(s32 column, s32 row, u32 index, EvtEventWork* menu
             if (child->payload.h00364b10.footstepEnable == 0) {
                 sprintf(footstepText, sMovementString, sMovementFalse);
             } else {
-                sprintf(footstepText, "%s ch%d %d %d", sMovementTrue, child->payload.h00364b10.footstepStream,
+                sprintf(footstepText, "%s ch%d %d %d", sMovementTrue, child->payload.h00364b10.footstepCueSlotMinusOne,
                         child->payload.h00364b10.footstepPeriod, child->payload.h00364b10.footstepDelay);
             }
             depth = evtMenuLayerDepth(menu->layer);
@@ -8962,9 +8963,9 @@ void evtMenuCreatePanels(EvtEventWork* work)
   desc.color.rgba.g = 0x40;
 
   for (i = 0; i < 7; i = i + 1) {
-    work->slots.resourceHandles[i] =
-        FUN_001005b0(2.0f,work->slots.parentWindow,desc.position,&desc,desc.color.word);
-    resource = (u32 *)H_Cursor_GetShouldDraw(work->slots.resourceHandles[i]);
+    work->slots.panelHandles[i] =
+        FUN_001005b0(2.0f,work->slots.viewerTask,desc.position,&desc,desc.color.word);
+    resource = (u32 *)H_Cursor_GetShouldDrawPtr(work->slots.panelHandles[i]);
     *resource = 0;
   }
   return;
@@ -8991,9 +8992,9 @@ void evtMenuPlacePanel(EvtEventWork* work, s32 x, s32 y, s32 width, u32 height, 
   index = work->slots.slotCount;
   work->slots.slotCount = index + 1;
 
-  handle = work->slots.resourceHandles[index];
+  handle = work->slots.panelHandles[index];
   if (handle != 0) {
-    slot = (u32 *)H_Cursor_GetShouldDraw(handle);
+    slot = (u32 *)H_Cursor_GetShouldDrawPtr(handle);
     *slot = 1;
 
     if (work->menuId != EVT_MENU_PAGE_SPRITE) {
@@ -9034,9 +9035,9 @@ void evtMenuHidePanels(EvtEventWork* menu)
 
     menu->slots.slotCount = 0;
     for (i = 0; i < 7; i++) {
-        handle = &menu->slots.resourceHandles[i];
+        handle = &menu->slots.panelHandles[i];
         if (*handle != 0) {
-            slot = (u32*)H_Cursor_GetShouldDraw(*handle);
+            slot = (u32*)H_Cursor_GetShouldDrawPtr(*handle);
             *slot = 0;
         }
     }
@@ -9130,7 +9131,7 @@ KwlnTask* evtMenuOpenLightWindow(EvtEventWork* menu)
     int* intField;
     float unused;
     float value;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_LIGHT_BOX_X, EVT_EDIT_LIGHT_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_LIGHT_BOX_X, EVT_EDIT_LIGHT_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 8);
     sdkLboxSetRequest(window, 1);
     value = menu->fields.f[0];
@@ -9174,7 +9175,7 @@ KwlnTask* evtMenuOpenFieldNoWindow(EvtEventWork* menu)
     u32 value;
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 4);
     sdkLboxSetRequest(window, 1);
     value = menu->fields.i[0];
@@ -9202,7 +9203,7 @@ KwlnTask* evtMenuOpenPcControlWindow(EvtEventWork* menu)
     int value;
     int* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     value = menu->sceneInfo.pcControl;
@@ -9224,7 +9225,7 @@ KwlnTask* evtMenuOpenEffectCreateWindow(EvtEventWork* menu)
     u32 value;
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 6;
@@ -9251,7 +9252,7 @@ KwlnTask* evtMenuOpenEffectMoveWindow(EvtEventWork* menu)
     u32 value;
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 2);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 7;
@@ -9278,7 +9279,7 @@ void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget)
 KwlnTask* evtMenuOpenMovePosWindow(EvtEventWork* menu, const RwV3d* position, const RwV3d* target)
 {
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
     sdkLboxAddDescriptors(window, gEvtMovePosWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 8;
@@ -9302,7 +9303,7 @@ KwlnTask* evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, co
 {
     KwlnTask* window;
 
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_MOVE_BOX_X, EVT_EDIT_MOVE_BOX_Y);
     sdkLboxAddDescriptors(window, gEvtKubiRotWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xc;
@@ -9316,7 +9317,7 @@ KwlnTask* evtMenuOpenKubiRotWindow(EvtEventWork* menu, const RwV3d* position, co
 KwlnTask* evtMenuOpenCameraMoveWindow(EvtEventWork* menu)
 {
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
     sdkLboxAddDescriptors(window, gEvtCameraMoveWindowDescriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 9;
@@ -9364,7 +9365,7 @@ KwlnTask* evtMenuOpenUnitPickWindow(EvtEventWork* menu, u16 selectedId, u32 valu
     Resrc* res;
     s32 i;
 
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CAMERA_BOX_X, EVT_EDIT_CAMERA_BOX_Y);
     sResPickWindow = window;
     sdkLboxAddDescriptors(window, gEvtUnitPickWindowDescriptors, 2);
     sdkLboxSetRequest(window, 1);
@@ -9412,7 +9413,7 @@ KwlnTask* evtMenuOpenUseCounterWindow(EvtEventWork* menu)
     s32 value;
     int* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_FIELD_BOX_X, EVT_EDIT_FIELD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xb;
@@ -9436,7 +9437,7 @@ KwlnTask* evtMenuOpenPadActWindow(EvtEventWork* menu, u32 value0, u32 value1, u3
     };
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 4);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xd;
@@ -9462,7 +9463,7 @@ KwlnTask* evtMenuOpenUnitAlphaWindow(EvtEventWork* menu, u32 value0, u32 value1,
     };
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xe;
@@ -9486,7 +9487,7 @@ KwlnTask* evtMenuOpenEffectAlphaWindow(EvtEventWork* menu, u32 value0, u32 value
     };
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 3);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0xf;
@@ -9509,7 +9510,7 @@ KwlnTask* evtMenuOpenUnitScaleWindow(EvtEventWork* menu, int value0, f32 value1)
     };
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 2);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0x10;
@@ -9529,7 +9530,7 @@ KwlnTask* evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0)
     };
     u32* field;
     KwlnTask* window;
-    window = sdkLboxCreate(menu->slots.parentWindow, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
+    window = sdkLboxCreate(menu->slots.viewerTask, EVT_EDIT_CHILD_BOX_X, EVT_EDIT_CHILD_BOX_Y);
     sdkLboxAddDescriptors(window, descriptors, 1);
     sdkLboxSetRequest(window, 1);
     menu->value16c = 0x11;
@@ -9540,7 +9541,7 @@ KwlnTask* evtMenuOpenSpuFileWindow(EvtEventWork* menu, u32 value0)
 
 
 // FUN_00386AA0
-void evtMenuClearSlots(void)
+void evtResetNonWorkPoolByteCounts(void)
 {
     s32 slotIndex;
     s32* slots;

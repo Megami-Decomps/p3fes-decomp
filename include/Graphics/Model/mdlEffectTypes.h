@@ -24,7 +24,7 @@ typedef struct MdlEffectResourceEntry {
 typedef struct MdlEffectTrackResource {
     u8 *image;
     u8 *entries;
-    s32 trackCount;
+    s32 trackSlotCapacity;
     s32 streamCount;
     s32 references;
     struct RwTexture **streams;
@@ -39,7 +39,7 @@ typedef struct MdlEffectTrackFrame {
 } MdlEffectTrackFrame;
 typedef struct RwTexture RwTexture;
 typedef struct MdlEffectTrackOutput {
-    f32 left, top, right, bottom, value;
+    f32 centerOffsetX, centerOffsetY, halfWidth, halfHeight, value;
     RwTexture *texture;
     f32 u0, v0, u1, v1;
     s16 mode;
@@ -51,7 +51,7 @@ typedef struct MdlEffectTrackOutput {
 typedef struct MdlEffectTrack {
     u32 pad_0000;
     u32 frame;
-    s32 active; /* Frame-delay countdown in the resource playback path. */
+    s32 frameDelayRemaining; /* Frame-delay countdown in the resource playback path. */
     const MdlEffectResourceEntry *resource;
     union { u8 *payload; const MdlEffectTrackFrame *frames; };
 } MdlEffectTrack;
@@ -120,7 +120,7 @@ typedef struct MdlEffectDelayedObject {
     u8 *parameters; /* +0x34 */
 } MdlEffectDelayedObject;
 
-/* Callback object whose word at offset four is written by FUN_00329490. */
+/* Callback object whose word at offset four is written by ParticleSetPackedColor. */
 typedef struct MdlCallbackObject {
     u8 pad0[4];
     u32 packedColor;
@@ -141,7 +141,7 @@ typedef struct MdlEffectDistortSource {
 /* Dark-overlay effect: age at +0x28 and the parameter block at +0x38. */
 typedef struct MdlEffectDarkParameters {
     s32 style;     /* +0x00 */
-    u8 enabled;    /* +0x04 */
+    u8 restoreUnitHomePoses;    /* +0x04 */
 } MdlEffectDarkParameters;
 typedef struct MdlEffectDarkEffect {
     u8 pad0[0x28];

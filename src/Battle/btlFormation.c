@@ -63,7 +63,7 @@ typedef struct BtlFormationWork {
   BtlFormationList* list;
   u32 flags;               // 0x08. The `flags` argument of the creator (btlFormationCreateWork): see BtlFormationWorkFlag
   u32 counter;             // 0x0c. Frames the packet has stepped
-  s32 sentinel;            // 0x10. Packed colour (-1 opaque white); a zero alpha byte hides the effect
+  s32 packedColor;            // 0x10. Packed colour (-1 opaque white); a zero alpha byte hides the effect
   u8 random;
   u8 padding15[3];
   BtlUnit* source;
@@ -180,8 +180,8 @@ typedef u16 undefined2;
 typedef u64 undefined8;
 typedef void undefined;
 #define CONCAT44(hi, lo) ((((u64)(hi)) << 32) | (u32)(lo))
-void btlFormationInitTurnPacket(void* workData);
-void btlFormationDestroyTurnPacket(void* packetWork);
+void btlFormationInitPlacePersonaPacket(void* workData);
+void btlFormationDestroyPlacePersonaPacket(void* packetWork);
 extern BtlFormationEntry gBtlFormationEntries[];
 
 /* The formation row of an entry index; the index is unsigned wherever it comes from (the s16 selection is converted at the call). */
@@ -488,7 +488,7 @@ s16 btlFormationSelectEnemyEntry(void)
         ((vals[2] == 2 && ((1 < vals[1] || (2 < vals[0])))))) {
         sprintf(buf,"FORM:%X[L:%d M:%d S:%d]\n",gBtl->startInfo.enmUnits->encountId,vals[2]
                      ,vals[1],vals[0]);
-        K_Abort(buf,"btlFormation.c",0x16e);
+        K_AbortStub(buf,"btlFormation.c",0x16e);
     }
     return btlFormationFindEntryIndexInline(vals);
 }
@@ -538,7 +538,7 @@ void btlFormationPlaceUnits(void)
         if (((3 < vals[2]) || ((vals[2] == 3 && ((0 < vals[1] || (0 < vals[0])))))) ||
             ((vals[2] == 2 && ((1 < vals[1] || (2 < vals[0])))))) {
             sprintf(buf, "FORM:%X[L:%d M:%d S:%d]\n", gBtl->startInfo.enmUnits->encountId, vals[2], vals[1], vals[0]);
-            K_Abort(buf, "btlFormation.c", 0x16e);
+            K_AbortStub(buf, "btlFormation.c", 0x16e);
         }
         entryIndex = btlFormationFindEntryIndex(vals);
     }
@@ -617,7 +617,7 @@ void btlFormationPlaceUnits(void)
         btlUnitSetRot(looker, &rotation);
     }
     gBtl->formSelected = entryIndex;
-    gBtl->formResult = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
+    gBtl->aliveEnemyCountAtPlacement = btlTargetCountUnitsWithoutBadStatus(UNIT_GENUS_MASK_EC, UNIT_BADSTATUS_DEAD);
 }
 #pragma pop
 
@@ -773,7 +773,7 @@ BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 di
 typedef struct BtlFormationStepWork
 {
     BtlAction* action;   // 0x00
-    u32 moveActor;       // 0x04
+    u32 adjustSingleTargetActorSpacing;       // 0x04
     u32 rotateTargets;   // 0x08
 } BtlFormationStepWork;
 
@@ -845,7 +845,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                 unit = action->unit;
                 targetUnit = action->target.targetedActions[0]->unit;
                 persona = unit->personaUnit;
-                if (btlBossUnitsSameGenus(unit, targetUnit) != 0)
+                if (btlBossIsDistinctSameGenusNonEnemyPair(unit, targetUnit) != 0)
                 {
                     gBtl->flags |= BTL_FLAG_RESET_PENDING;
                     gBtl->pendingResetFlags |= (BTL_RESET_FORMATION | BTL_RESET_CAMERA | BTL_RESET_CROSSFADE);
@@ -882,7 +882,7 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     btlUnitStopRotating(targetUnit);
                     btlUnitDisableLookAt(targetUnit);
                 }
-                if (work->moveActor == 1)
+                if (work->adjustSingleTargetActorSpacing == 1)
                 {
                     direction.x = unitCenter.x - facingCenter.x;
                     direction.z = unitCenter.z - facingCenter.z;
@@ -893,12 +893,12 @@ u32 btlFormationUpdateStepPacket(void* workData)
                     if (persona != NULL)
                     {
                         // Retail reads shouldMove unassigned (002b8200) when the actor has no persona.
-                        shouldMove = btlCommandIsMovement(persona, specificId, 1);
-                        category = (s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1);
+                        shouldMove = btlSkillAllowsPersonaApproach(persona, specificId, 1);
+                        category = (s16)btlSkillGetPersonaAnimAndPlacementKind(persona, unit, specificId, 1);
                         initialGap = distance - unit->sphereRadius * unit->scale;
                         if (shouldMove == 0)
                         {
-                            switch ((s16)btlCommandGetPlacementCategory(persona, unit, specificId, 1))
+                            switch ((s16)btlSkillGetPersonaAnimAndPlacementKind(persona, unit, specificId, 1))
                             {
                                 case 0:
                                 case 2:
@@ -1153,13 +1153,13 @@ BtlPacket* btlFormationCreateStepPacket(BtlAction* action, u32 moveActor, u32 ro
     packet->updateFunc = btlFormationUpdateStepPacket;
     work = packet->workData;
     work->action = action;
-    work->moveActor = moveActor;
+    work->adjustSingleTargetActorSpacing = moveActor;
     work->rotateTargets = rotateTargets;
     return packet;
 }
 
 // FUN_002B8970
-void btlFormationInitTurnPacket(void* workData)
+void btlFormationInitPlacePersonaPacket(void* workData)
 {
     u8 * context = workData;
     ((BtlUnit *)*(u8 **)context)->packetCount = ((BtlUnit *)*(u8 **)context)->packetCount + 1;
@@ -1168,16 +1168,16 @@ void btlFormationInitTurnPacket(void* workData)
 typedef struct BtlFormationPlacementWork
 {
     BtlUnit* actor;           // 0x00
-    BtlAction* targetAction;  // 0x04
-    BtlAction* partnerAction; // 0x08
-    u16 action;               // 0x0c
+    BtlAction* casterAction;  // 0x04
+    BtlAction* firstTargetAction; // 0x08
+    u16 skillId;               // 0x0c
 } BtlFormationPlacementWork;
 
-/* measured: btlFormationPlaceStep MATCH (nd 0) only with opt_propagation off; with it on it is MISMATCH nd 268. */
+/* measured: btlFormationUpdatePlacePersonaPacket MATCH (nd 0) only with opt_propagation off; with it on it is MISMATCH nd 268. */
 #pragma opt_propagation off
 // Per-step placement callback: places the actor and returns 1 once placed.
 // FUN_002b8990
-u32 btlFormationPlaceStep(void* workData)
+u32 btlFormationUpdatePlacePersonaPacket(void* workData)
 {
     BtlFormationPlacementWork* placement = workData;
     BtlFormationPlacementWork* work;
@@ -1196,14 +1196,14 @@ u32 btlFormationPlaceStep(void* workData)
 
     work = placement;
     actor = work->actor;
-    unit = work->targetAction->unit;
-    actionBits = work->action;
-    paired = work->partnerAction != NULL;
+    unit = work->casterAction->unit;
+    actionBits = work->skillId;
+    paired = work->firstTargetAction != NULL;
     mode = (s16)actionBits;
-    category = (s16)btlCommandGetPlacementCategory(actor, unit, mode, paired);
-    if (btlCommandIsMovement(actor, mode, paired) == 0)
+    category = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, mode, paired);
+    if (btlSkillAllowsPersonaApproach(actor, mode, paired) == 0)
     {
-        kind = (s16)btlCommandGetPlacementCategory(actor, unit, mode, paired);
+        kind = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, mode, paired);
         switch (kind)
         {
         case 0:
@@ -1220,7 +1220,7 @@ u32 btlFormationPlaceStep(void* workData)
     }
     else
     {
-        btlUnitComputePlacement(actor, unit, work->partnerAction->unit, category, &frame.position, &frame.rotation, 2);
+        btlUnitComputePlacement(actor, unit, work->firstTargetAction->unit, category, &frame.position, &frame.rotation, 2);
         btlUnitSetRot(actor, &frame.rotation);
         btlUnitSetPos(actor, &frame.position);
     }
@@ -1230,26 +1230,26 @@ u32 btlFormationPlaceStep(void* workData)
 
 
 // FUN_002B8B50
-void btlFormationDestroyTurnPacket(void* packetWork)
+void btlFormationDestroyPlacePersonaPacket(void* packetWork)
 {
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->packetCount + -1;
 }
 
 // FUN_002b8b70
-BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, BtlAction* targetAction, BtlAction* partnerAction, u16 action)
+BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, BtlAction* targetAction, BtlAction* partnerAction, u16 action)
 {
     BtlFormationPlacementWork* work;
     BtlPacket* packet;
 
-    packet = btlPacketCreate(BTLFORMATION_PACKET_TURN, 0x10);
-    packet->initFunc = btlFormationInitTurnPacket;
-    packet->updateFunc = btlFormationPlaceStep;
-    packet->destroyFunc = btlFormationDestroyTurnPacket;
+    packet = btlPacketCreate(BTLFORMATION_PACKET_PLACE_PERSONA, 0x10);
+    packet->initFunc = btlFormationInitPlacePersonaPacket;
+    packet->updateFunc = btlFormationUpdatePlacePersonaPacket;
+    packet->destroyFunc = btlFormationDestroyPlacePersonaPacket;
     work = packet->workData;
     work->actor = actor;
-    work->targetAction = targetAction;
-    work->partnerAction = partnerAction;
-    work->action = action;
+    work->casterAction = targetAction;
+    work->firstTargetAction = partnerAction;
+    work->skillId = action;
     return packet;
 }
 
@@ -1476,7 +1476,7 @@ void btlFormationUnloadState(BtlFormationState* state)
 }
 
 // FUN_002B9300
-void btlFormationCopyDefault(BtlFormationState* state)
+void btlFormationRetainState(BtlFormationState* state)
 {
     state->counter++;
     if (((state->flags & BTLFORMATION_STATE_FLAG_CACHED) != 0) && (state->counter == 2)) {
@@ -1535,7 +1535,7 @@ u32 btlFormationCreateWork(BtlFormationState* state,u16 listIndex,BtlUnit* sourc
   work->list = &state->lists[listIndex];
   work->count = work->list->count;
   work->items = (struct MdlEffectRoot**)(work + 1);
-  work->sentinel = -1;
+  work->packedColor = -1;
   work->source = source;
   work->target = target;
   work->flags = flags;
@@ -1550,7 +1550,7 @@ u32 btlFormationCreateWork(BtlFormationState* state,u16 listIndex,BtlUnit* sourc
 /* W322 probe: btlFormationGetEntryRotation with opt_common_subs off improved normalized_diff 389 -> 372 (object 680/688). */
 // FUN_002b94f0
 
-void btlFormationResetState(BtlFormationWork *work)
+void btlFormationDestroyWork(BtlFormationWork *work)
 {
   s32 count;
   u16 index;
@@ -1636,7 +1636,7 @@ u32 btlFormationGetFlags(BtlFormationDescriptor* record)
 
 
 // FUN_002B96E0
-void btlFormationSetSlot(BtlFormationState* formation, void* resource)
+void btlFormationSetSourceResource(BtlFormationState* formation, void* resource)
 {
     formation->value = resource;
 }
@@ -2002,7 +2002,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
         break;
     case BTLFORMATION_PLACE_HELPER_SLOT_1:
         if (unit->flags2 & BTLUNIT_FLAG2_UPDATE) {
-            if (mdlGetHelperMatrix(unit->mdl, params->jointIndex, &matrix) != 0) {
+            if (mdlGetHelperMatrix(unit->mdl, params->helperIdOrRadius, &matrix) != 0) {
                 rows[0].lane[0] = matrix.right.x;
                 rows[0].lane[1] = matrix.right.y;
                 rows[0].lane[2] = matrix.right.z;
@@ -2033,7 +2033,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
         if (unit->flags2 & BTLUNIT_FLAG2_UPDATE) {
             if (unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl != NULL) {
                 if (mdlGetHelperMatrix(unit->mdl->attachedWpns[params->type == BTLFORMATION_PLACE_WEAPON_HELPER_1_SLOT_8].wpnMdl,
-                                  params->jointIndex, &matrix) != 0) {
+                                  params->helperIdOrRadius, &matrix) != 0) {
                     rows[0].lane[0] = matrix.right.x;
                     rows[0].lane[1] = matrix.right.y;
                     rows[0].lane[2] = matrix.right.z;
@@ -2510,7 +2510,7 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 
 
 
-/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppActionId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 
 
 
@@ -2764,7 +2764,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
     EffectVuVector direction;
 
     source = work->source;
-    color = work->sentinel;
+    color = work->packedColor;
     flags = work->flags;
     if (!(flags & BTLFORMATION_WORK_SKIP_UPDATE) && (color & 0xff000000)) {
         counter = work->counter;
@@ -2814,7 +2814,7 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     *effect = mdlEffectCloneWithNodes(entry->resource.effect);
                     created = 1;
                 }
-                fadeMode = work->list->fadeMode;
+                fadeMode = work->list->unitScaleMode;
                 if (fadeMode != 0 && source != NULL) {
                     switch (entry->params.type) {
                     case BTLFORMATION_PLACE_AROUND_UNIT:
@@ -2956,7 +2956,7 @@ BtlPacket* btlFormationCreateNamedPacket(BtlFormationState* formation, const cha
   FormationLoadWork *work;
 
   packet = btlPacketCreate(BTLEFFECT_PACKET_NAMED, strlen(path) + sizeof(FormationLoadWork));
-  packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
+  packet->flags &= ~BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE;
   packet->initFunc = btlFormationInitNamedPacket;
   packet->updateFunc = btlFormationUpdateNamedPacket;
   work = packet->workData;
@@ -2972,7 +2972,7 @@ void btlFormationInitPacket(void* workData)
 {
     BtlFormationEffectWork* work = workData;
   work->elapsed = 0;
-  btlFormationCopyDefault(work->formation);
+  btlFormationRetainState(work->formation);
   work->source->packetCount = work->source->packetCount + 1;
   work->target->packetCount = work->target->packetCount + 1;
   switch ((s16)work->side) {
@@ -3096,7 +3096,7 @@ void btlFormationInitSelfEffectPacket(void* workData)
 {
     BtlFormationHoldWork* work = workData;
   work->elapsed = 0;
-  btlFormationCopyDefault(work->formation);
+  btlFormationRetainState(work->formation);
   work->unit->packetCount = work->unit->packetCount + 1;
   work->effect = btlEffectAllocEntry(work->unit->effectPool);
   return;
@@ -3128,7 +3128,7 @@ u32 btlFormationUpdateSelfEffectPacket(void* workData)
     }
     if (((work->duration != 0 && (s32)work->elapsed >= work->duration * 2 - 13) ||
          (work->waitUID != 0 &&
-          ((waitResult = btlPacketFindWaitingByUid(work->waitUID, 0x3fffffffffffffff)) == 0))) ||
+          ((waitResult = btlPacketFindWaitTargetByUid(work->waitUID, 0x3fffffffffffffff)) == 0))) ||
         (timeout != 0 && (s32)work->elapsed >= timeout)) {
       if ((work->flags & 0x2000) != 0) {
         work->effect->fadeStep = 4;

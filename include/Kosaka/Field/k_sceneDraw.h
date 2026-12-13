@@ -39,7 +39,7 @@ RwMatrix* K_Scene_GetCameraResMatrix(void);
 f32 K_Scene_GetCameraResFov(void);
 void K_CameraLookAtBasis(RwCamera* camera, const RwV3d* position, const RwV3d* target, const RwV3d* referenceUp);
 KwlnTask* K_SceneDraw_CreateKskListBoxTask(KwlnTask* parent, u32 x, u32 y, u32 mode);
-void* K_SceneDraw_ShowDebugText(s32 value, s32 unused, s32 line, const char* file);
+void* K_SceneDraw_DebugTextReturnNull(s32 value, s32 unused, s32 number, const char* message);
 void K_Scene_SetDefaultFieldLight(void);
 void sdkLboxSetRequest(KwlnTask* task, u32 request);
 RwMatrix* K_Scene_GetNpcDirLightMat(void);

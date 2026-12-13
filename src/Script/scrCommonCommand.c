@@ -279,8 +279,11 @@ u32 scrCommand_SCR_KILL()
     return true;
 }
 
+/* Script command: waits until the process whose task handle is parameter 0 is ABSENT, whatever the cause (scrTraceCode.c yields without popping or
+ * advancing while this returns false). The mnemonic is the upstream map's, not a retail identifier: it is not a synchronous kill (that is
+ * scrCommand_SCR_KILL above) and not an exit-code query. */
 // FUN_0035b400
-u32 scrCommand_SCR_KILL_SYNC()
+u32 scrCommand_SCR_WAIT_EXIT()
 {
     KwlnTask* task;
 

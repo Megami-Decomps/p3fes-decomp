@@ -120,7 +120,7 @@ u32 MT_Scene_StopResAnimsById(u16 resId);
 
 // Note: MT_SceneFunc_LoadIconEffects keeps an absolute table base in retail.
 
-u32 MT_Scene_SetResActive(Resrc* res,int enabled);
+u32 MT_Scene_SetResVisible(Resrc* res,int enabled);
 void MT_Scene_UpdateRes(Resrc* res);
 u32 MT_Scene_GetFloorMaterial(const RwV3d* position);
 u32 MT_Scene_SetModelIcon(Resrc* res, u32 iconIndex);
@@ -136,7 +136,7 @@ extern void MT_Scene_GetAngleDelta(float *from, float *to, float *deltaOut);
 void MT_Scene_GetDirectionYaw(const float *direction,float *angles);
 void MT_Scene_SampleCurve(ScenePathSample* path, float t, float* out);
 float MT_Scene_EvalEasing(u32 easeMode,float length,float elapsed);
-float MT_Scene_GetCurveSegmentLength(float t0,float t1,float *cx,float *cy,
+float MT_Scene_GetCurveChordLength(float t0,float t1,float *cx,float *cy,
                   float *cz,float *start,float *end);
 float MT_Scene_GetCurveLength(ResrcPathBlock* path);
 float MT_Scene_SamplePath(ResrcPathBlock *path,float elapsedDistance,float totalDistance,float *position,float *rotation);
@@ -503,16 +503,16 @@ u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFra
 }
 
 #pragma pop
-/* measured: MT_Scene_SetResMotionSlot nd 29 -> 0 with an early missing-resource exit
+/* measured: MT_Scene_SetNpcMotionSequence nd 29 -> 0 with an early missing-resource exit
  * and lifetimes enabled, which keeps the second lookup result in v0 until tested. */
 #pragma push
 #pragma opt_lifetimes on
-/* Event / script helper: for an NPC resource id applies the motion given by its parameters at once (looping when
- * `motion` is -1) and otherwise also queues a following motion (MT_Scene_QueueResMotion) that starts when the first
- * one ends. */
+/* Event / script helper for an NPC resource: starts animation `animId` (cross-faded over `blendFrames`) in slot 0 at once. With
+ * nextAnimId == -1 that first animation loops; otherwise it plays once and `nextAnimId` (blend `nextBlendFrames`) is queued
+ * (MT_Scene_QueueResMotion) to loop when the first one ends. */
 // FUN_003B93C0
-void MT_Scene_SetResMotionSlot(u32 resId, short slot, short animId, short motion,
-                               short loop)
+void MT_Scene_SetNpcMotionSequence(u32 resId, short animId, short blendFrames, short nextAnimId,
+                               short nextBlendFrames)
 {
     Resrc* res;
     u16 id;
@@ -520,7 +520,7 @@ void MT_Scene_SetResMotionSlot(u32 resId, short slot, short animId, short motion
 
     id = (u16)RESRC_MAKE_TYPEID((u16)resId, RESRC_TYPE_MODELNPC);
 
-    motionId = motion;
+    motionId = nextAnimId;
     if (motionId == -1)
     {
         res = MT_Scene_GetRes(id);
@@ -528,26 +528,28 @@ void MT_Scene_SetResMotionSlot(u32 resId, short slot, short animId, short motion
         {
             return;
         }
-        MT_Scene_ChangeResMotion(res, 0, slot, animId, 1, 0, 1.0f);
+        MT_Scene_ChangeResMotion(res, 0, animId, blendFrames, 1, 0, 1.0f);
         return;
     }
 
     res = MT_Scene_GetRes(id);
     if (res != NULL)
     {
-        MT_Scene_ChangeResMotion(res, 0, slot, animId, 0, 0, 1.0f);
+        MT_Scene_ChangeResMotion(res, 0, animId, blendFrames, 0, 0, 1.0f);
     }
 
     res = MT_Scene_GetRes(id);
     if (res != NULL)
     {
-        MT_Scene_QueueResMotion(res, 0, motionId, loop, 1, 0, 1.0f);
+        MT_Scene_QueueResMotion(res, 0, motionId, nextBlendFrames, 1, 0, 1.0f);
     }
 }
 #pragma pop
 
+/* Sets (enabled == 1) or clears RESRC_FLAG_VISIBLE, the draw-pass gate of k_sceneDraw.c; independent of the pause bit 8. Returns 0 for a NULL
+ * resource (it does not report the previous state). */
 // FUN_003B9500
-u32 MT_Scene_SetResActive(Resrc* res, int enabled)
+u32 MT_Scene_SetResVisible(Resrc* res, int enabled)
 {
     u32 result;
 
@@ -570,10 +572,11 @@ u32 MT_Scene_SetResActive(Resrc* res, int enabled)
     return result;
 }
 
+/* Resolves the resource by type id, then MT_Scene_SetResVisible; 0 when it does not exist. */
 // FUN_003b9550
 
 
-u32 MT_Scene_SetResActiveById(u16 resTypeId,int enabled)
+u32 MT_Scene_SetResVisibleById(u16 resTypeId,int enabled)
 
 
 
@@ -583,7 +586,7 @@ u32 MT_Scene_SetResActiveById(u16 resTypeId,int enabled)
   res = MT_Scene_GetRes(resTypeId);
 
   if (res != 0) {
-    return (MT_Scene_SetResActive)(res,enabled);
+    return (MT_Scene_SetResVisible)(res,enabled);
   }
 
   return 0;
@@ -634,10 +637,10 @@ static inline void sceneUpdateFootstep(Resrc* res)
 {
     s32 terrain = MT_Scene_GetFloorMaterial(&res->position);
     ResrcFootsteps* foot = &res->footsteps;
-    s16 stream = foot->stream;
+    s16 cueSlot = foot->cueSlot;
     s16 sound = foot->sequence + terrain * 4;
 
-    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, stream, 1, sound);
+    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, cueSlot, 1, sound);
     foot->sequence++;
     if (foot->sequence >= 4) {
         foot->sequence = 0;
@@ -659,7 +662,7 @@ void MT_Scene_UpdateRes(Resrc* res)
         frames = res->skipFrames;
         res->flags &= ~RESRC_FLAG_SKIP;
         res->skipFrames = 0;
-    } else if (!(res->flags & RESRC_FLAG_DIRTY)) {
+    } else if (!(res->flags & RESRC_FLAG_PAUSED)) {
         frames = 1;
     }
     if (frames < 0) {
@@ -746,7 +749,7 @@ void MT_Scene_UpdateRes(Resrc* res)
                 res->moveElapsed.distance += res->moveSpeed;
             }
             MT_Scene_ApplyResTransform(res, &res->position, NULL, NULL);
-            if (!(res->flags & RESRC_FLAG_DIRTY)) {
+            if (!(res->flags & RESRC_FLAG_PAUSED)) {
                 res->rotation = rotation;
                 MT_Scene_ApplyResTransform(res, NULL, &res->rotation, NULL);
             }
@@ -1251,9 +1254,10 @@ u32 MT_Scene_SetResRenderTexShadowModeById(u16 resTypeId,int enable)
 
   return 0;
 }
-/* Sets up the periodic footstep sounds of a moving or rotating resource. */
+/* Sets up the periodic footstep sounds of a moving or rotating resource; `cueSlot` is the cue slot MT_Scene_UpdateRes sends to H_Snd_PlaySeCue
+ * for every step (the event-side nodes encode it as footstepCueSlotMinusOne + 1). */
 // FUN_003BB1D0
-u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 stream, u16 period, u16 delay)
+u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 cueSlot, u16 period, u16 delay)
 {
     Resrc* res;
     ResrcFootsteps* footsteps;
@@ -1271,7 +1275,7 @@ u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 stream, u16 period, u16 dela
         memset(footsteps, 0, 10);
         footsteps->mode = mode;
         footsteps->sequence = 0;
-        footsteps->stream = stream;
+        footsteps->cueSlot = cueSlot;
         footsteps->period = period;
         footsteps->delay = delay;
         result = 1;
@@ -1720,7 +1724,7 @@ float MT_Scene_EvalEasing(u32 easeMode, float length, float elapsed)
 /* Write the two XYZ samples at t0 and t1 and return their straight-line distance in path units, not the arc length
  * between them. */
 // FUN_003BBFD0
-float MT_Scene_GetCurveSegmentLength(float t0, float t1, float* cx, float* cy,
+float MT_Scene_GetCurveChordLength(float t0, float t1, float* cx, float* cy,
                                      float* cz, float* start, float* end)
 {
   RwV3d delta;
@@ -1777,7 +1781,7 @@ float MT_Scene_GetCurveLength(ResrcPathBlock* path)
       float t0 = (float)step;
       t0 *= gSceneCurveStep;
       segmentLength = segmentLength +
-          MT_Scene_GetCurveSegmentLength(t0,
+          MT_Scene_GetCurveChordLength(t0,
                                          (float)(step + 1) * gSceneCurveStep,
                                          cx, cy, cz, start, end);
     }
@@ -1838,7 +1842,7 @@ float MT_Scene_SamplePath(ResrcPathBlock *path, float elapsedDistance, float tot
       y[controlIndex] = path->points[pointIndex + controlIndex].y;
       z[controlIndex] = path->points[pointIndex + controlIndex].z;
     }
-    MT_Scene_EvalCubicBezier(gBtlUnitArcScaleLimit, x, y, z, &ax0, &ay0, &az0);
+    MT_Scene_EvalCubicBezier(gFloat0p99, x, y, z, &ax0, &ay0, &az0);
     MT_Scene_EvalCubicBezier(1.0f, x, y, z, &ax1, &ay1, &az1);
     endDelta.x = ax1 - ax0;
     endDelta.y = ay1 - ay0;

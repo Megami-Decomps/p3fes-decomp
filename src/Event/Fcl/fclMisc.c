@@ -99,7 +99,7 @@ void h_campStatusDrawPersonaCard(CampVec2 position, f32 depth, const CampStatPre
                   DatPersonaWork *persona, s32 fade);
 void h_campStatusDrawPersonaCardNoValues(CampVec2 position, f32 depth, CampStatPreview* unused,
                   DatPersonaWork *persona, s32 fade);
-void h_campStatusDrawPersonaCardSkills(CampVec2 position, f32 alpha, const CampStatPreview *preview,
+void h_campStatusDrawPersonaCardTotalStats(CampVec2 position, f32 alpha, const CampStatPreview *preview,
                   DatPersonaWork *persona, s32 fade);
 void h_campPersonaDispCtlDraw(KwlnTask *task);
 extern f32 sinf(f32 angle);
@@ -123,13 +123,15 @@ void h_campPersonaDispCtlSetPersona(KwlnTask *task, u32 personaId, u32 tint);
 #ifndef CONCAT44
 #define CONCAT44(hi,lo) ((((u64)(hi)) << 32) | (u32)(lo))
 #endif
-extern void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant);
+extern void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 bustFileGroup, s16 variant);
 extern void H_Chrdsp_SetDrawMiddleLayer(s16 slot, u32 enable);
 extern void H_Chrdsp_SetDrawTopLayer(s16 slot, u32 enable);
 extern char sBankNoFmt[]; /* BankNo:%d\n */
 
 extern RtQuat sPsModelLightRotationInitializer;
-static const RwV3d sFclMiscAssistAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
+/* Yaw axis (0, 1, 0) passed with record.angle to rotate the Persona model matrix before translation and camera composition: static float data, not assist text, and distinct from the
+ * lighting quaternion sPsModelLightRotationInitializer. */
+static const RwV3d sPsModelYawAxis = { 0.0f, 1.0f, 0.0f }; // 006a4250
 static const RwV3d sFclMiscUnitScale = { 1.0f, 1.0f, 1.0f }; // 006a4260
 /* Two assist handles of the facility menu (the second is the one fclMiscShowMessage drives). */
 extern KwlnTask* h_campPersonaCreateDispCtlDrawTask(KwlnTask* parent, u32 priority, f32 depth, u32 personaId, u32 tint);
@@ -561,8 +563,8 @@ void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 fram
     sprite->alphaLoss = 0xff - alpha;
     sprite->xScale = (u16)(4096.0f * scaleX);
     sprite->yScale = (u16)(4096.0f * scaleY);
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
   }
 }
 // FUN_003C91B0
@@ -965,8 +967,9 @@ void psStatusSetFadeOutFrames(KwlnTask* task, s16 frames)
         work->fadeOutFrames = 1;
     }
 }
+/* Stores the literal 15 as the slide duration (SLUS 3c9fc0-c4) although fclShop.c passes 8, 8: both extra arguments are ignored and kept for the ABI. */
 // FUN_003C9FB0
-void psStatusSetSlideFrames(KwlnTask* task, s32 unusedA, s32 unusedB)
+void psStatusSetSlideTo15Frames(KwlnTask* task, s32 unusedA, s32 unusedB)
 {
     FclMiscScreenWork* work;
 
@@ -1187,8 +1190,8 @@ u32 psStatusDrawSprite(int x, int y, float depth, u32 color, u32 frame, s16 pivo
   sprite->angle = angle;
   sprite->xScale = (u16)(4096.0f * scaleX);
   sprite->yScale = (u16)(4096.0f * scaleY);
-  campD8SetSprite(sprite, 1);
-  campD8SubmitSprite(sprite);
+  campD8DrawSpriteNode(sprite, 1);
+  campD8FreeSpriteNode(sprite);
   return 0;
 }
 static inline void fclMiscClearStatusOrigin(CampVec2 *origin)
@@ -1533,7 +1536,7 @@ void psStatusDrawLowAntique(void)
 void psStatusDrawHighAntique(FclMiscScreenWork *work)
 {
     fclMiscDrawScreenFrame(work);
-    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCardSkills);
+    fclMiscDrawStatusBody(work, h_campStatusDrawPersonaCardTotalStats);
     fclMiscDrawStatusDecorations(work);
     if (work->labelMode == 1) {
         fclMiscDrawStatusKindLabels(work);
@@ -1921,7 +1924,7 @@ s32 psModelRender(FclMiscEffectWork *work)
     cameraOffset = kwlnGetMainCamera()->viewOffset;
     directionalMatrix = ((RwFrame *)kwlnGetDirectionalLight()->object.object.parent)->modelling;
     quat = sPsModelLightRotationInitializer;
-    axis = sFclMiscAssistAxis;
+    axis = sPsModelYawAxis;
     {
         RwV3d offset = {0};
         RwV3d scale = sFclMiscUnitScale;
@@ -1938,8 +1941,8 @@ s32 psModelRender(FclMiscEffectWork *work)
         kwlnGetDirectionalLight();
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetSecondaryLight());
         datPsModelGetRecord(work->placementGroup, work->personaId, &record);
-        viewOffset.x = (f32)record.viewWidth / 640.0f;
-        viewOffset.y = (f32)record.viewHeight / 448.0f;
+        viewOffset.x = (f32)record.viewOffsetX / 640.0f;
+        viewOffset.y = (f32)record.viewOffsetY / 448.0f;
         offset.x = (f32)(work->offset[0] + record.offset[0]);
         offset.y = (f32)(work->offset[1] + record.offset[1]);
         offset.z = (f32)(work->offset[2] + record.offset[2]);

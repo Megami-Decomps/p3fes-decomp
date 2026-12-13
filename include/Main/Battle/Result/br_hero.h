@@ -29,7 +29,7 @@ typedef struct BrHeroWork {
     s32 maxSp;                   /* 0x1630 */
     s32 condition;               /* 0x1634 */
     u8 pad_1638[0xc];
-    u32 experience;              /* 0x1644 */
+    u32 displayExpToNextLevel;              /* 0x1644. Experience still needed for the next level (next threshold minus current, 0 at the maximum), capped at 99999 and drawn as five digits; not total XP or the current award */
     u8 pad_1648[8];
     BrHeroQuad levelDigits[2];   /* 0x1650 */
     BrHeroQuad hpDigits[3];      /* 0x1850 */

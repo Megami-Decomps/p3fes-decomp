@@ -27,13 +27,14 @@ typedef enum FldPartySpread {
 } FldPartySpread;
 
 typedef enum FldPartyCombat {
-    FLD_PARTY_SEEK_COMBAT = 0,  /* Y_Misc_FollowerSeesFoe engages anything in sight when combatOrder is 0 */
-    FLD_PARTY_AVOID_COMBAT = 1  /* the sight test additionally requires K_Encount_FindTaskOfUnit(other) */
+    FLD_PARTY_SEEK_COMBAT = 0,  /* Y_Misc_CanEngageNearestVisibleFoe accepts the nearest clear-ray candidate in sight when combatOrder is 0 */
+    FLD_PARTY_AVOID_COMBAT = 1  /* the sight test additionally requires K_Encount_FindTaskOfUnit(other) for the candidate */
 } FldPartyCombat;
 
-/* The follower's mode (the byte at 0x01 of the follower's YUnitWork, `mode`): Y_Misc_UpdateNpcThinkProcTask switches on it, Y_Misc_SetFollowerMode (set mode)
- * writes it and resets the sub-states, Y_Misc_GetThinkModeBySlot reads it (6 for an inactive row). The same byte of an *enemy's* think work means something else
- * (3 pursuit, 4 wander, 5 engage, 6 none: the enemy modes of y_stparts.c), which the shared field name `mode` covers for both structs. Medium (w4-yaj, reviewed); the field renamed in r2-field. */
+/* The follower's mode (the byte at 0x01 of the follower's YUnitWork, `followerModeOrEnemyIndex`): Y_Misc_UpdateNpcThinkProcTask switches on it, Y_Misc_SetFollowerMode (set mode)
+ * writes it and resets the sub-states, Y_Misc_GetThinkModeBySlot reads it (6 for an inactive row). An *enemy's* think work uses the same byte as the index into its array
+ * (y_stparts.c) and keeps its think mode in the byte at 0x02 (`enemyMode`: 3 pursuit, 4 wander, 5 engage, 6 none: the enemy modes of y_stparts.c); the shared macro
+ * spelling of the field is therefore named for both meanings. Medium (w4-yaj, reviewed); renamed in s16-field. */
 typedef enum YFollowerMode {
     Y_FOLLOWER_MODE_INIT = 0,        /* positions the follower on the hero's cell and picks mode 1 or 2 from gYFollowersDispersed */
     Y_FOLLOWER_MODE_FOLLOW = 1,      /* Y_Misc_UpdateFollowerFollowMode; set by Y_Misc_GatherFollowers */
@@ -58,7 +59,7 @@ typedef enum YFollowerReportProc {
     Y_REPORT_PROC_PARTY_TALK = 9    /* party_<name>: the member's talk procedure */
 } YFollowerReportProc;
 
-/* The index of a healing skill in the follower heal table (Y_Misc_ChooseFollowerHealSkill's heal[6] and its bestSkillIndex): a dense index in the
+/* The index of a healing skill in the follower heal table (Y_Misc_TryCastFollowerHeals's heal[6] and its bestSkillIndex): a dense index in the
  * order Dia, Diarama, Diarahan, Media, Mediarama, Mediarahan, not a SKILL_* id. 3..5 heal every other member. */
 typedef enum YFollowerHealSkill {
     Y_HEAL_SKILL_DIA = 0,
@@ -112,7 +113,7 @@ void smapCellToWorld(YVec3f *output, u32 column, u32 row);
  * by their inline payloads. The manager embeds its 0x10-byte list at +4. */
 typedef struct NmlistNode {
     union {
-        s32 owner;              /* 0x00 key searched by nmListFindNodeById */
+        s32 id;              /* 0x00 the node's ID: the key nmListFindNodeById compares (the creator supplies the pool and the ID separately; nmlist.c stores the ID or the node's own address). Signed storage and the kind / index byte overlay are kept */
         struct {
             u8 kind;            /* 0x00 resource kind when the key is a FclCmbEffItem id */
             u8 index;           /* 0x01 */
@@ -138,7 +139,7 @@ typedef struct NmlistManager {
     NmlistList list;            /* 0x04 */
     s32 (*onInsert)();          /* 0x14 */
     s32 (*onRemove)();          /* 0x18 */
-    s32 (*onUpdate)();          /* 0x1c */
+    s32 (*onCheck)();          /* 0x1c the NmContext check slot: the list update calls it and a nonzero result requests removal (not a generic update; the destroy callback at 0x18 is called separately) */
     u32 size;                   /* 0x20 */
     void *data;                 /* 0x24 payload that follows the manager */
 } NmlistManager;
@@ -208,7 +209,7 @@ typedef struct YPathPoint {
  * two task types, so two structs from one field list (WORD08 is that word). */
 #define Y_UNIT_WORK_FIELDS(WORD08) \
     s8 state;                   /* 0x0000 */ \
-    s8 mode;                    /* 0x0001 */ \
+    s8 followerModeOrEnemyIndex;                    /* 0x0001 follower think mode (YFollowerMode); in an enemy's task the enemy's array index (the enemy mode is the byte at 0x0002) */ \
     u8 enemyMode;               /* 0x0002 enemy think task mode (the party task keeps `mode` at 0x0001) */ \
     u8 pad_0003;                /* 0x0003 */ \
     union { \
@@ -653,11 +654,11 @@ typedef struct YTimerWork {
     MaestroBlobNode* handle;     /* 0x00 sprite set handle */
     s8 state;                   /* 0x04 */
     s8 startRequested;          /* 0x05 1 once Y_StParts_RequestTimeLimitStart asked the clock to start: it moves the task from state 2 (waiting) to the grow-in (3) and then the draw / countdown (4) */
-    s16 pulseFrame;             /* 0x06 */
+    s16 growFrameCounter;             /* 0x06 frames counted in the GROW state only (reset at the start, capped at ten): an auxiliary count, transitionFrame at 0x44 controls the scale */
     u8 pad_08[2];
-    s16 spriteVariant;          /* 0x0a */
+    s16 clockAlphaCutoff;          /* 0x0a halfword copied to the clock sprite's byte at 0x18, the alpha amount subtracted (h_maestro.h, h_cutin.c): only zero writes are observed, so no evidence of a variant selection; the digit frames are selected separately */
     u8 pad_0c[0x36];
-    s8 pulseIndex;              /* 0x42 digit cell being pulsed, 0..8 */
+    s8 pulseIndex;              /* 0x42 index 0..8 into gYTimerPulseCells (nine cells, frames 1..9 at y = 142); not a digit index (the four digit sprites select digit + 10) */
     s8 pulsePhase;              /* 0x43 frames since the last pulse step, drives the sine fade */
     s16 transitionFrame;        /* 0x44 */
     u8 pad_46[2];
@@ -867,7 +868,7 @@ typedef struct YUnitCtlWork {
     char chaseTimer;            /* 0x08 */
     u8 pad_09[3];
     KwlnTask *battleTask;       /* 0x0c encounter task started for this unit */
-    KwlnTask *ctlTask;          /* 0x10 */
+    KwlnTask *reaperSeTask;          /* 0x10 the Reaper's death se task (K_FldFrame_CreateDeathSeTask), created only for the Reaper; its running sound is toggled by y_stparts.c. Not a mover or collision controller */
     KwlnTask *waitTask;         /* 0x14 Wait task of the pursuit step (Y_StParts_CreateWaitTask in Y_StParts_UpdateEnePursuitMode), tested with kwlnTaskExists */
     char targetPc;          /* 0x18 Party slot the enemy follows (index into gFldUnitsPc, set by the detectors and Y_StParts_UpdateEnePursuitMode; saved as FldUnitSavedState.targetPc) */
     u8 pad_19[3];

@@ -7,7 +7,7 @@
 typedef struct EvtCutinSlot
 {
     s32 state;    // 0x00
-    u32 active;   // 0x04
+    u32 startRequested;   // 0x04. Sticky start request (koma_Manager view): set to 1 together with a handle, left alone when the state and handle are reset; the start is gated on state 2. Not playing or visible
     s32 resource; // 0x08
 } EvtCutinSlot;
 

@@ -292,7 +292,8 @@ NmNode* nmListFindNodeByKey(NmContext* ctx, NmList* list, s32 key)
     }
     return NULL;
 }
-/* Moves the list's cursor one node forward (wraps once from the tail to the head); returns the new cursor node or NULL. */
+/* Moves the list's cursor one node forward and returns it, or NULL. At the tail it wraps to the head only while NM_LIST_WALKING is clear; every successful
+ * step (not only a wrap) sets WALKING, so a held direction cannot wrap until nmListResetCursorWalk clears it. */
 // FUN_003C4C80
 NmNode* nmListStepCursorForward(NmContext* ctx, NmList* list)
 {
@@ -321,7 +322,7 @@ NmNode* nmListStepCursorForward(NmContext* ctx, NmList* list)
     }
     return result;
 }
-/* Moves the list's cursor one node back (wraps once from the head to the tail). */
+/* Moves the list's cursor one node back and returns it, or NULL. At the head it wraps to the tail only while NM_LIST_WALKING is clear; every successful step sets WALKING. */
 // FUN_003C4D20
 NmNode* nmListStepCursorBackward(NmContext* ctx, NmList* list)
 {

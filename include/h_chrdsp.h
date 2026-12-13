@@ -22,7 +22,7 @@ typedef struct HChrdspWork
     s16 unused0002;                  // 0x002
     s16 characterId;                 // 0x004
     s16 pad_0006;                  // 0x006
-    s16 layer;                       // 0x008: HCHRDP_LAYER_* the bustup is shown in
+    s16 bustFileGroup;               // 0x008. Copy of the H_Chrdsp_RequestBust argument: the hex file-name group selector of the TMX and archive paths; not reread for drawing
     s16 variant;                     // 0x00a
     RwV2d position;                  // 0x00c
     void* resources[3];              // 0x014
@@ -30,8 +30,8 @@ typedef struct HChrdspWork
     RwRGBA color;                    // 0x520
     f32 zOffset;                     // 0x524
     HCdvd* archive;                  // 0x528
-    f32 layerWidth;                  // 0x52c
-    f32 layerHeight;                 // 0x530
+    f32 layerScaleX;                 // 0x52c. Multiplier (1.0 after a request) of the base half extent; the 512 x 64 overlays reuse it: a scale factor, not a size in pixels
+    f32 layerScaleY;                 // 0x530. Same for Y (the same value gives two different heights for the base and the overlays)
     u8 pad_0534[0x14];            // 0x534
     void* asyncRequest;              // 0x548
     s32 resourceIndex;               // 0x54c

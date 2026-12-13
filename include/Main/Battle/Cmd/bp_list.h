@@ -13,12 +13,13 @@ typedef enum BpListSoundSlot
     BPLIST_SOUND_PAGE_UP = 7
 } BpListSoundSlot;
 
+/* One navigation sound, passed to H_Snd_PlaySeCue: bank, cue slot (index into the sound cue table), set number and sequence number (the cursor and page cues use sequence 0 or 5). */
 typedef struct BpListSound
 {
     u8 bank;
-    u8 cue;
-    u8 variant;
-    u8 pan;
+    u8 cueSlot;
+    u8 setNumber;
+    u8 sequenceNumber;
 } BpListSound;
 
 /* Cursor state and the sound requests for its eight navigation operations. */

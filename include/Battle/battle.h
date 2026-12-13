@@ -23,7 +23,7 @@
 #define BTL_FLAG_COMBO_ATTACKS 0x4000000
 #define BTL_FLAG_UNK40      (1 << 6)  // 0x40
 #define BTL_FLAG_UNK8000    (1 << 15) // 0x8000
-#define BTL_FLAG_MULTIENEMY (1 << 16) // 0x10000. More than one enemy in the battle
+#define BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED (1 << 16) // 0x10000. Permission for the idle party movement (set by default when the battle starts, cleared by btlVoice for encounter 0x1a1): it gates the idle countdown (BtlAction.idleMoveDelay) and the idle move/rotate packets, which still skip non-PC and other ineligible actors. A permission, not a count or guarantee of several enemies
 #define BTL_FLAG_EXIT       (1 << 27) // 0x8000000
 
 // Battle.flags (not flags2); used by the battle state, light and boss-scene updates.
@@ -45,7 +45,7 @@ typedef enum
 #define BTL_FLAG2_LIST_MENU_OPEN (1 << 25) // 0x2000000. A list menu (skill / item / persona) is open: btlEffect's menu records draw and take input while it is set
 #define BTL_FLAG2_LOOSE_EFFECT_FILES 0x4000000
 
-// Battle.pendingResetFlags: resets btlActionFlushPendingResets turns into one packet each at the start of the next action state.
+// Battle.pendingResetFlags: resets btlActionFlushPendingResets turns into packets at the start of the next action state: each bit gives one packet, except the idle bit, which gives zero or more (one per eligible unit).
 typedef enum
 {
     BTL_RESET_UNIT_IDLE = 0x1,     // btlUnitCreateReturnToIdleAnimPacket for every live unit
@@ -88,7 +88,7 @@ typedef enum
 typedef enum
 {
     BTL_END_NONE = 0,
-    BTL_END_WON = 1,     // No enemy is alive
+    BTL_END_WON = 1,     // The win condition is met after the loss and escape checks: the boss defeat condition, or no living enemy (EC) (a boss victory can leave non-boss ECs alive)
     BTL_END_LOST = 2,    // Zero seconds before the unit scan, hero dead, or no live PC with deadCount nonzero. btlCanReviveOnDefeat separately rejects zero seconds.
     BTL_END_ESCAPED = 3, // The party escaped: the battle ends without rewards
 } BtlEndMode;
@@ -182,16 +182,16 @@ typedef union BtlBossSlot /* tagged: startInfo */
     s32 state;
     u16 count;
     s16 shortValue;
-    BtlUnit* unit; // Slot 1 in the boss voice scenes: the unit they follow
-    struct BtlFormationState* formation; // Slots 0-2 of the Elizabeth/Margaret encounters: the boss formations (btlBossGetSkillFormationSlots copies all three out)
+    BtlUnit* unit; // Slots 0-2 are written by the 1A6 scene (btlVoice) and the Takaya/Jin, Elizabeth and Metis scenes follow units through them; slot 1 is the unit most voice scenes follow
+    struct BtlFormationState* formation; // Slots 0-2 of the Takaya/Jin (btlBoss allocates them), Elizabeth and Metis encounters: the boss formations (btlBossGetSkillFormationSlots copies all three out)
 } BtlBossSlot;
 
-// 8 bytes. Slots 0 and 1 of Battle.preloadSlots hold a sound-bank record request (the names fit those two; slot 2 is reused, see there)
+// 8 bytes. Slots 0 and 1 of Battle.supportRecordSlots hold a sound-bank record request (the names fit those two; slot 2 is reused, see there)
 typedef struct BtlPreloadSlot
 {
     u32 id;     // 0x00. Record index in the sound bank's entry table (btlSoundUpdateRecordRequest)
-    s16 slot;   // 0x04. Effect id the record was requested for (btlSoundRequestRecord compares it with its effectId)
-    s16 delayFrames; // 0x06. Delay frames, used by preloadSlots[2] only: btlSoundRequestRecord sets 2 or 0, btlSoundUpdateRecordRequest counts it down
+    s16 eventIdOrEnemyCount;   // 0x04. Slots 0/1: the support event id the record was requested for (btlSoundRequestRecord compares it with its event id); slot 2: count of non-dead enemies of the command idle selector
+    s16 delayFrames; // 0x06. Delay frames, used by supportRecordSlots[2] only: btlSoundRequestRecord sets 2 or 0, btlSoundUpdateRecordRequest counts it down
 } BtlPreloadSlot;
 
 // 4 bytes. Elapsed/limit pair of one of the three timer slots
@@ -206,7 +206,7 @@ typedef struct BtlSoundSlot
 {
     s16 soundId; // 0x00
     s16 param;   // 0x02
-    s8 age;      // 0x04. Frames since the request was queued, -1 when idle
+    s8 age;      // 0x04. Updates since this (sound, param) pair was cached: per-slot duplicate suppression, not queued work or playback time. Reset only when a changed cue is issued; the pair expires after three updates (all three values back to -1); repeated identical requests do not refresh it
     u8 pad_0005;   // 0x05
 } BtlSoundSlot;
 
@@ -214,7 +214,7 @@ typedef struct BtlSoundSlot
 typedef struct BtlSoundState
 {
     u16 nextHitCueSlot;             // 0x00. Next bank-2 cue slot for an ordinary hit (5..8). Resets to 5 and wraps at 9.
-    s8 age;               // 0x02. Frames since the last request, -1 when idle
+    s8 hitCueAge;               // 0x02. Frames since the last request, -1 when idle
     u8 pad_0003;            // 0x03
     BtlSoundSlot slot[16]; // 0x04
 } BtlSoundState;
@@ -244,48 +244,48 @@ typedef struct BtlBossScript
     BtlBossCameraKey cameraKeysParty[4][2]; // 0x04. Per party member (BtlUnit::unk_9f0), two variants
     BtlBossCameraKey cameraKeysA[2]; // 0x1a4
     BtlBossCameraKey cameraKeysB[2]; // 0x20c
-    BtlBossVoicePose voicePosesUnmarked[2]; // 0x274. Look-at poses when no unit carries the marked status
-    BtlBossVoicePose voicePosesMarked[2]; // 0x2a4. The same when one does
-    BtlBossVoicePose voicePosesUnit2[2]; // 0x2d4. Look-at poses picked by the voice variant
-    BtlBossVoicePose voicePosesUnit1[2]; // 0x304
-    BtlBossVoicePose voicePosesOther[2]; // 0x334. Every other unit
+    BtlBossVoicePose commandPosesNoEnemyDown[2]; // 0x274. COMMAND look-at poses when no in-battle enemy with a datUnit is DOWN
+    BtlBossVoicePose commandPosesEnemyDown[2]; // 0x2a4. The same when one is DOWN (the scan covers every enemy, not only the actor)
+    BtlBossVoicePose voicePosesEnemyOnly[2]; // 0x2d4. Look-at poses when the mask of 1 << genus over the entries is exactly the EC genus (enemy only); picked by a boss-dependent variant
+    BtlBossVoicePose voicePosesPartyOnly[2]; // 0x304. The same when the mask is the PC genus alone
+    BtlBossVoicePose voicePosesOtherMasks[2]; // 0x334. Every other mask (empty, mixed or other genera, not other individual units)
     BtlBossVoicePose voicePosesExtra[3]; // 0x364
     BtlBossCameraKey cameraKeyFixed; // 0x3ac
     u8 unused03e0[0x34]; // 0x3e0. Tail of the 0x414-byte boss voice script record after cameraKeyFixed, loaded with the whole record and never read
 } BtlBossScript;
 typedef char BtlBossScript_size_must_be_0x414[sizeof(BtlBossScript) == 0x414 ? 1 : -1];
 
-// 4 bytes. Which unit currently owns a voice slot: unit genus and DatUnit id.
+// 4 bytes. Key of a known-enemy slot: unit genus and DatUnit id2. A slot is retained while any unit of that genus has the same id2 and released (genus -1) otherwise; the known enemy affinities are set and queried through this key. Not ownership by a voice, and not a unique live instance.
 typedef struct BtlVoiceCharSlot
 {
     s8 genus;   // 0x00. -1 when free
     u8 pad_0001;
-    u16 id;     // 0x02
+    u16 id;     // 0x02. DatUnit id2 of the units of this genus
 } BtlVoiceCharSlot;
 
 // BtlVoicePlayback.flags
 typedef enum
 {
-    BTLVOICE_PLAYBACK_PLAYING = 0x1, // The action voice is playing
+    BTLVOICE_PLAYBACK_ACTION_BANK_READY = 0x1, // The action voice bank is ready (set on task completion or on the no-task path); channel activity is checked separately, and it is cleared with the buffer teardown (btlVoice), not at each track end
 } BtlVoicePlaybackFlag;
 
-// BtlVoicePlayback.idFlags
+// BtlVoicePlayback.navigatorLoadFlags
 typedef enum
 {
-    BTLVOICE_PLAYBACK_ID_LOADED = 0x1, // The ID voice finished loading
+    BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED = 0x1, // The navigator-bank load task finished (not set when the boot-preload path bypasses the load)
 } BtlVoicePlaybackIdFlag;
 
-// 20 bytes. Playback state of the action voice and of the ID-selected voice packet.
+// 20 bytes. Playback state of the action voice and of the navigator-bank load packet.
 typedef struct BtlVoicePlayback
 {
     u16 pad_0000;     // 0x00
-    u16 flags;      // 0x02. Bit 0: action voice is playing
+    u16 flags;      // 0x02. Bit 0: the action voice bank is ready (BTLVOICE_PLAYBACK_ACTION_BANK_READY)
     u16 bank;       // 0x04. Initially 3
     u8 pad_0006[2];   // 0x06
     void* buffer;   // 0x08. Heap block of the action voice buffer
-    u16 idFlags;    // 0x0c. Bit 0: the ID voice finished loading
-    u16 idBank;     // 0x0e. 4 or 5 depending on the voice ID
-    void* idBuffer; // 0x10. Heap block of the ID voice buffer
+    u16 navigatorLoadFlags;    // 0x0c. Bit 0: the navigator bank load task finished
+    u16 navigatorBank;     // 0x0e. Voice partition of the navigator bank: 4 (v451001) or 5 (v452001, selected by useV452001 for Mitsuru)
+    void* navigatorBuffer; // 0x10. Heap block of the navigator voice buffer (the creator passes NULL)
 } BtlVoicePlayback;
 
 // 3440 bytes
@@ -295,7 +295,7 @@ typedef struct Battle
     u32 flags;                                     // 0x0c. See BtlFlag and BTL_FLAG_*
     u32 scriptFlags;                               // 0x10. Voice/boss script state bits: see BtlScriptFlag
     u32 flags2;                                    // 0x14. See BTL_FLAG2_*
-    u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state, see BtlResetFlag (btlActionFlushPendingResets turns each bit into one packet, then clears the word): 1 unit idle pose, 2 formation, 4 camera reset, 8 and 0x10 screen colour, 0x20 look-at off
+    u16 pendingResetFlags;                         // 0x18. Resets still to be queued at the start of the next action state, see BtlResetFlag (btlActionFlushPendingResets turns each bit into one packet, then clears the word): 1 unit idle pose (zero or more packets, one per eligible unit), 2 formation, 4 camera reset, 8 crossfade, 0x10 unit fade-in, 0x20 look-at off
     u16 openingSide;                               // 0x1a. Side that takes the first turn (btlMainInitStateUnitCreate, from btlTargetGetOpeningSide): 0 plain order, 1 party, 2 enemies
     u16 endMode;                                   // 0x1c. See enum 'BtlEndMode'
     u8 unkData2b[0x02];
@@ -319,18 +319,18 @@ typedef struct Battle
     BtlTimerSlot turnTimers[3];                    // 0x9f8. Elapsed/threshold counters of the three battle timers (btlActionUpdateTurnTimers, in finished unit turns): slot 0 queues the reinforce action, slot 1 the assist action, slot 2 the analyze action
     u16 turnTimerMask;                             // 0xa04. Bit per timer slot that is running (bit 0 reinforce, 1 assist, 2 analyze)
     u16 reinforceQueued;                           // 0xa06. Only bit 0 is used: a reinforce action queued by timer slot 0 has not started yet (set when btlActionUpdateTurnTimers queues it, cleared by btlActionInitStateReinforce)
-    u32 preloadTarget;                             // 0xa08
-    u16 preloadCharId;                             // 0xa0c
+    u32 analyzeTargetUnitId;                             // 0xa08. Unit id of the Analyze target (btlSetAnalyzeTargetUnitId; btlAction starts the analysis from it); the BcmWork field of the same name is the command menu's own copy
+    u16 analyzeTargetCharId;                             // 0xa0c. Character id looked up for that target; btlEfficacy recovers the unit by it when the instance was lost
     u16 pad_0a0e;                                   // 0xa0e
     DatUnitPc* reinforceUnit;                      // 0xa10. Extra unit the reinforce timer (slot 0) picked from startInfo.extraUnits, NULL when none
-    u16 soundBank;                                 // 0xa14. Sound bank slot of the loaded battle resource; 6 when idle
+    u16 supportMessageSlotIndex;                                 // 0xa14. Index of the support message window slot the queued request opens its message in (fclMiscQueueRequest argument 1, kept in the request); 6 is the reset/default value, not idle
     u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots
     u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now
     u8 unkData5c[0x02];
     HCdvd* soundBankCdvd;                          // 0xa1c
-    BtlPreloadSlot preloadSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, effect id} of the playing and the pending record. Slot 2 is reused by btlEfficacy: .slot = last enemy-count selector, .id = last voice picked by the analyze voice picker, .unk_06 = delay counter of btlSoundUpdateRecordRequest, so one array name cannot describe all three
+    BtlPreloadSlot supportRecordSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, event id} of the playing and the pending support record. Slot 2 is reused by btlEfficacy: .eventIdOrEnemyCount = count of non-dead enemies tracked by the command idle selector, .id = previous idle candidate, .delayFrames = delay counter of btlSoundUpdateRecordRequest, so one array name cannot describe all three
     s16 formSelected;                              // 0xa38
-    s16 formResult;                                // 0xa3a
+    s16 aliveEnemyCountAtPlacement;                                // 0xa3a. Count of non-dead enemy units recorded after btlFormation places the units (also on the boss path with entryIndex -1); the entry selection probes do not write it (formSelected stores the entry); btlAction uses half of it
     s32 formationOccupancy[9];                     // 0xa3c. Side windows start at 0 and 4.
     BtlVoiceCharSlot enemySlots[12];               // 0xa60
     BtlSoundState sound;                           // 0xa90
@@ -346,16 +346,21 @@ typedef struct Battle
     };
     u32 bossEventProcedure[3];                     // 0xb1c. Script procedure index of AI_EVENT_%03X_BTLSTART / ACTSTART / ACTEND (scrFindPrcdIdxByName, filled by btlBossInitEncounter; -1 when the script has none)
     KwlnTask* bossEventTask;                       // 0xb28. The AI_EVENT script task started by btlBossStartScriptProcedure (btlBossIsEventTaskRunning polls it); NULL when none runs
-    u32 bossVoiceActionId[3];                      // 0xb2c. Id of the action last spoken per boss voice kind
-    u32 bossVoiceActionTarget[3];                  // 0xb38. Its unk_20, which together with the id identifies the request
-    BtlBossSlot bossSlots[4];                      // 0xb44. The fourth slot's state is the voice fade-in flag: nonzero fades the voice overlay in, zero fades it out
+    u32 bossEventActionId[3];                      // 0xb2c. Id of the action that last launched a boss-event script procedure, per event kind (BTLSTART / ACTSTART / ACTEND): btlBossStartScriptProcedure compares it with bossEventActionTurnCount to suppress repeated launches; a per-kind event key, not a spoken-voice id
+    u32 bossEventActionTurnCount[3];                  // 0xb38. The action's +0x20 word (turn count) saved with the id at the launch; together they identify the event, not an audio target
+    BtlBossSlot bossSlots[4];                      // 0xb44. Per-encounter union views: slots 0-2 hold the units or formations of the boss scene (Takaya/Jin, Elizabeth, Metis, the 1A6 wheel units ...); slot 3 is a fade flag in some scenes (nonzero reduces Fortune's alpha in the 1A6 scene), formation objects or counters in others, so no fade direction is universal
     union
     {
-        u32 bossFlag;                              // 0xb54. Boss script flag word
+        u32 bossStateValue;                              // 0xb54. Encounter-dependent boss state word: the PC id chosen by the 0x1b0 form picker, 0/1 statue state in the Elizabeth statue fights; btlGetBossStateValue returns the whole word (the AI script turns it into a boolean at the caller). The halfword views below share it
         struct
         {
-            u16 voiceFadeDelay;                    // 0xb54. Frames to wait before the fade starts
-            u16 voiceFadeDuration;                 // 0xb56
+            u16 erebusFadeDelay;                    // 0xb54. Erebus (model 0xf2) alpha fade: frames to wait before the fade starts
+            u16 erebusFadeDuration;                 // 0xb56. Erebus alpha fade length in frames
+        };
+        struct
+        {
+            u16 boss1A6WheelSkillId;               // 0xb54. Encounter 0x1a6: the Wheel of Fortune skill chosen for the attack scene (btlBoss1A6QueueAttackScene stores it; the scene reads it to pick the five wheel units)
+            u16 boss1A6SpinPhase;                  // 0xb56. Encounter 0x1a6: phase of the wheel spin in btlBossVoiceScene1A6AttackStep (0 start, 1 ramp boss1A6SpinSpeed up to 3.0, 2 wait for the confirm button, 3 slow down until the pending skill is chosen)
         };
     };
     union /* tagged: startInfo */
@@ -364,14 +369,15 @@ typedef struct Battle
         {
             union
             {
-                u16 voiceFadeElapsed;              // 0xb58
+                u16 erebusFadeElapsed;              // 0xb58. Frames of the Erebus alpha fade done so far
+                u16 boss1A6AttackState;            // 0xb58. Encounter 0x1a6 attack scene state (btlBossReset1A6AttackState zeroes it; the scene steps 0, 2, 3)
                 u32 boss1B0PersonaId; // 0xb58. Persona id selected for the current 0x1b0 form (AI command 492).
             };
             union /* tagged: voiceUpdateFunc */
             {
                 struct
                 {
-                    f32 voiceTimer;                // 0xb5c
+                    f32 boss1A6SpinSpeed;                // 0xb5c. Encounter 0x1a6: animation speed of the two wheel units, ramped between 0 and 3 (the same slot keeps the other union views)
                     s16 bossScenePendingSkillId;                   // 0xb60
                     s16 bossSceneCastMessageId;                   // 0xb62
                     f32 bossSceneCueProgress;                   // 0xb64
@@ -382,7 +388,7 @@ typedef struct Battle
                 struct
                 {
                     u16 unk_b5c;                   // 0xb5c
-                    u16 unk_b5e; // 0xb5e. voiceUses[PC_HERO] (PC_HERO = charId 1): btlBossOnActionCreate1B0 stores it through voiceUses
+                    u16 unk_b5e; // 0xb5e. boss1B0FormPickCounts[PC_HERO] (PC_HERO = charId 1): btlBossOnActionCreate1B0 stores it through boss1B0FormPickCounts
                     u16 unk_b60u;                  // 0xb60
                     u16 unk_b62u;                  // 0xb62
                     u32 unk_b64w;                  // 0xb64
@@ -392,8 +398,8 @@ typedef struct Battle
                     s32 erebusReciteSkillId;       // 0xb5c
                     s32 boss1A8NaviLinePlayed;                  // 0xb60
                 };
-                u16 voiceUses[11];                 // 0xb5c. 0x1b0 form picks by charId, not speech counts. btlBossOnActionCreate1B0 starts PC_HERO at 1; the picker increments the chosen PC.
-                u32 unk_b5cw; // 0xb5c. Word view of voiceTimer / erebusReciteSkillId (two stores: voiceTimer = 0.0f in the 0x1a6 scene, erebusReciteSkillId = -1 in btlBossCameraTryReciteFramesErebus)
+                u16 boss1B0FormPickCounts[11];                 // 0xb5c. 0x1b0 form picks by charId, not speech counts. btlBossOnActionCreate1B0 starts PC_HERO at 1; the picker increments the chosen PC.
+                u32 unk_b5cw; // 0xb5c. Word view of boss1A6SpinSpeed / erebusReciteSkillId (two stores: boss1A6SpinSpeed = 0.0f in the 0x1a6 scene, erebusReciteSkillId = -1 in btlBossCameraTryReciteFramesErebus)
             };
         };
         u32 bossFadeIn[2];                         // 0xb58. Encounter 0x1a8, one word per boss unit (charId 0x119, then 0x127): btlBossOnUnitLoad1A8 clears them, btlBossUpdateUnit1A8 sets one while the unit has bad status 0x400 and the unit fades in; the voice code of other encounters uses these words as scalars
@@ -420,8 +426,8 @@ typedef struct Battle
     HCdvd* effectResource;                 // 0xd14. Loaded effect bank resource
     KwlnTask* btlTask;                             // 0xd18
     KwlnTask* menuTask;                            // 0xd1c. Battle command menu task
-    KwlnTask* voiceMovie;                          // 0xd20. Task of the voice movie/cut-in playing
-    KwlnTask* voiceMovie2;                         // 0xd24
+    KwlnTask* battleEffectDrawTask;                          // 0xd20. Draw task of the battle effect (PerEfect0/PerEfect1, Mixraid, escape effect); shared by those effects, not a speech handle
+    KwlnTask* perEfect2DrawTask;                         // 0xd24. Draw task of the PerEfect2 effect (readiness, playback and teardown in btlVoice)
     void* resultHandle;                            // 0xd28
     KwlnTask* btlPanelTask;                        // 0xd2c
     u32 scriptVars[16];                            // 0xd30. Battle script variables
@@ -521,7 +527,7 @@ u32 btlCheckBattleEnd(void);
 /* The two battle-table reload tasks (scenario mode 0 and 1); h_fileSetup's step tables start them. */
 KwlnTask* btlCreateTableReloadTask(KwlnTask* parent);
 KwlnTask* btlCreateAnswerTableReloadTask(KwlnTask* parent);
-BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask);
+BtlPacket* btlPacketFindWaitTargetByUid(u64 uid, u64 mask);
 void btlClearDatFlagBlock(void);
 
 extern RwRGBA gBtlWhite;

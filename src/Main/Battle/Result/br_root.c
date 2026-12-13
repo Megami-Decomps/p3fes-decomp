@@ -80,7 +80,7 @@ typedef struct RuntimeVec3
 struct RuntimeWork
 {
     u32 flags;
-    u32 requestFlags;
+    u32 packInput;
     u32 completedFlags;
     u32 state;
     u32 phase;
@@ -347,7 +347,7 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
         brResRequestBaseArchive();
         work->requestFlags |= BR_ROOT_RES_BASE;
     }
-    work->state = BR_ROOT_STATE_WAIT_FADE_OUT;
+    work->state = BR_ROOT_STATE_WAIT_INTRO_REQUEST;
     gSndBgmVoiceDuck = 0;
     return task;
 }
@@ -383,7 +383,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
     }
 
     if ((work->requestFlags & BR_ROOT_RES_SHUFFLE_GROUND) != 0 &&
-        sflRootIsCardLoading(work->cardTask) == 0)
+        sflRootIsGroundArchivePending(work->cardTask) == 0)
     {
         work->completedFlags |= BR_ROOT_RES_SHUFFLE_GROUND;
         work->requestFlags &= ~1;
@@ -401,10 +401,10 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
 
     switch (work->state)
     {
-        /* The result screen chooses its own BGM after brRootBeginFadeOut sets 0x2000 and the required card
+        /* The result screen chooses its own BGM after brRootRequestIntro sets 0x2000 and the required card
          * or archive load completes. Work flag 2 (Shuffle Time, from BtlResult flag 1) selects BgmId 78
          * instead of 60. Retail 78.ADX and 60.ADX are byte-identical. */
-        case BR_ROOT_STATE_WAIT_FADE_OUT:
+        case BR_ROOT_STATE_WAIT_INTRO_REQUEST:
             if ((work->flags & BR_ROOT_FLAG_SHUFFLE) != 0)
             {
                 if ((~work->completedFlags & 1) != 0)
@@ -424,7 +424,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             if ((work->flags & BR_ROOT_FLAG_SHUFFLE) != 0)
             {
                 H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, HSND_BSE_GROUP_CARDS, HSND_BSE_CARD_FADE_OUT);
-                sflRootBeginCardFadeOut(work->cardTask);
+                sflRootStartGroundBanners(work->cardTask);
             }
             else
             {
@@ -438,13 +438,13 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
             {
                 H_Snd_PlayBgm(HSND_BGM_AFTER_BATTLE, 1);
             }
-            work->state = BR_ROOT_STATE_PANEL_SLIDE;
+            work->state = BR_ROOT_STATE_WAIT_INTRO_ANIMATION;
             break;
 
-        case BR_ROOT_STATE_PANEL_SLIDE:
+        case BR_ROOT_STATE_WAIT_INTRO_ANIMATION:
             if ((work->flags & BR_ROOT_FLAG_SHUFFLE) != 0)
             {
-                if (sflRootIsCardFadeOutPending(work->cardTask) != 0)
+                if (sflRootAreGroundBannersPending(work->cardTask) != 0)
                 {
                     break;
                 }
@@ -790,7 +790,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case BR_HERO_PHASE_WAIT_FADE_OUT:
-                    if (H_Fade_IsFadeOutDone() != 0)
+                    if (H_Fade_IsIdleOrHolding() != 0)
                     {
                         brRootReleaseHeroPanel(task);
                         brRootDispatchPostExp(task);
@@ -822,7 +822,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     work->subMode3c = 1;
                     work->levelUpPersonaIndex = 0;
                     nmMesWindowSetCurrentString(
-                        0, datPersonaGetRow(
+                        0, datPersonaGetName(
                                work->levelUpPersonaIds[work->levelUpPersonaIndex]));
                     nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
                     work->selection = 1;
@@ -852,7 +852,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case BR_PERSONA_PHASE_WAIT_FADE_OUT:
-                    if (H_Fade_IsFadeOutDone() != 0)
+                    if (H_Fade_IsIdleOrHolding() != 0)
                     {
                         work->selection = 3;
                     }
@@ -872,7 +872,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     }
                     brPersonaLoad(work->levelUpPersonaIds[work->levelUpPersonaIndex]);
                     work->subMode3c = 3;
-                    entry.param.unitId = 0;
+                    entry.param.suppressBirthReward = 0;
                     entry.param.personaId = work->levelUpPersonaIds[work->levelUpPersonaIndex];
                     entry.resource = brPersonaGetStatusTask();
                     brpSeqStart(&entry.param);
@@ -907,7 +907,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     break;
 
                 case BR_PERSONA_PHASE_START_LEVEL_MESSAGE:
-                    if (H_Fade_IsFadeOutDone() != 0)
+                    if (H_Fade_IsIdleOrHolding() != 0)
                     {
                         brpSeqStartLevelUpMessage();
                         work->selection = 6;
@@ -925,7 +925,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                     if (value < work->levelUpPersonaCount)
                     {
                         brpParamReleaseTexts();
-                        entry.param.unitId = 0;
+                        entry.param.suppressBirthReward = 0;
                         entry.param.personaId = work->levelUpPersonaIds[work->levelUpPersonaIndex];
                         entry.resource = brPersonaGetStatusTask();
                         brpSeqStart(&entry.param);
@@ -951,7 +951,7 @@ void* brRootUpdateBattleResultTask(KwlnTask* task)
                 }
 
                 case BR_PERSONA_PHASE_WAIT_CLOSE_FADE:
-                    if (H_Fade_IsFadeOutDone() != 0)
+                    if (H_Fade_IsIdleOrHolding() != 0)
                     {
                         brRootClosePersonaLevelUpDisplay(task);
                         brRootDispatchPostExp(task);
@@ -1053,7 +1053,7 @@ void brRootShutdownSubsystems(KwlnTask *task)
     brLvpnlClearWork();
     brpPersonaShutdown();
     brpParamShutdown();
-    if ((work->flags & BR_ROOT_FLAG_HAS_CARD_TASK) != 0) {
+    if ((work->flags & BR_ROOT_FLAG_SHUFFLE_RESULT_STARTED) != 0) {
         brRootDestroyTaskHierarchy(work->cardTask);
     }
     RwFree(task->workData);
@@ -1290,7 +1290,7 @@ void brRootStartPersonaLevelUpMessage(KwlnTask *task)
         work->selection = 0;
     } else {
         work->levelUpPersonaIndex = 0;
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(work->levelUpPersonaIds[work->levelUpPersonaIndex]));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(work->levelUpPersonaIds[work->levelUpPersonaIndex]));
         nmMesWindowRequestCurrentMessage(BR_MSG_PERSONA_LVUP0);
         work->selection = 1;
     }
@@ -1378,8 +1378,8 @@ void brRootDistributeBattleExperience(KwlnTask* task)
     s32 skillTotal;
 
     work->oldLevel = datGetLevel(PC_HERO);
-    datAddExpAndCheckLevelUp(PC_HERO, work->adjustedExperience);
-    datSetLevel(PC_HERO, datLevelFromExp(datGetExp(PC_HERO)));
+    datAddHeroExpAndCheckLevelChange(PC_HERO, work->adjustedExperience);
+    datSetHeroLevel(PC_HERO, datLevelFromExp(datGetExp(PC_HERO)));
     work->newLevel = datGetLevel(PC_HERO);
     printf("player lv %d -> %d\n", work->oldLevel, work->newLevel);
     if (work->oldLevel != work->newLevel) {
@@ -1505,15 +1505,15 @@ u32 brRootIsResultActive(KwlnTask* task)
 }
 
 // FUN_001f1b20
-void brRootBeginFadeOut(KwlnTask* task)
+void brRootRequestIntro(KwlnTask* task)
 {
-    ((BrRootWork*)task->workData)->flags |= BR_ROOT_FLAG_FADE_OUT_PENDING;
+    ((BrRootWork*)task->workData)->flags |= BR_ROOT_FLAG_INTRO_PENDING;
 }
 
 // FUN_001f1b40
-u32 brRootIsFadeOutPending(KwlnTask* task)
+u32 brRootIsIntroPending(KwlnTask* task)
 {
-    return ((BrRootWork*)task->workData)->flags & BR_ROOT_FLAG_FADE_OUT_PENDING;
+    return ((BrRootWork*)task->workData)->flags & BR_ROOT_FLAG_INTRO_PENDING;
 }
 
 // FUN_001f1b60
@@ -1528,7 +1528,7 @@ void brRootBeginResult(KwlnTask* task)
         work = (BrRootWork*)task->workData;
         brRootInitShuffleCamera(work->cardTask);
         brResRequestBaseArchive();
-        work->flags |= BR_ROOT_FLAG_HAS_CARD_TASK;
+        work->flags |= BR_ROOT_FLAG_SHUFFLE_RESULT_STARTED;
         work->state = BR_ROOT_STATE_WAIT_SHUFFLE_AND_BASE_ARCHIVE;
     } else {
         work = (BrRootWork*)task->workData;
@@ -1644,7 +1644,7 @@ u32 brRootCanPrefetchFieldArchives(void)
     // Retail expands the asserted accessor (file line 0x755) for each fetch.
     work = brRootGetWork();
     root = brRootGetWork();
-    if ((root->flags & BR_ROOT_FLAG_HAS_CARD_TASK) == 0) {
+    if ((root->flags & BR_ROOT_FLAG_SHUFFLE_RESULT_STARTED) == 0) {
         hasCard = 0;
     } else if (root->cardTask == NULL) {
         hasCard = 0;
@@ -1654,7 +1654,7 @@ u32 brRootCanPrefetchFieldArchives(void)
     if (hasCard == 1) {
         // Poll the current card task; if it is absent now, there is nothing to wait for.
         root = brRootGetWork();
-        if ((root->flags & BR_ROOT_FLAG_HAS_CARD_TASK) == 0) {
+        if ((root->flags & BR_ROOT_FLAG_SHUFFLE_RESULT_STARTED) == 0) {
             result = 1;
         } else if (root->cardTask == NULL) {
             result = 1;
@@ -1701,7 +1701,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     gcResInit(&work->gcResWork);
     sflResInit(&work->resources);
     sflGroundInit(&work->groundMemory);
-    sflPanelInit(&work->groundWork);
+    sflPanelInit(&work->panelWork);
     sflPanelActivate();
     gcPoseInit(&work->poseManager);
     sflCameraInit(work->cameraWork);
@@ -1717,7 +1717,7 @@ KwlnTask* brRootCreateShuffleRootTask(const BrCardSetupParams* params)
     sflRootStoreSetupParams(task, params);
     work->state = BR_CARD_STATE_NONE;
     sflRootBuildCardList(task);
-    work->groundReady = 0;
+    work->shuffleCameraInitialized = 0;
     return task;
 }
 
@@ -1735,13 +1735,13 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
     SflCardNode* shownNode;
 
     work = (BrCardWork*)task->workData;
-    if ((work->flags & BR_CARD_FLAG_LOADING) != 0 && sflResIsGroundArchivePending() == 0)
+    if ((work->flags & BR_CARD_FLAG_GROUND_ARCHIVE_PENDING) != 0 && sflResIsGroundArchivePending() == 0)
     {
-        work->flags &= ~BR_CARD_FLAG_LOADING;
+        work->flags &= ~BR_CARD_FLAG_GROUND_ARCHIVE_PENDING;
     }
-    if ((work->flags & BR_CARD_FLAG_FADING_OUT) != 0 && sflGroundIsBannerPhaseActive() == 0)
+    if ((work->flags & BR_CARD_FLAG_GROUND_BANNERS_PENDING) != 0 && sflGroundIsBannerPhaseActive() == 0)
     {
-        work->flags &= ~BR_CARD_FLAG_FADING_OUT;
+        work->flags &= ~BR_CARD_FLAG_GROUND_BANNERS_PENDING;
     }
     gcResUpdate();
     sflResUpdate();
@@ -1758,7 +1758,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             {
                 break;
             }
-            if (work->groundReady == 0)
+            if (work->shuffleCameraInitialized == 0)
             {
                 break;
             }
@@ -1791,11 +1791,11 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             }
             else
             {
-                work->state = BR_CARD_STATE_NO_TUTORIAL;
+                work->state = BR_CARD_STATE_WAIT_SHUFFLE_INPUT;
             }
             break;
 
-        case BR_CARD_STATE_NO_TUTORIAL:
+        case BR_CARD_STATE_WAIT_SHUFFLE_INPUT:
             if ((work->flags & BR_CARD_FLAG_FIRST_UPDATE) != 0)
             {
                 break;
@@ -1812,16 +1812,16 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
                 break;
             }
             sflScriptStartQueuedCommands();
-            work->retryCount = 0;
+            work->shuffleSkipTimer = 0;
             work->state = 8;
             break;
 
         case BR_CARD_STATE_RUN_SHUFFLE:
-            if (work->retryCount < 0xf)
+            if (work->shuffleSkipTimer < 0xf)
             {
-                work->retryCount = work->retryCount + 1;
+                work->shuffleSkipTimer = work->shuffleSkipTimer + 1;
             }
-            if (work->retryCount == 0xf)
+            if (work->shuffleSkipTimer == 0xf)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, 0x40) || (gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0)
                 {
@@ -2171,7 +2171,7 @@ void* brRootUpdateShuffleRootTask(KwlnTask* task)
             fclDestroyMessage();
             sflResDestroyTutorialFiles();
             nmMesWindowOpenCurrent(sflResGetBaseSpriteData());
-            work->state = BR_CARD_STATE_NO_TUTORIAL;
+            work->state = BR_CARD_STATE_WAIT_SHUFFLE_INPUT;
             break;
 
         case BR_CARD_STATE_CURSE_WARNING:
@@ -2441,5 +2441,5 @@ void brRootInitShuffleCamera(KwlnTask* task)
     sflCameraSetTargetPose(work->cameraState, &work->cameraTo);
     sflCameraSetCamera(kwlnGetMainCamera());
     sflCameraActivateNode(0);
-    work->groundReady = 1;
+    work->shuffleCameraInitialized = 1;
 }

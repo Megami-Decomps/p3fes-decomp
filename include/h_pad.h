@@ -38,7 +38,7 @@ typedef enum
 {
     HPAD_STATE_INITIALIZING,
     HPAD_STATE_WAITING_FOR_MODE,
-    HPAD_STATE_MODE_REQUESTED,
+    HPAD_STATE_UNUSED_2, /* ordinal 2, kept: nothing stores or dispatches it in this polling machine (a successful mode request writes state 1; retail dispatches only 5 / 4 / 3 / 1 / 0) */
     HPAD_STATE_CONFIGURING_ACTUATORS,
     HPAD_STATE_WAITING_FOR_ACTUATORS,
     HPAD_STATE_READY
@@ -92,8 +92,8 @@ typedef struct HPad
     u8 repeatTimer[12];              // 0x22
     u16 actuator0;                   // 0x2e
     u16 actuator1;                   // 0x30
-    u16 appliedActuator0;            // 0x32
-    u16 appliedActuator1;            // 0x34
+    u16 lastRequestedActuator0;      // 0x32. Last attempted actuator value (0xffff sentinel from the init), cached before the request is submitted; the result is ignored, so no hardware acknowledgement is implied
+    u16 lastRequestedActuator1;      // 0x34
 } HPad;
 
 typedef char HPadButtons_size_must_be_8[sizeof(HPadButtons) == 8 ? 1 : -1];
@@ -107,10 +107,10 @@ void H_Pad_Init(void);
 void H_Pad_Poll(HPad* pad);
 void H_Pad_Update(void);
 void H_Pad_UpdateButtonStates(HPadPort port);
-void H_Pad_UpdateFaceButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex);
+void H_Pad_UpdatePhysicalButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex);
 void H_Pad_UpdateDirectionalButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex);
 void H_Pad_UpdateRumble(void);
-void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames);
+void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onExtraTicks, s16 offExtraTicks);
 void H_Pad_StopRumble(void);
 void H_Pad_IgnoreRumbleCallback(s32 a, s32 b, s32 c, s32 d);
 

@@ -21,7 +21,7 @@ typedef struct NameEntrySelectionTweens {
 /* A selection button: 0 unavailable (drawn at half strength), 1 available, 3 not shown yet (it slides in). */
 typedef struct YNameEntrySlot {
     s16 status;                 /* 0x00 */
-    s16 shown;                  /* 0x02 the status yTimeLimitDrawButton last started a tween for */
+    s16 shown;                  /* 0x02 the status yTimeNameDrawButton last started a tween for */
 } YNameEntrySlot;
 
 /* Work of the name-entry screen task (0x1c68 bytes, allocated by the launcher Y_TimeLimit_UpdateMNameEntryTask). */
@@ -65,7 +65,7 @@ enum YNameEntryState {
     Y_NAME_ENTRY_CONFIRM_AND_EXIT = 3,
 };
 
-/* Circle-button erase operations in yTimeLimitUpdateInput. */
+/* Circle-button erase operations in yTimeNameUpdateInput. */
 enum YNameEraseOp {
     Y_NAME_ERASE_PAGE_CELL = 10,
     Y_NAME_ERASE_ROW0_SHIFT_LEFT = 20,

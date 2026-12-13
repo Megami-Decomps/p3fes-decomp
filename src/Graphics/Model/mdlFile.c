@@ -91,9 +91,9 @@ typedef void (*MdlMatAnimApplyFn)(u8 *work, RpMaterial *material);
 /* One entry per material animation channel kind: start a channel, blend two channels, start a
  * channel against the node colour, then apply the working object to each collected material. */
 typedef struct MdlFrameDispatch {
-    MdlMatAnimBeginFn begin;
+    MdlMatAnimBeginFn sample;
     MdlMatAnimBlendFn blend;
-    MdlMatAnimCreateFn create;
+    MdlMatAnimCreateFn sampleTowardBaseColor;
     MdlMatAnimApplyFn apply;
 } MdlFrameDispatch;
 /* Four-entry per-channel callback table of the material animation nodes (0x0069bb10). */
@@ -118,7 +118,7 @@ void mdlEffectListInitHead(u32 *list);
 void mdlEffectListReleaseNodes(u32 *list);
 void mdlEffectListReleaseHandles(u32 *list);
 /* All three retail callers pass the owning model, but this updater does not read it. */ void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
-void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value);
+void mdlCreateAttachmentAfPack(MdlFileAttachment *wrapper, u32 owner);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 /* Dereferences the resource pointer then returns the first word of its payload. */ u32 mdlReadResourceHeaderWord(u32* resource);
 int mdlCueSelectBankSlot(u16 type, u16 id);
@@ -129,10 +129,10 @@ u8 *mdlSampleTrackScalar(MdlFileTrack *track, f32 time);
 static u32 *mdlSampleVec4Track(int *table, float t);
 void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other, f32 scale2, f32 scale3);
 RpMaterial *mdlMatAnimCollectMaterial(RpMaterial *material, const MdlMatAnimSearch *search);
-void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context);
+void *mdlMatAnimCollectFirstAndFlagGeometry(void *atomic, void *context);
 void *mdlMatAnimFlagClumpMatches(void *clump, MdlMatAnimSearch *search);
-void *mdlMatAnimCountAtomicMatch(void *atomic, void *context);
-u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress);
+void *mdlMatAnimCountNameArrayMatchesInAtomic(void *atomic, void *context);
+u16 mdlMatAnimCountNameArrayMatchesInClump(void *clump, u32 nameAddress);
 MdlMatAnimCollector *mdlMatAnimCollectorCreate(u16 capacity);
 void mdlReleaseU16Ref(MdlMatAnimCollector *wrapper);
 MdlMatAnimCollector *mdlRetainU16Ref(MdlMatAnimCollector *wrapper);
@@ -145,8 +145,8 @@ extern void mdlDraw(Model* mdl);
 extern s32 func_0048ef30(RpUserDataArray *array);
 extern char *func_0048ef80(RpUserDataArray *array, s32 index);
 extern void *RpClumpForAllAtomics(void *clump, void *callback, void *data);
-/* Per-index unlock flag ids (-1 when always available). */
-extern u32 gMdlCueCacheUseCounter;
+/* Insertion stamp counter of the cue bank cache: incremented only when a new entry is installed (a cache hit returns without touching it), so it is neither an LRU use counter nor a count of successful loads. */
+extern u32 gMdlCueCacheInsertionCounter;
 extern MdlScalarSample gMdlScalarSample0; /* 0x007ce530: time, value */
 extern MdlScalarSample gMdlScalarSample1; /* 0x007ce538: time, value */
 #include "rw/rpworld.h"
@@ -774,7 +774,7 @@ u32 mdlFileAttachBtlCharWeapons(Model* mdl)
 // FUN_0031C7E0
 u32 mdlFileRequestModelCue(Model *model)
 {
-    mdlCueOwnerRequestFile(&model->runtimeData.cueState.owner, model->type, model->id);
+    mdlCueOwnerRequestFile(&model->runtimeData.cueAndEffectState.owner, model->type, model->id);
     return 1;
 }
 
@@ -1507,7 +1507,7 @@ void mdlReleaseSharedWrapper(MdlRefWrapper *wrapper)
 
 
 // FUN_0031E1B0
-/* All three retail callers pass the owning model, but this updater does not read it. */
+/* One direct retail call (0x31156c, which sets a1 to the model first); this updater forwards only the attachment handle and does not read the model. */
 void mdlRefreshSecondaryEffect(u8 *attachment, void *model)
 {
     u8 *effect;
@@ -1522,7 +1522,7 @@ void mdlRefreshSecondaryEffect(u8 *attachment, void *model)
 
 
 // FUN_0031E1E0
-/* All three retail callers pass the owning model, but this updater does not read it. */
+/* One direct retail call (0x31804c) reloads only a0 after a call, so no model input is established; this updater forwards only the attachment handle. */
 void mdlAttachmentMarkDirty(u8 *attachment, void *model)
 {
     u8 *effect;
@@ -1552,7 +1552,8 @@ void mdlAttachmentOnLoopHook(u8 *attachment, void *model)
 
 
 // FUN_0031E240
-/* All three retail callers pass the owning color, but this updater does not read it. */
+/* One direct retail call (0x31803c) sets a1 to resources + 4 and the retail function reloads only a0 (0x31e248), forwarding the implicit a1 to the effect setter
+ * (0x1ee244 saves it, 0x1ee25c reads through it); the current source passes only the effect, so the colour argument is missing here (the ABI is left alone). */
 void mdlAttachmentSetColor(u8 *attachment, void *color)
 {
     u8 *effect;
@@ -1567,7 +1568,7 @@ void mdlAttachmentSetColor(u8 *attachment, void *color)
 
 
 // FUN_0031E270
-void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value)
+void mdlCreateAttachmentAfPack(MdlFileAttachment *wrapper, u32 owner)
 {
   u32 resource;
 
@@ -1575,7 +1576,7 @@ void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value)
 
   resource = mdlReadResourceHeaderWord(&wrapper->resource);
 
-  result = AfPackCreate(resource,value);
+  result = AfPackCreate(resource,owner);
 
   wrapper->handle = result;
 
@@ -1634,7 +1635,7 @@ int mdlCueSelectBankSlot(u16 type, u16 id)
             victim = i;
         }
     }
-    gMdlCueCacheSlots[victim].insertionStamp = ++gMdlCueCacheUseCounter;
+    gMdlCueCacheSlots[victim].insertionStamp = ++gMdlCueCacheInsertionCounter;
     gMdlCueCacheSlots[victim].type = type;
     gMdlCueCacheSlots[victim].id = id;
     return victim + 3;
@@ -1673,7 +1674,7 @@ u32 mdlFileIsAltVariantUnlocked(u16 type, u16 id)
 /* Sound cues whose ids are streamed from their own bank and must never be replaced by a memory copy.
  * Retail inlines this into mdlCueOwnerSetData: the switch default and the type != 2 test share one exit that
  * yields 0, the shape of an inlined function's return paths. mdlCueOwnerRequestFile carries the same id list as a flag. */
-static inline s32 mdlCueIsStreamedOnly(u16 type, u16 id)
+static inline s32 mdlSkipsEnemyCueLoad(u16 type, u16 id)
 {
     if (type == 2) {
         switch (id) {
@@ -1707,7 +1708,7 @@ void mdlCueOwnerRequestFile(MdlCueOwner *owner, u16 type, u16 id)
     u8 weaponType;
     s32 index;
 
-    locked = mdlCueIsStreamedOnly(type, id);
+    locked = mdlSkipsEnemyCueLoad(type, id);
     if (locked == 0) {
         cue = owner->cue;
         if (cue == NULL || (cue->flags & MDL_CUE_READY) == 0) {
@@ -1801,7 +1802,7 @@ void mdlCueOwnerSetData(MdlCueOwner *owner, u16 type, u16 id, void *data, u32 si
     s32 chunkIndex;
     u8 *payload;
 
-    if (!mdlCueIsStreamedOnly(type, id) && (owner->cue == NULL || (owner->cue->flags & MDL_CUE_READY) == 0)) {
+    if (!mdlSkipsEnemyCueLoad(type, id) && (owner->cue == NULL || (owner->cue->flags & MDL_CUE_READY) == 0)) {
         switch (type) {
         case 1:
             if (owner->cue == NULL) {
@@ -2433,7 +2434,7 @@ u8 * mdlBlendVec4Tracks(float firstTime, int *track1, float secondTime, int *tra
 
 
 
-/* Sample a Vec4 track and blend its first three components toward a byte colour (bytes / 255) by a weight; returns
+/* Sample a Vec4 track and blend its y, z and w components (x stays the sample time) toward a byte colour (bytes / 255) by a weight; returns
  * the sampled block. P4 twin mdlBlendTrackColorBytes. */
 // FUN_0031FDE0
 void *mdlBlendTrackColorBytes(u8 *track, f32 time, u8 *color, f32 weight)
@@ -2532,7 +2533,7 @@ void mdlMatAnimBlendNode(MdlMatAnimNode *node, f32 scale1, MdlMatAnimNode *other
                             entry->apply(blendWork, collector->entries[entryIndex]);
                         }
                     } else {
-                        createWork = dispatch->create(channel, scale1, &node->color, scale3);
+                        createWork = dispatch->sampleTowardBaseColor(channel, scale1, &node->color, scale3);
                         entry = &gMdlMatAnimChannelDispatch[channelIndex];
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                             entry->apply(createWork, collector->entries[entryIndex]);
@@ -2595,10 +2596,10 @@ void mdlMatAnimFreeList(MdlMatAnimNode **list)
 
 
 
-/* Scaled apply: for each node, initialises each enabled channel with the scale, then applies every table entry to that channel's working object.
+/* Sample and apply: for each node, samples each enabled channel at the animation time, then applies every table entry to that channel's working object.
  * The per-entry loop walks its own row pointer, set after the begin call, as the Persona 4 twin (FUN_0047FBF0) does. */
 // FUN_00320380
-void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
+void mdlMatAnimSampleAndApply(MdlMatAnimNode **list, f32 sampleTime)
 {
     MdlMatAnimNode *node;
     MdlMatAnimCollector *collector;
@@ -2623,7 +2624,7 @@ void mdlMatAnimApplyScaled(MdlMatAnimNode **list, f32 scale)
             if (channel->data == NULL) {
                 continue;
             }
-            work = dispatch->begin(channel, scale);
+            work = dispatch->sample(channel, sampleTime);
             entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                 entry->apply(work, collector->entries[entryIndex]);
@@ -2674,7 +2675,7 @@ void mdlMatAnimBlendListByTable(MdlMatAnimNode **list, f32 scale1, f32 scale2, f
                 if (dispatch->apply != NULL) {
                     channel = &node->channels[channelIndex];
                     if (channel->data != NULL) {
-                        work = dispatch->create(channel, scale1, &node->color, scale3);
+                        work = dispatch->sampleTowardBaseColor(channel, scale1, &node->color, scale3);
                         for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                             dispatch->apply(work, collector->entries[entryIndex]);
                         }
@@ -2689,11 +2690,11 @@ void mdlMatAnimBlendListByTable(MdlMatAnimNode **list, f32 scale1, f32 scale2, f
 
 
 
-/* For each node, applies every enabled channel's init callback with scale1, the node pivot and
- * scale2, then applies each table entry to the working object. The per-entry loop walks its own
- * row pointer, set after the create call, as in mdlMatAnimApplyScaled. */
+/* For each node, samples every enabled channel at `time` and blends it toward the node's base colour (the snapshot taken when the node
+ * was created) by `baseWeight`, then applies each table entry to the working object. The per-entry loop walks its own
+ * row pointer, set after the create call, as in mdlMatAnimSampleAndApply. */
 // FUN_00320640
-void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
+void mdlMatAnimBlendTowardBaseColor(MdlMatAnimNode **list, f32 time, f32 baseWeight)
 {
     MdlMatAnimNode *node;
     MdlMatAnimCollector *collector;
@@ -2718,7 +2719,7 @@ void mdlMatAnimApplyWithPivot(MdlMatAnimNode **list, f32 scale1, f32 scale2)
             if (channel->data == NULL) {
                 continue;
             }
-            work = dispatch->create(channel, scale1, &node->color, scale2);
+            work = dispatch->sampleTowardBaseColor(channel, time, &node->color, baseWeight);
             entry = &gMdlMatAnimChannelDispatch[channelIndex];
             for (entryIndex = 0; entryIndex < entryCount; entryIndex++) {
                 entry->apply(work, collector->entries[entryIndex]);
@@ -2824,7 +2825,7 @@ u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, R
     index = header.nameLength;
     RwStreamRead(stream, name, index);
     name[header.nameLength] = 0;
-    matchCount = mdlMatAnimCountClumpMatches(clump, (u32)name);
+    matchCount = mdlMatAnimCountNameArrayMatchesInClump(clump, (u32)name);
     search.collector = mdlMatAnimCollectorCreate(matchCount);
     search.name = name;
     mdlMatAnimFlagClumpMatches(clump, &search);
@@ -2930,7 +2931,7 @@ RpMaterial *mdlMatAnimCollectMaterial(RpMaterial *material, const MdlMatAnimSear
 
 
 // FUN_00320CF0
-void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context)
+void *mdlMatAnimCollectFirstAndFlagGeometry(void *atomic, void *context)
 {
     RpGeometry *geometry;
     s32 materialCount;
@@ -2950,7 +2951,7 @@ void *mdlMatAnimFlagMatchedAtomic(void *atomic, void *context)
 // FUN_00320DA0
 void *mdlMatAnimFlagClumpMatches(void *clump, MdlMatAnimSearch *search)
 {
-    RpClumpForAllAtomics(clump, mdlMatAnimFlagMatchedAtomic, search);
+    RpClumpForAllAtomics(clump, mdlMatAnimCollectFirstAndFlagGeometry, search);
     return clump;
 }
 
@@ -2958,10 +2959,10 @@ void *mdlMatAnimFlagClumpMatches(void *clump, MdlMatAnimSearch *search)
 
 
 
-/* W414 probes: declaration/type and geometry-alias variants left FUN_00320de0 at nd17/396/400; reverted. */
+/* W414 probes: declaration/type and geometry-alias variants left mdlMatAnimCountNameArrayMatchesInAtomic at nd17/396/400; reverted. */
 /* Atomic callback: for each material of the atomic, adds one to the counter at +4 of the stack result when a user-data string matches the name; each material counts once. Returns the atomic. */
 // FUN_00320DE0
-void *mdlMatAnimCountAtomicMatch(void *atomic, void *context)
+void *mdlMatAnimCountNameArrayMatchesInAtomic(void *atomic, void *context)
 {
     s32 arrayCount;
     s32 dataCount;
@@ -3004,7 +3005,7 @@ void *mdlMatAnimCountAtomicMatch(void *atomic, void *context)
 }
 
 // FUN_00320F70
-u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress)
+u16 mdlMatAnimCountNameArrayMatchesInClump(void *clump, u32 nameAddress)
 {
     struct {
         u32 input;
@@ -3013,7 +3014,7 @@ u16 mdlMatAnimCountClumpMatches(void *clump, u32 nameAddress)
 
     stack.input = nameAddress;
     stack.output = 0;
-    RpClumpForAllAtomics(clump, mdlMatAnimCountAtomicMatch, &stack);
+    RpClumpForAllAtomics(clump, mdlMatAnimCountNameArrayMatchesInAtomic, &stack);
     return stack.output;
 }
 

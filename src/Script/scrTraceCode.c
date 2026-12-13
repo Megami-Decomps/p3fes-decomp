@@ -132,13 +132,13 @@ static inline s32 PopInt(ScrData* scr)
             return (s32)*f;
     }
 
-    K_ABORT("PopInt(..) invalid stack type!!\n", 135);
+    K_ABORT_STUB("PopInt(..) invalid stack type!!\n", 135);
 
     return 0;
 }
 
 /* Require a nonempty stack. Pop one value, converting integers to float and resolving types 2 and 3 through the
- * global script integer and float arrays. A return address or unknown type calls K_Abort and yields 0.0f after the
+ * global script integer and float arrays. A return address or unknown type calls K_AbortStub and yields 0.0f after the
  * pop. */
 static inline f32 PopFloat(ScrData* scr)
 {
@@ -154,7 +154,7 @@ static inline f32 PopFloat(ScrData* scr)
         case SCR_STACK_TYPE_INTEGER: return (f32)scr->stackValues[sp].iVal;
 
         case SCR_STACK_TYPE_ADDR:
-            K_ABORT("PopFloat(..) invalid stack type(RET)!!\n", 152);
+            K_ABORT_STUB("PopFloat(..) invalid stack type(RET)!!\n", 152);
             return 0.0f;
 
         case SCR_STACK_TYPE_FLOAT: return scr->stackValues[sp].fVal;
@@ -165,7 +165,7 @@ static inline f32 PopFloat(ScrData* scr)
             return *f;
     }
 
-    K_ABORT("PopFloat(..) invalid stack type(?)!!\n", 161);
+    K_ABORT_STUB("PopFloat(..) invalid stack type(?)!!\n", 161);
 
     return 0.0f;
 }
@@ -390,7 +390,7 @@ static u32 CodeFunc_Call(ScrData* scr)
 // FUN_0035d2c0
 static u32 CodeFunc_Run(ScrData* scr)
 {
-    K_ABORT("CodeFunc_Run(..) Can't running command!!\n", 416);
+    K_ABORT_STUB("CodeFunc_Run(..) Can't running command!!\n", 416);
 
     scr->pc++;
 
@@ -704,7 +704,7 @@ static u32 CodeFunc_Minus(ScrData* scr)
             break;
 
         case SCR_STACK_TYPE_ADDR:
-            K_ABORT("CodeFunc_Minus(..) invalid stack type(RET)!!\n", 648); 
+            K_ABORT_STUB("CodeFunc_Minus(..) invalid stack type(RET)!!\n", 648); 
             break;
 
         case SCR_STACK_TYPE_FLOAT:
@@ -720,7 +720,7 @@ static u32 CodeFunc_Minus(ScrData* scr)
             *f = -(*f);
             break;
         
-        default: K_ABORT("CodeFunc_Minus(..) invalid stack type(?)!!\n", 662);
+        default: K_ABORT_STUB("CodeFunc_Minus(..) invalid stack type(?)!!\n", 662);
     }
 
     scr->pc++;
@@ -751,11 +751,11 @@ static u32 CodeFunc_Not(ScrData* scr)
             break;
 
         case SCR_STACK_TYPE_ADDR:
-            K_ABORT("CodeFunc_Not(..) invalid stack type(RET)!!\n", 696);
+            K_ABORT_STUB("CodeFunc_Not(..) invalid stack type(RET)!!\n", 696);
             break;
         
         default:
-            K_ABORT("CodeFunc_Not(..) invalid stack type(?)!!\n", 699);
+            K_ABORT_STUB("CodeFunc_Not(..) invalid stack type(?)!!\n", 699);
     }
 
     scr->pc++;
@@ -864,12 +864,12 @@ static u32 CodeFunc_IF(ScrData* scr)
             break;
 
         case SCR_STACK_TYPE_ADDR:
-            K_ABORT("CodeFunc_IF(..) invalid stack type(RET)!!\n", 818);
+            K_ABORT_STUB("CodeFunc_IF(..) invalid stack type(RET)!!\n", 818);
             res = false;
             break;
         
         default:
-            K_ABORT("CodeFunc_IF(..) invalid stack type(?)!!\n", 822);
+            K_ABORT_STUB("CodeFunc_IF(..) invalid stack type(?)!!\n", 822);
             res = false;
     }
 
@@ -959,7 +959,7 @@ s32 scrGetIntPara(s32 paramIdx)
             return (s32)*f;
     }
 
-    K_ABORT("scrGetIntPara(..) invalid stack type!!\n", 956);
+    K_ABORT_STUB("scrGetIntPara(..) invalid stack type!!\n", 956);
 
     return 0;
 }
@@ -987,7 +987,7 @@ f32 scrGetFloatPara(s32 paramIdx)
             return *f;
     }
 
-    K_ABORT("scrGetFloatPara(..) invalid stack type!!\n", 988);
+    K_ABORT_STUB("scrGetFloatPara(..) invalid stack type!!\n", 988);
 
     return 0.0f;
 }
@@ -1011,7 +1011,7 @@ char* scrGetStrPara(s32 paramIdx)
         case SCR_STACK_TYPE_FLOAT_VAR:                      // fallthrough
         case SCR_STACK_TYPE_ADDR:    // fallthrough
         default:
-            K_ABORT("scrGetStrPara(..) invalid stack type!!\n", 1016);
+            K_ABORT_STUB("scrGetStrPara(..) invalid stack type!!\n", 1016);
             return NULL;
     }
 }
@@ -1132,7 +1132,7 @@ typedef struct
 
 
 
-/* Removing this loses scrComuGetDayEventValue (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
+/* Removing this loses scrComuGetShoppingOfferPrice (MATCH nd0 -> MISMATCH nd7); loses scrComuRegisterShoppingOrder (MATCH nd0 -> MISMATCH nd7) - measured W161. */
 
 
 

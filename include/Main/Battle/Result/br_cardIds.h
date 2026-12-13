@@ -7,7 +7,7 @@ typedef enum BrCardState
     BR_CARD_STATE_NONE = 0,
     BR_CARD_STATE_CREATED = 1,
     BR_CARD_STATE_LOADED = 2,
-    BR_CARD_STATE_NO_TUTORIAL = 3,
+    BR_CARD_STATE_WAIT_SHUFFLE_INPUT = 3, /* the shuffle input wait, reached with or without the tutorial (its update builds the shuffle commands through sflRoot and moves on to state 7) */
     BR_CARD_STATE_TUTORIAL = 4,
     BR_CARD_STATE_TUTORIAL_MESSAGE = 0x5,
     BR_CARD_STATE_TUTORIAL_POPUP = 0x6,
@@ -35,8 +35,8 @@ typedef enum BrCardState
 #define BR_CARD_FLAG_ACTIVE 0x0001u
 #define BR_CARD_FLAG_SHUFFLING 0x0020u
 #define BR_CARD_FLAG_PICKED_MESSAGE 0x0040u
-#define BR_CARD_FLAG_LOADING 0x0080u
-#define BR_CARD_FLAG_FADING_OUT 0x0100u
+#define BR_CARD_FLAG_GROUND_ARCHIVE_PENDING 0x0080u /* sfl_ground.bin was requested and has not loaded yet (sflRootIsGroundArchivePending); consumed by br_root */
+#define BR_CARD_FLAG_GROUND_BANNERS_PENDING 0x0100u /* the six ground banners and background are being set up (sflRootStartGroundBanners); cleared on phase completion, not a card fade */
 #define BR_CARD_FLAG_DOUBLE_DRAW 0x0200u
 #define BR_CARD_FLAG_SHORTEN_REAPER 0x1000u
 
@@ -48,8 +48,8 @@ typedef enum BrCardFlag
 /* Battle-result task states observed in the r2 visit trace (not the shuffle task). */
 typedef enum BrRootState
 {
-    BR_ROOT_STATE_WAIT_FADE_OUT = 0,
-    BR_ROOT_STATE_PANEL_SLIDE = 1,
+    BR_ROOT_STATE_WAIT_INTRO_REQUEST = 0, /* waits for the intro request and the assets */
+    BR_ROOT_STATE_WAIT_INTRO_ANIMATION = 1, /* the banners or slide IN run until BR_ROOT_FLAG_INTRO_PENDING clears */
     BR_ROOT_STATE_WAIT_BEGIN_RESULT = 0x2,
     BR_ROOT_STATE_WAIT_SHUFFLE_AND_BASE_ARCHIVE = 3,
     BR_ROOT_STATE_WAIT_FIELD_PACKS = 0x4,
@@ -118,8 +118,8 @@ typedef enum BrRootFlag
     BR_ROOT_FLAG_FUUKA_SKILLS = 0x4,
     BR_ROOT_FLAG_HERO_LEVEL_UP = 0x8,
     BR_ROOT_FLAG_PERSONA_LEVEL_UP = 0x20,
-    BR_ROOT_FLAG_FADE_OUT_PENDING = 0x2000,
-    BR_ROOT_FLAG_HAS_CARD_TASK = 0x8000,
+    BR_ROOT_FLAG_INTRO_PENDING = 0x2000, /* the intro was requested (brRootRequestIntro) and its animation has not finished; the battle FadeOut state and the loss-path fade are separate */
+    BR_ROOT_FLAG_SHUFFLE_RESULT_STARTED = 0x8000, /* the Shuffle branch of brRootBeginResult started (camera init and archive request); gates cleanup and polling until teardown; the card task itself already runs for the loads and banners */
     BR_ROOT_FLAG_EXPERIENCE_APPLIED = 0x20000,
     BR_ROOT_FLAG_STOCK_EXPANDED = 0x40000,
     BR_ROOT_FLAG_LEVEL_PANEL_CREATED = 0x100000,

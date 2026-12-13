@@ -256,7 +256,7 @@ void sflCursorStart(void)
         rect[3] = 20.0f / height;
         bpTexSetQuadUvRect(work->tertiary, rect);
     }
-    sflCardSetNodePos(0, &work->location);
+    sflCardGetRootPosition(0, &work->location);
     for (i = 0; i < 6; i++) {
         SflCursorEntry* entry = &work->entries[i];
         entry->alpha = 0;
@@ -393,7 +393,7 @@ void sflCursorLayout(void)
             width = (f32)tex->width;
             height = (f32)tex->height;
             if ((work->flags & SFL_CURSOR_TRANSITIONING) && work->state == SFL_CURSOR_CHANGE_SELECTION) {
-                sflCardSetNodePos(i, &node);
+                sflCardGetRootPosition(i, &node);
                 gcPoseProjectToScreen(pos, &node);
                 posX = pos[0];
                 posY = pos[1];
@@ -440,7 +440,7 @@ void sflCursorLayout(void)
             bpTexSetQuadColor(entry->highlight, color);
         }
         if (entry->alpha != 0) {
-            sflCardSetNodePos(i, &node);
+            sflCardGetRootPosition(i, &node);
             gcPoseProjectToScreen(pos, &node);
             tex = sflResGetBaseRaster(1);
             overlayWidth = (f32)tex->width;
@@ -474,8 +474,8 @@ void sflCursorMoveTo(u32 cardIndex)
 
     K_ASSERT(gSflCursorWork != NULL, 0x47);
     work = gSflCursorWork;
-    sflCardSetNodePos(work->active, &work->origin);
-    sflCardSetNodePos(cardIndex, &work->destination);
+    sflCardGetRootPosition(work->active, &work->origin);
+    sflCardGetRootPosition(cardIndex, &work->destination);
     work->location = work->origin;
     work->previous = work->active;
     work->active = cardIndex;
@@ -492,7 +492,7 @@ void sflCursorChangeSelection(u32 cursorId)
 
     K_ASSERT(gSflCursorWork != NULL, 0x47);
     work = gSflCursorWork;
-    sflCardSetNodePos(cursorId, &work->location);
+    sflCardGetRootPosition(cursorId, &work->location);
     work->previous = work->active;
     work->active = cursorId;
     work->frame = 0;

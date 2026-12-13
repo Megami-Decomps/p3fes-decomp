@@ -938,8 +938,8 @@ void h_campComuDrawScrollingBackdrop(CampPair position, f32 depth, u8 drawAlpha)
     y = 20.0f + startY;
     sprite->y = y + (f32)gCampBackdropScrollY;
     sprite->alphaCutoff = drawAlpha;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 
     sprite = campD8MakeSprite(NULL, gCampComuSprites[0], 1);
     sprite->depth = depth;
@@ -947,8 +947,8 @@ void h_campComuDrawScrollingBackdrop(CampPair position, f32 depth, u8 drawAlpha)
     y = 100.0f + (y + ((f32)0x3ee + (f32)gCampBackdropScrollY));
     sprite->y = y;
     sprite->alphaCutoff = drawAlpha;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 
     gCampBackdropScrollY--;
     if (gCampBackdropScrollY < -0x452) {
@@ -1109,8 +1109,8 @@ static inline void campListCardBack(CampPair position, f32 depth, s32 yScale, s3
         sprite->y = (73.0f + position.y) - 49.0f;
         sprite->yScale = yScale;
         sprite->alphaCutoff = alpha;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
     } else {
         campD8DrawSprite(sprite, gCampComuSprites[2], 0xd, position.x, (73.0f + position.y) - 49.0f, alpha, depth);
     }
@@ -1133,8 +1133,8 @@ static inline void campListStripIntro(CampPair position, f32 depth, s32 alpha)
     sprite->alphaCutoff = alpha;
     sprite->xScale = 0x1f40;
     sprite->yScale = 0x1f40;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 static inline void campListBanner(CampPair position, f32 depth, s32 alpha)
@@ -1146,8 +1146,8 @@ static inline void campListBanner(CampPair position, f32 depth, s32 alpha)
     sprite->x = (389.0f + position.x) - 100.0f;
     sprite->y = position.y - 33.0f;
     sprite->alphaCutoff = alpha;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 static inline void campListFooter(MaestroRenderNode* sprite, CampPair position, f32 depth)
@@ -2052,8 +2052,8 @@ void h_campItemDrawBanner(u32 alpha)
         firstSprite->x = shiftedPosition;
         firstSprite->y = 309.0f;
         firstSprite->alphaCutoff = alpha;
-        campD8SetSprite(firstSprite, 1);
-        campD8SubmitSprite(firstSprite);
+        campD8DrawSpriteNode(firstSprite, 1);
+        campD8FreeSpriteNode(firstSprite);
     }
 
     position = (f32)gCampItemBannerScrollX;
@@ -2062,8 +2062,8 @@ void h_campItemDrawBanner(u32 alpha)
     secondSprite->x = position;
     secondSprite->y = 309.0f;
     secondSprite->alphaCutoff = alpha;
-    campD8SetSprite(secondSprite, 1);
-    campD8SubmitSprite(secondSprite);
+    campD8DrawSpriteNode(secondSprite, 1);
+    campD8FreeSpriteNode(secondSprite);
 
     gCampItemBannerScrollX--;
     if ((f32)gCampItemBannerScrollX < -720.0f) {
@@ -2110,14 +2110,14 @@ u32 h_campItemUseSelectedOnTarget(CampEquipmentDetailWork* itemList, s32 targetM
     card = datGetConsumableRecord(itemIndex);
     if (targetMode == -2) {
         applied = 0;
-        if (datCanPcSkillTakeEffect(1, 1, card->skillId, 1) == 0) {
+        if (datGetPcSkillNoEffectFlags(1, 1, card->skillId, 1) == 0) {
             applied = 1;
             datApplyPcSkill(1, 1, card->skillId, 1);
         }
         for (slot = 0; slot < 3; slot++) {
             if (datGetPartyId(slot) != 0 &&
                 K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                datCanPcSkillTakeEffect(1, datGetPartyId(slot), card->skillId, 1) == 0) {
+                datGetPcSkillNoEffectFlags(1, datGetPartyId(slot), card->skillId, 1) == 0) {
                 applied = 1;
                 datApplyPcSkill(1, datGetPartyId(slot), card->skillId, 1);
             }
@@ -2125,7 +2125,7 @@ u32 h_campItemUseSelectedOnTarget(CampEquipmentDetailWork* itemList, s32 targetM
     } else {
         applied = 0;
         if (targetMode == 0) {
-            if (datCanPcSkillTakeEffect(1, 1, card->skillId, 1) == 0) {
+            if (datGetPcSkillNoEffectFlags(1, 1, card->skillId, 1) == 0) {
                 applied = 1;
                 datApplyPcSkill(1, 1, card->skillId, 1);
             }
@@ -2136,7 +2136,7 @@ u32 h_campItemUseSelectedOnTarget(CampEquipmentDetailWork* itemList, s32 targetM
                     member++;
                     if (targetMode == member) {
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(targetSlot)) != 0 &&
-                            datCanPcSkillTakeEffect(1, datGetPartyId(targetSlot), card->skillId, 1) == 0) {
+                            datGetPcSkillNoEffectFlags(1, datGetPartyId(targetSlot), card->skillId, 1) == 0) {
                             applied = 1;
                             datApplyPcSkill(1, datGetPartyId(targetSlot), card->skillId, 1);
                         }
@@ -2191,7 +2191,7 @@ typedef struct CampEquipmentPanelWork
     s32 personaRowCount;                     /* +0x50 */
     s32 partyTargetRow;                  /* +0x54 */
     s32 personaTargetSlot;               /* +0x58 */
-    u16 effectKind;
+    u16 skillKind;                     /* +0x5c. datGetSkillKind (gBtlSkillTable +8) of the selected consumable's skill, used to choose the target selection; not the table's effectKind at +0x11 */
     u16 pad_5e;
     GsTransition title;                /* +0x60 */
     CampEquipmentDetailWork* itemList; /* +0xa4 */
@@ -4916,10 +4916,12 @@ void h_campItemMovePersonaTargetHighlight(CampEquipmentPanelWork* work, s32 hove
 
 
 
+/* Local 0x1c-byte view of a DatCalcConsumable row (datGetConsumableRecord): +4 the use class (0 healing, 2 camp-only; the camp tests 0 and 2), +8 the
+ * skill the item casts (its targeting kind is fetched separately with datGetSkillKind). */
 typedef struct CampItemInfo {
     u32 pad_00;
-    s32 targetType;
-    u32 effectId;
+    s32 useClass;
+    u32 skillId;
     u8 pad_0c[0x10];
 } CampItemInfo;
 
@@ -5136,10 +5138,10 @@ void h_campItemDrawRecord(GsTransition* record, s32 recordIndex, CampEquipmentPa
         }
         upgradable = 0;
         consumable = datGetConsumableRecord(sCampSelectedConsumable);
-        if (datIsStatBoostSkill((u16)consumable->effectId) != 0) {
+        if (datIsStatBoostSkill((u16)consumable->skillId) != 0) {
             for (stat = 0; stat < 5; stat++) {
                 consumable = datGetConsumableRecord(sCampSelectedConsumable);
-                if (datGetStatBoostAmount((u16)consumable->effectId, (u8)stat) != 0 &&
+                if (datGetStatBoostAmount((u16)consumable->skillId, (u8)stat) != 0 &&
                     (u8)datPersonaGetTotalStat(persona, (u16)stat) != 99) {
                     upgradable = 1;
                 }
@@ -5171,7 +5173,7 @@ void h_campItemDrawRecord(GsTransition* record, s32 recordIndex, CampEquipmentPa
         }
         opacity = 255 - record->fadeAmount;
         frFontDrawText((130.0f + (f32)(s32)record->position.x) - 10.0f, 10.0f + (f32)(s32)record->position.y, 100.0f, opacity | 0xffffff00U, 10,
-                     1, datPersonaGetRow(persona->id), FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
+                     1, datPersonaGetName(persona->id), FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
         break;
     case 70:
         campD8DrawSprite(inheritedParent, gCampScreenSprites[2], 8, record->position.x - 16.0f, record->position.y, (u8)record->fadeAmount, record->depth);
@@ -6695,9 +6697,11 @@ enum CampItemScreenState {
     CAMP_ITEM_CLOSE_EQUIPMENT = 19,
     CAMP_ITEM_OPEN_EQUIPMENT_FROM_KEY_ITEMS = 20,
     CAMP_ITEM_WAIT_EQUIPMENT_FROM_KEY_ITEMS = 21,
-    CAMP_ITEM_OPEN_EQUIP_PROMPT = 22,
-    CAMP_ITEM_WAIT_EQUIP_NOTICE = 23,
-    CAMP_ITEM_WAIT_EQUIP_PROMPT = 24,
+    /* States 22 / 23 / 24 are the discard path, not an equip action: the selected piece is checked against the hero's four equipped slots (equipped
+     * pieces get the cannot-discard notice, state 23, which only waits to be dismissed); any other piece opens the discard Yes/No prompt (state 24). */
+    CAMP_ITEM_OPEN_DISCARD_EQUIPMENT_PROMPT = 22,
+    CAMP_ITEM_WAIT_CANNOT_DISCARD_NOTICE = 23,
+    CAMP_ITEM_WAIT_DISCARD_EQUIPMENT_PROMPT = 24,
     CAMP_ITEM_OPEN_KEY_ITEMS_FROM_EQUIPMENT = 25,
     CAMP_ITEM_WAIT_KEY_ITEMS_FROM_EQUIPMENT = 26,
     CAMP_ITEM_KEY_ITEMS = 27,
@@ -6847,8 +6851,8 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 sprite->alphaCutoff = (s16)cutoff;
                 sprite->xScale = 0;
                 sprite->yScale = 0;
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
             if (work->openFrame == 0) {
                 CampRootDrawWork* root = sCampRootDrawTask->workData;
@@ -6951,15 +6955,15 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                     s16 selected = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
                     sCampSelectedConsumable = selected;
                     consumable = datGetConsumableRecord(selected);
-                    if ((consumable->targetType == 0) || (consumable->targetType == 2)) {
-                        u16 effectFlags = datGetSkillTargetKind((u16)consumable->effectId);
+                    if ((consumable->useClass == 0) || (consumable->useClass == 2)) {
+                        u16 effectFlags = datGetSkillTargetKind((u16)consumable->skillId);
                         if ((effectFlags & 4) != 0) {
                             work->personaTargetSlot = 0;
                             work->state = CAMP_ITEM_OPEN_PERSONA_TARGETS;
                         } else {
-                            work->effectKind = datGetSkillKind((u16)consumable->effectId);
-                            if (work->effectKind != 3) {
-                                if (work->effectKind == 0) {
+                            work->skillKind = datGetSkillKind((u16)consumable->skillId);
+                            if (work->skillKind != 3) {
+                                if (work->skillKind == 0) {
                                     work->partyTargetRow = 0;
                                 } else {
                                     work->partyTargetRow = -2;
@@ -7065,8 +7069,8 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 itemList = work->itemList;
                 consumable = datGetConsumableRecord(
                     itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId);
-                if (consumable->effectId == 0xe9) {
-                    result = K_FldDungeon_IsCurrentFloorExplorable();
+                if (consumable->skillId == 0xe9) {
+                    result = K_FldDungeon_IsInPortalItemFloorRange();
                     if (result != 0) {
                         itemList = work->itemList;
                         portalItem = itemList->entries[itemList->selectedEntry + itemList->firstVisibleEntry].itemId;
@@ -7077,7 +7081,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                         return KWLNTASK_STOP;
                     }
                     H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_ERROR);
-                } else if (work->effectKind == 0) {
+                } else if (work->skillKind == 0) {
                     result = h_campItemUseSelectedOnTarget(work->itemList, work->partyTargetRow);
                     if (result != 0) {
                         H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 3, 1);
@@ -7191,11 +7195,11 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 consumable = datGetConsumableRecord(sCampSelectedConsumable);
                 persona = datPersonaGetHeroPersona(work->personaTargetSlot);
                 appliedAny = false;
-                result = datIsStatBoostSkill((u16)consumable->effectId);
+                result = datIsStatBoostSkill((u16)consumable->skillId);
                 if (result != 0) {
                     s32 statIndex;
                     for (statIndex = 0; statIndex < 5; statIndex = statIndex + 1) {
-                        bonus = datGetStatBoostAmount((u16)consumable->effectId, (u8)statIndex);
+                        bonus = datGetStatBoostAmount((u16)consumable->skillId, (u8)statIndex);
 
                         if (bonus != 0) {
                             currentStat = datPersonaGetTotalStat(persona, (u16)statIndex);
@@ -7486,7 +7490,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
                 work->state = CAMP_ITEM_CLOSE_EQUIPMENT;
             } else if ((gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_SQUARE) != 0) {
                 H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
-                work->state = CAMP_ITEM_OPEN_EQUIP_PROMPT;
+                work->state = CAMP_ITEM_OPEN_DISCARD_EQUIPMENT_PROMPT;
             } else {
                 u32 left = (gPads[HPAD_PORT_1].btn.justPressedRepeat & HPAD_BTN_LEFT) != 0;
                 if (!left) {
@@ -7509,7 +7513,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             }
         }
         break;
-    case CAMP_ITEM_OPEN_EQUIP_PROMPT:
+    case CAMP_ITEM_OPEN_DISCARD_EQUIPMENT_PROMPT:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7526,15 +7530,15 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         if (result == partyId || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ARMOR) ||
             result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_BOOTS) || result == datGetEquipmentIdx(PC_HERO, EQUIPMENT_TYPE_ACCESSORY)) {
             nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_CANNOT_DISCARD_EQUIPPED_ITEM);
-            work->state = CAMP_ITEM_WAIT_EQUIP_NOTICE;
+            work->state = CAMP_ITEM_WAIT_CANNOT_DISCARD_NOTICE;
         } else {
             nmMesWindowRequestCurrentMessage(CAMP_SYSTEM_MSG_DISCARD_ITEM);
             nmMesWindowQueueCurrentChoice(0);
             nmMesWindowSetCurrentDefaultChoice(0);
-            work->state = CAMP_ITEM_WAIT_EQUIP_PROMPT;
+            work->state = CAMP_ITEM_WAIT_DISCARD_EQUIPMENT_PROMPT;
         }
         break;
-    case CAMP_ITEM_WAIT_EQUIP_NOTICE:
+    case CAMP_ITEM_WAIT_CANNOT_DISCARD_NOTICE:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7546,11 +7550,11 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
         }
         result = nmMesWindowCurrentOpenState();
         if (result == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = CAMP_ITEM_EQUIPMENT;
         }
         break;
-    case CAMP_ITEM_WAIT_EQUIP_PROMPT:
+    case CAMP_ITEM_WAIT_DISCARD_EQUIPMENT_PROMPT:
         for (index = 0; index < 0x28; index++) {
             drawItems = work->equipmentRecords;
             row = campMenuItemAt(drawItems, index);
@@ -7570,7 +7574,7 @@ void* h_campUpdateNewItemTask(KwlnTask* task)
             case 1:
                 break;
             }
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = CAMP_ITEM_EQUIPMENT;
         }
         break;

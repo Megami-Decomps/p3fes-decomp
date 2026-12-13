@@ -36,7 +36,7 @@ typedef struct EdScrollListWork
     f32 height;                 // 0x121c
     EdScrollRecord* active;     // 0x1220
     s32 state;                  // 0x1224
-    f32 currentHeight;          // 0x1228
+    f32 finalLineStartY;        // 0x1228. y snapshot taken once when the final entry becomes active: where the final-line deceleration starts (not the live y or a height)
     u8  color[4];               // 0x122c
 } EdScrollListWork;             // 0x1230
 
@@ -150,7 +150,7 @@ void edScrollUpdate(void)
     work = (EdScrollListWork*)gEdScrollWork;
     if ((~work->flags & EDSCROLL_FLAG_RUNNING) == 0) {
         if ((work->flags & EDSCROLL_FLAG_FINAL_LINE) != 0) {
-            work->currentHeight = work->active->y;
+            work->finalLineStartY = work->active->y;
             work->phaseFrame = 0;
             work->state = 1;
             work->flags &= ~EDSCROLL_FLAG_FINAL_LINE;
@@ -171,10 +171,10 @@ void edScrollUpdate(void)
             break;
         case 1:
             if (datGetScenarioMode() == 0) {
-                step = 4.4099994f / ((work->currentHeight - 208.0f) * 2.0f);
+                step = 4.4099994f / ((work->finalLineStartY - 208.0f) * 2.0f);
                 segmentFrames = (s32)(2.1f / step);
             } else {
-                step = 3.9460397f / ((work->currentHeight - 208.0f) * 2.0f);
+                step = 3.9460397f / ((work->finalLineStartY - 208.0f) * 2.0f);
                 segmentFrames = (s32)(1.9864641f / step);
             }
             frame = work->phaseFrame;
@@ -183,12 +183,12 @@ void edScrollUpdate(void)
                 if (datGetScenarioMode() == 0) {
                     f32 elapsed = (f32)work->phaseFrame;
                     drift = 2.1f - step * elapsed;
-                    work->active->y = work->currentHeight -
+                    work->active->y = work->finalLineStartY -
                         (2.1f * elapsed - (step * 0.5f) * elapsed * elapsed);
                 } else {
                     f32 elapsed = (f32)work->phaseFrame;
                     drift = 1.9864641f - step * elapsed;
-                    work->active->y = work->currentHeight -
+                    work->active->y = work->finalLineStartY -
                         (1.9864641f * elapsed - (step * 0.5f) * elapsed * elapsed);
                 }
             } else {
@@ -233,11 +233,11 @@ void edScrollUpdate(void)
                 {
                     entry = (EdScrollRecord*)edScrollAllocRecord();
                     align = align != 0;
-                    text = brpParamGetEntry(stream, work->textIndex);
+                    text = edCreditsGetLineAddress(stream, work->textIndex);
                     edScrollBuildRecord((u32*)entry, (char*)(uintptr_t)text, align);
                     frame = work->textIndex;
                     work->textIndex = frame + 1;
-                    if (frame + 1 == brpParamReadWord1(stream)) {
+                    if (frame + 1 == edCreditsGetLineCount(stream)) {
                         work->active = entry;
                         work->flags |= EDSCROLL_FLAG_FINAL_LINE;
                     }
@@ -298,7 +298,7 @@ void edScrollDraw(void)
         EdScrollRecord* record = &work->records[i];
         if ((~record->flags & 1) == 0) {
             for (j = 0; j < (s32)record->count; j++) {
-                EdScrollGlyph* glyph = &record->glyphs[j];
+                EdScrollGlyph* glyph = &record->tokens[j];
                 frFontDrawListEx(glyph->handle, 1, 0);
             }
         }
@@ -332,7 +332,7 @@ void edScrollFreeRecord(u32* record)
     s32 i;
 
     for (i = 0; i < (s32)entry->count; i++) {
-        EdScrollGlyph* glyph = &entry->glyphs[i];
+        EdScrollGlyph* glyph = &entry->tokens[i];
         frFontListReleaseWhenFaded(glyph->handle);
     }
     entry->flags &= ~1u;
@@ -412,7 +412,7 @@ void edScrollBuildRecord(u32* recordWork, char* text, s32 isCaption)
                     FrFontLineLayout* handle = frFontCreateTextList(token, style, (s8)mode, 0, 0);
                     frFontSetListDepth(handle, 0.0f);
                     frFontSetListColor(handle, 0xffffffff);
-                    glyph = &record->glyphs[count];
+                    glyph = &record->tokens[count];
                     glyph->handle = handle;
                     glyph->x = width;
                     count++;
@@ -464,7 +464,7 @@ void edScrollMoveRecord(u32* work, const f32* pos)
     s32 i;
 
     for (i = 0; i < (s32)record->count; i++) {
-        EdScrollGlyph* glyph = &record->glyphs[i];
+        EdScrollGlyph* glyph = &record->tokens[i];
         frFontSetLinePosition(glyph->handle, (s32)((pos[0] + glyph->x) * 16.0f),
                       (s32)(pos[1] * 8.0f));
         frFontSetListDepth(glyph->handle, 0.0f);
@@ -480,7 +480,7 @@ void edScrollSetRecordColor(u32* work, const u8* color)
     packed = (u32)color[0] << 24 | (u32)color[1] << 16 |
              (u32)color[2] << 8 | (u32)color[3];
     for (i = 0; i < (s32)((EdScrollRecord *)work)->count; i++) {
-        frFontSetListColor(((EdScrollRecord *)work)->glyphs[i].handle, packed);
+        frFontSetListColor(((EdScrollRecord *)work)->tokens[i].handle, packed);
     }
 }
 
@@ -494,7 +494,7 @@ u32 edScrollPeekCommand(void)
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
     stream = edResGetStream();
-    base = brpParamReadWord4(stream);
+    base = edCreditsGetCommandStreamAddress(stream);
     return *(u8*)(uintptr_t)(base + work->streamOffset);
 }
 
@@ -508,7 +508,7 @@ s32 edScrollPeekCommandArg(void)
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
     stream = edResGetStream();
-    base = brpParamReadWord4(stream);
+    base = edCreditsGetCommandStreamAddress(stream);
     return *(u8*)(uintptr_t)(work->streamOffset + base + 1);
 }
 
@@ -525,7 +525,7 @@ void edScrollAdvanceStream(void)
     K_ASSERT(gEdScrollWork != NULL, 0x58);
     work = (EdScrollListWork*)gEdScrollWork;
     stream = edResGetStream();
-    base = brpParamReadWord4(stream);
+    base = edCreditsGetCommandStreamAddress(stream);
     offset = work->streamOffset;
     command = *(u8*)(uintptr_t)(base + offset);
     switch (command) {

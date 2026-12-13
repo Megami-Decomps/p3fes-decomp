@@ -73,10 +73,10 @@ void Y_Misc_SetFollowersPaused(s8 value);
 void Y_Misc_RequestFollowerSoloBattle(char slot, char enemyRow);
 void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task);
 void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task);
-u32 Y_Misc_FollowerSeesFoe(void *unused, char slot);
+u32 Y_Misc_CanEngageNearestVisibleFoe(void *unused, char slot);
 u32 Y_Misc_SeekingFollowerSeesFoeNearHero(KwlnTask *unused, char slot);
 void Y_Misc_UpdateFollowerReport(KwlnTask *task);
-s16 Y_Misc_ChooseFollowerHealSkill(char user, char target, char mode);
+s16 Y_Misc_TryCastFollowerHeals(char user, char target, char mode);
 void Y_Misc_UpdateFollowerReviveApproach(KwlnTask *task);
 KwlnTask* Y_Misc_CreateTreasureFreeProcTask(void *arg);
 

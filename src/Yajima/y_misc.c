@@ -98,7 +98,7 @@ void Y_Misc_CreateSmapCursor(KwlnTask *task);
 static const f32 sPartyPulseScaleRate = 0.07853981852531433f;
 static const f32 sPartyPulseShadeRate = 0.15707963705062866f;
 YScrCmdState *gYScrCmdState;
-u32 gSmapTask;
+u32 gStratumPartsTask;
 s8 gYLmapQuitRequest;
 /* The lmap model the minimap is showing: indexes gLmapModelsB, set from the model index of the lmap work. */
 static s8 sLmapModelIdx;
@@ -494,15 +494,16 @@ u32 Y_Misc_ScrCmd_CLEAR_MEMBER_COLLECTED_ITEMS(void)
     return 1;
 }
 
-/* measured: Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL opt_loop_invariants on 155 -> 90 diff instructions; the row test through Y_UnitRow_IsActive on the array element (unfolded compare)
+/* measured: Y_Misc_ScrCmd_PARTY_TALK_TRY_HEAL opt_loop_invariants on 155 -> 90 diff instructions; the row test through Y_UnitRow_IsActive on the array element (unfolded compare)
  * with the row pointer assigned right before the distance call, and the block-scoped `point = K_FldFrame_CtlGetPos(...)` (call temporary, then copy) take it
  * from 33 edit instructions to 0. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Script command 394: the party talk menu's request to the party members (asks each member nearby whether it can
- * heal, returns the reply code the script picks a message from). */
+/* Script command 394: the party talk menu's heal request. The speaker (found by the script's character id) tries Y_Misc_TryCastFollowerHeals on every active party
+ * member within 500 units; the replies are folded into one result (any reply but 2 replaces it; 4 becomes 0 once somebody was healed and 5 becomes 1), the
+ * heal effect sound is queued for every member reached and aux data 0 gets their count. The script picks its message from the result. */
 // FUN_00424B60
-s32 Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL(void)
+s32 Y_Misc_ScrCmd_PARTY_TALK_TRY_HEAL(void)
 {
     s16 reply;
     s16 speaker;
@@ -532,7 +533,7 @@ s32 Y_Misc_ScrCmd_PARTY_TALK_ASK_HEAL(void)
         if (Y_UnitRow_IsActive(&gFldUnitsPc[j]) == 1) {
             row = &gFldUnitsPc[j];
             if (K_FldEvent_AreUnitsWithinDist(&gFldUnitsPc[speaker], row, 500.0f) == 1) {
-                reply = Y_Misc_ChooseFollowerHealSkill((s8)speaker, (s8)j, 0);
+                reply = Y_Misc_TryCastFollowerHeals((s8)speaker, (s8)j, 0);
                 if (reply != 2) {
                     result = reply;
                 }
@@ -616,17 +617,17 @@ void Y_Misc_ScrCmd_CLEAR_FOLLOWER_MOVE_POINTS(void)
 // FUN_00425020
 u32 Y_Misc_ScrCmd_START_STRATUM_PARTS(void)
 {
-    if (gSmapTask != 0) {
-        gSmapTask = 0;
+    if (gStratumPartsTask != 0) {
+        gStratumPartsTask = 0;
     }
-    gSmapTask = (u32)Y_StParts_CreateStratumPartsProcTask(0, 1, 0);
+    gStratumPartsTask = (u32)Y_StParts_CreateStratumPartsProcTask(0, 1, 0);
     return 1;
 }
 
 // FUN_00425070
 u32 Y_Misc_ScrCmd_WAIT_STRATUM_PARTS(void)
 {
-    if (gSmapTask != 0) {
+    if (gStratumPartsTask != 0) {
         return 0;
     }
     Y_StParts_FreeStratumCfg();
@@ -694,17 +695,17 @@ u32 Y_Misc_ScrCmd_STRATUM_CFG_SET_NEW_BLOCK_FLAG(void)
 // FUN_004252D0
 u32 Y_Misc_ScrCmd_START_STRATUM_PARTS_MODE0(void)
 {
-    if (gSmapTask != 0) {
-        gSmapTask = 0;
+    if (gStratumPartsTask != 0) {
+        gStratumPartsTask = 0;
     }
-    gSmapTask = (u32)Y_StParts_CreateStratumPartsProcTask(0, 0, 0);
+    gStratumPartsTask = (u32)Y_StParts_CreateStratumPartsProcTask(0, 0, 0);
     return 1;
 }
 
 // FUN_00425320
 u32 Y_Misc_ScrCmd_WAIT_STRATUM_PARTS_MODE0(void)
 {
-    if (gSmapTask != 0) {
+    if (gStratumPartsTask != 0) {
         return 0;
     }
     Y_StParts_FreeStratumCfg();
@@ -2250,7 +2251,7 @@ void Y_Misc_DestroySmapDrawProcTask(KwlnTask *task)
     for (i = 0; i < 4; i++) {
         handle = &work->handle[i];
         if (*handle != NULL) {
-            campD8SubmitSprite(*handle);
+            campD8FreeSpriteNode(*handle);
             *handle = NULL;
         }
     }
@@ -2707,8 +2708,8 @@ void Y_Misc_DrawSmapFloorPartyArrows(KwlnTask *task)
                     }
                 }
             }
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
             RwMatrixDestroy(matrix);
         }
     }
@@ -2771,8 +2772,8 @@ void Y_Misc_DrawSmapFloorEnemyArrows(KwlnTask *task)
                     }
                 }
             }
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
             RwMatrixDestroy(matrix);
         }
     }
@@ -2975,15 +2976,15 @@ void Y_Misc_DrawSmapPartySymbol(KwlnTask *task, s8 slot, s16 column, s16 row, s3
                         sprite->x = 3.0f + work->partyPos[slot - 1].x;
                         sprite->y = 3.0f + work->partyPos[slot - 1].y;
                         sprite->alphaCutoff = (u8)pulse;
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                         sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 8);
                         sprite->depth = 2.0f;
                         sprite->x = work->partyPos[slot - 1].x;
                         sprite->y = work->partyPos[slot - 1].y;
                         sprite->alphaCutoff = 0;
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                     } else if (datGetBadStatusNoDown(gFldUnitsPc[slot].charId) & UNIT_BADSTATUS_DEAD) {
                         pulse = sinf(sPartyPulseScaleRate * (f32)work->slotTimer[slot - 1]) * -128.0f + 128.0f;
                         work->slotTimer[slot - 1]++;
@@ -2995,23 +2996,23 @@ void Y_Misc_DrawSmapPartySymbol(KwlnTask *task, s8 slot, s16 column, s16 row, s3
                         sprite->x = 3.0f + work->partyPos[slot - 1].x;
                         sprite->y = 3.0f + work->partyPos[slot - 1].y;
                         sprite->alphaCutoff = (u8)pulse;
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                         sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 9);
                         sprite->depth = 2.0f;
                         sprite->x = work->partyPos[slot - 1].x;
                         sprite->y = work->partyPos[slot - 1].y;
                         sprite->alphaCutoff = 0;
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                     } else {
                         sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 7);
                         sprite->depth = 2.0f;
                         sprite->x = work->partyPos[slot - 1].x;
                         sprite->y = work->partyPos[slot - 1].y;
                         sprite->alphaCutoff = 0;
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                     }
                 }
             }
@@ -3108,16 +3109,16 @@ void Y_Misc_DrawSmapEnemySymbols(KwlnTask *task, s16 column, s16 row, s32 x, s32
                     sprite->x = work->enemyPos[i].x;
                     sprite->y = work->enemyPos[i].y;
                     sprite->alphaCutoff = (u8)pulse;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 } else {
                     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 0xb);
                     sprite->depth = 2.0f;
                     sprite->x = work->enemyPos[i].x;
                     sprite->y = work->enemyPos[i].y;
                     sprite->alphaCutoff = 0;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 }
             } else if (gFldUnitsEc[i].resrc != NULL) {
                 work->enemyPos[i].x = (2.0f + ((f32)(work->scale / 4) + (work->scroll.x + Y_Misc_GetSmapPartyCellOffsetX((f32)work->scale, 0) - Y_Misc_GetSmapEnemyCellOffsetX((f32)work->scale, i)))) - (f32)(work->scale * 2);
@@ -3178,8 +3179,8 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                             }
                         }
                     }
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     break;
                 case Y_SMAP_MARKER_ENEMY:
                     delta.x = gSmapMarkers[i].position.x - K_FldFrame_CtlGetPos(gFldUnitsPc[0].resrc->collisCtlTask).x;
@@ -3198,8 +3199,8 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                                 }
                             }
                         }
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                     }
                     break;
                 case Y_SMAP_MARKER_TREASURE_CHEST:
@@ -3221,8 +3222,8 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                             }
                         }
                     }
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     break;
                 case Y_SMAP_MARKER_TELEPORT_POINT:
                     sprite = campD8MakeSprite(NULL, gSmapMiniMapSprites, 5);
@@ -3243,8 +3244,8 @@ void Y_Misc_DrawSmapMarkers(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                             }
                         }
                     }
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     break;
                 }
             }
@@ -3310,8 +3311,8 @@ void Y_Misc_DrawSmapObjects(KwlnTask *task, s16 column, s16 row, s32 x, s32 y)
                         }
                     }
                 }
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         }
     }
@@ -3372,8 +3373,8 @@ void Y_Misc_DrawSmapTeleportMarker(KwlnTask *task, s16 column, s16 row, s32 x, s
                         }
                     }
                 }
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         }
     }
@@ -3471,8 +3472,8 @@ void *Y_Misc_UpdateStaireDispProcTask(KwlnTask *task)
     sprite->x = (f32)work->x;
     sprite->y = (f32)work->y;
     sprite->alphaCutoff = 0;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     return KWLNTASK_CONTINUE;
 }
 
@@ -3646,8 +3647,8 @@ void Y_Misc_DrawSmapPartySparkle(f32 unusedNominalSize, YajimaVec2 position, s32
     fixedScale = 4096.0f * scale;
     sprite->xScale = (u16)fixedScale;
     sprite->yScale = (u16)fixedScale;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 #pragma opt_loop_invariants on
@@ -3817,7 +3818,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         return 0;
     }
     if ((u16)Y_Misc_GetFieldUnitHpOrHeroMax((char)work->unitIndex) <= 0) {
-        work->mode = Y_FOLLOWER_MODE_INACTIVE;
+        work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INACTIVE;
         return 0;
     }
     if (work->scriptRequested == 1) {
@@ -3832,7 +3833,7 @@ void* Y_Misc_UpdateNpcThinkProcTask(KwlnTask* task)
         Y_Misc_UpdateFollowerReviveApproach(task);
         return 0;
     }
-    switch (work->mode) {
+    switch (work->followerModeOrEnemyIndex) {
     case Y_FOLLOWER_MODE_INIT:
         smapCellToWorld(&position,
                         K_FldFrame_CtlGetXGrid(gFldUnitsPc[0].resrc->collisCtlTask) & 0xff,
@@ -3909,7 +3910,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     work->state = 0;
     work->followState = 0;
     work->exploreState = 0;
-    work->mode = Y_FOLLOWER_MODE_INIT;
+    work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INIT;
     work->unitIndex = slot;
     work->body = fieldUnit;
     switch (slot) {
@@ -3935,7 +3936,7 @@ KwlnTask* Y_Misc_CreateNpcThinkProcTask(KwlnTask* parent, s8 slot, FldUnit* fiel
     work->cureWaitFrames = 0;
     initialMode = gFldUnitsPc[slot].savedState.mode;
     if (initialMode != 0) {
-        work->mode = initialMode;
+        work->followerModeOrEnemyIndex = initialMode;
         if (gYFollowersDispersed == 0) {
             work->dispersed = 0;
         } else if (gYFollowersDispersed == 1) {
@@ -4565,22 +4566,24 @@ void Y_Misc_MarkFollowerRoomVisited(KwlnTask *task)
 #pragma push
 #pragma auto_inline on
 /* The cell test of the four probes below.  Both results are 0 in retail, and the compare survives (`bne` over the first
-   `daddu $v0,$zero,$zero` at 0x00433aa8): an early `return 0` for the stairs pattern and an int result that is still 0 at
-   the end.  With two literal returns, a ternary or an s8 result b210 folds the test away (173 instead of 260 instructions);
+   `daddu $v0,$zero,$zero` at 0x00433aa8): an early `return 0` for the dead-end pattern (id 4) and an int result that is still 0 at
+   the end. Both arms yield 0 (SLUS 433ab0/abc, 433ba0/bac, 433c90/c9c, 433d80/d8c each set v0 = 0), so the probe never reports a blocked cell: the
+   name says what it does, not what its caller might have intended.  With two literal returns, a ternary or an s8 result b210 folds the test away (173 instead of 260 instructions);
    a switch keeps it with the branch sense reversed (4 edit instructions). */
-static s8 Y_NpcCellBlocked(u8 column, u8 row)
+static s8 Y_NpcCellProbeReturn0(u8 column, u8 row)
 {
     s32 result = 0;
 
-    if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_EXIT) {
+    if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_DEAD_END) {
         return 0;
     }
     return result;
 }
 
-/* Direction of the least visited open neighbour cell for a follower. Among the open neighbours (connection bits 1,
- * 2, 8, 4) picks the direction with the lowest visit[] value (ties go to the later one), skipping cells whose
- * patternId is 4 (Y_NpcCellBlocked), stores it in direction and returns it. */
+/* Direction of the least visited open neighbour cell for a follower. The open neighbours (connection bits 1, 2, 8, 4) are taken in
+ * up / left / right / down order; a candidate is accepted when its visit[] value is <= the best so far, so a later tie wins. No candidate is
+ * excluded by its pattern (Y_NpcCellProbeReturn0 returns 0 for every cell). Returns 1 / 2 / 4 / 3 for up / left / right / down and stores
+ * the direction; when no open candidate qualifies it returns 0 and leaves direction untouched. */
 // FUN_004339D0
 s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
 {
@@ -4594,7 +4597,7 @@ s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
     if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_UP) != 0) {
         if (lowestVisitCount >= work->visit[work->mapX + work->mapY * 0x10 - 0x10]) {
             work->savedY--;
-            if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
+            if (Y_NpcCellProbeReturn0(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 lowestVisitCount = work->visit[work->mapX + work->mapY * 0x10 - 0x10];
                 result = 1;
                 work->direction = Y_DIR_UP;
@@ -4605,7 +4608,7 @@ s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
     if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_LEFT) != 0) {
         if (lowestVisitCount >= work->visit[work->mapX + work->mapY * 0x10 - 1]) {
             work->savedX--;
-            if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
+            if (Y_NpcCellProbeReturn0(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 lowestVisitCount = work->visit[work->mapX + work->mapY * 0x10 - 1];
                 result = 2;
                 work->direction = Y_DIR_LEFT;
@@ -4616,7 +4619,7 @@ s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
     if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_RIGHT) != 0) {
         if (lowestVisitCount >= work->visit[work->mapX + work->mapY * 0x10 + 1]) {
             work->savedX++;
-            if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
+            if (Y_NpcCellProbeReturn0(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 lowestVisitCount = work->visit[work->mapX + work->mapY * 0x10 + 1];
                 result = 4;
                 work->direction = Y_DIR_RIGHT;
@@ -4627,7 +4630,7 @@ s32 Y_Misc_PickFollowerLeastVisitedDirection(KwlnTask *task)
     if ((K_Field_Get()->dungeonCells[work->mapY][work->mapX].connections & DUNGEON_CELL_OPEN_DOWN) != 0) {
         if (lowestVisitCount >= work->visit[work->mapX + work->mapY * 0x10 + 0x10]) {
             work->savedY++;
-            if (Y_NpcCellBlocked(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
+            if (Y_NpcCellProbeReturn0(((YUnitWork *)task->workData)->savedX, ((YUnitWork *)task->workData)->savedY) == 0) {
                 result = 3;
                 work->direction = Y_DIR_DOWN;
             }
@@ -4987,10 +4990,9 @@ u32 Y_Misc_MoveFollowerToFormation(KwlnTask *task, const YVec3f *heroPosition, f
 
 #pragma push
 #pragma opt_loop_invariants on
-/* True when both runtime resources of a unit row exist (retail returns 1/0 and callers compare with 1). */
-
-/* First other party row near the unit of `slot` (within 500 units) that is in state 6; 0 when there is none. */
-static inline s8 Y_FindNearbyFoe(s8 slot)
+/* First other party slot (1..3, not `slot`) whose row is active, whose think mode is Y_FOLLOWER_MODE_INACTIVE (6) and that is within 500 units of the unit of
+ * `slot`; 0 when there is none. Inactive is the think mode, not an empty row and not a guaranteed 0 HP: the callers test the HP separately. */
+static inline s8 Y_FindNearbyInactiveFollowerSlot(s8 slot)
 {
     s32 i;
     FldUnit *self;
@@ -5239,7 +5241,7 @@ static inline s8 Y_UnitRowMode(FldUnit *row)
 
     result = 0;
     if (row->genusBase->genus == UNIT_GENUS_PC) {
-        result = ((YUnitWork *)row->thinkTask->workData)->mode;
+        result = ((YUnitWork *)row->thinkTask->workData)->followerModeOrEnemyIndex;
     } else if (row->genusBase->genus == UNIT_GENUS_EC) {
         result = ((YUnitWork *)row->thinkTask->workData)->enemyMode;
     }
@@ -5458,7 +5460,7 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
     YNpcThinkWork *work;
     YUnitRadius *radius;
     s32 unit;
-    s8 foe;
+    s8 inactiveSlot;
     s8 slot;
     f32 limit;
     f32 reach;
@@ -5490,23 +5492,23 @@ void Y_Misc_UpdateFollowerFollowMode(KwlnTask *task)
             Y_StParts_FollowerCureMember(task, work->unitIndex, (s8)work->targetSlot);
         }
     }
-    if (Y_FindNearbyFoe(work->unitIndex) != 0) {
-        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
-            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
-                foe = Y_FindNearbyFoe(work->unitIndex);
+    if (Y_FindNearbyInactiveFollowerSlot(work->unitIndex) != 0) {
+        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyInactiveFollowerSlot(work->unitIndex)) & 0xFFFF)) {
+            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyInactiveFollowerSlot(work->unitIndex)) == 0) {
+                inactiveSlot = Y_FindNearbyInactiveFollowerSlot(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == Y_Misc_FindRecarmUser(foe)) {
+                if (unit == Y_Misc_FindRecarmUser(inactiveSlot)) {
                     slot = unit;
-                    work->targetSlot = Y_FindNearbyFoe(slot);
+                    work->targetSlot = Y_FindNearbyInactiveFollowerSlot(slot);
                     work->reviveApproachActive = 1;
                     work->reviveApproachStep = 0;
                 }
             } else {
-                foe = Y_FindNearbyFoe(work->unitIndex);
+                inactiveSlot = Y_FindNearbyInactiveFollowerSlot(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == Y_Misc_FindSamarecarmUser(foe)) {
+                if (unit == Y_Misc_FindSamarecarmUser(inactiveSlot)) {
                     slot = unit;
-                    work->targetSlot = Y_FindNearbyFoe(slot);
+                    work->targetSlot = Y_FindNearbyInactiveFollowerSlot(slot);
                     work->reviveApproachActive = 1;
                     work->reviveApproachStep = 0;
                 }
@@ -6110,7 +6112,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
     YUnitWork *work;
     YUnitRadius *radius;
     s32 unit;
-    s8 foe;
+    s8 inactiveSlot;
     s8 slot;
     s8 action;
     s32 i;
@@ -6129,7 +6131,7 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
 
     work = task->workData;
     radius = gUnitRadiusTable;
-    if (Y_Misc_FollowerSeesFoe(task, work->unitIndex) == 1) {
+    if (Y_Misc_CanEngageNearestVisibleFoe(task, work->unitIndex) == 1) {
         Y_Misc_SetFollowerMode(work->unitIndex, Y_FOLLOWER_MODE_SOLO_BATTLE);
         return;
     }
@@ -6137,23 +6139,23 @@ void Y_Misc_UpdateFollowerExploreMode(KwlnTask *task)
     if (datGetBadStatusNoDown(gFldUnitsPc[work->unitIndex].charId) != 0) {
         Y_StParts_FollowerCureSelf(task, work->unitIndex);
     }
-    if (Y_FindNearbyFoe(work->unitIndex) != 0) {
-        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyFoe(work->unitIndex)) & 0xFFFF)) {
-            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyFoe(work->unitIndex)) == 0) {
-                foe = Y_FindNearbyFoe(work->unitIndex);
+    if (Y_FindNearbyInactiveFollowerSlot(work->unitIndex) != 0) {
+        if (!(Y_Misc_GetFieldUnitHpOrHeroMax(Y_FindNearbyInactiveFollowerSlot(work->unitIndex)) & 0xFFFF)) {
+            if (Y_Misc_FindSamarecarmUser(Y_FindNearbyInactiveFollowerSlot(work->unitIndex)) == 0) {
+                inactiveSlot = Y_FindNearbyInactiveFollowerSlot(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == Y_Misc_FindRecarmUser(foe)) {
+                if (unit == Y_Misc_FindRecarmUser(inactiveSlot)) {
                     slot = unit;
-                    work->targetSlot = Y_FindNearbyFoe(slot);
+                    work->targetSlot = Y_FindNearbyInactiveFollowerSlot(slot);
                     work->reviveApproachActive = 1;
                     work->reviveApproachStep = 0;
                 }
             } else {
-                foe = Y_FindNearbyFoe(work->unitIndex);
+                inactiveSlot = Y_FindNearbyInactiveFollowerSlot(work->unitIndex);
                 unit = work->unitIndex;
-                if (unit == Y_Misc_FindSamarecarmUser(foe)) {
+                if (unit == Y_Misc_FindSamarecarmUser(inactiveSlot)) {
                     slot = unit;
-                    work->targetSlot = Y_FindNearbyFoe(slot);
+                    work->targetSlot = Y_FindNearbyInactiveFollowerSlot(slot);
                     work->reviveApproachActive = 1;
                     work->reviveApproachStep = 0;
                 }
@@ -6587,7 +6589,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->soloBattleState = 4;
-                work->mode = Y_FOLLOWER_MODE_INACTIVE;
+                work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INACTIVE;
                 work->followState = 0;
                 work->exploreState = 0;
                 work->soloBattleState = 0;
@@ -6596,7 +6598,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->soloBattleState = 4;
-            work->mode = Y_FOLLOWER_MODE_INACTIVE;
+            work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INACTIVE;
             work->followState = 0;
             work->exploreState = 0;
             work->soloBattleState = 0;
@@ -6657,7 +6659,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
             }
             if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
                 work->soloBattleState = 4;
-                work->mode = Y_FOLLOWER_MODE_INACTIVE;
+                work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INACTIVE;
                 work->followState = 0;
                 work->exploreState = 0;
                 work->soloBattleState = 0;
@@ -6666,7 +6668,7 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
         if (datUnitIsGenusDefeated(gFldUnitsPc[work->unitIndex].genusBase) == 1) {
             gFldUnitsPc[work->unitIndex].savedState.wasPcMode5 = 0;
             work->soloBattleState = 4;
-            work->mode = Y_FOLLOWER_MODE_INACTIVE;
+            work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_INACTIVE;
             work->followState = 0;
             work->exploreState = 0;
             work->soloBattleState = 0;
@@ -6678,12 +6680,13 @@ void Y_Misc_UpdateFollowerSoloBattleMode(KwlnTask *task)
     }
 }
 
-/* True when the follower sees a foe it is allowed to engage. Nearest unit around the follower (K_FldEvent_FindNearestVisibleEnemy with
- * sightDist) in line of sight (FldEvent_HasLineOfSight with the follower's model, the unit's position and the
- * sight fov / distance); with the stance value 0 any such unit counts, otherwise only a unit already in a battle
- * (K_Encount_FindTaskOfUnit). */
+/* True when the nearest candidate may be engaged. The candidate is the nearest enemy that K_FldEvent_FindNearestVisibleEnemy (sightDist) returns with a clear
+ * ray; it is then tested for line of sight (FldEvent_HasLineOfSight with the follower's model, the unit's position and the sight fov / distance); with the
+ * stance value 0 any such candidate counts, otherwise only one already in a battle (K_Encount_FindTaskOfUnit). It is not a search for the nearest eligible enemy:
+ * a candidate that fails is not replaced by another. Y_Misc_UpdateFollowerExploreMode uses true to enter the solo battle mode; the separate
+ * Y_Misc_SeekingFollowerSeesFoeNearHero is another function. */
 // FUN_00439F60
-u32 Y_Misc_FollowerSeesFoe(void *unused, char slot)
+u32 Y_Misc_CanEngageNearestVisibleFoe(void *unused, char slot)
 {
     YUnitWork *work;
     YUnitRadius *radius;
@@ -6741,7 +6744,7 @@ void Y_Misc_RequestFollowerSoloBattle(char followerSlot, char enemyRow)
 
     work = gFldUnitsPc[followerSlot].thinkTask->workData;
     if (followerSlot != 0) {
-        work->mode = Y_FOLLOWER_MODE_SOLO_BATTLE;
+        work->followerModeOrEnemyIndex = Y_FOLLOWER_MODE_SOLO_BATTLE;
         work->soloBattleState = 5;
         work->soloBattleFoeRow = enemyRow;
         work->unused121a = datGetLevel(gFldUnitsPc[work->unitIndex].charId);
@@ -6756,7 +6759,7 @@ u32 Y_Misc_IsFollowerInSoloBattle(char slot)
 
     if (Y_UnitRow_IsActive(&gFldUnitsPc[slot]) == 1) {
         work = gFldUnitsPc[slot].thinkTask->workData;
-        if ((s8)work->mode == Y_FOLLOWER_MODE_SOLO_BATTLE) {
+        if ((s8)work->followerModeOrEnemyIndex == Y_FOLLOWER_MODE_SOLO_BATTLE) {
             phase = work->soloBattleState;
             if (phase == 3 || phase == 6) {
                 return 1;
@@ -6937,7 +6940,7 @@ void Y_Misc_UpdateFollowerAid(KwlnTask *task)
         } \
     } while (0)
 
-/* measured: Y_Misc_ChooseFollowerHealSkill edit instructions 107 -> 0 with opt_loop_invariants on + opt_lifetimes on; the six skill cases keep their own `skills[i]` address (a shared `skills + i` pointer merges with `entry`)
+/* measured: Y_Misc_TryCastFollowerHeals edit instructions 107 -> 0 with opt_loop_invariants on + opt_lifetimes on; the six skill cases keep their own `skills[i]` address (a shared `skills + i` pointer merges with `entry`)
  * and `limit > hp` is the loop test (`hp < limit` takes a different compare register). */
 #pragma push
 #pragma opt_loop_invariants on
@@ -6976,10 +6979,12 @@ static inline s32 Y_CanHealTarget(FldUnit *unit, s16 slot, char target)
     return 0;
 }
 
-/* Choose the healing skill a follower would use on a party member (reply code for the party talk). Scans the 8
- * skills of the member (datPersonaGetSkillsByPcId) for SKILL 0xc0..0xc5 (Dia .. Mediarahan); no such skill -> 3. */
+/* The follower's heal attempt on one party member for the party talk. Returns a reply code, not a skill ID: 3 = the caster has no Dia .. Mediarahan skill
+ * (SKILL 0xc0..0xc5 among its 8 skills, datPersonaGetSkillsByPcId), 4 = it has one but none is usable, 2 = nobody (or this target) needs healing in range,
+ * 1 = healed, 5 = healed and a Media-class skill reached the other members too, 0 = the last scan found no skill to cast. While the target stays below its
+ * limit it picks the best skill for the missing HP, applies it, pays the HP or SP cost and repeats; mode 1 shares a Media-class amount between the hurt members. */
 // FUN_0043A9D0
-s16 Y_Misc_ChooseFollowerHealSkill(char casterSlot, char targetSlot, char mode)
+s16 Y_Misc_TryCastFollowerHeals(char casterSlot, char targetSlot, char mode)
 {
     u16 *entry;
     s16 result;
@@ -7517,7 +7522,7 @@ void Y_Misc_SetFollowerMode(char followerSlot, u8 mode)
     YUnitWork *work;
 
     work = gFldUnitsPc[followerSlot].thinkTask->workData;
-    work->mode = mode;
+    work->followerModeOrEnemyIndex = mode;
     work->followState = 0;
     work->unused1224 = 0;
     work->exploreState = 0;
@@ -7536,7 +7541,7 @@ char Y_Misc_GetThinkModeBySlot(char unitSlot)
         if (Y_UnitRow_IsActive(&gFldUnitsPc[unitSlot]) == 0) {
             result = Y_FOLLOWER_MODE_INACTIVE;
         } else {
-            result = ((YUnitWork *)gFldUnitsPc[unitSlot].thinkTask->workData)->mode;
+            result = ((YUnitWork *)gFldUnitsPc[unitSlot].thinkTask->workData)->followerModeOrEnemyIndex;
         }
     } else {
         if (Y_UnitRow_IsActive(&gFldUnitRows86e6a0[unitSlot]) == 0) {

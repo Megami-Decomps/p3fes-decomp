@@ -13,12 +13,12 @@ BtlPacket* btlEffectCreateLoadPacket(void);
 BtlPacket* btlEffectCreateBattlePanelLoadPacket(void);
 BtlPacket* btlUnitCreateColorFadePacket(BtlUnit* unit, u32 targetColor, s16 alphaDuration, s16 rgbDuration, u8 mode, u8 flags);
 BtlPacket* btlSoundCreateBankLoadPacket(u16 resource);
-BtlPacket* btlTargetCreateActionPacket(BtlAction* action, u8 flags);
+BtlPacket* btlTargetCreateOneMoreCountPacket(BtlAction* action, u8 flags);
 
 BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
 BtlPacket* btlPacketCreateUnitCounter(BtlUnit* unit, u8 mode, s16 value);
 BtlPacket* btlPacketCreateHpRatio(BtlUnit* unit);
-BtlPacket* btlTargetCreateRecordPacket(BtlAction* action);
+BtlPacket* btlTargetCreateBuffClearPacket(BtlAction* action);
 BtlPacket* btlTargetCreateResultPacket(BtlAction* source, BtlAction* action, const void* result, u16 effectKind, u16 targetFlags);
 
 #endif

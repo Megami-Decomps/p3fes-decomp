@@ -33,11 +33,11 @@ typedef struct HCdvd HCdvd;
 #define MDL_FLAG_FOG         (1 << 8)  // 0x100.  Enable fog for the model
 #define MDL_FLAG_UNK200 (1 << 9) // Neutral name, the proposed MDL_FLAG_ALPHA_TEST_BLEND is low and not applied: it would be medium with a second reader or the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x200. mdlDrawSpecialTransparent, with 0x400 clear, picks the alpha-blended test (ref 79 / 8 by alpha > 200) instead of the opaque one; this bit also selects the direct visible-atomics path
 #define MDL_FLAG_UNK400 (1 << 10) // Neutral name, the proposed MDL_FLAG_ENVMAP_PREPARE is low and not applied: it would be medium with the btlUnit setters mapped to a drawing mode (mdlDrawSpecialTransparent is the only reader). 0x400. mdlDrawSpecialTransparent runs mdlClumpEnableEnvMapState when it is set
-#define MDL_FLAG_SPECIAL_TRANS_VISIBLE_ATOMICS (1 << 11) // Special transparency renders only the visible atomics
+#define MDL_FLAG_SPECIAL_TRANS_SECOND_PASS_VISIBLE_ATOMICS (1 << 11) // Special transparency renders only the visible atomics
 #define MDL_FLAG_STREAMDONE  (1 << 12) // 0x1000
 #define MDL_FLAG_STREAMUNK1  (1 << 13) // 0x2000
 #define MDL_FLAG_STREAMSYNC  (1 << 14) // 0x4000. Synchronous stream read
-#define MDL_FLAG_UNK8000 (1 << 15) // Neutral name, the proposed MDL_FLAG_WEAPON_CHILD is low and not applied: it would be medium with a second reader (the only one skips the weapons' track update loop). 0x8000. set with MDL_FLAG_ATTACHED on the weapons the attached-weapon creators make; mdlDraw tests it to skip the weapons' track update loop
+#define MDL_FLAG_UNK8000 (1 << 15) // Neutral name, the proposed MDL_FLAG_WEAPON_CHILD is low and not applied: it would be medium with a settled meaning. 0x8000. set with MDL_FLAG_ATTACHED on the weapons the attached-weapon creators make; mdlDraw uses it to gate a material-colour check and to exclude the model and its child resets, and k_vpad.c uses attachMat for the endpoint conversion and render transform when it is set (not simply an update-loop switch)
 
 /* MdlAnim::flags. */
 #define MDLANIM_FLAG_LOOP (1 << 0) // 0x01
@@ -56,7 +56,7 @@ typedef struct HCdvd HCdvd;
 #define MDLLOOKAT_FLAG_SNAP_TO_ANIMATED_POSE     (1 << 9)
 #define MDLLOOKAT_FLAG_UNK400  (1 << 10) // Neutral name, the proposed MDLLOOKAT_FLAG_STARTED is low and not applied: it would be medium with a setter other than the first run without a parent matrix. 0x400. set together with SNAP the first time the controller runs without a parent matrix; cleared when the look-at ends
 #define MDLLOOKAT_FLAG_UNK800 (1 << 11) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLDING_LIMIT is low and not applied: it would be medium with a second reader of the held-at-limit state. 0x800. set while the target is outside the angle limits and the rotation is held at targetRot (MDLLOOKAT_FLAG_UNK1000 enables holding)
-#define MDLLOOKAT_FLAG_UNK1000 (1 << 12) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLD_AT_LIMIT is low and not applied: it would be medium with a setter outside k_event.c (npc look-at) that shows the holding behaviour is the intent. 0x1000. with the target out of range the controller keeps the last in-range rotation instead of clamping. Was MDLLOOKAT_FLAG_UNK1000
+#define MDLLOOKAT_FLAG_UNK1000 (1 << 12) // Neutral name, the proposed MDLLOOKAT_FLAG_HOLD_AT_LIMIT is low and not applied: it would be medium with a settled meaning. 0x1000. with the target out of range (and 0x800 clear) the controller clamps pitch / yaw once, latches the first limited quaternion and reuses it instead of re-clamping every frame; btlUnit.c also sets and clears it. Was MDLLOOKAT_FLAG_UNK1000
 #define MDLLOOKAT_FLAG_LIMIT_ROTATION (1 << 13) // Apply the rotation limit when requested
 #define MDLLOOKAT_FLAG_POSE_BUILT_WITH_LOOKAT (1 << 14)
 
@@ -126,7 +126,7 @@ typedef enum MdlRmdChunk
     MDL_RMD_CHUNK_NEXT_SLOT = 0xf0f00002,         /* stream->layer++, index = 0 */
     MDL_RMD_CHUNK_CLONE_CLIP = 0xf0f00003,        /* the entry copies clip / material track / UV track / effect list of the entry named by a u16 */
     MDL_RMD_CHUNK_NEXT_ENTRY = 0xf0f00004,        /* stream->index++ */
-    MDL_RMD_CHUNK_CLIP_ENTRY = 0xf0f00005,        /* a raw MdlAnimEntry record read into the table */
+    MDL_RMD_CHUNK_CLIP_ENTRY = 0xf0f00005,        /* a clip entry read into the table: the observed payloads are 64-byte matrices (an MdlAnimEntry matrix prefix, not necessarily a serialized 80-byte runtime record), so the length is not hard-coded */
     MDL_RMD_CHUNK_MATRIX_TABLE = 0xf0f00006,
     MDL_RMD_CHUNK_SCALE = 0xf0f00070,             /* MdlScaleChunk (0x2b8 bytes) applied by mdlApplyScaleChunk */
     MDL_RMD_CHUNK_MATANIM_CHANNEL0 = 0xf0f00080,
@@ -143,7 +143,7 @@ typedef struct Model Model;
 // 80 bytes
 typedef struct MdlAnimEntry
 {
-    RwMatrix identityMat;    // 0x00
+    RwMatrix clipMatrix;    // 0x00
     RtAnimAnimation* rtAnim; // 0x40
     u32 flags;                // 0x44. Bit 0 marks a borrowed animation
     u8 unkData[8];
@@ -154,7 +154,7 @@ typedef struct MdlAnimEntryTable
 {
     MdlAnimEntry* entries; // 0x00
     u16 count;             // 0x04
-    u16 refCount;          // 0x06. Reference count: mdlCreateAnimEntryTable sets 1, mdlCopy adds one, mdlAnimSlotRelease / mdlReleaseAnimEntryTable subtract one and release the table at 0
+    u16 refCount;          // 0x06. Reference count: mdlCreateAnimEntryTable sets 1, mdlCopy adds one, mdlAnimSlotRelease / mdlReleaseMaterialTrackTable subtract one and release the table at 0
     u8 unkData[0x08];
 } MdlAnimEntryTable;
 
@@ -183,12 +183,12 @@ typedef struct MdlAnim
     f32 scaleChunkY;                     // 0x48
 } MdlAnim;
 // Variable-sized resource tables retained by an animation slot, plus its pending effect list
-// and attachment (swapped in by mdlAnimResourceSetUpdate once the slot's delay has expired).
+// and attachment (mdlAnimResourceSetUpdate swaps them in independently of the slot's delay; the delay only holds back the effect scale/pose push and the attachment endpoint refresh).
 struct MdlAnimResourceSet
 {
     u32 count;              // 0x00
     RwRGBA color;           // 0x04. Model colour pushed to the effect list and the attachment
-    RwV3d scale;            // 0x08. Uniform scale pushed to the effect list
+    RwV3d scale;            // 0x08. The stored XYZ scale (a copy of the model's scale); the effect list receives the mean of its three components
     void** primary;         // 0x14
     void* effects;          // 0x18. Active effect list
     void* pendingEffects;   // 0x1c
@@ -196,7 +196,7 @@ struct MdlAnimResourceSet
     void* attachment;       // 0x24. Active attachment
     void* pendingAttachment; // 0x28
     s32 attachmentDirty;    // 0x2c
-    u16 delay;              // 0x30. Frames to wait before applying the above
+    u16 delay;              // 0x30. Frames the effect scale/pose push and the attachment endpoint refresh wait; the pending effect and attachment swaps do not wait
 };
 
 
@@ -256,8 +256,8 @@ typedef struct MdlStream
 {
     RwStream* rws;                              // 0x00
     struct HSfdAsyncEntry* textureRequest;      // 0x04. Texture dictionary, its textures are registered in sceneList
-    struct HSfdAsyncEntry* blendRequest;        // 0x08. Dictionary of the blend animations
-    struct HSfdAsyncEntry** trackRequests;      // 0x0c. One request per animation index, capacities[0] of them
+    struct HSfdAsyncEntry* baseUvDictionaryRequest;        // 0x08. Dictionary of the blend animations
+    struct HSfdAsyncEntry** clipUvDictionaryRequests;      // 0x0c. One request per animation index, capacities[0] of them
     struct HSfdAsyncEntry* clumpRequest;        // 0x10
     RwStream* clumpSource;                      // 0x14. Memory stream to hand to the loader as clumpRequest
     MdlStreamMaterial* materials;               // 0x18
@@ -296,23 +296,23 @@ typedef char MdlRuntimeBlockSize[sizeof(MdlRuntimeBlock) == 8 ? 1 : -1];
 typedef struct MdlRuntimeData
 {
     MdlRuntimeBlock* refCountedData; // 0x00
-    void* motionData;     // 0x04
-    // The cue state occupies the whole 0x28 bytes; the boss voice scenes address its tint alpha and the
-    // cue owner's flag halfword directly.
+    void* modelEffects;     // 0x04
+    // This block holds more than its 0x20-byte cue owner (the effect layer and the tint copy follow it); the boss voice scenes address its
+    // tint alpha and the cue owner's flag halfword directly.
     struct
     {
         MdlCueOwner owner;  // 0x00
-        u16 mode;           // 0x20. Set to 2 by mdlInit, read by the per-frame update
+        u16 effectLayer;    // 0x20. The effect layer mdlSetEffectLayer stores (MdlEffectLayer; mdlInit sets MDL_EFFECT_LAYER_3D), read by mdlDraw; distinct from MdlCue.mode
         RwRGBA tint;        // 0x22. Copy of Model.color taken at init
         u8 pad26[2];
-    } cueState;
+    } cueAndEffectState;
 } MdlRuntimeData;
 
 
 // 8 bytes. One keyed track of the track table; keys are sampled by mdlSampleTrack*.
 typedef struct MdlTrackEntry
 {
-    void* track;  // 0x00
+    void* track;  // 0x00. A material animation list or a UV dictionary, depending on the table the entry belongs to (not a scalar key array)
     u8 flags;     // 0x04. Bit 0 marks an entry borrowed from another animation index
     u8 pad05[3];
 } MdlTrackEntry;
@@ -329,7 +329,7 @@ typedef struct MdlTrackTable
 typedef struct MdlTrackPlayer
 {
     MdlTrackTable* tracks; // 0x00
-    void* current;         // 0x04
+    void* current;         // 0x04. Material animation list selected by the current clip id (follows clip selection; not a pose driver)
 } MdlTrackPlayer;
 
 // 16 bytes + entries. Blend track attached to the track animation, shared (reference counted) between a model and
@@ -353,9 +353,9 @@ typedef struct MdlTrackAnim
     u8 pad06[2];
     f32 speed;         // 0x08
     f32 currTime;      // 0x0c
-    f32 timeCopy;      // 0x10
+    f32 secondaryTime;      // 0x10
     u8 pad14[4];
-    MdlBlendTrack* blendTrack; // 0x18
+    MdlBlendTrack* uvResources; // 0x18
     u16 unk_1c;        // 0x1c
     u8 unused001e;         // 0x1e. Set to 1 by mdlInit
     u8 pad1f;
@@ -366,7 +366,7 @@ typedef struct MdlTrackAnim
 struct Model
 {
     RwMatrix mat;                   // 0x00
-    RwMatrix identityMat;           // 0x40
+    RwMatrix clipMatrix;           // 0x40
     RwV3d scale;                    // 0x80
     u8 pad8c[4];
     RwMatrix attachMat;             // 0x90. Parent matrix pushed to attached weapon models
@@ -385,8 +385,8 @@ struct Model
         MdlTrackTable* trackTable;  // 0x35c
     };
     u32 trackCurrent;               // 0x360. The current track of trackTable (the MdlTrackPlayer pair {tracks, current} at 0x35c)
-    MdlTrackAnim trackAnim;         // 0x364
-    u8 shadowFlags;                 // 0x388. Shadow-light flags of mdlDrawPlanarShadow: 1 primary light frame, 2 turn toward the light frame, 4 fixed tilt instead of the frame's rotation, 0x20 overrides 1 / 2, 8 override material alpha, 0x10 skip battle shadow fade-in setup, 0x80 no effect-list draw (mdlDraw)
+    MdlTrackAnim uvAnim;         // 0x364
+    u8 shadowFlags;                 // 0x388. Shadow-light flags of mdlDrawPlanarShadow: 1 primary light frame, 2 turn toward the light frame, 4 fixed tilt instead of the frame's rotation, 0x20 overrides 1 / 2, 8 override material alpha, 0x10 skip battle shadow fade-in setup, 0x80 no shadow alpha-test alternative (ATEST reference 8 for lists 2 / 5 is chosen only while it is clear; model effects are drawn regardless)
     u8 pad389[3];                   // 0x389
     RtQuat shadowLightRotation;     // 0x38c. Rotation of the planar shadow's light direction: mdlDrawPlanarShadow turns it toward the light frame's rotation; the battle effect pass sets it from a matrix (RtQuatConvertFromMatrix)
     f32 shadowMinDirY;              // 0x39c. Lower bound of |light direction y| in mdlDrawPlanarShadow, eased toward shadowMinDirYTarget
@@ -396,9 +396,9 @@ struct Model
     u8 shadowAlphaTarget;           // 0x3a9. Alpha the shadow fades to (mdlInit 0xa0; the battle colour and fade packets in btlMain.c set 0, 0x50 or 0xa0)
     u8 shadowAlphaStep;             // 0x3aa. Alpha change per frame of the shadow fade, never stepping past the target (btlMainUpdateFadePacket sets alpha / totalFrames)
     u8 pad3ab;                      // 0x3ab
-    f32 shadowLightBlend;           // 0x3ac. Per-frame slerp weight toward the light rotation (1.0 takes it at once); set by the battle code
-    f32 shadowLightMaxAngle;        // 0x3b0. Largest turn per frame (radians) toward the light rotation
-    MdlAttachedWpn attachedWpns[MDL_ATTACHED_WPN_COUNT]; // 0x3b4. Only for 'MODEL_TYPE_BTLCHAR'
+    f32 shadowLightBaseBlend;           // 0x3ac. Base slerp weight toward the light rotation (1.0 takes it at once); the applied fraction is the greater of this and shadowLightAngleThreshold / angle when the turn angle exceeds the threshold, otherwise this base (for a base below 1); set by the battle code
+    f32 shadowLightAngleThreshold;        // 0x3b0. Turn angle (radians) above which threshold / angle can raise the fraction above the base blend; not a cap on the turn per frame
+    MdlAttachedWpn attachedWpns[MDL_ATTACHED_WPN_COUNT]; // 0x3b4. Weapon slots of a battle character; NPC resources also attach and detach their models through these slots (mt_evtCustomEvent.c, k_shadow.c)
     MdlRuntimeData runtimeData;      // 0x3f0
     Model* next;                    // 0x420
     Model* prev;                    // 0x424
@@ -418,12 +418,13 @@ extern RtAnimAnimation gMdlPlaceholderAnimClip;
 /* Animation `id` lies inside `table`. */
 #define MDL_ANIM_IN_RANGE(table, id) ((s16)(id) < (table)->count && (s16)(id) >= 0)
 
-/* Animation `id` of `table` exists and holds a real clip. */
+/* Animation `id` of `table` exists and holds a real clip. Precondition: (s16)id is not negative; unlike MDL_ANIM_IN_RANGE this only compares the
+ * count above the signed id, so -1 would reach entries[-1] (the callers guard the id separately). */
 #define MDL_ANIM_HAS_CLIP(table, id)                                                      \
     ((table) != NULL && (table)->count > (s16)(id) && MDL_ANIM_CLIP(table, id) != NULL && \
      MDL_ANIM_CLIP(table, id) != &gMdlPlaceholderAnimClip)
 
-/* Animation `id` of `table` exists and holds the placeholder clip. */
+/* Animation `id` of `table` exists and holds the placeholder clip. Same precondition: (s16)id is not negative. */
 #define MDL_ANIM_IS_PLACEHOLDER(table, id) \
     ((table) != NULL && (table)->count > (s16)(id) && MDL_ANIM_CLIP(table, id) == &gMdlPlaceholderAnimClip)
 

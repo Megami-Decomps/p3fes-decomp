@@ -19,13 +19,13 @@ typedef struct FldPackRecord FldPackRecord;
  * states 8 and 15 -> 1, state 11 -> 2). Medium: the names are what the root task has done at each write (w4-kfld; w4-kos called the same word
  * FldLoadStage: the two lanes agreed on these four values and kfld's names are used). The init procedures f006_001_init and
  * f006_003_init (procedures 0 and 2 of f006.bf, the first member of each F006_NNN.PAC, not the global FIELD.BF loaded by
- * K_Data_LoadFldMainScript) test 1, 2 and 3 only: 1 puts the camera focus on the hero, 2 starts the scene scripts once the scene is visible, 3 sets the
+ * K_Data_LoadFldMainScript) test 1, 2 and 3 only: 1 turns the camera to the hero's heading (K_Cmd_ROTATE_CAMERA_RELATIVE_TO_PLAYER), 2 starts the scene scripts once the scene is visible, 3 sets the
  * calendar decorations by date. */
 typedef enum FldScriptPhase
 {
     FLD_SCRIPT_PHASE_BEFORE_SCENE = 0, /* state 3: the field script is installed, the scene is not loaded yet */
     FLD_SCRIPT_PHASE_PARTY_READY = 1,  /* states 8 and 15: after K_FldUnit_SetupPcUnits and the camera set-up (the camera is on the hero) */
-    FLD_SCRIPT_PHASE_STARTING = 2,     /* state 11: after the fade-in (H_Fade_IsFadeOutDone), before the pad and event tasks are created */
+    FLD_SCRIPT_PHASE_STARTING = 2,     /* state 11: after the fade-in (H_Fade_IsIdleOrHolding), before the pad and event tasks are created */
     FLD_SCRIPT_PHASE_SCENE_LOADED = 3  /* state 5: right after MT_Scene_TryLoadFinish */
 } FldScriptPhase;
 
@@ -64,9 +64,12 @@ typedef enum FldBattleEffect
 
 /* FieldDungeonCell::patternId of the two cells the field AI treats specially. Stairs block (medium): the cell the floor's stairs sit in
  * (the follower and enemy path code of y_misc.c / y_stparts.c tests for it; Y_Misc_UpdateSmapDrawProcTask draws the stairs marker for it).
- * Exit (medium, name provisional): the follower path code refuses such a neighbour (Y_NpcCellBlocked) and K_FldDungeon's layout counts cells
- * of this pattern as `exits` and fails with fewer than 2: a floor exit of some kind, to be settled by the dungeon lane. */
-#define DUNGEON_CELL_PATTERN_EXIT          4
+ * Dead end (high): a topological dead end, not stairs and not a path exclusion. All 18 records with this pattern ID over the two 9x10 pattern sets
+ * (retail 67f720 / 681560, stride 0x56) are 1x1 tiles of tile 5 (tile byte 0x11 at 67f628: one open side and the one matching door bit).
+ * K_FldDungeon_GenerateLayout counts cells of this pattern as dead ends and fails the layout with fewer than 2, and requires this pattern at the
+ * party's start cell (K_FldUnit_SetupPcUnits uses that cell). The follower path probe Y_NpcCellProbeReturn0 tests the pattern but returns 0
+ * either way. */
+#define DUNGEON_CELL_PATTERN_DEAD_END          4
 #define DUNGEON_CELL_PATTERN_STAIRS_BLOCK  8
 
 typedef struct FieldDungeonCell
@@ -165,8 +168,8 @@ typedef struct Field
     u8 dungeonTargetY;      // 0x3f
     u8 dungeonStartDirection;  // 0x40
     u8 dungeonTargetDirection; // 0x41
-    u8 dungeonMinRooms;     // 0x42
-    u8 dungeonMaxRooms;     // 0x43
+    u8 dungeonMinOccupiedCells;     // 0x42
+    u8 dungeonMaxOccupiedCells;     // 0x43
     u16 teleportChance;     // 0x44. Percent chance of a teleport marker on a dungeon floor (100 when K_Scene_IsBossFloor is 1)
     u8 pad_0046[2];
     FieldDungeonCell dungeonCells[16][16]; // 0x48
@@ -217,7 +220,7 @@ typedef struct FldRootWork
     u8 pad_001c[8];
     u32 tableRequest;             // 0x24. "field/table/hXXX_XXX.bin" request (K_FldEvent_RequestTableData), 1 when it is not needed
     HCdvd* scriptRequest;         // 0x28. Loose BF request, NULL if absent, HCDVD_REQUEST_ARCHIVE for a field PAC
-    HCdvd* blockScriptRequest;    // 0x2c. Dungeon block script (K_FldDungeon_RequestBlockScript)
+    HCdvd* numberedScriptRequest;    // 0x2c. Numbered dungeon script stream, dungeonat%02d.bf (K_FldDungeon_RequestNumberedScript; started with procedure 0)
     u8 pad_0030[8];
     KwlnTask* sceneResource;      // 0x38. Event reader task (evtPMFileReaderCreateTask); 0 for a plain field
     KwlnTask* transitionTask;     // 0x3c

@@ -27,7 +27,7 @@ typedef enum
     FLD_MAJOR_TZIAH = 24,
     FLD_MAJOR_HARABAH = 25,
     FLD_MAJOR_ADAMAH = 26,
-    FLD_MAJOR_JOURNEY_BLOCK_7 = 27,       // the 7th Journey block (F027: the floors past Adamah's 255; no area name of its own)
+    FLD_MAJOR_JOURNEY_BLOCK_7 = 27,       // the 7th Journey block (F027): only DUNGEONAT.BIN rows 290..299 use it, labelled Monad 1F..10F in the retail floor names; Adamah's own rows end at 263F, so 255 is no boundary between blocks 6 and 7
     FLD_MAJOR_MONORAIL = 31,
     FLD_MAJOR_DUNGEON = 32,
     FLD_MAJOR_FOREST = 33,
@@ -35,14 +35,15 @@ typedef enum
     FLD_MAJOR_UNDERGROUND = 35,           // the Underground floors 13m .. 38m
     FLD_MAJOR_MOONLIGHT_BRIDGE = 37,
     FLD_MAJOR_ABYSS_OF_TIME = 39,
-    // The Answer's blocks 41..47 are ordinal (Malebolge .. Empyrean in id order: the code does not say which area is which major).
-    FLD_MAJOR_ANSWER_BLOCK_1 = 41,
-    FLD_MAJOR_ANSWER_BLOCK_2 = 42,
-    FLD_MAJOR_ANSWER_BLOCK_3 = 43,
-    FLD_MAJOR_ANSWER_BLOCK_4 = 44,
-    FLD_MAJOR_ANSWER_BLOCK_5 = 45,
-    FLD_MAJOR_ANSWER_BLOCK_6 = 46,
-    FLD_MAJOR_ANSWER_BLOCK_7 = 47,
+    // The Answer's dungeon fields are named by their actual field IDs 41..47, not by an area sequence: the floor table (DUNGEONFES.BIN joined to the retail
+    // floor labels) maps Malebolge floors 2 and 10 to majors 41 and 43, and major 43 also holds Caina floor 41 and Judecca floor 131.
+    FLD_MAJOR_ANSWER_DUNGEON_41 = 41,
+    FLD_MAJOR_ANSWER_DUNGEON_42 = 42,
+    FLD_MAJOR_ANSWER_DUNGEON_43 = 43,
+    FLD_MAJOR_ANSWER_DUNGEON_44 = 44,
+    FLD_MAJOR_ANSWER_DUNGEON_45 = 45,
+    FLD_MAJOR_ANSWER_DUNGEON_46 = 46,
+    FLD_MAJOR_ANSWER_DUNGEON_47 = 47,
     FLD_MAJOR_THEBEL_BOSS = 51,
     FLD_MAJOR_ARQA_BOSS = 52,
     FLD_MAJOR_YABBASHAH_BOSS = 53,

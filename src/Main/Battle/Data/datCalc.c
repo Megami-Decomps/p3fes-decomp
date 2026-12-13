@@ -65,6 +65,7 @@ static u32 sPrevPercentRand; // 007ce510
 
 /* Return a random number below max. For max 100 (percent, DATCALC_RAND_PERCENT) it adds two 12-bit draws modulo 4096 and
  * divides by 41 (0..99); if that result is within 3 of the previous percent roll (sPrevPercentRand) it rolls once more.
+ * The window test uses u32 subtraction: a new roll of 0..2 wraps the lower bound and skips the reroll even for a repeat; otherwise it rerolls once within 3.
  * Any other max uses one draw modulo max. */
 // FUN_002ffbc0
 u32 datCalcRand(u32 max)
@@ -370,7 +371,7 @@ u32 datCalcClearBadStatus(DatUnit* unit, u32 badStatus)
 }
 #pragma pop
 
-/* Retail expands this into datCalcWouldSkillHaveEffect (no caller before 0x3068d0 in this unit calls it); callee-scoped auto_inline. */
+/* Retail expands this into datCalcGetSkillNoEffectMask (no caller before 0x3068d0 in this unit calls it); callee-scoped auto_inline. */
 #pragma push
 #pragma auto_inline on
 // FUN_00300580
@@ -660,7 +661,7 @@ u8 datCalcGetTotalStat(DatUnit* unit, u32 statId)
 /* Builds the PASSIVESKILL_FLAG_* mask of the recovery passives the unit has (Regenerate 1-3, Invigorate 1-3, Spring of
  * Life 1-2), through datCalcHasSkill. */
 // FUN_00300d80
-u32 datCalcGetPassiveSkillFlags(DatUnit* unit)
+u32 datCalcGetRecoveryPassiveFlags(DatUnit* unit)
 {
     u32 flags;
 
@@ -813,6 +814,7 @@ void datCalcSetPackedBuffTurns(DatUnit* unit, u8 index, s8 level)
 
 
 /* Packed unit-state prefix shared by the buff and secondary-level helpers. */
+/* Indices 0x11..0x14 (above the packed-level range) set their bit irrespective of delta and return zero; lower indices adjust the level only below 17 and also clear the turn nibble on a nonzero delta. */
 // FUN_00301230
 s8 datCalcAddBuffLevel(DatUnit* unit, u8 buffIndex, s8 delta)
 {
@@ -2903,11 +2905,9 @@ u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, 
 
 
 
-/* Whether using the skill on this target would have any effect.
- * Runs the same calculations with the target's HP/SP and max values and returns whether the skill would change
- * anything (full HP/SP -> no effect). */
+/* Mask of the reasons the skill would have no effect on this target (not a boolean): runs the damage, status inflict and cure previews, clears both units' buffClearFlags, and returns 0 for a curable status or HP/SP room to heal (also for a NULL user or target), DAT_NOEFFECT_STATUS/SP/HP for an absent status or full SP/HP, DAT_NOEFFECT_ALL (0xffff) when nothing would happen or the target is DEAD. */
 // FUN_003068d0
-u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
+u32 datCalcGetSkillNoEffectMask(u16 skillId, DatUnit* user, DatUnit* target, u32 extra)
 {
     DatUnit* userUnit;
     DatUnit* targetUnit;
@@ -3804,12 +3804,12 @@ u16 datCalcGetAttackSkillId(DatUnit* unit)
 
 
 // FUN_00308a50
-s32 datCalcIsFusionSpell(u16 skillId)
+s32 datCalcInFusionSpellIdRange(u16 skillId)
 {
     u32 inRange;
 
     inRange = 0;
-    if (skillId >= SKILL_FUSION_RECIPE_FIRST && skillId < SKILL_FUSION_RECIPE_END) {
+    if (skillId >= SKILL_FUSION_RECIPE_FIRST && skillId < SKILL_FUSION_RANGE_END) {
         inRange = 1;
     }
     return inRange != 0;
@@ -3823,7 +3823,7 @@ s32 datCalcIsFusionSpell(u16 skillId)
 #pragma push
 #pragma opt_loop_invariants on
 /* Pick a random Dia / Media family skill (ids 0xc0-0xc5) of a unit.
- * Collects the unit's skills that datCalcIsDiaOrMediaSkill accepts (up to 16) and returns a random one (datCalcRand). */
+ * Scans up to eight skill slots (datCalcGetUnitSkillSlotCount), collects the skills datCalcIsDiaOrMediaSkill accepts in a 16-entry local and returns a random one, or zero if none qualifies. */
 // FUN_00308A80
 u16 datCalcPickRandomDiaOrMediaSkill(DatUnit* unit)
 {
@@ -4828,8 +4828,11 @@ datCalcCheckKnockDown(DatUnit* attacker, DatUnit* target, u16 skillId, u16 outco
 
 /* `hitKind` and `options` are never read: the call at 002d6c34 (btlTargetCalcActionResults) sets $a4 and $a5 as well, and the
  * outcome is an unsigned halfword there (an s16 view re-extends it with dsll32/dsra32). */
-/* Rolls whether the attacker stumbles (slips) after a physical skill missed a target: 70% for party members, 100% for
- * enemies, 80 / 50 / 0 with the stumble-reduce (low / high) and stumble-prevent equipment effects.
+/* Rolls whether the attacker stumbles (slips) after a physical skill missed a target: the threshold is 70% for party members
+ * and 100% for enemies. The equipment effects EQUIP_EFFECT_STUMBLE_CHANCE_80 / _CHANCE_50 / STUMBLE_PREVENT REPLACE that
+ * threshold with 80, 50 or 0 in that order (the last one the attacker has wins; enemies never have equipment effects), so the
+ * retail "Reduce Stumble (low)" effect actually raises a party member's chance from 70 to 80. The roll is only reached when a
+ * physical skill missed (not per attack) and succeeds when datCalcRand(100) is below the threshold.
  * Not for downed targets, the hero's ranged weapons or Yukari and Aigis. The result becomes flag 4 of the target
  * result: the attacker plays a recover animation under the ATTACK_SLIP camera state. */
 // FUN_0030b210
@@ -4881,11 +4884,11 @@ u32 datCalcRollStumbleOnMiss(DatUnit* attacker, DatUnit* target, u16 skillId, u1
     {
         chance = 70;
     }
-    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_REDUCE_LOW))
+    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_CHANCE_80))
     {
         chance = 80;
     }
-    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_REDUCE_HIGH))
+    if (datCalcUnitHasEquipmentEffect(attacker, EQUIP_EFFECT_STUMBLE_CHANCE_50))
     {
         chance = 50;
     }

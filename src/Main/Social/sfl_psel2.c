@@ -141,10 +141,11 @@ u32 sflPselOverlayIsAnimating(void)
     return (gSflPsel2Work)->flags & SFL_PSEL_OVERLAY_ANIMATING;
 }
 
-/* Per-frame step of the persona list overlay opening / closing: while the overlay is active the frame counter runs
- * 0..10 (both modes alike), then clears the 'animating' flag (2); draws the frame with sflPselDrawFrame. */
+/* Per-frame update of the persona list overlay opening / closing transition (the pair of sflPselOverlayStartOpenAnim / StartCloseAnim, which reset
+ * the frame): while the overlay is active the frame counter runs 0..10 (both modes alike) and the next update clears the 'animating' flag (2); draws
+ * the frame with sflPselDrawFrame, i.e. while the overlay is open too. */
 // FUN_00260D20
-void sflPselAdvanceOpenFrames(void)
+void sflPselOverlayUpdateAnim(void)
 {
     SflPselOverlayWork* work;
 

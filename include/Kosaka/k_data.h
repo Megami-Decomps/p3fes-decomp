@@ -47,11 +47,11 @@ typedef struct FldDungeonFloorData
     u16 majorId;        // 0x00
     u16 minorId;        // 0x02
     s16 teleportChance; // 0x04. Percent chance of a teleport marker on the floor: K_FldDungeon_UpdateTask passes it as K_Field_CreateRootTask's teleportChance argument, stored as Field.teleportChance
-    u8 minRooms;        // 0x06. Field.dungeonMinRooms: inclusive minimum cells with occupied == 1, not distinct room IDs. A full 2x2 adds four.
-    u8 maxRooms;        // 0x07. Field.dungeonMaxRooms: inclusive maximum. K_FldDungeon_GenerateLayout retries without a cap on failure (also checks start and exits).
+    u8 minOccupiedCells;        // 0x06. Field.dungeonMinOccupiedCells: inclusive minimum of cells with occupied == 1 (a count of cells, not of distinct room IDs: one roomId is shared by every cell of a pattern, and a full 2x2 pattern adds four).
+    u8 maxOccupiedCells;        // 0x07. Field.dungeonMaxOccupiedCells: inclusive maximum. K_FldDungeon_GenerateLayout retries without a cap on failure (it also checks the start cell and at least two dead-end cells).
     u32 fieldFlags;     // 0x08
-    u8 blockId;         // 0x0c. Tartarus block id: K_Field_UpdateRootTask passes it to K_FldDungeon_RequestBlockScript, which loads field/script/dungeonat%02d.bf
-    u8 effectId;        // 0x0d
+    u8 dungeonScriptId;         // 0x0c. Number of the DUNGEONAT script of the floor: K_Field_UpdateRootTask passes it to K_FldDungeon_RequestNumberedScript, which loads field/script/dungeonat%02d.bf (dungeonat%02d_aegis.bf in the Answer). Not a block ordinal: in DUNGEONAT.BIN the rows 35 and 44 are both major 22 but carry 2 and 3, and in DUNGEONFES.BIN rows 2, 21 and 41 carry the same 1 across majors 41, 42 and 43
+    u8 dungeonEplId;        // 0x0d. Number of the field/effect/DNG%02d.EPL effect pack (DNG00..DNG11 are on the disc) that K_FldDungeon_UpdateTask creates for the floor; 0xff = none (every nonzero row of DUNGEONFES.BIN has 0xff). Not the random floor effect (FldDungeonFloorEffect)
     u8 pad_000e;          // 0x0e
     u8 pad_000f;          // 0x0f
 } FldDungeonFloorData;

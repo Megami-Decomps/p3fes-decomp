@@ -11,7 +11,8 @@ typedef struct BsaQuad
     RwIm2DVertex vertices[4];
 } BsaQuad;
 
-typedef struct BsaVoice
+/* Analyze panel state. flags are BSA_FLAG_* (bsa_main.c); resource and entries are the enemy and skill text lists, whose font release can be deferred (bsaMainReleaseAnalyzeText); it is not voice playback. */
+typedef struct BsaAnalyzeState
 {
     s32 state;                      /* 0x00 */
     u32 flags;                      /* 0x04 */
@@ -21,7 +22,7 @@ typedef struct BsaVoice
     struct FrFontLineLayout* resource;   /* 0x10 */
     struct FrFontLineLayout* entries[8]; /* 0x14 */
     s32 count;                      /* 0x34 */
-} BsaVoice;
+} BsaAnalyzeState;
 
 typedef struct BsaSpritePair
 {
@@ -53,7 +54,7 @@ typedef struct BsaReadout4
 
 typedef struct BsaWork
 {
-    BsaVoice voice;
+    BsaAnalyzeState analyze;
     u8 pad_0038[8];
     BsaQuad pane[11];               /* 0x0040 */
     BsaQuad affinityCells[9];       /* 0x0b40 */
@@ -69,9 +70,9 @@ typedef struct BsaWork
     s32 affinities[9];              /* 0x5670 */
     u8 pad_5694[0xc];
     BsaQuad affinityMarkers[9];     /* 0x56a0 */
-    s32 ailment;                    /* 0x5fa0 */
+    s32 attackElement;                    /* 0x5fa0. Element of the enemy's attack skill 0 (datCalcGetSkillAttribute); not a status effect */
     u8 pad_5fa4[0xc];
-    BsaQuad ailmentIcon;            /* 0x5fb0 */
+    BsaQuad attackElementIcon;            /* 0x5fb0. Element icon: frame 0x16 + element, or 0x3c for the Elizabeth/Almighty exception */
     BsaLockedLabel levelHidden;     /* 0x60b0 */
     BsaLockedLabel hpHidden;        /* 0x64b0 */
     BsaLockedLabel spHidden;        /* 0x68b0 */
@@ -90,6 +91,6 @@ void bsaMainInit(BsaWork* work);
 void bsaMainBeginClose(BsaWork* work);
 void bsaMainUpdate(BsaWork* work);
 void bsaMainDraw(BsaWork* work);
-void bsaMainReleaseVoiceResource(BsaWork* work);
+void bsaMainReleaseAnalyzeText(BsaWork* work);
 
 #endif

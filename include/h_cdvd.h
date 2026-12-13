@@ -7,7 +7,7 @@
 #include "cri_adxf.h"
 
 #define HCDVD_FILENORMAL  0
-#define HCDVD_FILEARCHIVE 1 // Is a .PAC, .PAK, .BIN or .FPC
+#define HCDVD_FILEARCHIVE 1 // Archive mode, supplied by the caller (not detected from the file suffix): used for padding and parsing. .PAC, .PAK, .BIN and .FPC files, and the extensionless lmap/lmap_dat and btleff.bin; itemtbl.bin is read in normal mode
 
 
 typedef enum HCdvdReadState
@@ -18,6 +18,15 @@ typedef enum HCdvdReadState
     HCDVD_READ_FINALIZING = 3,
     HCDVD_READ_COMPLETE = 4
 } HCdvdReadState;
+
+/* What func_0053db90 (the ADXF read poll) returns and how H_Cdvd_Read answers it: 3 = the read finished (the request moves to HCDVD_READ_FINALIZING),
+ * 4 = requeue (close the file and put the request back to HCDVD_READ_QUEUED). These are poll codes, not request states, although the values coincide
+ * with HCDVD_READ_FINALIZING / HCDVD_READ_COMPLETE. */
+typedef enum HCdvdAdxfPollResult
+{
+    HCDVD_ADXF_POLL_FINISH = 3,
+    HCDVD_ADXF_POLL_REQUEUE = 4
+} HCdvdAdxfPollResult;
 typedef struct HCdvd HCdvd;
 
 /* No separate disc request: the file comes from the archive. Retail stores 1 at 001b2b04. */
@@ -40,7 +49,7 @@ typedef struct HCdvdRequest
     ADXF adxf;                      // 0x14c
     char fileName[256];             // 0x150
     char dir[256];                  // 0x250
-    s16 archiveFileCount;           // 0x350
+    s16 cacheCandidateCount;           // 0x350
     s16 refCount;                   // 0x352
     s16 pendingDestroyCount;        // 0x354
     s16 readPollCount;              // 0x356
@@ -54,9 +63,9 @@ struct HCdvd
     HCdvdRequest request;           // 0x008
 };
 typedef char HCdvdLayout[sizeof(HCdvd) == 0x364 && offsetof(HCdvd, request) == 8 &&
-    offsetof(HCdvd, request.fileMemory) == 0x110 && offsetof(HCdvd, request.archiveFileCount) == 0x358 ? 1 : -1];
+    offsetof(HCdvd, request.fileMemory) == 0x110 && offsetof(HCdvd, request.cacheCandidateCount) == 0x358 ? 1 : -1];
 
-// 256 bytes. Header for an entry in an archive file (.PAC, .PAK or .BIN)
+// 256 bytes. Header for an entry in an archive-mode file (HCDVD_FILEARCHIVE: the caller's mode, not the file suffix)
 typedef struct ArchiveEntryHeader
 {
     char fileName[252]; // 0x00
@@ -67,7 +76,7 @@ typedef struct ArchiveEntryHeader
 typedef struct HCdvdCache
 {
     u32 isValid;      // 0x00
-    void* requestData;  // 0x04. Archive entries point to HCdvd::request
+    void* ownerKey;  // 0x04. Identity key of the owner, kept as void*: the request pointer for archive entries, but the raw archive base is also used as a key (h_cutin.c removes entries via fileMemory, not the request address)
     char path[128];   // 0x08
     void* fileMemory; // 0x88
     u32 fileSize;     // 0x8c

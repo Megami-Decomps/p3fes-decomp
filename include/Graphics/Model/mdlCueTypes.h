@@ -48,7 +48,7 @@ typedef struct MdlCueRow
     u8 pad09[3];
 } MdlCueRow;
 extern MdlCueRow gMdlWeaponCueRows[][26]; /* per held weapon type */
-extern MdlCueRow gMdlVoiceCueRows[][23];  /* per battle voice character; the second set is used once its flag is unlocked */
+extern MdlCueRow gMdlVoiceCueRows[][23];  /* per battle voice character; the second set (rows + 7) is used once its unlock flag is set, and for eligible non-hero voices also in scenario mode without reading that flag (a flag of -1 does not unlock it) */
 extern MdlCueRow gMdlEnemyCueRows[][19];  /* per enemy */
 extern s32 gMdlVoiceUnlockFlags[];        /* unlock flag of each battle voice character */
 

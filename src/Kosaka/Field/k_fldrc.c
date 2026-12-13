@@ -41,11 +41,11 @@ typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 typedef u8 undefined1;
 typedef u16 undefined2;
 typedef u64 undefined8;
-// Light parameter block with an RGB value at 0x0c
+// Material parameter block: the three surface-property floats at 0x0c (ambient, specular, diffuse as in RwSurfaceProperties, rpworldTypes.h), not an RGBA colour
 typedef struct FldrcLightParam
 {
     u8 pad_0000[0x0c];
-    RwV3d color; // 0x0c
+    RwV3d surfaceProps; // 0x0c
 } FldrcLightParam;
 // 12 bytes. Task data of the field script loader task
 typedef struct FldrcScriptLoadWork
@@ -179,8 +179,8 @@ static inline void fldrc_apply_field_config(FldrcFieldConfig* file)
         for (i = 0; i < K_Field_Get()->rcResCount; i++)
         {
             node = K_Field_Get()->rcRes[i];
-            node->colorA = config->resourceColor;
-            FldRc_ScaleSurfaceProps(K_Field_Get()->rcRes[i], &K_Field_Get()->rcRes[i]->colorA.x);
+            node->resourceSurfaceScale = config->resourceSurfaceScale;
+            FldRc_ScaleSurfaceProps(K_Field_Get()->rcRes[i], &K_Field_Get()->rcRes[i]->resourceSurfaceScale.x);
         }
     }
 
@@ -200,24 +200,24 @@ static inline void fldrc_apply_field_config(FldrcFieldConfig* file)
         for (j = 0; j < K_Field_Get()->rcResCount; j++)
         {
             node = K_Field_Get()->rcRes[j];
-            node->colorB = config->modelColor;
+            node->modelSurfaceScale = config->modelSurfaceScale;
         }
         while (modelList != NULL)
         {
             RpClump* clump = mdlGetClump(modelList->mdl);
-            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelSurfaceScale);
             modelList = (ResrcModelChar*)modelList->base.next;
         }
         while (npcList != NULL)
         {
             RpClump* clump = mdlGetClump(npcList->mdl);
-            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelColor);
+            RpClumpForAllAtomics(clump, FldRc_ScaleAtomicSurfaceProps, &file->modelSurfaceScale);
             npcList = (ResrcModelNpc*)npcList->base.next;
         }
     }
     if (config->version < 0x10004)
     {
-        K_SceneDraw_ShowDebugText(0, 0, 0x178, "CAUTION!! READ OLD VER ENV DATA");
+        K_SceneDraw_DebugTextReturnNull(0, 0, 0x178, "CAUTION!! READ OLD VER ENV DATA");
     }
 }
 /* Declarations the P4 twin bodies below need (tools/twin_cleanup.py). */
@@ -1168,12 +1168,12 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
                     K_Assert("k_fldrc.c", 0x550);
                 }
                 if (K_Clump_GeometryHasMatUsrData(world, sFldShadowCollisionKey)) {
-                    res->shadowCollision = world;
-                } else if (res->staticCollision == NULL) {
-                    res->staticCollision = world;
+                    res->shadowWorldOrClump = world;
+                } else if (res->staticWorldOrBuckets == NULL) {
+                    res->staticWorldOrBuckets = world;
                     func_004bcbf0(world, kwlnGetMainCamera());
                 } else {
-                    res->collisionWorld = world;
+                    res->primaryWorldOrClump = world;
                 }
                 res->payload->worldReaders[worldIndex] = NULL;
                 res->flags |= FLDFRAME_COLLIS_FLAG_STATICWORLD;
@@ -1194,10 +1194,10 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
                     K_Assert("k_fldrc.c", 0x571);
                 }
                 if (K_Clump_ClumpHasMatUsrData(clump, sFldShadowCollisionKey)) {
-                    res->shadowCollision = clump;
-                } else if (!(res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) && res->collisionWorld == NULL) {
-                    res->collisionWorld = clump;
-                    res->staticCollision = K_Clump_CreateBuckets(clump);
+                    res->shadowWorldOrClump = clump;
+                } else if (!(res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) && res->primaryWorldOrClump == NULL) {
+                    res->primaryWorldOrClump = clump;
+                    res->staticWorldOrBuckets = K_Clump_CreateBuckets(clump);
                 } else {
                     res->entries[res->entryCount] = clump;
                     res->entryRender[res->entryCount] = K_Clump_CreateBuckets(clump);
@@ -1214,9 +1214,9 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
     }
     payload->animationReader = NULL;
     if (pending == 0) {
-        if (res->collisionWorld == NULL) {
+        if (res->primaryWorldOrClump == NULL) {
             res->flags |= FLDRC_FLAG_COLLISION_FALLBACK;
-            res->collisionWorld = res->staticCollision;
+            res->primaryWorldOrClump = res->staticWorldOrBuckets;
         }
         if ((res->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0 && res->entryCount == 0) {
             res->flags |= FLDRC_FLAG_COLLISION_FALLBACK;
@@ -1224,9 +1224,9 @@ u32 FldRc_PollPayloadReaders(FldrcRes* res)
         if (sFldFpcCdvd == NULL) {
             H_Cdvd_Destroy(res->payload->request);
         }
-        res->colorA.x = 1.0f;
-        res->colorA.y = 1.0f;
-        res->colorA.z = 1.0f;
+        res->resourceSurfaceScale.x = 1.0f;
+        res->resourceSurfaceScale.y = 1.0f;
+        res->resourceSurfaceScale.z = 1.0f;
         return 1;
     }
     return 0;
@@ -1470,30 +1470,30 @@ void FldRc_Destroy(FldrcRes* resource)
 
     if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
-        if (resource->collisionWorld != 0 &&
-            resource->collisionWorld != resource->staticCollision)
+        if (resource->primaryWorldOrClump != 0 &&
+            resource->primaryWorldOrClump != resource->staticWorldOrBuckets)
         {
-            FUN_0049a290(resource->collisionWorld);
+            FUN_0049a290(resource->primaryWorldOrClump);
         }
-        if (resource->staticCollision != 0)
+        if (resource->staticWorldOrBuckets != 0)
         {
-            FUN_0049a290(resource->staticCollision);
+            FUN_0049a290(resource->staticWorldOrBuckets);
         }
-        if (resource->shadowCollision != 0)
+        if (resource->shadowWorldOrClump != 0)
         {
-            FUN_0049a290(resource->shadowCollision);
+            FUN_0049a290(resource->shadowWorldOrClump);
         }
     }
     else
     {
-        K_Clump_FreeState(resource->staticCollision);
-        if (resource->collisionWorld != 0)
+        K_Clump_FreeState(resource->staticWorldOrBuckets);
+        if (resource->primaryWorldOrClump != 0)
         {
-            RpClumpDestroy(resource->collisionWorld);
+            RpClumpDestroy(resource->primaryWorldOrClump);
         }
-        if (resource->shadowCollision != 0)
+        if (resource->shadowWorldOrClump != 0)
         {
-            RpClumpDestroy(resource->shadowCollision);
+            RpClumpDestroy(resource->shadowWorldOrClump);
         }
     }
     for (firstIndex = 0; firstIndex < resource->entryCount; firstIndex++)
@@ -1527,7 +1527,8 @@ void FldRc_Destroy(FldrcRes* resource)
 
 /* Draws the opaque part of the field into CAMERA: the scene lights are swapped for the field's (ambient and directional colours, the directional
  * frame, and the secondary light taken out of the world), the camera is moved into the field's own world (the static collision world,
- * the shadow collision one or the dynamic one, by RESOURCE->flags), the world and then every entry is rendered, and everything is put back. */
+ * the shadow collision one or the dynamic one, by the FLDRC_FLAG_RENDER_STATIC / FLDRC_FLAG_RENDER_SHADOW bits of RESOURCE->flags), the world and then every
+ * entry is rendered, and everything is put back. */
 // FUN_001b3e50
 void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
 {
@@ -1548,37 +1549,37 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
         RpWorldRemoveCamera(kwlnGetWorld(gCurrWorldIdx), camera);
-        if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+        if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
         {
-            RpWorldAddCamera(resource->staticCollision, camera);
+            RpWorldAddCamera(resource->staticWorldOrBuckets, camera);
         }
-        else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+        else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
         {
-            if (resource->shadowCollision != NULL)
+            if (resource->shadowWorldOrClump != NULL)
             {
-                RpWorldAddCamera(resource->shadowCollision, camera);
+                RpWorldAddCamera(resource->shadowWorldOrClump, camera);
             }
         }
         else
         {
-            RpWorldAddCamera(resource->collisionWorld, camera);
+            RpWorldAddCamera(resource->primaryWorldOrClump, camera);
         }
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetAmbientLight());
         RpWorldRemoveLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetDirectionalLight());
-        if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+        if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
         {
-            RpWorldAddLight(resource->staticCollision, kwlnGetAmbientLight());
-            RpWorldAddLight(resource->staticCollision, kwlnGetDirectionalLight());
+            RpWorldAddLight(resource->staticWorldOrBuckets, kwlnGetAmbientLight());
+            RpWorldAddLight(resource->staticWorldOrBuckets, kwlnGetDirectionalLight());
         }
-        else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+        else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
         {
-            RpWorldAddLight(resource->shadowCollision, kwlnGetAmbientLight());
-            RpWorldAddLight(resource->shadowCollision, kwlnGetDirectionalLight());
+            RpWorldAddLight(resource->shadowWorldOrClump, kwlnGetAmbientLight());
+            RpWorldAddLight(resource->shadowWorldOrClump, kwlnGetDirectionalLight());
         }
         else
         {
-            RpWorldAddLight(resource->collisionWorld, kwlnGetAmbientLight());
-            RpWorldAddLight(resource->collisionWorld, kwlnGetDirectionalLight());
+            RpWorldAddLight(resource->primaryWorldOrClump, kwlnGetAmbientLight());
+            RpWorldAddLight(resource->primaryWorldOrClump, kwlnGetDirectionalLight());
         }
     }
     else
@@ -1587,7 +1588,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     }
     if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
-        if (resource->collisionWorld != NULL)
+        if (resource->primaryWorldOrClump != NULL)
         {
             if (RwCameraBeginUpdate(camera) != NULL)
             {
@@ -1601,17 +1602,17 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
                     RwRenderStateSet(rwRENDERSTATEFOGCOLOR, PACK_RWRGBA(gFogRed, gFogGreen, gFogBlue, gFogAlpha));
                     RwRenderStateSet(rwRENDERSTATEFOGTYPE, true);
                 }
-                if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+                if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
                 {
-                    func_0049a250(resource->staticCollision);
+                    func_0049a250(resource->staticWorldOrBuckets);
                 }
-                else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+                else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
                 {
-                    func_0049a250(resource->shadowCollision);
+                    func_0049a250(resource->shadowWorldOrClump);
                 }
                 else
                 {
-                    func_0049a250(resource->collisionWorld);
+                    func_0049a250(resource->primaryWorldOrClump);
                 }
             }
             else
@@ -1632,27 +1633,27 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
             RwRenderStateSet(rwRENDERSTATEFOGCOLOR, PACK_RWRGBA(gFogRed, gFogGreen, gFogBlue, gFogAlpha));
             RwRenderStateSet(rwRENDERSTATEFOGTYPE, true);
         }
-        if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+        if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
         {
-            if (resource->staticCollision != NULL)
+            if (resource->staticWorldOrBuckets != NULL)
             {
-                K_Clump_DrawPrimaryPass(resource->staticCollision, 1);
+                K_Clump_DrawPrimaryPass(resource->staticWorldOrBuckets, 1);
             }
             else
             {
-                K_Clump_RenderVisibleAtomics(resource->collisionWorld);
+                K_Clump_RenderVisibleAtomics(resource->primaryWorldOrClump);
             }
         }
-        else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+        else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
         {
-            K_Clump_RenderVisibleAtomics(resource->shadowCollision);
+            K_Clump_RenderVisibleAtomics(resource->shadowWorldOrClump);
         }
     }
     else
     {
         K_Assert("k_fldrc.c", 0x7a4);
     }
-    if (!(resource->flags & (COLLISCTL_FLAG_DEBUGDRAW | COLLISCTL_FLAG_GROUNDSNAP)))
+    if (!(resource->flags & (FLDRC_FLAG_RENDER_STATIC | FLDRC_FLAG_RENDER_SHADOW)))
     {
         for (i = 0; i < resource->entryCount; i++)
         {
@@ -1671,34 +1672,34 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
     RwCameraEndUpdate(camera);
     if (resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD)
     {
-        if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+        if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
         {
-            RpWorldRemoveLight(resource->staticCollision, kwlnGetAmbientLight());
-            RpWorldRemoveLight(resource->staticCollision, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(resource->staticWorldOrBuckets, kwlnGetAmbientLight());
+            RpWorldRemoveLight(resource->staticWorldOrBuckets, kwlnGetDirectionalLight());
         }
-        else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+        else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
         {
-            RpWorldRemoveLight(resource->shadowCollision, kwlnGetAmbientLight());
-            RpWorldRemoveLight(resource->shadowCollision, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(resource->shadowWorldOrClump, kwlnGetAmbientLight());
+            RpWorldRemoveLight(resource->shadowWorldOrClump, kwlnGetDirectionalLight());
         }
         else
         {
-            RpWorldRemoveLight(resource->collisionWorld, kwlnGetAmbientLight());
-            RpWorldRemoveLight(resource->collisionWorld, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(resource->primaryWorldOrClump, kwlnGetAmbientLight());
+            RpWorldRemoveLight(resource->primaryWorldOrClump, kwlnGetDirectionalLight());
         }
         RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetAmbientLight());
         RpWorldAddLight(kwlnGetWorld(gCurrWorldIdx), kwlnGetDirectionalLight());
-        if (resource->flags & COLLISCTL_FLAG_DEBUGDRAW)
+        if (resource->flags & FLDRC_FLAG_RENDER_STATIC)
         {
-            RpWorldRemoveCamera(resource->staticCollision, camera);
+            RpWorldRemoveCamera(resource->staticWorldOrBuckets, camera);
         }
-        else if (resource->flags & COLLISCTL_FLAG_GROUNDSNAP)
+        else if (resource->flags & FLDRC_FLAG_RENDER_SHADOW)
         {
-            RpWorldRemoveCamera(resource->shadowCollision, camera);
+            RpWorldRemoveCamera(resource->shadowWorldOrClump, camera);
         }
         else
         {
-            RpWorldRemoveCamera(resource->collisionWorld, camera);
+            RpWorldRemoveCamera(resource->primaryWorldOrClump, camera);
         }
         RpWorldAddCamera(kwlnGetWorld(gCurrWorldIdx), camera);
     }
@@ -1719,7 +1720,7 @@ void K_Fldrc_DrawOpaque(RwCamera* camera, FldrcRes* resource)
 #pragma push
 #pragma opt_loop_invariants on
 /* With the field's lights swapped in and the camera moved into the field world, draws the resource's entries (and the
- * debug / ground-snap world selected by the flags) and puts everything back; the sibling of K_Fldrc_DrawOpaque for
+ * static or shadow collision world selected by the FLDRC_FLAG_RENDER_STATIC / FLDRC_FLAG_RENDER_SHADOW flag bits) and puts everything back; the sibling of K_Fldrc_DrawOpaque for
  * the 'draw trans field' task. */
 // FUN_001b4720
 void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
@@ -1749,25 +1750,25 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
     if (field->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
         RpWorldRemoveCamera(kwlnGetWorld(gCurrWorldIdx), camera);
         if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
-            RpWorldAddCamera(field->staticCollision, camera);
+            RpWorldAddCamera(field->staticWorldOrBuckets, camera);
         } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
-            RpWorldAddCamera(field->shadowCollision, camera);
+            RpWorldAddCamera(field->shadowWorldOrClump, camera);
         } else {
-            RpWorldAddCamera(field->collisionWorld, camera);
+            RpWorldAddCamera(field->primaryWorldOrClump, camera);
         }
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldRemoveLight(world, kwlnGetAmbientLight());
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldRemoveLight(world, kwlnGetDirectionalLight());
         if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
-            RpWorldAddLight(field->staticCollision, kwlnGetAmbientLight());
-            RpWorldAddLight(field->staticCollision, kwlnGetDirectionalLight());
+            RpWorldAddLight(field->staticWorldOrBuckets, kwlnGetAmbientLight());
+            RpWorldAddLight(field->staticWorldOrBuckets, kwlnGetDirectionalLight());
         } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
-            RpWorldAddLight(field->shadowCollision, kwlnGetAmbientLight());
-            RpWorldAddLight(field->shadowCollision, kwlnGetDirectionalLight());
+            RpWorldAddLight(field->shadowWorldOrClump, kwlnGetAmbientLight());
+            RpWorldAddLight(field->shadowWorldOrClump, kwlnGetDirectionalLight());
         } else {
-            RpWorldAddLight(field->collisionWorld, kwlnGetAmbientLight());
-            RpWorldAddLight(field->collisionWorld, kwlnGetDirectionalLight());
+            RpWorldAddLight(field->primaryWorldOrClump, kwlnGetAmbientLight());
+            RpWorldAddLight(field->primaryWorldOrClump, kwlnGetDirectionalLight());
         }
     } else {
         world = kwlnGetWorld(gCurrWorldIdx);
@@ -1783,12 +1784,12 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
-            void* fieldRender = field->staticCollision;
+            void* fieldRender = field->staticWorldOrBuckets;
             if (fieldRender != NULL) {
                 K_Clump_DrawBlendPass(fieldRender, 1);
             }
         } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
-            void* fieldRender = field->shadowCollision;
+            void* fieldRender = field->shadowWorldOrClump;
             if (fieldRender != NULL) {
                 K_Clump_RenderVisibleAtomics(fieldRender);
             }
@@ -1808,25 +1809,25 @@ void K_Fldrc_DrawTransparent(RwCamera* camera, FldrcRes* field)
     RwCameraEndUpdate(camera);
     if (field->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) {
         if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
-            RpWorldRemoveLight(field->staticCollision, kwlnGetAmbientLight());
-            RpWorldRemoveLight(field->staticCollision, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(field->staticWorldOrBuckets, kwlnGetAmbientLight());
+            RpWorldRemoveLight(field->staticWorldOrBuckets, kwlnGetDirectionalLight());
         } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
-            RpWorldRemoveLight(field->shadowCollision, kwlnGetAmbientLight());
-            RpWorldRemoveLight(field->shadowCollision, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(field->shadowWorldOrClump, kwlnGetAmbientLight());
+            RpWorldRemoveLight(field->shadowWorldOrClump, kwlnGetDirectionalLight());
         } else {
-            RpWorldRemoveLight(field->collisionWorld, kwlnGetAmbientLight());
-            RpWorldRemoveLight(field->collisionWorld, kwlnGetDirectionalLight());
+            RpWorldRemoveLight(field->primaryWorldOrClump, kwlnGetAmbientLight());
+            RpWorldRemoveLight(field->primaryWorldOrClump, kwlnGetDirectionalLight());
         }
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldAddLight(world, kwlnGetAmbientLight());
         world = kwlnGetWorld(gCurrWorldIdx);
         RpWorldAddLight(world, kwlnGetDirectionalLight());
         if (field->flags & FLDRC_FLAG_RENDER_STATIC) {
-            RpWorldRemoveCamera(field->staticCollision, camera);
+            RpWorldRemoveCamera(field->staticWorldOrBuckets, camera);
         } else if (field->flags & FLDRC_FLAG_RENDER_SHADOW) {
-            RpWorldRemoveCamera(field->shadowCollision, camera);
+            RpWorldRemoveCamera(field->shadowWorldOrClump, camera);
         } else {
-            RpWorldRemoveCamera(field->collisionWorld, camera);
+            RpWorldRemoveCamera(field->primaryWorldOrClump, camera);
         }
         RpWorldAddCamera(kwlnGetWorld(gCurrWorldIdx), camera);
     } else {
@@ -1856,7 +1857,7 @@ void FldRc_Translate(FldrcRes* resource, const RwV3d* offset, f32 angle)
     u32 i;
 
     if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0) {
-        RwObject* object = resource->collisionWorld;
+        RwObject* object = resource->primaryWorldOrClump;
         if (object != NULL) {
             RwFrame* frame;
             RwV3d position;
@@ -1872,7 +1873,7 @@ void FldRc_Translate(FldrcRes* resource, const RwV3d* offset, f32 angle)
             RwMatrixOptimize(&frame->modelling, &tolerance);
             RwFrameUpdateObjects(frame);
         }
-        object = resource->shadowCollision;
+        object = resource->shadowWorldOrClump;
         if (object != NULL) {
             RwFrame* frame;
             RwV3d position;
@@ -1947,13 +1948,13 @@ void FldRc_RotateY(FldrcRes* resource, f32 angle)
 
     if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) == 0)
     {
-        if (resource->collisionWorld != NULL)
+        if (resource->primaryWorldOrClump != NULL)
         {
-            RwFrameRotate(((RwObject*)resource->collisionWorld)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
+            RwFrameRotate(((RwObject*)resource->primaryWorldOrClump)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
-        if (resource->shadowCollision != NULL)
+        if (resource->shadowWorldOrClump != NULL)
         {
-            RwFrameRotate(((RwObject*)resource->shadowCollision)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
+            RwFrameRotate(((RwObject*)resource->shadowWorldOrClump)->parent, &axis, angle, rwCOMBINEPOSTCONCAT);
         }
     }
     for (i = 0; i < resource->entryCount; i++)
@@ -2004,12 +2005,12 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
     copy->flags = resource->flags | FLDRC_FLAG_ROOM_COPY;
     copy->majorId = resource->majorId;
     copy->minorId = resource->minorId;
-    if (resource->collisionWorld != NULL) {
-        copy->collisionWorld = RpClumpClone(resource->collisionWorld);
-        copy->staticCollision = K_Clump_CreateBuckets(copy->collisionWorld);
+    if (resource->primaryWorldOrClump != NULL) {
+        copy->primaryWorldOrClump = RpClumpClone(resource->primaryWorldOrClump);
+        copy->staticWorldOrBuckets = K_Clump_CreateBuckets(copy->primaryWorldOrClump);
     }
-    if (resource->shadowCollision != NULL) {
-        copy->shadowCollision = RpClumpClone(resource->shadowCollision);
+    if (resource->shadowWorldOrClump != NULL) {
+        copy->shadowWorldOrClump = RpClumpClone(resource->shadowWorldOrClump);
     }
     copy->entryCount = resource->entryCount;
     for (i = 0; i < resource->entryCount; i++) {
@@ -2029,7 +2030,7 @@ FldrcRes* FldRc_CloneRoom(FldrcRes* resource, const RwV3d* position, u16 directi
             copy->models[j].effect = mdlEffectClone(resource->models[j].effect);
         }
     }
-    copy->colorA = resource->colorA;
+    copy->resourceSurfaceScale = resource->resourceSurfaceScale;
     FldRc_RotateY(copy, angle);
     FldRc_Translate(copy, position, angle);
     return copy;
@@ -2047,7 +2048,7 @@ void FldRc_ScaleSurfaceProps(FldrcRes* resource, const f32* color)
     node = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
     if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
-        FldRc_ScaleWorldSurfaceProps((u32)resource->collisionWorld, color);
+        FldRc_ScaleWorldSurfaceProps((u32)resource->primaryWorldOrClump, color);
     }
     for (i = 0; i < resource->entryCount; i++)
     {
@@ -2076,7 +2077,7 @@ void FldRc_ScaleMaterialColors(FldrcRes* resource, const f32* color)
     node = (ResrcModelFld*)MT_Scene_GetResListHead(RESRC_TYPE_MODELFLD);
     if ((resource->flags & FLDFRAME_COLLIS_FLAG_STATICWORLD) != 0)
     {
-        FldRc_ScaleWorldMaterialColors((u32)resource->collisionWorld, color);
+        FldRc_ScaleWorldMaterialColors((u32)resource->primaryWorldOrClump, color);
     }
     for (i = 0; i < resource->entryCount; i++)
     {
@@ -2275,7 +2276,7 @@ void FldRc_ScaleWorldMaterialColors(u32 color, const void* scale)
 }
 
 /* Material callback; on first use stores the three floats at +0x0c in a 'per3modelMatProp' user-data array, then sets
- * them to base x the RGB scale (clamped to 1.0). */
+ * them to base x the surface-scale triple (clamped to 1.0). */
 // FUN_001b5e90
 void* FldRc_ScaleMaterialSurfaceProps(FldrcLightParam* value, const f32* scale)
 {
@@ -2286,7 +2287,7 @@ void* FldRc_ScaleMaterialSurfaceProps(FldrcLightParam* value, const f32* scale)
 
     if (FUN_001a64f0(value, "per3modelMatProp") == 0)
     {
-        base = &value->color;
+        base = &value->surfaceProps;
         created = FUN_0048eed0(
             value,
             FUN_0048ee70(value, "per3modelMatProp", 2, 3));
@@ -2306,7 +2307,7 @@ void* FldRc_ScaleMaterialSurfaceProps(FldrcLightParam* value, const f32* scale)
         if (out.x > 1.0f) out.x = 1.0f;
         if (out.y > 1.0f) out.y = 1.0f;
         if (out.z > 1.0f) out.z = 1.0f;
-        value->color = out;
+        value->surfaceProps = out;
     }
     return value;
 }

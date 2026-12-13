@@ -145,7 +145,7 @@ void H_Fade_Anim()
             break;
 
         case HFADE_STATE_OUT:
-            if (H_Maestro_IsAnimationFinished(sMaestroOutTask))
+            if (H_Maestro_IsNotDrawingOrNearEnd(sMaestroOutTask))
             {
                 sFadeState = HFADE_STATE_HOLD;
                 if (sMaestroOutTask != NULL)
@@ -173,7 +173,7 @@ void H_Fade_Anim()
                     break;
             }
             H_Maestro_SetShouldLoop(sMaestroInTask, 0);
-            sFadeState = HFADE_STATE_MAESTROIN;
+            sFadeState = HFADE_STATE_WAIT_IN_RESOURCE;
             goto draw; /* shared exit: per-case returns + draw after the switch nd 5, draw flag nd 642 */
 
         case HFADE_STATE_IN:
@@ -184,7 +184,7 @@ void H_Fade_Anim()
             }
             return;
 
-        case HFADE_STATE_MAESTROIN:
+        case HFADE_STATE_WAIT_IN_RESOURCE:
             if (H_Maestro_FinishedInit(sMaestroInTask))
             {
                 H_Maestro_RequestDraw(sMaestroInTask);
@@ -540,7 +540,7 @@ static void H_Fade_Day()
             sFadeDayTmxRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "camp/camp/i_time25_01.tmx",
                                                  NULL, 0, NULL, NULL, 0, NULL,
                                                  NULL, NULL, "h_fade.c", 0x223);
-            sFadeState = HFADE_STATE_MAESTROIN;
+            sFadeState = HFADE_STATE_WAIT_IN_RESOURCE;
             break;
 
         case HFADE_STATE_IN:
@@ -569,7 +569,7 @@ static void H_Fade_Day()
             }
             break;
 
-        case HFADE_STATE_MAESTROIN:
+        case HFADE_STATE_WAIT_IN_RESOURCE:
             origin.z = 0.0f;
             origin.y = 0.0f;
             origin.x = 0.0f;
@@ -843,7 +843,8 @@ void H_Fade_SetDuration(s16 duration)
     }
 }
 
-// FUN_001086d0. Same thing as 'H_Fade_IsFadeOutDone'
+/* True only while a fade is active AND holding (HFADE_STATE_HOLD); with no fade active it is false. Not the same as H_Fade_IsIdleOrHolding. */
+// FUN_001086d0
 u32 H_Fade_IsHolding()
 {
     if (sFadeActive && sFadeState == HFADE_STATE_HOLD)
@@ -854,8 +855,10 @@ u32 H_Fade_IsHolding()
     return false;
 }
 
-// FUN_00108710. Same thing as 'H_Fade_IsHolding'
-u32 H_Fade_IsFadeOutDone()
+/* True when no fade is active (also after the fade was cleared) or the active fade is holding; unlike H_Fade_IsHolding it also accepts the inactive
+ * state, so callers poll it after both fade directions. Upstream map name: H_Fade_IsFadeOutDone. */
+// FUN_00108710
+u32 H_Fade_IsIdleOrHolding()
 {
     if (sFadeActive)
     {

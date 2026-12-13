@@ -40,14 +40,14 @@ extern void H_Fade_SetDuration(s16 duration);
 
 
 /* OpRootWork::mode: the 19-mode machine of the opening root (opRootUpdateMode is `switch (work->mode)` over exactly 0..18). 17 of the 19 modes were seen in the w5 runs
- * (modes 2 / 3, the start-up card scan task, never: gMcSlotScanDone was already set); the `title=N` atom of the state logs is this word (u-title shows 0, 1, 4, 5,
+ * (modes 2 / 3, the start-up disc check task, never: gMcAllowBootCheckShortcuts was already set); the `title=N` atom of the state logs is this word (u-title shows 0, 1, 4, 5,
  * 6, 8, 17, 18, 9, 15, 14, 16, 10 in that order). gm_root reads the root's result: 0 = a new game (clndCreateNewGameTask), 1 = continue (clndCreateTask). */
 typedef enum OpRootMode
 {
     OPROOT_MODE_LOGO             = 0, /* waits for the logo resources then opLogoStartRaster */
-    OPROOT_MODE_LOGO_WAIT        = 1, /* while opLogoIsRunning; then opFadeOut and mode 4 (or 2 when gMcSlotScanDone is 0) */
-    OPROOT_MODE_CHECK_START      = 2, /* creates the H_TstDvdChkDraw task */
-    OPROOT_MODE_CHECK_WAIT       = 3, /* task state 3 -> gMcSlotScanDone = 1 */
+    OPROOT_MODE_LOGO_WAIT        = 1, /* while opLogoIsRunning; then opFadeOut and mode 4 (or 2 when gMcAllowBootCheckShortcuts is 0) */
+    OPROOT_MODE_CHECK_START      = 2, /* creates the H_TstDvdChkDraw disc check task (a drive poll and cdrom0 directory scans, h_fileSetup.c): not a memory card scan */
+    OPROOT_MODE_CHECK_WAIT       = 3, /* task destroyed -> gMcAllowBootCheckShortcuts = 1 (the shared completion word, which does not make this a memory card scan) */
     OPROOT_MODE_MOVIE_START      = 4, /* opResDestroyLogo, starts the H_SfdPlay movie (ids 0x23 / 1 alternately) */
     OPROOT_MODE_MOVIE_WAIT       = 5, /* waits for the movie task, then opFadeIn + the title resources request */
     OPROOT_MODE_TITLE_LOAD       = 6, /* opResCheckRequestTitle == 0 -> opWaitStart, BGM 0x73, mode 8 */
@@ -124,7 +124,7 @@ void opRes00266dc0(void);
 void opTitleSetup(void);
 void opWaitStart(void);
 u32 opWaitIsIntroRunning(void);
-u32 opTitleIsReady(void);
+u32 opTitleIsTransitionActive(void);
 u32 opWaitIsTimerRunning(void);
 void opWaitSkipIntro(void);
 void opTitleSkipIntro(void);
@@ -173,7 +173,7 @@ void opRootUpdateMode(void)
         switch (work->mode)
         {
         case OPROOT_MODE_LOGO:
-            if (H_Fade_IsFadeOutDone() != 0 && opResCheckRequestLogo() == 0)
+            if (H_Fade_IsIdleOrHolding() != 0 && opResCheckRequestLogo() == 0)
             {
                 opLogoStartRaster();
                 work->mode = OPROOT_MODE_LOGO_WAIT;
@@ -183,7 +183,7 @@ void opRootUpdateMode(void)
             if (opLogoIsRunning() == 0)
             {
                 opFadeOut();
-                if (gMcSlotScanDone != 0)
+                if (gMcAllowBootCheckShortcuts != 0)
                 {
                     work->mode = OPROOT_MODE_MOVIE_START;
                 }
@@ -201,7 +201,7 @@ void opRootUpdateMode(void)
             if (kwlnTaskGetState(work->dvdCheckTask) == KWLNTASK_STATE_DESTROY)
             {
                 work->dvdCheckTask = NULL;
-                gMcSlotScanDone = 1;
+                gMcAllowBootCheckShortcuts = 1;
                 work->mode = OPROOT_MODE_MOVIE_START;
             }
             break;
@@ -239,7 +239,7 @@ void opRootUpdateMode(void)
             }
             break;
         case OPROOT_MODE_TITLE:
-            if (opWaitIsIntroRunning() != 0 && opTitleIsReady() != 0 && opWaitIsTimerRunning() != 0)
+            if (opWaitIsIntroRunning() != 0 && opTitleIsTransitionActive() != 0 && opWaitIsTimerRunning() != 0)
             {
                 if (HPAD_CHKBTN_JUSTPRESSED(HPAD_PORT_1, OPROOT_TITLE_BUTTONS))
                 {
@@ -323,7 +323,7 @@ void opRootUpdateMode(void)
                 case OPROOT_ITEM_CONFIG:
                     work->mode = OPROOT_MODE_CONFIG_START;
                     break;
-                case OPROOT_ITEM_RETURN_TO_TITLE:
+                case OPROOT_ITEM_RETURN_TO_GAME_SELECT:
                     work->selectedItem = 0;
                     opMenuShowGameList();
                     opMenuSelectSecondItem(0);
@@ -388,13 +388,13 @@ void opRootUpdateMode(void)
             }
             break;
         case OPROOT_MODE_EXIT_NEW_GAME:
-            if (H_Fade_IsFadeOutDone() != 0)
+            if (H_Fade_IsIdleOrHolding() != 0)
             {
                 work->flags &= ~1;
             }
             break;
         case OPROOT_MODE_LOAD_START:
-            if (H_Fade_IsFadeOutDone() != 0)
+            if (H_Fade_IsIdleOrHolding() != 0)
             {
                 opRootStartLoadGame();
             }
@@ -417,7 +417,7 @@ void opRootUpdateMode(void)
             }
             break;
         case OPROOT_MODE_LOAD_RETURN:
-            if (H_Fade_IsFadeOutDone() != 0)
+            if (H_Fade_IsIdleOrHolding() != 0)
             {
                 opRootEnterMainMenu();
             }

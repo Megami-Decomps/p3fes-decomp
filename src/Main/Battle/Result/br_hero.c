@@ -70,7 +70,7 @@ void brHeroCreate(void)
     datGetExp(PC_HERO);
     status = datGetBadStatusNoDown(PC_HERO);
     work->level = level;
-    work->experience = datGetExpUntilNextLevel(PC_HERO);
+    work->displayExpToNextLevel = datGetExpUntilNextLevel(PC_HERO);
     work->hp = datGetHp(PC_HERO) & 0xffff;
     work->sp = datGetSp(PC_HERO) & 0xffff;
     work->maxHp = datGetMaxHp(PC_HERO) & 0xffff;
@@ -85,8 +85,8 @@ void brHeroCreate(void)
     work->flags &= ~2u;
     if (status & 0x80)
         work->flags |= BR_HERO_FLAG_POISONED;
-    if ((s32)work->experience > 99999)
-        work->experience = 99999;
+    if ((s32)work->displayExpToNextLevel > 99999)
+        work->displayExpToNextLevel = 99999;
     bpTexSetQuadFrame(work->socialIcons[0].vertices, bpTexGetFrame(text0, 0x16));
     bpTexSetQuadFrame(work->socialIcons[1].vertices, bpTexGetFrame(text0, 0x17));
     bpTexSetQuadFrame(work->socialIcons[2].vertices, bpTexGetFrame(text0, 0x18));
@@ -232,7 +232,7 @@ void brHeroCreate(void)
     bpTexSetQuadFrame(work->expLabel.vertices, tailValue);
     bpTexSetQuadFrameMode(work->expBar.vertices, tailValue, 1);
     bpTexSetQuadFrame(work->expIcon.vertices, bpTexGetFrame(text1, 0x22));
-    bpIFontSetNumber(&work->expDigits[0].vertices, 5, work->experience, 2);
+    bpIFontSetNumber(&work->expDigits[0].vertices, 5, work->displayExpToNextLevel, 2);
 
     work->scrollFrame = 0;
     work->flags |= BR_HERO_FLAG_ACTIVE;
@@ -520,7 +520,7 @@ void brHeroUpdate(void)
     bpTexSetQuadRect(work->expIcon.vertices, rect);
     rect[0] = 217.0f;
     rect[1] = 301.0f;
-    bpIFontLayoutNumberCentered(&work->expDigits[0].vertices, 5, work->experience, 2, rect);
+    bpIFontLayoutNumberCentered(&work->expDigits[0].vertices, 5, work->displayExpToNextLevel, 2, rect);
 }
 
 /* measured: brHeroDraw opt_lifetimes on, nd 36 -> 0.

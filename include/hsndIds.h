@@ -14,7 +14,7 @@
 
 /* Names and evidence of the next four enums and the file index: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). */
 
-/* Outer bank slot: HsndSlotWork in h_snd.c, advanced by hsndSlotUpdate. Inner: sSfdDecodeSlots in
+/* Outer bank slot: HsndSlotWork in h_snd.c, advanced by hsndSlotUpdate. Inner: sSndBankSlots in
  * h_sndcom.c shares NEW and READY (0 and 1), but uses 2..8 for upload steps. Each kwlnUpdate runs
  * H_Cdvd_Read, H_SndCom_UpdateBankSlots (inner), then H_Snd_Update (outer). REQUESTED submits the file or
  * memory request (file index 0x3e7 for memory); LOADING polls it. H_Snd_LoadBankFile does nothing for a
@@ -59,13 +59,13 @@ typedef enum HsndChannelIndex
 /* HsndStreamTaskWork::state of the 'H_AfsSetProc' task (H_Snd_AfsLoadTaskUpdate). */
 typedef enum HsndStreamTaskState
 {
-    HSND_STREAM_TASK_START = 0, /* formats the file name and starts the AFS load */
-    HSND_STREAM_TASK_WAIT = 1,  /* polls the load: status 4 restarts (state 0), 3 prints the elapsed frames and moves to DONE */
-    HSND_STREAM_TASK_DONE = 2   /* does nothing; H_Snd_PollAndDestroyCompletedAfsLoad tests it and destroys the task */
+    HSND_AFS_LOAD_TASK_START = 0, /* formats the file name and starts the AFS load */
+    HSND_AFS_LOAD_TASK_WAIT = 1,  /* polls the load: status 4 restarts (state 0), 3 prints the elapsed frames and moves to DONE */
+    HSND_AFS_LOAD_TASK_DONE = 2   /* does nothing; H_Snd_PollAndDestroyCompletedAfsLoad tests it and destroys the task */
 } HsndStreamTaskState;
 
 /* AFS load result, not a task state: btlVoiceLoadAfs retries the same slot;
- * H_Snd_AfsLoadTaskUpdate returns to HSND_STREAM_TASK_START. */
+ * H_Snd_AfsLoadTaskUpdate returns to HSND_AFS_LOAD_TASK_START. */
 #define HSND_AFS_STATUS_RETRY 4
 
 /* H_Snd_LoadBankFromMemory stores 999 as the slot's file index, outside the 3-row file table. */
@@ -159,16 +159,16 @@ typedef enum HsndComseActionSequence
     HSND_COMSE_REAPER_RUNNING = 34
 } HsndComseActionSequence;
 
-/* HSfdDecodeSlot.state: read the bank files in HD, BD, SQ order, then upload. */
+/* HSfdDecodeSlot.state: read the bank files in HD, BD, SQ order (request / wait pairs). The memory-bank state is an alternative path that uploads an existing memory image, not the step after the SQ wait. */
 typedef enum HSfdDecodeState
 {
-    HSFD_DECODE_REQUEST_HD = 2,
-    HSFD_DECODE_WAIT_HD = 3,
-    HSFD_DECODE_REQUEST_BD = 4,
-    HSFD_DECODE_WAIT_BD = 5,
-    HSFD_DECODE_REQUEST_SQ = 6,
-    HSFD_DECODE_WAIT_SQ = 7,
-    HSFD_DECODE_UPLOAD_MEMORY_BANK = 8
+    HSND_BANK_REQUEST_HD = 2,
+    HSND_BANK_WAIT_HD = 3,
+    HSND_BANK_REQUEST_BD = 4,
+    HSND_BANK_WAIT_BD = 5,
+    HSND_BANK_REQUEST_SQ = 6,
+    HSND_BANK_WAIT_SQ = 7,
+    HSND_BANK_UPLOAD_MEMORY = 8
 } HSfdDecodeState;
 
 /* Subcommands for synth bank setup, not sound bank IDs. */

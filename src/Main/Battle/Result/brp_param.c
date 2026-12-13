@@ -61,8 +61,8 @@ extern void brLvpnlEnableDrawing(void);
 void brpParamInit(BrpParamWork *work)
 {
     work->flags = 0;
-    work->unlockedSkillIndex = 0;
-    work->unlockedSkillLevel = 0;
+    work->furtherUpcomingSkillCount = 0;
+    work->nextSkillLevel = 0;
     work->fontCount = 0;
     gBrpParamWork = work;
 }
@@ -119,7 +119,7 @@ void brpParamCreate(void)
     for (i = 0; i < 7; i++)
         maestroBlobSetQuad(work->list14[i], res8, 0x14);
 
-    bpIFontSetNumber(work->draw, 2, work->unlockedSkillLevel, 2);
+    bpIFontSetNumber(work->draw, 2, work->nextSkillLevel, 2);
     work->statGainFadeFrame = 0;
     work->frame = 0;
     brpParamLayout();
@@ -340,7 +340,7 @@ void brpParamLayout(void)
         color[3] = (u8)(255.0f * alpha);
         bpTexSetQuadColor(work->texture0, color);
     }
-    for (i = 0; i < work->unlockedSkillIndex; i++) {
+    for (i = 0; i < work->furtherUpcomingSkillCount; i++) {
         x = 414.0f + 62.0f * (f32)(i / 2);
         y = 366.0f + 24.0f * (f32)(i % 2);
         rect[0] = x;
@@ -357,7 +357,7 @@ void brpParamLayout(void)
     }
     rect[0] = (f32)526;
     rect[1] = 328.0f;
-    bpIFontLayoutNumberCentered(work->draw, 2, work->unlockedSkillLevel, 2, rect);
+    bpIFontLayoutNumberCentered(work->draw, 2, work->nextSkillLevel, 2, rect);
     color[0] = 0xff;
     color[1] = 0xff;
     color[2] = 0xff;
@@ -578,7 +578,7 @@ void brpParamDraw(void)
             RwIm2DRenderTriangle(work->texture0, 4, 0, 1, 2);
             RwIm2DRenderTriangle(work->texture0, 4, 0, 2, 3);
             frFontDrawListEx(work->labelFontHandle, 1, 0);
-            for (i = 0; i < work->unlockedSkillIndex; i++) {
+            for (i = 0; i < work->furtherUpcomingSkillCount; i++) {
                 RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x717fb);
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x44);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, maestroBlobGetEntryRaster(res8, 0x14));
@@ -718,21 +718,21 @@ void brpParamSetLabel(u32 id)
 }
 
 // FUN_00279450
-void brpParamSetUnlockedSkillLevel(u32 level)
+void brpParamSetNextSkillLevel(u32 level)
 {
     BrpParamWork* work;
 
     K_ASSERT(sBrpParam != NULL, 0x61);
     work = sBrpParam;
-    work->unlockedSkillLevel = level;
+    work->nextSkillLevel = level;
     bpIFontSetNumber(work->draw, 2, level, 2);
 }
 
 // FUN_002794c0
-void brpParamSetUnlockedSkillIndex(u32 index)
+void brpParamSetFurtherUpcomingSkillCount(u32 index)
 {
     K_ASSERT(sBrpParam != NULL, 0x61);
-    sBrpParam->unlockedSkillIndex = index;
+    sBrpParam->furtherUpcomingSkillCount = index;
 }
 
 // FUN_00279510
@@ -889,38 +889,38 @@ EdCreditsData* edCreditsBuildData(const EdCreditsHeader* header)
     if (remainder != 0) {
         size += 4 - remainder;
     }
-    size += header->tableSize;
+    size += header->lineTextSize;
     remainder = size & 3;
     if (remainder != 0) {
         size += 4 - remainder;
     }
-    size += header->textSize;
+    size += header->commandSize;
     cursor = (u32)RwMalloc(size, rwMEMHINTDUR_GLOBAL);
     out = (EdCreditsData*)cursor;
     cursor += sizeof(EdCreditsData);
-    out->lineOffsets = (u32*)cursor;
+    out->lineAddresses = (u32*)cursor;
     cursor += header->lineCount * sizeof(u32);
     remainder = cursor & 3;
     if (remainder != 0) {
         cursor += 4 - remainder;
     }
-    out->table = (void*)cursor;
-    cursor += header->tableSize;
+    out->lineText = (void*)cursor;
+    cursor += header->lineTextSize;
     remainder = cursor & 3;
     if (remainder != 0) {
         cursor += 4 - remainder;
     }
-    out->text = (void*)cursor;
+    out->commands = (void*)cursor;
     out->lineCount = header->lineCount;
     out->flags = header->flags;
     blob = (const u8*)header; /* runtime-sized blobs: offsets from the credits header */
-    memcpy(out->table, blob + header->tableOffset, header->tableSize);
-    memcpy(out->text, blob + header->textOffset, header->textSize);
+    memcpy(out->lineText, blob + header->lineTextOffset, header->lineTextSize);
+    memcpy(out->commands, blob + header->commandOffset, header->commandSize);
     lengths = blob + header->lengthsOffset;
-    string = (u32)out->table;
+    string = (u32)out->lineText;
     index = 0;
     while (index < header->lineCount) {
-        out->lineOffsets[index] = string;
+        out->lineAddresses[index] = string;
         string += *lengths;
         index += 1;
         lengths += 1;
@@ -937,19 +937,19 @@ void edCreditsFreeData(void* data)
 }
 
 // FUN_00279AF0
-u32 brpParamGetEntry(const u32* work, u32 index)
+u32 edCreditsGetLineAddress(const u32* work, u32 index)
 {
     return *(const u32 *)(index * sizeof(u32) + work[2]);
 }
 
 // FUN_00279b10
-u32 brpParamReadWord4(const u32* work)
+u32 edCreditsGetCommandStreamAddress(const u32* work)
 {
     return work[4];
 }
 
 // FUN_00279b20
-u32 brpParamReadWord1(const u32* work)
+u32 edCreditsGetLineCount(const u32* work)
 {
     return work[1];
 }

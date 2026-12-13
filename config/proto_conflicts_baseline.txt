@@ -25,8 +25,8 @@ MT_Scene_GetCurvePrefixLength | 1
 MT_Scene_GetPathLastSegmentIndex | 1
 MT_Scene_GetRes | 1
 MT_Scene_GetSegmentHeadingAngle | 1
-MT_Scene_SetResActive | 1
 MT_Scene_SetResScale | 1
+MT_Scene_SetResVisible | 1
 RpClumpForAllAtomics | 4
 RpClumpStreamRead | 2
 RpMaterialAddUserDataArray | 1
@@ -123,7 +123,6 @@ mdlEffectFlushInLayer | 6
 mdlEffectListCopyReversedShared | 1
 mdlEffectListCreate | 1
 mdlFileDecodePcModelId | 2
-mdlMatAnimApplyWithPivot | 1
 mdlMatAnimBlendListByTable | 1
 mdlMatAnimListCreate | 1
 memcpy | 1

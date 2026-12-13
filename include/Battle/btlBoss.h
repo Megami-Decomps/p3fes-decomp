@@ -25,7 +25,7 @@ u32 btlBossCheckHermitKnockDownFallback(BtlAction* action, BtlAction* target, u1
 u32 btlBossGetMovePosition(BtlAction* action, f32* position);
 struct BtlCamera;
 u32 btlBossIsErebusPhysicalTargetException(struct BtlCamera* camera);
-u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second);
+u32 btlBossIsDistinctSameGenusNonEnemyPair(BtlUnit* first, BtlUnit* second);
 void btlBossGetPositiveZOffsetPosition(BtlUnit* unit, RwV3d* position);
 BtlActorGeometry* btlBossGetUnitGeometryOverride(BtlUnit* unit);
 BtlActorGeometry* btlBossGetAnimRecordBounds(BtlUnit* unit);

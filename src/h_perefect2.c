@@ -50,7 +50,7 @@ typedef struct MaestroFrameRecord
 extern const char* H_Cdvd_ArchiveEntryName(HCdvd* cdvd, s32 entryIndex);
 extern void H_Cdvd_CacheAddArchiveEntries(const char* pathPrefix, const void* archiveData);
 extern const char gCampSystemMessageBmd[];
-extern void nmMesWindowUpdateCurrentAndRelease(void);
+extern void nmMesWindowUpdateCurrentWithFrameClose(void);
 typedef struct MaestroMarkSpriteWork
 {
     s32 state;
@@ -71,7 +71,7 @@ typedef struct MaestroArchiveHeader
 typedef struct MaestroPerEffectWork
 {
     s32 state;                       /* +0x000 */
-    s32 effectCount;                 /* +0x004 */
+    s32 memberCountMode;             /* +0x004. Nonzero member ids minus one, saturating at 0: 0 for zero or one id, 1 for two, 2 for three; mode + 1 cut-in tasks start and the mode goes to the S-mark creator (not an index into sparse ids) */
     u32 memberCharIds[3];            /* +0x008 charIds (PcId) of the three party members shown by the cut-in */
     KwlnTask* streamTask;            /* +0x014 */
     u32 pad_0018;
@@ -82,7 +82,7 @@ typedef struct MaestroPerEffectWork
     void* recordPointers[3];         /* +0x07c */
     MaestroArchiveHeader recordData[3]; /* +0x088 */
     u8 pad_0106[2];
-    s32 completionCounts[3];          /* +0x108 */
+    s32 frameLimits[3];               /* +0x108 */
     s32 frame;                        /* +0x114 */
     u8 pad_0118[0xc];
     HCdvd archive[2];                 /* +0x124 archives handed to the stream tasks */
@@ -117,7 +117,7 @@ typedef enum PerEfect2State
 extern void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
-#define HSFD_DECODE_SLOTS 6
+#define HSND_BANK_SLOT_COUNT 6
 typedef struct HSfdQueueSlot HSfdQueueSlot;
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 typedef struct HSfdImage
@@ -138,8 +138,8 @@ typedef struct HSfdDecodeSlot
     s16 fileIndex;
     s16 index;
     s32 hdBdHandle;       // 0x0C
-    s32 outputHandle;      // 0x10
-    s32 decodeHandle;      // 0x14
+    s32 synthBankHandle;      // 0x10
+    s32 sqHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
     u32 hdSize;         // 0x20
@@ -168,7 +168,7 @@ struct HSfdAsyncEntry
     void* resultE;
     void* resultF;
     void* resultG;
-    u8 resultH[4];
+    u8 dictionaryDescriptor[4];
     char name[128];
     char path[128];
     char cacheName[128];
@@ -181,7 +181,7 @@ struct HSfdAsyncEntry
     s32 byteCount;
     void* buffer;
     void* uvAnimDictionary;
-    void* result3;
+    void* clumpSetupArg;
     void* textureDictionary;
     s16 workerWaitFrames;
     u16 padding1D2;
@@ -402,17 +402,17 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
     switch (work->state) {
     case 0: {
         s32 effect;
-        work->effectCount = 0;
+        work->memberCountMode = 0;
         for (effect = 0; effect < 3; effect++) {
             if (work->memberCharIds[effect] != 0) {
-                work->effectCount++;
+                work->memberCountMode++;
             }
         }
-        if (work->effectCount != 0) {
-            work->effectCount--;
+        if (work->memberCountMode != 0) {
+            work->memberCountMode--;
         }
         if (datGetScenarioMode() != 0) {
-            switch (work->effectCount) {
+            switch (work->memberCountMode) {
             case 0:
                 if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
@@ -460,7 +460,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 break;
             }
         } else {
-            switch (work->effectCount) {
+            switch (work->memberCountMode) {
             case 0:
                 sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                 work->cdvd[1] = H_Cdvd_Request(path, HCDVD_FILENORMAL);
@@ -495,19 +495,19 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             }
         }
         if (ready != 0) {
-            for (i = 0; i < work->effectCount + 1; i++) {
+            for (i = 0; i < work->memberCountMode + 1; i++) {
                 memcpy(&work->recordData[i], H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 1, &size), sizeof(MaestroArchiveHeader));
                 header = H_Cdvd_ArchiveGetFile(work->cdvd[0], i + 1, &size);
                 work->recordPointers[i] = (MaestroFrameRecord*)(header + 1);
                 record = work->recordPointers[i];
-                work->completionCounts[i] = 0;
+                work->frameLimits[i] = 0;
                 for (j = 0; j < 1000; j++) {
                     s8 type = record[j].type;
                     if (type == -2) {
-                        work->completionCounts[i]--;
+                        work->frameLimits[i]--;
                         break;
                     } else if (type == -1) {
-                        work->completionCounts[i]++;
+                        work->frameLimits[i]++;
                     }
                 }
                 work->resourceTasks[i] = uttmxCreateCutInDrawTask(task, 0x18c0, work->recordPointers[i], work->recordData[i].resourceCount);
@@ -526,7 +526,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             }
             work->blob = campD8LoadSpritePackFromMemory(H_Cdvd_ArchiveGetFile(work->cdvd[0], 0, &effectSize));
             if (datGetScenarioMode() != 0) {
-                switch (work->effectCount) {
+                switch (work->memberCountMode) {
                 case 0:
                     if (work->memberCharIds[0] == PC_SHINJIRO_OR_METIS) {
                         sprintf(path, "battle/cutin/c71_c80_L_L_1/AGS_a_%03X.tmx", work->memberCharIds[0]);
@@ -604,7 +604,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                     break;
                 }
             } else {
-                switch (work->effectCount) {
+                switch (work->memberCountMode) {
                 case 0:
                     sprintf(path, "battle/cutin/c71_c80_L_L_1/a_%03X.tmx", work->memberCharIds[0]);
                     work->streams[0] = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, path, NULL, 0, NULL, NULL, 0, NULL, NULL, NULL, "h_perefect2.c", 0x14d);
@@ -684,7 +684,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             }
         }
         if (ready != 0 && H_Maestro_IsCutInLoaded(work->streamTask) != 0) {
-            switch (work->effectCount) {
+            switch (work->memberCountMode) {
             case 0:
                 resource = work->loadedResources[0];
                 resource->filterAddressing = (resource->filterAddressing & ~0xff00) | 0x3300;
@@ -734,7 +734,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
     case PEREFECT2_READY:
         break;
     case PEREFECT2_START:
-        switch (work->effectCount) {
+        switch (work->memberCountMode) {
         case 0:
             uttmxStartCutIn(work->resourceTasks[0]);
             break;
@@ -749,7 +749,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
             break;
         }
         H_Maestro_StartCutIn(work->streamTask);
-        h_perefect2CreateSMark2SprDrawTask(task, work->effectCount, work->blob);
+        h_perefect2CreateSMark2SprDrawTask(task, work->memberCountMode, work->blob);
         work->state = PEREFECT2_PLAYING;
         break;
     case PEREFECT2_PLAYING:
@@ -795,7 +795,7 @@ void* h_perefect2UpdatePerEfect2DrawTask(KwlnTask* task)
                 uttmxAdvanceCutInFrame(work->resourceTasks[i]);
             }
         }
-        if (work->frame >= work->completionCounts[0]) {
+        if (work->frame >= work->frameLimits[0]) {
             for (i = 0; i < 3; i++) {
                 if (work->resourceTasks[i] != NULL) {
                     kwlnTaskDestroyWithHierarchy(work->resourceTasks[i]);
@@ -957,8 +957,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             node->pivotY = (scale * 0x60) / 4096;
             node->angle = (f32)(elapsed * 30 / (anim->end - anim->start) - 50);
             node->alphaCutoff = 0;
-            campD8SetSprite(node, true);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, true);
+            campD8FreeSpriteNode(node);
             if (anim->end == anim->elapsed)
             {
                 work->frame = 0;
@@ -981,8 +981,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             node->pivotY = 0x60;
             node->angle = (f32)((frame * 0x1e) / 3 - 0x14);
             node->alphaCutoff = 0;
-            campD8SetSprite(node, true);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, true);
+            campD8FreeSpriteNode(node);
         }
         if (work->frame == 3)
         {
@@ -1005,8 +1005,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             node->pivotY = 0x60;
             node->angle = (f32)(10 - (frame * 10) / 3);
             node->alphaCutoff = 0;
-            campD8SetSprite(node, true);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, true);
+            campD8FreeSpriteNode(node);
         }
         if (work->frame == 2)
         {
@@ -1032,8 +1032,8 @@ void* h_perefect2UpdateSMark2SprDrawTask(KwlnTask* task)
             } else {
                 node->alphaCutoff = ((work->frame - 15) * 255) / 3;
             }
-            campD8SetSprite(node, true);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, true);
+            campD8FreeSpriteNode(node);
         }
         if (work->frame == 0x12)
         {
@@ -1173,7 +1173,7 @@ void* h_perefect2UpdateCampSprSetupFileTask(KwlnTask* task)
     case 3:
         break;
     }
-    nmMesWindowUpdateCurrentAndRelease();
+    nmMesWindowUpdateCurrentWithFrameClose();
     return KWLNTASK_CONTINUE;
 }
 #pragma pop

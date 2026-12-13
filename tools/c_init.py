@@ -6,7 +6,7 @@ a list of numbers; for a table of structs the initialiser has to follow the stru
 for `char` arrays, `&symbol` / `"literal"` / a function name for the pointer members. This module is that part.
 
     defs = load_defs(extra_texts)                       # type name -> definition text (include/**/*.h and the unit's files)
-    node = type_node("SflRewardRow", defs)              # the layout: size, alignment, fields (c_layout's rules)
+    node = type_node("SflShuffleProfile", defs)              # the layout: size, alignment, fields (c_layout's rules)
     text = render_elements(image, 0x68d930, node, 50, resolver)
 
 `resolver(addr, pointee_type_text)` returns the C expression of a pointer value (`0` for NULL). The module refuses (ValueError)

@@ -518,7 +518,7 @@ SKILL_CALLS = [
     ("datCalcHasSkill", 1), ("datCalcGetSkillCost", 1), ("datCalcGetSkillCostType", 1), ("datCalcGetSkillName", 0),
     ("datPersonaFindSkillIdx", 1), ("datPersonaSetSkill", 1), ("datPersonaResetSkill", 1),
     ("FUN_00305970", 0), ("datApplyPcSkill", 2), ("datGetPcSkillCostType", 1), ("datGetPcSkillCost", 1), ("datGetPcSkillUsability", 1),
-    ("datCanPcSkillTakeEffect", 2), ("FUN_00300e90", 1), ("FUN_003088b0", 0), ("datCalcUnpackAffinity", 1), ("func_003082f0", 1),
+    ("datGetPcSkillNoEffectFlags", 2), ("FUN_00300e90", 1), ("FUN_003088b0", 0), ("datCalcUnpackAffinity", 1), ("func_003082f0", 1),
     ("FUN_0030b640", 1), ("FUN_0030b9a0", 1), ("FUN_003086f0", 1), ("btlFormationFormatName", 0),
     ("btlSoundCreateSkillSEPacket", 0), ("pbUseHealSkill", 1), ("bpcSetSkillId", 0), ("FUN_0017b480", 0),
     ("datIsSkillUsableInCamp", 0), ("FUN_0030c220", 0), ("FUN_00308a50", 0), ("datCalcIsSkillUsableInCamp", 0),
@@ -547,7 +547,7 @@ rule("skill-switch-ai", "cmp", "skill", "case labels of `switch (command)` over 
 rule("skill-fusion-range", "bound", "skill",
      "FUN_00308a50(skillId) (is this a fusion spell?) tests 0x110 <= skillId < 0x131, the rows of gDatFusionSpellRecipes "
      "(datCalc.h: skill IDs 0x110..0x130)",
-     names=["skillId"], files=r"datCalc\.c$", bounds={0x110: "SKILL_FUSION_RECIPE_FIRST", 0x131: "SKILL_FUSION_RECIPE_END"})
+     names=["skillId"], files=r"datCalc\.c$", bounds={0x110: "SKILL_FUSION_RECIPE_FIRST", 0x131: "SKILL_FUSION_RANGE_END"})
 rule("skill-bound", "bound", "skill",
      "K_Assert(skillId < 0x1d0) guards the 0x2c-byte gBtlSkillTable, < 0x270 the name and attribute tables",
      names=["skillId", "skill"])
@@ -752,7 +752,7 @@ rule("fclspread-call", "call", "fclspread",
      "spread (ingredient count - 2) argument of the fusion functions: fclCombineFuseSpecial(persona, spread, ...), fclCombineFuse / fclCombineBuildResult(.., kind, ..) "
      "index counts[] = {2, 3, 4, 5, 6}, sFclRecipeSets[spread] and the list constructors",
      calls=[("fclCombineFuseSpecial", 1), ("fclCombineFuse", 1), ("fclCombineBuildResult", 1), ("fclCombineHasUnlockedRecipe", 1),
-            ("fclCombineHasCompleteRecipe", 1), ("fclCombineGetSpreadName", 0), ("fclCombineGetRecipeCount", 0),
+            ("fclCombineHasCompleteRecipe", 1), ("fclCombineGetSpreadPreviewNameOrNull", 0), ("fclCombineGetRecipeCount", 0),
             ("fclCombineListCreateIngredientList", 1), ("fclCombineListCreateRecipeList", 1)], files=FCL_FILES)
 rule("fclspread-cmp", "cmp", "fclspread",
      "a `spread` (FclList::spread, FclCombineSpreadWork::spread, FclCombineMain::spread, a parameter named spread) or the `kind` of fclCombineFuse / "
@@ -1028,10 +1028,10 @@ rule("evtpool-call", "call", "evtpool",
      calls=[("evtAllocPooled", 1), ("evtFreePooled", 1), ("evtPoolBytesAdd", 0)], files=EVT_SRC)
 rule("evtpool-case", "switchexpr", "evtpool", "the pool switch of evtFreePooled / evtPoolBytesAdd: the pools whose byte count is stored (0, 4, 5, 6)",
      switchexprs=[r"pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolBytesAdd")
-rule("evtpool-cmp", "cmp", "evtpool", "evtFreePooled / evtSlotTableIdle: the pool that is not accounted (9) / the pools left out of the idle test",
-     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtSlotTableIdle")
+rule("evtpool-cmp", "cmp", "evtpool", "evtFreePooled / evtPoolByteCountsZeroExceptWorkAndPm: the pool that is not accounted (9) / the pools left out of the idle test",
+     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolByteCountsZeroExceptWorkAndPm")
 rule("evtpool-bound", "bound", "evtpool", "the slot count of gEvtAllocationPoolBytes (13)",
-     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolBytesAdd|evtSlotTableIdle")
+     names=["pool"], files=r"^src/Event/mt_evtMisc\.c$", func="evtFreePooled|evtPoolBytesAdd|evtPoolByteCountsZeroExceptWorkAndPm")
 rule("evtfield-cmp", "cmp", "evtfield",
      "EvtEventWork::fieldKind (and the local that copies gEvtFieldKinds[node kind][column]): the index of the retail column label table 0x0069e100",
      names=["fieldKind"], files=r"^src/Event/mt_evt(Main|Menu)\.c$")
@@ -1398,7 +1398,7 @@ rule("hsndslot-cmp", "cmp", "hsndslot", "HsndSlotWork::state in h_snd.c: hsndSlo
 rule("hsndslot-assign", "assign", "hsndslot", "the stores to the same field (init 0, the first update 1, a request 2, the update that starts the load 3, the finished load 1)",
      names=["state"], recv=r"(slot->|sSlotWork\[[^\]]*\]\.)$", files=HSND_SRC)
 rule("hsndslot-sndcom", "cmp", "hsndslot", "H_SndCom_IsBankSlotReady and the request / release functions of h_sndcom.c test the decode slot's state against the idle state 1 (the state machine behind it has more states, "
-     "only the idle one is named)", names=["state"], recv=r"(slot->|sSfdDecodeSlots\[bankSlot\]\.)$", files=r"^src/h_sndcom\.c$",
+     "only the idle one is named)", names=["state"], recv=r"(slot->|sSndBankSlots\[bankSlot\]\.)$", files=r"^src/h_sndcom\.c$",
      func="H_SndCom_RequestBankFile|H_SndCom_RequestBankMemory|H_SndCom_IsBankSlotReady|H_SndCom_ReleaseBankSlot")
 rule("hsndstream-cmp", "cmp", "hsndstream", "HsndStreamTaskWork::state: H_Snd_AfsLoadTaskUpdate's `switch (work->state)` and H_Snd_PollAndDestroyCompletedAfsLoad's test",
      names=["state"], recv=r"work->$", files=HSND_SRC, func="H_Snd_AfsLoadTaskUpdate|H_Snd_PollAndDestroyCompletedAfsLoad")
@@ -1444,12 +1444,12 @@ rule("mdlefflayer-call", "call", "mdlefflayer",
      "the effect draw layer: kwlnSetDrawLayer(layer) selects the pool row new effects are queued in, mdlEffectDrawLayer(layer) is called with each task's layer (the retail task names 'effect_back' .. 'effect_fade' "
      "map the first eight), mdlSetEffectLayer(mdl, layer) sets the layer a model's effects use",
      calls=[("kwlnSetDrawLayer", 0), ("mdlEffectDrawLayer", 0), ("mdlSetEffectLayer", 1)])
-rule("mdlefflayer-cmp", "cmp", "mdlefflayer", "Model::runtimeData.cueState.mode holds the effect layer (mdlSetEffectLayer stores it): mdlDraw flushes the immediate layer 8 right after drawing the model",
-     names=["mode"], recv=r"cueState\.$", files=MDL_MAN)
-rule("mdlefflayer-assign", "assign", "mdlefflayer", "mdlInit's default layer of a new model (the 3D layer)", names=["mode"], recv=r"cueState\.$", files=MDL_MAN)
+rule("mdlefflayer-cmp", "cmp", "mdlefflayer", "Model::runtimeData.cueAndEffectState.effectLayer holds the effect layer (mdlSetEffectLayer stores it): mdlDraw flushes the immediate layer 8 right after drawing the model",
+     names=["effectLayer"], recv=r"cueAndEffectState\.$", files=MDL_MAN)
+rule("mdlefflayer-assign", "assign", "mdlefflayer", "mdlInit's default layer of a new model (the 3D layer)", names=["effectLayer"], recv=r"cueAndEffectState\.$", files=MDL_MAN)
 rule("mdleffslot-index", "index", "mdleffslot", "the callbacks[N] hook of a gEffectRecordCallbacks row (MdlDispatch13): each dispatcher calls one column, see the slot enum in mdlEffectIds.h for the vocabulary choice",
      names=["callbacks"], files=MDL_EFF)
-BTL_EPL_FADES = "btlEplStepUnitFadeInOut|btlEplStepColorPairFade|btlEplStepUnitRgbaFade|btlEplStepColorValueTargetFade|btlEplStepColorFade|btlEplStepLightFadeInOut"
+BTL_EPL_FADES = "btlEplStepUnitFadeInOut|btlEplStepColorPairFade|btlEplStepUnitRgbaFade|btlEplStepFieldLightPairFade|btlEplStepColorFade|btlEplStepLightFadeInOut"
 rule("btleplfade-cmp", "cmp", "btleplfade", "the local `mode` of the six btlEplStep*Fade steps: 0 hold, 1 fading in (count <= fadeIn), 2 fading out (count >= total - fadeOut); the steps switch on it",
      names=["mode"], files=MDL_EFF, func=BTL_EPL_FADES)
 rule("btleplfade-assign", "assign", "btleplfade", "the stores to the same local in the same steps", names=["mode"], files=MDL_EFF, func=BTL_EPL_FADES)
@@ -1605,10 +1605,10 @@ rule("btlorderflag-snapshot", "flagbits", "btlorderflag",
      "btlOrderUpdate reads its local flags from gBtl->order.flags",
      files=r"^src/Battle/btlOrder\.c$", func=r"btlOrder(?:0029ae40|Update)", recv=r"^$")
 rule("btlsoundevent-call", "call", "btlsoundevent",
-     "Second argument of both APIs indexes 0x006978f0; btlTargetCreateTargetPacket forwards it to btlSoundRequestRecord",
-     calls=[("btlSoundRequestRecord", 1), ("btlTargetCreateTargetPacket", 1)])
+     "Second argument of both APIs indexes 0x006978f0; btlSoundCreateRecordRequestPacket forwards it to btlSoundRequestRecord",
+     calls=[("btlSoundRequestRecord", 1), ("btlSoundCreateRecordRequestPacket", 1)])
 rule("btlsoundevent-oracle", "assign", "btlsoundevent",
-     "The result of FUN_002d5b50 is stored in the action's sound event slot and consumed by btlTargetCreateTargetPacket",
+     "The result of FUN_002d5b50 is stored in the action's sound event slot and consumed by btlSoundCreateRecordRequestPacket",
      files=r"^src/Battle/btlTarget\.c$", func=r"FUN_002d5b50|btlSkillGetOracleEffectKind", names=["result"], recv=r"^$")
 rule("btlunitmodelmode-call", "call", "btlunitmodelmode",
      "Second argument of btlUnitApplyModelMode / btlUnitRestoreModelMode selects inverse model changes",
@@ -2500,10 +2500,10 @@ MINOR_OF_MAJOR = {"FLD_MAJOR_SCHOOL": "minor_school", "FLD_MAJOR_DORM": "minor_d
                   # R5-E2: the Tartarus block majors share one minor enum (0 generated, 50..53 fixed floors); the Answer's mall reuses the mall minors
                   "FLD_MAJOR_THEBEL": "minor_block", "FLD_MAJOR_ARQA": "minor_block", "FLD_MAJOR_YABBASHAH": "minor_block",
                   "FLD_MAJOR_TZIAH": "minor_block", "FLD_MAJOR_HARABAH": "minor_block", "FLD_MAJOR_ADAMAH": "minor_block",
-                  "FLD_MAJOR_JOURNEY_BLOCK_7": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_1": "minor_block",
-                  "FLD_MAJOR_ANSWER_BLOCK_2": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_3": "minor_block",
-                  "FLD_MAJOR_ANSWER_BLOCK_4": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_5": "minor_block",
-                  "FLD_MAJOR_ANSWER_BLOCK_6": "minor_block", "FLD_MAJOR_ANSWER_BLOCK_7": "minor_block",
+                  "FLD_MAJOR_JOURNEY_BLOCK_7": "minor_block", "FLD_MAJOR_ANSWER_DUNGEON_41": "minor_block",
+                  "FLD_MAJOR_ANSWER_DUNGEON_42": "minor_block", "FLD_MAJOR_ANSWER_DUNGEON_43": "minor_block",
+                  "FLD_MAJOR_ANSWER_DUNGEON_44": "minor_block", "FLD_MAJOR_ANSWER_DUNGEON_45": "minor_block",
+                  "FLD_MAJOR_ANSWER_DUNGEON_46": "minor_block", "FLD_MAJOR_ANSWER_DUNGEON_47": "minor_block",
                   "FLD_MAJOR_ABYSS_OF_TIME": "minor_abyss", "FLD_MAJOR_ANSWER_PAULOWNIA_MALL": "minor_mall"}
 
 

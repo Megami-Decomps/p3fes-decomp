@@ -75,7 +75,7 @@ s32 datPersonaRemoveHeroPersonaById(u16 personaId);
 const char* datPersonaGetFamilyName(s16 pcId);
 const char* datPersonaGetGivenName(s16 pcId);
 void datSetHeroNameParts(const char* first, const char* second);
-const char* datPersonaGetRow(u16 personaId);
+const char* datPersonaGetName(u16 personaId);
 const char* datPersonaGetFullName(s16 pcId);
 const char* datPersonaGetBattleName(s16 pcId);
 u8 datPersonaGetArcana(s32 personaId);

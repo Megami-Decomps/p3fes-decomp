@@ -621,8 +621,10 @@ s32 fclCombineMatchRecipeByIndex(FclCombineMatch* match, s32 spread, s32 index, 
     return result;
 }
 
+/* Preview name of a spread kind: the table is { NULL, NULL, Cross, Pentagon, Hexagon } indexed unchecked, so OrNull covers the valid indices 0 and 1 only; fclBankManager.c routes only
+ * kinds 2..4 into the spread preview message. The recipe lookup is separate (see the recipe functions below). */
 // FUN_003d5850
-const char* fclCombineGetSpreadName(s32 spread)
+const char* fclCombineGetSpreadPreviewNameOrNull(s32 spread)
 {
     const char* names[5] = { NULL, NULL, "Cross Spread", "Pentagon Spread", "Hexagon Spread" };
 
@@ -2434,7 +2436,7 @@ void fclCombineListBuildIngredientRows(FclList* work)
   nmCmdListSetUpdateCallback(context, fclCombineListUpdateCallback);
   nmCmdListSetDrawCallback(context, fclCombineListDrawCallback);
   nmCmdListSetItemCallback(context, fclCombineListItemCallback);
-  nmCmdListSetExitCallback(context, fclCombineListItemExit);
+  nmCmdListSetItemExitCallback(context, fclCombineListItemExit);
   nmCmdListSetPosition(context, 0, 0);
   nmCmdListRequestOpen(context);
   work->state = 3;
@@ -2491,7 +2493,7 @@ void fclCombineListBuildRecipeRows(FclList* work)
   nmCmdListSetUpdateCallback(context, fclCombineListUpdateCallback);
   nmCmdListSetDrawCallback(context, fclCombineListRecipeDrawCallback);
   nmCmdListSetItemCallback(context, fclCombineListRecipeItemCallback);
-  nmCmdListSetExitCallback(context, fclCombineListItemExit);
+  nmCmdListSetItemExitCallback(context, fclCombineListItemExit);
   nmCmdListSetPosition(context, 0, 0);
   nmCmdListRequestOpen(context);
   work->state = 3;

@@ -1182,8 +1182,10 @@ u32 Comu_DateMatchesOrCondition(s32 month, s32 day, s32 targetMonth, s32 targetD
 
 }
 
-/* True when (month, day) lies in the inclusive range start..end; a range whose start is after its end wraps over the
- * new year. */
+/* Month/day range test, start..end. The START month is tested first, even when the end is in the same month: there only `day >= startDay` is
+ * checked and endDay is ignored (June 25 passes June 10..20); the end day matters only in an end month that differs from the start month. A range
+ * whose start month is after its end month, or whose same-month start day is after its end day, wraps over the new year: the start month still
+ * passes only `day >= startDay` (reversed same-month bounds included), the end month `day <= endDay`, the months between always. */
 // FUN_003BF270
 u32 Comu_IsDateInRange(s32 month, s32 day, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay)
 

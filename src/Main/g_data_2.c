@@ -1322,29 +1322,29 @@ s32 datGetPcSkillUsability(s16 player, u16 id)
     }
 }
 
-/* Uses a skill from the camp menu: applies it from `sourcePlayer` to `player` through datCalcApplySkillOutsideBattle; ids 0x19f / 0x1a9
- * are decided by per-member flags first. */
+/* Applies a skill outside battle (the camp menu, pb_main and the Yajima follower aid all call it) from user `userPcId` to target `targetPcId`
+ * through datCalcApplySkillOutsideBattle; ids 0x19f / 0x1a9 are decided first by per-member flags indexed by the SECOND member, the target. */
 // FUN_0017b860
-s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 id, u32 extra)
+s32 datApplyPcSkill(s16 userPcId, s16 targetPcId, u16 id, u32 extra)
 {
     s32 index;
     DatUnit* left;
     DatUnit* right;
 
-    if (sourcePlayer == 0 || (s32)sourcePlayer >= 0xb)
+    if (targetPcId == 0 || (s32)targetPcId >= 0xb)
         K_Assert("g_data.c", 0x16c0);
 
     switch (id)
     {
     case 0x19f:
-        index = sDatPcSkillFlagIndices[sourcePlayer][0];
+        index = sDatPcSkillFlagIndices[targetPcId][0];
         if (index < 0 || index >= 0x1600)
             K_Assert("g_data.c", 0x78d);
         if (index == 0x1376) printf((char*)&gSpecialStatusMessage);
         gGlobalWork.flags[index / 32] |= 1u << (index % 32);
         return 1;
     case 0x1a9:
-        index = sDatPcSkillFlagIndices[sourcePlayer][1];
+        index = sDatPcSkillFlagIndices[targetPcId][1];
         if (index < 0 || index >= 0x1600)
             K_Assert("g_data.c", 0x78d);
         if (index == 0x1376) printf((char*)&gSpecialStatusMessage);
@@ -1352,21 +1352,21 @@ s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 id, u32 extra)
         return 1;
     }
 
-    if (player == 1) left = &gGlobalWork.heroUnit;
+    if (userPcId == 1) left = &gGlobalWork.heroUnit;
     else
     {
         DatPc* pcs;
-        if ((s32)player >= 0xb) K_Assert("g_data.c", 0x2e1);
+        if ((s32)userPcId >= 0xb) K_Assert("g_data.c", 0x2e1);
         pcs = &gPcs[2];
-        left = &pcs[player - 2].unit;
+        left = &pcs[userPcId - 2].unit;
     }
-    if (sourcePlayer == 1) right = &gGlobalWork.heroUnit;
+    if (targetPcId == 1) right = &gGlobalWork.heroUnit;
     else
     {
         DatPc* pcs;
-        if ((s32)sourcePlayer >= 0xb) K_Assert("g_data.c", 0x2e1);
+        if ((s32)targetPcId >= 0xb) K_Assert("g_data.c", 0x2e1);
         pcs = &gPcs[2];
-        right = &pcs[sourcePlayer - 2].unit;
+        right = &pcs[targetPcId - 2].unit;
     }
 
     return datCalcApplySkillOutsideBattle(id, left, right, extra);
@@ -1389,46 +1389,47 @@ u16 datGetSkillTargetKind(u16 id)
 }
 
 /* W357 measured optimization_level 1: without nd22/object176 (MISMATCH), with nd0/object176 (MATCH); retained. */
-/* True when using a skill on a party member would change anything: ids 0x19f / 0x1a9 test the source member's physical
- * condition, the others use datCalcWouldSkillHaveEffect. */
+/* No-effect mask of using a skill from `userPcId` on `targetPcId`: 0 when the skill would apply (datApplyPcSkill's callers in the camp apply only
+ * on zero), nonzero when it would change nothing. Ids 0x19f / 0x1a9 test the physical condition of the SECOND member, the target (0 for condition 5,
+ * else 8); the others return datCalcGetSkillNoEffectMask's mask, which is 0 for applicable heals. Not a positive predicate. */
 // FUN_0017bc20
-s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 id, u32 extra)
+s32 datGetPcSkillNoEffectFlags(s16 userPcId, s16 targetPcId, u16 id, u32 extra)
 {
     DatUnit* left;
     DatUnit* right;
     u16 condition;
 
-    if (sourcePlayer == 0 || (s32)sourcePlayer >= 0xb)
+    if (targetPcId == 0 || (s32)targetPcId >= 0xb)
         K_Assert("g_data.c", 0x1702);
 
     switch (id)
     {
     case 0x19f:
     case 0x1a9:
-        condition = sourcePlayer == 1
+        condition = targetPcId == 1
             ? gGlobalWork.heroStatus.physicalState.physicalCondition
-            : gPcs[sourcePlayer].physicalState.physicalCondition;
+            : gPcs[targetPcId].physicalState.physicalCondition;
         return condition == 5 ? 0 : 8;
     }
 
-    if (player == 1) left = &gGlobalWork.heroUnit;
+    if (userPcId == 1) left = &gGlobalWork.heroUnit;
     else
     {
         DatPc* pcs;
-        if ((s32)player >= 0xb) K_Assert("g_data.c", 0x2e1);
+        if ((s32)userPcId >= 0xb) K_Assert("g_data.c", 0x2e1);
         pcs = &gPcs[2];
-        left = &pcs[player - 2].unit;
+        left = &pcs[userPcId - 2].unit;
     }
-    if (sourcePlayer == 1) right = &gGlobalWork.heroUnit;
+    if (targetPcId == 1) right = &gGlobalWork.heroUnit;
     else
     {
         DatPc* pcs;
-        if ((s32)sourcePlayer >= 0xb) K_Assert("g_data.c", 0x2e1);
+        if ((s32)targetPcId >= 0xb) K_Assert("g_data.c", 0x2e1);
         pcs = &gPcs[2];
-        right = &pcs[sourcePlayer - 2].unit;
+        right = &pcs[targetPcId - 2].unit;
     }
 
-    return datCalcWouldSkillHaveEffect(id, left, right, extra);
+    return datCalcGetSkillNoEffectMask(id, left, right, extra);
 }
 // FUN_0017be10
 void datPreviewPcSkillEffect(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial)
@@ -1506,7 +1507,7 @@ u32 datGetPersonaModelKind(u32 id)
     u32 valid = id < 0x100;
 
     if (valid == 0) K_Assert("g_data.c", 0x1755);
-    flags = gBtlCharRecords[id].flags;
+    flags = gBtlPersonaActorRecords[id].flags;
     if (flags & PERSONA_MODEL_FLAG_DIRECT_ATOMICS) return 2;
     if (flags & PERSONA_MODEL_FLAG_CLEAR_SPECIAL_TRANSPARENCY) return 4;
     if (flags & PERSONA_MODEL_FLAG_ENVMAP_PASS) return 8;

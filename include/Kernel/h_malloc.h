@@ -10,8 +10,8 @@ typedef struct HHeapAlloc
 } HHeapAlloc;
 extern HHeapAlloc* gHeapAllocs; // 007ce04c
 extern u32 gHeapEnd;            // 007ce048
-extern u32 gHeapAllocCount;     // 007ce044
-extern u32 gHeapCursor;         // 007ce040
+extern u32 gHeapAllocSlotCount;     // 007ce044
+extern u32 gHeapInitZero;         // 007ce040
 
 typedef void (*HFreeCallback)(void* memory);
 

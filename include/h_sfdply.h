@@ -62,7 +62,7 @@ typedef enum
 {
     HSFD_STATE_IDLE,
     HSFD_STATE_WAIT_FOR_FADE = 2,
-    HSFD_STATE_FADE_IN,
+    HSFD_STATE_INITIAL_PLAYBACK,
     HSFD_STATE_PLAYING,
     HSFD_STATE_FADE_OUT,
     HSFD_STATE_CLEANUP,
@@ -118,7 +118,7 @@ typedef struct HSfdFrame
     s32 supplementalLength;     // 0x8C
 } HSfdFrame;
 
-// 544 bytes. The movie task owns every pointer in this structure.
+// 544 bytes. The movie task allocates and frees the decoder work, display buffer and render target it points to (H_SfdPlay_DestroyTask); the pointers inside `frame` come from the player's current frame and are not freed here.
 typedef struct HSfd
 {
     u8 streamHeader[0x04];          // 0x000
@@ -128,10 +128,10 @@ typedef struct HSfd
     u8 pad_003c[0x04];            // 0x03C
     HSfdFrame frame;                // 0x040
     void* renderTarget;             // 0x0D0
-    void* streamDescriptor;         // 0x0D4. The decoder work memory again
+    void* decoderWorkAlias;         // 0x0D4. Non-owning copy of decoderWork (not a second allocation; not cleared on release)
     s32 usesLoopPlayer;             // 0x0D8
     u8 pad_00dc[0x04];            // 0x0DC
-    RwIm2DVertex quads[4];          // 0x0E0
+    RwIm2DVertex quadVertices[4];          // 0x0E0
     void* decoderWork;              // 0x1E0
     s16 state;                      // 0x1E4. See enum 'HSfdState'.
     s16 fadeOutFrames;              // 0x1E6. The movie's fade-out length when it has a fade
@@ -140,9 +140,9 @@ typedef struct HSfd
     s16 pad_01ec;                 // 0x1EC
     s16 stateTimer;                 // 0x1EE
     u8 pad_01f0[0x04];           // 0x1F0
-    u32 isStart;                    // 0x1F4
+    u32 autoStartAndStopTask;                    // 0x1F4. Selects the task lifetime: set = start playback automatically and stop the task at the end, clear = release the task back to idle (a reusable task can still play with it clear); independent of usesLoopPlayer
     s32 decodeResult;               // 0x1F8
-    u32 ownsCamera;                 // 0x1FC
+    u32 rendererReinitPending;                 // 0x1FC. Latch set after the renderer teardown and cleared once the renderer is reinitialised with the existing main camera; not camera ownership
     void* displayBuffer;            // 0x200
     s32 fadeOutFrame;               // 0x204
     s32 fadeInFrame;                // 0x208

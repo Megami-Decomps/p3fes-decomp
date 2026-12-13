@@ -343,10 +343,10 @@ extern u32 datGetMaxHp();
 extern u32 datGetBadStatusNoDown();
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: K_Encount_ListPartyBelow30PercentHp 0 edits with opt_loop_invariants on, 18 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListFollowersBelow30PercentHp 0 edits with opt_loop_invariants on, 18 without (the element address is formed first and the member offset added to it) */
 // FUN_001d9310
-/* Lists the active party members that are not down (datUnitIsGenusDefeated) and below 30% of their hit points. */
-s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
+/* Lists the active followers (slots 1..3: the hero at slot 0 is not scanned) that are not defeated (datUnitIsGenusDefeated; this is not the DOWN status) and are below 30% of their hit points. */
+s32 K_Encount_ListFollowersBelow30PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;
@@ -374,10 +374,10 @@ s32 K_Encount_ListPartyBelow30PercentHp(EncounterRecord* record)
 #pragma pop
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: K_Encount_ListPoisonedPartyAbove30PercentHp 0 edits with opt_loop_invariants on, 25 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListPoisonedFollowersAtLeast30PercentHp 0 edits with opt_loop_invariants on, 25 without (the element address is formed first and the member offset added to it) */
 // FUN_001d94d0
-/* Lists the active party members with status bit 0x80 set that still have at least 30% of their hit points. */
-s32 K_Encount_ListPoisonedPartyAbove30PercentHp(EncounterRecord* record)
+/* Lists the active followers (slots 1..3) with status bit 0x80 (poison) set that still have at least 30% of their hit points. */
+s32 K_Encount_ListPoisonedFollowersAtLeast30PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;
@@ -405,10 +405,10 @@ s32 K_Encount_ListPoisonedPartyAbove30PercentHp(EncounterRecord* record)
 #pragma pop
 
 #pragma push
-#pragma opt_loop_invariants on /* measured: K_Encount_ListPartyBetween30And60PercentHp 0 edits with opt_loop_invariants on, 20 without (the element address is formed first and the member offset added to it) */
+#pragma opt_loop_invariants on /* measured: K_Encount_ListFollowersFrom30ToUnder60PercentHp 0 edits with opt_loop_invariants on, 20 without (the element address is formed first and the member offset added to it) */
 // FUN_001d96a0
-/* Lists the active party members between 30% and 60% of their hit points. */
-s32 K_Encount_ListPartyBetween30And60PercentHp(EncounterRecord* record)
+/* Lists the active followers (slots 1..3) from 30% up to, excluding, 60% of their hit points (defeated ones are not excluded here). */
+s32 K_Encount_ListFollowersFrom30ToUnder60PercentHp(EncounterRecord* record)
 {
     s32 i;
     s32 found;

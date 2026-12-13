@@ -384,8 +384,8 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
                 work->vertices[quadIndex][vertexIndex].u.els.recipZ = recipZ;
             }
 
-            halfWidth = work->layerWidth * 512.0f / 2.0f;
-            halfHeight = work->layerHeight * 512.0f / 2.0f;
+            halfWidth = work->layerScaleX * 512.0f / 2.0f;
+            halfHeight = work->layerScaleY * 512.0f / 2.0f;
             work->vertices[quadIndex][0].u.els.scrVertex.x =
                 position.x + 256.0f - halfWidth;
             work->vertices[quadIndex][0].u.els.scrVertex.y =
@@ -496,8 +496,8 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
         {
             overlayYOffset = 111.0f;
         }
-        halfWidth = work->layerWidth * 512.0f / 2.0f;
-        halfHeight = work->layerHeight * 64.0f / 2.0f;
+        halfWidth = work->layerScaleX * 512.0f / 2.0f;
+        halfHeight = work->layerScaleY * 64.0f / 2.0f;
         overlayVertices[0].u.els.scrVertex.x =
             position.x + 256.0f - halfWidth;
         overlayVertices[0].u.els.scrVertex.y =
@@ -612,8 +612,8 @@ void H_Chrdsp_UpdateWork(HChrdspWork* work)
                 RwIm2DGetNearScreenZ() - work->zOffset;
             overlayVertices[vertexIndex].u.els.recipZ = recipZ;
         }
-        halfWidth = work->layerWidth * 512.0f / 2.0f;
-        halfHeight = work->layerHeight * 64.0f / 2.0f;
+        halfWidth = work->layerScaleX * 512.0f / 2.0f;
+        halfHeight = work->layerScaleY * 64.0f / 2.0f;
         overlayVertices[0].u.els.scrVertex.x =
             position.x + 255.0f - halfWidth;
         overlayVertices[0].u.els.scrVertex.y =
@@ -696,11 +696,11 @@ void H_Chrdsp_Release(s16 index)
     work->state = HCHRDP_STATE_IDLE;
 }
 
-/* Requests a bust-up: builds the texture name from character, layer and variant (the 'a' set between June 1 and Sept
+/* Requests a bust-up: builds the texture name from character, bust file group (the hex file-name selector; 6 / 8 / 9 / a occur) and variant (the 'a' set between June 1 and Sept
  * 30, else 'b'), looks it up in the bust-up name table and requests the matching 'bustup/i_b_...bin' archive
  * ('bustup/bust_dummy.bin' when it is not listed); resets the slot to opaque white at scale 1 in state LOAD_ARCHIVE. */
 // FUN_00106860
-void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
+void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 bustFileGroup, s16 variant)
 {
     char path[256];
     s16 originalIndex;
@@ -715,51 +715,51 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
 
     gHChrdspWorkTable[signedIndex].resourceIndex = 0;
     gHChrdspWorkTable[signedIndex].characterId = characterId;
-    gHChrdspWorkTable[signedIndex].layer = layer;
+    gHChrdspWorkTable[signedIndex].bustFileGroup = bustFileGroup;
     gHChrdspWorkTable[signedIndex].variant = variant;
     H_Chrdsp_Release(originalIndex);
 
-    if (layer < HCHRDP_LAYER_COUNT)
+    if (bustFileGroup < HCHRDP_LAYER_COUNT)
     {
         if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 30) != 0)
         {
             if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
             {
-                sprintf(path, "i_bust_%02d_%x%1da.tmx", characterId, layer, variant);
+                sprintf(path, "i_bust_%02d_%x%1da.tmx", characterId, bustFileGroup, variant);
             }
             else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
             {
-                sprintf(path, "i_bust_29_%x%1da.tmx", layer, variant);
+                sprintf(path, "i_bust_29_%x%1da.tmx", bustFileGroup, variant);
             }
             else
             {
-                sprintf(path, "i_bust_%02d_%x%1da.tmx", characterId, layer, variant);
+                sprintf(path, "i_bust_%02d_%x%1da.tmx", characterId, bustFileGroup, variant);
             }
         }
         else if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
         {
-            sprintf(path, "i_bust_%02d_%x%1db.tmx", characterId, layer, variant);
+            sprintf(path, "i_bust_%02d_%x%1db.tmx", characterId, bustFileGroup, variant);
         }
         else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
         {
-            sprintf(path, "i_bust_29_%x%1db.tmx", layer, variant);
+            sprintf(path, "i_bust_29_%x%1db.tmx", bustFileGroup, variant);
         }
         else
         {
-            sprintf(path, "i_bust_%02d_%x%1db.tmx", characterId, layer, variant);
+            sprintf(path, "i_bust_%02d_%x%1db.tmx", characterId, bustFileGroup, variant);
         }
     }
     else if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
     {
-        sprintf(path, "i_bust_%02d_%x%1d.tmx", characterId, layer, variant);
+        sprintf(path, "i_bust_%02d_%x%1d.tmx", characterId, bustFileGroup, variant);
     }
     else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
     {
-        sprintf(path, "i_bust_29_%x%1d.tmx", layer, variant);
+        sprintf(path, "i_bust_29_%x%1d.tmx", bustFileGroup, variant);
     }
     else
     {
-        sprintf(path, "i_bust_%02d_%x%1d.tmx", characterId, layer, variant);
+        sprintf(path, "i_bust_%02d_%x%1d.tmx", characterId, bustFileGroup, variant);
     }
 
     for (entryIndex = 0; entryIndex < 0x1388; entryIndex++)
@@ -772,47 +772,47 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
 
         if (strcmp(sBustupTextureNames[entryIndex], path) == 0)
         {
-            if (layer < HCHRDP_LAYER_COUNT)
+            if (bustFileGroup < HCHRDP_LAYER_COUNT)
             {
                 if (clndIsDateInRange(CALENDAR_MONTH_JUNE, 1, CALENDAR_MONTH_SEPTEMBER, 30) != 0)
                 {
                     if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
                     {
-                        sprintf(path, "bustup/i_b_%02d%x%1da.bin", characterId, layer, variant);
+                        sprintf(path, "bustup/i_b_%02d%x%1da.bin", characterId, bustFileGroup, variant);
                     }
                     else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
                     {
-                        sprintf(path, "bustup/i_b_29%x%1da.bin", layer, variant);
+                        sprintf(path, "bustup/i_b_29%x%1da.bin", bustFileGroup, variant);
                     }
                     else
                     {
-                        sprintf(path, "bustup/i_b_%02d%x%1da.bin", characterId, layer, variant);
+                        sprintf(path, "bustup/i_b_%02d%x%1da.bin", characterId, bustFileGroup, variant);
                     }
                 }
                 else if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
                 {
-                    sprintf(path, "bustup/i_b_%02d%x%1db.bin", characterId, layer, variant);
+                    sprintf(path, "bustup/i_b_%02d%x%1db.bin", characterId, bustFileGroup, variant);
                 }
                 else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
                 {
-                    sprintf(path, "bustup/i_b_29%x%1db.bin", layer, variant);
+                    sprintf(path, "bustup/i_b_29%x%1db.bin", bustFileGroup, variant);
                 }
                 else
                 {
-                    sprintf(path, "bustup/i_b_%02d%x%1db.bin", characterId, layer, variant);
+                    sprintf(path, "bustup/i_b_%02d%x%1db.bin", characterId, bustFileGroup, variant);
                 }
             }
             else if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
             {
-                sprintf(path, "bustup/i_b_%02d%x%1d.bin", characterId, layer, variant);
+                sprintf(path, "bustup/i_b_%02d%x%1d.bin", characterId, bustFileGroup, variant);
             }
             else if (characterId == HCHRDP_BUST_REMAP_TO_29_IN_ANSWER)
             {
-                sprintf(path, "bustup/i_b_29%x%1d.bin", layer, variant);
+                sprintf(path, "bustup/i_b_29%x%1d.bin", bustFileGroup, variant);
             }
             else
             {
-                sprintf(path, "bustup/i_b_%02d%x%1d.bin", characterId, layer, variant);
+                sprintf(path, "bustup/i_b_%02d%x%1d.bin", characterId, bustFileGroup, variant);
             }
             break;
         }
@@ -827,8 +827,8 @@ void H_Chrdsp_RequestBust(s16 index, s16 characterId, s16 layer, s16 variant)
     gHChrdspWorkTable[originalIndex].color.b = 255;
     gHChrdspWorkTable[originalIndex].color.g = 255;
     gHChrdspWorkTable[originalIndex].color.a = 255;
-    gHChrdspWorkTable[originalIndex].layerWidth = 1.0f;
-    gHChrdspWorkTable[originalIndex].layerHeight = 1.0f;
+    gHChrdspWorkTable[originalIndex].layerScaleX = 1.0f;
+    gHChrdspWorkTable[originalIndex].layerScaleY = 1.0f;
     gHChrdspWorkTable[originalIndex].usesCustomPath = true;
 }
 

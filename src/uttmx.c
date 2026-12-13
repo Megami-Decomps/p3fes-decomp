@@ -96,7 +96,7 @@ extern void func_004ab410(void* image, f32 x0, f32 y0, f32 x1, f32 y1,
                           f32 x2, f32 y2);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
-#define HSFD_DECODE_SLOTS 6
+#define HSND_BANK_SLOT_COUNT 6
 typedef struct HSfdQueueSlot HSfdQueueSlot;
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
 struct HSfdQueueSlot
@@ -115,7 +115,7 @@ struct HSfdAsyncEntry
     void* resultE;
     void* resultF;
     void* resultG;
-    u8 resultH[4];
+    u8 dictionaryDescriptor[4];
     char name[128];
     char path[128];
     char cacheName[128];
@@ -128,7 +128,7 @@ struct HSfdAsyncEntry
     s32 byteCount;
     void* buffer;
     void* uvAnimDictionary;
-    void* result3;
+    void* clumpSetupArg;
     void* textureDictionary;
     s16 workerWaitFrames;
     u16 padding1D2;
@@ -986,7 +986,7 @@ u32 uttmxAdvanceCutInFrame(KwlnTask* resourceTask)
                 if (recordType == -1)
                 {
                     work->recordIndices[i]++;
-                    work->completedRecords++;
+                    work->frameEndMarkersPassed++;
                     break;
                 }
                 if (recordType == -2)

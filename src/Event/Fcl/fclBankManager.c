@@ -69,7 +69,7 @@ void nmCmdListRequestCloseAndFinish(NmContext* ctx);
 
 
 
-void nmMesWindowUpdateCurrentAndRelease(void);
+void nmMesWindowUpdateCurrentWithFrameClose(void);
 
 
 
@@ -110,7 +110,7 @@ s16 fclBankManagerRequestBust(s32 id, s32 mask)
 #pragma push
 #pragma opt_propagation off
 /* Sets state bits (mask & 0xff00) on the bank slot that holds a packed bust id.
- * Debug-prints the id split as owner / layer / variant, finds the slot with fclBankManagerFindBank and ORs the bits
+ * Debug-prints the id split as owner / bustFileGroup / variant, finds the slot with fclBankManagerFindBank and ORs the bits
  * into its flags; returns 1 on a hit (prints 'Bank Hit[index]'), 0 when no slot holds the id. */
 // FUN_003cf240
 s32 fclBankManagerSetState(s32 id, s32 mask)
@@ -168,8 +168,9 @@ s32 fclBankManagerGetShownInfo(s32 wantAlt)
 }
 
 /* Ask all busts to close and drop the queued requests.
- * For every used slot sets 0x400 (CLOSE) if shown or opening, 0x800 (END) if story flag 0x1419 is clear, then
- * releases every queued request node (the update task acts on these bits: 'CLOSE' / 'END' debug strings). */
+ * For every used slot sets 0x400 (CLOSE) when the slot is shown (0x008) or load-pending (0x002) (SLUS 3cf478-494 tests 8 or 2; not 'opening'), and 0x800 (END) when story flag 0x1419 (FLG_EVENT_PLAYING) is clear, i.e. outside event playback; then immediately flushes every queued
+ * request node. The close and end bits are only requests: the update task acts on them later ('CLOSE' / 'END' debug strings), so displayed busts are
+ * not destroyed synchronously here. */
 // FUN_003cf440
 void fclBankManagerCloseAllAndFlush(void)
 {
@@ -293,7 +294,7 @@ static inline s16 fclBankFindEvictableSlot(FclBankTable *table)
 #pragma opt_propagation off
 /* Assign a queued bust request to a bank slot and start its load; -1 when no slot is free.
  * Picks an unused slot (fclBankFindUnusedSlot) or an evictable one, copies the request node's info/flags into it and
- * calls H_Chrdsp_RequestBust(slot, owner = info>>16, layer, variant), then marks the slot used and pending (flags 1
+ * calls H_Chrdsp_RequestBust(slot, owner = info>>16, bustFileGroup, variant), then marks the slot used and pending (flags 1
  * and 2) and releases the request node. */
 // FUN_003CF6C0
 s16 fclBankManagerAllocBank(NmNode *node)
@@ -322,10 +323,10 @@ s16 fclBankManagerAllocBank(NmNode *node)
     {
         u32 info = slot->info;
         s16 owner = (info & 0xffff0000) >> 16;
-        s16 layer = (info & 0xff00) >> 8;
+        s16 bustFileGroup = (info & 0xff00) >> 8;
         s16 variant = info & 0xff;
         s16 portraitIndex = slot->id;
-        H_Chrdsp_RequestBust(portraitIndex, owner, layer, variant);
+        H_Chrdsp_RequestBust(portraitIndex, owner, bustFileGroup, variant);
     }
     H_Chrdsp_SetDrawMiddleLayer(slot->id, 1);
     H_Chrdsp_SetDrawTopLayer(slot->id, 0);
@@ -942,7 +943,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
     s32 spread;
 
     if ((work->flags & FCL_COMBINE_MAIN_LEVELUP_ACTIVE) == 0) {
-        nmMesWindowUpdateCurrentAndRelease();
+        nmMesWindowUpdateCurrentWithFrameClose();
     }
     fclPanelStreamUpdate(work->panelStream);
     switch (work->state) {
@@ -990,7 +991,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         /* fall through */
     case FCL_COMBINE_STATE_GREETING_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_COMBINE_STATE_ROOT_START;
         }
         break;
@@ -1024,7 +1025,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         break;
     case FCL_COMBINE_STATE_SPREAD_PREVIEW_MESSAGE:
         work->state = FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT;
-        nmMesWindowSetCurrentString(0, fclCombineGetSpreadName(work->spread));
+        nmMesWindowSetCurrentString(0, fclCombineGetSpreadPreviewNameOrNull(work->spread));
         nmMesWindowRequestCurrentMessage(FCL_COMBINE_MSG_SPREAD_PREVIEW);
         /* fall through */
     case FCL_COMBINE_STATE_SPREAD_PREVIEW_WAIT:
@@ -1054,7 +1055,7 @@ u32 fclCombineUpdateSequence(void* contextArg)
         /* fall through */
     case FCL_COMBINE_STATE_UNUSED_15:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_COMBINE_STATE_ROOT_START;
         }
         break;

@@ -9,14 +9,14 @@
  * does not carry their final name yet. */
 
 /* The effect draw layers: the row of the effect pools (MdlEffectPool::heads) the effects of the current layer go into, kwlnSetDrawLayer(layer) selects the row new effects are
- * queued in, mdlSetEffectLayer(mdl, layer) picks the layer a model's own effects use (Model::runtimeData.cueState.mode), and each layer has a task that draws it. The names of
+ * queued in, mdlSetEffectLayer(mdl, layer) picks the layer a model's own effects use (Model::runtimeData.cueAndEffectState.effectLayer), and each layer has a task that draws it. The names of
  * the first eight are the retail task-name strings of mdlEffectInit ('effect_back' .. 'effect_fade'); the layer is the argument of mdlEffectDrawLayer in each task body. */
 typedef enum MdlEffectLayer
 {
     MDL_EFFECT_LAYER_BACK = 0,      /* 'effect_back' (priority 0x823): drawn first, behind the models */
     MDL_EFFECT_LAYER_ATTACH = 1,    /* 'effect_attach' (0x82f) */
     MDL_EFFECT_LAYER_3D = 2,        /* 'effect_3d' (0xc3d): no camera begin / end of its own; the default layer of a new model (mdlInit) */
-    MDL_EFFECT_LAYER_FRONT = 3,     /* 'effect_front' (0x1056): the layer every field model puts its effects in (mdlSetEffectLayer(mdl, 3) in k_unit / k_sceneDraw / k_fldrc / k_command) */
+    MDL_EFFECT_LAYER_FRONT = 3,     /* 'effect_front' (0x1056): the layer field models put their effects in (mdlSetEffectLayer(mdl, 3) in k_unit / k_sceneDraw / k_fldrc / k_command; k_unit saves the previous layer first and restores it later, so this is a common override, not a permanent invariant for every model) */
     MDL_EFFECT_LAYER_CUSTOM = 4,    /* 'effect_custom' (0x105a): drawn only when the custom layer matrix was requested, with the camera frame swapped for it */
     MDL_EFFECT_LAYER_2D = 5,        /* 'effect_2d' (0x1492): the first layer that draws the blur filters (the blur queue functions clamp the layer to >= 5) */
     MDL_EFFECT_LAYER_BUSTUP = 6,    /* 'effect_bustup' (0x18b1) */
@@ -42,7 +42,7 @@ typedef enum MdlEffectPrimitiveKind
     MDL_EFFECT_KIND_FLASH_QUAD = 10,         /* constructor 0x341fd0 (the FlashQuad family) */
     MDL_EFFECT_KIND_RING = 12,               /* RingInstanceDestroy / Stop / Advance / UpdateIfActive */
     MDL_EFFECT_KIND_THUNDER = 13,            /* ThunderInstanceDestroy / Stop / Advance */
-    MDL_EFFECT_KIND_15 = 15,         /* Neutral name, the proposed MDL_EFFECT_KIND_TRACK_PAIR is low and not applied: it would be medium with a comparison of the slots in which row 15 differs from row 2. a second track row, constructor FUN_003325d0, shares most slots with kind 2; the difference is not read */
+    MDL_EFFECT_KIND_15 = 15,         /* Neutral name, the proposed MDL_EFFECT_KIND_TRACK_PAIR is low and not applied: it would be medium with a settled difference. a second track row, constructor FUN_003325d0, matching row 2 in all but two of the 13 callback slots (indices 0 and 5: the constructor optionally binds the relative resource B and the clone callback additionally copies that resource); not evidence for a pair of tracks */
     MDL_EFFECT_KIND_WIND = 16,               /* constructor WindCreateKindEntry, WindInstanceDestroy / Stop / Advance, Wind* setters */
     MDL_EFFECT_KIND_SHAKE = 21,              /* constructor mdlEffectCreateShakeRecord (the screen shake) */
     MDL_EFFECT_KIND_SCREEN_SPRITE = 23,      /* constructor mdlEffectCreateScreenSprite, update mdlEffectUpdateScreenSprite */
@@ -51,7 +51,7 @@ typedef enum MdlEffectPrimitiveKind
     MDL_EFFECT_KIND_OBJECT_PARTICLE = 28,    /* constructor ObjectParticleCreateFromSource, ObjectParticleDraw */
     MDL_EFFECT_KIND_DISTORT_PARTICLE = 29,   /* constructor DistortParticleCreateFromSource, DistortParticleDrawPass0 / 1 */
     MDL_EFFECT_KIND_LINE_NOVA = 30,          /* constructor 0x352800 (the LineNova family) */
-    MDL_EFFECT_KIND_BATTLE = 31              /* constructor EffBattleCreate, EffBattleDestroy; the instance hooks are gated by gBtl (battle only): its own kinds are BtlEplKind */
+    MDL_EFFECT_KIND_BATTLE = 31              /* constructor EffBattleCreate, EffBattleDestroy; the release and update hooks are gated by gBtl (battle only), not the final free, and the clone / setup hooks are invoked without that guard: its own kinds are BtlEplKind */
 } MdlEffectPrimitiveKind;
 
 /* The columns of gEffectRecordCallbacks (MdlDispatch13): which hook of the kind's row a dispatcher calls. Both wave-6 effect lanes numbered the slots alike and named them
@@ -100,7 +100,7 @@ typedef enum BtlEplKind
      * btlMainGetCharLightSetBackup on fade-out. */
     BTL_EPL_KIND_COLOR_PAIR_FADE = 2,           /* step btlEplStepColorPairFade */
     BTL_EPL_KIND_UNIT_RGBA_FADE = 3,            /* step btlEplStepUnitRgbaFade: fades the selected units' RGBA */
-    BTL_EPL_KIND_COLOR_VALUE_TARGET_FADE = 4,   /* step btlEplStepColorValueTargetFade */
+    BTL_EPL_KIND_FIELD_LIGHT_PAIR_FADE = 4,   /* step btlEplStepFieldLightPairFade: fades the field ambient and directional light colours (K_Scene_GetFldAmbLightColor / GetFldDirLightColor), unlike the battle character lights of the neighbouring kinds */
     BTL_EPL_KIND_COLOR_FADE = 5,                /* step btlEplStepColorFade: fades the scene field tint */
     BTL_EPL_KIND_LIGHT_FADE = 6,                /* step btlEplStepLightFadeInOut */
     BTL_EPL_KIND_UNIT_MOTION = 7,
@@ -115,8 +115,8 @@ typedef enum BtlEplKind
 typedef enum BtlEplFadePhase
 {
     BTL_EPL_FADE_HOLD = 0, /* while total == 0 or between the fade-in and fade-out windows: the colour is applied once at count 0 and then left alone */
-    BTL_EPL_FADE_IN = 1,   /* count <= fadeIn: scale = count / fadeIn, the saved colour is blended toward the effect colour */
-    BTL_EPL_FADE_OUT = 2   /* count >= total - fadeOut: scale = (total - count) / fadeOut, the colour is blended back; the saved colour is taken at count == total - fadeOut */
+    BTL_EPL_FADE_IN = 1,   /* count <= fadeIn (checked before fade-out): scale = count / fadeIn, the saved colour is blended toward the effect colour; a non-positive window falls back to 1, and a nonzero total is required */
+    BTL_EPL_FADE_OUT = 2   /* count >= total - fadeOut: scale = (total - count) / fadeOut, the colour is blended back; a non-positive window falls back to 0, so a zero-length window never divides by zero; the saved colour is taken at count == total - fadeOut only when that branch is reached */
 } BtlEplFadePhase;
 
 /* MdlEffectFrameAnim::flags (TlpSelectFrame). The 'Tlp' vocabulary is P4's effTLP.c module (its retail assert literal 'effTLP.c' is in the P4 executable, where TlpCreate and its three siblings use it, same series order as the P3 functions); the P3 body lacks the TLP0 magic check, so the flag names stay close to what TlpSelectFrame does. */
@@ -161,8 +161,8 @@ typedef enum RingKind
 } RingKind;
 
 /* Capacity caps the particle creators enforce. */
-#define MDL_EFFECT_PARTICLE_MAX        300 /* ParticleCreateFromSource / ParticleCreateFromParent cap the record count (P4: 'capped at 300') */
-#define MDL_EFFECT_OBJECT_PARTICLE_MAX 100 /* ObjectParticleCreateFromSource / DistortParticleCreateFromSource cap their record tables (P4 comments) */
+#define MDL_EFFECT_PARTICLE_MAX        300 /* ParticleCreateFromSource / ParticleCreateFromParent cap the primary record input (P4: 'capped at 300'); trails expand the allocated arrays beyond it (BATTLE/EFFECT/KYOUFU.BED: 25 primary records with 8 x 2 trails give 425) */
+#define MDL_EFFECT_OBJECT_PARTICLE_MAX 100 /* ObjectParticleCreateFromSource / DistortParticleCreateFromSource cap the primary record input of their tables (P4 comments); not a hard cap on the expanded totals */
 
 /* WaveSpawnEmitter: transform on draw rather than on spawn. */
 #define EFF_EMITTER_LOCAL_SPACE 0x1

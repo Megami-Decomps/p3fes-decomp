@@ -377,7 +377,7 @@ s32 K_FldFBN_PlaceNpcModels(HCdvd* request, struct FieldNpcFileHeader* file)
     RwFree(K_Field_Get()->modelMeta);
     if (header->version <= 0x10000)
     {
-        K_SceneDraw_ShowDebugText(0, 0, 0x184, "CAUTION!! READ OLD VER FBN DATA");
+        K_SceneDraw_DebugTextReturnNull(0, 0, 0x184, "CAUTION!! READ OLD VER FBN DATA");
     }
     K_Field_Get()->modelCount = 0;
     K_Field_Get()->models = NULL;

@@ -412,8 +412,10 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, RpClump* object, c
     *result = context.result;
 }
 
+/* Retail hook (SLUS 1a7020: zeroes v0 and returns, no calls). mt_evtMain.c calls it with 0 when the metrics draw task is absent and ignores the
+ * result; it creates nothing (the only kill task created here is K_Clump_CreateKillMetricsTask). */
 // FUN_001a7020
-void* K_Clump_CreateMetricsDrawTask(s32 unused)
+void* K_Clump_MetricsDrawReturnNull(s32 unused)
 {
     return NULL;
 }

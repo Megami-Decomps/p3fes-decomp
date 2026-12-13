@@ -24,8 +24,8 @@ typedef struct NmObject
     u32 flags;         // 0x14. Bit 2 is set on creation, bit 3 once the node finished
     u32 params[4];     // 0x18
     void* work;        // 0x28. Points at the work area behind the object
-    u16 delayFrames;   // 0x2c. Frames the node waits in the delayed list before it runs
-    u16 lingerFrames;  // 0x2e. Frames the finished node stays in the finished list before it is freed
+    u16 delayFrames;   // 0x2c. Countdown stepped each time the delayed list visits the node; the node runs when it is visited at zero (not a guaranteed count of elapsed frames: a successor can be skipped in the update that removes the head)
+    u16 lingerFrames;  // 0x2e. Countdown stepped each time the finished list visits the node; the node is freed when it is visited at zero (not a guaranteed count of elapsed frames)
 } NmObject;
 
 // Node of an NmList. The node object is allocated with its work area behind it (0x18 header bytes, then obj).
@@ -62,7 +62,7 @@ typedef struct NmList
     s16 flags;       // 0x0e. Bit 1 is set while the cursor walks and cleared by nmListResetCursorWalk
 } NmList;
 
-// The exit callback and the callbacks of the sequences nobody typed yet are called unprototyped.
+// The item exit callback (fired for each removed item, not once at screen exit) and the callbacks of the sequences nobody typed yet are called unprototyped.
 typedef int (*NmCallback)();
 // The command-list callbacks (nmCmdList.c). The context (the NmContext of the screen, which every screen reads through its own work
 // struct) and the node are passed as void*: each callee holds them as the type its screen uses.
@@ -112,18 +112,18 @@ typedef struct NmManager
     s32 visibleRows;         // 0x20. Rows the list window shows at once (not the node count)
     NmScroll scroll;         // 0x24
     NmNode* topNode;         // 0x2c. First visible node (its object key[2] is the first index)
-    NmItemCallback itemCallback; // 0x30. Called with (x, y, alpha, context, node) for every item
+    NmItemCallback itemCallback; // 0x30. Called with (x, y, alpha, context, node) for every visible item (index within [first, first + visibleRows)) in the enabled item pass, even when the item's text is null
     NmDrawCallback drawCallback; // 0x34. Called with (drawX, drawY, alpha, context)
     NmUpdateCallback updateCallback; // 0x38. Called with (context) every frame
     NmUpdateCallback inputCallback; // 0x3c. Called with (context) after the pad input was handled
-    NmCallback exitCallback; // 0x40
+    NmCallback itemExitCallback; // 0x40. Called by the node destruction hook for each removed item, not once at screen exit
     void* work;              // 0x44. Object the owning sequence keeps for its screen
 } NmManager;
 
 struct NmContext
 {
     u32 id;               // 0x00
-    NmList list;          // 0x04. list.cursor is the node picked by the player
+    NmList list;          // 0x04. list.cursor is the current node, assigned for each active sequence step (a command list highlights it; not necessarily a confirmed player pick)
     NmNodeCallback onCreate;  // 0x14. Called with (context, node) after a node was created
     NmNodeCallback onDestroy; // 0x18. Called with (context, node) before a node is destroyed
     NmNodeCallback onCheck;   // 0x1c. Called with (context, node), a non-zero result destroys the node
@@ -147,8 +147,8 @@ typedef struct NmSeqWork
     u32 pad_04;          // 0x04
     NmHandlerCallback handler;  // 0x08. Called with the context every update, a non-zero result starts the finish
     void* extra;         // 0x0c
-    NmList delayed;      // 0x10. Nodes waiting out NmObject.delayFrames frames before they run
-    NmList finished;     // 0x20. Finished nodes that linger for NmObject.lingerFrames frames
+    NmList delayed;      // 0x10. Nodes whose NmObject.delayFrames visit countdown has not reached zero yet
+    NmList finished;     // 0x20. Finished nodes that stay until their NmObject.lingerFrames visit countdown runs out
 } NmSeqWork;
 
 typedef char NmManagerSizeCheck[(sizeof(NmManager) == 0x48) ? 1 : -1];

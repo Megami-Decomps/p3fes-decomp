@@ -52,11 +52,11 @@ typedef struct FlashTexturedMotion {
     f32 widthRandomness; /* +0x64 */
     f32 length; /* +0x68 */
     f32 lengthRandomness; /* +0x6C */
-    f32 angularOffset; /* +0x70 */
-    f32 angularOffsetRandomness; /* +0x74 */
-    f32 angularVelocity; /* +0x78 */
-    f32 angularRandomness; /* +0x7C */
-    f32 angularAcceleration; /* +0x80 */
+    f32 radialOffset; /* +0x70 */
+    f32 radialOffsetRandomness; /* +0x74 */
+    f32 radialVelocity; /* +0x78 */
+    f32 radialVelocityRandomness; /* +0x7C */
+    f32 radialAcceleration; /* +0x80 */
     u8  reverse; /* +0x84 */
 } FlashTexturedMotion;
 
@@ -115,9 +115,9 @@ typedef struct FlashAgedBoxMotion {
     f32 endRadiusRandomness; /* +0x7C */
     f32 inclination; /* +0x80 */
     f32 inclinationRandomness; /* +0x84 */
-    f32 angularVelocity; /* +0x88 */
-    f32 angularVelocityRandomness; /* +0x8C */
-    f32 angularAcceleration; /* +0x90 */
+    f32 travelVelocity; /* +0x88 */
+    f32 travelVelocityRandomness; /* +0x8C */
+    f32 travelAcceleration; /* +0x90 */
     u8  reverse; /* +0x94 */
 } FlashAgedBoxMotion;
 
@@ -140,7 +140,7 @@ typedef struct FlashTexturedStripMotion {
     f32 angularVelocity; /* +0x98 */
     f32 angularVelocityRandomness; /* +0x9C */
     f32 angularAcceleration; /* +0xA0 */
-    f32 topU; /* +0xA4 */
+    f32 topV; /* +0xA4 */
 } FlashTexturedStripMotion;
 
 typedef union FlashMotion {
@@ -163,7 +163,8 @@ typedef struct FlashParameters {
     u8 recycle, burst, geometryFlag;
     u8 pad57;
     u32 innerColor, outerColor;
-    /* Motion payloads vary by flash kind (parameter block sizes 0x80 .. 0xa8). */
+    /* Motion payloads vary by flash kind (parameter block sizes 0x80 .. 0xa8). 0xa8 ends the shared prefix, not the retail parameters: kind 9 (the textured strip)
+     * has an allocation size of 0x108 in the retail table and extends past 0xa8 into the palette and mode at 0xc4. */
     FlashMotion motion; /* +0x60 */
 } FlashParameters;
 typedef char FlashMotionSizeCheck[(sizeof(FlashMotion) == 0x48) ? 1 : -1];
@@ -276,7 +277,7 @@ typedef char FlashRadialConfigSize[(sizeof(FlashRadialConfig) == 0x8c) ? 1 : -1]
 
 typedef struct FlashEvolvingRadialParticle {
     s32 age;
-    f32 angularVelocity, verticalVelocity, angle;
+    f32 verticalVelocity, angularVelocity, angle;
     f32 firstRadius, secondRadius, baseRadius, radiusStep, width;
     u8 pad_0024[8];
 } FlashEvolvingRadialParticle;
@@ -299,18 +300,18 @@ typedef struct FlashEvolvingRadialConfig {
     f32 width, unused64, sizeRandomness;
     f32 radius, radiusRandomness;
     f32 startRadius, startRadiusRandomness, endRadius, endRadiusRandomness;
-    f32 verticalVelocity, verticalRandomness, angularAcceleration;
-    f32 angularVelocity, angularRandomness, gravity;
+    f32 angularVelocity, angularRandomness, sharedAcceleration;
+    f32 verticalVelocity, verticalRandomness, gravity;
 } FlashEvolvingRadialConfig;
 typedef char FlashEvolvingRadialParticleSize[(sizeof(FlashEvolvingRadialParticle)==0x2c)?1:-1];
 typedef char FlashEvolvingRadialConfigSize[(sizeof(FlashEvolvingRadialConfig)==0x9c)?1:-1];
 
 typedef struct FlashTexturedDirectionalParticle {
     s32 age;
-    f32 angularVelocity;
+    f32 radialVelocity;
     f32 angle;
     f32 length;
-    f32 angularOffset;
+    f32 radialOffset;
     f32 width;
 } FlashTexturedDirectionalParticle;
 
@@ -379,7 +380,7 @@ typedef struct FlashBoxAllocation {
 
 typedef struct FlashAgedBoxParticle {
     s32 age;
-    f32 angularVelocity;
+    f32 travelVelocity;
     f32 angle;
     f32 length;
     f32 radius;

@@ -12,8 +12,8 @@ extern s32 func_0050d3a0(void);
 
 HHeapAlloc* gHeapAllocs; // 007ce04c
 u32 gHeapEnd;            // 007ce048
-u32 gHeapAllocCount;     // 007ce044
-u32 gHeapCursor;         // 007ce040
+u32 gHeapAllocSlotCount;     // 007ce044
+u32 gHeapInitZero;         // 007ce040
 
 // FUN_001919c0. Initialize the retail heap allocation table.
 void H_Malloc_Init(HHeapAlloc* memory, u32 size)
@@ -22,13 +22,13 @@ void H_Malloc_Init(HHeapAlloc* memory, u32 size)
 
     gHeapAllocs = memory;
     gHeapEnd = (u32)memory + size;
-    gHeapAllocCount = 500;
-    for (i = 0; i < gHeapAllocCount; i++)
+    gHeapAllocSlotCount = 500;
+    for (i = 0; i < gHeapAllocSlotCount; i++)
     {
         memory[i].memory = NULL;
         memory[i].size = 0;
     }
-    gHeapCursor = 0;
+    gHeapInitZero = 0;
 }
 
 /* Frees a pointer: addresses outside the heap's table-to-end range go to RwFree; inside it, the matching entry of the
@@ -55,7 +55,7 @@ void H_Free(void* memory)
         intr = func_0050d3a0();
         allocs = gHeapAllocs;
         i = 0;
-        count = gHeapAllocCount;
+        count = gHeapAllocSlotCount;
         while (i < count)
         {
             alloc = &allocs[i];
@@ -89,7 +89,7 @@ static inline u32 hHeapFindOverlap(u32 candidate, u32 size)
     allocs = gHeapAllocs;
     end = candidate + size;
     i = 0;
-    count = gHeapAllocCount;
+    count = gHeapAllocSlotCount;
     for (; i < count; i++)
     {
         alloc = &allocs[i];
@@ -134,7 +134,7 @@ static inline void hHeapClaim(u32 address, u32 size)
     u32* length;
 
     i = 0;
-    while (i < gHeapAllocCount)
+    while (i < gHeapAllocSlotCount)
     {
         entry = &gHeapAllocs[i];
         length = &entry->size;
@@ -163,7 +163,7 @@ void* H_Malloc(size_t size)
 
     intr = func_0050d3a0();
     alignedSize = (size + 0xf) & ~0xf;
-    candidate = (u32)(gHeapAllocs + gHeapAllocCount);
+    candidate = (u32)(gHeapAllocs + gHeapAllocSlotCount);
     for (;;)
     {
         finish = hHeapFindOverlap(candidate, alignedSize);
@@ -483,6 +483,8 @@ KwlnTask* hmallocCreateHonpenItemTblDataReadTask(KwlnTask* parent)
 static void* hmallocUpdateGojitudanItemTblDataReadTask(KwlnTask* task)
 {
     // measured: opt_propagation off nd 4 -> 0.
+    // This variant loads both event/AEGIS_itemtbl.bin and event/AEGIS_seq.bin (the sequence is copied to gCalendarScenarioTable); the task name
+    // (GojitudanItemTblDataRead) does not claim exclusivity.
     HmallocLoadWork* work;
     HCdvd* resource;
     u32 fileSize;

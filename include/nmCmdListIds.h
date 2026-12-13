@@ -20,8 +20,8 @@
 #define NMCMD_FLAG_INPUT_LOCKED  0x00000400 /* nmCmdListLockInput sets, nmCmdListUnlockInput clears; nmCmdListUpdateInput skips the pad while set; nmCmdListGetStatus returns it as 0x80000000 */
 #define NMCMD_FLAG_HORIZONTAL    0x00000800 /* added by nmCmdListAddFlags (fclCombineRootListNodeInit, fclShopMenuCreate with 0x800); nmCmdListUpdateInput reads Left / Right instead of Up / Down and nmCmdListDrawItem advances x instead of y */
 #define NMCMD_FLAG_OWNER_DRAWS   0x00001000 /* set by nmCmdListCreate for every list and cleared by nobody (so in practice always set); nmCmdListUpdate calls nmCmdListDraw itself only while it is clear: the owners draw through their own draw task */
-#define NMCMD_FLAG_MOVED_DOWN    0x00002000 /* set when the cursor advanced down / right this frame (nmCmdListUpdateInput), read by nmCmdListGetMovedDown */
-#define NMCMD_FLAG_MOVED_UP      0x00004000 /* set when the cursor went up / left, read by nmCmdListGetMovedUp */
+#define NMCMD_FLAG_MOVED_FORWARD    0x00002000 /* set when the cursor advanced down / right this frame (nmCmdListUpdateInput), read by nmCmdListGetMovedForward */
+#define NMCMD_FLAG_MOVED_BACKWARD      0x00004000 /* set when the cursor went up / left, read by nmCmdListGetMovedBackward */
 #define NMCMD_FLAG_PAGED_DOWN    0x00008000 /* R2 page move (nmCmdListPageDown) succeeded, read by nmCmdListWasPagedDown */
 #define NMCMD_FLAG_PAGED_UP      0x00010000 /* L2 page move succeeded, read by nmCmdListWasPagedUp */
 #define NMCMD_REQUEST_OPEN       0x00100000 /* nmCmdListRequestOpen; nmCmdListApplyRequests turns it into NMCMD_STATE_OPEN_START (the fade-in) */
@@ -39,7 +39,7 @@ typedef enum NmCmdListFadeState
     NMCMD_STATE_SHOWN       = 5 /* set at the end of the fade-in; case 5 does nothing */
 } NmCmdListFadeState;
 
-/* The result of nmCmdListUpdate (all lists of the tree are non-modal, so the callers only see the closed results). */
+/* The result of nmCmdListUpdate (all lists of the tree are non-modal: a non-modal list returns 0 while it is shown, and the closed results 2 and 3 once it is gone). */
 typedef enum NmCmdListUpdateResult
 {
     NMCMD_UPDATE_SHOWN           = 0, /* nmCmdListUpdate returns 0 while the list is shown */

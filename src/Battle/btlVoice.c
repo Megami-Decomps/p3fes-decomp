@@ -56,7 +56,7 @@ typedef struct
 {
   KwlnTask* streamTask;
   u32 state;
-  u16 voiceId;
+  u16 useV452001;
 } BtlVoicePacketA03Work;
 
 typedef struct
@@ -77,7 +77,7 @@ typedef struct
 
 typedef struct
 {
-  u16 voiceId;
+  u16 charId;
 } BtlVoicePacketC03Work;
 
 typedef struct
@@ -90,13 +90,13 @@ typedef struct
 
 typedef struct
 {
-  u32 voiceId;
-  u32 param;
+  u32 sourceCharId;
+  u32 fusionSkillId;
 } BtlVoicePacketC09Work;
 
 typedef struct
 {
-  u16 voiceId;
+  u16 charId;
 } BtlVoicePacketC0BWork;
 
 typedef struct
@@ -135,10 +135,10 @@ extern u32 btlVoiceUpdateRequestPacket(void* work);
 #include "Battle/btlTarget.h"
 #define CONCAT13(a, b) ((((u32)(a) & 0xffu) << 24) | ((u32)(b) & 0x00ffffffu))
 #define CONCAT44(a, b) ((((u64)(u32)(a)) << 32) | (u32)(b))
-extern const RwV3d sBtlVoiceElizabethCamA __attribute__((aligned(8)));
-extern const RwV3d sBtlVoiceElizabethCamAimA;
-extern const RwV3d sBtlVoiceElizabethCamB __attribute__((aligned(8)));
-extern const RwV3d sBtlVoiceElizabethCamAimB;
+extern const RwV3d sBtlErebusOwnCamA __attribute__((aligned(8)));
+extern const RwV3d sBtlErebusOwnCamAimA;
+extern const RwV3d sBtlErebusOwnCamB __attribute__((aligned(8)));
+extern const RwV3d sBtlErebusOwnCamAimB;
 extern const RwV3d sBtlVoiceBossCamStart __attribute__((aligned(8)));
 extern const RwV3d sBtlVoiceBossCamEnd __attribute__((aligned(8)));
 extern const RwV3d sBtlVoiceBossCamStartAt __attribute__((aligned(8)));
@@ -152,10 +152,10 @@ extern const RwV3d gBtlVoiceCam67EndAt[2];
 extern const RwV3d sBtlVoiceBoss126CamEnd __attribute__((aligned(8)));
 extern const RwV3d sBtlVoiceBoss126CamStartAt __attribute__((aligned(8)));
 extern const RwV3d sBtlVoiceBoss126CamEndAt __attribute__((aligned(8)));
-extern const RwV3d sBtlVoiceCamStartByTarget[];
-extern const RwV3d sBtlVoiceCamEndByTarget[];
-extern const RwV3d sBtlVoiceCamStartAtByTarget[];
-extern const RwV3d sBtlVoiceCamEndAtByTarget[];
+extern const RwV3d sBtlErebusReciteStartByMode[];
+extern const RwV3d sBtlErebusReciteEndByMode[];
+extern const RwV3d sBtlErebusReciteStartAtByMode[];
+extern const RwV3d sBtlErebusReciteEndAtByMode[];
 extern s16 gBtlBoss1B0PartySlots[3];
 extern BtlBossScript* gBtlBossScripts;
 extern f32 fBtlVoiceCameraTableDuration;
@@ -213,7 +213,7 @@ extern void H_Maestro_StartPerEfect1(KwlnTask* task);
 extern s32 H_Maestro_GetPerEfect1EndFrame(KwlnTask* task);
 extern u32 H_Maestro_IsPerEfect1PlayDone(KwlnTask* task);
 extern void H_Maestro_RequestEndPerEfect1(KwlnTask* task);
-extern u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* task);
+extern u32 h_permixefcHasBtlEscEfectReachedHoldFrame(KwlnTask* task);
 extern void h_permixefcReleaseBtlEscEfect(KwlnTask* task);
 /* Old-style on purpose: retail passes the position array (stack.floats3) to bpRootSetSelectCursorPosition, which bp_root.c defines with no parameter. */
 extern void bpRootSetSelectCursorPosition();
@@ -234,11 +234,11 @@ extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
 extern void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode);
 u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera);
 u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera);
-/* old-style split: datCalc.h declares u8 datCalcIsFusionSpell; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
+/* old-style split: datCalc.h declares u8 datCalcInFusionSpellIdRange; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
 u32 btlVoiceUpdatePlayChannel4Packet(void* workData);
 u32 btlVoiceCreatePlayPacket(u16 voiceId);
-u32 btlVoiceUpdateIdPacket(void* workData);
+u32 btlVoiceUpdateLoadNavigatorBankPacket(void* workData);
 u32 btlVoiceUpdatePlayChannelPacket(void* workData);
 BtlVoiceCharSlot* btlAnalyzeFindOrAddCharSlot(BtlAction* action);
 s16 btlVoiceGetVoiceCharId(BtlAction* action);
@@ -278,7 +278,7 @@ u32 btlBoss1A6UpdateRemoveFromTargetsPacket(void* data);
 u32 btlBoss1A6UpdateAddToTargetsPacket(void* data);
 void btlBossFindJointPairFacingTarget(s16 *outA, s16 *outB);
 u32 btlBossVoiceScene1A6AttackStep(void* data);
-void btlVoiceResetFadeElapsed(BtlAction* unused);
+void btlBossReset1A6AttackState(BtlAction* unused);
 u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action);
 void btlBossVoiceScene1A6Init(BtlAction* action);
 u32 btlBossVoiceScene1A6Update(BtlAction* action);
@@ -289,7 +289,7 @@ u32 btlBossVoiceScene1A7Update(BtlAction* action);
 void btlBossOnUnitLoad1A8(void);
 int btlBossCheck1A8(void);
 void btlBossUpdateUnit1A8(BtlUnit* unit);
-u32 btlGetBossFlag(void);
+u32 btlGetBossStateValue(void);
 u32 btlBossUpdateDeactivateSummonerPacket(void* data);
 u32 btlBoss1A8UpdateStatueOnPacket(void* data);
 void btlBossSummonSceneAInit(BtlAction* action);
@@ -304,7 +304,7 @@ typedef struct
   u16 animId;
 } BtlVoiceCameraWork;
 
-static inline void btlVoicePlayCameraVoice(BtlBossCameraKey *key,
+static inline void btlBossCameraApplyKey(BtlBossCameraKey *key,
                                            BtlCameraKeyFrame *start, BtlCameraKeyFrame *end)
 {
   f32 duration;
@@ -376,7 +376,7 @@ u32 btlVoiceCreatePlayPacket(u16 voiceId)
 void btlVoiceStartAnalyzeVoice(u16 voiceId)
 
 {
-  H_Snd_StartAfsTrack(gBtl->voicePlayback.idBank,HSND_CHANNEL_VOICE,voiceId);
+  H_Snd_StartAfsTrack(gBtl->voicePlayback.navigatorBank,HSND_CHANNEL_VOICE,voiceId);
   return;
 }
 
@@ -393,7 +393,7 @@ void btlVoiceStopAnalyzeVoice(void)
  * btlVoiceLoadAfs preloads v450001/v451001/v452001 into AFS partitions 3/4/5 at boot; SCENESET registers
  * the packets that check the preload. */
 // FUN_002e2d70
-u32 btlVoiceUpdateIdPacket(void* workData)
+u32 btlVoiceUpdateLoadNavigatorBankPacket(void* workData)
 {
   BtlVoicePacketA03Work* work = workData;
   KwlnTask* task;
@@ -401,24 +401,24 @@ u32 btlVoiceUpdateIdPacket(void* workData)
   u16 code;
 
   if (work->state == 0) {
-    if (work->voiceId == 0) {
+    if (work->useV452001 == 0) {
       code = 0x1c3;
     } else {
       code = 0x1c4;
     }
     switch (code) {
     case 0x1c3:
-      gBtl->voicePlayback.idBank = 4;
+      gBtl->voicePlayback.navigatorBank = 4;
       break;
     case 0x1c4:
-      gBtl->voicePlayback.idBank = 5;
+      gBtl->voicePlayback.navigatorBank = 5;
       break;
     }
     if (gBtlVoiceAfsLoaded == 0) {
-      gBtl->voicePlayback.idBuffer = 0;
+      gBtl->voicePlayback.navigatorBuffer = 0;
       task = H_Snd_CreateAfsLoadTask(gBtl->btlTask,
-                                    gBtl->voicePlayback.idBank,
-                                    gBtl->voicePlayback.idBuffer,
+                                    gBtl->voicePlayback.navigatorBank,
+                                    gBtl->voicePlayback.navigatorBuffer,
                                     2, code, 1);
     } else {
       task = NULL;
@@ -427,11 +427,11 @@ u32 btlVoiceUpdateIdPacket(void* workData)
     work->state = 1;
   }
   if (work->streamTask != NULL) {
-    if ((gBtl->voicePlayback.idFlags & BTLVOICE_PLAYBACK_ID_LOADED) != 0) {
+    if ((gBtl->voicePlayback.navigatorLoadFlags & BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED) != 0) {
       result = 1;
     } else if (H_Snd_PollAndDestroyCompletedAfsLoad(work->streamTask) != 0) {
-      gBtl->voicePlayback.idFlags =
-          gBtl->voicePlayback.idFlags | BTLVOICE_PLAYBACK_ID_LOADED;
+      gBtl->voicePlayback.navigatorLoadFlags =
+          gBtl->voicePlayback.navigatorLoadFlags | BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED;
       result = 1;
     } else {
       result = 0;
@@ -442,16 +442,16 @@ u32 btlVoiceUpdateIdPacket(void* workData)
 }
 
 // FUN_002e2ec0
-BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
+BtlPacket* btlVoiceCreateLoadNavigatorBankPacket(u16 voiceId)
 {
   BtlPacket* packet;
   BtlVoicePacketA03Work* work;
 
-  packet = btlPacketCreate(BTLVOICE_PACKET_ID, sizeof(BtlVoicePacketA03Work));
-  packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
-  packet->updateFunc = btlVoiceUpdateIdPacket;
+  packet = btlPacketCreate(BTLVOICE_PACKET_LOAD_NAVIGATOR_BANK, sizeof(BtlVoicePacketA03Work));
+  packet->flags &= ~BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE;
+  packet->updateFunc = btlVoiceUpdateLoadNavigatorBankPacket;
   work = (BtlVoicePacketA03Work*)packet->workData;
-  work->voiceId = voiceId;
+  work->useV452001 = voiceId;
   work->streamTask = NULL;
   work->state = 0;
   return packet;
@@ -470,7 +470,7 @@ void btlVoiceInit(void)
 {
   memset(&gBtl->voicePlayback, 0, sizeof(gBtl->voicePlayback));
   gBtl->voicePlayback.bank = 3;
-  gBtl->voicePlayback.idBank = 0;
+  gBtl->voicePlayback.navigatorBank = 0;
   gSndBgmVoiceDuck = 1;
   return;
 }
@@ -484,13 +484,13 @@ void btlVoiceFreePlaybackBuffers(void)
   if (handle != 0) {
     RwFree(handle);
     gBtl->voicePlayback.buffer = 0;
-    gBtl->voicePlayback.flags &= ~BTLVOICE_PLAYBACK_PLAYING;
+    gBtl->voicePlayback.flags &= ~BTLVOICE_PLAYBACK_ACTION_BANK_READY;
   }
-  handle = gBtl->voicePlayback.idBuffer;
+  handle = gBtl->voicePlayback.navigatorBuffer;
   if (handle != 0) {
     RwFree(handle);
-    gBtl->voicePlayback.idBuffer = 0;
-    gBtl->voicePlayback.idFlags &= ~BTLVOICE_PLAYBACK_ID_LOADED;
+    gBtl->voicePlayback.navigatorBuffer = 0;
+    gBtl->voicePlayback.navigatorLoadFlags &= ~BTLVOICE_PLAYBACK_NAVIGATOR_TASK_FINISHED;
   }
   gSndBgmVoiceDuck = 0;
 }
@@ -664,7 +664,7 @@ void btlVoiceInitPerEfect0Packet(void* workData)
   KwlnTask* movie;
   
   movie = H_Maestro_CreatePerEfect0DrawTask(gBtl->btlTask,*work,work[1]);
-  gBtl->voiceMovie = movie;
+  gBtl->battleEffectDrawTask = movie;
   return;
 }
 
@@ -673,7 +673,7 @@ u32 btlVoiceUpdatePerEfect0Packet(void* workData)
 {
   s32 status;
   
-  status = H_Maestro_IsPerEfect0Ready(gBtl->voiceMovie);
+  status = H_Maestro_IsPerEfect0Ready(gBtl->battleEffectDrawTask);
   return status == 1;
 }
 
@@ -684,7 +684,7 @@ BtlPacket* btlVoiceCreatePerEfect0Packet(u16 cutInCharId,u16 personaId)
   BtlVoicePacketC00Work* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT0,sizeof(BtlVoicePacketC00Work));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->initFunc = btlVoiceInitPerEfect0Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect0Packet;
   work = (BtlVoicePacketC00Work*)packet->workData;
@@ -701,11 +701,11 @@ u32 btlVoiceUpdatePerEfect0PlayPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    H_Maestro_StartPerEfect0(gBtl->voiceMovie);
+    H_Maestro_StartPerEfect0(gBtl->battleEffectDrawTask);
     work->state = 1;
   }
   else {
-    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->voiceMovie,0);
+    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->battleEffectDrawTask,0);
     if (endFrame <= work->frame + 0x1b) {
       return 1;
     }
@@ -720,7 +720,7 @@ BtlPacket* btlVoiceCreatePerEfect0PlayPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT0PLAY,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdatePerEfect0PlayPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -736,13 +736,13 @@ u32 btlVoiceUpdatePerEfect0EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    H_Maestro_RequestEndPerEfect0(gBtl->voiceMovie);
+    H_Maestro_RequestEndPerEfect0(gBtl->battleEffectDrawTask);
     work->state = 1;
   }
   else {
-    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->voiceMovie,1);
+    endFrame = H_Maestro_GetPerEfect0EndFrame(gBtl->battleEffectDrawTask,1);
     if (endFrame <= work->frame) {
-      gBtl->voiceMovie = 0;
+      gBtl->battleEffectDrawTask = 0;
       return 1;
     }
   }
@@ -756,7 +756,7 @@ BtlPacket* btlVoiceCreatePerEfect0EndPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT0END,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdatePerEfect0EndPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -772,7 +772,7 @@ void btlVoiceInitPerEfect1Packet(void* workData)
   KwlnTask* movie;
   
   movie = H_Maestro_CreatePerEfect1DrawTask(gBtl->btlTask,*work);
-  gBtl->voiceMovie = movie;
+  gBtl->battleEffectDrawTask = movie;
   return;
 }
 
@@ -781,7 +781,7 @@ u32 btlVoiceUpdatePerEfect1Packet(void* workData)
 {
   s32 status;
   
-  status = H_Maestro_IsPerEfect1Ready(gBtl->voiceMovie);
+  status = H_Maestro_IsPerEfect1Ready(gBtl->battleEffectDrawTask);
   return status == 1;
 }
 
@@ -792,11 +792,11 @@ BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId)
   BtlVoicePacketC03Work* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT1,sizeof(BtlVoicePacketC03Work));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->initFunc = btlVoiceInitPerEfect1Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect1Packet;
   work = (BtlVoicePacketC03Work*)packet->workData;
-  work->voiceId = voiceId;
+  work->charId = voiceId;
   return packet;
 }
 
@@ -805,11 +805,11 @@ u32 btlVoiceUpdatePerEfect1PlayPacket(void* workData)
 {
     BtlVoicePacketWaitWork* work = workData;
   if (work->state == 0) {
-    H_Maestro_StartPerEfect1(gBtl->voiceMovie);
+    H_Maestro_StartPerEfect1(gBtl->battleEffectDrawTask);
     work->state = 1;
   }
   else {
-    if (H_Maestro_IsPerEfect1PlayDone(gBtl->voiceMovie) != 0) {
+    if (H_Maestro_IsPerEfect1PlayDone(gBtl->battleEffectDrawTask) != 0) {
       return 1;
     }
   }
@@ -824,7 +824,7 @@ BtlPacket* btlVoiceCreatePerEfect1PlayPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT1PLAY,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdatePerEfect1PlayPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -840,14 +840,14 @@ u32 btlVoiceUpdatePerEfect1EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    H_Maestro_RequestEndPerEfect1(gBtl->voiceMovie);
+    H_Maestro_RequestEndPerEfect1(gBtl->battleEffectDrawTask);
     work->state = 1;
-    work->frame = H_Maestro_GetPerEfect1Frame(gBtl->voiceMovie);
+    work->frame = H_Maestro_GetPerEfect1Frame(gBtl->battleEffectDrawTask);
   }
   else {
-    endFrame = H_Maestro_GetPerEfect1EndFrame(gBtl->voiceMovie);
+    endFrame = H_Maestro_GetPerEfect1EndFrame(gBtl->battleEffectDrawTask);
     if (endFrame <= work->frame) {
-      gBtl->voiceMovie = 0;
+      gBtl->battleEffectDrawTask = 0;
       return 1;
     }
   }
@@ -862,7 +862,7 @@ BtlPacket* btlVoiceCreatePerEfect1EndPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT1END,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdatePerEfect1EndPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -879,7 +879,7 @@ void btlVoiceInitPerEfect2Packet(void* workData)
   KwlnTask* movie;
   
   movie = h_perefect2CreatePerEfect2DrawTask(gBtl->btlTask,cue);
-  gBtl->voiceMovie2 = movie;
+  gBtl->perEfect2DrawTask = movie;
   return;
 }
 // FUN_002e3b20
@@ -887,7 +887,7 @@ u32 btlVoiceUpdatePerEfect2Packet(void* workData)
 {
   s32 status;
   
-  status = h_perefect2IsPerEfect2Ready(gBtl->voiceMovie2);
+  status = h_perefect2IsPerEfect2Ready(gBtl->perEfect2DrawTask);
   return status == 1;
 }
 
@@ -898,7 +898,7 @@ BtlPacket* btlVoiceCreatePerEfect2Packet(u32 firstCharId,u32 secondCharId,u32 th
   BtlVoicePacketC06Work* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT2,sizeof(BtlVoicePacketC06Work));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->initFunc = btlVoiceInitPerEfect2Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect2Packet;
   work = (BtlVoicePacketC06Work*)packet->workData;
@@ -916,13 +916,13 @@ u32 btlVoiceUpdatePerEfect2EndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    h_perefect2StartPerEfect2(gBtl->voiceMovie2);
+    h_perefect2StartPerEfect2(gBtl->perEfect2DrawTask);
     work->state = 1;
   }
   else {
-    endFrame = h_perefect2GetPerEfect2EndFrame(gBtl->voiceMovie2);
+    endFrame = h_perefect2GetPerEfect2EndFrame(gBtl->perEfect2DrawTask);
     if (endFrame <= work->frame + 0xc) {
-      gBtl->voiceMovie2 = 0;
+      gBtl->perEfect2DrawTask = 0;
       return 1;
     }
   }
@@ -938,7 +938,7 @@ BtlPacket* btlVoiceCreatePerEfect2EndPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_PEREFECT2END,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdatePerEfect2EndPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -949,8 +949,8 @@ BtlPacket* btlVoiceCreatePerEfect2EndPacket(void)
 u32 btlVoiceUpdateDestroyPerEfect2Packet(void* work)
 
 {
-  kwlnTaskDestroyWithHierarchy(gBtl->voiceMovie2);
-  gBtl->voiceMovie2 = 0;
+  kwlnTaskDestroyWithHierarchy(gBtl->perEfect2DrawTask);
+  gBtl->perEfect2DrawTask = 0;
   return 1;
 }
 
@@ -960,7 +960,7 @@ BtlPacket* btlVoiceCreateEndMovie2Packet(void)
   BtlPacket* packet;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_ENDMOVIE2,0);
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdateDestroyPerEfect2Packet;
   /* retail returns the packet: v0 still holds it at jr $31 */
     return packet;
@@ -976,11 +976,11 @@ void btlVoiceInitMixRaidPacket(void* workData)
     u32 personaIds[2];
 
     entries = gDatFusionSpellRecipes;
-    voiceId = work->param;
+    voiceId = work->fusionSkillId;
     personaIds[0] = entries[voiceId - 0x110].first;
     personaIds[1] = entries[voiceId - 0x110].second;
     playbackTask = h_permixefcCreatePerEfcMixraidDrawTask(gBtl->btlTask, voiceId, personaIds);
-    gBtl->voiceMovie = playbackTask;
+    gBtl->battleEffectDrawTask = playbackTask;
 }
 
 /* Removing this loses btlBossEnemyDead1AE (MATCH nd0 -> MISMATCH nd14) - measured W161. */
@@ -989,7 +989,7 @@ u32 btlVoiceUpdateMixRaidPacket(void* workData)
 {
   s32 status;
   
-  status = h_permixefcIsPerEfcMixraidReady(gBtl->voiceMovie);
+  status = h_permixefcIsPerEfcMixraidReady(gBtl->battleEffectDrawTask);
   return status == 1;
 }
 // FUN_002e3de0
@@ -999,12 +999,12 @@ BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId,u16 param)
   BtlVoicePacketC09Work* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_MIXRAID,sizeof(BtlVoicePacketC09Work));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->initFunc = btlVoiceInitMixRaidPacket;
   packet->updateFunc = btlVoiceUpdateMixRaidPacket;
   work = (BtlVoicePacketC09Work*)packet->workData;
-  work->voiceId = voiceId;
-  work->param = param;
+  work->sourceCharId = voiceId;
+  work->fusionSkillId = param;
   return packet;
 }
 
@@ -1015,20 +1015,20 @@ u32 btlVoiceUpdateMixRaidPlayPacket(void* workData)
     BtlVoicePacketC0AWork* work = workData;
     if (work->frame == 0)
     {
-        h_permixefcStartPerEfcMixraid(gBtl->voiceMovie);
+        h_permixefcStartPerEfcMixraid(gBtl->battleEffectDrawTask);
     }
     else
     {
         switch (kwlnTaskGetState(
-            gBtl->voiceMovie))
+            gBtl->battleEffectDrawTask))
         {
             case KWLNTASK_STATE_STAGED:
                 break;
             case KWLNTASK_STATE_RUNNING:
                 if (h_permixefcGetPerEfcMixraidFrame(
-                        gBtl->voiceMovie) >= 30)
+                        gBtl->battleEffectDrawTask) >= 30)
                 {
-                    gBtl->voiceMovie = 0;
+                    gBtl->battleEffectDrawTask = 0;
                     return 1;
                 }
                 break;
@@ -1047,7 +1047,7 @@ BtlPacket* btlVoiceCreateMixRaidPlayPacket(void)
     BtlVoicePacketC0AWork* work;
 
     packet = btlPacketCreate(BTLMOVIE_PACKET_MIXRAIDPLAY, sizeof(BtlVoicePacketC0AWork));
-    packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+    packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
     packet->updateFunc = btlVoiceUpdateMixRaidPlayPacket;
     work = (BtlVoicePacketC0AWork*)packet->workData;
     work->frame = 0;
@@ -1061,7 +1061,7 @@ void btlVoiceInitEscEfectPacket(void* workData)
   KwlnTask* movie;
   
   movie = h_permixefcCreateBtlEscEfectDrawTask(gBtl->btlTask,*work);
-  gBtl->voiceMovie = movie;
+  gBtl->battleEffectDrawTask = movie;
   return;
 }
 
@@ -1070,7 +1070,7 @@ u32 btlVoiceUpdateEscEfectPacket(void* workData)
 {
   s32 status;
   
-  status = h_permixefcIsBtlEscEfectReady(gBtl->voiceMovie);
+  status = h_permixefcIsBtlEscEfectReady(gBtl->battleEffectDrawTask);
   return status == 1;
 }
 
@@ -1082,11 +1082,11 @@ BtlPacket* btlVoiceCreateEscEfectPacket(u16 voiceId)
   BtlVoicePacketC0BWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_ESCEFECT,sizeof(BtlVoicePacketC0BWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->initFunc = btlVoiceInitEscEfectPacket;
   packet->updateFunc = btlVoiceUpdateEscEfectPacket;
   work = (BtlVoicePacketC0BWork*)packet->workData;
-  work->voiceId = voiceId;
+  work->charId = voiceId;
   return packet;
 }
 // FUN_002e4040
@@ -1094,11 +1094,11 @@ u32 btlVoiceUpdateEscEfectPlayPacket(void* workData)
 {
     BtlVoicePacketWaitWork* work = workData;
   if (work->state == 0) {
-    h_permixefcStartBtlEscEfect(gBtl->voiceMovie);
+    h_permixefcStartBtlEscEfect(gBtl->battleEffectDrawTask);
     work->state = 1;
   }
   else {
-    if (h_permixefcIsBtlEscEfectHeld(gBtl->voiceMovie) != 0) {
+    if (h_permixefcHasBtlEscEfectReachedHoldFrame(gBtl->battleEffectDrawTask) != 0) {
       return 1;
     }
   }
@@ -1113,7 +1113,7 @@ BtlPacket* btlVoiceCreateEscEfectPlayPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_ESCEFECTPLAY,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdateEscEfectPlayPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -1128,14 +1128,14 @@ u32 btlVoiceUpdateEscEfectEndPacket(void* workData)
   s32 endFrame;
 
   if (work->state == 0) {
-    h_permixefcReleaseBtlEscEfect(gBtl->voiceMovie);
+    h_permixefcReleaseBtlEscEfect(gBtl->battleEffectDrawTask);
     work->state = 1;
-    work->frame = h_permixefcGetBtlEscEfectFrame(gBtl->voiceMovie);
+    work->frame = h_permixefcGetBtlEscEfectFrame(gBtl->battleEffectDrawTask);
   }
   else {
-    endFrame = h_permixefcGetBtlEscEfectEndFrame(gBtl->voiceMovie);
+    endFrame = h_permixefcGetBtlEscEfectEndFrame(gBtl->battleEffectDrawTask);
     if (endFrame <= work->frame) {
-      gBtl->voiceMovie = 0;
+      gBtl->battleEffectDrawTask = 0;
       return 1;
     }
   }
@@ -1150,7 +1150,7 @@ BtlPacket* btlVoiceCreateEscEfectEndPacket(void)
   BtlVoicePacketWaitWork* work;
 
   packet = btlPacketCreate(BTLMOVIE_PACKET_ESCEFECTEND,sizeof(BtlVoicePacketWaitWork));
-  packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+  packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
   packet->updateFunc = btlVoiceUpdateEscEfectEndPacket;
   work = (BtlVoicePacketWaitWork*)packet->workData;
   work->state = 0;
@@ -1200,7 +1200,7 @@ u32 btlVoiceStartBattleStartEvent(BtlAction* action)
 
 
 // FUN_002e42c0
-u32 btlVoiceIsBattleStartEventRunning(void)
+u32 btlVoicePollBossEventAtBattleStart(void)
 {
   return btlBossIsEventTaskRunning();
 }
@@ -1215,7 +1215,7 @@ s32 btlVoiceStartActionStartEvent(BtlAction* action)
 
 /* Removing this loses btlBossEnemyDead1B4 (MATCH nd0 -> MISMATCH nd12) - measured W296. */
 // FUN_002e4310
-u32 btlVoiceIsActionStartEventRunning(void)
+u32 btlVoicePollBossEventAtActionStart(void)
 {
   return btlBossIsEventTaskRunning();
 }
@@ -1325,7 +1325,7 @@ u32 btlSkillGetUnusableReasonTargets(BtlAction* action, u32 skillId, u32 value)
     }
     flags = 0;
     while (flags < action->target.targetedCount) {
-        ok = datCalcWouldSkillHaveEffect(skillId, action->unit->datUnit,
+        ok = datCalcGetSkillNoEffectMask(skillId, action->unit->datUnit,
                           (*(BtlAction**)(action->target.targetedActions + flags))->unit->datUnit, value);
         if (ok == 0 || ok == 0xffff) break;
         flags++;
@@ -1584,7 +1584,7 @@ void btlBossCameraInitStateSkillReciteP(BtlCamera* camera)
 
     action = camera->action;
     closeView = btlCameraGetCloseView(action);
-    if (datCalcIsFusionSpell(action->target.originalSpecificId) != 0)
+    if (datCalcInFusionSpellIdRange(action->target.originalSpecificId) != 0)
         closeView = 1;
     btlCameraFrameAction(camera, closeView, 10, 10);
 }
@@ -1710,7 +1710,7 @@ void btlBossCameraInitStateSkillReciteE(BtlCamera* camera)
         RwMatrixRotate(&rotation, &gBtlAxisX, pitch, rwCOMBINEREPLACE);
         RwMatrixRotate(&rotation, &gBtlAxisY, yaw, rwCOMBINEPOSTCONCAT);
         RwV3dTransformVector(&offset, &forward, &rotation);
-        distance = farDistance / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+        distance = farDistance / tanf(gFloat1p2 * (0.5f * camera->fovRad));
         offset.x *= distance;
         offset.y *= distance;
         offset.z *= distance;
@@ -1721,7 +1721,7 @@ void btlBossCameraInitStateSkillReciteE(BtlCamera* camera)
         frames[0].pos.y = center.y + offset.y;
         frames[0].pos.z = center.z + offset.z;
         btlCameraLookAtQuat(&frames[0].rot, &frames[0].pos, &focus, &gBtlAxisY);
-        distance = nearDistance / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+        distance = nearDistance / tanf(gFloat1p2 * (0.5f * camera->fovRad));
         offset.x = forward.x * distance;
         offset.y = forward.y * distance;
         offset.z = forward.z * distance;
@@ -1946,12 +1946,12 @@ void btlBossCameraInitStateMoveTarget(BtlCamera *camera)
     distance = scale;
     anchor.x = projectedXZ.x;
     anchor.z = projectedXZ.y;
-    distance /= tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    distance /= tanf(gFloat1p2 * (0.5f * camera->fovRad));
     direction.x *= distance;
     direction.y *= distance;
     direction.z *= distance;
     if (side < 0.0f) {
-        scale = distance * tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+        scale = distance * tanf(gFloat1p2 * (0.5f * camera->fovRad));
         scale *= 0.21875f;
         firstHeight = scale;
         firstHeight *= 1.25f;
@@ -2039,7 +2039,7 @@ f32 btlBossCameraGetAttackFraming(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d
       break;
     case CHAR_CHARIOT:
       fromPos->y =
-           from->height * from->scale * gSflPanelGlowPulse +
+           from->height * from->scale * gFloat0p4 +
            fromPos->y + 0.0f;
       toPos->y =
            (toPos->y + 0.0f) -
@@ -2052,7 +2052,7 @@ f32 btlBossCameraGetAttackFraming(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d
            fromPos->y + 0.0f;
       toPos->y =
            (toPos->y + 0.0f) -
-           to->height * to->scale * gSflPanelGlowPulse;
+           to->height * to->scale * gFloat0p4;
       distance = 4.5f;
       break;
     case 0x115:
@@ -2084,7 +2084,7 @@ f32 btlBossCameraGetAttackFraming(BtlUnit* from,BtlUnit* to,RwV3d* fromPos,RwV3d
       break;
     case CHAR_HANGED_MAN:
       fromPos->y =
-           from->height * from->scale * gSflPanelGlowPulse +
+           from->height * from->scale * gFloat0p4 +
            fromPos->y + 0.0f;
       toPos->y =
            (toPos->y + 0.0f) -
@@ -2326,7 +2326,7 @@ void btlBossCameraBuildAttackFrames(BtlCamera *camera, f32 duration)
     eye.y = baseHeight;
     eye.z = projectionXZ.y;
     halfAngle = 0.5f * camera->fovRad;
-    distance = extent / tanf(gBtlCameraFovDefault * halfAngle);
+    distance = extent / tanf(gFloat1p2 * halfAngle);
     if (distance < 100.0f) {
         distance = 100.0f;
     }
@@ -2827,7 +2827,7 @@ void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
     eye.x = projected.x;
     eye.y = targetSnapshot.y;
     eye.z = projected.y;
-    distance = fitRadius / tanf(gBtlCameraFovDefault * (0.5f * camera->fovRad));
+    distance = fitRadius / tanf(gFloat1p2 * (0.5f * camera->fovRad));
     if (distance < 500.0f) {
         distance = 500.0f;
     }
@@ -2931,7 +2931,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 
       randomIndex = (u16)datCalcRand(2);
       voiceData = &gBtl->bossScriptData->cameraKeysA[randomIndex];
-      btlVoicePlayCameraVoice(voiceData, &playbackA.start, &playbackA.end);
+      btlBossCameraApplyKey(voiceData, &playbackA.start, &playbackA.end);
       btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
       break;
     }
@@ -2942,7 +2942,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
         BtlBossCameraKey* voiceData;
 
         voiceData = &gBtl->bossScriptData->cameraKeyFixed;
-        btlVoicePlayCameraVoice(voiceData, &playbackB.start, &playbackB.end);
+        btlBossCameraApplyKey(voiceData, &playbackB.start, &playbackB.end);
       }
       else {
         BtlVoicePlayback playbackC;
@@ -2951,7 +2951,7 @@ void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 
         randomIndex = (u16)datCalcRand(2);
         voiceData = &gBtl->bossScriptData->cameraKeysB[randomIndex];
-        btlVoicePlayCameraVoice(voiceData, &playbackC.start, &playbackC.end);
+        btlBossCameraApplyKey(voiceData, &playbackC.start, &playbackC.end);
       }
       btlCameraSetupActionGeometry(work->action, NULL, NULL, 0.0f, BTLCAMERA_GEOMETRY_REVEAL_ALL);
     }
@@ -3019,11 +3019,11 @@ void btlBossCameraInitStateCommand(BtlCamera *camera)
 
     btlCameraKeyFrameCopy(&work.start, &camera->pose);
     if (unit == 0) {
-        pose = &gBtl->bossScriptData->voicePosesUnmarked[voiceVariant];
+        pose = &gBtl->bossScriptData->commandPosesNoEnemyDown[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
         work.pose.pos = pose->position;
     } else {
-        pose = &gBtl->bossScriptData->voicePosesMarked[voiceVariant];
+        pose = &gBtl->bossScriptData->commandPosesEnemyDown[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
         work.pose.pos = pose->position;
     }
@@ -3070,15 +3070,15 @@ void btlBossCameraInitStateTarget(BtlCamera* camera)
     btlCameraKeyFrameCopy(&work.start, &camera->pose);
 
     if (unitType == 2) {
-        pose = &gBtl->bossScriptData->voicePosesUnit2[voiceVariant];
+        pose = &gBtl->bossScriptData->voicePosesEnemyOnly[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
         work.pose.pos = pose->position;
     } else if (unitType == 1) {
-        pose = &gBtl->bossScriptData->voicePosesUnit1[voiceVariant];
+        pose = &gBtl->bossScriptData->voicePosesPartyOnly[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
         work.pose.pos = pose->position;
     } else {
-        pose = &gBtl->bossScriptData->voicePosesOther[voiceVariant];
+        pose = &gBtl->bossScriptData->voicePosesOtherMasks[voiceVariant];
         btlCameraLookAtQuat(&work.pose.rot, &pose->position, &pose->lookAt, &gBtlAxisY);
         work.pose.pos = pose->position;
     }
@@ -3607,7 +3607,7 @@ void btlBossVoiceScene1A1Init(BtlAction* action)
         packet = btlTargetCreateEmptyPacket();
         packet->preUpdateDelay = 0x2d;
         btlPacketRegister(packet, 1);
-        packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ONE_ENEMY_LEFT_PRAISE);
+        packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_ONE_ENEMY_LEFT_PRAISE);
         packet->preUpdateDelay = 0x2d;
         btlPacketRegister(packet, 1);
     }
@@ -3634,7 +3634,7 @@ u32 btlBossVoiceScene1A1Update(BtlAction* action)
         action->unit->flags3 &= ~BTLUNIT_FLAG3_ENDURE;
     }
 
-    packet = btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX);
+    packet = btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX);
     if (packet == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
@@ -3642,7 +3642,7 @@ u32 btlBossVoiceScene1A1Update(BtlAction* action)
         btlOrderRemoveActionAll(action);
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -4074,7 +4074,7 @@ void btlBossVoiceScene1A4Char115Init(BtlAction* unused)
     formPacket->preUpdateWait.value = sePacket->uid;
     formPacket->actionUID = merged->uid;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
+    packet = btlSoundCreateDynamicCuePacket(0);
     packet->waitType = 5;
     packet->parentUID = formPacket->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -4082,7 +4082,7 @@ void btlBossVoiceScene1A4Char115Init(BtlAction* unused)
         packet = btlTargetCreateEmptyPacket();
         packet->preUpdateDelay = 0x1e;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_CHARIOT_JUSTICE_SPLIT);
+        packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_CHARIOT_JUSTICE_SPLIT);
         packet->preUpdateDelay = 0x1e;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         gBtl->bossSlots[0].value = 1;
@@ -4144,7 +4144,7 @@ u32 btlBossVoiceScene1A4Char115Update(BtlAction* action)
 {
     BtlPacket* packet;
 
-    packet = btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX);
+    packet = btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX);
     if (packet == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
@@ -4244,7 +4244,7 @@ void btlBossVoiceScene1A4BInit(BtlAction* unused)
     formPacket->preUpdateWait.type = 4;
     formPacket->preUpdateWait.value = sePacket->uid;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
+    packet = btlSoundCreateDynamicCuePacket(0);
     packet->waitType = 5;
     packet->parentUID = formPacket->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -4334,7 +4334,7 @@ u32 btlBossVoiceScene1A4BUpdate(BtlAction* action)
 {
     BtlPacket* packet;
 
-    packet = btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX);
+    packet = btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX);
     if (packet == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
@@ -4483,12 +4483,12 @@ u32 btlBossVoiceScene1A4ChariotJusticeUpdate(BtlAction* action)
         }
     }
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -4545,9 +4545,9 @@ void btlBossPlaceUnits1A5(void)
   return;
 }
 
-/* Boss hook of btlBossAdjustResult (Hermit): adjusts the result of an attack on the boss. */
+/* Boss hook of btlBossOnHitResult (Hermit): adjusts the result of an attack on the boss. */
 // FUN_002ec190
-void btlBossAdjustResult1A5(BtlAction* source, BtlAction* target, BtlTargetResult* result)
+void btlBossOnHitResult1A5(BtlAction* source, BtlAction* target, BtlTargetResult* result)
 {
     if (source->unit->genus == UNIT_GENUS_EC &&
         source->unit->charId == CHAR_HERMIT &&
@@ -4642,7 +4642,7 @@ void btlBossUpdateUnit1A5(BtlUnit* unit)
     {
         if (gBtl->bossSlots[2].state != 0)
         {
-            u8* field = &unit->mdl->runtimeData.cueState.tint.a;
+            u8* field = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
             if (*field < 0xdf)
                 *field += 0x20;
             else
@@ -4650,7 +4650,7 @@ void btlBossUpdateUnit1A5(BtlUnit* unit)
         }
         else
         {
-            u8* field = &unit->mdl->runtimeData.cueState.tint.a;
+            u8* field = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
             if (0x20 < *field)
                 *field -= 0x20;
             else
@@ -4850,11 +4850,11 @@ u32 btlBoss1A6QueueAttackScene(BtlAction* action, s16 selection)
     u16 specificId;
     s32 result;
 
-    gBtl->voiceFadeDelay = selection;
+    gBtl->boss1A6WheelSkillId = selection;
     result = datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_PANIC);
     if (result == 0)
     {
-        btlVoiceQueueScene(btlVoiceResetFadeElapsed, btlBossVoiceScene1A6AttackUpdate, action);
+        btlVoiceQueueScene(btlBossReset1A6AttackState, btlBossVoiceScene1A6AttackUpdate, action);
     }
     else
     {
@@ -5044,11 +5044,11 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     btlUnitSetRot(action->unit,&stack.value2);
   }
   btlBossFindJointPairFacingTarget(&stack.scratch, &stack.scratch2);
-  value5 = gBtl->voiceFadeDuration;
+  value5 = gBtl->boss1A6SpinPhase;
   switch (value5) {
   case 0:
     gBtl->unk_b5cw = 0;
-    gBtl->voiceFadeDuration = 1;
+    gBtl->boss1A6SpinPhase = 1;
     gBtl->bossScenePendingSkillId = -1;
     gBtl->bossSceneCastMessageId = -1;
     gBtl->unk_b64w = 0;
@@ -5058,25 +5058,25 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
     bpRootSetSelectCursorPosition(stack.floats3);
     break;
   case 1:
-    if (gBtl->voiceTimer < 3.0f) {
+    if (gBtl->boss1A6SpinSpeed < 3.0f) {
       slotUnit = gBtl->bossSlots[0].unit;
-      btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
+      btlUnitSetAnimSpeed(gBtl->boss1A6SpinSpeed,slotUnit);
       slotUnit = gBtl->bossSlots[1].unit;
-      btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
-      gBtl->voiceTimer = gBtl->voiceTimer + gFloat0p2;
-      if (gBtl->voiceTimer > 3.0f) {
-        gBtl->voiceTimer = 3.0f;
+      btlUnitSetAnimSpeed(gBtl->boss1A6SpinSpeed,slotUnit);
+      gBtl->boss1A6SpinSpeed = gBtl->boss1A6SpinSpeed + gFloat0p2;
+      if (gBtl->boss1A6SpinSpeed > 3.0f) {
+        gBtl->boss1A6SpinSpeed = 3.0f;
       }
     }
     else {
-      gBtl->voiceFadeDuration = 2;
+      gBtl->boss1A6SpinPhase = 2;
     }
     break;
   case 2:
     if (((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS) != 0) || ((gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_CROSS) != 0)) {
-      gBtl->voiceFadeDuration = 3;
+      gBtl->boss1A6SpinPhase = 3;
       bpRootHideSelectIndicator();
-      packet = btlSoundCreateCueQueuePacket(1);
+      packet = btlSoundCreateDynamicCuePacket(1);
       btlPacketRegister(packet, 1);
     }
     break;
@@ -5085,7 +5085,7 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
       gBtl->bossScenePendingSkillId = stack.scratch;
       gBtl->unk_b62u = stack.scratch2;
     }
-    ptr = &gBtl->voiceTimer;
+    ptr = &gBtl->boss1A6SpinSpeed;
     value = *ptr;
     if (value > 0.025f) {
       *ptr = value - 0.025f;
@@ -5097,18 +5097,18 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
       *ptr = 0.025f;
     }
     slotUnit = gBtl->bossSlots[0].unit;
-    btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
+    btlUnitSetAnimSpeed(gBtl->boss1A6SpinSpeed,slotUnit);
     slotUnit = gBtl->bossSlots[1].unit;
-    btlUnitSetAnimSpeed(gBtl->voiceTimer,slotUnit);
-    if ((gBtl->voiceTimer == 0.0f) && (gBtl->bossScenePendingSkillId != -1)) {
+    btlUnitSetAnimSpeed(gBtl->boss1A6SpinSpeed,slotUnit);
+    if ((gBtl->boss1A6SpinSpeed == 0.0f) && (gBtl->bossScenePendingSkillId != -1)) {
       return 1;
     }
     break;
   }
   if ((gBtl->bossSlots[1].unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0) {
-    gBtl->bossSceneCueProgress = (gBtl->voiceTimer / 3.0f) * 0.5f + gBtl->bossSceneCueProgress + 0.0f;
+    gBtl->bossSceneCueProgress = (gBtl->boss1A6SpinSpeed / 3.0f) * 0.5f + gBtl->bossSceneCueProgress + 0.0f;
     if (gBtl->bossSceneCueProgress >= 1.0f) {
-      packet = btlSoundCreateCueQueuePacket(0);
+      packet = btlSoundCreateDynamicCuePacket(0);
       btlPacketRegister(packet, 1);
       gBtl->unk_b64w = 0;
     }
@@ -5116,9 +5116,9 @@ u32 btlBossVoiceScene1A6AttackStep(void* data)
   return 0;
 }
 // FUN_002ed350
-void btlVoiceResetFadeElapsed(BtlAction* unused)
+void btlBossReset1A6AttackState(BtlAction* unused)
 {
-    gBtl->voiceFadeElapsed = 0;
+    gBtl->boss1A6AttackState = 0;
 }
 
 /* W415 negative: suffixing the divisor and adding an absolute global alias removed soft calls but measured nd3177/4856 and nd3175/4852 versus nd3006/4824. */
@@ -5129,7 +5129,7 @@ void btlVoiceResetFadeElapsed(BtlAction* unused)
 #pragma opt_lifetimes on
 /* Retail inlines this search into btlBossVoiceScene1A6AttackUpdate with a branch-chosen result (asm 0x2ED3F0: bnez / li 1 / b); it is not btlBoss1A6IsStrengthAlive,
  * whose `datCalcIsDead(...) == 0` return is materialised with xor/sltiu. */
-static inline u32 btlVoiceLeaderAlive(void)
+static inline u32 btlBoss1A6IsStrengthAliveInline(void)
 {
     BtlUnit* unit;
 
@@ -5181,10 +5181,10 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
     u32 j;
 
     actionUID = action->uid;
-    switch (gBtl->voiceFadeElapsed) {
+    switch (gBtl->boss1A6AttackState) {
     case 0:
-        hasLeader = btlVoiceLeaderAlive();
-        skillId = gBtl->voiceFadeDelay;
+        hasLeader = btlBoss1A6IsStrengthAliveInline();
+        skillId = gBtl->boss1A6WheelSkillId;
         /* Any other skill id leaves charId unassigned: retail takes the default branch to 0x2ED4A0 without writing $s2. */
         switch (skillId) {
         case SKILL_WHEEL_OF_FORTUNE:
@@ -5203,7 +5203,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             charId = 0xe6;
             break;
         }
-        gBtl->voiceFadeDuration = 0;
+        gBtl->boss1A6SpinPhase = 0;
         gBtl->flags |= BTL_FLAG_80000;
         gBtl->bossSlots[0].unit = btlUnitCreate(UNIT_GENUS_EC);
         gBtl->bossSlots[1].unit = btlUnitCreate(UNIT_GENUS_EC);
@@ -5349,7 +5349,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x28;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_FIRST);
+            packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_FIRST);
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x28;
@@ -5361,7 +5361,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_171);
+            packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_171);
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
@@ -5373,7 +5373,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_172);
+            packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_WHEEL_172);
             packet->waitType = 5;
             packet->parentUID = formPacket->uid;
             packet->preUpdateDelay = 0x34;
@@ -5430,11 +5430,11 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
         for (i = 0; i < 3; i++) {
             btlFormationReleaseState(formations[i]);
         }
-        gBtl->voiceFadeElapsed = 2;
+        gBtl->boss1A6AttackState = 2;
         break;
     case 2:
         mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
-        if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
+        if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL) {
             action->target.commandId = BTL_COMMAND_SKILL;
             action->target.specificId = gBtl->bossScenePendingSkillId;
             btlAICommandPickAi(action, 0);
@@ -5485,7 +5485,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
                     packet->parentUID = animPacket->uid;
                     packet->actionUID = actionUID;
                     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-                    packet = btlTargetCreateRecordPacket(target);
+                    packet = btlTargetCreateBuffClearPacket(target);
                     packet->waitType = 5;
                     packet->parentUID = animPacket->uid;
                     packet->actionUID = actionUID;
@@ -5508,7 +5508,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             packet->parentUID = targetPacket->uid;
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
-            packet = btlCreateTimingPacket(0x10);
+            packet = btlMainCreateFieldLightBlendPacket(0x10);
             packet->waitType = 4;
             packet->parentUID = targetPacket->uid;
             packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
@@ -5535,12 +5535,12 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
             for (i = 0; i < 2; i++) {
                 btlFormationReleaseState(formations[i]);
             }
-            gBtl->voiceFadeElapsed = 3;
+            gBtl->boss1A6AttackState = 3;
         }
         break;
     case 3:
         mdlEffectSetSelectedUnitsTriple(gBtl->bossSlots[1].unit, gBtl->bossSlots[0].unit, gBtl->bossSlots[2].unit);
-        if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL) {
+        if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL) {
             gBtl->flags &= ~BTL_FLAG_80000;
             btlUnitRelease(gBtl->bossSlots[0].unit);
             btlUnitRelease(gBtl->bossSlots[1].unit);
@@ -5664,7 +5664,7 @@ u32 btlBossVoiceScene1A6Update(BtlAction* action)
         action->unit->flags3 &= ~BTLUNIT_FLAG3_ENDURE;
     }
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         btlTargetKillOrEndureUnit(action, 0);
@@ -5672,7 +5672,7 @@ u32 btlBossVoiceScene1A6Update(BtlAction* action)
         action->unit->packetCount--;
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -5891,14 +5891,14 @@ u32 btlBossVoiceScene1A7Update(BtlAction* action)
 {
     BtlPacket* packet;
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         btlTargetKillOrEndureUnit(action, 0);
         btlOrderRemoveActionAll(action);
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -5991,11 +5991,11 @@ void btlBossOnUnitLoad1A8(void)
                 break;
             case CHAR_DEVIOUS_MAYA_119:
                 gBtl->bossFadeIn[0] = 0;
-                unit->mdl->runtimeData.cueState.tint.a = 0;
+                unit->mdl->runtimeData.cueAndEffectState.tint.a = 0;
                 break;
             case CHAR_DEVIOUS_MAYA_127:
                 gBtl->bossFadeIn[1] = 0;
-                unit->mdl->runtimeData.cueState.tint.a = 0;
+                unit->mdl->runtimeData.cueAndEffectState.tint.a = 0;
                 break;
         }
     }
@@ -6164,7 +6164,7 @@ void btlBossUpdateUnit1A8(BtlUnit* unit)
                 }
                 if (gBtl->bossFadeIn[unit->charId != CHAR_DEVIOUS_MAYA_119] != 0)
                 {
-                    value = &unit->mdl->runtimeData.cueState.tint.a;
+                    value = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
                     if (*value < 0xdf)
                     {
                         *value += 0x20;
@@ -6176,7 +6176,7 @@ void btlBossUpdateUnit1A8(BtlUnit* unit)
                 }
                 else
                 {
-                    value = &unit->mdl->runtimeData.cueState.tint.a;
+                    value = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
                     if (*value > 0x20)
                     {
                         *value -= 0x20;
@@ -6211,10 +6211,10 @@ void btlBossQueueSummonSceneB(BtlAction* action)
 }
 
 // FUN_002efd10
-u32 btlGetBossFlag(void)
+u32 btlGetBossStateValue(void)
 
 {
-  return gBtl->bossFlag;
+  return gBtl->bossStateValue;
 }
 
 // FUN_002efd20
@@ -6225,7 +6225,7 @@ u32 btlBossUpdateDeactivateSummonerPacket(void* data)
   BtlAction* action;
   
   action = btlActionFindByUnit(unit);
-  gBtl->bossFlag = 0;
+  gBtl->bossStateValue = 0;
   action->activeFlags &= ~BTLACTION_ACTIVE_IN_BATTLE;
   datCalcClearBadStatus(unit->datUnit,UNIT_BADSTATUS_DOWN);
   btlUnitUpdateIdleAnimFromStatus(unit,6);
@@ -6244,7 +6244,7 @@ u32 btlBoss1A8UpdateStatueOnPacket(void* data)
   BtlAction* action;
   
   action = btlActionFindByUnit(unit);
-  gBtl->bossFlag = 1;
+  gBtl->bossStateValue = 1;
   action->activeFlags |= BTLACTION_ACTIVE_IN_BATTLE;
   datCalcSetBadStatus(unit->datUnit,UNIT_BADSTATUS_DOWN);
   btlUnitUpdateIdleAnimFromStatus(unit,6);
@@ -6407,7 +6407,7 @@ void btlBossSummonSceneAInit(BtlAction* action)
         }
     }
     bpRootRebuildPartyPanels();
-    packet = btlCreateTimingPacket(0x10);
+    packet = btlMainCreateFieldLightBlendPacket(0x10);
     packet->waitType = 4;
     packet->parentUID = formPacket->uid;
     packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
@@ -6438,7 +6438,7 @@ void btlBossSummonSceneAInit(BtlAction* action)
 // FUN_002f0580
 u32 btlBossSummonSceneAUpdate(BtlAction* action)
 {
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         mdlEffectSetSelectedUnitsTriple(0, 0, 0);
         return 0;
@@ -6617,7 +6617,7 @@ void btlBossSummonSceneBInit(BtlAction* action)
         }
     }
     bpRootRebuildPartyPanels();
-    packet = btlCreateTimingPacket(0x10);
+    packet = btlMainCreateFieldLightBlendPacket(0x10);
     packet->waitType = 4;
     packet->parentUID = formPacket->uid;
     packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
@@ -6648,7 +6648,7 @@ void btlBossSummonSceneBInit(BtlAction* action)
 // FUN_002f0e30
 u32 btlBossSummonSceneBUpdate(BtlAction* action)
 {
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         mdlEffectSetSelectedUnitsTriple(0, 0, 0);
         return 0;
@@ -6786,7 +6786,7 @@ void btlBossVoiceScene1A8Init(BtlAction* action)
         packet->parentUID = formPacket->uid;
         packet->preUpdateDelay = 0x41;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
-        packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_HANGED_MAN_IN_REACH);
+        packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_HANGED_MAN_IN_REACH);
         packet->waitType = 5;
         packet->parentUID = formPacket->uid;
         packet->preUpdateDelay = 0x41;
@@ -6834,7 +6834,7 @@ u32 btlBossVoiceScene1A8Update(BtlAction* action)
         }
     }
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         cleanupCount = count;
@@ -6847,7 +6847,7 @@ u32 btlBossVoiceScene1A8Update(BtlAction* action)
         gBtl->bossSlots[3].count = 0;
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -7348,7 +7348,7 @@ void btlBossVoiceScene1ACAInit(BtlAction* action)
     formPacket->parentUID = sePacket->uid;
     formPacket->actionUID = action->uid;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
+    packet = btlSoundCreateDynamicCuePacket(0);
     packet->waitType = 5;
     packet->parentUID = formPacket->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -7357,7 +7357,7 @@ void btlBossVoiceScene1ACAInit(BtlAction* action)
     formPacket->parentUID = sePacket->uid;
     formPacket->actionUID = action->uid;
     btlPacketRegister(formPacket, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(1);
+    packet = btlSoundCreateDynamicCuePacket(1);
     packet->waitType = 5;
     packet->parentUID = formPacket->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -7380,7 +7380,7 @@ u32 btlBossVoiceScene1ACAUpdate(BtlAction* action)
 {
   BtlPacket* status;
 
-  status = btlPacketFindFirstByActionUID(action->uid,BTL_UIDMAX);
+  status = btlPacketFindFirstWaitTargetByActionUID(action->uid,BTL_UIDMAX);
   return status != 0;
 
 }
@@ -7441,7 +7441,7 @@ void btlBossVoiceScene1ACBInit(BtlAction* action)
   btlPacketRegister(actionPacket, BTLPACKET_TYPE_3D);
   {
     BtlPacket* waitPacket;
-    waitPacket = btlSoundCreateCueQueuePacket(0);
+    waitPacket = btlSoundCreateDynamicCuePacket(0);
     waitPacket->waitType = 5;
     waitPacket->parentUID = actionPacket->uid;
     btlPacketRegister(waitPacket, 1);
@@ -7470,7 +7470,7 @@ u32 btlBossVoiceScene1ACBUpdate(BtlAction* action)
 {
   BtlPacket* status;
 
-  status = btlPacketFindFirstByActionUID(action->uid,BTL_UIDMAX);
+  status = btlPacketFindFirstWaitTargetByActionUID(action->uid,BTL_UIDMAX);
   return status != 0;
 }
 
@@ -7572,7 +7572,7 @@ void btlBossVoiceScene1ACFormInit(BtlAction* action)
     formPacket0->preUpdateWait.value = sePacket->uid;
     formPacket0->actionUID = actionUID;
     btlPacketRegister(formPacket0, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
+    packet = btlSoundCreateDynamicCuePacket(0);
     packet->waitType = 5;
     packet->parentUID = formPacket0->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -7583,11 +7583,11 @@ void btlBossVoiceScene1ACFormInit(BtlAction* action)
     formPacket1->preUpdateWait.value = sePacket->uid;
     formPacket1->actionUID = actionUID;
     btlPacketRegister(formPacket1, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(1);
+    packet = btlSoundCreateDynamicCuePacket(1);
     packet->waitType = 5;
     packet->parentUID = formPacket1->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
-    packet = btlCreateTimingPacket(0x10);
+    packet = btlMainCreateFieldLightBlendPacket(0x10);
     packet->waitType = 0xb;
     packet->parentUID = formPacket1->uid;
     packet->actionUID = actionUID;
@@ -7624,7 +7624,7 @@ u32 btlBossVoiceScene1ACFormUpdate(BtlAction* action)
   extern u32 datCalcGetMaxHp();
   extern void datCalcSetHp();
 
-  if (btlPacketFindFirstByActionUID(action->uid,BTL_UIDMAX) == 0) {
+  if (btlPacketFindFirstWaitTargetByActionUID(action->uid,BTL_UIDMAX) == 0) {
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_80000;
     value = action->unit->datUnit;
     value2 = gBtlVoiceBossForms[gBtl->bossSlots[1].count].charId;
@@ -7710,14 +7710,14 @@ u32 btlBossVoiceScene1ACNoFormUpdate(BtlAction* action)
         action->unit->flags3 &= ~BTLUNIT_FLAG3_ENDURE;
     }
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         btlTargetKillOrEndureUnit(action, 0);
         btlOrderRemoveActionAll(action);
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -7952,9 +7952,9 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
     parentUID = 0;
     for (i = 0; i < 3; i++) {
         if (cueIds[i] != -1) {
-            chain = btlTargetCreateTargetPacket(action, 0x1f, cueIds[i], 0, 1);
+            chain = btlSoundCreateRecordRequestPacket(action, 0x1f, cueIds[i], 0, 1);
         } else if (voiceIds[i] != -1) {
-            chain = btlVoiceCreatePlayChannelPacket(gBtl->voicePlayback.idBank, 2, 0x386, 1);
+            chain = btlVoiceCreatePlayChannelPacket(gBtl->voicePlayback.navigatorBank, 2, 0x386, 1);
         } else {
             continue;
         }
@@ -8008,7 +8008,7 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
     formPacket->preUpdateWait.value = sePacket->uid;
     formPacket->actionUID = actionUID;
     btlPacketRegister(lastPacket, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
+    packet = btlSoundCreateDynamicCuePacket(0);
     packet->waitType = 5;
     packet->parentUID = lastPacket->uid;
     packet->actionUID = actionUID;
@@ -8026,7 +8026,7 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
         formPacket->preUpdateWait.value = sePacket->uid;
         formPacket->actionUID = actionUID;
         btlPacketRegister(lastPacket, BTLPACKET_TYPE_3D);
-        packet = btlSoundCreateCueQueuePacket(1);
+        packet = btlSoundCreateDynamicCuePacket(1);
         packet->waitType = 5;
         packet->parentUID = lastPacket->uid;
         packet->actionUID = actionUID;
@@ -8063,7 +8063,7 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
             animPacket->actionUID = actionUID;
             btlPacketRegister(animPacket, BTLPACKET_TYPE_1);
             btlTargetResultReset(&statusResult);
-            statusResult.otherStatusFlags = 0x100000;
+            statusResult.clearStatusFlags = 0x100000;
             packet = btlTargetCreateResultPacket(action, target, &statusResult, 1, 1);
             packet->waitType = 4;
             packet->parentUID = animPacket->uid;
@@ -8071,7 +8071,7 @@ void btlBossVoiceScene1ADInit(BtlAction* action)
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
     }
-    packet = btlCreateTimingPacket(0x10);
+    packet = btlMainCreateFieldLightBlendPacket(0x10);
     packet->waitType = 0xb;
     packet->parentUID = lastPacket->uid;
     packet->actionUID = actionUID;
@@ -8100,7 +8100,7 @@ u32 btlBossVoiceScene1ADUpdate(BtlAction* action)
 {
     BtlPacket* packet;
 
-    packet = btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX);
+    packet = btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX);
     if (packet == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
@@ -8387,10 +8387,10 @@ void btlBossOnActionCreate1B0(BtlAction* action)
             unit->flags3 |= BTLUNIT_FLAG3_SKIP_DEATH_FADE;
             unit->flags3 |= BTLUNIT_FLAG3_UNK40;
             unit->flags3 |= BTLUNIT_FLAG3_USE_REACTION_22;
-            gBtl->bossFlag = 1;
+            gBtl->bossStateValue = 1;
             gBtl->boss1B0PersonaId = 0xe1;
-            memset(gBtl->voiceUses, 0, sizeof(gBtl->voiceUses));
-            gBtl->voiceUses[PC_HERO] = 1;
+            memset(gBtl->boss1B0FormPickCounts, 0, sizeof(gBtl->boss1B0FormPickCounts));
+            gBtl->boss1B0FormPickCounts[PC_HERO] = 1;
         }
         switch (unit->charId)
         {
@@ -8514,10 +8514,10 @@ void btlBoss1B0PickLeastUsedPc(BtlAction* action)
     lowest = 0xffff;
     candidateCount = 0;
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
-        if (gBtl->bossFlag != unit->charId && unit->charId != PC_SHINJIRO_OR_METIS) {
+        if (gBtl->bossStateValue != unit->charId && unit->charId != PC_SHINJIRO_OR_METIS) {
             candidates[candidateCount] = unit;
-            if (gBtl->voiceUses[unit->charId] < lowest) {
-                lowest = gBtl->voiceUses[unit->charId];
+            if (gBtl->boss1B0FormPickCounts[unit->charId] < lowest) {
+                lowest = gBtl->boss1B0FormPickCounts[unit->charId];
             }
             candidateCount++;
         }
@@ -8525,19 +8525,19 @@ void btlBoss1B0PickLeastUsedPc(BtlAction* action)
     if (candidateCount != 0) {
         poolCount = 0;
         for (index = 0; index < candidateCount; index++) {
-            if (gBtl->voiceUses[candidates[index]->charId] <= lowest) {
+            if (gBtl->boss1B0FormPickCounts[candidates[index]->charId] <= lowest) {
                 pool[poolCount] = candidates[index];
                 poolCount++;
             }
         }
         if (poolCount != 0) {
             chosen = pool[datCalcRand(poolCount)];
-            if (gBtl->voiceUses[chosen->charId] == 0) {
+            if (gBtl->boss1B0FormPickCounts[chosen->charId] == 0) {
                 action->flags &= ~0x40;
                 datClearCharIdBit(action->unit->charId);
             }
-            gBtl->bossFlag = chosen->charId;
-            gBtl->voiceUses[chosen->charId]++;
+            gBtl->bossStateValue = chosen->charId;
+            gBtl->boss1B0FormPickCounts[chosen->charId]++;
             switch (chosen->charId) {
             case PC_HERO:
                 gBtl->boss1B0PersonaId = 0xe1;
@@ -8757,14 +8757,14 @@ u32 btlBossVoiceScene1B1To1B3Update(BtlAction* action)
 {
     BtlPacket* packet;
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->flags &= ~BTL_FLAG_80000;
         btlTargetKillOrEndureUnit(action, 0);
         btlOrderRemoveActionAll(action);
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -8853,9 +8853,9 @@ void btlBossPlaceUnits1B4(void)
 
 // Measured 002f5bf0: opt_loop_invariants on gives normalized_diff 0; off gives 209 (object 400B/window 400B).
 #pragma opt_loop_invariants on
-/* Boss hook of btlBossAdjustResult (Erebus, 0F2): adjusts the result of an attack on the boss. */
+/* Boss hook of btlBossOnHitResult (Erebus, 0F2): adjusts the result of an attack on the boss. */
 // FUN_002F5BF0
-void btlBossAdjustResult1B4(BtlAction* action,BtlAction* action2,BtlTargetResult* result)
+void btlBossOnHitResult1B4(BtlAction* action,BtlAction* action2,BtlTargetResult* result)
 {
   u32 start;
   BtlUnit* unit;
@@ -8877,9 +8877,9 @@ void btlBossAdjustResult1B4(BtlAction* action,BtlAction* action2,BtlTargetResult
       for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != 0; unit = unit->next) {
         if (unit->charId == CHAR_0F2) {
           gBtl->bossSlots[3].value = 1;
-          gBtl->voiceFadeDelay = 0;
-          gBtl->voiceFadeDuration = 10;
-          gBtl->voiceFadeElapsed = 0;
+          gBtl->erebusFadeDelay = 0;
+          gBtl->erebusFadeDuration = 10;
+          gBtl->erebusFadeElapsed = 0;
         }
       }
       datUnit = action->unit->datUnit;
@@ -8929,9 +8929,9 @@ void btlBossUpdateUnit1B4(BtlUnit* unit)
             if (target->charId != CHAR_0F2) {
                 continue;
             }
-            if (gBtl->voiceFadeDelay > 0) {
+            if (gBtl->erebusFadeDelay > 0) {
                 waiting = 1;
-                gBtl->voiceFadeDelay--;
+                gBtl->erebusFadeDelay--;
             } else {
                 waiting = 0;
             }
@@ -8943,23 +8943,23 @@ void btlBossUpdateUnit1B4(BtlUnit* unit)
                 if (waiting != 0) {
                     active = 0;
                 } else {
-                    if (gBtl->voiceFadeElapsed < gBtl->voiceFadeDuration) {
-                        color.rgba.a = (u8)(255.0f * gBtl->voiceFadeElapsed / gBtl->voiceFadeDuration);
-                        gBtl->voiceFadeElapsed++;
+                    if (gBtl->erebusFadeElapsed < gBtl->erebusFadeDuration) {
+                        color.rgba.a = (u8)(255.0f * gBtl->erebusFadeElapsed / gBtl->erebusFadeDuration);
+                        gBtl->erebusFadeElapsed++;
                     }
                     active = 1;
                 }
             } else if (waiting != 0) {
                 active = 1;
-            } else if (gBtl->voiceFadeElapsed < gBtl->voiceFadeDuration) {
-                color.rgba.a = 0xff - (u8)(255.0f * gBtl->voiceFadeElapsed / gBtl->voiceFadeDuration);
-                gBtl->voiceFadeElapsed++;
+            } else if (gBtl->erebusFadeElapsed < gBtl->erebusFadeDuration) {
+                color.rgba.a = 0xff - (u8)(255.0f * gBtl->erebusFadeElapsed / gBtl->erebusFadeDuration);
+                gBtl->erebusFadeElapsed++;
                 active = 1;
             } else {
                 active = 0;
             }
             drawColor = btlUnitGetDrawColor(unit);
-            if (active == 1 && btlUnitIsModelShown(unit) != 0 && drawColor->a > 0) {
+            if (active == 1 && btlUnitIsModelShowRequested(unit) != 0 && drawColor->a > 0) {
                 btlUnitSetColor(target, color.rgba);
                 btlUnitShowModel(target);
                 return;
@@ -9038,19 +9038,19 @@ u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera)
     return 0;
   }
   if ((effMiscRand(0) & 1) != 0) {
-    btlCameraLookAtQuat(&work.first.rot, &sBtlVoiceElizabethCamA,
-                 &sBtlVoiceElizabethCamAimA, &gBtlAxisY);
-    work.first.pos = sBtlVoiceElizabethCamA;
-    btlCameraLookAtQuat(&work.second.rot, &sBtlVoiceElizabethCamB,
-                 &sBtlVoiceElizabethCamAimB, &gBtlAxisY);
-    work.second.pos = sBtlVoiceElizabethCamB;
+    btlCameraLookAtQuat(&work.first.rot, &sBtlErebusOwnCamA,
+                 &sBtlErebusOwnCamAimA, &gBtlAxisY);
+    work.first.pos = sBtlErebusOwnCamA;
+    btlCameraLookAtQuat(&work.second.rot, &sBtlErebusOwnCamB,
+                 &sBtlErebusOwnCamAimB, &gBtlAxisY);
+    work.second.pos = sBtlErebusOwnCamB;
   } else {
-    btlCameraLookAtQuat(&work.second.rot, &sBtlVoiceElizabethCamA,
-                 &sBtlVoiceElizabethCamAimA, &gBtlAxisY);
-    work.second.pos = sBtlVoiceElizabethCamA;
-    btlCameraLookAtQuat(&work.first.rot, &sBtlVoiceElizabethCamB,
-                 &sBtlVoiceElizabethCamAimB, &gBtlAxisY);
-    work.first.pos = sBtlVoiceElizabethCamB;
+    btlCameraLookAtQuat(&work.second.rot, &sBtlErebusOwnCamA,
+                 &sBtlErebusOwnCamAimA, &gBtlAxisY);
+    work.second.pos = sBtlErebusOwnCamA;
+    btlCameraLookAtQuat(&work.first.rot, &sBtlErebusOwnCamB,
+                 &sBtlErebusOwnCamAimB, &gBtlAxisY);
+    work.first.pos = sBtlErebusOwnCamB;
   }
   btlMainCurveSetPoses(&camera->curve, &work.first,
                 &work.second, 1);
@@ -9110,13 +9110,13 @@ u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera)
       } else {
         index = 1;
       }
-      position = &sBtlVoiceCamStartByTarget[index];
+      position = &sBtlErebusReciteStartByMode[index];
       btlCameraLookAtQuat(&work.first.rot, position,
-                   &sBtlVoiceCamStartAtByTarget[index], &gBtlAxisY);
+                   &sBtlErebusReciteStartAtByMode[index], &gBtlAxisY);
       work.first.pos = *position;
-      position = &sBtlVoiceCamEndByTarget[index];
+      position = &sBtlErebusReciteEndByMode[index];
       btlCameraLookAtQuat(&work.second.rot, position,
-                   &sBtlVoiceCamEndAtByTarget[index], &gBtlAxisY);
+                   &sBtlErebusReciteEndAtByMode[index], &gBtlAxisY);
       work.second.pos = *position;
     }
     distance = 3.0f;
@@ -9180,9 +9180,9 @@ void btlBossVoiceScene1B4Init(BtlAction* action)
          iter != NULL; iter = iter->next) {
       if (iter->charId == CHAR_0F2) {
         gBtl->bossSlots[3].value = 0;
-        gBtl->voiceFadeDelay = 0x1e;
-        gBtl->voiceFadeDuration = 4;
-        gBtl->voiceFadeElapsed = 0;
+        gBtl->erebusFadeDelay = 0x1e;
+        gBtl->erebusFadeDuration = 4;
+        gBtl->erebusFadeElapsed = 0;
       }
     }
     stream = btlBossGetFirstPakFile();
@@ -9195,7 +9195,7 @@ void btlBossVoiceScene1B4Init(BtlAction* action)
       packet = btlTargetCreateEmptyPacket();
       packet->preUpdateDelay = 0;
       btlPacketRegister(packet, 1);
-      packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_EREBUS_ATTACK_STOPPED);
+      packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD, BTLSOUND_RECORD_EREBUS_ATTACK_STOPPED);
       packet->preUpdateDelay = 0;
       btlPacketRegister(packet, 1);
     }
@@ -9212,14 +9212,14 @@ u32 btlBossVoiceScene1B4Update(BtlAction* action)
     BtlPacket* packet;
     u32 result;
 
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == NULL)
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == NULL)
     {
         gBtl->bossSlots[1].value = 0;
         action->unit->datUnit->flags &= ~0x40;
         gBtl->flags &= ~BTL_FLAG_80000;
         gBtl->flags |= BTL_FLAG_LIGHT_COLOR_PACKETS_ENABLED;
 
-        packet = btlCreateTimingPacket(0x10);
+        packet = btlMainCreateFieldLightBlendPacket(0x10);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlMainCreateFadePacket(0x10, BTL_LIGHT_FADE_SKIP_SHADOW);
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -9238,9 +9238,9 @@ u32 btlBossVoiceScene1B4Update(BtlAction* action)
 u32 btlBossUpdateErebusFadeResetPacket(void* workData)
 {
     gBtl->bossSlots[3].value = 0;
-    gBtl->voiceFadeDelay = 0x28;
-    gBtl->voiceFadeDuration = 0;
-    gBtl->voiceFadeElapsed = 0;
+    gBtl->erebusFadeDelay = 0x28;
+    gBtl->erebusFadeDuration = 0;
+    gBtl->erebusFadeElapsed = 0;
     return 1;
 }
 
@@ -9354,7 +9354,7 @@ void btlBossInitEncounter(void)
   switch (value2)
   {
   case BTLENCOUNT_COWARDLY_MAYA:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_FORCE_SKILL_CAMERA_PATH;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
@@ -9363,7 +9363,7 @@ void btlBossInitEncounter(void)
     gBtl->bossCameraSet = 1;
     break;
   case BTLENCOUNT_PRIESTESS:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9374,7 +9374,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_EMPRESS_EMPEROR:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9384,7 +9384,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_HIEROPHANT:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9394,7 +9394,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_LOVERS:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9404,7 +9404,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_CHARIOT_JUSTICE:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9414,7 +9414,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_HERMIT:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9424,7 +9424,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_FORTUNE_STRENGTH:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9434,7 +9434,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_TAKAYA_JIN:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9444,7 +9444,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_HANGED_MAN:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9455,7 +9455,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_CHIDORI:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9466,7 +9466,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_JIN:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9477,7 +9477,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_TAKAYA:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9488,7 +9488,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_NYX_AVATAR:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9498,7 +9498,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_NYX:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9511,7 +9511,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_ELIZABETH:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9522,7 +9522,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_METIS:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9533,7 +9533,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_UNKNOWN_1B0:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9544,7 +9544,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_AKIHIKO_KEN:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9554,7 +9554,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_JUNPEI_KOROMARU:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9564,7 +9564,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_YUKARI_MITSURU:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;
@@ -9574,7 +9574,7 @@ void btlBossInitEncounter(void)
     gBtl->flags = gBtl->flags | BTL_FLAG_BOSS_BATTLE;
     break;
   case BTLENCOUNT_EREBUS:
-    gBtl->flags = gBtl->flags & ~BTL_FLAG_MULTIENEMY;
+    gBtl->flags = gBtl->flags & ~BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED;
     gBtl->flags = gBtl->flags & ~(u32)BTL_FLAG_COMBO_ATTACKS;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_BOSS_START;
     gBtl->scriptFlags = gBtl->scriptFlags | BTL_SCRIPT_FLAG_ENEMY_DEAD_SCENE;

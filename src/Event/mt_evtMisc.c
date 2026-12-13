@@ -51,12 +51,12 @@ extern MtEvtWeightEntry sEvtWeightedPickEntries[];
 
 
 
-extern EvtChildNode gEvtEaseClipboard; // the child copied by evtCopyChildToClipboard
+extern EvtChildNode gEvtChildClipboard; // the child copied by evtCopyChildToClipboard
 extern EvtRecordTable gEvtChildTemplateTable[];
 extern int mdlFileDecodePcModelId(u16 type,u16 id,u32 *outPcId,int *outVariant);
-extern u32 MT_Scene_SetResActive(int res,int enabled);
+extern u32 MT_Scene_SetResVisible(int res,int enabled);
 extern u32 sEvtLightBurstRowCount;
-extern u32 gEvtEaseClipboardKind;
+extern u32 gEvtChildClipboardKind;
 
 f32 evtDecodeMoveSpeed(s32 param);
 u32 evtCutinGetSequenceValue(EvtEventWork* work, s32 subIndex, u16* outValue);
@@ -137,7 +137,7 @@ void evtPoolBytesAdd(s32 pool, s32 size)
 // FUN_00386CD0
 
 
-u32 evtSlotTableIdle(void)
+u32 evtPoolByteCountsZeroExceptWorkAndPm(void)
 {
   s32 pool;
 
@@ -246,7 +246,7 @@ void evtDrawRect2D(float depth,RwV2d *origin,RwV2d *size,RwRGBA *colorValue)
   color = *colorValue;
 
   camera = (EvtRenderFrame *)kwlnGetMainCamera();
-  recipZ = 1.0f / camera->scale;
+  recipZ = 1.0f / camera->nearPlane;
   z = RwIm2DGetNearScreenZ() - depth;
 
   vertices[0].u.els.scrVertex.x = (f32)left;
@@ -334,7 +334,7 @@ void evtDrawTexturedQuad2D(RwV2d* corners, RwV2d* uv, RwTexture* texture, RwRGBA
     }
     color = *colorValue;
     camera = (EvtRenderFrame*)kwlnGetMainCamera();
-    recipZ = 1.0f / camera->scale;
+    recipZ = 1.0f / camera->nearPlane;
     z = RwIm2DGetNearScreenZ() - depth;
 
     vertices[0].u.els.scrVertex.x = corner[0].x;
@@ -474,7 +474,7 @@ void evtDrawTexturedRect2D(f32* position, f32* size, f32* uv0, f32* uv1, u32* te
     out3.x += centerX;
     out3.y += centerY;
     camera = (EvtRenderFrame*)kwlnGetMainCamera();
-    recipZ = 1.0f / camera->scale;
+    recipZ = 1.0f / camera->nearPlane;
     z = RwIm2DGetNearScreenZ() - depth;
 
     vertices[0].u.els.scrVertex.x = out0.x;
@@ -580,7 +580,7 @@ void evtDrawLine2D(float depth,RwV2d *from,RwV2d *to,RwRGBA *colorValue)
   color = *colorValue;
 
   camera = (EvtRenderFrame *)kwlnGetMainCamera();
-  recipZ = 1.0f / camera->scale;
+  recipZ = 1.0f / camera->nearPlane;
   z = RwIm2DGetNearScreenZ() - depth;
 
   vertices[0].u.els.scrVertex.x = (f32)left;
@@ -722,7 +722,8 @@ void evtResourceBackupFree(EvtEventWork* work)
         *(TYPE*)saved = *(TYPE*)res; \
     } while (0)
 
-/* Editor: saves a copy of every scene resource record so the event can be edited and restored. */
+/* Editor: saves a copy of every scene resource record of the supported lists (list-head types 12, 7, 6, 5, 3 and 1: both passes apply the same filter, and the inner cases 8..10
+ * do not widen it) so the event can be edited and restored. */
 // FUN_003890E0
 void evtResourceBackupSave(EvtEventWork* work)
 {
@@ -1051,8 +1052,8 @@ void evtSetCameraMode(EvtEventWork* work, s32 mode)
 // FUN_0038A140
 void evtCopyChildToClipboard(u32 kind, const EvtChildNode* child)
 {
-    gEvtEaseClipboardKind = kind;
-    gEvtEaseClipboard = *child;
+    gEvtChildClipboardKind = kind;
+    gEvtChildClipboard = *child;
 }
 
 
@@ -1067,13 +1068,13 @@ void evtPasteControlCameraClipboard(s32 kind, EvtChildNode* child)
 {
     s32 i;
 
-    if (gEvtEaseClipboardKind == kind) {
-        switch (gEvtEaseClipboardKind) {
+    if (gEvtChildClipboardKind == kind) {
+        switch (gEvtChildClipboardKind) {
         case 0x21:
-            child->duration = gEvtEaseClipboard.duration;
+            child->duration = gEvtChildClipboard.duration;
             for (i = 0; i < 10; i++) {
-                child->payload.ease[i] = gEvtEaseClipboard.payload.ease[i];
-                child->area = gEvtEaseClipboard.area;
+                child->payload.ctlCamPayloadWords[i] = gEvtChildClipboard.payload.ctlCamPayloadWords[i];
+                child->area = gEvtChildClipboard.area;
             }
             break;
         }
@@ -1361,23 +1362,23 @@ ResrcMenuPayload* evtLightBurstSaveRow(EvtMenuRow* rows, ResrcMenuPayload* resou
   else if (kind == 0xc) {
     rows += index;
     rows->idKind = idKind;
-    r = resource->payload.effect.colour.r;
-    g = resource->payload.effect.colour.g;
-    b = resource->payload.effect.colour.b;
-    a = resource->payload.effect.colour.a;
+    r = resource->payload.fieldLight.colour.r;
+    g = resource->payload.fieldLight.colour.g;
+    b = resource->payload.fieldLight.colour.b;
+    a = resource->payload.fieldLight.colour.a;
     rows->values[0] = r;
     rows->values[1] = g;
     rows->values[2] = b;
     rows->values[3] = a;
-    r = resource->payload.effect.extra.r;
-    g = resource->payload.effect.extra.g;
-    b = resource->payload.effect.extra.b;
-    a = resource->payload.effect.extra.a;
+    r = resource->payload.fieldLight.extra.r;
+    g = resource->payload.fieldLight.extra.g;
+    b = resource->payload.fieldLight.extra.b;
+    a = resource->payload.fieldLight.extra.a;
     rows->values[4] = r;
     rows->values[5] = g;
     rows->values[6] = b;
     rows->values[7] = a;
-    rows->block = resource->payload.effect.block;
+    rows->block = resource->payload.fieldLight.block;
   }
 }
 
@@ -1572,19 +1573,19 @@ void evtLightBurstRestoreRow(EvtMenuRow* row)
     g = row->values[1];
     b = row->values[2];
     a = row->values[3];
-    res->payload.effect.colour.r = r;
-    res->payload.effect.colour.g = g;
-    res->payload.effect.colour.b = b;
-    res->payload.effect.colour.a = a;
+    res->payload.fieldLight.colour.r = r;
+    res->payload.fieldLight.colour.g = g;
+    res->payload.fieldLight.colour.b = b;
+    res->payload.fieldLight.colour.a = a;
     r = row->values[4];
     g = row->values[5];
     b = row->values[6];
     a = row->values[7];
-    res->payload.effect.extra.r = r;
-    res->payload.effect.extra.g = g;
-    res->payload.effect.extra.b = b;
-    res->payload.effect.extra.a = a;
-    res->payload.effect.block = row->block;
+    res->payload.fieldLight.extra.r = r;
+    res->payload.fieldLight.extra.g = g;
+    res->payload.fieldLight.extra.b = b;
+    res->payload.fieldLight.extra.a = a;
+    res->payload.fieldLight.block = row->block;
   }
   return;
 }
@@ -2263,17 +2264,17 @@ void sceneLightSlotsReset(void)
 /* W415 census recheck: all seven relocations resolve to the same ordered retail targets; the reported callee discrepancy is an offset shift, not a wrong callee. */
 /* Resource list node: only the intrusive next link at +0xf8 is used here. */
 typedef struct EvtResNode { u16 id; u8 pad02[0xf6]; struct EvtResNode *next; } EvtResNode;
-/* Event work block (only the resource node table is used here). */
-typedef struct EvtMiscWork { u8 pad_0000[0x870]; RwRGBAReal sceneAmbientColor; RwRGBAReal sceneDirectionalColor; RwMatrix sceneDirectionalMatrix; u8 pad_08d0[0x97c - 0x8d0]; s32 nodeCount; EvtResNode **nodeTable; } EvtMiscWork;
-static inline EvtResNode *EvtMiscFindNode(EvtMiscWork *work, u32 id)
+/* Event work block (only the resource backup table is used here: it aliases slots.arrayCount / arrayData at +0x928 + 0x54 / 0x58, not the live event nodes at +0x80 / +0x84). */
+typedef struct EvtMiscWork { u8 pad_0000[0x870]; RwRGBAReal sceneAmbientColor; RwRGBAReal sceneDirectionalColor; RwMatrix sceneDirectionalMatrix; u8 pad_08d0[0x97c - 0x8d0]; s32 backupResourceCount; EvtResNode **backupResources; } EvtMiscWork;
+static inline EvtResNode *evtFindResourceBackup(EvtMiscWork *work, u32 id)
 {
   s32 k;
   s32 tableCount;
   EvtResNode *match;
 
-  tableCount = work->nodeCount;
+  tableCount = work->backupResourceCount;
   for (k = 0; k < tableCount; k++) {
-    match = work->nodeTable[k];
+    match = work->backupResources[k];
     if (match->id == id) {
       return match;
     }
@@ -2329,7 +2330,7 @@ void evtApplySceneLightSlots(EvtMiscWork *work)
       slot = &nodes[i];
       node = *slot;
       id = node->id;
-      found = EvtMiscFindNode(work, id);
+      found = evtFindResourceBackup(work, id);
       evtApplyLightSlotToResource(work, (Resrc *)node, (Resrc *)found);
       i++;
     }
@@ -2620,7 +2621,7 @@ void evtNpcDeactivateIfHidden(ResrcModelNpc* npc)
   state = 0;
   mdl = npc->mdl;
   if ((mdlFileDecodePcModelId(mdl->type,mdl->id,&visible,&state) == 1) && (visible == 0)) {
-    MT_Scene_SetResActive((int)npc,0);
+    MT_Scene_SetResVisible((int)npc,0);
   }
 }
 

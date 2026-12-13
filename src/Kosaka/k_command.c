@@ -64,7 +64,7 @@ static s32 sCmdTimeLimitFrame; // 007ce270
  * argument. The mt_scene definition uses the opposite source widths, so keep
  * this translation unit's original ABI declaration local.
  */
-extern void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames);
+extern void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onExtraTicks, s16 offExtraTicks);
 extern KwlnTask* K_FldCamera_CreateRotationToHeadingTask(KwlnTask* parentTask, s32 duration, s32 heading);
 extern void fclMiscCancelActiveMessage(void);
 extern u32 K_FldUnit_SetupAllEcUnits(void);
@@ -179,7 +179,7 @@ u32 K_Cmd_FADE_OUT()
 // FUN_001c2690
 u32 K_Cmd_FADE_OUT_SYNC()
 {
-    return H_Fade_IsFadeOutDone() != false;
+    return H_Fade_IsIdleOrHolding() != false;
 }
 
 // FUN_001c26c0
@@ -478,7 +478,7 @@ u32 K_Cmd_GET_LEVEL()
 }
 
 // FUN_001C2F20
-u32 K_Cmd_REVIVE_FROM_DOWN()
+u32 K_Cmd_REVIVE_DEAD_PC()
 {
     s32 pcId;
 
@@ -750,7 +750,7 @@ u32 K_Cmd_GET_FIELD_SCRIPT_PHASE()
 }
 
 // FUN_001C37C0
-u32 K_Cmd_SET_CAMERA_FOCUS()
+u32 K_Cmd_ROTATE_CAMERA_RELATIVE_TO_PLAYER()
 {
     s32 value;
 
@@ -1783,7 +1783,7 @@ u32 K_Cmd_PLAY_COMMON_SE()
 }
 
 // FUN_001c5400
-u32 K_Cmd_PLAY_BATTLE_BANK_SE_8()
+u32 K_Cmd_PLAY_SPU_BSE_CUE_SLOT_8()
 {
     s32 variant;
     s32 pan;
@@ -1827,7 +1827,7 @@ u32 K_Cmd_STOP_BGM_FADE()
 }
 
 // FUN_001c5550
-u32 K_Cmd_QUEUE_SOUND()
+u32 K_Cmd_REQUEST_BGM()
 {
     s16 id;
     s16 unused;
@@ -1870,7 +1870,7 @@ u32 K_Cmd_IS_FOLLOWER_IN_BATTLE()
 }
 
 // FUN_001c5670
-u32 K_Cmd_GET_ENCOUNTER_RESULT()
+u32 K_Cmd_GET_DUNGEON_FLOOR_EFFECT()
 {
     scrSetIntReturnVal(K_FldDungeon_GetFloorEffect());
 
@@ -1957,7 +1957,7 @@ u32 K_Cmd_PC_HAS_SKILL()
 }
 
 // FUN_001c5870
-u32 Cmd_SetResourceValueByte()
+u32 K_Cmd_SET_MODELCHAR_ICON()
 {
     s32 rawResourceId;
     u16 resourceId;
@@ -2145,13 +2145,13 @@ u32 K_Cmd_WAIT_TIME_LIMIT_GAME_OVER()
         if (sCmdTimeLimitFrame < 0x5A)
         {
             Y_TimeLimit_Stop();
-            datSetFlag(FLG_HERO_DIED, true);
+            datSetFlag(FLG_SUPPRESS_DATE_HUD, true);
             sCmdTimeLimitFrame++;
             scrSetIntReturnVal(0);
             return false;
         }
 
-        if (H_Fade_IsFadeOutDone() == false)
+        if (H_Fade_IsIdleOrHolding() == false)
         {
             scrSetIntReturnVal(0);
             return false;

@@ -46,7 +46,7 @@ typedef struct ResrcFootsteps
 {
     u8 mode;          // 0x00. 0: off, 1: until the movement ends, 2: until the rotation ends
     u8 sequence;      // 0x01. Note of the four-step cycle
-    u8 stream;        // 0x02. Sound stream played for each step
+    u8 cueSlot;       // 0x02. Cue slot sent to H_Snd_PlaySeCue for each step (indexes the sound cue/token array; the terrain and sequence produce the other arguments)
     u8 pad_0003;        // 0x03
     u16 elapsed;      // 0x04. Frames into the current period
     u16 period;       // 0x06. Frames between two steps
@@ -91,9 +91,9 @@ typedef MtSceneCurve ResrcPathBlock;
 
 // Resrc::flags
 #define RESRC_FLAG_MOVING     0x0001 // position animation running (mt_sceneFunc.c)
-#define RESRC_FLAG_VISIBLE    0x0002 // drawn: MT_Scene_SetResActive sets and clears it; the field draw, shadow and wall code test it
+#define RESRC_FLAG_VISIBLE    0x0002 // drawn: MT_Scene_SetResVisible(ById) sets and clears it, independent of the pause bit 8; the draw passes of k_sceneDraw.c, the shadow and wall code test it
 #define RESRC_FLAG_ROTATING   0x0004 // rotation animation running
-#define RESRC_FLAG_DIRTY      0x0008 // set by every MT_Scene_CreateRes*; while set, MT_Scene_UpdateRes advances 0 frames per update (the event player steps time by hand with skipFrames / RESRC_FLAG_SKIP); toggled by MT_Scene_SetResPausedById
+#define RESRC_FLAG_PAUSED     0x0008 // the resource's own time is paused: set by every MT_Scene_CreateRes*, toggled by MT_Scene_SetResPaused(ById), read by MT_Scene_IsResPaused. While set, MT_Scene_UpdateRes advances 0 frames per update and skips the rotation step, but a pending RESRC_FLAG_SKIP still advances skipFrames (the event player steps time by hand that way): not a blanket ban on processing
 #define RESRC_FLAG_PATH_LOOP  0x0040 // path movement restarts at the end
 #define RESRC_FLAG_SKIP       0x0020 // the next update advances skipFrames frames and clears the flag
 #define RESRC_FLAG_SCALAR     0x0400 // scalar animation running (type 7)
@@ -354,13 +354,13 @@ typedef struct ResrcFld
     u8 unkData[0x0c];
 } __attribute__((aligned(16))) ResrcFld;
 
-// 336 bytes. Types 13 and 21: a coloured box described by a center, three extents and its 4 corner points
+// 336 bytes. Types 13 and 21: a coloured quad on the XZ plane described by a center, quadParams [width, depth, angle] and its 4 corner points
 typedef struct ResrcFldHit
 {
     Resrc base;        // 0x00
     RwRGBA color;      // 0x100
     RwV3d center;      // 0x104
-    f32 extent[3];     // 0x110
+    f32 quadParams[3]; // 0x110. [width, depth, angle], not XYZ extents: K_BuildRotatedXzQuad halves width and depth for X / Z and rotates by the third
     RwV3d vertices[4]; // 0x11c
     s32 materialId;    // 0x14c
 } ResrcFldHit;

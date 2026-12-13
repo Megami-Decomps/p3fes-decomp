@@ -335,7 +335,7 @@ AE740, AEF80 | AF960 | B0280 | B2EB0 | B41E0` would need at least eight pieces a
 no boundary is proven and the unit stays whole. What the pattern is (sdata floats of other objects, or a pool flushed per function group) is not
 known; the copies are separate small-data const objects of the original, not the compiler's literal pool, so each is a named object in
 `btlCamera.c` (registered in `symbols_recovered.txt` with `name_sources.txt` lines): `sBtlCameraDegToRadA/B/C` (`0x7CADD8`, `0x7CADF4`, `0x7CAE1C`),
-`sBtlCameraSinC9A/B` (`0x7CAD3C`, `0x7CAE08`) and `sBtlCameraSinC13A/B/C` (`0x7CADDC`, `0x7CAE04`, `0x7CAE20`), the coefficients of the sine polynomial
+`gSinPolyC9A/B` (`0x7CAD3C`, `0x7CAE08`) and `sBtlCameraSinC13A/B/C` (`0x7CADDC`, `0x7CAE04`, `0x7CAE20`), the coefficients of the sine polynomial
 the slerp functions evaluate; they replace the placeholder `fGpffff....` names and the pooled literals of those values. All functions link from C
 (`link_report --explain src/Battle/btlCamera.c`: nothing to explain, 26 demotions).
 
@@ -343,13 +343,13 @@ The same value (the x^13 sine coefficient `0x2F2EC9D3`, 1.589691e-10) recurs in 
 `0x007CAE3C` for the first and `0x007CAE48` for the second, `mdlDrawPlanarShadow` reads `0x007CAF10`; the pooled literal made `link_report` demote both ("static section
 `.lit4__10`: its references imply different retail addresses"). They are `sMdlManagerSinC13A/B/C` (registered like the btlCamera copies, declared once in
 `mdlManager.c`, each reader using its own); `link_report --explain src/Graphics/Model/mdlManager.c` is clean and the link is back to 4 demotions. The other coefficients of
-that polynomial are shared slots of the unit (`0x7CAD38`, `0x7CAD40`, `0x7CAD44`, `sBtlCameraSinC9B`, `gSinPolyC3A`) and stay as they were.
+that polynomial are shared slots of the unit (`0x7CAD38`, `0x7CAD40`, `0x7CAD44`, `gSinPolyC9B`, `gSinPolyC3A`) and stay as they were.
 
 Routine addition: when `--explain` reports `.lit4__N: its references imply different retail addresses`, list the slots with
 `lwc1 off($gp)` per function and compare the reader groups before cutting; a cut is justified only if the groups are contiguous in address.
 
 String copies follow the same rule. The Fcl unity (`fclFacility.c` and its nine parts) reads the 3-byte format `"%d"` at `0x007CD7C8` (the shop
-drawing in `fclShop.c`: `sFclShopDateNumber`, a named `static char[4]` that its other readers already used) and again at `0x007CDA50`
+drawing in `fclShop.c`: `sFclShopDecimalFormat`, a named `static char[4]` that its other readers already used) and again at `0x007CDA50`
 (`FUN_004163F0`, `FUN_004167D0` in `fclShopBGManager.c`, retail's second copy: `sFclShopBgNumberFormat`). Spelled as the literal `"%d"` in both
 parts, mwcc pools the two into one `.sdata` object and `link_report --explain` demotes the readers of the second copy ("static section
 `.sdata__31`: its references imply different retail addresses"; the link went from 3 to 5 demotions). Each retail copy is its own named object, a

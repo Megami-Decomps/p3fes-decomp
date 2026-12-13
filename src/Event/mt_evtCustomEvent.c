@@ -52,7 +52,7 @@ extern int comuDataGetLinkResourceId(int socialLink);
 /* Path helpers of the noon invitation walk-in; they take the scene curve that evtBezierPathToCurve fills. */
 extern f32 MT_Scene_GetCurvePrefixLength(MtSceneCurve* curve, s32 limit);
 extern s32 MT_Scene_GetPathLastSegmentIndex(MtSceneCurve* curve);
-/* Old-style on purpose (the one unit that cannot take MT_Scene_GetRes(u16)): evtCustomEventReleaseRes matches only when the
+/* Old-style on purpose (the one unit that cannot take MT_Scene_GetRes(u16)): evtCustomEventReleaseReservedNpcSlots matches only when the
  * `(u16)resourceId` cast is evaluated once and shared by the lookup and by MT_Scene_DestroyRes; a u16 parameter narrows at each call (nd 4). */
 extern u32 FUN_003b5d10();
 // Helpers of the custom-event task updates. Declared unprototyped where the value is
@@ -189,8 +189,9 @@ typedef struct EvtCustomLinkChance
     u32 percent;
 } EvtCustomLinkChance;
 static const EvtCustomLinkChance sLinkChances[5] = { { 6, 30 }, { 7, 30 }, { 8, 30 }, { 10, 30 }, { 9, 0 } };
-/* Percent chance that a declined invitation still gets the link's extra line: none once the link is at its last rank or its event is
- * done, a fixed rate for the links of the table, 10 otherwise. */
+/* Percent chance that a declined invitation still gets the link's extra line: 0 when the link is broken (datIsSocialLinkBroken) or reversed / pending
+ * (datIsSocialLinkReversedOrPending: flag tests only), the table rate for the links of sLinkChances (link 9 is 0), 10 otherwise. There is no completed-event or
+ * final-rank condition in this helper. */
 static inline s32 evtCustomExtraLineChance(u32 comuId)
 {
     s32 i;
@@ -332,7 +333,7 @@ void* evtCustomEventUpdateHiruSasoiTask(KwlnTask* task)
             } else {
                 K_Assert("mt_evtCustomEvent.c", 0x1df);
             }
-            MT_Scene_SetResActiveById(work->resourceId, 1);
+            MT_Scene_SetResVisibleById(work->resourceId, 1);
             work->phase = 6;
         }
         break;
@@ -646,7 +647,7 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
       if ((u8)datGetPendingComuEventStep() != 0) {
         return KWLNTASK_STOP;
       }
-      if (datGetPendingComuEventSecondPlaceId(&work->itemIndex) == 0) {
+      if (datGetPendingComuEventSecondPlaceId(&work->secondPlaceId) == 0) {
         return KWLNTASK_STOP;
       }
     }
@@ -658,8 +659,8 @@ void* evtCustomEventUpdateBasho2SasoiTask(KwlnTask* task)
       bmd = H_Cdvd_CacheFindFile("event/sys/basho2sa.bmd", &fileSize);
       work->messageData = bmd;
       evtMessageWindowOpenType0(window, bmd);
-      if (work->itemIndex < 0x2a) {
-        name = comuGetEventPlaceName(work->itemIndex & 0xff);
+      if (work->secondPlaceId < 0x2a) {
+        name = comuGetEventPlaceName(work->secondPlaceId & 0xff);
         evtMessageWindowSetTextArg(window, 0, name);
       }
       work->phase = 2;
@@ -755,8 +756,8 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         } else {
             bucket = 3;
         }
-        work->roll = work->command->payload.h00399c40.amounts[bucket];
-        if (work->roll == 0) {
+        work->rolledAmount = work->command->payload.h00399c40.amounts[bucket];
+        if (work->rolledAmount == 0) {
             return KWLNTASK_STOP;
         }
         work->mode = work->command->payload.h00399c40.mode;
@@ -779,14 +780,14 @@ void* evtCustomEventUpdateParamUdTask(KwlnTask* task)
         case EVT_PARAMUD_STAT_ACADEMICS:
         case EVT_PARAMUD_STAT_CHARM:
         case EVT_PARAMUD_STAT_COURAGE:
-            work->amount = work->roll;
+            work->amount = work->rolledAmount;
             break;
         case EVT_PARAMUD_STAT_STRENGTH:
         case EVT_PARAMUD_STAT_MAGIC:
         case EVT_PARAMUD_STAT_ENDURANCE:
         case EVT_PARAMUD_STAT_AGILITY:
         case EVT_PARAMUD_STAT_LUCK:
-            work->amount = work->roll;
+            work->amount = work->rolledAmount;
             break;
         }
         if (work->mode == 0) {
@@ -987,12 +988,12 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
     case 0:
         if ((config[1] & 8) != 0)
         {
-            if (datGetSecondComuEvent(&work->itemId) == 0)
+            if (datGetSecondComuEvent(&work->scheduledLinkId) == 0)
             {
                 work->phase = 6;
                 break;
             }
-            if ((datIsSocialLinkReversedOrPending(work->itemId) == 0) && (datIsSocialLinkBroken(work->itemId) == 0))
+            if ((datIsSocialLinkReversedOrPending(work->scheduledLinkId) == 0) && (datIsSocialLinkBroken(work->scheduledLinkId) == 0))
             {
                 work->phase = 6;
                 break;
@@ -1000,9 +1001,9 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
         }
         else
         {
-            work->itemId = 0;
+            work->scheduledLinkId = 0;
         }
-        item = work->record->itemId;
+        item = work->record->actorResourceId;
         MT_Scene_ChangeResMotionById(item, 0, 3, 0, 0, 0, 1.0f);
         MT_Scene_SetModelIconById(item, 0x11);
         mtMiscPlayOrStopEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
@@ -1029,7 +1030,7 @@ void* evtCustomEventUpdateHolyHogoTask(KwlnTask* task)
         }
         break;
     case EVT_HOLY_HOGO_SHOW_TEXT:
-        evtMessageWindowRequest(window, work->itemId + 3, -1, -1);
+        evtMessageWindowRequest(window, work->scheduledLinkId + 3, -1, -1);
         work->phase = 5;
         break;
     case EVT_HOLY_HOGO_WAIT_TEXT:
@@ -1121,7 +1122,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       evtMessageWindowSetTextArg(window, 3, comuDataGetNextMeetingDayString(request->month, request->day));
       evtMessageWindowSetEventPlaceArg(window, 4, (u8)request->entry.prompts[0].placeId);
       if (datFindHeroPersonaForSocialLink((s16)work->socialLink, &personaId) == 1) {
-        evtMessageWindowSetTextArg(window, 5, datPersonaGetRow((u16)personaId));
+        evtMessageWindowSetTextArg(window, 5, datPersonaGetName((u16)personaId));
       }
       MT_Scene_SetModelIconById(work->resourceId, 0x11);
       mtMiscPlayOrStopEventAdx(0, 0x65, HSND_CHANNEL_EVENT_ADX);
@@ -1199,7 +1200,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     break;
   case EVT_HAN_DENWA_CHECK_CONFLICT:
-    if (datGetSecondComuEvent(&work->activeLink) != 0) {
+    if (datGetSecondComuEvent(&work->previouslyScheduledLink) != 0) {
       work->phase = 0x17;
     } else {
       work->phase = 0x1f;
@@ -1234,8 +1235,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   }
   case EVT_HAN_DENWA_LIST_PERSONAS:
     if (evtMessageWindowIsDone(window) == 1) {
-      work->skillIndex = 0;
-      work->skills = Comu_ListArcanaPersonas(work->socialLink, &work->skillCount);
+      work->personaIndex = 0;
+      work->personaIds = Comu_ListArcanaPersonas(work->socialLink, &work->personaCount);
       work->phase = 0x13;
     }
     break;
@@ -1251,8 +1252,8 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   case EVT_HAN_DENWA_CHECK_LIST_PERSONAS:
     if (evtMessageWindowIsDone(window) == 1) {
       if (evtMessageWindowGetResult(window) == 0) {
-        work->skillIndex = 0;
-        work->skills = Comu_ListArcanaPersonas(work->socialLink, &work->skillCount);
+        work->personaIndex = 0;
+        work->personaIds = Comu_ListArcanaPersonas(work->socialLink, &work->personaCount);
         work->phase = 0x13;
       } else {
         work->phase = 8;
@@ -1260,7 +1261,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     }
     break;
   case EVT_HAN_DENWA_SHOW_PERSONA:
-    if (work->skillIndex >= work->skillCount) {
+    if (work->personaIndex >= work->personaCount) {
       work->phase = 0x15;
     } else {
       u16 skills[8];
@@ -1268,9 +1269,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       s32 i;
       u32 persona;
 
-      persona = work->skills[work->skillIndex];
+      persona = work->personaIds[work->personaIndex];
       nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
-      nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
+      nmMesWindowSetCurrentString(1, datPersonaGetName((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
       }
@@ -1285,11 +1286,11 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     break;
   case EVT_HAN_DENWA_WAIT_PERSONA:
     if (!nmMesWindowCurrentOpenState()) {
-      nmMesWindowReleaseCurrent();
-      work->skillIndex = work->skillIndex + 1;
+      nmMesWindowCloseCurrentAndReleaseRowText();
+      work->personaIndex = work->personaIndex + 1;
       work->phase = 0x13;
     }
-    nmMesWindowUpdateCurrentAndRelease();
+    nmMesWindowUpdateCurrentWithFrameClose();
     break;
   case EVT_HAN_DENWA_END_PERSONAS: {
     const char* text;
@@ -1318,9 +1319,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       work->choice = evtMessageWindowGetResult(window);
       switch (work->choice) {
       case 0:
-        datStampSocialLinkCancellationDate(work->activeLink);
+        datStampSocialLinkCancellationDate(work->previouslyScheduledLink);
         datCancelSecondComuEvent();
-        datSubtractSocialLinkDaysToReverse(work->activeLink, Comu_GetCancelledPlanPenaltyDays());
+        datSubtractSocialLinkDaysToReverse(work->previouslyScheduledLink, Comu_GetCancelledPlanPenaltyDays());
         work->phase = 0x1f;
         break;
       case 2:
@@ -1337,7 +1338,7 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     s8 arcana;
     s8 level;
 
-    link = work->activeLink;
+    link = work->previouslyScheduledLink;
     evtMessageWindowSetTextArg(window, 0, comuGetLinkTitle(link));
     arcana = datGetSocialLinkArcana((s16)link);
     evtMessageWindowSetTextArg(window, 1, datCalcGetArcanaName((u8)arcana));
@@ -1349,13 +1350,13 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
   }
   case EVT_HAN_DENWA_LIST_ORIGINAL_PERSONAS:
     if (evtMessageWindowIsDone(window) == 1) {
-      work->skillIndex = 0;
-      work->skills = Comu_ListArcanaPersonas(work->activeLink, &work->skillCount);
+      work->personaIndex = 0;
+      work->personaIds = Comu_ListArcanaPersonas(work->previouslyScheduledLink, &work->personaCount);
       work->phase = 0x1a;
     }
     break;
   case EVT_HAN_DENWA_SHOW_ORIGINAL_PERSONA:
-    if (work->skillIndex >= work->skillCount) {
+    if (work->personaIndex >= work->personaCount) {
       work->phase = 0x1d;
     } else {
       u16 skills[8];
@@ -1363,9 +1364,9 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
       s32 i;
       u32 persona;
 
-      persona = work->skills[work->skillIndex];
+      persona = work->personaIds[work->personaIndex];
       nmMesWindowSetCurrentValue(0, gPersonaTable[persona].baseLevel, ITF_MES_VAR_NUMBER);
-      nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
+      nmMesWindowSetCurrentString(1, datPersonaGetName((u16)persona));
       for (i = 0; i < 3; i++) {
         nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
       }
@@ -1380,16 +1381,16 @@ void* evtCustomEventUpdateHanDenwaTask(KwlnTask* task)
     break;
   case EVT_HAN_DENWA_WAIT_ORIGINAL_PERSONA:
     if (!nmMesWindowCurrentOpenState()) {
-      nmMesWindowReleaseCurrent();
-      work->skillIndex = work->skillIndex + 1;
+      nmMesWindowCloseCurrentAndReleaseRowText();
+      work->personaIndex = work->personaIndex + 1;
       work->phase = 0x1a;
     }
-    nmMesWindowUpdateCurrentAndRelease();
+    nmMesWindowUpdateCurrentWithFrameClose();
     break;
   case EVT_HAN_DENWA_END_ORIGINAL_PERSONAS: {
     const char* text;
 
-    if (datGetSocialLinkLevel(work->activeLink) == SOCIAL_LINK_MAX_LEVEL) {
+    if (datGetSocialLinkLevel(work->previouslyScheduledLink) == SOCIAL_LINK_MAX_LEVEL) {
       text = sPersonaVoiceFinished;
     } else {
       text = sPersonaVoiceMore;
@@ -1544,7 +1545,7 @@ void* evtCustomEventUpdateUwakiHakkakuTask(KwlnTask* task)
             } else {
                 K_Assert("mt_evtCustomEvent.c", 0x991);
             }
-            MT_Scene_SetResActiveById(work->npc, 1);
+            MT_Scene_SetResVisibleById(work->npc, 1);
             work->phase = 4;
         }
         break;
@@ -1638,10 +1639,11 @@ void evtCustomEventDestroyUwakiHakkakuTask(KwlnTask* task)
     evtMessageWindowClose(&work->window);
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x6c);
 }
-/* Update callback of "CustomEvent MorauPresent" (receiving a present): of the five gift candidates of the page it
- * prefers one the hero does not own yet (random among the owned ones when none), loads moraupre.pak / .bmd, shows the
- * item name and the line, then adds the item to the hero's inventory (datGiveHeroItem); with no candidate it jumps to
- * the command's frame. */
+/* Update callback of "CustomEvent MorauPresent" (receiving a present). The task is created with only the event and the command filled in (calloc'ed
+ * work, phase 0) and the first update sets phase 5 and branches past the selection (SLUS 39c150-58). The gift scan below (phase 1: of the five gift
+ * candidates of the page it prefers one the hero does not own yet, random among the owned ones when none; loads moraupre.pak / .bmd, shows the item name
+ * and the line, then adds the item with datGiveHeroItem; with no candidate it jumps to the command's frame) has no normal transition into it from
+ * phase 0; it is kept as alternate code, and an external phase write is not ruled out. */
 // FUN_0039C0F0
 void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
 {
@@ -1688,7 +1690,7 @@ void* evtCustomEventUpdateMorauPresentTask(KwlnTask* task)
 
             if (candidateCount == 0) {
                 work->phase = 5;
-                evtWorkSetJumpFrame(event, (s16)work->command->payload.custom.resourceId);
+                evtWorkSetJumpFrame(event, (s16)work->command->payload.h003687b0.jumpNotAccepted);
                 break;
             }
             choice = mtMiscRandomRange(candidateCount);
@@ -2048,8 +2050,9 @@ void evtCustomEventDestroyHidukeMessageTask(KwlnTask* task)
     evtMessageWindowClose(&work->window);
     evtFreePooled(work, EVT_POOL_CUSTOM_EVENT, 0x38);
 }
-/* Update callback of "CustomEvent Card Effect": takes the active Social Link id (datGetActiveSocialLink, asserts it
- * is valid) and starts the Card Effect task (evtCardEffectCreateTask) for it, then waits for that task. */
+/* Update callback of "CustomEvent Card Effect": the configured card type is kept for kind 0, only kinds 1..3 substitute the active Social Link id
+ * (datGetActiveSocialLink). An invalid link asserts and stops in play mode (config[1] bit 3) and falls back to type 0 otherwise. Starts the Card Effect
+ * task (evtCardEffectCreateTask) and waits for it. */
 // FUN_0039D010
 void* evtCustomEventUpdateCardEffectTask(KwlnTask* task)
 {
@@ -2243,15 +2246,15 @@ void* evtCustomEventUpdateGameOverTask(KwlnTask* task)
     if (H_Cdvd_IsFileLoaded(work->archive) == 1) {
       bmd = H_Cdvd_CacheFindFile("event/sys/gameover.bmd", &fileSize);
       evtMessageWindowOpenType0(window, bmd);
-      work->stream = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
+      work->textureRequest = hsfdAsyncRequest(HSFD_ASYNC_TEXTURE, "event/sys/gameover.tmx", 0, 0, 0, 0, 0, 0, 0, 0, "mt_evtCustomEvent.c", 0xe90);
       work->phase = 2;
     }
     break;
   case EVT_GAME_OVER_TAKE_TEXTURE:
-    texture = hsfdAsyncTakeResult(work->stream, &loadState, 0);
+    texture = hsfdAsyncTakeResult(work->textureRequest, &loadState, 0);
     if (loadState == 1) {
       work->texture = texture;
-      work->stream = NULL;
+      work->textureRequest = NULL;
       work->fade = 0;
       work->phase = 3;
     }
@@ -2345,16 +2348,16 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
   case 0:
     if ((config[1] & 8) != 0) {
       characterId = FUN_0016dd40();
-      work->characterId = characterId;
+      work->socialLinkId = characterId;
       if (datIsSocialLinkIdValid(characterId) == 0) {
         K_Assert("mt_evtCustomEvent.c",0xf23);
       }
-      if (datFindHeroPersonaForSocialLink((s16)work->characterId,&work->row) == 0) {
+      if (datFindHeroPersonaForSocialLink((s16)work->socialLinkId,&work->row) == 0) {
         return KWLNTASK_STOP;
       }
     }
     else {
-      work->characterId = 0;
+      work->socialLinkId = 0;
       work->row = 1;
     }
     textHandle = H_Cdvd_Request("event/sys/haveperu.pak",1);
@@ -2369,10 +2372,10 @@ void* evtCustomEventUpdateHavePeruTask(KwlnTask* task)
     }
     break;
   case EVT_LINK_MESSAGE_SHOW:
-    arcana = datGetSocialLinkArcana((s16)work->characterId);
+    arcana = datGetSocialLinkArcana((s16)work->socialLinkId);
     arcanaName = datCalcGetArcanaName((u8)arcana);
     evtMessageWindowSetTextArg(window, 0, arcanaName);
-    personaName = datPersonaGetRow((u16)work->row);
+    personaName = datPersonaGetName((u16)work->row);
     evtMessageWindowSetTextArg(window, 1, personaName);
     evtMessageWindowRequest(window,0,-1,-1);
     work->phase = 3;
@@ -2426,7 +2429,7 @@ void* evtCustomEventUpdateLvupMesHavePeruTask(KwlnTask* task)
       datSetSocialLinkRankReadyFlag(SOCIAL_LINK_YUKARI,2,1);
     }
     characterId = FUN_0016dd40();
-    work->characterId = characterId;
+    work->socialLinkId = characterId;
     if (datHasPendingSocialLinkRankUp(characterId) == 0) {
       return KWLNTASK_STOP;
     }
@@ -2527,7 +2530,7 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
             u8 level = gPersonaTable[persona].baseLevel;
             nmMesWindowSetCurrentValue(0, level, ITF_MES_VAR_NUMBER);
         }
-        nmMesWindowSetCurrentString(1, datPersonaGetRow((u16)persona));
+        nmMesWindowSetCurrentString(1, datPersonaGetName((u16)persona));
         for (i = 0; i < 3; i++) {
             nmMesWindowSetCurrentString(i + 2, comuDataGetBlankText());
         }
@@ -2542,11 +2545,11 @@ void* evtCustomEventUpdatePerukoeTask(KwlnTask* task)
     }
     case EVT_PERUKOE_WAIT_PERSONA:
         if (!nmMesWindowCurrentOpenState()) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->index++;
             work->phase = 2;
         }
-        nmMesWindowUpdateCurrentAndRelease();
+        nmMesWindowUpdateCurrentWithFrameClose();
         break;
     case EVT_PERUKOE_SHOW_END: {
         const char* text;
@@ -2604,7 +2607,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         work->event = event;
         work->command = child;
         work->resourceId = 0;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent HiruSasoi", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateHiruSasoiTask, evtCustomEventDestroyHiruSasoiTask, work);
         break;
     }
@@ -2612,7 +2615,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWork9BE0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Basho2Sasoi", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateBasho2SasoiTask, evtCustomEventDestroyBasho2SasoiTask, work);
         break;
     }
@@ -2620,7 +2623,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA560), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent ParamUD", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateParamUdTask, evtCustomEventDestroyParamUdTask, work);
         break;
     }
@@ -2628,7 +2631,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkA840), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent HolyHogo", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateHolyHogoTask, evtCustomEventDestroyHolyHogoTask, work);
         break;
     }
@@ -2638,7 +2641,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomWorkB830* work;
 
         id = child->payload.custom.resourceId;
-        parent = event->slots.parentWindow;
+        parent = event->slots.viewerTask;
         work = RwMalloc(sizeof(EvtCustomWorkB830), rwMEMHINTDUR_GLOBAL);
         memset(work, 0, sizeof(EvtCustomWorkB830));
         work->resourceId = id;
@@ -2650,7 +2653,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC090), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent UwakiHakkaku", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateUwakiHakkakuTask, evtCustomEventDestroyUwakiHakkakuTask, work);
         break;
     }
@@ -2658,7 +2661,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkC3E0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Morau Present", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateMorauPresentTask, evtCustomEventDestroyMorauPresentTask, work);
         break;
     }
@@ -2666,7 +2669,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCD60), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Ageru Present", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateAgeruPresentTask, evtCustomEventDestroyAgeruPresentTask, work);
         break;
     }
@@ -2674,7 +2677,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkCFB0), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Hiduke Message", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateHidukeMessageTask, evtCustomEventDestroyHidukeMessageTask, work);
         break;
     }
@@ -2682,7 +2685,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomSetupTaskWork), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Card Effect", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateCardEffectTask, evtCustomEventDestroyCardEffectTask, work);
         break;
     }
@@ -2690,7 +2693,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomMovieTaskWork), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent GameOver", KWLN_PRIO_ETC_DRAW_PLUS_1, evtCustomEventUpdateGameOverTask, evtCustomEventDestroyGameOverTask, work);
         break;
     }
@@ -2698,7 +2701,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDB00), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent HavePeru", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateHavePeruTask, evtCustomEventDestroyHavePeruTask, work);
         break;
     }
@@ -2706,7 +2709,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkDD30), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "LvupMes HavePeru", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdateLvupMesHavePeruTask, evtCustomEventDestroyLvupMesHavePeruTask, work);
         break;
     }
@@ -2714,7 +2717,7 @@ u32 evtCustomEventStart(EvtEventWork* event, EvtChildNode* child)
         EvtCustomTaskContext* work = evtAllocPooled(sizeof(EvtCustomWorkE130), EVT_POOL_CUSTOM_EVENT);
         work->event = event;
         work->command = child;
-        event->slots.customEventTask = kwlnTaskCreate(event->slots.parentWindow,
+        event->slots.customEventTask = kwlnTaskCreate(event->slots.viewerTask,
             "CustomEvent Perukoe", KWLN_PRIO_EVENT_VIEWER_PLUS_1, evtCustomEventUpdatePerukoeTask, evtCustomEventDestroyPerukoeTask, work);
         break;
     }
@@ -2909,8 +2912,10 @@ void evtCustomEventLoadPackModelList(EvtEventWork *work)
   return;
 }
 #pragma pop
+/* Destroys the pack-model NPC resources reserved for the custom event: the type-3 resource ids 0x38e + i for i < 8 (0xf8e..0xf95 inclusive, created through
+ * evtCustomEventResId by mt_evtLoadSave.c), only the ones that exist. Not a general cleanup. */
 // FUN_0039EB90
-void evtCustomEventReleaseRes(void)
+void evtCustomEventReleaseReservedNpcSlots(void)
 {
     int resourceIndex;
     u32 resourceId;

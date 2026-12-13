@@ -87,7 +87,7 @@ typedef struct FldUnit
     s16 zGrid;                   // 0x196
     FldUnitSavedState savedState; // 0x198
     u8 pad_019d;                  // 0x19d. Not cleared with savedState
-    u16 wpnAnimId[5];            // 0x19e. Animation id of each attached weapon model
+    u16 savedWpnEffectLayer[5];            // 0x19e. Animation id of each attached weapon model
     u16 charId;                  // 0x1a8
     u16 heldItemId;              // 0x1aa. Item the unit picked up last
     u16 heldItemFlags;           // 0x1ac. Flags copied from the last opened treasure box (collision work +7)
@@ -132,7 +132,7 @@ typedef struct FldUnitStatusWork
     FldUnit* unit;    // 0x04
     s32 effectShown;  // 0x08
     s32 effect;       // 0x0c. EPL slot index
-    u32 lastDamage;   // 0x10. Collision controller distance at the last damage tick
+    u32 poisonDistanceBaseline;   // 0x10. Reading of the collision controller's requested-distance counter (K_FldFrame_CtlGetRequestedDistTotal) when the effect started or at the previous damage tick; the next tick needs the counter to exceed it by more than 0x960. Not a damage amount
 } FldUnitStatusWork;
 
 

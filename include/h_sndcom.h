@@ -11,6 +11,7 @@ void H_SndCom_StopCue(s16 bankSlot, s16 cueSlot);
 typedef struct HSfdImage HSfdImage;
 HSfdImage* tmxImageReadCallback(void* stream);
 
-void* tmxImageWriteCallback(void* stream, void* output);
+/* Stub write callback of the TMX image format: performs the stream open of the reader's mode as a side effect and returns the first argument; not a pure no-op, and nothing is written. */
+void* tmxImageWriteCallbackStub(void* stream, void* output);
 
 #endif

@@ -17,7 +17,7 @@ typedef struct RwRaster RwRaster;
 typedef struct BpResWork
 {
     u32 requestFlags;       // 0x00
-    u32 destroyFlags;       // 0x04
+    u32 readyFlags;       // 0x04. BP_RES_READY_*: resources whose creation finished (the getters require them) and that cleanup may release; distinct from requestFlags
     HCdvd* bpAllCdvd;       // 0x08
     u32 pad_000c;             // 0x0c
     void* textures[7];      // 0x10

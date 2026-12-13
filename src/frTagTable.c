@@ -42,7 +42,7 @@ extern const char* sItfMesClubNames[];
 #endif
 
 /* Region 0x390000-0x3CFFFF recovered prototypes */
-void MT_Scene_SetResMotionSlot(u32 resId, s16 slot, s16 animId, s16 motion, s16 loop);
+void MT_Scene_SetNpcMotionSequence(u32 resId, s16 animId, s16 blendFrames, s16 nextAnimId, s16 nextBlendFrames);
 s16 datGetActiveSocialLink(void);
 void datSetSocialLinkReversedFlag(s32 socialLink, s32 enabled);
 void datAddSocialLinkExp(s16 socialLink, s32 value);
@@ -64,9 +64,9 @@ FrFontRasterRef * frFontGetGlyphRaster(FrFontGlyphData *glyph,u32 glyphIndex);
 void frFontInitLine(FrFontLineLayout *line);
 FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 effect);
 int frFontKerningOffset(FrFontGlyphData *glyph);
-void frFontSetListMode(FrFontLineLayout* line, u8 revealSpeed);
+void frFontSetListRevealSpeed(FrFontLineLayout* line, u8 revealSpeed);
 void frFontSetListRevealThreshold(FrFontLineLayout* line, u16 nodeId);
-void frFontEnableList(FrFontLineLayout *node);
+void frFontFastForwardList(FrFontLineLayout *node);
 void frFontSetListSlot(FrFontLineLayout* line, u8 slot);
 int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 step, u8 speed);
 s32 frFontDrawList(FrFontLineLayout* list);
@@ -317,7 +317,8 @@ u32 itfMesCmdInsertWeekday(u32 arg, ItfMesCmdCtx* ctx)
 #pragma opt_lifetimes on
 /* measured: opt_common_subs off reloads the cursor per argument (92 edits without). */
 #pragma opt_common_subs off
-/* Message tag handler: start the motion slot of the scene resource named by the tag (MT_Scene_SetResMotionSlot). */
+/* Message tag handler: start an animation (and optionally queue a following one) on the scene NPC resource named by the tag: five decoded fields,
+ * resource id, animId, blendFrames, nextAnimId, nextBlendFrames (MT_Scene_SetNpcMotionSequence; the NPC slot is always 0). */
 // FUN_003AEA50
 u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -380,7 +381,7 @@ u32 itfMesCmdSetResourceMotion(u32 arg, ItfMesCmdCtx* ctx)
     }
     fifth = high << 8 | low;
 
-    MT_Scene_SetResMotionSlot((u16)first, (s16)second, (s16)third,
+    MT_Scene_SetNpcMotionSequence((u16)first, (s16)second, (s16)third,
                               (s16)fourth, (s16)fifth);
     return 0;
 }
@@ -435,8 +436,10 @@ u32 itfMesCmdInsertLinkTitle(u32 arg, ItfMesCmdCtx* ctx)
     frFontLayoutText((const char*)name, ctx);
     return 0;
 }
+/* Message tag 0x3f: sets the reveal preset of the CURRENT text context (speed 0x14, threshold step 0x20), not a global default: a new line otherwise
+ * starts at speed 255. */
 // FUN_003AEE00
-u32 itfMesCmdSetDefaultRevealSpeed(u32 arg, ItfMesCmdCtx* ctx)
+u32 itfMesCmdSetRevealPreset(u32 arg, ItfMesCmdCtx* ctx)
 {
     ctx->revealSpeed = 0x14;
     ctx->revealThreshold = 0x20;

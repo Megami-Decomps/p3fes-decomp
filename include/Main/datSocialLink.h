@@ -5,7 +5,8 @@
 #include "rw/std/stddef.h"
 #include "GameIds/socialLinkIds.h"
 
-/* The highest rank of a social link (datGetSocialLinkLevel returns 1..10; rank 10 is the maximum the camp link row, the rank 10 comu events and the shop checks test). */
+/* The highest rank of a social link. datGetSocialLinkLevel returns the stored rank unclamped: 0 for a link that was never started (datInitSocialLink
+ * zeroes the block; a started link begins at 1), otherwise 1..10; rank 10 is the maximum the camp link row, the rank 10 comu events and the shop checks test. */
 #define SOCIAL_LINK_MAX_LEVEL 10
 
 void datSubtractSocialLinkDaysToReverse(s32 socialLink, s32 amount);
@@ -41,7 +42,7 @@ typedef struct DatSocialLinkBlock
     u32 socialLinkExp[SOCIAL_LINK_COUNT];         // 0x020. Current experience towards the next rank
     s8 progress[SOCIAL_LINK_COUNT];               // 0x098. Clamped to 0..9
     s16 lastMetDay[SOCIAL_LINK_COUNT];            // 0x0b6. Day count since Apr 5 when last met, 0 if never
-    s16 daysToReverse[SOCIAL_LINK_COUNT];         // 0x0f2. Days until the link reverses: 60 (romance links) / 90 / 1000 (never); -1 each morning, -15 for another romance link; flag 0x900 when it reaches 0
+    s16 daysToReverse[SOCIAL_LINK_COUNT];         // 0x0f2. Reverse countdown in days: 60 (romance links) / 90 / 1000 (never counts down); -1 each morning, -15 for another romance link. datSubtractSocialLinkDaysToReverse lowers it only for ranks 1..9, holds it at 1 while the link is the pending second comu event and clamps it at 0; reaching 0 does not write a flag by itself: the reversal is handled separately and sets the per-link flag FLG_COMU_REVERSED_BASE (2304) + link
     s16 dates[SOCIAL_LINK_COUNT];                 // 0x12e
     u16 counters[SOCIAL_LINK_COUNT];              // 0x16a. Capped at 0x20
     u16 status[SOCIAL_LINK_COUNT];                // 0x1a6

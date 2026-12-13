@@ -104,7 +104,7 @@ struct HCdvdStreamSlot
     u8 unused0028[0x08]; /* part of a whole-struct copy; no code reads it */
     u32 unused0030;                   // 0x30
     u32 unused0034;                   // 0x34
-    u32 operation;               // 0x38
+    u32 operation;               // 0x38. Written per callback: the cached open stores 2 and a successful HDD read stores 3; the HDD open does not write it and close tests it as 1, so it is not a reliable discriminator of the data view
     u32 active;                  // 0x3c
     u8 unused0040[0x10]; /* part of a whole-struct copy; no code reads it */
     HCdvdStreamContext* context; // 0x50
@@ -415,7 +415,7 @@ void H_Cdvd_Read(void)
         case HCDVD_READ_IN_PROGRESS:
             cdvd->request.readPollCount++;
             readResult = func_0053db90(cdvd->request.adxf);
-            if (readResult == HCDVD_READ_FINALIZING)
+            if (readResult == HCDVD_ADXF_POLL_FINISH)
         {
             cdvd->request.readState = HCDVD_READ_FINALIZING;
             if (cdvd->request.fileMode != HCDVD_FILENORMAL)
@@ -425,7 +425,7 @@ void H_Cdvd_Read(void)
         }
             else
         {
-            if (readResult != HCDVD_READ_COMPLETE)
+            if (readResult != HCDVD_ADXF_POLL_REQUEUE)
             {
                 break;
             }
@@ -486,7 +486,7 @@ void H_Cdvd_Read(void)
             for (i = 0; i < HCDVD_CACHE_MAX; i++)
             {
                 if (sCdvdCache[i].isValid &&
-                    sCdvdCache[i].requestData == &cdvd->request)
+                    sCdvdCache[i].ownerKey == &cdvd->request)
                 {
                     sCdvdCache[i].isValid = false;
                 }
@@ -600,7 +600,7 @@ u32 H_Cdvd_Destroy(HCdvd* cdvd)
     for (i = 0; i < HCDVD_CACHE_MAX; i++)
     {
         if (sCdvdCache[i].isValid &&
-            sCdvdCache[i].requestData == &cdvd->request)
+            sCdvdCache[i].ownerKey == &cdvd->request)
         {
             sCdvdCache[i].isValid = false;
         }
@@ -950,8 +950,8 @@ static u32 H_Cdvd_StreamComplete(HCdvdStreamSlot* slot)
 
 
 /* Seek callback (RtFile setPosition) of the 'pak:' file system for the modes 1 / 2 / 3 (RTFILE_POS_BEGIN / CURRENT /
- * END): moves the cached file's offset (mode 1: offset + amount, mode 2: offset + amount limited to the file size,
- * mode 3: file size + amount, or size - 1 past the end), clamps to the file size and returns the new position; other
+ * END): moves the cached file's offset (mode 1: offset + amount, limited to the file size; mode 2: offset + min(amount, file size), with no clamp
+ * of the sum, so the offset can pass the end; mode 3: file size + amount, or size - 1 past the end) and returns the new position; other
  * modes report 1. */
 // FUN_001018C0
 void H_Cdvd_StreamSeek(void* resultData, void* slotData, u32 amount, s32 mode)
@@ -1175,7 +1175,7 @@ void H_Cdvd_ParseArchive(HCdvdRequest* request)
     {
         u32 readByteSize = request->readByteSize;
         H_Cdvd_CacheAddEntry(request, request->fileMemory, readByteSize, request->path);
-        request->archiveFileCount = 1;
+        request->cacheCandidateCount = 1;
         return;
     }
 
@@ -1204,7 +1204,7 @@ void H_Cdvd_ParseArchive(HCdvdRequest* request)
             }
         }
     }
-    request->archiveFileCount = 0;
+    request->cacheCandidateCount = 0;
     offset = 0;
     while (true)
     {
@@ -1215,7 +1215,7 @@ void H_Cdvd_ParseArchive(HCdvdRequest* request)
         {
             return;
         }
-        request->archiveFileCount++;
+        request->cacheCandidateCount++;
         {
             u32 fieldOffset = offset + sizeOffset;
             data = request->fileMemory;
@@ -1267,7 +1267,7 @@ void H_Cdvd_CacheAddEntry(HCdvdRequest* requestData, void* fileMemory, u32 fileS
         if (!sCdvdCache[i].isValid)
         {
             sCdvdCache[i].isValid = true;
-            sCdvdCache[i].requestData = requestData;
+            sCdvdCache[i].ownerKey = requestData;
             sCdvdCache[i].fileMemory = fileMemory;
             sCdvdCache[i].fileSize = fileSize;
             sCdvdCache[i].fileOffset = 0;
@@ -1463,7 +1463,7 @@ void H_Cdvd_CacheAdd(void* requestData, void* fileMemory, u32 fileSize, const ch
         if (!sCdvdCache[i].isValid)
         {
             sCdvdCache[i].isValid = true;
-            sCdvdCache[i].requestData = requestData;
+            sCdvdCache[i].ownerKey = requestData;
             sCdvdCache[i].fileMemory = fileMemory;
             sCdvdCache[i].fileSize = fileSize;
             sCdvdCache[i].fileOffset = 0;
@@ -1548,7 +1548,7 @@ void H_Cdvd_CacheRemove(void* requestData)
     {
         curr = &cache[i];
 
-        if (curr->isValid && curr->requestData == requestData)
+        if (curr->isValid && curr->ownerKey == requestData)
         {
             curr->isValid = false;
         }
@@ -1565,7 +1565,8 @@ void H_Cdvd_HddFileIsEofStub(void)
 
 
 /* Open callback of the 'hdd:' file system: maps the open flags to PS2 flags, opens 'pfs0:' + the path and stores the
- * descriptor and file size; returns 1, 2 (no path) or 3 (open failed). */
+ * descriptor and file size; returns 1, 2 (no path) or 3 (open failed). The path is logged and `path + 4` appended to 'pfs0:' before the
+ * NULL check, so a NULL path is not handled safely. */
 // FUN_00102900
 s32 H_Cdvd_HddFileOpen(void* unused, void* slot, const char* path, u32 flags)
 {

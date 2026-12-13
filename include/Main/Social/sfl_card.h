@@ -9,7 +9,7 @@
 typedef struct SflCardNode
 {
     u32 flags;                          // 0x0000
-    SflResultEntryHeader header;        // 0x0004. header.type: 0=persona, 1=blank, 2=root
+    SflResultEntryHeader header;        // 0x0004. header.type: 0=persona, 1=suit (Minor Arcana), 2=blank; stack membership is a node flag (SFL_NODE_STACK_*), not a card type
     u32 index;                          // 0x0010
     u32 slotIndex;                      // 0x0014
     SflResultPanel panel;               // 0x0018
@@ -58,10 +58,10 @@ typedef struct SflCardWork
     u8 pad_0x12644[0x18];               // 0x12644
     SflCardNode *head;                  // 0x1265c
     SflCardNode *tail;                  // 0x12660
-    SflCardNode *rootNodes[6];          // 0x12664
+    SflCardNode *stackNodes[6];         // 0x12664. Newly formed stack nodes only (appended when a stack is made, removed by sflCardQueueOpenStack, expanded in reverse order by the skip); ordinary suit creation increments nodeCount instead
     u32 nodeCount;                      // 0x1267c
     s32 frameCounter;                   // 0x12680. Bumped every update
-    s32 rootCount;                      // 0x12684
+    s32 stackCount;                     // 0x12684. Entries of stackNodes (signed); not the top-level cardinality, which sflCardCountRootNodes counts over all non-children
     SflCardAction actions[8];           // 0x12688
     u32 actionCount;                    // 0x127a8
     u32 selectedIndex;                  // 0x127ac
@@ -73,7 +73,7 @@ typedef struct SflCardWork
     GcPoseController globalRotPose;     // 0x12800
     u32 state;                          // 0x12870
     u32 subState;                       // 0x12874
-    u32 cursorIndex;                    // 0x12878
+    u32 skipStep;                       // 0x12878. Step of the SFL_CARD_STATE_SKIP sequence: 0 six-frame fade down and shuffle, 1 five-frame delay, 2 six-frame fade up; not shuffleStep and not a selected slot
     s32 timer;                          // 0x1287c
     s32 fadeAlpha;                      // 0x12880. Screen fade alpha, 0..256
     u32 shuffleTargetIndex;             // 0x12884
@@ -97,7 +97,7 @@ u32 sflCardIsLoadPending(void);
 void sflCardBeginRender(void);
 SflCardNode *sflCardGetCurrentNode(void);
 void sflCardEndRender(void);
-void sflCardSetNodePos(u32 index, RwV3d *outPos);
+void sflCardGetRootPosition(u32 index, RwV3d *outPos); /* position of the root (non stack child) node with this index; a standalone card counts as a root */
 void sflCardShutdown(void);
 u32 sflCardIsLevelLocked(const SflCardNode *node);
 u32 sflCardIsCursed(const SflCardNode *node);

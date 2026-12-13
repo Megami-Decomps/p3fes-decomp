@@ -20,8 +20,9 @@ struct FrFontRasterEntry {
   u8 pixels[0x200];          /* 0x1c */
 };
 
-/* Raster cache of a font slot: the constructor allocates a 0x18-byte header followed
- * by 0x21C-byte entries. Two lists: entries in use and entries free for reuse. */
+/* The raster cache: ONE shared singleton for the font manager (frFontRaster.c allocates it once; the manager's slots all consult it), not one per
+ * font slot: a 0x18-byte header followed by 0x21C-byte entries. Entries are searched globally by key and palette; two lists: entries in use and
+ * entries free for reuse. */
 typedef struct FrFontRasterCache
 {
   s32 count;                        /* 0x00 */
@@ -34,7 +35,7 @@ typedef struct FrFontRasterCache
 
 /* Reference record linking a glyph node to its cached raster entry. */
 typedef struct FrFontRasterRef {
-  u16 character;             /* 0x00 */
+  u16 glyphIndex;             /* 0x00. Font glyph index the character maps to (a space maps to 0x1f7 before the bounds fallback), also the cache key: not the original character code */
   u8 pad_02[2];               /* 0x02 */
   u16 refCount;              /* 0x04 */
   u8 pad_06[2];               /* 0x06 */
@@ -75,8 +76,8 @@ typedef struct FrFontGlyphLayout {
  * history (FrFontNode/FrFontGlyph, and itfMesManager's ItfMesFontLine mirror, now retired); this is the one the font manager uses.
  *
  * The two links are both walked forward in retail, from different ends:
- *   0x24 - from a line back towards the head of its list.  frFontSetListMode (mode) and
- *          frFontEnableList (enabled/mode) start at the newest line and each step is a retail
+ *   0x24 - from a line back towards the head of its list.  frFontSetListRevealSpeed (revealSpeed) and
+ *          frFontFastForwardList (skipWaits / revealSpeed) start at the newest line and each step is a retail
  *          `lw 0x24`; frFontListRelease (0x003b0114) frees the chain the same way.
  *   0x28 - from the list anchor `line` (0x2c) towards the newest line.  The layout walkers
  *          frFontCountRuns/1b00/1bc0/1c40/1c90 all do `lw 0x2c` then step `lw 0x28`.
@@ -85,13 +86,13 @@ typedef struct FrFontGlyphLayout {
 typedef struct FrFontLineLayout {
   u16 revealThreshold;                      /* 0x00 */
   u8 revealSpeed;                 /* 0x02 reveal speed: a glyph fades in by (speed << 5) / (advance + spacing) alpha per frame, 255 = at once
-                                     (frFontStepNodeIntensity; frFontSetListMode stores it) */
+                                     (frFontStepNodeIntensity; frFontSetListRevealSpeed stores it) */
   s8 spacing;                     /* 0x03 per-glyph spacing (FrFontNode called it line_height) */
   s32 x;                          /* 0x04 */
   s32 y;                          /* 0x08 */
   s32 width;                      /* 0x0c */
-  u16 glyphWidth;                 /* 0x10 width of the glyph that opened the line */
-  s16 glyphHeight;                /* 0x12 height of the glyph that opened the line (read with lh by itfMesManager) */
+  u16 glyphWidth;                 /* 0x10 width of the LAST glyph appended to the line (taken from the final node after the append loop; unchanged when nothing is appended) */
+  s16 glyphHeight;                /* 0x12 height of the same last glyph appended (read with lh by itfMesManager for the line layout) */
   union {
     f32 depth;                    /* 0x14 float view: frFontSetListDepth stores the depth here (retail `swc1`);
                                      frFontDrawListEx hands it to frFontRasterDrawGlyph, which subtracts it from the near screen z. */
@@ -108,7 +109,7 @@ typedef struct FrFontLineLayout {
   s32 commandPending;             /* 0x34 pending text command */
   s32 commandChanged;             /* 0x38 a pending command was overridden */
   s32 waitFrames;               /* 0x3c value supplied by the text command */
-  s32 enabled;                    /* 0x40 */
+  s32 skipWaits;                    /* 0x40 set once by frFontFastForwardList: the wait tests of this line are bypassed (drawing and other pending commands are not) */
 } FrFontLineLayout;
 
 /* Header of a loaded font binary (.fnt / resource container). */

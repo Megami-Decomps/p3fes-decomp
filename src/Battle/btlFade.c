@@ -98,7 +98,7 @@ void* btlFadeUpdate(KwlnTask* task)
         btlScreenFadeDrawQuad(scale, &fadeColor, 0x48, 0x31801, rwFILTERLINEAR);
         break;
     case 3:
-        if (H_Fade_IsFadeOutDone() != 0)
+        if (H_Fade_IsIdleOrHolding() != 0)
         {
             H_Fade_FadeIn();
             sBtlFadeWork.state = 0;
@@ -163,7 +163,7 @@ s32 btlFadeIsActive(void)
 }
 
 // FUN_002ff330
-u32 btlFadeSuppressesFormationUpdates(void)
+u32 btlFadeBlocksMenuAndHpGauges(void)
 {
     return 0;
 }

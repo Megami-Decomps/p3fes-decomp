@@ -40,12 +40,14 @@ void evtMessageWindowUpdate(EvtMessageWindow* window);
 struct Model;
 struct ResrcModelChar;
 
-// 16 bytes. Animation speed and enable state of one scene character, saved by evtMessageSaveSceneModelStates for the message box.
+// 16 bytes. Animation speed and pause state of one scene character, saved by evtMessageSaveSceneModelStates for the message box. `wasPaused` is the result of
+// MT_Scene_IsResPaused, which returns the resource's pause bit (+0x28 bit 8, set by mt_scene.c to pause).
+// mt_evtCardEffect.c clears the pause again only for a saved zero and restores the speed.
 typedef struct EvtMessageResState
 {
     f32 animSpeed;                 // 0x00
     struct Model* mdl;             // 0x04
-    s32 enabled;                   // 0x08
+    s32 wasPaused;                   // 0x08
     struct ResrcModelChar* res;    // 0x0c
 } EvtMessageResState;
 
@@ -54,7 +56,7 @@ typedef struct EvtMessageCard
     s32 phase;          // 0x00
     u8 pad_0004[4];
     s32 alpha;          // 0x08. Fade value of the card, 0..255; the scene effect gets half of it
-    s32 slide;          // 0x0c
+    s32 dimmerAlpha;          // 0x0c. Alpha of the fixed full-screen black rectangle behind the card, ramped 0..0x80..0 (the card has its own alpha at 0x08); not a slide or motion
     u8 pad_0010[4];
     f32 angle;          // 0x14
     f32 rotationZDegrees;          // 0x18
@@ -149,7 +151,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_ALT_PRE_FLASH = 8,
     EVT_CARD_PHASE_ALT_ADVANCE_TO_FLASH = 9,
     EVT_CARD_PHASE_FLASH = 10,
-    EVT_CARD_PHASE_SLIDE_IN = 11,
+    EVT_CARD_PHASE_DIM_BACKGROUND = 11,        /* ramps dimmerAlpha up to 0x80 and freezes the scene models once the window is done */
     EVT_CARD_PHASE_START_REVEAL = 12,
     EVT_CARD_PHASE_SET_INITIAL_ANGLE = 13,
     EVT_CARD_PHASE_FADE_IN = 14,
@@ -168,7 +170,7 @@ enum EvtCardPhase {
     EVT_CARD_PHASE_ATTACH_ACTOR_FX = 28,
     EVT_CARD_PHASE_WAIT_ACTOR_FX = 29,
     EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT = 30,
-    EVT_CARD_PHASE_SLIDE_OUT = 31,
+    EVT_CARD_PHASE_RESTORE_BACKGROUND = 31,    /* ramps dimmerAlpha back to 0, then restores the saved animation speeds and the pause bits */
     EVT_CARD_PHASE_SHOW_RESULT = 32,
     EVT_CARD_PHASE_WAIT_RESULT = 33,
     EVT_CARD_PHASE_START_END_DELAY = 34,

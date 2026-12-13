@@ -35,12 +35,12 @@ typedef struct BtlTargetResult
     s32 hpDelta;
     s32 spDelta;
     u32 statusFlags;
-    u32 otherStatusFlags;
+    u32 clearStatusFlags; // Statuses to clear (cured mask); the set mask is statusFlags. btlMain supplies DEAD here for a revival and btlAction DOWN
     u32 buffMask;         /* 0x10. On the skill path this carries the applied buff mask or zero, not base damage. */
     s16 drainHp;           /* 0x14. HP the user drains with this hit (abs(hpDelta) for effect kinds 0xc/0xd), healed to the user by the Skill state after the hit. s16: retail reads it with lh (0x00293dac, 0x00293e00) */
     s16 drainSp;           /* 0x16. SP the user drains with this hit (abs(spDelta) for SP effect kinds 0xc/0xd), healed like drainHp (0x00293dbc, 0x00293e08) */
     s8 reactionAnimId;     /* 0x18. Hit-reaction animation id of the struck unit (btlTargetGetHitReactionAnimId): passed to btlUnitCreateAnimPacket; -1 = none */
-    s8 damageType;
+    s8 skillElement; // Resolved attack element of the skill (datCalcGetSkillAttribute: PC weapon element, enemy skill override or the skill table's); -1 after btlTargetResultReset
     u16 flags;             /* 0x1a. See BtlTargetResultFlag. Bit 2 (value 4): the attacker stumbles after missing this target (datCalcRollStumbleOnMiss); camera state ATTACK_SLIP */
 } BtlTargetResult;
 
@@ -63,11 +63,11 @@ typedef enum
 typedef enum
 {
     BTLTARGET_PACKET_RESULT = 0x700,
-    BTLTARGET_PACKET_ACTION = 0x701,
+    BTLTARGET_PACKET_ONE_MORE_COUNT = 0x701, /* counts a unit's One More: 2 wins over 1, the default clears any positive count; unit refs bracket the update */
     BTLTARGET_PACKET_COMMANDCOST = 0x702,
-    BTLTARGET_PACKET_RECORD = 0x703,
-    BTLTARGET_PACKET_TARGET = 0x800,
-    BTLTARGET_PACKET_SIMPLE = 0x801,
+    BTLTARGET_PACKET_BUFF_CLEAR = 0x703, /* applies the queued buff clears (bits, levels, turns) of a target and the attacker; not all buffs, not a record request */
+    BTLSOUND_PACKET_REQUEST_RECORD = 0x800, /* sound module 8: calls the record selector (gBtlSoundEventSelectors) and retries while busy; requestFlags bit 0 waits for idle; requestHandled is cached even for skips and does not imply playback */
+    BTLSOUND_PACKET_DIRECT_RECORD = 0x801, /* sound module 8: plays a record of the loaded bank by index at once; no selector step and no wait for playback */
     BTLTARGET_PACKET_EMPTY = 0x802,
     BTLTARGET_PACKET_SPAWNACTIONPROC = 0xd00,
 } BtlTargetPacket;
@@ -146,13 +146,13 @@ s32 btlActionHealsOtherSameSide(BtlAction* action);
 u32 btlActionAnyTargetRevived(BtlAction* action);
 s32 btlActionDamagesUnblocked(BtlAction* action);
 u32 btlActionAnyTargetNullifiedAbsorbedOrRepelled(BtlAction* action);
-void btlTargetClearWork(struct BtlActionResolution* resolution);
+void btlTargetClearResolutionMessageId(struct BtlActionResolution* resolution);
 void btlTargetStopRush(void);
 s32 btlTargetCanToggleRush(void);
 u32 btlScrCmdQueueMoonlessGownApplyScene(void);
 u32 btlScrCmdQueueMoonlessGownClearScene(void);
 u32 btlScrCmdGetTurnsSinceMoonlessGownMark(void);
-u32 btlScrCmdFirstEnemyHasBuff(void);
+u32 btlScrCmdFirstEnemyHasMoonlessGown(void);
 u32 btlScrCmdQueueNyxScene(void);
 u32 btlScrCmdGetEncounterFlag20(void);
 u32 btlScrCmdSetCameraStateCommand(void);

@@ -135,7 +135,7 @@ u8* fclCombineGetSocialLinkName(s32 socialLink);
 u32 fclCombineGetTrianglePartnerMask(FclCombineSlot *slots, s32 indexB, s32 indexC);
 u32 fclCombineHasUnlockedRecipe(FclCombineSlot *slots, s32 spread);
 u32 fclCombineHasCompleteRecipe(FclCombineSlot *slots, s32 spread);
-const char *fclCombineGetSpreadName(s32 spread);
+const char *fclCombineGetSpreadPreviewNameOrNull(s32 spread);
 char* fclCombineGetSkillRankMap(void);
 
 // Slot of the bank manager's table (0x14 bytes)
@@ -312,11 +312,11 @@ typedef struct FclTextResourceNode FclTextResourceNode;
 struct FclTaskLink {
     s32 id;
     u8 prefix[8];
-    FclTaskLink* secondary_next;         /* 0x00c */
+    FclTaskLink* prev;         /* 0x00c. Previous link: SLUS 3c47b8-cc writes the links back at +c */
     FclTaskLink* next;                   /* 0x010 */
     FclNodeMeta* payload;               /* 0x014 */
     u8 suffix[8];
-    FclTaskLink* tail_next;              /* 0x020 */
+    char* itemText;                      /* 0x020. Payload, not a link: the label pointer stored at NmItem.text (obj + 8, nmSequence.h) that nmCmdList draws; fusion passes NULL labels */
 };
 
 

@@ -62,7 +62,7 @@ Member 12 at PAK `0xae180` matches loose DATA `FACILITY/I_SHOP_ICON01.SPR` byte 
 
 The selected tint starts at `0xae180 + 0xf90 + 0x64 = 0xaf174` in the PAK. **Both states sample the same pixels.** TMX0 at SPR `0x20a0` (256×128 PSMT4) has its palette at `0x20e0` and pixels at `0x2120`. Upload reverses that order. Validate magic, format, spans and quadword alignment yourself; the scratchpad copy drops a partial quadword.
 
-`campD8MakeSprite` links the node; `campD8SetSprite` draws it; `campD8SubmitSprite` unlinks and frees it. Check texture `+0x14`, flip masks 1/2, displacement `+0x44/+0x48`, overrides and nonzero scale divided by 4096. UVs use right/bottom minus one; geometry uses differences. Only the first nonzero extension (top, bottom, left, right) wins. Textured channels scale by `255/128` and cap at 255; mask 8 selects raw untextured colors.
+`campD8MakeSprite` links the node; `campD8DrawSpriteNode` draws it; `campD8FreeSpriteNode` unlinks and frees it. Check texture `+0x14`, flip masks 1/2, displacement `+0x44/+0x48`, overrides and nonzero scale divided by 4096. UVs use right/bottom minus one; geometry uses differences. Only the first nonzero extension (top, bottom, left, right) wins. Textured channels scale by `255/128` and cap at 255; mask 8 selects raw untextured colors.
 
 ## Caption, price, help and confirmation
 

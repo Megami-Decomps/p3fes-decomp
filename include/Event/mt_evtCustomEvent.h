@@ -35,7 +35,7 @@ typedef struct EvtCustomWorkA560
     BmdHeader* messageData;           // 0x30
     s32 stat;                    // 0x34: payload stat, 0 academics .. 7
     s32 mode;                    // 0x38: payload mode
-    s32 roll;                    // 0x3c: amount chosen from the payload by the roll
+    s32 rolledAmount;                    // 0x3c: amount selected from the child's signed bytes by the roll (thresholds 40 / 70 / 90 pick the bucket); tested for zero and copied into `amount` later, distinct from the amount finally applied
     s32 amount;                  // 0x40
     s32 levelBefore;             // 0x44
     s32 levelAfter;              // 0x48
@@ -175,8 +175,8 @@ typedef struct EvtCustomWorkE130
 } EvtCustomWorkE130;
 typedef char EvtCustomWorkE130SizeCheck[(sizeof(EvtCustomWorkE130) == 0x44) ? 1 : -1];
 
-// Work block of the message-box custom event (0x8dc bytes, created by evtCustomEventCreateHanDenwaTask): walks the social links the hero can
-// be caught with and shows each one's invitation lines (evtCustomEventUpdateHanDenwaTask).
+// Work block of the message-box custom event (0x8dc bytes, created by evtCustomEventCreateHanDenwaTask): walks the HanDenwa (phone) invitations, the
+// social links that call the hero, and shows each one's invitation lines (evtCustomEventUpdateHanDenwaTask).
 typedef struct EvtCustomWorkB830
 {
     s32 phase;                   // 0x000
@@ -187,7 +187,7 @@ typedef struct EvtCustomWorkB830
     s32 links[SOCIAL_LINK_COUNT]; // 0x010
     s32 unused0088;                       // 0x0088. unused: written 0 by evtCustomEventUpdateHanDenwaTask phase 0, never read
     u8 pad_008c[0x800];           // 0x08c
-    s16 activeLink;              // 0x88c
+    s16 previouslyScheduledLink;              // 0x88c: link of the already scheduled appointment (event_248.comuId, read before the replacement; the other plan stays identifiable even after cancellation); penalised on replacement. Not the current socialLink at 0x8c0
     u8 pad_088e[2];
     EvtPMCounter timer;          // 0x890: frame wait (count so far, limit)
     HCdvd* cdvd;                 // 0x898
@@ -196,9 +196,9 @@ typedef struct EvtCustomWorkB830
     s32 socialLink;              // 0x8c0
     u8 pad_08c4[4];
     s32 choice;                  // 0x8c8
-    s32 skillCount;              // 0x8cc
-    s32 skillIndex;              // 0x8d0
-    u16* skills;                 // 0x8d4
+    s32 personaCount;              // 0x8cc: number of Personas the scan collected (the list is filtered from gPersonaTable by Arcana, comuFunction.c)
+    s32 personaIndex;              // 0x8d0: current entry of personaIds
+    u16* personaIds;                 // 0x8d4: Persona id list (the 3bee80 result); the selected Persona's skills are collected into separate local arrays
     s32 pending;                 // 0x8d8: nonzero while fclDestroyMessage must run on teardown
 } EvtCustomWorkB830;
 typedef char EvtCustomWorkB830SizeCheck[(sizeof(EvtCustomWorkB830) == 0x8dc) ? 1 : -1];
@@ -235,19 +235,19 @@ typedef char EvtCustomWork9830SizeCheck[(sizeof(EvtCustomWork9830) == 0x9c) ? 1 
 typedef struct EvtCustomMessageTaskWork
 {
     s32 phase;               // 0x00
-    u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
+    u32* config;             // 0x04: the event pointer: config[1] are the event flags (mt_evtNode.h: flags at event+4), bit 3 = EVT_FLAG_PLAY_MODE (mt_evtIds.h), not 'no intro': Basho2 requests an intro either way and GameOver can stop entirely
     u8 pad_0008[4];            // 0x08
-    s32 characterId;         // 0x0c: s16 character id in the low half
+    s32 socialLinkId;         // 0x0c: the active social link id (activeSocialLink of g_data.c), used to query the matching Persona, Arcana and pending rank-up; not a character id and not the Persona at 0x34
     HCdvd* textHandle;       // 0x10
     EvtMessageWindow window; // 0x14
     u32 row;                 // 0x34: the persona id datFindHeroPersonaForSocialLink returns
 } EvtCustomMessageTaskWork;
 
-// The item record a give task hands out; its item id is the halfword at 0x14.
+// The record a give task works from (set up with the child at +0x08): its halfword at 0x14 is the actor resource id (payload +4), not an item id.
 struct EvtCustomGiveRecord
 {
     u8 unused0000[0x14];                  // 0x0000. unused: filled whole by file-record, never read
-    u16 itemId;  // 0x14
+    u16 actorResourceId;  // 0x14: payload +4 of the command (the child's actor resource id): changes the scene motion and icon of that actor; not an inventory item
 };
 
 // Work of the custom-event item-give tasks: phase, the event config, the record being given, the archive and its message
@@ -256,12 +256,12 @@ struct EvtCustomGiveRecord
 typedef struct EvtCustomHolyHogoWork
 {
     s32 phase;               // 0x00
-    u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
+    u32* config;             // 0x04: the event pointer: config[1] are the event flags (mt_evtNode.h: flags at event+4), bit 3 = EVT_FLAG_PLAY_MODE (mt_evtIds.h), not 'no intro': Basho2 requests an intro either way and GameOver can stop entirely
     EvtCustomGiveRecord* record; // 0x08: the record being given
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     EvtMessageWindow window; // 0x10
     BmdHeader* messageData;  // 0x30: the archive's message file
-    s16 itemId;              // 0x34: the page's item id
+    s16 scheduledLinkId;              // 0x34: link id of the second scheduled event (comuId, g_data.c): tested for reversal / breakage and used for a message number; zero on the non-play path. Not the scene resource at child +14
     u8 pad_36[2];
     s32 itemIndex;           // 0x38: item table index, -1 until chosen
 } EvtCustomHolyHogoWork;
@@ -269,13 +269,13 @@ typedef struct EvtCustomHolyHogoWork
 typedef struct EvtCustomBasho2SasoiWork
 {
     s32 phase;               // 0x00
-    u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
+    u32* config;             // 0x04: the event pointer: config[1] are the event flags (mt_evtNode.h: flags at event+4), bit 3 = EVT_FLAG_PLAY_MODE (mt_evtIds.h), not 'no intro': Basho2 requests an intro either way and GameOver can stop entirely
     EvtCustomGiveRecord* record; // 0x08: the record being given
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
     EvtMessageWindow window; // 0x10
     BmdHeader* messageData;  // 0x30: the archive's message file
     s32 choice;              // 0x34: the selection result
-    s32 itemIndex;           // 0x38: item table index, -1 until chosen
+    s32 secondPlaceId;           // 0x38: place id of the second prompt (prompts[1].placeId unless 0xff, looked up below 42); the work has the full 0x3c allocation; zero-initialised on the non-play path
 } EvtCustomBasho2SasoiWork;
 
 // Work of the custom-event message-box movie task (evtCustomEventUpdateGameOverTask): it loads the event
@@ -283,13 +283,13 @@ typedef struct EvtCustomBasho2SasoiWork
 typedef struct EvtCustomMovieTaskWork
 {
     s32 phase;               // 0x00
-    u32* config;             // 0x04: config[1] bit 3 = the event has no intro lines
+    u32* config;             // 0x04: the event pointer: config[1] are the event flags (mt_evtNode.h: flags at event+4), bit 3 = EVT_FLAG_PLAY_MODE (mt_evtIds.h), not 'no intro': Basho2 requests an intro either way and GameOver can stop entirely
     u8 pad_0008[4];            // 0x08
     HCdvd* archive;          // 0x0c: archive request (H_Cdvd_Request)
-    struct HSfdAsyncEntry* stream; // 0x10: async message stream request from hsfdAsyncRequest
+    struct HSfdAsyncEntry* textureRequest; // 0x10: async texture request (HSFD_ASYNC_TEXTURE for gameover.tmx) from hsfdAsyncRequest: a request handle, cleared once the texture is taken at 0x14; gameover.bmd is opened separately
     void* texture;           // 0x14: texture returned by hsfdAsyncTakeResult, drawn by evtCustomEventDrawGameOverChoices
     s32 fade;                // 0x18: 0..0xff, 8 per frame
-    u32 toggle;              // 0x1c: flipped by confirm, selects the sound
+    u32 toggle;              // 0x1c: the selected choice, inverted by Up / Down (pad bits 0x1000 / 0x4000); not a sound picker and not toggled by confirm (Cross advances; the choice sets or clears FLG_EVENT_GAMEOVER_CHOICE after the fade); separate from the message-choice path
     EvtMessageWindow window; // 0x20
 } EvtCustomMovieTaskWork;
 
@@ -334,7 +334,7 @@ typedef struct EvtCustomDialogTaskWork
 
 // Closes the message window (mt_evtMessage.c).
 u32 evtIsDebugKeysEnabled(void);
-void evtCustomEventReleaseRes(void);
+void evtCustomEventReleaseReservedNpcSlots(void);
 s32 evtCustomEventResId(s32 object);
 
 KwlnTask* evtCustomEventCreateHanDenwaTask(KwlnTask* parent, u16 resourceId);

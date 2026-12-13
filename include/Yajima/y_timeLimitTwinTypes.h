@@ -7,9 +7,9 @@
 #include "type.h"
 
 struct NameTweenEntry {
-    f32 startX, startY;
-    f32 endX, endY;
-    f32 stepX, stepY;
+    f32 currentX, currentY;              /* 0x00 the value updated and copied out each frame */
+    f32 endX, endY;                      /* 0x08 */
+    f32 stepOrOriginX, stepOrOriginY;    /* 0x10 per-frame increments, or the fixed origins when the rate is negative (the start values are saved here) */
     f32 rate;
     s8 delay, hold;
     s16 duration;

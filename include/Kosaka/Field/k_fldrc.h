@@ -57,14 +57,14 @@ typedef struct FldrcFieldConfig
     RwMatrix lightMatrixA0;     // 0xa0
     RwRGBAReal secondDirColor; // 0xe0
     RwMatrix lightMatrix2F0;    // 0xf0
-    RwV3d resourceColor;        // 0x130
+    RwV3d resourceSurfaceScale;        // 0x130. Scale of the resource's material surface properties (floats, not a colour)
     RwRGBAReal modelAmbient;    // 0x13c
     RwRGBAReal modelDirectional; // 0x14c
     u8 pad_015c[4];
     RwMatrix modelMatrix;       // 0x160
     RwRGBAReal modelSecondDirColor; // 0x1a0
     RwMatrix modelMatrix2;      // 0x1b0
-    RwV3d modelColor;           // 0x1f0
+    RwV3d modelSurfaceScale;           // 0x1f0. Scale of the model atomics' material surface properties (floats, not a colour)
     u8 tint[3];                 // 0x1fc
     u8 tintFlag;                // 0x1ff. 0xff: use the tint as the clear color
 } FldrcFieldConfig;
@@ -76,17 +76,17 @@ typedef struct FldrcRes
     u32 flags;            // 0x00. See FLDFRAME_COLLIS_FLAG_*
     s16 majorId;          // 0x04
     s16 minorId;          // 0x06
-    void* collisionWorld; // 0x08. Dynamic field collision world
-    void* staticCollision;// 0x0c. Static collision tree
-    void* shadowCollision;// 0x10. Collision world whose materials carry the 'per3ShadowCollis' user data (FldRc_PollPayloadReaders routes it here instead of staticCollision / collisionWorld)
+    void* primaryWorldOrClump; // 0x08. Dynamic field collision world, or the clump of the clump path (destroyed by representation); falls back to staticWorldOrBuckets (FLDRC_FLAG_COLLISION_FALLBACK)
+    void* staticWorldOrBuckets;// 0x0c. Static collision tree: a world, or the buckets created for the cloned clumps. Keep the void* ABI
+    void* shadowWorldOrClump;// 0x10. Collision world or clump whose materials carry the 'per3ShadowCollis' user data (FldRc_PollPayloadReaders routes it here instead of staticWorldOrBuckets / primaryWorldOrClump); the shadow pipe reads it through both representations
     u32 entryCount;       // 0x14
     struct RpClump* entries[32]; // 0x18. Loaded or cloned clumps
     void* entryRender[32]; // 0x98. Render data of each entry
     u32 modelCount;       // 0x118
     FldrcModelRec models[96]; // 0x11c
     void* curve;          // 0xa1c
-    RwV3d colorA;         // 0xa20
-    RwV3d colorB;         // 0xa2c
+    RwV3d resourceSurfaceScale;         // 0xa20. Copy of FldrcFieldConfig::resourceSurfaceScale (the scale FldRc_ScaleSurfaceProps applies to the resource's surface properties)
+    RwV3d modelSurfaceScale;         // 0xa2c. Copy of FldrcFieldConfig::modelSurfaceScale, the value FldRc_ScaleAtomicSurfaceProps uses directly: a copy, not a second application
     HCdvd* hbnRequest;    // 0xa38. Field hit/light archive request
     struct HbnHeader* hbnBuffer;      // 0xa3c. Loaded .HBN payload
     FldrcPayload* payload; // 0xa40
@@ -199,7 +199,8 @@ enum FldrcModelType {
     FLDRC_MODEL_TYPE_GLOBAL_MODEL = 2,
 };
 
-/* FldrcRes.flags: select the collision world for camera and light attachment during transparent drawing. */
+/* FldrcRes.flags: select the world (static 0x80000000, shadow collision 0x40000000) for camera and light attachment during opaque and transparent drawing.
+ * They are FldrcRes bits: the CollisCtl flags COLLISCTL_FLAG_DEBUGDRAW / GROUNDSNAP only share their values. */
 #define FLDRC_FLAG_RENDER_SHADOW 0x40000000
 #define FLDRC_FLAG_RENDER_STATIC 0x80000000u
 #define FLDRC_FLAG_COLLISION_FALLBACK 0x20000000

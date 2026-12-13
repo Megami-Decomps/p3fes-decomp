@@ -780,7 +780,7 @@ void bppPanelSetGaugeFill(BppGaugeQuad* quad, BpTexFrameData* frame, f32 scale)
     f32 values[4];
     f32 factor;
 
-    factor = 1.0f / ((EvtRenderFrame*)kwlnGetMainCamera())->scale;
+    factor = 1.0f / ((EvtRenderFrame*)kwlnGetMainCamera())->nearPlane;
     bpTexGetFrameUv(frame, values);
     values[2] = values[0] + scale * (values[2] - values[0]);
 

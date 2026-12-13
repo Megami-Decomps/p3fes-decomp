@@ -39,7 +39,7 @@ typedef struct BrCardWork
     s32 reshuffleCount;                      // 0x00e4. Number of reserved (non-random) entries
     u8 pad_00e8[0xf0 - 0xe8];           // 0x00e8
     SflGroundWork groundMemory;    // 0x00f0..0x8e8f; +0x2a50 and +0x2a5c in BrCardWork lie in particle[23].quad
-    SflPanelWork groundWork;        // 0x8e90 (sflPanelInit)
+    SflPanelWork panelWork;        // 0x8e90 (sflPanelInit): the work installed for the panel; the ground memory is a separate member
     u8 pad_95a0[0x730 - sizeof(SflPanelWork)];
     GcResWork gcResWork;             // 0x95c0 (gcResInit)
     u8 pad_bccc[0x2730 - sizeof(GcResWork)];
@@ -53,16 +53,16 @@ typedef struct BrCardWork
     SflCardWork card;                // 0xc100
     SflCursorWork cursorWork;       // 0x1ed90 (sflCursorInit)
     u8 pad_1fd40[0xfc0 - sizeof(SflCursorWork)];
-    u32 rewardAction;                // 0x1fd50
-    u32 rewardValue;                 // 0x1fd54
-    u32 rewardPoints;                // 0x1fd58
-    s32 retryCount;                 // 0x1fd5c
+    u32 shuffleProfileIndex;                // 0x1fd50. Selected shuffle profile row (SflShuffleProfile), chosen from the card rank's 1-based profile column
+    u32 shuffleRateIndex;                 // 0x1fd54. Rolled index into the profile's rateChoices (the command rate)
+    u32 shuffleSpeedIndex;                // 0x1fd58. Rolled index into the profile's speedChoices (the shuffle speed)
+    s32 shuffleSkipTimer;                 // 0x1fd5c. Saturating count of updates since the shuffle commands were queued (0..15); skip input is checked only at 15; not a countdown or a retry count
     SflResultWork result;            // 0x1fd60
     SflPselWork pselWork;                    // 0x23280 (sflPselInit)
     SflPselOverlayWork overlay;       // 0x29320
     SflCountWork countWork;                 // 0x29bf0 (sflCountInit)
     SflPersonaWork personaWork;              // 0x2a200 (sflPersonaInit)
-    u32 groundReady;                  // 0x2a210
+    u32 shuffleCameraInitialized;                  // 0x2a210. Latch set after the shuffle camera activation (cleared before the ground init); not ground data availability
     u8 pad_2a214[0x2a220 - 0x2a214]; // 0x2a214
 } BrCardWork;
 

@@ -147,13 +147,13 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case EVT_CARD_PHASE_FLASH:
     evtMessageCreateCardSceneEffect(work, EVT_CARD_FX_FLASH);
     H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 2, HSND_BSE_PERSONA_CHANGE_OR_ARCANA_CARD);
-    card->slide = 0;
+    card->dimmerAlpha = 0;
     card->phase = 11;
     break;
-  case EVT_CARD_PHASE_SLIDE_IN:
-    card->slide += 4;
-    if (card->slide > 0x80) {
-      card->slide = 0x80;
+  case EVT_CARD_PHASE_DIM_BACKGROUND:
+    card->dimmerAlpha += 4;
+    if (card->dimmerAlpha > 0x80) {
+      card->dimmerAlpha = 0x80;
       evtMessageFreezeSceneModels();
       if (evtMessageWindowIsDone(window) == 1) {
         card->phase = 13;
@@ -346,16 +346,16 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
   case EVT_CARD_PHASE_ADVANCE_TO_SLIDE_OUT:
     card->phase = 31;
     break;
-  case EVT_CARD_PHASE_SLIDE_OUT:
-    if (card->slide < 4) {
-      card->slide = 0;
+  case EVT_CARD_PHASE_RESTORE_BACKGROUND:
+    if (card->dimmerAlpha < 4) {
+      card->dimmerAlpha = 0;
       card->phase = 34;
       if (work->resStates != NULL) {
         for (i = 0; i < work->sceneResourceCount; i++) {
           entry = work->resStates;
           entry += i;
           speed = entry->animSpeed;
-          if (entry->enabled == 0) {
+          if (entry->wasPaused == 0) {
             MT_Scene_SetResPaused(&entry->res->base, 0);
           }
           entry = &work->resStates[i];
@@ -364,7 +364,7 @@ void* evtCardEffectUpdateEffTask(KwlnTask* task)
       }
       evtPMCounterStart(&card->timer, 20);
     } else {
-      card->slide -= 2;
+      card->dimmerAlpha -= 2;
     }
     break;
   case EVT_CARD_PHASE_SHOW_RESULT:

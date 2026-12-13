@@ -32,7 +32,8 @@ typedef struct OpFadeWork
     RwRGBA color;             // 0x110
 } OpFadeWork;
 
-/* The opening fade's work: op_wait.c's init stores it, op_fade.c's functions work on it. */
+/* The opening fade's work: opFadeInit stores it (op_root.c calls it with the root's fadeWork), opFadeShutdown clears it, and the fade functions of
+ * op_fade.c assert and use it. op_wait.c initializes its own sOpWait instead. */
 extern OpFadeWork* gOpFadeWork;             // 007ce3bc
 
 // 0x4510 bytes. Persona grow scene work allocated by brpCreatePersonaGrowTasks.
@@ -57,7 +58,8 @@ typedef char BrpRootWork_size_must_be_0x4510[
 /* The persona grow scene (brp_seq.c brpCreatePersonaGrowTasks allocates it, brp_root.c works on it) */
 extern BrpRootWork* gBrpRootWork;     // 007ce3c4
 
-void opFadeStart(u32 duration);
+/* Writes the START state (a zero-alpha fade state) and the duration; the timer reset and the running flag come from opFadeStartIn / opFadeStartOut. */
+void opFadeSetStartStateAndDuration(u32 duration);
 void opFadeSetColor(const RwRGBA* color);
 void opFadeIn();
 void opFadeOut();

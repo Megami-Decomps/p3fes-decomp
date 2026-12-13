@@ -376,7 +376,7 @@ u32 sflScriptHandleOpenCommand(s16* params)
 {
     K_ASSERT(gSflScriptWork != NULL, 0x43);
     printf("sfli: OPEN %d\n", *params);
-    sflCardRemoveNodeAt(*params);
+    sflCardQueueOpenStack(*params);
     return 1;
 }
 

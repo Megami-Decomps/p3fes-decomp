@@ -1024,11 +1024,11 @@ void* K_VPad_UpdateFieldEditorTask(KwlnTask* task)
                     case 1:
                         if (K_VPad_SerializeAndDiscardFieldEditorNodes((s16)work->selection) == 1)
                         {
-                            K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "saved..");
+                            K_SceneDraw_DebugTextReturnNull((s32)task, 0, 0x190, "saved..");
                         }
                         else
                         {
-                            K_SceneDraw_ShowDebugText((s32)task, 0, 0x190, "failed..");
+                            K_SceneDraw_DebugTextReturnNull((s32)task, 0, 0x190, "failed..");
                         }
                         break;
                     default:
@@ -1543,7 +1543,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
                 if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
-                    K_SceneDraw_ShowDebugText((s32)task, 0, 0xb4, "already exist resource ID");
+                    K_SceneDraw_DebugTextReturnNull((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {
@@ -1574,7 +1574,7 @@ void* K_VPad_UpdateCreateNpcTask(KwlnTask* task)
                 key = RESRC_MAKE_TYPEID(id, RESRC_TYPE_MODELNPC);
                 if (K_VPad_FindFieldResourceNode(key) != NULL)
                 {
-                    K_SceneDraw_ShowDebugText((s32)task, 0, 0xb4, "already exist resource ID");
+                    K_SceneDraw_DebugTextReturnNull((s32)task, 0, 0xb4, "already exist resource ID");
                 }
                 else
                 {
@@ -2291,7 +2291,7 @@ void K_VPad_CreateHbnResources(HbnHeader* header)
         }
         if (header->version < HBN_HIT_OLD_VERSION_CUTOFF)
         {
-            K_SceneDraw_ShowDebugText(0, 0, 0x184, "CAUTION!! READ OLD VER HIT DATA");
+            K_SceneDraw_DebugTextReturnNull(0, 0, 0x184, "CAUTION!! READ OLD VER HIT DATA");
         }
     }
 }
@@ -2682,9 +2682,9 @@ f32 K_SceneDraw_DepthToViewZ(u32 depth)
 void effAfterStartFade(f32 value, RuntimeInterpolation* interp)
 {
     interp->phase = 0;
-    interp->from = interp->time;
-    interp->to = value;
-    interp->flags |= AFTER_INTERP_REQUESTED;
+    interp->fadeStartTime = interp->time;
+    interp->fadeDuration = value;
+    interp->flags |= AFTER_INTERP_FADE_ACTIVE;
 }
 
 // FUN_001ED0B0. Reset field interpolation state.
@@ -2716,12 +2716,12 @@ void effAfterGetBlendedColor(const RuntimeInterpolation* interp, s32 channel, f3
     colors[1] = interp->config->material->pairs[channel].color[1];
     inverseAmount = 1.0f - amount;
 
-    if ((interp->flags & AFTER_INTERP_REQUESTED) != 0)
+    if ((interp->flags & AFTER_INTERP_FADE_ACTIVE) != 0)
     {
-        duration = interp->to;
+        duration = interp->fadeDuration;
         if (duration > 0.0f)
         {
-            fade = 1.0f - (interp->time - interp->from) / duration;
+            fade = 1.0f - (interp->time - interp->fadeStartTime) / duration;
             if (fade < 0.0f)
             {
                 fade = 0.0f;
@@ -2729,7 +2729,7 @@ void effAfterGetBlendedColor(const RuntimeInterpolation* interp, s32 channel, f3
         }
         else if (duration == 0.0f)
         {
-            if (interp->time >= interp->from)
+            if (interp->time >= interp->fadeStartTime)
             {
                 fade = 0.0f;
             }
@@ -2803,8 +2803,9 @@ void effAfterClearGeometry(const RuntimeInterpolation* path, RpGeometry* render)
     render->morphTarget->boundingSphere = bounds;
 }
 
-// FUN_001ED9E0. Is the section's current opcode still short of the stream terminator?
-s32 AfPackHasEntries(const RuntimeResetEntry* entry)
+// FUN_001ED9E0. Is the section's current opcode (the halfword the cursor points at, not the stream base) still short of the stream terminator END = 0? No count and no
+// runnable-now guarantee: a WAIT command also counts as pending. eff_afpack.c ORs the result over the sections to decide cleanup.
+s32 AfPackSectionHasPendingCommands(const RuntimeResetEntry* entry)
 {
     return *entry->cursor != AFTER_CMD_END;
 }
@@ -2844,12 +2845,12 @@ void AfPackRefreshEndpoints(RuntimeWork* work)
     firstMatrix = RwMatrixCreate();
     secondMatrix = RwMatrixCreate();
     i = 0;
-    while (i < ((RuntimeSelectionList*)work->requestFlags)->count)
+    while (i < ((RuntimeSelectionList*)work->packInput)->count)
     {
-        mdlGetHelperMatrix(((RuntimeSelectionList*)work->requestFlags)->owner,
-                     ((RuntimeSelectionList*)work->requestFlags)->entries[i].first, firstMatrix);
-        mdlGetHelperMatrix(((RuntimeSelectionList*)work->requestFlags)->owner,
-                     ((RuntimeSelectionList*)work->requestFlags)->entries[i].second, secondMatrix);
+        mdlGetHelperMatrix(((RuntimeSelectionList*)work->packInput)->owner,
+                     ((RuntimeSelectionList*)work->packInput)->entries[i].first, firstMatrix);
+        mdlGetHelperMatrix(((RuntimeSelectionList*)work->packInput)->owner,
+                     ((RuntimeSelectionList*)work->packInput)->entries[i].second, secondMatrix);
         work->selection[i].first =
             firstMatrix->pos;
         work->selection[i].second =
@@ -2896,7 +2897,7 @@ void AfPackUpdate(RuntimeListNode* pack)
                     if ((pack->resets[i].flags & AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
                     {
                         pair = &pack->vectors[i];
-                        effAfterQueuePush(&pack->entries[i], &pair->position, &pair->normal);
+                        effAfterQueuePush(&pack->entries[i], &pair->firstEndpoint, &pair->secondEndpoint);
                     }
                     else
                     {
@@ -2910,9 +2911,9 @@ void AfPackUpdate(RuntimeListNode* pack)
                         {
                             RwMatrixInvert(matrix, &owner->attachMat);
                         }
-                        RwV3dTransformPoint(&world.position, &pack->vectors[i].position, matrix);
-                        RwV3dTransformPoint(&world.normal, &pack->vectors[i].normal, matrix);
-                        effAfterQueuePush(&pack->entries[i], &world.position, &world.normal);
+                        RwV3dTransformPoint(&world.firstEndpoint, &pack->vectors[i].firstEndpoint, matrix);
+                        RwV3dTransformPoint(&world.secondEndpoint, &pack->vectors[i].secondEndpoint, matrix);
+                        effAfterQueuePush(&pack->entries[i], &world.firstEndpoint, &world.secondEndpoint);
                         RwMatrixDestroy(matrix);
                     }
                 }
@@ -3023,7 +3024,7 @@ void AfPackRelease(RuntimeWork* work)
     if (AfPackIsActive((RuntimeListNode*)work) != 0)
     {
         work->flags |= AFTER_NODE_RELEASED;
-        linked = (RuntimeWork*)work->requestFlags;
+        linked = (RuntimeWork*)work->packInput;
         AfPackReleaseByOwner(linked->owner);
     }
 }

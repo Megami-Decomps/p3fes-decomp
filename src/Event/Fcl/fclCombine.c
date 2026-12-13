@@ -638,7 +638,7 @@ NmCallback fclCombineRootListNodeUpdate(NmContext* ctx, NmNode* node)
         nmCmdListRequestCloseAndFinish(item);
         break;
     }
-    if (nmCmdListGetMovedDown(item) != 0 || nmCmdListGetMovedUp(item) != 0) {
+    if (nmCmdListGetMovedForward(item) != 0 || nmCmdListGetMovedBackward(item) != 0) {
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(item) != 0 || nmCmdListWasPagedUp(item) != 0) {
@@ -972,7 +972,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_ACCIDENT_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_SPREAD_STATE_HEART_ITEM_CHECK;
         }
         break;
@@ -993,7 +993,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_HEART_ITEM_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             if (datGetFlag(FLG_FUSION_HEART_ITEM_EXPLAINED) == 0) {
                 work->state = FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE;
             } else {
@@ -1007,7 +1007,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_HEART_ITEM_FIRST_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_SPREAD_STATE_ARRIVAL_MESSAGE;
             datSetFlag(FLG_FUSION_HEART_ITEM_EXPLAINED, 1);
         }
@@ -1021,7 +1021,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_ARRIVAL_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_SPREAD_STATE_LINK_CHECK;
         }
         break;
@@ -1045,7 +1045,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_LINK_INFUSES_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_SPREAD_STATE_EFFECT_LINK_START;
         }
         break;
@@ -1071,7 +1071,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
     case FCL_SPREAD_STATE_EXP_RECEIVED_MESSAGE_WAIT: {
         u32 newExp;
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             newExp = work->bonusExp + datPersonaGetExp(&work->resultPersona);
             if (newExp >= datPersonaGetExpForNextLevel(&work->resultPersona)) {
                 work->state = FCL_SPREAD_STATE_LEVEL_UP_MESSAGE;
@@ -1089,7 +1089,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         /* fall through */
     case FCL_SPREAD_STATE_LINK_MISSING_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->state = FCL_SPREAD_STATE_FADE_OUT;
         }
         break;
@@ -1101,7 +1101,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
     /* Play the level-up scene and apply its experience gain. */
     case FCL_SPREAD_STATE_LEVEL_UP_MESSAGE_WAIT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             fclDestroyMessage();
             work->state = FCL_SPREAD_STATE_EXP_ANIM_START;
             work->brpBaseRequest = bank->brpBaseRequest;
@@ -1171,7 +1171,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         psStatusSetPreview(bank->personaPanel, persona, &preview);
         if (datPersonaCanLevelUp(persona) != 0) {
             H_Snd_StopSeCue(HSND_BANK_COMMON_SE, 0);
-            levelUpScene.param.unitId = 1;
+            levelUpScene.param.suppressBirthReward = 1;
             levelUpScene.param.personaId = work->resultPersona.id;
             levelUpScene.personaPanel = bank->personaPanel;
             psStatusSetStateON(levelUpScene.personaPanel, PS_STATUS_FADE_IN);
@@ -1207,7 +1207,7 @@ NmCallback fclCombineSpreadNodeUpdate(NmContext *context, NmNode *node)
         H_Fade_SetDuration(0xA);
         /* fall through */
     case FCL_SPREAD_STATE_FADE_IN:
-        if (H_Fade_IsFadeOutDone() != 0) {
+        if (H_Fade_IsIdleOrHolding() != 0) {
             H_Fade_FadeIn();
             H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
             H_Fade_SetType(HFADE_CUSTOM);
@@ -1354,7 +1354,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
     if (fclRowMenuUpdate(task) == 3) {
         return nmStepDone;
     }
-    if (nmCmdListGetMovedDown(owner) != 0 || nmCmdListGetMovedUp(owner) != 0) {
+    if (nmCmdListGetMovedForward(owner) != 0 || nmCmdListGetMovedBackward(owner) != 0) {
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(owner) != 0 || nmCmdListWasPagedUp(owner) != 0) {
@@ -1413,7 +1413,7 @@ NmCallback fclCombineHelpNodeUpdate(NmContext *context, NmNode *node)
     }
     case FCL_HELP_WAIT_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->flags = 3;
             fclCombinePlayScreenPanel(nmSeqGetExtra(gFclCombineContext), FCL_FUSION_PRESET_HELP, FCL_PANEL_ENTER);
             fclRowMenuPlayTopicDonePanels(work->task);

@@ -37,7 +37,7 @@ extern void* RpClumpStreamRead(RwStream* stream);
 extern void* func_004b69b0(const char* path);
 extern void* func_00464540(RwStream* stream);
 extern void* func_0048d960(const char* path);
-/* On the animation path the ninth request parameter becomes resultH (+0x20), passed with the stream (+8). The
+/* On the animation path the ninth request parameter becomes dictionaryDescriptor (+0x20), passed with the stream (+8). The
  * 0x2b dictionary reaches the blend track, not texture registration. */
 extern void* func_004b79d0(u32 dictionaryDescriptor, const void* source);
 extern void* RwTexDictionaryStreamRead(RwStream* stream);
@@ -45,7 +45,7 @@ extern void PS2RNA_Init(void);
 
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
-#define HSFD_DECODE_SLOTS 6
+#define HSND_BANK_SLOT_COUNT 6
 #define HSFD_STREAM_HINT rwMEMHINTDUR_GLOBAL
 
 typedef struct HSfdQueueSlot HSfdQueueSlot;
@@ -77,8 +77,8 @@ typedef struct HSfdDecodeSlot
     s16 fileIndex;
     s16 index;
     s32 hdBdHandle;       // 0x0C
-    s32 outputHandle;      // 0x10
-    s32 decodeHandle;      // 0x14
+    s32 synthBankHandle;      // 0x10
+    s32 sqHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
     u32 hdSize;         // 0x20
@@ -109,7 +109,7 @@ struct HSfdAsyncEntry
     void* resultE;
     void* resultF;
     void* resultG;
-    void* resultH;                  // 0x20. Written by hsfdAsyncRequest's ninth parameter
+    void* dictionaryDescriptor;                  // 0x20. Written by hsfdAsyncRequest's ninth parameter
     char name[128];
     char path[128];
     char cacheName[128];
@@ -122,7 +122,7 @@ struct HSfdAsyncEntry
     u32 byteCount;
     void* buffer;
     void* uvAnimDictionary;
-    void* result3;
+    void* clumpSetupArg;
     void* textureDictionary;
     s16 workerWaitFrames;
     u16 padding1D2;
@@ -184,7 +184,7 @@ typedef struct HSfdMovieDef
     s32 maxHeight;          // 0x10
     s32 usesLoopPlayer;     // 0x14
     u8 unused0018[0x04]; /* authored column: 20/30/45/60 on the 10 movies P3CT002/003/004/008/010/019_01/021/029/030_02/002_00; no code reads it (H_SfdPlay_UpdateTask only reads rasterKind, path, maxWidth/Height, usesLoopPlayer, fadeEnabled, fadeStartFrame, fadeOutFrames, fadeInFrames). */
-    s32 fadeEnabled;        // 0x1C
+    s32 timedFadeOutEnabled;        // 0x1C. Enables the timed fade-out (starts at fadeStartFrame), sets the starting vertex alpha and captures fadeOutFrames; the fade-in (fadeInFrames) applies independently, so this is not an all-fades switch
     s16 fadeStartFrame;     // 0x20. Frame at which the fade-out starts
     s16 fadeOutFrames;      // 0x22
     s16 fadeInFrames;       // 0x24
@@ -297,7 +297,7 @@ static inline void H_SfdPlay_Release(HSfd* work)
 }
 
 /* Movie task update. States: 0 idle; 2 wait for the fade-out, then run the start-up ticks (the player, buffers, raster and
- * the four screen quads are created on tick 10); 3 fade the movie in, 4 play, 5 fade it out; 6 release everything; 7-10
+ * the screen quad (four vertices) is created on tick 10); 3 initial playback (decodes, and fades in when a fade-in length is set; with a zero length it holds full alpha and does not switch to 4), 4 play, 5 fade it out; 6 release everything; 7-10
  * count 30 frames down and release; 11 report that the decoder memory could not be allocated.
  * measured: opt_loop_invariants on hoists the quad loop invariants (near-Z base, table base, 255.0f) and the unsigned alpha
  * conversions out of the three vertex loops, as retail does (246 -> 204 edit instructions at the first typed draft); the P4 twin
@@ -334,14 +334,14 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
     switch (work->state)
     {
     case HSFD_STATE_IDLE:
-        if (work->ownsCamera != 0)
+        if (work->rendererReinitPending != 0)
         {
-            work->ownsCamera = 0;
+            work->rendererReinitPending = 0;
             func_004aa550(kwlnGetMainCamera());
             func_004b6350();
             FUN_004b7630(&DAT_0077e4e0);
         }
-        if (work->isStart != 0)
+        if (work->autoStartAndStopTask != 0)
         {
             work->fadeOutFrame = 0;
             work->fadeInFrame = 0;
@@ -351,7 +351,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
     case HSFD_STATE_WAIT_FOR_FADE:
         recipNear = 1.0f / kwlnGetMainCamera()->nearPlane;
         sSfdPendingMovieId = -1;
-        if (H_Fade_IsFadeOutDone() == 0)
+        if (H_Fade_IsIdleOrHolding() == 0)
         {
             return KWLNTASK_CONTINUE;
         }
@@ -360,7 +360,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         {
             func_004b6500();
             func_004aa5c0();
-            work->ownsCamera = 1;
+            work->rendererReinitPending = 1;
             K_FldUnit_ResetPcModelSlots();
             adminiForcePassedCheck();
         }
@@ -400,7 +400,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             decoderWork = work->decoderWork;
             if (decoderWork == NULL || work->displayBuffer == NULL)
             {
-                if (work->isStart != 0)
+                if (work->autoStartAndStopTask != 0)
                 {
                     return KWLNTASK_STOP;
                 }
@@ -408,7 +408,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 return KWLNTASK_CONTINUE;
             }
             params->work = decoderWork;
-            work->streamDescriptor = decoderWork;
+            work->decoderWorkAlias = decoderWork;
             player = func_0057d5d8(params);
             if (player == NULL)
             {
@@ -444,7 +444,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             datSetFlag(FLG_SFD_ALLOC_MAY_FAIL, 0);
             if (work->renderTarget == NULL)
             {
-                if (work->isStart != 0)
+                if (work->autoStartAndStopTask != 0)
                 {
                     return KWLNTASK_STOP;
                 }
@@ -453,25 +453,25 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             }
             for (i = 0; i < 4; i++)
             {
-                work->quads[i].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-                work->quads[i].u.els.recipZ = recipNear;
-                if (gSfdMovieTable[work->id].fadeEnabled != 0)
+                work->quadVertices[i].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+                work->quadVertices[i].u.els.recipZ = recipNear;
+                if (gSfdMovieTable[work->id].timedFadeOutEnabled != 0)
                 {
-                    work->quads[i].u.els.color.r = 255.0f;
-                    work->quads[i].u.els.color.g = 255.0f;
-                    work->quads[i].u.els.color.b = 255.0f;
-                    work->quads[i].u.els.color.a = 0.0f;
+                    work->quadVertices[i].u.els.color.r = 255.0f;
+                    work->quadVertices[i].u.els.color.g = 255.0f;
+                    work->quadVertices[i].u.els.color.b = 255.0f;
+                    work->quadVertices[i].u.els.color.a = 0.0f;
                     work->fadeOutFrames = gSfdMovieTable[work->id].fadeOutFrames;
                     work->unused01e8 = 0;
-                    work->state = HSFD_STATE_FADE_IN;
+                    work->state = HSFD_STATE_INITIAL_PLAYBACK;
                 }
                 else
                 {
-                    work->quads[i].u.els.color.r = 255.0f;
-                    work->quads[i].u.els.color.g = 255.0f;
-                    work->quads[i].u.els.color.b = 255.0f;
-                    work->quads[i].u.els.color.a = 255.0f;
-                    work->state = HSFD_STATE_FADE_IN;
+                    work->quadVertices[i].u.els.color.r = 255.0f;
+                    work->quadVertices[i].u.els.color.g = 255.0f;
+                    work->quadVertices[i].u.els.color.b = 255.0f;
+                    work->quadVertices[i].u.els.color.a = 255.0f;
+                    work->state = HSFD_STATE_INITIAL_PLAYBACK;
                 }
             }
             screenWidth = (f32)kwlnGetMainCamera()->frameBuffer->width;
@@ -479,30 +479,30 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             recipZ = 1.0f / kwlnGetMainCamera()->nearPlane;
             if (gSfdMovieTable[work->id].rasterKind == HSFD_RASTER_640X448)
             {
-                work->quads[0].u.els.scrVertex.x = 0.0f;
-                work->quads[1].u.els.scrVertex.x = 0.0f;
-                work->quads[2].u.els.scrVertex.x = screenWidth;
-                work->quads[3].u.els.scrVertex.x = screenWidth;
-                work->quads[0].u.els.scrVertex.y = 0.0f;
-                work->quads[1].u.els.scrVertex.y = screenHeight;
-                work->quads[2].u.els.scrVertex.y = 0.0f;
-                work->quads[3].u.els.scrVertex.y = screenHeight;
+                work->quadVertices[0].u.els.scrVertex.x = 0.0f;
+                work->quadVertices[1].u.els.scrVertex.x = 0.0f;
+                work->quadVertices[2].u.els.scrVertex.x = screenWidth;
+                work->quadVertices[3].u.els.scrVertex.x = screenWidth;
+                work->quadVertices[0].u.els.scrVertex.y = 0.0f;
+                work->quadVertices[1].u.els.scrVertex.y = screenHeight;
+                work->quadVertices[2].u.els.scrVertex.y = 0.0f;
+                work->quadVertices[3].u.els.scrVertex.y = screenHeight;
             }
             else
             {
-                work->quads[0].u.els.scrVertex.x = 0.0f;
-                work->quads[1].u.els.scrVertex.x = 0.0f;
-                work->quads[2].u.els.scrVertex.x = screenWidth;
-                work->quads[3].u.els.scrVertex.x = screenWidth;
-                work->quads[0].u.els.scrVertex.y = 40.0f;
-                work->quads[1].u.els.scrVertex.y = screenHeight - 40.0f;
-                work->quads[2].u.els.scrVertex.y = 40.0f;
-                work->quads[3].u.els.scrVertex.y = screenHeight - 40.0f;
+                work->quadVertices[0].u.els.scrVertex.x = 0.0f;
+                work->quadVertices[1].u.els.scrVertex.x = 0.0f;
+                work->quadVertices[2].u.els.scrVertex.x = screenWidth;
+                work->quadVertices[3].u.els.scrVertex.x = screenWidth;
+                work->quadVertices[0].u.els.scrVertex.y = 40.0f;
+                work->quadVertices[1].u.els.scrVertex.y = screenHeight - 40.0f;
+                work->quadVertices[2].u.els.scrVertex.y = 40.0f;
+                work->quadVertices[3].u.els.scrVertex.y = screenHeight - 40.0f;
             }
-            work->quads[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-            work->quads[1].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-            work->quads[2].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
-            work->quads[3].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+            work->quadVertices[0].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+            work->quadVertices[1].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+            work->quadVertices[2].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
+            work->quadVertices[3].u.els.scrVertex.z = RwIm2DGetNearScreenZ();
             textureWidth = 16;
             textureHeight = 16;
             maxWidth = gSfdMovieTable[work->id].maxWidth + 1;
@@ -515,23 +515,23 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             {
                 textureHeight *= 2;
             }
-            work->quads[0].u.els.u = 0.0f;
-            work->quads[1].u.els.u = 0.0f;
+            work->quadVertices[0].u.els.u = 0.0f;
+            work->quadVertices[1].u.els.u = 0.0f;
             uMax = (f32)maxWidth / (f32)textureWidth;
-            work->quads[2].u.els.u = uMax;
-            work->quads[3].u.els.u = uMax;
-            work->quads[0].u.els.v = 0.0f;
+            work->quadVertices[2].u.els.u = uMax;
+            work->quadVertices[3].u.els.u = uMax;
+            work->quadVertices[0].u.els.v = 0.0f;
             vMax = (f32)maxHeight / (f32)textureHeight;
-            work->quads[1].u.els.v = vMax;
-            work->quads[2].u.els.v = 0.0f;
-            work->quads[3].u.els.v = vMax;
-            work->quads[0].u.els.recipZ = recipZ;
-            work->quads[1].u.els.recipZ = recipZ;
-            work->quads[2].u.els.recipZ = recipZ;
-            work->quads[3].u.els.recipZ = recipZ;
+            work->quadVertices[1].u.els.v = vMax;
+            work->quadVertices[2].u.els.v = 0.0f;
+            work->quadVertices[3].u.els.v = vMax;
+            work->quadVertices[0].u.els.recipZ = recipZ;
+            work->quadVertices[1].u.els.recipZ = recipZ;
+            work->quadVertices[2].u.els.recipZ = recipZ;
+            work->quadVertices[3].u.els.recipZ = recipZ;
         }
         break;
-    case HSFD_STATE_FADE_IN:
+    case HSFD_STATE_INITIAL_PLAYBACK:
     case HSFD_STATE_PLAYING:
     case HSFD_STATE_FADE_OUT:
         if (work->id == 1 || work->id == HSFD_P3CTOP2)
@@ -553,7 +553,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         {
             if (work->state == HSFD_STATE_PLAYING)
             {
-                if (gSfdMovieTable[work->id].fadeEnabled != 0 &&
+                if (gSfdMovieTable[work->id].timedFadeOutEnabled != 0 &&
                     frame.frameNumber >= gSfdMovieTable[work->id].fadeStartFrame)
                 {
                     if (work->id == HSFD_P3CT030_01 || work->id == HSFD_P3CT002_00 || work->id == HSFD_P3FCT006)
@@ -583,7 +583,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             memcpy(work->displayBuffer, frame.buffer, work->frameWidth * work->frameHeight * 4);
             sSfdFrameImage = work->displayBuffer;
             work->frame = frame;
-            if (work->state == HSFD_STATE_FADE_IN)
+            if (work->state == HSFD_STATE_INITIAL_PLAYBACK)
             {
                 if (gSfdMovieTable[work->id].fadeInFrames == 0)
                 {
@@ -600,10 +600,10 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 }
                 for (j = 0; j < 4; j++)
                 {
-                    work->quads[j].u.els.color.r = 255.0f;
-                    work->quads[j].u.els.color.g = 255.0f;
-                    work->quads[j].u.els.color.b = 255.0f;
-                    work->quads[j].u.els.color.a = (f32)fadeInAlpha;
+                    work->quadVertices[j].u.els.color.r = 255.0f;
+                    work->quadVertices[j].u.els.color.g = 255.0f;
+                    work->quadVertices[j].u.els.color.b = 255.0f;
+                    work->quadVertices[j].u.els.color.a = (f32)fadeInAlpha;
                 }
             }
             if (work->state == HSFD_STATE_FADE_OUT)
@@ -616,10 +616,10 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 }
                 for (k = 0; k < 4; k++)
                 {
-                    work->quads[k].u.els.color.r = 255.0f;
-                    work->quads[k].u.els.color.g = 255.0f;
-                    work->quads[k].u.els.color.b = 255.0f;
-                    work->quads[k].u.els.color.a = (f32)fadeOutAlpha;
+                    work->quadVertices[k].u.els.color.r = 255.0f;
+                    work->quadVertices[k].u.els.color.g = 255.0f;
+                    work->quadVertices[k].u.els.color.b = 255.0f;
+                    work->quadVertices[k].u.els.color.a = (f32)fadeOutAlpha;
                 }
             }
         }
@@ -648,7 +648,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
                 RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
                 RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, 3);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, work->renderTarget);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, work->quads, 4);
+                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, work->quadVertices, 4);
             }
             FUN_004f1780(work->renderTarget, 0);
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, savedFog);
@@ -666,7 +666,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
             H_Fade_SetType(HFADE_CUSTOM);
             H_Fade_SetCustomColor(255, 255, 255);
         }
-        if (work->isStart != 0)
+        if (work->autoStartAndStopTask != 0)
         {
             return KWLNTASK_STOP;
         }
@@ -686,7 +686,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         work->stateTimer--;
         if (work->stateTimer == 0)
         {
-            if (work->isStart != 0)
+            if (work->autoStartAndStopTask != 0)
             {
                 return KWLNTASK_STOP;
             }
@@ -702,7 +702,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
         H_Dbprt_FmtAt(position, "PUSH UP");
         if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_TRIANGLE)
         {
-            if (work->isStart != 0)
+            if (work->autoStartAndStopTask != 0)
             {
                 return KWLNTASK_STOP;
             }
@@ -716,7 +716,7 @@ void* H_SfdPlay_UpdateTask(KwlnTask* sfdPlayTask)
 #pragma pop
 
 /* Destroy of the movie task: releases the decoder (and loop player), its work and display buffers and the render
- * target, clears the date-HUD hide flag and, when the task owned the camera, restores the camera state. */
+ * target, clears the date-HUD hide flag and, when the renderer re-init latch is pending, reinitialises the renderer with the existing main camera. */
 // FUN_0010BB00
 void H_SfdPlay_DestroyTask(KwlnTask* sfdPlayTask)
 {
@@ -755,14 +755,14 @@ void H_SfdPlay_DestroyTask(KwlnTask* sfdPlayTask)
 
     datSetFlag(FLG_HIDE_DATE_HUD, 0);
 
-    if (work->isStart == 0)
+    if (work->autoStartAndStopTask == 0)
     {
         sSfdPlayTask = NULL;
     }
 
-    if (work->ownsCamera != 0)
+    if (work->rendererReinitPending != 0)
     {
-        work->ownsCamera = 0;
+        work->rendererReinitPending = 0;
         func_004aa550(kwlnGetMainCamera());
         func_004b6350();
         FUN_004b7630(&DAT_0077e4e0);
@@ -790,7 +790,7 @@ KwlnTask* H_SfdPlay_CreateTask(KwlnTask* parent, s16 movieId)
         return NULL;
     }
 
-    work->isStart = true;
+    work->autoStartAndStopTask = true;
     work->id = movieId;
     return task;
 }
@@ -814,9 +814,9 @@ KwlnTask* H_SfdPlay_CreateTaskForStaffRoll(KwlnTask* parent, s32 id)
         return NULL;
     }
 
-    work->isStart = true;
+    work->autoStartAndStopTask = true;
     work->id = id;
-    work->ownsCamera = false;
+    work->rendererReinitPending = false;
     return task;
 }
 
@@ -840,8 +840,8 @@ KwlnTask* H_SfdPlay_CreateTaskIdle(KwlnTask* parent)
     }
 
     work->id = HSFD_ORPHEUSAWAKENING;
-    work->isStart = false;
-    work->ownsCamera = false;
+    work->autoStartAndStopTask = false;
+    work->rendererReinitPending = false;
     sSfdPlayTask = task;
     return task;
 }
@@ -867,8 +867,8 @@ u32 H_SfdPlayCmd_CALL_MOVIE(void)
             if (task != NULL)
             {
                 newWork->id = HSFD_ORPHEUSAWAKENING;
-                newWork->isStart = false;
-                newWork->ownsCamera = false;
+                newWork->autoStartAndStopTask = false;
+                newWork->rendererReinitPending = false;
                 sSfdPlayTask = task;
             }
         }
@@ -1009,7 +1009,7 @@ static inline HSfdAsyncEntry* hsfdAllocEntry(void)
 HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char* path,
                                s32 requestFlags, RwStream* sourceStream, void* buffer,
                                s32 byteCount, const char* cacheName,
-                               void* animationParam, void* result3, const char* file, s32 line)
+                               void* dictionaryDescriptor, void* clumpSetupArg, const char* file, s32 line)
 {
     HSfdAsyncEntry** link;
     HSfdAsyncEntry* entry;
@@ -1040,8 +1040,8 @@ HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char*
             entry->buffer = buffer;
             entry->byteCount = byteCount;
             entry->cacheName[0] = '\0';
-            entry->resultH = animationParam;
-            entry->result3 = result3;
+            entry->dictionaryDescriptor = dictionaryDescriptor;
+            entry->clumpSetupArg = clumpSetupArg;
             entry->workerWaitFrames = 0;
             if (cacheName != NULL)
             {
@@ -1270,8 +1270,8 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                     case HSFD_ASYNC_CLUMP:
                         if (queueSlot->entry->cacheName[0] != '\0')
                             func_004cc5c0(queueSlot->entry->cacheName);
-                        if (queueSlot->entry->result3 != NULL)
-                            func_004b7760(&DAT_0077e4e0, queueSlot->entry->result3);
+                        if (queueSlot->entry->clumpSetupArg != NULL)
+                            func_004b7760(&DAT_0077e4e0, queueSlot->entry->clumpSetupArg);
                         queueSlot->entry->clump = RpClumpStreamRead(queueSlot->entry->source);
                         func_004cc5c0("");
                         break;
@@ -1290,7 +1290,7 @@ void hsfdAsyncWorkerMain(HSfdQueueSlot* queueSlot)
                         queueSlot->entry->resultG = func_0048d960(queueSlot->entry->name);
                         break;
                     case HSFD_ASYNC_ANIMATION:
-                        queueSlot->entry->uvAnimDictionary = func_004b79d0((u32)queueSlot->entry->resultH,
+                        queueSlot->entry->uvAnimDictionary = func_004b79d0((u32)queueSlot->entry->dictionaryDescriptor,
                                                        queueSlot->entry->source);
                         break;
                     case HSFD_ASYNC_TEXTURE_DICTIONARY:

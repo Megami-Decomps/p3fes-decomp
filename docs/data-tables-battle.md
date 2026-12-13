@@ -22,9 +22,9 @@ Descriptor 0 at `0x692d40` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1423) |
-| #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1695)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
-| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5292) |
+| #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1425) |
+| #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1697)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
+| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
 
 <a id="bank-2"></a>
 
@@ -34,9 +34,9 @@ Descriptor 0 at `0x692d40` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1423) |
-| #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1695)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
-| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5292) |
+| #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1425) |
+| #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1697)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
+| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
 
 <a id="bank-3"></a>
 
@@ -84,7 +84,7 @@ Descriptor 3 at `0x692f38` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gPersonaTable`](../include/Main/Battle/Data/datPersonaTypes.h#L48) `0x007ce420` | 256 × 14<br>[`DatPersonaTableEntry *`](../include/Main/Battle/Data/datPersonaTypes.h#L32) | [`fclCombineFuseNormal`](../src/Event/Fcl/fclCombineMisc.c#L962)<br>[`Comu_ListArcanaPersonas`](../src/comuFunction.c#L1049)<br>[`fclMiscDrawSocialLinkBonus`](../src/Event/Fcl/fclMisc.c#L1404) |
+| #0 · 0x4 | [`gPersonaTable`](../include/Main/Battle/Data/datPersonaTypes.h#L48) `0x007ce420` | 256 × 14<br>[`DatPersonaTableEntry *`](../include/Main/Battle/Data/datPersonaTypes.h#L32) | [`fclCombineFuseNormal`](../src/Event/Fcl/fclCombineMisc.c#L964)<br>[`Comu_ListArcanaPersonas`](../src/comuFunction.c#L1049)<br>[`fclMiscDrawSocialLinkBonus`](../src/Event/Fcl/fclMisc.c#L1407) |
 | #1 · 0xe14 | [`gDatPersonaLearnTable`](../include/Main/Battle/Data/datPersonaTypes.h#L81) `0x007ce428` | 256 × 70<br>[`DatPersonaNormalLearnTable *`](../include/Main/Battle/Data/datPersonaTypes.h#L71) | [`brDataGetUpcomingSkills`](../src/Main/Battle/Result/br_data.c#L98)<br>[`brDataHasUpcomingSkill`](../src/Main/Battle/Result/br_data.c#L694) |
 | #2 · 0x5424 | [`gDatPersonaPartyLearnTable`](../include/Main/Battle/Data/datPersona.h#L21) `0x007ce430` | 32 × 622<br>[`DatPersonaPartyLearnTable *`](../include/Main/Battle/Data/datPersona.h#L10) | [`brDataGetUpcomingSkills`](../src/Main/Battle/Result/br_data.c#L90)<br>[`brDataHasUpcomingSkill`](../src/Main/Battle/Result/br_data.c#L686) |
 | #3 · 0xa1f4 | [`gDatPartyExpCurves`](../include/Main/Battle/Data/datPersona.h#L25) `0x007ce434` | 9 × 392<br>`DatPersonaExpCurve *` | [`datPersonaGetExpForLevel`](../src/Main/Battle/Data/datPersona.c#L1327) |
@@ -99,7 +99,7 @@ Descriptor 3 at `0x692f38` · Journey
 | #12 · 0xb2c4 | [`gBrpSkillUpgrades`](../include/Main/OpEd/op_fade_mid.h#L23) `0x007ce438` | 100 × 4<br>[`BrpSkillUpgrade *`](../include/Main/OpEd/op_fade_mid.h#L17) | [`brpSeqRollSkillChange`](../src/Main/OpEd/brp_seq.c#L1108) |
 | #13 · 0xb464 | [`sBrDataPersonaEvolutions`](../src/Main/Battle/Result/br_data.c#L249) `0x007ce43c` | 2 × 6<br>[`const BrDataPersonaEvolution *`](../src/Main/Battle/Result/br_data.c#L241) | [`brDataChooseShiftPersona`](../src/Main/Battle/Result/br_data.c#L292) |
 | #14 · 0xb474 | [`sBrDataPersonaFallbacks`](../src/Main/Battle/Result/br_data.c#L250) `0x007ce440` | 13 × 2<br>`const u16 *` | [`brDataChooseShiftPersona`](../src/Main/Battle/Result/br_data.c#L382) |
-| #15 · 0xb494 | [`gBrGiftItemLottery`](../src/Main/Battle/Result/br_data.c#L46) `0x007ce444` | 30 × 6<br>[`const BrDataSkillLottery *`](../src/Main/Battle/Result/br_data.c#L39) | [`brDataRollGiftItem`](../src/Main/Battle/Result/br_data.c#L420) |
+| #15 · 0xb494 | [`gBrGiftItemLottery`](../src/Main/Battle/Result/br_data.c#L46) `0x007ce444` | 30 × 6<br>[`const BrDataGiftItemLotteryEntry *`](../src/Main/Battle/Result/br_data.c#L39) | [`brDataRollGiftItem`](../src/Main/Battle/Result/br_data.c#L420) |
 | #16 · 0xb554 | [`gBrGiftItemPool`](../src/Main/Battle/Result/br_data.c#L37) `0x007ce448` | 28 × 1<br>`u8 *` | [`brDataCountGiftItemPool`](../src/Main/Battle/Result/br_data.c#L475)<br>[`brDataGetGiftItemPoolEntry`](../src/Main/Battle/Result/br_data.c#L503) |
 
 <a id="bank-7"></a>
@@ -110,7 +110,7 @@ Descriptor 3 at `0x692f38` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gPersonaTable`](../include/Main/Battle/Data/datPersonaTypes.h#L48) `0x007ce420` | 256 × 14<br>[`DatPersonaTableEntry *`](../include/Main/Battle/Data/datPersonaTypes.h#L32) | [`fclCombineFuseNormal`](../src/Event/Fcl/fclCombineMisc.c#L962)<br>[`Comu_ListArcanaPersonas`](../src/comuFunction.c#L1049)<br>[`fclMiscDrawSocialLinkBonus`](../src/Event/Fcl/fclMisc.c#L1404) |
+| #0 · 0x4 | [`gPersonaTable`](../include/Main/Battle/Data/datPersonaTypes.h#L48) `0x007ce420` | 256 × 14<br>[`DatPersonaTableEntry *`](../include/Main/Battle/Data/datPersonaTypes.h#L32) | [`fclCombineFuseNormal`](../src/Event/Fcl/fclCombineMisc.c#L964)<br>[`Comu_ListArcanaPersonas`](../src/comuFunction.c#L1049)<br>[`fclMiscDrawSocialLinkBonus`](../src/Event/Fcl/fclMisc.c#L1407) |
 | #1 · 0xe14 | [`gDatPersonaLearnTable`](../include/Main/Battle/Data/datPersonaTypes.h#L81) `0x007ce428` | 256 × 70<br>[`DatPersonaNormalLearnTable *`](../include/Main/Battle/Data/datPersonaTypes.h#L71) | [`brDataGetUpcomingSkills`](../src/Main/Battle/Result/br_data.c#L98)<br>[`brDataHasUpcomingSkill`](../src/Main/Battle/Result/br_data.c#L694) |
 | #2 · 0x5424 | [`gDatPersonaPartyLearnTable`](../include/Main/Battle/Data/datPersona.h#L21) `0x007ce430` | 32 × 622<br>[`DatPersonaPartyLearnTable *`](../include/Main/Battle/Data/datPersona.h#L10) | [`brDataGetUpcomingSkills`](../src/Main/Battle/Result/br_data.c#L90)<br>[`brDataHasUpcomingSkill`](../src/Main/Battle/Result/br_data.c#L686) |
 | #3 · 0xa1f4 | [`gDatPartyExpCurves`](../include/Main/Battle/Data/datPersona.h#L25) `0x007ce434` | 9 × 392<br>`DatPersonaExpCurve *` | [`datPersonaGetExpForLevel`](../src/Main/Battle/Data/datPersona.c#L1327) |
@@ -125,7 +125,7 @@ Descriptor 3 at `0x692f38` · Answer
 | #12 · 0xb0c4 | [`gBrpSkillUpgrades`](../include/Main/OpEd/op_fade_mid.h#L23) `0x007ce438` | 100 × 4<br>[`BrpSkillUpgrade *`](../include/Main/OpEd/op_fade_mid.h#L17) | [`brpSeqRollSkillChange`](../src/Main/OpEd/brp_seq.c#L1108) |
 | #13 · 0xb264 | [`sBrDataPersonaEvolutions`](../src/Main/Battle/Result/br_data.c#L249) `0x007ce43c` | 2 × 6<br>[`const BrDataPersonaEvolution *`](../src/Main/Battle/Result/br_data.c#L241) | [`brDataChooseShiftPersona`](../src/Main/Battle/Result/br_data.c#L292) |
 | #14 · 0xb274 | [`sBrDataPersonaFallbacks`](../src/Main/Battle/Result/br_data.c#L250) `0x007ce440` | 13 × 2<br>`const u16 *` | [`brDataChooseShiftPersona`](../src/Main/Battle/Result/br_data.c#L382) |
-| #15 · 0xb294 | [`gBrGiftItemLottery`](../src/Main/Battle/Result/br_data.c#L46) `0x007ce444` | 30 × 6<br>[`const BrDataSkillLottery *`](../src/Main/Battle/Result/br_data.c#L39) | [`brDataRollGiftItem`](../src/Main/Battle/Result/br_data.c#L420) |
+| #15 · 0xb294 | [`gBrGiftItemLottery`](../src/Main/Battle/Result/br_data.c#L46) `0x007ce444` | 30 × 6<br>[`const BrDataGiftItemLotteryEntry *`](../src/Main/Battle/Result/br_data.c#L39) | [`brDataRollGiftItem`](../src/Main/Battle/Result/br_data.c#L420) |
 | #16 · 0xb354 | [`gBrGiftItemPool`](../src/Main/Battle/Result/br_data.c#L37) `0x007ce448` | 28 × 1<br>`u8 *` | [`brDataCountGiftItemPool`](../src/Main/Battle/Result/br_data.c#L475)<br>[`brDataGetGiftItemPoolEntry`](../src/Main/Battle/Result/br_data.c#L503) |
 
 <a id="bank-8"></a>
@@ -136,7 +136,7 @@ Descriptor 4 at `0x692fe0` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L479) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L467) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
+| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
 | #1 · 0x7014 | [`gFldEncountAreas`](../include/Kosaka/Field/k_encount.h#L120) `0x007ce4b0` | 500 × 10<br>[`EncounterAreaData *`](../include/Kosaka/Field/k_encount.h#L63) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L80)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L782) |
 | #2 · 0x83a4 | [`gFldEncountMaps`](../include/Kosaka/Field/k_encount.h#L121) `0x007ce4b4` | 7 × 200<br>[`EncounterMapData *`](../include/Kosaka/Field/k_encount.h#L77) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L85)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L787) |
 | #3 · 0x8924 | [`gFldEncountGroupTables`](../include/Kosaka/Field/k_encount.h#L119) `0x007ce4ac` | 121 × 124<br>[`EncountTable *`](../include/Kosaka/Field/k_encount.h#L107) | [`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L793) |
@@ -152,7 +152,7 @@ Descriptor 4 at `0x692fe0` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L479) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L467) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
+| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
 | #1 · 0x7014 | [`gFldEncountAreas`](../include/Kosaka/Field/k_encount.h#L120) `0x007ce4b0` | 500 × 10<br>[`EncounterAreaData *`](../include/Kosaka/Field/k_encount.h#L63) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L80)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L782) |
 | #2 · 0x83a4 | [`gFldEncountMaps`](../include/Kosaka/Field/k_encount.h#L121) `0x007ce4b4` | 7 × 200<br>[`EncounterMapData *`](../include/Kosaka/Field/k_encount.h#L77) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L85)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L787) |
 | #3 · 0x8924 | [`gFldEncountGroupTables`](../include/Kosaka/Field/k_encount.h#L119) `0x007ce4ac` | 121 × 124<br>[`EncountTable *`](../include/Kosaka/Field/k_encount.h#L107) | [`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L793) |
@@ -167,7 +167,7 @@ Descriptor 5 at `0x693088` · shared
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
 | #0 · 0x4 | [`gBtlCommandRecords`](../include/Battle/btlAction.h#L288) `0x007ce400` | 464 × 28<br>[`BtlCommandRecord *`](../include/Battle/btlAction.h#L10) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L585)<br>[`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L3794) |
-| #1 · 0x32d4 | [`gBtlPartyRecords`](../include/Battle/battle.h#L515) `0x007ce404` | 336 × 76<br>[`BtlPartyRecord *`](../include/Battle/battle.h#L500) | [`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L4477)<br>[`btlCameraInitStateAnalyze`](../src/Battle/btlCamera.c#L7487) |
+| #1 · 0x32d4 | [`gBtlPartyRecords`](../include/Battle/battle.h#L521) `0x007ce404` | 336 × 76<br>[`BtlPartyRecord *`](../include/Battle/battle.h#L506) | [`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L4477)<br>[`btlCameraInitStateAnalyze`](../src/Battle/btlCamera.c#L7487) |
 | #2 · 0x96a4 | [`gBtlBossScripts`](../src/Battle/btlVoice.c#L160) `0x007ce4bc` | 22 × 1044<br>[`BtlBossScript *`](../include/Battle/battle.h#L241) | [`btlBossInitEncounter`](../src/Battle/btlVoice.c#L9362) |
 | #3 · 0xf064 | [`gBtlWeaponAttackTimings`](../include/Battle/btlAction.h#L47) `0x007ce4c4` | 8 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2970) |
 | #4 · 0xf0b4 | [`gBtlPartyAttackTimings`](../include/Battle/btlAction.h#L48) `0x007ce4c8` | 9 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2972) |
@@ -181,10 +181,10 @@ Descriptor 6 at `0x693130` · shared
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2300) |
-| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2305) |
+| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2301) |
+| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2306) |
 | #2 · 0x14d4 | [`gBtlEnemyActorRecordTable`](../include/Battle/btlActorRecord.h#L55) `0x007ce418` | 336 × 232<br>[`const BtlEnemyActorRecord *`](../include/Battle/btlActorRecord.h#L30) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L572)<br>[`btlActionUsesRangedAttack`](../src/Battle/btlAction.c#L630) |
-| #3 · 0x14564 | [`gBtlCharRecords`](../include/Battle/btlUnit.h#L424) `0x007ce42c` | 256 × 88<br>[`BtlCharRecord *`](../include/Battle/btlUnit.h#L413) | [`btlBossActionIsStationary`](../src/Battle/btlBossElizabeth.c#L2673)<br>[`btlCameraAllowsSkillSideView`](../src/Battle/btlCamera.c#L249) |
+| #3 · 0x14564 | [`gBtlPersonaActorRecords`](../include/Battle/btlUnit.h#L424) `0x007ce42c` | 256 × 88<br>[`BtlCharRecord *`](../include/Battle/btlUnit.h#L413) | [`btlBossActionIsStationary`](../src/Battle/btlBossElizabeth.c#L2673)<br>[`btlCameraAllowsSkillSideView`](../src/Battle/btlCamera.c#L249) |
 
 <a id="bank-12"></a>
 
@@ -199,15 +199,15 @@ Descriptor 7 at `0x6931d8` · Journey
 | AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L785) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
 | AICALC #3 · 0x284 | [`gDatScriptTierPower10`](../src/Main/Battle/Data/datScript.c#L34) `0x007ce478` | 10 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L303) |
 | AICALC #4 · 0x2a4 | [`gDatScriptTierPower21`](../src/Main/Battle/Data/datScript.c#L35) `0x007ce47c` | 20 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L313) |
-| AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1036) |
+| AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1038) |
 | AICALC #6 · 0x2e4 | [`gBtlShuffleChances`](../src/Battle/btlTarget.c#L48) `0x007ce488` | 15 × 1<br>`u8 *` | [`btlTargetRollShuffleTime`](../src/Battle/btlTarget.c#L2376) |
 | AICALC #7 · 0x304 | [`gDatWeaponAttackVariants`](../src/Main/Battle/Data/datCalc.c#L51) `0x007ce48c` | 32 × 1<br>`u8 *` | [`datCalcGetWeaponAttackVariant`](../src/Main/Battle/Data/datCalc.c#L4148) |
 | AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3238) |
 | AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L653) |
-| AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1607) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2077) |
-| AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1608) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2086) |
+| AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1609) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2079) |
+| AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1610) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2088) |
 | AICALC #12 · 0x424 | [`gBrExpRateByLevelDiff`](../src/Main/Battle/Result/br_data.c#L48) `0x007ce49c` | 21 × 4<br>`const f32 *` | [`brDataAdjustExperience`](../src/Main/Battle/Result/br_data.c#L574)<br>[`brDataAdjustPersonaExperience`](../src/Main/Battle/Result/br_data.c#L610) |
-| AICALC #13 · 0x484 | [`gDatEffectStatBonusRows`](../src/Main/g_data_2.c#L90) `0x007ce4a0` | 17 × 5<br>`u8 (*)[5]` | [`datGetStatBoostAmount`](../src/Main/g_data_2.c#L1484) |
+| AICALC #13 · 0x484 | [`gDatEffectStatBonusRows`](../src/Main/g_data_2.c#L90) `0x007ce4a0` | 17 × 5<br>`u8 (*)[5]` | [`datGetStatBoostAmount`](../src/Main/g_data_2.c#L1485) |
 | AICALC #14 · 0x4e4 | [`gBossCommandAnimRows`](../src/Battle/btlBossElizabeth.c#L221) `0x007ce4a4` | 8 × 8<br>[`const BossSkillAnimationRow *`](../src/Battle/btlBossElizabeth.c#L217) | [`btlBossGetCommandAnimationOverride`](../src/Battle/btlBossElizabeth.c#L384) |
 | AICALC #15 · 0x534 | [`gBtlAiRecords`](../src/Battle/btlAIScript.c#L90) `0x007ce41c` | 336 × 164<br>[`BtlAiRecord *`](../include/Battle/btlAction.h#L258) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L741)<br>[`btlAICommandPickTableAction`](../src/Battle/btlAIScript.c#L592)<br>[`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L651) |
 | AICALC #16 · 0xdc84 | [`gBtlPcAiScript`](../include/Battle/btlAIScript.h#L20) `0x007ce4cc` header | 89289 B · 1 BF<br>[`ScrHeader + 5 content entries`](../include/Script/scr.h#L24) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L738)<br>[`btlTargetCreateSpawnActionProcPacket`](../src/Battle/btlTarget.c#L810) |
@@ -226,15 +226,15 @@ Descriptor 7 at `0x6931d8` · Answer
 | AICALC #2 · 0x244 | [`D_007CE474`](../src/Battle/battle.c#L785) **LOW** `0x007ce474` opaque | 60 B · ?<br>`void** destination only` | no downstream C reference found |
 | AICALC #3 · 0x284 | [`gDatScriptTierPower10`](../src/Main/Battle/Data/datScript.c#L34) `0x007ce478` | 10 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L303) |
 | AICALC #4 · 0x2a4 | [`gDatScriptTierPower21`](../src/Main/Battle/Data/datScript.c#L35) `0x007ce47c` | 20 × 2<br>`s16 *` | [`datScriptEvalTerm`](../src/Main/Battle/Data/datScript.c#L313) |
-| AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1036) |
+| AICALC #5 · 0x2d4 | [`gDatBuffRateTable`](../src/Main/Battle/Data/datCalc.c#L48) `0x007ce480` | 4 × 3<br>[`DatCalcRateRow *`](../src/Main/Battle/Data/datCalc.c#L44) | [`datCalcGetBuffMultiplier`](../src/Main/Battle/Data/datCalc.c#L1038) |
 | AICALC #6 · 0x2e4 | [`gBtlShuffleChances`](../src/Battle/btlTarget.c#L48) `0x007ce488` | 15 × 1<br>`u8 *` | [`btlTargetRollShuffleTime`](../src/Battle/btlTarget.c#L2376) |
 | AICALC #7 · 0x304 | [`gDatWeaponAttackVariants`](../src/Main/Battle/Data/datCalc.c#L51) `0x007ce48c` | 32 × 1<br>`u8 *` | [`datCalcGetWeaponAttackVariant`](../src/Main/Battle/Data/datCalc.c#L4148) |
 | AICALC #8 · 0x334 | [`gBtlWeaponTable`](../include/Battle/btlSkillData.h#L138) `0x007ce484` | 1 × 48<br>[`BtlWeaponTable *`](../include/Battle/btlSkillData.h#L133) | [`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L3003)<br>[`btlTargetCalcActionResults`](../src/Battle/btlTarget.c#L3238) |
 | AICALC #9 · 0x374 | [`gBtlFatigueRanges`](../src/Battle/battle.c#L93) `0x007ce490` | 11 × 4<br>[`BtlFatigueRange *`](../src/Battle/battle.c#L88) | [`btlRollPartyFatigue`](../src/Battle/battle.c#L653) |
-| AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1607) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2077) |
-| AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1608) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2086) |
+| AICALC #10 · 0x3a4 | [`gDatGetsuEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1609) `0x007ce494` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2079) |
+| AICALC #11 · 0x3e4 | [`gDatZanEiPhasePowerRates`](../src/Main/Battle/Data/datCalc.c#L1610) `0x007ce498` | 30 × 2<br>`u16 *` | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L2088) |
 | AICALC #12 · 0x424 | [`gBrExpRateByLevelDiff`](../src/Main/Battle/Result/br_data.c#L48) `0x007ce49c` | 21 × 4<br>`const f32 *` | [`brDataAdjustExperience`](../src/Main/Battle/Result/br_data.c#L574)<br>[`brDataAdjustPersonaExperience`](../src/Main/Battle/Result/br_data.c#L610) |
-| AICALC #13 · 0x484 | [`gDatEffectStatBonusRows`](../src/Main/g_data_2.c#L90) `0x007ce4a0` | 17 × 5<br>`u8 (*)[5]` | [`datGetStatBoostAmount`](../src/Main/g_data_2.c#L1484) |
+| AICALC #13 · 0x484 | [`gDatEffectStatBonusRows`](../src/Main/g_data_2.c#L90) `0x007ce4a0` | 17 × 5<br>`u8 (*)[5]` | [`datGetStatBoostAmount`](../src/Main/g_data_2.c#L1485) |
 | AICALC #14 · 0x4e4 | [`gBossCommandAnimRows`](../src/Battle/btlBossElizabeth.c#L221) `0x007ce4a4` | 8 × 8<br>[`const BossSkillAnimationRow *`](../src/Battle/btlBossElizabeth.c#L217) | [`btlBossGetCommandAnimationOverride`](../src/Battle/btlBossElizabeth.c#L384) |
 | AICALC #15 · 0x534 | [`gBtlAiRecords`](../src/Battle/btlAIScript.c#L90) `0x007ce41c` | 336 × 164<br>[`BtlAiRecord *`](../include/Battle/btlAction.h#L258) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L741)<br>[`btlAICommandPickTableAction`](../src/Battle/btlAIScript.c#L592)<br>[`btlAISelectWeightedEntry`](../src/Battle/btlAIScript.c#L651) |
 | AICALC #16 · 0xdc84 | [`gBtlPcAiScript`](../include/Battle/btlAIScript.h#L20) `0x007ce4cc` header | 89289 B · 1 BF<br>[`ScrHeader + 5 content entries`](../include/Script/scr.h#L24) | [`btlAICommandSetUnitAction`](../src/Battle/btlAIScript.c#L738)<br>[`btlTargetCreateSpawnActionProcPacket`](../src/Battle/btlTarget.c#L810) |
@@ -244,24 +244,24 @@ Descriptor 7 at `0x6931d8` · Answer
 
 ## Formula slots
 
-[datScript.c:81](../src/Main/Battle/Data/datScript.c#L81) chooses Easy, else Hard, else Normal. All are **SLUS code pointers**, not BF. For each column use base + 4 × slot. Results use the shared context, not the handler’s return register. The dispatcher [datScript.c:87](../src/Main/Battle/Data/datScript.c#L87) clears the result flag before dispatch and [datScript.c:103-104](../src/Main/Battle/Data/datScript.c#L103) asserts it afterward. **Slot 0 is a no-op in all three tables and does not publish a result.** See [datScript.h:11](../include/Main/Battle/Data/datScript.h#L11) for the separate term IDs. In [datCalc.c:1695](../src/Main/Battle/Data/datCalc.c#L1695) channel selects HP or SP, not physical or magical damage.
+[datScript.c:81](../src/Main/Battle/Data/datScript.c#L81) chooses Easy, else Hard, else Normal. All are **SLUS code pointers**, not BF. For each column use base + 4 × slot. Results use the shared context, not the handler’s return register. The dispatcher [datScript.c:87](../src/Main/Battle/Data/datScript.c#L87) clears the result flag before dispatch and [datScript.c:103-104](../src/Main/Battle/Data/datScript.c#L103) asserts it afterward. **Slot 0 is a no-op in all three tables and does not publish a result.** See [datScript.h:11](../include/Main/Battle/Data/datScript.h#L11) for the separate term IDs. In [datCalc.c:1697](../src/Main/Battle/Data/datCalc.c#L1697) channel selects HP or SP, not physical or magical damage.
 
 | Slot | Normal 0x69aa90 | Easy 0x69aae0 | Hard 0x69ab30 |
 |---|---|---|---|
-| 0 | [`datCalcFormulaNoOp`](../src/Main/Battle/Data/datCalc.c#L5420) | [`datCalcFormulaNoOpEasy`](../src/Main/Battle/Data/datCalc.c#L5801) | [`datCalcFormulaNoOpHard`](../src/Main/Battle/Data/datCalc.c#L6209) |
-| 1 | [`datCalcFormulaPhysicalDamage`](../src/Main/Battle/Data/datCalc.c#L5427) | [`datCalcFormulaPhysicalDamageEasy`](../src/Main/Battle/Data/datCalc.c#L5812) | [`datCalcFormulaPhysicalDamageHard`](../src/Main/Battle/Data/datCalc.c#L6220) |
-| 2 | [`datCalcFormulaMagicDamage`](../src/Main/Battle/Data/datCalc.c#L5482) | [`datCalcFormulaMagicDamageEasy`](../src/Main/Battle/Data/datCalc.c#L5869) | [`datCalcFormulaMagicDamageHard`](../src/Main/Battle/Data/datCalc.c#L6275) |
-| 3 | [`datCalcFormulaHealing`](../src/Main/Battle/Data/datCalc.c#L5520) | [`datCalcFormulaHealingEasy`](../src/Main/Battle/Data/datCalc.c#L5902) | [`datCalcFormulaHealingHard`](../src/Main/Battle/Data/datCalc.c#L6313) |
-| 4 | [`datCalcFormulaHitRate`](../src/Main/Battle/Data/datCalc.c#L5548) | [`datCalcFormulaHitRateEasy`](../src/Main/Battle/Data/datCalc.c#L5926) | [`datCalcFormulaHitRateHard`](../src/Main/Battle/Data/datCalc.c#L6342) |
-| 5 | [`datCalcFormulaCriticalRate`](../src/Main/Battle/Data/datCalc.c#L5575) | [`datCalcFormulaCriticalRateEasy`](../src/Main/Battle/Data/datCalc.c#L5953) | [`datCalcFormulaCriticalRateHard`](../src/Main/Battle/Data/datCalc.c#L6396) |
-| 6 | [`datCalcFormulaTerm21`](../src/Main/Battle/Data/datCalc.c#L5609) | [`datCalcFormulaTerm21Easy`](../src/Main/Battle/Data/datCalc.c#L5990) | [`datCalcFormulaTerm21Hard`](../src/Main/Battle/Data/datCalc.c#L6430) |
-| 7 | [`datCalcFormulaEscapeChance`](../src/Main/Battle/Data/datCalc.c#L5620) | [`datCalcFormulaEscapeChanceEasy`](../src/Main/Battle/Data/datCalc.c#L6003) | [`datCalcFormulaEscapeChanceHard`](../src/Main/Battle/Data/datCalc.c#L6441) |
-| 8 | [`datCalcFormulaCharmRecovery`](../src/Main/Battle/Data/datCalc.c#L5638) | [`datCalcFormulaCharmRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6037) | [`datCalcFormulaCharmRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6465) |
-| 9 | [`datCalcFormulaDistressRecovery`](../src/Main/Battle/Data/datCalc.c#L5656) | [`datCalcFormulaDistressRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6056) | [`datCalcFormulaDistressRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6484) |
-| 10 | [`datCalcFormulaPanicRecovery`](../src/Main/Battle/Data/datCalc.c#L5675) | [`datCalcFormulaPanicRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6075) | [`datCalcFormulaPanicRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6503) |
-| 11 | [`datCalcFormulaFearRecovery`](../src/Main/Battle/Data/datCalc.c#L5694) | [`datCalcFormulaFearRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6094) | [`datCalcFormulaFearRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6522) |
-| 12 | [`datCalcFormulaRageRecovery`](../src/Main/Battle/Data/datCalc.c#L5713) | [`datCalcFormulaRageRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6113) | [`datCalcFormulaRageRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6541) |
-| 13 | [`datCalcFormulaFreezeRecovery`](../src/Main/Battle/Data/datCalc.c#L5732) | [`datCalcFormulaFreezeRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6132) | [`datCalcFormulaFreezeRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6560) |
-| 14 | [`datCalcFormulaShockRecovery`](../src/Main/Battle/Data/datCalc.c#L5739) | [`datCalcFormulaShockRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6139) | [`datCalcFormulaShockRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6567) |
-| 15 | [`datCalcFormulaAllOutDamage`](../src/Main/Battle/Data/datCalc.c#L5750) | [`datCalcFormulaAllOutDamageEasy`](../src/Main/Battle/Data/datCalc.c#L6150) | [`datCalcFormulaAllOutDamageHard`](../src/Main/Battle/Data/datCalc.c#L6578) |
-| 16 | [`datCalcFormulaAilmentRate`](../src/Main/Battle/Data/datCalc.c#L5774) | [`datCalcFormulaAilmentRateEasy`](../src/Main/Battle/Data/datCalc.c#L6176) | [`datCalcFormulaAilmentRateHard`](../src/Main/Battle/Data/datCalc.c#L6602) |
+| 0 | [`datCalcFormulaNoOp`](../src/Main/Battle/Data/datCalc.c#L5423) | [`datCalcFormulaNoOpEasy`](../src/Main/Battle/Data/datCalc.c#L5804) | [`datCalcFormulaNoOpHard`](../src/Main/Battle/Data/datCalc.c#L6212) |
+| 1 | [`datCalcFormulaPhysicalDamage`](../src/Main/Battle/Data/datCalc.c#L5430) | [`datCalcFormulaPhysicalDamageEasy`](../src/Main/Battle/Data/datCalc.c#L5815) | [`datCalcFormulaPhysicalDamageHard`](../src/Main/Battle/Data/datCalc.c#L6223) |
+| 2 | [`datCalcFormulaMagicDamage`](../src/Main/Battle/Data/datCalc.c#L5485) | [`datCalcFormulaMagicDamageEasy`](../src/Main/Battle/Data/datCalc.c#L5872) | [`datCalcFormulaMagicDamageHard`](../src/Main/Battle/Data/datCalc.c#L6278) |
+| 3 | [`datCalcFormulaHealing`](../src/Main/Battle/Data/datCalc.c#L5523) | [`datCalcFormulaHealingEasy`](../src/Main/Battle/Data/datCalc.c#L5905) | [`datCalcFormulaHealingHard`](../src/Main/Battle/Data/datCalc.c#L6316) |
+| 4 | [`datCalcFormulaHitRate`](../src/Main/Battle/Data/datCalc.c#L5551) | [`datCalcFormulaHitRateEasy`](../src/Main/Battle/Data/datCalc.c#L5929) | [`datCalcFormulaHitRateHard`](../src/Main/Battle/Data/datCalc.c#L6345) |
+| 5 | [`datCalcFormulaCriticalRate`](../src/Main/Battle/Data/datCalc.c#L5578) | [`datCalcFormulaCriticalRateEasy`](../src/Main/Battle/Data/datCalc.c#L5956) | [`datCalcFormulaCriticalRateHard`](../src/Main/Battle/Data/datCalc.c#L6399) |
+| 6 | [`datCalcFormulaTerm21`](../src/Main/Battle/Data/datCalc.c#L5612) | [`datCalcFormulaTerm21Easy`](../src/Main/Battle/Data/datCalc.c#L5993) | [`datCalcFormulaTerm21Hard`](../src/Main/Battle/Data/datCalc.c#L6433) |
+| 7 | [`datCalcFormulaEscapeChance`](../src/Main/Battle/Data/datCalc.c#L5623) | [`datCalcFormulaEscapeChanceEasy`](../src/Main/Battle/Data/datCalc.c#L6006) | [`datCalcFormulaEscapeChanceHard`](../src/Main/Battle/Data/datCalc.c#L6444) |
+| 8 | [`datCalcFormulaCharmRecovery`](../src/Main/Battle/Data/datCalc.c#L5641) | [`datCalcFormulaCharmRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6040) | [`datCalcFormulaCharmRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6468) |
+| 9 | [`datCalcFormulaDistressRecovery`](../src/Main/Battle/Data/datCalc.c#L5659) | [`datCalcFormulaDistressRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6059) | [`datCalcFormulaDistressRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6487) |
+| 10 | [`datCalcFormulaPanicRecovery`](../src/Main/Battle/Data/datCalc.c#L5678) | [`datCalcFormulaPanicRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6078) | [`datCalcFormulaPanicRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6506) |
+| 11 | [`datCalcFormulaFearRecovery`](../src/Main/Battle/Data/datCalc.c#L5697) | [`datCalcFormulaFearRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6097) | [`datCalcFormulaFearRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6525) |
+| 12 | [`datCalcFormulaRageRecovery`](../src/Main/Battle/Data/datCalc.c#L5716) | [`datCalcFormulaRageRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6116) | [`datCalcFormulaRageRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6544) |
+| 13 | [`datCalcFormulaFreezeRecovery`](../src/Main/Battle/Data/datCalc.c#L5735) | [`datCalcFormulaFreezeRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6135) | [`datCalcFormulaFreezeRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6563) |
+| 14 | [`datCalcFormulaShockRecovery`](../src/Main/Battle/Data/datCalc.c#L5742) | [`datCalcFormulaShockRecoveryEasy`](../src/Main/Battle/Data/datCalc.c#L6142) | [`datCalcFormulaShockRecoveryHard`](../src/Main/Battle/Data/datCalc.c#L6570) |
+| 15 | [`datCalcFormulaAllOutDamage`](../src/Main/Battle/Data/datCalc.c#L5753) | [`datCalcFormulaAllOutDamageEasy`](../src/Main/Battle/Data/datCalc.c#L6153) | [`datCalcFormulaAllOutDamageHard`](../src/Main/Battle/Data/datCalc.c#L6581) |
+| 16 | [`datCalcFormulaAilmentRate`](../src/Main/Battle/Data/datCalc.c#L5777) | [`datCalcFormulaAilmentRateEasy`](../src/Main/Battle/Data/datCalc.c#L6179) | [`datCalcFormulaAilmentRateHard`](../src/Main/Battle/Data/datCalc.c#L6605) |

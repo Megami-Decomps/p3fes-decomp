@@ -42,7 +42,7 @@ static inline EvtChildNode* evtMenuSelectedChild(EvtEventWork* menu)
     } else {
         child = menu->node->childHead;
         index = 0;
-        target = menu->cursor + menu->scroll;
+        target = menu->childListTop + menu->childCursorRow;
         while (index < target && child != NULL) {
             child = child->next;
             index++;
@@ -182,7 +182,7 @@ extern Model* sEvtPcControlModel;
 extern u16 sEvtPcControlModelResId;
 void evtMenuGetMovePosWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
 void evtMenuGetKubiWindowVectors(RwV3d** outPosition, RwV3d** outTarget);
-extern s32 gEvtPausedFlag;
+extern s32 gEvtMemoryStatsEnabled;
 extern int gEvtWindowIdleFrames;
 extern u32 gEvtKeyfreeStartPos;
 const char* const gEvtCEventModeNames[14] = {"HIRU SASO", "BASHO2SAS", "PARA UPDW", "HOLYHOGO", "HANDENWA", "UWAKI HAK", "MORAU PRE", "AGERU PRE", "HIDUKEMES", "CARDEFF", "GAMEOVER", "HAVEPERU", "LVUPMES", "PERUKOE"};
@@ -222,7 +222,7 @@ static const char* sNormalGameoverNames[2] = {"NORMAL", "GAMEOVER"};
  
 
 u32 evtCutinGetSequencePair(EvtEventWork* work, s32 subIndex, u32* outFirst, u32* outSecond);
-extern u32 MT_Scene_SetResActive(Resrc* res, s32 enabled);
+extern u32 MT_Scene_SetResVisible(Resrc* res, s32 enabled);
 /* Scene resource entry owned by the event main task (partial layout). */
 typedef struct MtEvtResEntry {
   s32 type;                     /* 0x00. 1 or 0x30 for placed scene resources */
@@ -244,7 +244,7 @@ typedef struct MtEvtMain {
   u32 pad_0000;
   u32 flags;                    /* 0x04 */
   u8 pad_0008[8];
-  s32 sceneId;                  /* 0x10 */
+  s32 startFrame;                  /* 0x10. First frame of the event (the live EvtEventWork field at the same offset; this partial view is unused, the evidence is the live work) */
   u8 pad_0014[0x6c];
   s32 count;                    /* 0x80 */
   MtEvtResEntry *head;          /* 0x84 */
@@ -253,7 +253,7 @@ typedef struct MtEvtMain {
 
 void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEventWork* work, u32 unused);
 void evtMainUpdateUnitMotions(u32 frame, EvtEventWork* work);
-void evtMenuClearSlots(void);
+void evtResetNonWorkPoolByteCounts(void);
 void evtFormatMemoryTotal(EvtEventWork* work);
 
 
@@ -556,7 +556,7 @@ EvtChildNode* evtMenuGetSelectedChild(EvtEventWork* menu)
     } else {
         child = menu->node->childHead;
         index = 0;
-        target = menu->cursor + menu->scroll;
+        target = menu->childListTop + menu->childCursorRow;
         while (index < target && child != NULL) {
             child = child->next;
             index++;
@@ -621,7 +621,7 @@ void evtMenuDeleteSelectedChild(EvtEventWork* work)
     } else {
         child = work->node->childHead;
         index = 0;
-        limit = work->cursor + work->scroll;
+        limit = work->childListTop + work->childCursorRow;
         while (index < limit && child != NULL) {
             child = child->next;
             index++;
@@ -655,14 +655,14 @@ void evtMenuDeleteSelectedChild(EvtEventWork* work)
     }
     evtFreePooled(child, EVT_POOL_CHILD, 0x54);
 
-    if (work->cursor == 0) {
-        if (work->scroll > 0) {
-            work->scroll--;
+    if (work->childListTop == 0) {
+        if (work->childCursorRow > 0) {
+            work->childCursorRow--;
         }
-    } else if (work->scroll > 0) {
-        work->scroll--;
+    } else if (work->childCursorRow > 0) {
+        work->childCursorRow--;
     } else {
-        work->cursor--;
+        work->childListTop--;
     }
 }
 
@@ -1359,9 +1359,9 @@ void evtWorkResetOpenMessageWindow(EvtEventWork* work)
 
 
 // FUN_00362FF0
-void evtMainFormatMemoryTotalIfPaused(EvtEventWork* work)
+void evtMainFormatMemoryTotalIfEnabled(EvtEventWork* work)
 {
-    if (work != NULL && work->paused != 0) {
+    if (work != NULL && work->memoryStatsEnabled != 0) {
         evtFormatMemoryTotal(work);
     }
 }
@@ -1485,12 +1485,12 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
     }
     case EVT_NODE_KIND_QUAKE:
         if (child->duration == 0 && child->payload.kindQuake.half00 == 0) {
-            work->flags &= ~EVT_FLAG_QUAKE_ACTIVE;
+            work->flags &= ~EVT_FLAG_QUAKE_STARTED_THIS_FRAME;
             MT_Scene_StopShake();
             return;
         }
         if (frame == child->start) {
-            work->flags |= EVT_FLAG_QUAKE_ACTIVE;
+            work->flags |= EVT_FLAG_QUAKE_STARTED_THIS_FRAME;
             MT_Scene_StartShake(child->duration, child->payload.kindQuake.half00);
             return;
         }
@@ -1517,7 +1517,7 @@ void evtMainPlayInstantChild(EvtNode* node, EvtChildNode* child, s32 frame, EvtE
             }
             work->movieTask = NULL;
         }
-        work->movieTask = H_SfdPlay_CreateTask(work->slots.parentWindow, child->payload.kindMovie.half00);
+        work->movieTask = H_SfdPlay_CreateTask(work->slots.viewerTask, child->payload.kindMovie.half00);
         work->flags |= EVT_FLAG_MOVIE_ACTIVE;
         return;
     case EVT_NODE_KIND_BISTA:
@@ -2155,7 +2155,7 @@ EvtChildNode* evtUnitUpdateRotChange(u32 frame, EvtNode* node)
     duration = best->payload.angle.duration;
     MT_Scene_BeginResRotateById(node->resTypeId, &rotation, duration, MT_SCENE_EASE_LINEAR);
     if (best->payload.angle.footstepEnable != 0) {
-        u8 stream = best->payload.angle.footstepStream + 1;
+        u8 stream = best->payload.angle.footstepCueSlotMinusOne + 1;
         s8 period = best->payload.angle.footstepPeriod;
         s8 delay = best->payload.angle.footstepDelay;
 
@@ -2302,20 +2302,20 @@ void evtUnitUpdateDisp(EvtEventWork* work, u32 frame, EvtNode* node)
     if (best == NULL) {
         if ((work->flags & EVT_FLAG_PLAY_MODE) == 0) {
             if ((node->resFlags & 2) != 0) {
-                MT_Scene_SetResActiveById(node->resTypeId, 1);
+                MT_Scene_SetResVisibleById(node->resTypeId, 1);
             }
             else {
-                MT_Scene_SetResActiveById(node->resTypeId, 0);
+                MT_Scene_SetResVisibleById(node->resTypeId, 0);
             }
         }
         return;
     }
     if (best->start == frame) {
         if (best->payload.op.arg04 == 0) {
-            MT_Scene_SetResActiveById(node->resTypeId, 1);
+            MT_Scene_SetResVisibleById(node->resTypeId, 1);
         }
         else {
-            MT_Scene_SetResActiveById(node->resTypeId, 0);
+            MT_Scene_SetResVisibleById(node->resTypeId, 0);
         }
     }
 }
@@ -2399,9 +2399,9 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
         if (best->payload.h00364b10.moveType == 0) {
             speed = evtDecodeMoveSpeed(best->payload.h00364b10.speed);
             if (MT_Scene_BeginResMoveById(node->resTypeId, &position, speed) == 1) {
-                node->word64 = best->payload.h00364b10.updateNode != 0;
+                node->word64 = best->payload.h00364b10.ignoreStop != 0;
                 if (best->payload.h00364b10.footstepEnable != 0) {
-                    MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                    MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepCueSlotMinusOne + 1,
                                  best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
                 }
                 if (best->payload.h00364b10.skipHeading == 0) {
@@ -2424,9 +2424,9 @@ EvtChildNode* evtUnitUpdatePosChangeD(u32 frame, EvtNode* node)
         if (best->payload.h00364b10.moveType == 0) {
             speed = evtDecodeMoveSpeed(best->payload.h00364b10.speed);
             loop = best->payload.h00364b10.loop != 0;
-            updateNode = best->payload.h00364b10.updateNode != 0;
+            updateNode = best->payload.h00364b10.ignoreStop != 0;
             if (best->payload.h00364b10.footstepEnable != 0) {
-                MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepStream + 1,
+                MT_Scene_SetResFootsteps(node->resTypeId, 1, best->payload.h00364b10.footstepCueSlotMinusOne + 1,
                              best->payload.h00364b10.footstepPeriod, best->payload.h00364b10.footstepDelay);
             }
             if (curve.segmentCount > 0) {
@@ -2516,8 +2516,8 @@ void evtUnitUpdateKubi(u32 frame, EvtEventWork* work, EvtNode* node)
                             RwV3d origin = {0.0f, 0.0f, 0.0f};
                             RwMatrix matrix;
 
-                            rotation.x = child->payload.h00364e40.position.x;
-                        rotation.y = child->payload.h00364e40.position.y;
+                            rotation.x = child->payload.h00364e40.aimAngles.x;
+                        rotation.y = child->payload.h00364e40.aimAngles.y;
                         rotation.z = 0.0f;
                         matrix = MT_Scene_BuildResMatrix(&origin, &rotation);
                         mdlLookAtSetBlendRotFactor(mdl, blend);
@@ -2587,7 +2587,7 @@ void evtUnitUpdateModelAttach(u32 frame, EvtEventWork* work, EvtNode* node)
                 if (child->start == frame) {
                     if (child->payload.h003650c0.operation == 0) {
                         if (mdl != NULL) {
-                            evtCustomEventAttachModel(work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.text);
+                            evtCustomEventAttachModel(work, mdl, child->payload.h003650c0.slot, child->payload.h003650c0.index, child->payload.h003650c0.attachPosId);
                         }
                     } else if (child->payload.h003650c0.operation == 1 && mdl != NULL) {
                         evtCustomEventDetachModel(mdl, child->payload.h003650c0.slot);
@@ -2770,12 +2770,12 @@ EvtChildNode* evtCtlCamUpdate(u32 frame, EvtNode* node, EvtEventWork* work)
         rotation.z = 0.0f;
         MT_Scene_BeginResTimedMoveById(node->resTypeId, &position, matched->duration, matched->payload.h003655f0.mode);
         MT_Scene_BeginResRotateById(node->resTypeId, &rotation, matched->duration, matched->payload.h003655f0.mode);
-        MT_Scene_BeginCameraFovById(node->resTypeId, matched->payload.h003655f0.scale, matched->duration);
+        MT_Scene_BeginCameraFovById(node->resTypeId, matched->payload.h003655f0.fov, matched->duration);
         printf("move direct length=%d\n", matched->duration);
         break;
     case 1:
-        if (RESRC_GET_TYPE(matched->payload.h003655f0.effectBits) != 0) {
-            MT_Scene_LinkCameraRes(EVT_CAMERA_RES_PRIMARY, matched->payload.h003655f0.effectBits, (f32)matched->payload.h003655f0.effectParam);
+        if (RESRC_GET_TYPE(matched->payload.h003655f0.followResId) != 0) {
+            MT_Scene_LinkCameraRes(EVT_CAMERA_RES_PRIMARY, matched->payload.h003655f0.followResId, (f32)matched->payload.h003655f0.followDistance);
             printf("link camera resrc\n");
         }
         break;
@@ -2837,9 +2837,9 @@ void evtMainUpdateFieldObjNodes(s32 frame, EvtEventWork* work)
                         switch (child->payload.playback.operation) {
                         case 0:
                             if (child->payload.playback.animation == 0) {
-                                MT_Scene_SetResActive(resource, 1);
+                                MT_Scene_SetResVisible(resource, 1);
                             } else {
-                                MT_Scene_SetResActive(resource, 0);
+                                MT_Scene_SetResVisible(resource, 0);
                             }
                             break;
                         case 1: {
@@ -2901,9 +2901,9 @@ void evtMainUpdateFieldEffNodes(u32 frame, EvtEventWork* work)
                         switch (child->payload.op.operation) {
                         case 0:
                             if (child->payload.op.arg04 == 0) {
-                                MT_Scene_SetResActiveById(resId, 1);
+                                MT_Scene_SetResVisibleById(resId, 1);
                             } else {
-                                MT_Scene_SetResActiveById(resId, 0);
+                                MT_Scene_SetResVisibleById(resId, 0);
                             }
                             break;
                         }
@@ -2975,8 +2975,8 @@ void evtMainUpdateBustUpNodes(u32 frame, EvtEventWork* work)
 #pragma push
 // measured: opt_propagation off keeps the staged duration load ahead of the colour argument, nd 6 -> 0.
 #pragma opt_propagation off
-/* Per-frame update of the P3EFF (effect) nodes: creates, moves, recolours and removes the effects of the 16 effect
- * slots. */
+/* Per-frame update of the P3EFF (effect) nodes: creates, moves, fades and removes the effects of the 16 effect slots. The fade is an opacity change (the low byte of the
+ * payload alpha goes to 3b8e10 with a duration; the editor page labels BANKNO, LENGTH, ALPHA 0..255), not an RGB recolouring; the placement also rotates over a timed move. */
 // FUN_00365CD0
 void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
 {
@@ -3001,16 +3001,16 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                 ((int)(u32)child->start <= (int)frame) && (child->start == frame)) {
               switch (child->payload.placement.operation) {
               case 0:
-                mtMiscSetSlotRes(work->effectTable, slot, child->payload.placement.mode,
+                mtMiscSetSlotRes(work->effectTable, slot, child->payload.placement.effectEntryIndex,
                                  child->payload.placement.flag != 0);
                 resource = mtMiscGetSlotRes(work->effectTable, slot);
                 if (resource != 0) {
                   pos0.x = child->payload.placement.position.x;
                   pos0.y = child->payload.placement.position.y;
                   pos0.z = child->payload.placement.position.z;
-                  pos1.x = child->payload.placement.target.x;
-                  pos1.y = child->payload.placement.target.y;
-                  pos1.z = child->payload.placement.target.z;
+                  pos1.x = child->payload.placement.rotation.x;
+                  pos1.y = child->payload.placement.rotation.y;
+                  pos1.z = child->payload.placement.rotation.z;
                   MT_Scene_SetResPlacement(resource,&pos0,&pos1);
                   printf("p3 eff create\n");
                 }
@@ -3023,10 +3023,10 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
                   pos2.x = child->payload.placement.position.x;
                   pos2.y = child->payload.placement.position.y;
                   pos2.z = child->payload.placement.position.z;
-                  pos3.x = child->payload.placement.target.x;
-                  pos3.y = child->payload.placement.target.y;
-                  pos3.z = child->payload.placement.target.z;
-                  duration = child->payload.placement.entry;
+                  pos3.x = child->payload.placement.rotation.x;
+                  pos3.y = child->payload.placement.rotation.y;
+                  pos3.z = child->payload.placement.rotation.z;
+                  duration = child->payload.placement.moveFramesOrAlpha;
                   MT_Scene_BeginResTimedMoveById(resource, &pos2, duration, MT_SCENE_EASE_LINEAR);
                   MT_Scene_BeginResRotateById(resource, &pos3, duration, MT_SCENE_EASE_LINEAR);
                   printf("effect move\n");
@@ -3038,8 +3038,8 @@ void evtMainUpdateP3EffNodes(u32 frame, EvtEventWork* work)
               case 3:
                 resource = mtMiscGetSlotRes(work->effectTable, slot);
                 {
-                    u32 duration = child->payload.placement.colorParam;
-                    MT_Scene_BeginResFadeById(resource, (u8)child->payload.placement.entry, duration, 0);
+                    u32 duration = child->payload.placement.fadeFrames;
+                    MT_Scene_BeginResFadeById(resource, (u8)child->payload.placement.moveFramesOrAlpha, duration, 0);
                 }
                 break;
               }
@@ -3108,7 +3108,7 @@ void evtMainUpdateMessageNodes(u32 frame, EvtEventWork* work)
                         if (child->payload.h00365f80.operation == 0) {
                             sawDefault = 1;
                         }
-                        if (child->payload.h00365f80.index == 1) {
+                        if (child->payload.h00365f80.displayType == 1) {
                             sawIndexOne = 1;
                         }
                     } else if (result != 0) {
@@ -3184,7 +3184,7 @@ void evtMainUpdateWaitNodes(s32 frame, EvtEventWork* work)
         }
         break;
     case 1:
-        if (H_Fade_IsFadeOutDone() == 0) {
+        if (H_Fade_IsIdleOrHolding() == 0) {
             work->flags |= EVT_FLAG_WAIT_FADE;
         }
         break;
@@ -3231,10 +3231,10 @@ void evtMainUpdateRanJumpNodes(u32 frame, EvtEventWork* work)
       while (child != 0) {
         if ((evtChildNodeCompFlagHolds(child) != 0) && (child->start == frame)) {
           value = 0;
-          args[0] = child->payload.choices.operation;
-          args[1] = child->payload.choices.arg01;
-          args[2] = child->payload.choices.arg02;
-          args[3] = child->payload.choices.arg03;
+          args[0] = child->payload.h00368020.probability0;
+          args[1] = child->payload.h00368020.probability1;
+          args[2] = child->payload.h00368020.probability2;
+          args[3] = child->payload.h00368020.probability3;
           which = evtPickWeightedIndex(4, args);
           switch (which) {
           case 0:
@@ -3397,7 +3397,7 @@ void evtUnitUpdateMotionChange(u32 frame, Resrc* resource, EvtNode* node, EvtEve
                 } else {
                     continue;
                 }
-                secondLoop = child->payload.slotPlay.secondLoop == 0;
+                secondLoop = child->payload.slotPlay.secondNoLoop == 0;
                 secondFrames = child->payload.slotPlay.secondFrames;
                 secondSpeedPercent = child->payload.slotPlay.secondSpeedPercent;
                 MT_Scene_QueueResMotion(resource, secondIndex, secondAnimation, secondFrames, secondLoop, 0,
@@ -3479,7 +3479,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
   u32 wanted;
   s32 activeFlag;
 
-  work->flags = work->flags & ~EVT_FLAG_QUAKE_ACTIVE;
+  work->flags = work->flags & ~EVT_FLAG_QUAKE_STARTED_THIS_FRAME;
   work->flags = work->flags & ~EVT_FLAG_BLUR_ACTIVE;
   work->blur2ParamHighByteSet = 0;
   work->mblurParamHighByteSet = 0;
@@ -3580,7 +3580,7 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
   evtMainUpdateWaitNodes(frame, work);
   evtMainUpdateJumpNodes(frame, work);
   evtMainUpdateRanJumpNodes(frame, work);
-  if (((work->flags & EVT_FLAG_STOPPED) != 0) && ((work->flags & EVT_FLAG_QUAKE_ACTIVE) == 0)) {
+  if (((work->flags & EVT_FLAG_STOPPED) != 0) && ((work->flags & EVT_FLAG_QUAKE_STARTED_THIS_FRAME) == 0)) {
     MT_Scene_StopShake();
   }
   return;
@@ -3589,9 +3589,10 @@ void evtMainEvaluateFrame(u32 frame, EvtEventWork* work)
 
 #pragma opt_lifetimes reset
 #pragma opt_loop_invariants reset
-/* Node offset strip commit-table slot 15: no work, returns zero. */
+/* Node offset strip commit-table slot 15 (SLUS 69de40[15]): no writes or calls, returns the constant 0 and so consumes the commit. The table slot identifies the page; it is not a
+ * claim that anything edits the node here. */
 // FUN_00366EA0
-u32 evtMenuNodeOffsetCommit(void)
+u32 evtMenuNodeOffsetCommitReturn0(void)
 {
   return 0;
 }
@@ -3716,7 +3717,7 @@ s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     } else {
         child = node->childHead;
         index = 0;
-        limit = menu->cursor + menu->scroll;
+        limit = menu->childListTop + menu->childCursorRow;
         while (index < limit && child != NULL) {
             child = child->next;
             index++;
@@ -3731,7 +3732,7 @@ s32 evtMenuRotChangeCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         if (menu->selectedField == EVT_ROT_ROW_FOOTSTEP) {
             menu->selectedField = 0;
             menu->fields.i[8] = child->payload.angle.footstepEnable;
-            menu->fields.i[9] = child->payload.angle.footstepStream;
+            menu->fields.i[9] = child->payload.angle.footstepCueSlotMinusOne;
             menu->fields.i[10] = child->payload.angle.footstepPeriod;
             menu->fields.i[11] = child->payload.angle.footstepDelay;
             evtMenuPushPage(EVT_MENU_PAGE_FOOTSTEP, 0xc, 0x18, menu);
@@ -3792,7 +3793,7 @@ s32 evtMenuEditWindowCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     } else {
         child = node->childHead;
         index = 0;
-        target = menu->cursor + menu->scroll;
+        target = menu->childListTop + menu->childCursorRow;
         while (index < target && child != NULL) {
             child = child->next;
             index++;
@@ -4012,7 +4013,7 @@ s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     child->payload.h00364b10.moveType = menu->fields.i[1];
     child->payload.h00364b10.speed = menu->fields.i[2];
     child->payload.h00364b10.loop = menu->fields.i[3];
-    child->payload.h00364b10.updateNode = menu->fields.i[4];
+    child->payload.h00364b10.ignoreStop = menu->fields.i[4];
     child->payload.h00364b10.skipHeading = menu->fields.i[5];
     if (child->payload.h00364b10.operation == 1 && child->ownedPath == NULL) {
         evtChildEnsurePathBlock(child);
@@ -4020,7 +4021,7 @@ s32 evtMenuDirectMoveCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
     if (menu->selectedField == EVT_DIRECT_MOVE_ROW_FOOTSTEP && menu->fields.i[0] != EVT_UNIT_POS_DIRECT) {
         menu->selectedField = 0;
         menu->fields.i[8] = child->payload.h00364b10.footstepEnable;
-        menu->fields.i[9] = child->payload.h00364b10.footstepStream;
+        menu->fields.i[9] = child->payload.h00364b10.footstepCueSlotMinusOne;
         menu->fields.i[10] = child->payload.h00364b10.footstepPeriod;
         menu->fields.i[11] = child->payload.h00364b10.footstepDelay;
         evtMenuPushPage(EVT_MENU_PAGE_FOOTSTEP, 0xc, 0x18, menu);
@@ -4441,13 +4442,13 @@ s32 evtMenuFootstepCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         switch (child->payload.h00368b00.operation) {
         case EVT_UNIT_MODE_POS_CHANGE_D:
             child->payload.h00368b00.moveFootstepEnable = menu->fields.i[8];
-            child->payload.h00368b00.moveFootstepStream = menu->fields.i[9];
+            child->payload.h00368b00.moveFootstepCueSlotMinusOne = menu->fields.i[9];
             child->payload.h00368b00.moveFootstepPeriod = menu->fields.i[10];
             child->payload.h00368b00.moveFootstepDelay = menu->fields.i[11];
             break;
         case EVT_UNIT_MODE_ROT_CHANGE:
             child->payload.h00368b00.rotFootstepEnable = menu->fields.i[8];
-            child->payload.h00368b00.rotFootstepStream = menu->fields.i[9];
+            child->payload.h00368b00.rotFootstepCueSlotMinusOne = menu->fields.i[9];
             child->payload.h00368b00.rotFootstepPeriod = menu->fields.i[10];
             child->payload.h00368b00.rotFootstepDelay = menu->fields.i[11];
             break;
@@ -4939,7 +4940,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
         return 0;
     }
     node = menu->node;
-    if (menu->cursor + menu->scroll < node->childCount) {
+    if (menu->childListTop + menu->childCursorRow < node->childCount) {
         if (pageResult == -2) {
             menu->fieldKind = -1;
             menu->choiceCursor = 0;
@@ -4957,7 +4958,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
             } else {
                 child = node->childHead;
                 index = 0;
-                target = menu->cursor + menu->scroll;
+                target = menu->childListTop + menu->childCursorRow;
                 while (index < target && child != NULL) {
                     child = child->next;
                     index++;
@@ -5399,7 +5400,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                     menu->fields.i[2] = child->payload.kindBUp.half08BUp;
                     menu->fields.i[3] = child->payload.kindBUp.half0aBUp;
                     menu->fields.i[4] = child->payload.kindBUp.half0c;
-                    menu->editWindow = evtMenuOpenBustupWindow(menu, menu->slots.parentWindow);
+                    menu->editWindow = evtMenuOpenBustupWindow(menu, menu->slots.viewerTask);
                     evtMenuPushPage(EVT_MENU_PAGE_EDIT_WINDOW, 0, 0, menu);
                     break;
                 case EVT_BUP_FADEOUT:
@@ -5771,7 +5772,7 @@ s32 evtMenuChildListCommit(s32 pageResult, s16 prevPageId, EvtEventWork* menu)
                     resource = MT_Scene_GetRes(node->resTypeId);
                     if (resource != NULL) {
                         menu->value16c = child->payload.kindUnit.word04Unit;
-                        menu->editedPage = 0;
+                        menu->motionCursorRow = 0;
                         menu->lowerBound = 0;
                         menu->upperBound = 0x3e8;
                         menu->motionResource = (ResrcModelChar*)resource;
@@ -5951,7 +5952,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
                 evtResourceBackupFree(menu);
                 MT_Scene_ClearActiveCameraRes();
                 evtCutinDeleteHaitiNpcs();
-                evtCustomEventReleaseRes();
+                evtCustomEventReleaseReservedNpcSlots();
                 evtCustomEventDetachAllNpcAttachments();
                 evtMenuDestroyCharacter0ModelRes();
                 menu->flags |= EVT_FLAG_FIELD_EDIT_GO;
@@ -5973,7 +5974,7 @@ s32 evtMenuChoiceCommit(s32 pageResult, s32 prevPageId, EvtEventWork* menu)
         } else {
             child = node->childHead;
             index = 0;
-            target = menu->cursor + menu->scroll;
+            target = menu->childListTop + menu->childCursorRow;
             while (index < target && child != NULL) {
                 child = child->next;
                 index++;
@@ -6515,10 +6516,10 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
 
     if ((work->flags & EVT_FLAG_NM_MESSAGE_OPEN) != 0 && (work->sceneInfo.options & EVT_SCENE_OPTION_MESSAGE_WINDOW) != 0) {
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             work->flags &= ~EVT_FLAG_NM_MESSAGE_OPEN;
         }
-        nmMesWindowUpdateCurrentAndRelease();
+        nmMesWindowUpdateCurrentWithFrameClose();
     }
 
     if ((work->flags & EVT_FLAG_KOMA0_BUSY) != 0 && mtMiscGetKomaState(0) != 1) {
@@ -6533,7 +6534,7 @@ void evtMainUpdateWaitFlags(EvtEventWork* work)
     if ((work->flags & EVT_FLAG_BUSTUP_BUSY) != 0 && fclBankManagerIsBusy() == 0) {
         work->flags &= ~EVT_FLAG_BUSTUP_BUSY;
     }
-    if ((work->flags & EVT_FLAG_WAIT_FADE) != 0 && H_Fade_IsFadeOutDone() == 1) {
+    if ((work->flags & EVT_FLAG_WAIT_FADE) != 0 && H_Fade_IsIdleOrHolding() == 1) {
         work->flags &= ~EVT_FLAG_WAIT_FADE;
     }
     if ((work->flags & EVT_FLAG_MOVIE_ACTIVE) != 0 && kwlnTaskExists(work->movieTask) == 0) {
@@ -6658,7 +6659,7 @@ void* evtMenuUpdateFieldEditorWaitState(KwlnTask* task)
     s32 wait;
 
     work = dds3GetProcessWorkData(task);
-    windowTask = kwlnTaskExists(work->slots.windowTask);
+    windowTask = kwlnTaskExists(work->slots.fieldEditorTask);
     if (windowTask == 0) {
         wait = gEvtWindowIdleFrames;
         if (wait >= 5) {
@@ -6685,7 +6686,9 @@ void* evtMenuUpdateFieldEditorWaitState(KwlnTask* task)
 #pragma push
 #pragma opt_loop_invariants on
 /* The event task's menu state: draws and updates every editor page on the menu stack, applies page results through
- * the commit table and closes the menu back into the normal event update. */
+ * the commit table and closes the menu back into the normal event update. Select edit windows are not stacked twice; active-only runs and specific previews
+ * are permitted, and traversal continues only while a page returns 0: a result of 2 stops the traversal without a commit, -1 pops the page; the field-editor path
+ * returns before the page traversal. */
 // FUN_0036D5F0
 void* evtMenuUpdateState(KwlnTask* task)
 {
@@ -6705,10 +6708,10 @@ void* evtMenuUpdateState(KwlnTask* task)
     result = 0;
     menu = dds3GetProcessWorkData(task);
     evtMenuHidePanels(menu);
-    evtMainFormatMemoryTotalIfPaused(menu);
+    evtMainFormatMemoryTotalIfEnabled(menu);
     mtMiscRequestType08ResourceAxes(menu);
     if (menu->flags & EVT_FLAG_FIELD_EDIT_GO) {
-        menu->slots.windowTask = K_VPad_CreateFieldEditorTask(menu->slots.parentWindow);
+        menu->slots.fieldEditorTask = K_VPad_CreateFieldEditorTask(menu->slots.viewerTask);
         return evtMenuUpdateFieldEditorWaitState;
     }
     menu->pageRowBase = 3;
@@ -6896,9 +6899,9 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         source->ownedTableA = reader->ownedTableA;
         source->ownedTableB = reader->ownedTableB;
         source->ownedTableC = reader->ownedTableC;
-        source->dirA = reader->dirA;
-        source->dirB = reader->dirB;
-        source->dirC = reader->dirC;
+        source->pm1OrPakRequest = reader->pm1OrPakRequest;
+        source->pm2Request = reader->pm2Request;
+        source->pm3Request = reader->pm3Request;
         source->majorNo = reader->eventId;
         source->minorNo = reader->variantId;
         work->customData = source;
@@ -6973,7 +6976,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         work->slots.load.state = 14;
     case EVT_SCENE_READ_START_VOICE:
         if (work->sceneInfo.options & EVT_SCENE_OPTION_VOICE_FILE_LOAD) {
-            work->slots.streamTask = H_Snd_CreateAfsLoadTask(work->slots.parentWindow, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, evtGetMajorNo(work), evtGetMinorNo(work));
+            work->slots.streamTask = H_Snd_CreateAfsLoadTask(work->slots.viewerTask, HSND_AFS_PARTITION_EVENT_FIELD, NULL, 2, evtGetMajorNo(work), evtGetMinorNo(work));
             work->slots.load.state = 15;
         } else {
             work->slots.load.state = 16;
@@ -7017,25 +7020,25 @@ void* evtEventViewerUpdateCustomEvent(KwlnTask* task)
     if ((work->flags & EVT_FLAG_PLAY_MODE) != 0) {
         alive = evtIsDebugKeysEnabled();
         if ((alive == 1) && ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3) != 0)) {
-            if (work->paused != 0) {
-                work->paused = 0;
+            if (work->memoryStatsEnabled != 0) {
+                work->memoryStatsEnabled = 0;
             }
             else {
-                work->paused = 1;
+                work->memoryStatsEnabled = 1;
             }
         }
     }
     else {
         if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3) != 0) {
-            if (work->paused != 0) {
-                work->paused = 0;
+            if (work->memoryStatsEnabled != 0) {
+                work->memoryStatsEnabled = 0;
             }
             else {
-                work->paused = 1;
+                work->memoryStatsEnabled = 1;
             }
         }
     }
-    if ((work != NULL) && (work->paused != 0)) {
+    if ((work != NULL) && (work->memoryStatsEnabled != 0)) {
         evtFormatMemoryTotal(work);
     }
     alive = kwlnTaskExists(work->slots.customEventTask);
@@ -7058,7 +7061,7 @@ u32 evtEventViewerUpdateExit(KwlnTask* task)
     u32 result;
 
     work = task->workData;
-    if (H_Fade_IsFadeOutDone() == 0) {
+    if (H_Fade_IsIdleOrHolding() == 0) {
         printf("wait fade end\n");
         result = 0;
     }
@@ -7144,7 +7147,7 @@ u32 evtEventViewerUpdateNpcLoad(KwlnTask* task)
             if (!resId) {
                 K_Assert("mt_evtMain.c", 0x2eb7);
             }
-            MT_Scene_SetResActiveById(resId, 1);
+            MT_Scene_SetResVisibleById(resId, 1);
             res = (ResrcModelNpc*)MT_Scene_GetRes(resId);
             evtNpcDeactivateIfHidden(res);
             evtNodeSetResource(poll->node[i], resId, &res->base);
@@ -7199,7 +7202,7 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     if (work->flags & EVT_FLAG_CUSTOM_EVENT) {
         return evtEventViewerUpdateCustomEvent;
     }
-    evtMainFormatMemoryTotalIfPaused(work);
+    evtMainFormatMemoryTotalIfEnabled(work);
     if (work->frame != work->prevFrame) {
         evtMainEvaluateFrame(work->frame, work);
     }
@@ -7207,34 +7210,34 @@ void* evtEventViewerUpdatePlay(KwlnTask* task)
     if (work->editMode == 0 && (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L3)) {
         if (work->flags & EVT_FLAG_PLAY_MODE) {
             if (evtIsDebugKeysEnabled() == 1) {
-                if (work->paused != 0) {
-                    work->paused = 0;
+                if (work->memoryStatsEnabled != 0) {
+                    work->memoryStatsEnabled = 0;
                 } else {
-                    work->paused = 1;
+                    work->memoryStatsEnabled = 1;
                 }
             }
-        } else if (work->paused != 0) {
-            work->paused = 0;
+        } else if (work->memoryStatsEnabled != 0) {
+            work->memoryStatsEnabled = 0;
         } else {
-            work->paused = 1;
+            work->memoryStatsEnabled = 1;
         }
     }
-    if (work->paused == 1) {
-        gEvtPausedFlag = 1;
+    if (work->memoryStatsEnabled == 1) {
+        gEvtMemoryStatsEnabled = 1;
     } else {
-        gEvtPausedFlag = 0;
+        gEvtMemoryStatsEnabled = 0;
     }
     if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_L2) {
         if (work->flags & EVT_FLAG_PLAY_MODE) {
             if (evtIsDebugKeysEnabled() == 1) {
                 if (kwlnTaskGetTaskByName("metrics draw") == NULL) {
-                    K_Clump_CreateMetricsDrawTask(0);
+                    K_Clump_MetricsDrawReturnNull(0);
                 } else {
                     K_Clump_CreateKillMetricsTask(0);
                 }
             }
         } else if (kwlnTaskGetTaskByName("metrics draw") == NULL) {
-            K_Clump_CreateMetricsDrawTask(0);
+            K_Clump_MetricsDrawReturnNull(0);
         } else {
             K_Clump_CreateKillMetricsTask(0);
         }
@@ -7348,7 +7351,7 @@ void* evtEventViewerUpdateSetup(KwlnTask* task)
 
     work = task->workData;
     datClearFlag(FLG_EXAM_SCORE_CREDIT);
-    mtMiscCreateFrameVarTask(work->slots.parentWindow);
+    mtMiscCreateFrameVarTask(work->slots.viewerTask);
     mtMiscCreateEventDrawTasks(task);
     camera = kwlnGetMainCamera();
     K_View_SetFov(camera, 35.0f);
@@ -7398,7 +7401,7 @@ void* evtEventViewerUpdateStart(KwlnTask* task)
     major = evtGetMajorNo(work);
     printf("(zikki playmode process1)majorno = %d minarno = %d\n", major, evtGetMinorNo(work));
     work->flags = 0;
-    work->paused = 0;
+    work->memoryStatsEnabled = 0;
     work->flags = work->flags | EVT_FLAG_PLAY_MODE;
     startMajor = evtGetMajorNo(work);
     evtRequestLoad(work, startMajor, evtGetMinorNo(work), evtCutinGetSequenceIndex(work), 0, evtEventViewerUpdateWaitLoad);
@@ -7449,7 +7452,7 @@ void evtMainReleaseEvent(EvtEventWork* work)
     if (work == NULL) {
         K_Assert("mt_evtMain.c", 0x167);
     }
-    evtCustomEventReleaseRes();
+    evtCustomEventReleaseReservedNpcSlots();
     evtEffectTableRelease(work->effectTable);
     work->effectTable = NULL;
 
@@ -7522,8 +7525,8 @@ void evtEventViewerDestroyTask(KwlnTask* task)
     evtMenuViewerTeardownNoop(work);
     datClearFlag(FLG_EVENT_PLAYING);
     fclBankManagerCloseAllAndFlush();
-    evtFreePooled((void*)work->type, EVT_POOL_WORK, 0x990);
-    evtSlotTableIdle();
+    evtFreePooled((void*)work->allocationAddress, EVT_POOL_WORK, 0x990);
+    evtPoolByteCountsZeroExceptWorkAndPm();
     printf("evt Shutdown\n");
 }
 
@@ -7533,7 +7536,7 @@ void evtEventViewerBeginSession(EvtEventWork* work)
 {
     work->slots.allocBaseline = gRwAllocatedBytes;
     evtMenuCreatePanels(work);
-    evtMenuClearSlots();
+    evtResetNonWorkPoolByteCounts();
     datSetFlagOn(FLG_EVENT_PLAYING);
 }
 
@@ -7549,11 +7552,11 @@ KwlnTask* evtEventViewerCreateTask(KwlnTask* parent, KwlnTask* readerTask)
         K_Assert("mt_evtMain.c", 0x31aa);
     }
     memset(work, 0, 0x990);
-    work->type = (u32)work;
+    work->allocationAddress = (u32)work;
     evtMainResetKeyfree();
     evtMainSetKeyfree(0);
     mainTask = kwlnTaskCreate(parent, "(ZikkiPlayMode)EventViewer", KWLN_PRIO_EVENT_VIEWER, evtEventViewerUpdateStart, evtEventViewerDestroyTask, work);
-    work->slots.parentWindow = mainTask;
+    work->slots.viewerTask = mainTask;
     work->slots.readerTask = readerTask;
     return mainTask;
 }

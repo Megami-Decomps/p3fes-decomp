@@ -22,7 +22,7 @@ void bpRushShutdown(void)
 
 /* Set up the rush prompt quads and spinner.
  * Asserts gBpRushWork (retail assert file bp_rush.c), sets the main quad and the 7 spinner quads to rush raster
- * frames 0/1 (bsRootGetRushRaster), visibilities and spinFrame to 0, bpRushUpdateGeometry. */
+ * frames 0/1 (bsRootGetRushTexture), visibilities and spinFrame to 0, bpRushUpdateGeometry. */
 // FUN_0025CF20
 void bpRushSetup(void)
 {
@@ -37,7 +37,7 @@ void bpRushSetup(void)
         K_Assert("bp_rush.c", 0x32);
     }
     dialog = gBpRushWork;
-    resource = bsRootGetRushRaster();
+    resource = bsRootGetRushTexture();
     image = bpTexGetFrame(resource, 0);
     bpTexSetQuadFrame(dialog->mainQuad.vertices, image);
     resource = bpTexGetFrame(resource, 1);
@@ -123,7 +123,7 @@ void bpRushUpdateGeometry(void)
         K_Assert("bp_rush.c", 0x32);
     }
     work = gBpRushWork;
-    texture = bsRootGetRushRaster();
+    texture = bsRootGetRushTexture();
     scaleX = (f32)work->mainVisibility / 16.0f;
     scaleY = (f32)work->spinnerVisibility / 10.0f;
 
@@ -184,7 +184,7 @@ void bpRushDraw(void)
         K_Assert("bp_rush.c", 0x32);
     }
     rush = gBpRushWork;
-    context = bsRootGetRushRaster();
+    context = bsRootGetRushTexture();
     if ((~rush->flags & 1) == 0) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
         RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);

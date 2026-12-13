@@ -72,8 +72,8 @@ typedef struct BtlMainFadeWork BtlMainFadeWork;
 typedef struct BtlUnitTintWork BtlUnitTintWork;
 typedef struct BtlMainLerpWork
 {
-    RwRGBAReal value;
-    RwRGBAReal target;
+    RwRGBAReal ambientStartOrTintGoal;
+    RwRGBAReal directionalStartOrTintStart;
     u32 totalFrames;
     u32 currentFrame;
 } BtlMainLerpWork;
@@ -179,14 +179,14 @@ void btlSoundStopBgmFade(u16 fadeDuration);
 void btlBossInitEncounter();
 u32 btlBossStart();
 u32 btlSoundIsRecordPlaying(void);
-void btlSoundStopBattleBgm(void);
+void btlSoundStopBattleBgmAndChannels2To4(void);
 void btlMainDestroySceneAndDisableLights(void);
 void btlTimeLimitSetFrozen(s32 frozen);
 
 u32 btlVoiceStartBattleStartEvent(BtlAction* action);
 void btlOrderStart();
 void bpRootCreatePartyPanels();
-void nmMesWindowUpdateCurrentAndRelease();
+void nmMesWindowUpdateCurrentWithFrameClose();
 void btlMainInitStateNon(BtlStateWork* work);
 u32 btlMainUpdateStateNon(BtlStateWork* work);
 void btlMainInitStateInit(BtlStateWork* work);
@@ -200,7 +200,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work);
 void btlMainInitStateStart(BtlStateWork* work);
 u32 btlMainUpdateStateStart(BtlStateWork* work);
 void btlMainInitStateAction(BtlStateWork* work);
-BtlPacket* btlVoiceCreateIdPacket(u16 voiceId);
+BtlPacket* btlVoiceCreateLoadNavigatorBankPacket(u16 voiceId);
 u32 btlMainUpdateStateAction(BtlStateWork* work);
 void btlMainInitStateRevivalMes(BtlStateWork* work);
 u32 btlMainUpdateStateRevivalMes(BtlStateWork* work);
@@ -311,7 +311,7 @@ u32 btlMainUpdateStateSceneSet(BtlStateWork* work)
             loadSound = 1;
             break;
         }
-        scenePacket = btlVoiceCreateIdPacket(loadSound);
+        scenePacket = btlVoiceCreateLoadNavigatorBankPacket(loadSound);
         btlPacketRegister(scenePacket, BTLPACKET_TYPE_1);
         soundPacket = btlVoiceCreateLoadPacket();
         soundPacket->waitType = 4;
@@ -372,10 +372,10 @@ void btlMainInitStateUnitCreate(BtlStateWork* work)
             btlUnitUpdateIdleAnimFromStatus(unit, 0);
             btlUnitAnimate(unit, unit->idleAnimId, 0, unit->idleAnimSpeed, unit->idleAnimMode);
             btlUnitSetRandomAnimFrame(unit);
-            if (unit->mdl->runtimeData.cueState.owner.cue == NULL) {
+            if (unit->mdl->runtimeData.cueAndEffectState.owner.cue == NULL) {
                 mdlFileRequestModelCue(unit->mdl);
             }
-            btlUnitApplyModelMode(unit, BTLUNIT_MODEL_CUE_HOLD);
+            btlUnitApplyModelMode(unit, BTLUNIT_MODEL_ENABLE_ANIM_CUES);
             btlUnitShowModel(unit);
         }
     }
@@ -642,7 +642,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             if (firstUnit == 1) {
                 formationPacket->preUpdateDelay = 1;
             } else {
-                formationPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+                formationPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
                 formationPacket->preUpdateWait.value = formationUID;
                 formationPacket->preUpdateDelay = staggerMode ? 8 : 4;
             }
@@ -652,7 +652,7 @@ void btlMainInitStateUnitLoad(BtlStateWork* work)
             tintPacket = btlUnitCreateColorFadePacket(unit, -1, 8, 0, BTLUNIT_COLORFADE_PARALLEL_3, 1);
             tintPacket->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             tintPacket->parentUID = modelPacket->uid;
-            tintPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            tintPacket->preUpdateWait.type = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
             tintPacket->preUpdateWait.value = formationUID;
             tintPacket->preUpdateDelay = 29;
             btlPacketRegister(tintPacket, BTLPACKET_TYPE_1);
@@ -706,7 +706,7 @@ u32 btlMainUpdateStateUnitLoad(BtlStateWork* work)
     {
         if (bpRootIsAnyTutorialPending() == 0)
         {
-            btlPacketRegister(btlTargetCreateTargetPacket(gBtl->actionList.head, BTLSOUND_EVENT_BATTLE_START, 0, 0, 0), BTLPACKET_TYPE_1);
+            btlPacketRegister(btlSoundCreateRecordRequestPacket(gBtl->actionList.head, BTLSOUND_EVENT_BATTLE_START, 0, 0, 0), BTLPACKET_TYPE_1);
         }
         for (unit = gBtl->unitLists[UNIT_GENUS_EC].head; unit != ((void*)0); unit = unit->next)
         {
@@ -745,7 +745,7 @@ u32 btlMainUpdateStateStart(BtlStateWork* work)
 {
     u32 ret;
 
-    if (bpRootIsIntroEffectActive() == 0 && btlPacketCount() == 0 && btlVoiceIsBattleStartEventRunning() == 0)
+    if (bpRootIsIntroEffectActive() == 0 && btlPacketCount() == 0 && btlVoicePollBossEventAtBattleStart() == 0)
     {
         if (btlVoiceStartBattleStartEvent(gBtl->actionList.head) != 0)
         {
@@ -871,7 +871,7 @@ u32 btlMainUpdateStateRevivalMes(BtlStateWork* work)
 {
     u32 ret;
 
-    nmMesWindowUpdateCurrentAndRelease();
+    nmMesWindowUpdateCurrentWithFrameClose();
     if (nmMesWindowCurrentOpenState() == 0)
     {
         if (nmMesWindowGetCurrentChoice() == 0)
@@ -950,8 +950,8 @@ void btlMainInitStateRevival(BtlStateWork* work)
     move->parentUID = sound->uid;
     move->actionUID = action->uid;
     btlPacketRegister(move, BTLPACKET_TYPE_3D);
-    packet = btlSoundCreateCueQueuePacket(0);
-    packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+    packet = btlSoundCreateDynamicCuePacket(0);
+    packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
     packet->parentUID = move->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
     for (unit = gBtl->unitLists[UNIT_GENUS_PC].head; unit != NULL; unit = unit->next) {
@@ -962,7 +962,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         result.hpDelta = maxHp - datCalcGetHp(unit->datUnit);
         result.spDelta = maxSp - datCalcGetSp(unit->datUnit);
         if (datCalcIsDead(unit->datUnit, 0)) {
-            result.otherStatusFlags = 0x80000;
+            result.clearStatusFlags = 0x80000;
         }
         packet = btlPacketCreateHpRatio(unit);
         packet->actionUID = action->uid;
@@ -974,28 +974,28 @@ void btlMainInitStateRevival(BtlStateWork* work)
         move->preUpdateWait.value = lastUid;
         move->actionUID = action->uid;
         btlPacketRegister(move, BTLPACKET_TYPE_3D);
-        packet = btlSoundCreateCueQueuePacket(1);
-        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+        packet = btlSoundCreateDynamicCuePacket(1);
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
         packet->parentUID = move->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_1);
         packet = btlCameraCreateSetStatePacket(unitAction, BTLCAMERA_STATE_SKILLEXEC_ONE);
-        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+        packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
         packet->parentUID = move->uid;
-        packet->postUpdateWaits[0].type = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
+        packet->postUpdateWaits[0].type = BTLPACKET_WAIT_PACKET_UID_CALLBACK_OR_ABSENT;
         packet->postUpdateWaits[0].value = move->uid;
         packet->postUpdateDelay = 18;
         packet->actionUID = action->uid;
         btlPacketRegister(packet, BTLPACKET_TYPE_0);
         lastUid = packet->uid;
-        if ((result.otherStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & BTLUNIT_FLAG3_USE_REVIVE_ANIM_19)) {
+        if ((result.clearStatusFlags & UNIT_BADSTATUS_DEAD) && (unit->flags3 & BTLUNIT_FLAG3_USE_REVIVE_ANIM_19)) {
             packet = btlUnitCreateAnimPacket(unit, BTLUNIT_ANIM_REVIVE, 0, 1.0f, 0);
-            packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK_OR_ABSENT;
             packet->parentUID = move->uid;
             packet->actionUID = action->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
         }
         impact = btlTargetCreateResultPacket(unitAction, unitAction, &result, 1, 1);
-        impact->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK;
+        impact->waitType = BTLPACKET_WAIT_PACKET_UID_CALLBACK_OR_ABSENT;
         impact->parentUID = move->uid;
         impact->actionUID = action->uid;
         btlPacketRegister(impact, BTLPACKET_TYPE_1);
@@ -1012,7 +1012,7 @@ void btlMainInitStateRevival(BtlStateWork* work)
         packet->flags &= ~BTLPACKET_FLAG_WAIT_TARGET;
         btlPacketRegister(packet, BTLPACKET_TYPE_2D);
     }
-    packet = btlCreateTimingPacket(16);
+    packet = btlMainCreateFieldLightBlendPacket(16);
     packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
     packet->parentUID = lastUid;
     packet->actionUID = action->uid;
@@ -1036,7 +1036,7 @@ u32 btlMainUpdateStateRevival(BtlStateWork* work)
     BtlAction* action;
     u16 revivalCount;
     action = gBtl->actionList.head;
-    if (btlPacketFindFirstByActionUID(action->uid, BTL_UIDMAX) == ((void*)0))
+    if (btlPacketFindFirstWaitTargetByActionUID(action->uid, BTL_UIDMAX) == ((void*)0))
     {
         revivalCount = datGetItemCount((s16)action->unit->datUnit->id, ITEM_PLUME_OF_DUSK);
         datSetItemCount((s16)action->unit->datUnit->id, 0xfc8, revivalCount - 1);
@@ -1095,9 +1095,9 @@ void btlMainInitStateWin(BtlStateWork* work)
     }
 
     work->winPacketFrame = 0x18;
-    work->winAnimFrame = btlUnitGetModelAnimFrameCount(winner->unit, BTLUNIT_ANIM_WIN, 1.0f);
+    work->winAnimFrameCount = btlUnitGetModelAnimFrameCount(winner->unit, BTLUNIT_ANIM_WIN, 1.0f);
     work->winInputSeen = 0;
-    work->winWaitFrames = winner == gBtl->actionList.head ? 0x30 : 0x18;
+    work->winInputDelayFrames = winner == gBtl->actionList.head ? 0x30 : 0x18;
 
     for (action = gBtl->actionList.tail; action != NULL; action = action->prev)
     {
@@ -1111,7 +1111,7 @@ void btlMainInitStateWin(BtlStateWork* work)
         }
     }
 
-    packet = btlTargetCreateTargetPacket(winner, BTLSOUND_EVENT_WIN, 0, 0, (BTLSOUND_REQUEST_INTERRUPT | BTLSOUND_REQUEST_WAIT));
+    packet = btlSoundCreateRecordRequestPacket(winner, BTLSOUND_EVENT_WIN, 0, 0, (BTLSOUND_REQUEST_INTERRUPT | BTLSOUND_REQUEST_WAIT));
     packet->preUpdateDelay = work->winPacketFrame;
     packet->actionUID = winner->uid;
     btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1134,7 +1134,7 @@ void btlMainInitStateWin(BtlStateWork* work)
 u32 btlMainUpdateStateWin(BtlStateWork* work)
 {
     BtlPacket* packet;
-    if (work->stateTimer > work->winPacketFrame + work->winWaitFrames &&
+    if (work->stateTimer > work->winPacketFrame + work->winInputDelayFrames &&
         work->winInputSeen == 0)
     {
         if ((gPads[HPAD_PORT_1].btn.pressed & HPAD_BTN_TRIANGLE) != 0 ||
@@ -1151,7 +1151,7 @@ u32 btlMainUpdateStateWin(BtlStateWork* work)
     }
     if (btlPacketCount() == 0 &&
         (work->winInputSeen != 0 ||
-         work->stateTimer >= work->winPacketFrame + work->winAnimFrame))
+         work->stateTimer >= work->winPacketFrame + work->winAnimFrameCount))
     {
         return BTL_STATE_CONDITION;
     }
@@ -1274,15 +1274,15 @@ void btlMainInitStateCondition(BtlStateWork* work)
             camera->preUpdateDelay = 8;
             btlPacketRegister(camera, BTLPACKET_TYPE_0);
             packet = btlEffectCreateCrossfadePacket(BTL_CROSSFADE_SLOT);
-            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             packet = btlUnitCreateAnimPacket(changed, BTLUNIT_ANIM_IDLE_AILMENT, 0, 1.0f, 1);
-            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             packet = btlSoundCreateChannelCuePacket(14, 2, 9);
-            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            packet->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
             packet->parentUID = camera->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
             switch (next) {
@@ -1304,10 +1304,10 @@ void btlMainInitStateCondition(BtlStateWork* work)
                 break;
             }
             voice = btlVoiceCreateRequestPacket(action, (u16)cue, 0, 0, 0);
-            voice->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING;
+            voice->waitType = BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT;
             voice->parentUID = camera->uid;
             btlPacketRegister(voice, BTLPACKET_TYPE_1);
-            packet = btlTargetCreateTargetPacket(action, (u16)message, 0, 0, 1);
+            packet = btlSoundCreateRecordRequestPacket(action, (u16)message, 0, 0, 1);
             packet->waitType = BTLPACKET_WAIT_PACKET_UID_ABSENT;
             packet->parentUID = voice->uid;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -1348,7 +1348,7 @@ void btlMainInitStateFadeOut(BtlStateWork* work)
     {
         if (gBtl->flags & BTL_FLAG_SHOW_RESULT)
         {
-            brRootBeginFadeOut(gBtl->resultHandle);
+            brRootRequestIntro(gBtl->resultHandle);
         }
     }
     else
@@ -1364,12 +1364,12 @@ u32 btlMainUpdateStateFadeOut(BtlStateWork* work)
 {
     if (gBtl->endMode != BTL_END_LOST)
     {
-        if (brRootIsFadeOutPending(gBtl->resultHandle) == 0)
+        if (brRootIsIntroPending(gBtl->resultHandle) == 0)
         {
             return BTL_STATE_END;
         }
     }
-    else if (H_Fade_IsFadeOutDone() == 1)
+    else if (H_Fade_IsIdleOrHolding() == 1)
     {
         return BTL_STATE_END;
     }
@@ -1475,7 +1475,7 @@ void btlMainInitStateEnd(BtlStateWork* work)
             btlActionSetState(action, BTLACTION_STATE_EXIT);
         }
     }
-    btlPacketRequestDestroyAutoDestroy();
+    btlPacketRequestExitCancellationAtHeads();
 }
 
 // FUN_0029db60
@@ -1524,7 +1524,7 @@ u32 btlMainUpdateStateResult(BtlStateWork* work)
 // FUN_0029dcf0
 void btlMainInitStateExit(BtlStateWork* work)
 {
-    btlPacketRequestDestroyAutoDestroy();
+    btlPacketRequestExitCancellationAtHeads();
     if (!(gBtl->flags & (1 << 27)))
     {
         K_Fldrc_RequestArchives();
@@ -1536,7 +1536,7 @@ u32 btlMainUpdateStateExit(BtlStateWork* work)
 {
     if (btlPacketCount() == 0 && btlSoundIsRecordPlaying() == 0)
     {
-        btlSoundStopBattleBgm();
+        btlSoundStopBattleBgmAndChannels2To4();
         gBtl->flags &= ~(1 << 0);
     }
     return BTL_STATE_NULL;
@@ -2079,7 +2079,7 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
 #pragma push
 /* measured: retail keeps values in their own registers instead of propagating copies. */
 #pragma opt_propagation off
-/* Update of the timing packet created by btlCreateTimingPacket: while gBtl->flags bit 2 is set it lerps the field
+/* Update of the timing packet created by btlMainCreateFieldLightBlendPacket: while gBtl->flags bit 2 is set it lerps the field
  * ambient and directional light colours (K_Scene_GetFldAmbLightColor / DirLightColor) from the packet's saved start
  * colours to the target over totalFrames, then ends. */
 // FUN_0029F760
@@ -2116,8 +2116,8 @@ u32 btlMainUpdateFieldLightBlendPacket(void* work)
 
     if (lerpWork->currentFrame == 0)
     {
-        lerpWork->value = *K_Scene_GetFldAmbLightColor();
-        lerpWork->target = *K_Scene_GetFldDirLightColor();
+        lerpWork->ambientStartOrTintGoal = *K_Scene_GetFldAmbLightColor();
+        lerpWork->directionalStartOrTintStart = *K_Scene_GetFldDirLightColor();
     }
 
     totalFrames = lerpWork->totalFrames;
@@ -2129,10 +2129,10 @@ u32 btlMainUpdateFieldLightBlendPacket(void* work)
         ratio = currentFloat / totalFloat;
         inverse = 1.0f - ratio;
 
-        firstX = lerpWork->value.r * inverse;
-        firstY = lerpWork->value.g * inverse;
-        firstZ = lerpWork->value.b * inverse;
-        firstW = lerpWork->value.a * inverse;
+        firstX = lerpWork->ambientStartOrTintGoal.r * inverse;
+        firstY = lerpWork->ambientStartOrTintGoal.g * inverse;
+        firstZ = lerpWork->ambientStartOrTintGoal.b * inverse;
+        firstW = lerpWork->ambientStartOrTintGoal.a * inverse;
         secondX = gBtl->lightSets[0].ambient.r * ratio;
         secondY = gBtl->lightSets[0].ambient.g * ratio;
         secondZ = gBtl->lightSets[0].ambient.b * ratio;
@@ -2143,10 +2143,10 @@ u32 btlMainUpdateFieldLightBlendPacket(void* work)
         result.a = firstW + secondW * ratio;
         *K_Scene_GetFldAmbLightColor() = result;
 
-        result.r = lerpWork->target.r * inverse + gBtl->lightSets[0].directional.r * ratio;
-        result.g = lerpWork->target.g * inverse + gBtl->lightSets[0].directional.g * ratio;
-        result.b = lerpWork->target.b * inverse + gBtl->lightSets[0].directional.b * ratio;
-        result.a = lerpWork->target.a * inverse + gBtl->lightSets[0].directional.a * ratio;
+        result.r = lerpWork->directionalStartOrTintStart.r * inverse + gBtl->lightSets[0].directional.r * ratio;
+        result.g = lerpWork->directionalStartOrTintStart.g * inverse + gBtl->lightSets[0].directional.g * ratio;
+        result.b = lerpWork->directionalStartOrTintStart.b * inverse + gBtl->lightSets[0].directional.b * ratio;
+        result.a = lerpWork->directionalStartOrTintStart.a * inverse + gBtl->lightSets[0].directional.a * ratio;
         *K_Scene_GetFldDirLightColor() = result;
     }
     else
@@ -2162,11 +2162,11 @@ u32 btlMainUpdateFieldLightBlendPacket(void* work)
 #pragma pop
 /* W389 measured: opt_loop_invariants on + opt_propagation off with existing opt_common_subs on nd2367->2325, object 3088/3136 -> 3000/3136. */
 // FUN_0029FA50
-BtlPacket* btlCreateTimingPacket(u32 value)
+BtlPacket* btlMainCreateFieldLightBlendPacket(u32 value)
 {
     BtlPacket* packet;
 
-    packet = btlPacketCreate(BTLMAIN_PACKET_TIMING, (s32)0x28);
+    packet = btlPacketCreate(BTLMAIN_PACKET_FIELD_LIGHT_BLEND, (s32)0x28);
     packet->updateFunc = btlMainUpdateFieldLightBlendPacket;
     ((BtlMainLerpWork *)packet->workData)->totalFrames = value;
     return packet;
@@ -2244,8 +2244,8 @@ u32 btlMainUpdateColorWorkPacket(void* workData)
                             unit->mdl->shadowAlphaTarget = 0x50;
                             unit->mdl->shadowAlphaStep = 4;
                         }
-                        unit->mdl->shadowLightBlend = 0.025f;
-                        unit->mdl->shadowLightMaxAngle = 6.2831855f;
+                        unit->mdl->shadowLightBaseBlend = 0.025f;
+                        unit->mdl->shadowLightAngleThreshold = 6.2831855f;
                     }
                 }
             }
@@ -2572,8 +2572,8 @@ u32 btlMainUpdateFadePacket(void* workData)
                         unit->mdl->shadowAlpha = 0;
                         unit->mdl->shadowAlphaTarget = 0xa0;
                         unit->mdl->shadowAlphaStep = 6;
-                        unit->mdl->shadowLightBlend = 1.0f;
-                        unit->mdl->shadowLightMaxAngle = 6.2831855f;
+                        unit->mdl->shadowLightBaseBlend = 1.0f;
+                        unit->mdl->shadowLightAngleThreshold = 6.2831855f;
                         if (unit->mdl->shadowMinDirY > 1.0f)
                         {
                             unit->mdl->shadowMinDirY = 1.0f;
@@ -2618,7 +2618,7 @@ u32 btlMainUpdateTintPacket(void* workData)
 
     if (work->currentFrame == 0)
     {
-        work->target = gBtl->tints[1];
+        work->directionalStartOrTintStart = gBtl->tints[1];
     }
 
     totalFrames = work->totalFrames;
@@ -2629,15 +2629,15 @@ u32 btlMainUpdateTintPacket(void* workData)
         totalFloat = (f32)totalFrames;
         ratio = currentFloat / totalFloat;
         inverse = 1.0f - ratio;
-        results.r = work->target.r * inverse + work->value.r * ratio;
-        results.g = work->target.g * inverse + work->value.g * ratio;
-        results.b = work->target.b * inverse + work->value.b * ratio;
-        results.a = work->target.a * inverse + work->value.a * ratio;
+        results.r = work->directionalStartOrTintStart.r * inverse + work->ambientStartOrTintGoal.r * ratio;
+        results.g = work->directionalStartOrTintStart.g * inverse + work->ambientStartOrTintGoal.g * ratio;
+        results.b = work->directionalStartOrTintStart.b * inverse + work->ambientStartOrTintGoal.b * ratio;
+        results.a = work->directionalStartOrTintStart.a * inverse + work->ambientStartOrTintGoal.a * ratio;
         gBtl->tints[1] = results;
     }
     else
     {
-        gBtl->tints[1] = work->value;
+        gBtl->tints[1] = work->ambientStartOrTintGoal;
         return 1;
     }
     work->currentFrame++;
@@ -2655,10 +2655,10 @@ BtlPacket* btlMainCreateTintPacket(u32 color, u32 duration)
     packet->updateFunc = btlMainUpdateTintPacket;
     work = packet->workData;
     packed.word = color;
-    work->value.r = 0.003921569f * (float)packed.rgba.r;
-    work->value.g = 0.003921569f * (float)packed.rgba.g;
-    work->value.b = 0.003921569f * (float)packed.rgba.b;
-    work->value.a = 0.003921569f * (float)packed.rgba.a;
+    work->ambientStartOrTintGoal.r = 0.003921569f * (float)packed.rgba.r;
+    work->ambientStartOrTintGoal.g = 0.003921569f * (float)packed.rgba.g;
+    work->ambientStartOrTintGoal.b = 0.003921569f * (float)packed.rgba.b;
+    work->ambientStartOrTintGoal.a = 0.003921569f * (float)packed.rgba.a;
     work->totalFrames = duration;
     return packet;
 }
@@ -2938,7 +2938,7 @@ void btlMainBlendCameraKeyFrames(BtlCameraKeyFrame* out, BtlCameraKeyFrame* firs
       inverse = inverse * slerp.angle;
       angleSquared = inverse * inverse;
       polynomial = gSinPolyC13A * angleSquared + (-2.505076e-08f);
-      polynomial = angleSquared * polynomial + sBtlCameraSinC9A;
+      polynomial = angleSquared * polynomial + gSinPolyC9A;
       polynomial = angleSquared * polynomial + (-0.0001984127f);
       polynomial = angleSquared * polynomial + 0.008333334f;
       polynomial = angleSquared * polynomial + gSinPolyC3A;
@@ -2947,7 +2947,7 @@ void btlMainBlendCameraKeyFrames(BtlCameraKeyFrame* out, BtlCameraKeyFrame* firs
       weight = weight * slerp.angle;
       angleSquared = weight * weight;
       polynomial = gSinPolyC13A * angleSquared + (-2.505076e-08f);
-      polynomial = angleSquared * polynomial + sBtlCameraSinC9A;
+      polynomial = angleSquared * polynomial + gSinPolyC9A;
       polynomial = angleSquared * polynomial + (-0.0001984127f);
       polynomial = angleSquared * polynomial + 0.008333334f;
       polynomial = angleSquared * polynomial + gSinPolyC3A;
@@ -2974,7 +2974,7 @@ static inline void btlMainCurvePushKey(BtlCameraCurve* curve, RwV3d* position, R
     if (position != NULL)
     {
         curve->key[index].pos = *position;
-        if ((curve->flags & BTLCAMERA_CURVE_FLAG_NO_KEYS) == 0)
+        if ((curve->flags & BTLCAMERA_CURVE_FLAG_BYPASS_SPLINE) == 0)
         {
             FUN_0048d370(curve->spline, index, position);
         }
@@ -3327,7 +3327,7 @@ u32 btlCameraSampleKeyframes(BtlCameraCurve* curve, RwV3d* position, RtQuat* rot
     {
         btlMainEvalLinearPosition(curve, position, curve->time);
     }
-    else if ((curve->flags & BTLCAMERA_CURVE_FLAG_NO_KEYS) != 0)
+    else if ((curve->flags & BTLCAMERA_CURVE_FLAG_BYPASS_SPLINE) != 0)
     {
         btlMainEvalBezierPosition(curve, (f32*)position, curve->time);
     }
@@ -3404,7 +3404,7 @@ u32 btlCameraAdvanceKeyframes(BtlCameraCurve* curve, f32 deltaTime)
 // FUN_002A3110
 void btlCameraSetCurveDuration(BtlCamera* camera, float duration)
 {
-    camera->curve.speed = (duration * 2.0f * 60.0f) / 2.0f;
+    camera->curve.timeDivisor = (duration * 2.0f * 60.0f) / 2.0f;
     camera->curve.easeT = 0.5f;
     camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_SMOOTHSTEP;
     camera->curve.flags = camera->curve.flags | BTLCAMERA_CURVE_FLAG_EASE;
@@ -3413,7 +3413,7 @@ void btlCameraSetCurveDuration(BtlCamera* camera, float duration)
 // FUN_002A3160
 void btlCameraSetCurveDurationLinear(BtlCamera* camera, float duration)
 {
-    camera->curve.speed = (duration * 60.0f) / 2.0f;
+    camera->curve.timeDivisor = (duration * 60.0f) / 2.0f;
     camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_SMOOTHSTEP;
     camera->curve.flags = camera->curve.flags & (u16)~BTLCAMERA_CURVE_FLAG_EASE;
 }

@@ -63,7 +63,7 @@ typedef struct
     f32 time;      // 0x04. Keyframe time, used by PrimInterpByTime
     PrimQuaternion quat; // 0x08
     f32 values[6]; // 0x18. Translation in [0..2]
-    f32 value30;   // 0x30. Uniform scale
+    f32 value30;   // 0x30. Scalar; the blend multiplies the two frames' values together (no uniform-scale role is established)
 } PrimInterpData;
 
 /* 0x34-byte serialized animation entry: the payload pointer is stored as an
@@ -102,7 +102,7 @@ typedef void (*PrimFuncE)(void*, void*);
 typedef void (*PrimFuncStub)(void);
 typedef struct
 {
-    u32 hash;
+    u32 typeId;
     u32 size0;
     u32 size1;
     PrimFuncA funcA;
@@ -745,7 +745,8 @@ void PrimInterpToMatrix(PrimRenderInstance* instance, const PrimInterpData* fram
 
 /* Spherical interpolation of two animation frames by `weight`: flips the second quaternion for the shorter arc,
  * blends the quaternions with sine weights (linear when nearly parallel) and linearly blends the six translation /
- * scale values. (RtAnim keyframe blend callback of PrimInterpRegister.) */
+ * scale values by the resulting second weight (sin(weight * angle) / sin(angle) on the spherical branch, so not linear in `weight`
+ * itself). (RtAnim keyframe blend callback of PrimInterpRegister.) */
 // FUN_0035A3F0
 void PrimInterpSlerp(PrimInterpData* out, const PrimInterpData* first,
                      PrimInterpData* second, f32 weight)
@@ -953,7 +954,7 @@ u32 PrimInterpRegister(void)
     PrimDesc desc;
     long result;
 
-    desc.hash = 0x44a07195;
+    desc.typeId = 0x44a07195;
     desc.size1 = 0x34;
     desc.size0 = 0x34;
     desc.funcA = PrimInterpToMatrix;

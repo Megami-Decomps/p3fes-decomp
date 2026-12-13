@@ -51,7 +51,7 @@ typedef enum FrFontEffect
 typedef enum FrFontWaitTag
 {
     FRFONT_WAIT_FRAMES            = 0xf214, /* line wait tag 0x14: frFontDrawListEx counts commandValue down */
-    FRFONT_WAIT_VOICE_THEN_FRAMES = 0xf215, /* medium: tag 0x15: waits while the voice channel 2 plays, then counts down */
+    FRFONT_WAIT_VOICE_DELAY       = 0xf215, /* medium: tag 0x15 (this token only): the line carries a delay >= 0 or -1. Between runs a nonnegative delay counts down frame by frame INSTEAD of polling the voice, while -1 polls the voice channel; the line terminal path polls the voice first and then counts the delay down; the completion check polls the voice and tests the delay without decrementing */
     FRFONT_WAIT_AUTO_FRAMES       = 0xf246, /* medium: tag 0x46 */
     FRFONT_WAIT_AUTO_VOICE        = 0xf247, /* medium: tag 0x47 */
     FRFONT_PENDING_MARK           = 0xf117 /* low: tag 0x17 (commandPending) */
@@ -83,7 +83,7 @@ typedef enum FrFontTag
     FRFONT_TAG_WAIT_VOICE_END                  = 0x15, /* medium: handler itfMesCmdWaitVoiceThenFrames */
     FRFONT_TAG_STORE_TWO_ARGUMENTS             = 0x16, /* low: handler itfMesCmdStoreTwoArguments */
     FRFONT_TAG_MARK_PENDING                    = 0x17, /* low: handler itfMesCmdMarkPendingCommand */
-    FRFONT_TAG_PAUSE_FRAMES                    = 0x18, /* medium: handler itfMesCmdPause20Frames */
+    FRFONT_TAG_ARM_COMPLETION_DELAY_IF_ZERO    = 0x18, /* medium: handler itfMesCmdPause20Frames: with a zero argument arms gFrFontCompletionDelayDraws = 20, which counts qualifying non-null list draws globally and delays the reported completion, not the drawing */
     FRFONT_TAG_INSERT_VARIABLE_WITH_ICON       = 0x19, /* medium: handler itfMesCmdInsertVariableWithItemIcon */
     FRFONT_TAG_INSERT_ITEM_FROM_VARIABLES      = 0x1a, /* medium: handler itfMesCmdInsertItemFromVariables */
     FRFONT_TAG_INSERT_VARIABLE_HIGHLIGHTED     = 0x1b, /* medium: handler itfMesCmdInsertVariablePalette3 */
@@ -122,7 +122,7 @@ typedef enum FrFontTag
     FRFONT_TAG_SET_RESOURCE_MOTION             = 0x3c, /* handler itfMesCmdSetResourceMotion */
     FRFONT_TAG_INSERT_SKILL_ELEMENT_ICON       = 0x3d, /* medium: handler itfMesCmdInsertSkillAttributeGlyph */
     FRFONT_TAG_INSERT_LINK_TITLE               = 0x3e, /* handler itfMesCmdInsertLinkTitle */
-    FRFONT_TAG_SET_DEFAULT_REVEAL_SPEED        = 0x3f, /* handler itfMesCmdSetDefaultRevealSpeed */
+    FRFONT_TAG_SET_REVEAL_PRESET               = 0x3f, /* handler itfMesCmdSetRevealPreset: sets reveal speed 0x14 and threshold step 0x20 on the current text context, not a global default (a line otherwise starts at speed 255) */
     FRFONT_TAG_HIDE_CHOICE_IF                  = 0x40, /* handler itfMesCmdHideChoiceIf */
     FRFONT_TAG_CHOICE_ACTION                   = 0x41, /* handler itfMesCmdChoiceAction */
     FRFONT_TAG_SET_LAYOUT_ARGS_01              = 0x42, /* handler frTagTableReadArguments01 */
@@ -133,8 +133,8 @@ typedef enum FrFontTag
     FRFONT_TAG_AUTO_ADVANCE_AFTER_VOICE        = 0x47, /* medium: handler itfMesCmdAutoAdvanceAfterVoice */
     FRFONT_TAG_PLAY_VOICE                      = 0x48, /* handler itfMesCmdPlayVoice */
     FRFONT_TAG_PLAY_VOICE_BANK                 = 0x49, /* handler itfMesCmdPlayVoiceBank */
-    FRFONT_TAG_PLAY_VOICE_UNCONDITIONAL        = 0x4a, /* medium: handler itfMesCmdPlayVoiceIgnoreGlyphMute */
-    FRFONT_TAG_PLAY_VOICE_BANK_UNCONDITIONAL   = 0x4b /* medium: handler itfMesCmdPlayVoiceBankIgnoreGlyphMute */
+    FRFONT_TAG_PLAY_VOICE_IGNORE_GLYPH_MUTE    = 0x4a, /* medium: handler itfMesCmdPlayVoiceIgnoreGlyphMute: like FRFONT_TAG_PLAY_VOICE but omits only the glyph no-voice test; FLG_OPT_VOICE still applies. No claim of shipped use */
+    FRFONT_TAG_PLAY_VOICE_BANK_IGNORE_GLYPH_MUTE = 0x4b /* medium: handler itfMesCmdPlayVoiceBankIgnoreGlyphMute: the bank variant, same mute rule */
 } FrFontTag;
 
 /* First argument of FRFONT_TAG_HIDE_CHOICE_IF (itfMesCmdHideChoiceIf).

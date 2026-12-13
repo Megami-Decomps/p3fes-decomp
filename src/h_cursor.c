@@ -57,8 +57,9 @@ void* H_Cursor_UpdateTask(KwlnTask* hcursorTask)
 }
 #pragma pop
 
+/* Returns the ADDRESS of the cursor's shouldDraw word (the one the draw tests); callers store 0 / 1 through the result, so it is not a predicate. */
 // FUN_00100570
-u32* H_Cursor_GetShouldDraw(KwlnTask* hcursorTask)
+u32* H_Cursor_GetShouldDrawPtr(KwlnTask* hcursorTask)
 {
     return &((HCursorWork*)hcursorTask->workData)->shouldDraw;
 }

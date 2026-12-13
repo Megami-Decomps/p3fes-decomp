@@ -138,7 +138,7 @@ typedef struct BtlFormationWork {
   u32 list;
   u32 argument5;
   u8 padding0c[4];
-  s32 sentinel;
+  s32 packedColor;
   u8 random;
   u8 padding15[3];
   u32 argument3;
@@ -287,7 +287,7 @@ u32 btlSoundUpdateBankLoadPacket(void* work2)
     switch (work->state)
     {
     case 0:
-        gBtl->soundBank = (work->resource == 0) ? 4 : 6;
+        gBtl->supportMessageSlotIndex = (work->resource == 0) ? 4 : 6;
     case 1:
         gBtl->soundBankCdvd = H_Cdvd_Request(gBtlSupportVoiceBankFiles[work->resource], 0);
         work->state = 2;
@@ -296,7 +296,7 @@ u32 btlSoundUpdateBankLoadPacket(void* work2)
         if (H_Cdvd_IsFileLoaded(gBtl->soundBankCdvd) == 0)
             break;
     case BTL_TARGET_CD_MARK_BANK:
-        fclMiscOrStateFlags((1u << gBtl->soundBank) | 1);
+        fclMiscOrStateFlags((1u << gBtl->supportMessageSlotIndex) | 1);
         work->state = 4;
     case BTL_TARGET_CD_READY:
         gBtl->flags |= BTL_FLAG_SOUND_BANK_READY;
@@ -310,7 +310,7 @@ BtlPacket* btlSoundCreateBankLoadPacket(u16 resource)
 {
     BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_BANKLOAD, 8);
     BtlTargetCdWork* work;
-    packet->flags &= (u8)~BTLPACKET_FLAG_AUTO_DESTROY;
+    packet->flags &= (u8)~BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE;
     packet->updateFunc = btlSoundUpdateBankLoadPacket;
     work = (BtlTargetCdWork*)packet->workData;
     work->resource = (datGetScenarioMode() != 0) ? 2 : resource;
@@ -356,7 +356,7 @@ u32 btlActionRollEntersBadState(BtlAction* action)
 
 
 // FUN_002dc130
-u32 btlActionIsPoisoned(BtlAction* action)
+u32 btlActionShouldTickPoison(BtlAction* action)
 {
     DatUnit* datUnit = action->unit->datUnit;
     if ((action->flags & BTLACTION_FLAG_QUEUED_TURN) != 0)
@@ -497,7 +497,7 @@ u32 btlActionRollBadStatusCures(BtlAction* action)
 
 #pragma opt_loop_invariants on
 // FUN_002dc550
-void btlSupportClearBadStatusTurns(BtlAction* action, u32 flags)
+void btlSupportResetNewStatusTurnCounters(BtlAction* action, u32 flags)
 {
     if (flags != 0)
     {
@@ -747,7 +747,7 @@ void btlSoundReset(void)
 
     gBtl->sound.nextHitCueSlot = 5;
     empty = -1;
-    gBtl->sound.age = empty;
+    gBtl->sound.hitCueAge = empty;
     i = 0;
     state = 3;
     for (; i < 0x10; i++)
@@ -773,13 +773,13 @@ void btlSoundUpdate(void)
     u16 i;
     Battle* battle;
 
-    counter = &gBtl->sound.age;
+    counter = &gBtl->sound.hitCueAge;
     if (*counter >= 0)
     {
         (*counter)++;
         if (*counter >= 3)
         {
-            gBtl->sound.age = -1;
+            gBtl->sound.hitCueAge = -1;
         }
     }
     for (i = 0; i < 0x10; i++)
@@ -859,7 +859,7 @@ void btlSoundStopBgmFade(u16 fadeDuration)
 }
 
 // FUN_002dcf10
-void btlSoundStopBattleBgm(void)
+void btlSoundStopBattleBgmAndChannels2To4(void)
 {
     if ((gBtl->flags & BTL_FLAG_UNK40) != 0)
     {
@@ -1055,7 +1055,7 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
  * advance the slot. Otherwise drop the request. btlSoundUpdate expires sound.age and each slot age after
  * three updates. */
 // FUN_002dd510
-u32 btlSoundUpdateCueQueuePacket(void* workData)
+u32 btlSoundUpdateDynamicCuePacket(void* workData)
 {
     u16* work = workData;
     u16 state = *work;
@@ -1066,11 +1066,11 @@ u32 btlSoundUpdateCueQueuePacket(void* workData)
         H_Snd_PlaySeCue(HSND_BANK_DYNAMIC, 4, 0, (s16)state);
         break;
     case 1:
-        if (gBtl->sound.age == -1)
+        if (gBtl->sound.hitCueAge == -1)
         {
             u16 nextState;
             H_Snd_PlaySeCue(HSND_BANK_DYNAMIC, (s16)gBtl->sound.nextHitCueSlot, 0, (s16)state);
-            gBtl->sound.age = 0;
+            gBtl->sound.hitCueAge = 0;
             nextState = ++(gBtl->sound.nextHitCueSlot);
             if (nextState >= 9)
             {
@@ -1085,10 +1085,10 @@ u32 btlSoundUpdateCueQueuePacket(void* workData)
 }
 
 // FUN_002dd5e0
-BtlPacket* btlSoundCreateCueQueuePacket(u16 state)
+BtlPacket* btlSoundCreateDynamicCuePacket(u16 state)
 {
-    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_CUEQUEUE, 2);
-    packet->updateFunc = btlSoundUpdateCueQueuePacket;
+    BtlPacket* packet = btlPacketCreate(BTLSOUND_PACKET_DYNAMIC_CUE, 2);
+    packet->updateFunc = btlSoundUpdateDynamicCuePacket;
     *(u16*)packet->workData = state;
     return packet;
 }
@@ -1152,7 +1152,7 @@ u32 btlSoundUpdateUnitCuePacket(void* workData)
     {
         return 1;
     }
-    mdlCueOwnerPlayBankCue(&unit->mdl->runtimeData.cueState.owner,
+    mdlCueOwnerPlayBankCue(&unit->mdl->runtimeData.cueAndEffectState.owner,
                  work->arg0, work->arg1, work->arg2);
     return 1;
 }
@@ -1179,7 +1179,7 @@ u32 btlSoundUpdateEnableCueStartIdsPacket(void* workData)
     BtlUnit* unit = *work;
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
-        unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
+        unit->mdl->runtimeData.cueAndEffectState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
     }
     return 1;
 }
@@ -1208,7 +1208,7 @@ u32 btlSoundUpdateDisableCueStartIdsPacket(void* workData)
     if ((unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)
     {
         model = unit->mdl;
-        model->runtimeData.cueState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
+        model->runtimeData.cueAndEffectState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
     }
 
     return 1;
@@ -3677,7 +3677,7 @@ u32 btlVoiceSelectOrgiaStart(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, btlSetPreloadTarget,
+ *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetAnalyzeTargetUnitId, btlSetAnalyzeTargetUnitId,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
@@ -3686,7 +3686,7 @@ u32 btlVoiceSelectOrgiaStart(BtlAction* action)
  *   normal retail call paths select one of those flags.
  */
 
-/* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
+/* Removing this loses btlSupportResetNewStatusTurnCounters (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 /* Voice selector 22: Orgia wears off and the bad-status update requests overheat. */
 /* On the overheat request, return -1 for a non-PC. Otherwise roll once among five cues starting at 0x140 in
  * scenario 0 or 0x4ac in the other scenario. */
@@ -3928,11 +3928,11 @@ u32 btlVoiceUpdateLoadPacket(void* workData)
     }
     if (work->streamTask != NULL) {
         if (H_Snd_PollAndDestroyCompletedAfsLoad(work->streamTask) != 0) {
-            gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
+            gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_ACTION_BANK_READY;
             return 1;
         }
     } else {
-        gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_PLAYING;
+        gBtl->voicePlayback.flags |= BTLVOICE_PLAYBACK_ACTION_BANK_READY;
         return 1;
     }
     return 0;
@@ -3944,7 +3944,7 @@ BtlPacket* btlVoiceCreateLoadPacket(void)
     BtlSoundWaitWork* work;
 
     packet = btlPacketCreate(BTLVOICE_PACKET_LOAD, 8);
-    packet->flags &= ~BTLPACKET_FLAG_AUTO_DESTROY;
+    packet->flags &= ~BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE;
     packet->updateFunc = btlVoiceUpdateLoadPacket;
     work = (BtlSoundWaitWork*)packet->workData;
     work->streamTask = NULL;
@@ -3962,7 +3962,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
   BtlAction* action;
   u32 voice;
   s32 status;
-  if ((gBtl->voicePlayback.flags & BTLVOICE_PLAYBACK_PLAYING) == 0) {
+  if ((gBtl->voicePlayback.flags & BTLVOICE_PLAYBACK_ACTION_BANK_READY) == 0) {
     return 1;
   }
   action = request->action;
@@ -3982,14 +3982,14 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
     status = H_Snd_IsAuxStreamActive(4);
     if (status != 1) {
       if ((action != 0) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0)) {
-        action->unit->mdl->runtimeData.cueState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
+        action->unit->mdl->runtimeData.cueAndEffectState.owner.flags |= MDL_CUE_OWNER_ENABLE_START_IDS;
       }
       return 1;
     }
   }
   if (((request->state == 1) && (action != 0)) && ((action->unit->flags2 & BTLUNIT_FLAG2_UPDATE) != 0))
   {
-    action->unit->mdl->runtimeData.cueState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
+    action->unit->mdl->runtimeData.cueAndEffectState.owner.flags &= (u16)~MDL_CUE_OWNER_ENABLE_START_IDS;
   }
   return 0;
 }
@@ -4508,7 +4508,7 @@ u32 btlVoiceUpdateRequestPacket(void* workData)
 
 
 
-/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppActionId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 #pragma opt_rebuildconditionals off
 #pragma opt_rebuildconditionals reset
 

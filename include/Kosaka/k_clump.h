@@ -105,7 +105,7 @@ s32 K_Clump_CountIntUsrData(RpClump* object, const char* name);
 /* Retail callers load a0 = 0 before the jal and the callee ignores it. */
 void K_Clump_CreateKillMetricsTask(s32 unused);
 /* Stub: returns NULL; its callers also load a0 = 0 (see K_Clump_CreateKillMetricsTask). */
-void* K_Clump_CreateMetricsDrawTask(s32 unused);
+void* K_Clump_MetricsDrawReturnNull(s32 unused);
 void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, RpClump* object, const char* name, s32 index);
 s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name);
 u32 K_Clump_MatUsrDataHasData(const RpMaterial* material, const char* name);

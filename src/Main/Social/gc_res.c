@@ -88,7 +88,7 @@ void gcResInit(GcResWork* work)
     work->cardRaster = NULL;
     work->miscRaster = NULL;
     work->unused44 = 0;
-    work->pendingCount = 0;
+    work->miscRasterRequestCounter = 0;
     for (i = 0; i < 0x20; i++) {
         request = &work->requests[i];
         request->flags = 0;
@@ -147,7 +147,7 @@ void gcResUpdate(void)
                     K_ASSERT((~work->loadedFlags & 2) != 0, 0xd6);
                     work->miscRaster = bpTexCreateTmxRaster(request->cdvd->request.fileMemory);
                     work->loadedFlags |= GC_RES_LOADED_MISC_RASTER;
-                    work->pendingCount = 1;
+                    work->miscRasterRequestCounter = 1;
                     work->flags &= ~4u;
                     H_Cdvd_Destroy(request->cdvd);
                     request->flags &= ~1u;
@@ -375,8 +375,8 @@ void gcResRequestMiscCardTexture(void)
     K_ASSERT(sGcRes != NULL, 0x7c);
     work = sGcRes;
     if ((work->flags & 4) != 0) {
-        K_ASSERT(work->pendingCount != 0, 0x1ca);
-        work->pendingCount++;
+        K_ASSERT(work->miscRasterRequestCounter != 0, 0x1ca);
+        work->miscRasterRequestCounter++;
     } else {
         work->flags |= 4;
         request = (GcResRequest*)gcResFindFreeRequestSlot();

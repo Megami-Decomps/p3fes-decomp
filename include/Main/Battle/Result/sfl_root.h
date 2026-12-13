@@ -5,9 +5,9 @@
 #include "datCalendar.h"
 #include "Main/Battle/Result/br_card.h"
 void sflRootRequestGroundArchive(KwlnTask *task);
-u32 sflRootIsCardLoading(KwlnTask *task);
-void sflRootBeginCardFadeOut(KwlnTask *task);
-u32 sflRootIsCardFadeOutPending(KwlnTask *task);
+u32 sflRootIsGroundArchivePending(KwlnTask *task);
+void sflRootStartGroundBanners(KwlnTask *task);
+u32 sflRootAreGroundBannersPending(KwlnTask *task);
 void sflRootShowReaperLimitCardMessage(void);
 u32 sflRootAreCardLoadsIdle(KwlnTask* task);
 void sflRootStoreSetupParams(KwlnTask *task, const BrCardSetupParams *params);

@@ -35,15 +35,15 @@
 extern DatPersonaWork* datPersonaGetHeroPersonaById(s16 personaId);
 
 extern u8* gBrGiftItemPool;
-/* Packed lottery rows, terminated by an entry with id, skill and chance all zero. */
-typedef struct BrDataSkillLottery {
+/* Packed gift item lottery rows keyed by Persona ID (not Arcana), terminated by an entry with Persona ID, item and chance all zero. */
+typedef struct BrDataGiftItemLotteryEntry {
     u16 personaId;
     u16 itemId;
     u8 chance;
     u8 pad_0005;
-} BrDataSkillLottery;
-typedef char BrDataSkillLotterySizeCheck[sizeof(BrDataSkillLottery) == 6 ? 1 : -1];
-extern const BrDataSkillLottery* gBrGiftItemLottery;
+} BrDataGiftItemLotteryEntry;
+typedef char BrDataGiftItemLotteryEntrySizeCheck[sizeof(BrDataGiftItemLotteryEntry) == 6 ? 1 : -1];
+extern const BrDataGiftItemLotteryEntry* gBrGiftItemLottery;
 
 extern const f32* gBrExpRateByLevelDiff;
 
@@ -404,8 +404,8 @@ u16 brDataChooseShiftPersona(s16 entryId)
 u32 brDataRollGiftItem(s16 personaId)
 {
     enum { PERSONA_LOTTERY_SELECTED = 1 };  /* Retail records a hit in bit 0 before the fallback check. */
-    const BrDataSkillLottery* cursor;
-    const BrDataSkillLottery* entry;
+    const BrDataGiftItemLotteryEntry* cursor;
+    const BrDataGiftItemLotteryEntry* entry;
     DatPersonaWork* persona;
     s32 matchCount;
     s32 index;
@@ -466,13 +466,13 @@ u32 brDataRollGiftItem(s16 personaId)
 // FUN_001fbca0
 s32 brDataCountGiftItemPool(u16 id)
 {
-    BrDataArcanaRangeEntry* entry;
+    BrDataGiftLevelRange* entry;
     s32 count;
     s32 target;
     u8 lower;
 
     count = 0;
-    entry = (BrDataArcanaRangeEntry*)gBrGiftItemPool;
+    entry = (BrDataGiftLevelRange*)gBrGiftItemPool;
     target = id;
     for (;;)
     {
@@ -494,13 +494,13 @@ s32 brDataCountGiftItemPool(u16 id)
 
 /* Return the index-th range-table entry whose range contains the given level (asserts when there are fewer). */
 // FUN_001fbd50
-BrDataArcanaRangeEntry* brDataGetGiftItemPoolEntry(u16 id, s32 index)
+BrDataGiftLevelRange* brDataGetGiftItemPoolEntry(u16 id, s32 index)
 {
-    BrDataArcanaRangeEntry* entry;
+    BrDataGiftLevelRange* entry;
     s32 matchIndex;
     s32 target;
 
-    entry = (BrDataArcanaRangeEntry*)gBrGiftItemPool;
+    entry = (BrDataGiftLevelRange*)gBrGiftItemPool;
     matchIndex = 0;
     target = id;
     for (;;)

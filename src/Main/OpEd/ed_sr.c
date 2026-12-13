@@ -97,7 +97,7 @@ void edSrUpdate(void)
         }
         break;
     case EDSR_MODE_FADE_IN:
-        if (H_Fade_IsFadeOutDone() != 0) {
+        if (H_Fade_IsIdleOrHolding() != 0) {
             edSrStartCredits();
         }
         break;
@@ -110,7 +110,7 @@ void edSrUpdate(void)
         }
         break;
     case EDSR_MODE_FADE_OUT:
-        if (H_Fade_IsFadeOutDone() != 0) {
+        if (H_Fade_IsIdleOrHolding() != 0) {
             work->flags &= ~1u;
         }
         break;

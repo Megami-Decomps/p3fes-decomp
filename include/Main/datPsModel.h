@@ -21,8 +21,8 @@ typedef struct DatPsModelRecord
     s16 lightRotationIdx;      /* +0x12. Index of the 16-byte quaternion in the group's lightRotations */
     u32 ambientColor;          /* +0x14. RGBA of the ambient light */
     u32 directionalColor;      /* +0x18. RGBA of the directional light */
-    s16 viewWidth;             /* +0x1c. Camera view offset x is viewWidth / 640 */
-    s16 viewHeight;            /* +0x1e. Camera view offset y is viewHeight / 448 */
+    s16 viewOffsetX;           /* +0x1c. Signed camera view offset x: fclMisc normalizes it by 640 for RwCameraSetViewOffset (not a width) */
+    s16 viewOffsetY;           /* +0x1e. Signed camera view offset y, normalized by 448 (retail group 1 pairs are mostly (-140, -13); group 0 is all zero) */
 } DatPsModelRecord;
 typedef struct DatPsModelGroup
 {

@@ -192,15 +192,17 @@ typedef enum FclMenuRowFlags
     FCL_MENU_ROW_UNAVAILABLE = 0x1
 } FclMenuRowFlags;
 
-#define FCL_MONEY_CMD_FADE_IN_SECOND  2
-#define FCL_MONEY_CMD_FADE_OUT_SECOND 3
+#define FCL_MONEY_CMD_SLIDE_IN_SECOND  2
+#define FCL_MONEY_CMD_SLIDE_OUT_SECOND 3
 
+/* Slide phases of the money panels (ramped for ten ticks each): the first moves the balance panel along X, the second the balance-with-price panel and also pushes the
+ * single balance aside; the panels are drawn fully opaque. The CMD values are the command numbers, the flag values the phase bits. */
 typedef enum FclMoneyFadeFlags
 {
-    FCL_MONEY_FADE_IN_FIRST   = 0x1,
-    FCL_MONEY_FADE_OUT_FIRST  = 0x2,
-    FCL_MONEY_FADE_IN_SECOND  = 0x4,
-    FCL_MONEY_FADE_OUT_SECOND = 0x8
+    FCL_MONEY_SLIDE_IN_FIRST   = 0x1,
+    FCL_MONEY_SLIDE_OUT_FIRST  = 0x2,
+    FCL_MONEY_SLIDE_IN_SECOND  = 0x4,
+    FCL_MONEY_SLIDE_OUT_SECOND = 0x8
 } FclMoneyFadeFlags;
 
 /* Packed icon and category codes, not the class bits in the item table. */
@@ -247,7 +249,7 @@ typedef enum FclRegisterPhase
 typedef enum FclRequestMessageSlot
 {
     FCL_REQUEST_SLOT_REQUIREMENT_ITEM     = 2,
-    FCL_REQUEST_SLOT_REQUIREMENT_CATEGORY = 3,
+    FCL_REQUEST_SLOT_REQUIREMENT_NAME_COLUMN = 3, /* the name-column (rank) index of the required item, 2 for any rank */
     FCL_REQUEST_SLOT_REWARD_ITEM_ID       = 7,
     FCL_REQUEST_SLOT_REWARD_NAME_COLUMN   = 8
 } FclRequestMessageSlot;

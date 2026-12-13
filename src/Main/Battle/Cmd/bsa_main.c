@@ -26,14 +26,15 @@ void datSetCharIdBit(u32 id);
 
 BpTexFrameData* bsaMainGetArcanaIconFrame(u32 arcana);
 
-#define BSA_FLAG_ACTIVE      0x00000001u
-#define BSA_FLAG_RESOURCE    0x00000002u
-#define BSA_FLAG_STATUS      0x00000004u
-#define BSA_FLAG_PERSONA     0x00000008u
-#define BSA_FLAG_AILMENT     0x00000010u
-#define BSA_FLAG_TOP_LABEL   0x00000020u
-#define BSA_FLAG_TRANSITION  0x00000040u
-#define BSA_FLAG_BOSS        0x00000080u
+/* Panel flags (local). The HIDE_* bits are translated from the enemy table's hide bits 0x40/8/0x10/0x20/2 (retail 0x210004-0x2100e8) to panel bits 2/4/8/0x10/0x20; a set bit builds a locked label and a clear bit draws the section (bpc_main gates the affinities independently on its own table bit 0x20). */
+#define BSA_FLAG_ACTIVE         0x00000001u
+#define BSA_FLAG_HIDE_SKILLS    0x00000002u
+#define BSA_FLAG_HIDE_HP        0x00000004u
+#define BSA_FLAG_HIDE_SP        0x00000008u
+#define BSA_FLAG_HIDE_AFFINITIES 0x00000010u
+#define BSA_FLAG_HIDE_LEVEL     0x00000020u
+#define BSA_FLAG_TRANSITION     0x00000040u
+#define BSA_FLAG_ELIZABETH      0x00000080u /* enemy id 0x126: icon override only (not a boss test); the Almighty element is an independent alternative */
 
 
 
@@ -42,7 +43,7 @@ BpTexFrameData* bsaMainGetArcanaIconFrame(u32 arcana);
 // FUN_0020FE20
 void bsaMainInit(BsaWork* work)
 {
-    work->voice.flags = 0;
+    work->analyze.flags = 0;
 }
 
 #pragma optimization_level 2
@@ -83,21 +84,21 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     skillAtlas = bpResGetTexture(6);
     labelAtlas = bpResGetTexture(1);
     analyzeAtlas = bpResGetTexture(2);
-    if ((~work->voice.flags & BSA_FLAG_ACTIVE) == 0)
+    if ((~work->analyze.flags & BSA_FLAG_ACTIVE) == 0)
         K_ASSERT(0, 0x91);
-    work->voice.flags = 0;
-    work->voice.flags |= BSA_FLAG_ACTIVE;
-    work->voice.state = mode;
+    work->analyze.flags = 0;
+    work->analyze.flags |= BSA_FLAG_ACTIVE;
+    work->analyze.state = mode;
     work->transitionFrame = 0;
     work->transitionMode = 0;
-    work->voice.flags |= BSA_FLAG_TRANSITION;
-    work->voice.unitId = unitId;
+    work->analyze.flags |= BSA_FLAG_TRANSITION;
+    work->analyze.unitId = unitId;
 
     unit = bpMiscFindUnitById(unitId);
-    work->voice.enemyId = unit->datUnit->id;
-    work->voice.flags &= ~BSA_FLAG_BOSS;
-    if (work->voice.enemyId == 0x126)
-        work->voice.flags |= BSA_FLAG_BOSS;
+    work->analyze.enemyId = unit->datUnit->id;
+    work->analyze.flags &= ~BSA_FLAG_ELIZABETH;
+    if (work->analyze.enemyId == 0x126)
+        work->analyze.flags |= BSA_FLAG_ELIZABETH;
 
     /* Refresh the selected enemy ID for the analyze tracker. */
     datSetCharIdBit(unit->datUnit->id);
@@ -107,29 +108,29 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         FrFontLineLayout* resource;
 
         resource = frFontCreateTextList(
-            gDatCharNames[work->voice.enemyId].text,
+            gDatCharNames[work->analyze.enemyId].text,
             2, 6, 0, NULL);
         frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
         frFontSetFlagBits(FRFONT_GLYPH_FIXED_PITCH);
         frFontSetListColor(resource, 0xffffffffu);
         frFontSetLinePosition(resource, 0xa10, 0x268);
         frFontSetListDepth(resource, 0.0f);
-        work->voice.resource = resource;
+        work->analyze.resource = resource;
     }
 
-    if (gBtlEnemyDataTable[work->voice.enemyId].analyzeFlags & 2)
-        work->voice.flags |= BSA_FLAG_TOP_LABEL;
-    if (gBtlEnemyDataTable[work->voice.enemyId].analyzeFlags & 0x40)
-        work->voice.flags |= BSA_FLAG_RESOURCE;
-    if (gBtlEnemyDataTable[work->voice.enemyId].analyzeFlags & 8)
-        work->voice.flags |= BSA_FLAG_STATUS;
-    if (gBtlEnemyDataTable[work->voice.enemyId].analyzeFlags & 0x10)
-        work->voice.flags |= BSA_FLAG_PERSONA;
-    if (gBtlEnemyDataTable[work->voice.enemyId].analyzeFlags & 0x20)
-        work->voice.flags |= BSA_FLAG_AILMENT;
-    work->level.value = gBtlEnemyDataTable[work->voice.enemyId].level;
-    work->hp.value = gBtlEnemyDataTable[work->voice.enemyId].hp;
-    work->sp.value = gBtlEnemyDataTable[work->voice.enemyId].sp;
+    if (gBtlEnemyDataTable[work->analyze.enemyId].analyzeFlags & 2)
+        work->analyze.flags |= BSA_FLAG_HIDE_LEVEL;
+    if (gBtlEnemyDataTable[work->analyze.enemyId].analyzeFlags & 0x40)
+        work->analyze.flags |= BSA_FLAG_HIDE_SKILLS;
+    if (gBtlEnemyDataTable[work->analyze.enemyId].analyzeFlags & 8)
+        work->analyze.flags |= BSA_FLAG_HIDE_HP;
+    if (gBtlEnemyDataTable[work->analyze.enemyId].analyzeFlags & 0x10)
+        work->analyze.flags |= BSA_FLAG_HIDE_SP;
+    if (gBtlEnemyDataTable[work->analyze.enemyId].analyzeFlags & 0x20)
+        work->analyze.flags |= BSA_FLAG_HIDE_AFFINITIES;
+    work->level.value = gBtlEnemyDataTable[work->analyze.enemyId].level;
+    work->hp.value = gBtlEnemyDataTable[work->analyze.enemyId].hp;
+    work->sp.value = gBtlEnemyDataTable[work->analyze.enemyId].sp;
     for (affinityIndex = 0; affinityIndex < 9; affinityIndex++) {
         switch (affinityIndex) {
         case 0: slotId = 0; break;
@@ -161,7 +162,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         *affinityEntry = slotId;
     }
     /* Retail 0x0498-0x04b8: reload calc for the result and slot list. */
-    work->ailment = datCalcGetSkillAttribute(
+    work->attackElement = datCalcGetSkillAttribute(
         unit->datUnit, 0);
     skills = datCalcGetUnitSkills(unit->datUnit);
     /* Retail 0x04c0-0x04f4: keep an index separate from the nonzero count. */
@@ -172,7 +173,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         skillIndex++;
         count++;
     }
-    work->voice.count = count;
+    work->analyze.count = count;
 
     /* Retail 0x0504-0x0918: pass each image directly to its draw setup. */
     bpTexSetQuadFrame(work->pane[0].vertices, bpTexGetFrame(analyzeAtlas, 0x1f));
@@ -183,11 +184,11 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     {
         void* bossImage;
 
-        if ((work->voice.flags & BSA_FLAG_BOSS) != 0 || work->ailment == ELEMENT_ALMIGHTY)
+        if ((work->analyze.flags & BSA_FLAG_ELIZABETH) != 0 || work->attackElement == ELEMENT_ALMIGHTY)
             bossImage = bpTexGetFrame(analyzeAtlas, 0x3c);
         else
-            bossImage = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
-        bpTexSetQuadFrame(work->ailmentIcon.vertices, bossImage);
+            bossImage = bpTexGetFrame(analyzeAtlas, work->attackElement + 0x16);
+        bpTexSetQuadFrame(work->attackElementIcon.vertices, bossImage);
     }
     bpTexSetQuadFrame(work->pane[1].vertices, bpTexGetFrame(labelAtlas, 0x47));
     bpTexSetQuadFrame(work->pane[2].vertices, bpTexGetFrame(analyzeAtlas, 0x30));
@@ -241,11 +242,11 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
     }
     bpTexSetQuadFrame(
         work->header[2].vertices,
-        bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana));
+        bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->analyze.enemyId].arcana));
     bpTexSetQuadFrame(work->header[3].vertices, bpTexGetFrame(analyzeAtlas, 0x2f));
 
     /* Retail 0x096c-0x0c30: image handles feed draw setup directly. */
-    if ((~work->voice.flags & BSA_FLAG_TOP_LABEL) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_LEVEL) != 0) {
         BsaQuad* levelDigits;
         s32 levelCapacity;
         levelDigits = work->level.digits;
@@ -258,7 +259,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadFrameMode(work->levelHidden.fill.vertices, image, 1);
         bpTexSetQuadFrame(work->levelHidden.end.vertices, bpTexGetFrame(analyzeAtlas, 0x36));
     }
-    if ((~work->voice.flags & BSA_FLAG_STATUS) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_HP) != 0) {
         BsaQuad* hpDigits;
         s32 hpCapacity;
         hpDigits = work->hp.digits;
@@ -271,7 +272,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadFrameMode(work->hpHidden.fill.vertices, image, 1);
         bpTexSetQuadFrame(work->hpHidden.end.vertices, bpTexGetFrame(analyzeAtlas, 0x36));
     }
-    if ((~work->voice.flags & BSA_FLAG_PERSONA) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_SP) != 0) {
         BsaQuad* spDigits;
         s32 spCapacity;
         spDigits = work->sp.digits;
@@ -284,7 +285,7 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadFrameMode(work->spHidden.fill.vertices, image, 1);
         bpTexSetQuadFrame(work->spHidden.end.vertices, bpTexGetFrame(analyzeAtlas, 0x36));
     }
-    if ((~work->voice.flags & BSA_FLAG_AILMENT) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_AFFINITIES) != 0) {
         for (affinityIndex = 0; affinityIndex < 9; affinityIndex++) {
             affinityEntry = &work->affinities[affinityIndex];
             if (*affinityEntry < 5) {
@@ -300,21 +301,21 @@ void bsaMainBeginAnalyze(BsaWork* work, s32 mode, u32 unitId)
         bpTexSetQuadFrameMode(work->affinityHidden.fill.vertices, image, 1);
         bpTexSetQuadFrame(work->affinityHidden.end.vertices, bpTexGetFrame(analyzeAtlas, 0x36));
     }
-    switch (work->voice.state) {
+    switch (work->analyze.state) {
     case 0:
         break;
     case 1:
-        if ((~work->voice.flags & BSA_FLAG_RESOURCE) != 0) {
+        if ((~work->analyze.flags & BSA_FLAG_HIDE_SKILLS) != 0) {
             frFontSetFlagBits(FRFONT_GLYPH_PROPORTIONAL);
             frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
-            for (skillTextIndex = 0; skillTextIndex < work->voice.count; skillTextIndex++) {
+            for (skillTextIndex = 0; skillTextIndex < work->analyze.count; skillTextIndex++) {
                 skillName = frFontCreateTextList(
                     datCalcGetSkillName(skills[skillTextIndex]), 2, 6, 0, NULL);
                 frFontSetListColor(skillName, 0xffffffff);
                 frFontSetLinePosition(skillName, ((skillTextIndex / 4) * 0x96 + 0x82) * 0x10,
                               ((skillTextIndex % 4) * 0x19 + 100) * 8);
                 frFontSetListDepth(skillName, 0.0f);
-                nameEntry = &work->voice.entries[skillTextIndex];
+                nameEntry = &work->analyze.entries[skillTextIndex];
                 *nameEntry = skillName;
             }
             frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);
@@ -350,7 +351,7 @@ void bsaMainBeginClose(BsaWork* work)
 {
     work->transitionFrame = 0;
     work->transitionMode = 1;
-    work->voice.flags |= BSA_FLAG_TRANSITION;
+    work->analyze.flags |= BSA_FLAG_TRANSITION;
 }
  
 #pragma push
@@ -431,7 +432,7 @@ void bsaMainUpdate(BsaWork* work)
     skillAtlas = bpResGetTexture(6);
     labelAtlas = bpResGetTexture(1);
     analyzeAtlas = bpResGetTexture(2);
-    panelFlags = work->voice.flags;
+    panelFlags = work->analyze.flags;
     if ((~panelFlags & BSA_FLAG_ACTIVE) == 0) {
         /* Fade the panel and portrait independently. */
         if (panelFlags & BSA_FLAG_TRANSITION) {
@@ -442,7 +443,7 @@ void bsaMainUpdate(BsaWork* work)
                 if (fadeFrame < 0xA) {
                     work->transitionFrame = fadeFrame + 1;
                 } else {
-                    work->voice.flags = panelFlags & ~BSA_FLAG_TRANSITION;
+                    work->analyze.flags = panelFlags & ~BSA_FLAG_TRANSITION;
                 }
                 panelOpacity = (f32)work->transitionFrame / 10.0f;
                 break;
@@ -451,9 +452,9 @@ void bsaMainUpdate(BsaWork* work)
                 if (fadeOutFrame < 0xA) {
                     work->transitionFrame = fadeOutFrame + 1;
                 } else {
-                    work->voice.flags = panelFlags & ~BSA_FLAG_TRANSITION;
-                    bsaMainReleaseVoiceResource(work);
-                    work->voice.flags &= ~BSA_FLAG_ACTIVE;
+                    work->analyze.flags = panelFlags & ~BSA_FLAG_TRANSITION;
+                    bsaMainReleaseAnalyzeText(work);
+                    work->analyze.flags &= ~BSA_FLAG_ACTIVE;
                 }
                 panelOpacity = 1.0f - ((f32)work->transitionFrame / 10.0f);
                 break;
@@ -462,7 +463,7 @@ void bsaMainUpdate(BsaWork* work)
             panelOpacity = 1.0f;
         }
         panelOffsetY = 0.0f;
-        page = work->voice.state;
+        page = work->analyze.state;
         switch (page) {
         case 0:
             panelOffsetY = 180.0f;
@@ -482,7 +483,7 @@ void bsaMainUpdate(BsaWork* work)
         panelAlpha = 255.0f * panelOpacity;
         rgba[3] = (u8)panelAlpha;
         bpTexSetQuadColor(work->pane[0].vertices, rgba);
-        if (~work->voice.flags & BSA_FLAG_TRANSITION) {
+        if (~work->analyze.flags & BSA_FLAG_TRANSITION) {
             portraitY = 0.0f;
             portraitOpacity = 1.0f;
         } else {
@@ -519,7 +520,7 @@ void bsaMainUpdate(BsaWork* work)
         portraitAlpha = 255.0f * portraitOpacity;
         rgba[3] = (u8)portraitAlpha;
         bpTexSetQuadColor(work->header[0].vertices, rgba);
-        if (~work->voice.flags & 0x20) {
+        if (~work->analyze.flags & 0x20) {
             if (work->level.value >= 0xA) {
                 origin[0] = 106.0f;
             } else {
@@ -575,7 +576,7 @@ void bsaMainUpdate(BsaWork* work)
             rgba[3] = (u8)(255.0f * panelOpacity);
             bpTexSetQuadColor(work->levelHidden.end.vertices, rgba);
         }
-        if (~work->voice.flags & 4) {
+        if (~work->analyze.flags & 4) {
             origin[0] = 162.0f;
             origin[1] = 113.0f + panelOffsetY;
             bpIFontLayoutNumber(&work->hp.digits[0].vertices, 4, work->hp.value, 1, origin);
@@ -627,7 +628,7 @@ void bsaMainUpdate(BsaWork* work)
             rgba[3] = (u8)(255.0f * panelOpacity);
             bpTexSetQuadColor(work->hpHidden.end.vertices, rgba);
         }
-        if (~work->voice.flags & 8) {
+        if (~work->analyze.flags & 8) {
             origin[0] = 162.0f;
             origin[1] = 130.0f + panelOffsetY;
             bpIFontLayoutNumber(&work->sp.digits[0].vertices, 4, work->sp.value, 1, origin);
@@ -680,14 +681,14 @@ void bsaMainUpdate(BsaWork* work)
             bpTexSetQuadColor(work->spHidden.end.vertices, rgba);
         }
         /* The same packed alpha shades the name and its panel. */
-        enemyName = work->voice.resource;
+        enemyName = work->analyze.resource;
         nameAndPanelAlpha = 255.0f;
         nameAndPanelAlpha = nameAndPanelAlpha * panelOpacity;
         nameAlpha = (u8)nameAndPanelAlpha;
         nameColor = 0xffffff00u | (u8)nameAlpha;
         frFontSetListColor(enemyName, nameColor);
         frFontSetLinePosition(enemyName, 0xA10, (s32)(77.0f + panelOffsetY) * 8);
-        frame = bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->voice.enemyId].arcana);
+        frame = bsaMainGetArcanaIconFrame(gBtlEnemyDataTable[work->analyze.enemyId].arcana);
         rect[0] = 59.0f;
         rect[1] = 78.0f + panelOffsetY;
         rect[2] = (f32)frame->width;
@@ -853,7 +854,7 @@ void bsaMainUpdate(BsaWork* work)
             bpTexSetQuadColor(attackGlyph->vertices, rgba);
             attackIcon += 1;
         }
-        if (~work->voice.flags & 0x10) {
+        if (~work->analyze.flags & 0x10) {
             affinityIcon = 0;
             while (affinityIcon < 9) {
                 affinity = work->affinities[affinityIcon];
@@ -912,12 +913,12 @@ void bsaMainUpdate(BsaWork* work)
             rgba[3] = (u8)(255.0f * panelOpacity);
             bpTexSetQuadColor(work->affinityHidden.end.vertices, rgba);
         }
-        currentPage = work->voice.state;
+        currentPage = work->analyze.state;
         switch (currentPage) {
         case 0:
             break;
         case 1:
-            if (~work->voice.flags & BSA_FLAG_TRANSITION) {
+            if (~work->analyze.flags & BSA_FLAG_TRANSITION) {
                 portraitY = 0.0f;
                 portraitOpacity = 1.0f;
             } else {
@@ -975,23 +976,23 @@ void bsaMainUpdate(BsaWork* work)
             rgba[2] = 0xFF;
             rgba[3] = (u8)(255.0f * panelOpacity);
             bpTexSetQuadColor(work->enemyBadges[0].vertices, rgba);
-            if ((work->voice.flags & 0x80) || work->ailment == ELEMENT_ALMIGHTY) {
+            if ((work->analyze.flags & 0x80) || work->attackElement == ELEMENT_ALMIGHTY) {
                 frame = bpTexGetFrame(analyzeAtlas, 0x3C);
             } else {
-                frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
+                frame = bpTexGetFrame(analyzeAtlas, work->attackElement + 0x16);
             }
             rect[0] = 50.0f;
             rect[1] = 233.0f;
             rect[2] = (f32)frame->width;
             rect[3] = (f32)frame->height;
-            bpTexSetQuadRect(work->ailmentIcon.vertices, rect);
+            bpTexSetQuadRect(work->attackElementIcon.vertices, rect);
             rgba[0] = 0;
             rgba[1] = 0;
             rgba[2] = 0;
             skillPanelAlpha = 255.0f;
             skillPanelAlpha = skillPanelAlpha * panelOpacity;
             rgba[3] = (u8)skillPanelAlpha;
-            bpTexSetQuadColor(work->ailmentIcon.vertices, rgba);
+            bpTexSetQuadColor(work->attackElementIcon.vertices, rgba);
             skillIndex = 0;
             while (skillIndex < 8) {
                 f32 skillY;
@@ -1055,7 +1056,7 @@ void bsaMainUpdate(BsaWork* work)
                 rgba[2] = 0xFF;
                 rgba[3] = (u8)skillPanelAlpha;
                 bpTexSetQuadColor(skillBanner->vertices, rgba);
-                if (skillIndex < work->voice.count) {
+                if (skillIndex < work->analyze.count) {
                     frame = bpTexGetFrame(skillAtlas, work->skillFrame[skillIndex]);
                     rect[0] = 54.0f + skillColumnX;
                     rect[1] = (f32)0x10F + rowOffset;
@@ -1069,9 +1070,9 @@ void bsaMainUpdate(BsaWork* work)
                     rgba[3] = (u8)skillPanelAlpha;
                     bpTexSetQuadColor(skillTypeIcon->vertices, rgba);
                 }
-                if (~work->voice.flags & 2) {
-                    if (skillIndex < work->voice.count) {
-                        skillName = work->voice.entries[skillIndex];
+                if (~work->analyze.flags & 2) {
+                    if (skillIndex < work->analyze.count) {
+                        skillName = work->analyze.entries[skillIndex];
                         frFontSetLinePosition(skillName, (s32)(16.0f * (89.0f + skillColumnX)), (s32)(8.0f * (274.0f + rowOffset)));
                         frFontSetListColor(skillName, nameColor);
                     }
@@ -1123,7 +1124,7 @@ void bsaMainUpdate(BsaWork* work)
             break;
         }
         /* Place the backing panels and skill-row shadows. */
-        bannerPage = work->voice.state;
+        bannerPage = work->analyze.state;
         switch (bannerPage) {
         case 0:
             rect[0] = -1.0f;
@@ -1139,7 +1140,7 @@ void bsaMainUpdate(BsaWork* work)
             break;
         }
         bpTexSetQuadRect(work->banners[0].vertices, rect);
-        bannerRightPage = work->voice.state;
+        bannerRightPage = work->analyze.state;
         switch (bannerRightPage) {
         case 0:
             rect[0] = 50.0f;
@@ -1278,7 +1279,7 @@ void bsaMainDraw(BsaWork* work)
     skillAtlas = bpResGetTexture(6);
     labelAtlas = bpResGetTexture(1);
     analyzeAtlas = bpResGetTexture(2);
-    if ((~work->voice.flags & BSA_FLAG_ACTIVE) != 0)
+    if ((~work->analyze.flags & BSA_FLAG_ACTIVE) != 0)
         return;
     /* Untextured backing panels use the setup-state callback again later. */
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
@@ -1300,7 +1301,7 @@ void bsaMainDraw(BsaWork* work)
     RwIm2DRenderTriangle(work->banners[5].vertices, 4, 0, 1, 2);
     RwIm2DRenderTriangle(work->banners[5].vertices, 4, 0, 2, 3);
 
-    switch (work->voice.state) {
+    switch (work->analyze.state) {
     case 0:
         break;
     case 1:
@@ -1370,7 +1371,7 @@ void bsaMainDraw(BsaWork* work)
     }
 
     /* Either draw the affinity rows or cover them with the locked label. */
-    if ((~work->voice.flags & BSA_FLAG_AILMENT) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_AFFINITIES) != 0) {
         for (i = 0; i < 9; i++) {
             RwIm2DVertex* attackVertices;
             s32 icon = i + 0x16;
@@ -1407,7 +1408,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->affinityHidden.end.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->affinityHidden.end.vertices, 4, 0, 2, 3);
     }
-    if ((~work->voice.flags & BSA_FLAG_TOP_LABEL) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_LEVEL) != 0) {
         raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 2; i++) {
@@ -1428,7 +1429,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->levelHidden.end.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->levelHidden.end.vertices, 4, 0, 2, 3);
     }
-    if ((~work->voice.flags & BSA_FLAG_STATUS) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_HP) != 0) {
         raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 4; i++) {
@@ -1449,7 +1450,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->hpHidden.end.vertices, 4, 0, 1, 2);
         RwIm2DRenderTriangle(work->hpHidden.end.vertices, 4, 0, 2, 3);
     }
-    if ((~work->voice.flags & BSA_FLAG_PERSONA) != 0) {
+    if ((~work->analyze.flags & BSA_FLAG_HIDE_SP) != 0) {
         raster = bpIFontGetAtlasRaster(1);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 4; i++) {
@@ -1471,7 +1472,7 @@ void bsaMainDraw(BsaWork* work)
         RwIm2DRenderTriangle(work->spHidden.end.vertices, 4, 0, 2, 3);
     }
     frame = bsaMainGetArcanaIconFrame(
-        gBtlEnemyDataTable[work->voice.enemyId].arcana);
+        gBtlEnemyDataTable[work->analyze.enemyId].arcana);
     setBadges = &rwGlobals.device.setRenderState;
     raster = bpTexGetFrameRaster(frame);
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
@@ -1482,8 +1483,8 @@ void bsaMainDraw(BsaWork* work)
     (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
     (*drawBadges)(work->header[3].vertices, 4, 0, 1, 2);
     (*drawBadges)(work->header[3].vertices, 4, 0, 2, 3);
-    frFontDrawListEx(work->voice.resource, 1, 0);
-    switch (work->voice.state) {
+    frFontDrawListEx(work->analyze.resource, 1, 0);
+    switch (work->analyze.state) {
     case 0:
         break;
     case 1:
@@ -1499,16 +1500,16 @@ void bsaMainDraw(BsaWork* work)
         (*setBadges)(rwRENDERSTATETEXTURERASTER, raster);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 1, 2);
         (*drawBadges)(work->enemyBadges[0].vertices, 4, 0, 2, 3);
-        if ((work->voice.flags & BSA_FLAG_BOSS) || work->ailment == ELEMENT_ALMIGHTY) {
+        if ((work->analyze.flags & BSA_FLAG_ELIZABETH) || work->attackElement == ELEMENT_ALMIGHTY) {
             frame = bpTexGetFrame(analyzeAtlas, 0x3c);
         } else {
-            frame = bpTexGetFrame(analyzeAtlas, work->ailment + 0x16);
+            frame = bpTexGetFrame(analyzeAtlas, work->attackElement + 0x16);
         }
         setSkills = &rwGlobals.device.setRenderState;
         raster = bpTexGetFrameRaster(frame);
         (*setSkills)(rwRENDERSTATETEXTURERASTER, raster);
-        RwIm2DRenderTriangle(work->ailmentIcon.vertices, 4, 0, 1, 2);
-        RwIm2DRenderTriangle(work->ailmentIcon.vertices, 4, 0, 2, 3);
+        RwIm2DRenderTriangle(work->attackElementIcon.vertices, 4, 0, 1, 2);
+        RwIm2DRenderTriangle(work->attackElementIcon.vertices, 4, 0, 2, 3);
         raster = bpTexGetFrameRaster(bpTexGetFrame(analyzeAtlas, 0x23));
         (*setSkills)(rwRENDERSTATETEXTURERASTER, raster);
         for (i = 0; i < 8; i++) {
@@ -1531,8 +1532,8 @@ void bsaMainDraw(BsaWork* work)
             RwIm2DRenderTriangle(rightVertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(rightVertices, 4, 0, 2, 3);
         }
-        if ((~work->voice.flags & BSA_FLAG_RESOURCE) != 0) {
-            for (i = 0; i < work->voice.count; i++) {
+        if ((~work->analyze.flags & BSA_FLAG_HIDE_SKILLS) != 0) {
+            for (i = 0; i < work->analyze.count; i++) {
                 RwIm2DVertex* iconVertices;
                 s16* iconFrame;
                 iconFrame = &work->skillFrame[i];
@@ -1544,9 +1545,9 @@ void bsaMainDraw(BsaWork* work)
                 RwIm2DRenderTriangle(iconVertices, 4, 0, 1, 2);
                 RwIm2DRenderTriangle(iconVertices, 4, 0, 2, 3);
             }
-            for (i = 0; i < work->voice.count; i++) {
+            for (i = 0; i < work->analyze.count; i++) {
                 FrFontLineLayout **nameEntry;
-                nameEntry = &work->voice.entries[i];
+                nameEntry = &work->analyze.entries[i];
                 frFontDrawListEx(*nameEntry, 1, 0);
             }
         } else {
@@ -1573,22 +1574,22 @@ void bsaMainDraw(BsaWork* work)
 #pragma pop
 
 // FUN_00215770
-void bsaMainReleaseVoiceResource(BsaWork* work)
+void bsaMainReleaseAnalyzeText(BsaWork* work)
 {
     FrFontLineLayout** entry;
     s32 i;
 
-    if ((~work->voice.flags & BSA_FLAG_ACTIVE) != 0)
+    if ((~work->analyze.flags & BSA_FLAG_ACTIVE) != 0)
         return;
 
-    frFontListReleaseWhenFaded(work->voice.resource);
-    switch (work->voice.state) {
+    frFontListReleaseWhenFaded(work->analyze.resource);
+    switch (work->analyze.state) {
     case 0:
         break;
     case 1:
-        if ((~work->voice.flags & BSA_FLAG_RESOURCE) != 0) {
-            for (i = 0; i < work->voice.count; i++) {
-                entry = &work->voice.entries[i];
+        if ((~work->analyze.flags & BSA_FLAG_HIDE_SKILLS) != 0) {
+            for (i = 0; i < work->analyze.count; i++) {
+                entry = &work->analyze.entries[i];
                 frFontListReleaseWhenFaded(*entry);
             }
         }
@@ -1693,11 +1694,11 @@ BpTexFrameData* bsaMainGetArcanaIconFrame(u32 arcana)
 // FUN_00215A30
 u32 bsaMainIsActive(BsaWork* work)
 {
-    return work->voice.flags & BSA_FLAG_ACTIVE;
+    return work->analyze.flags & BSA_FLAG_ACTIVE;
 }
 
 // FUN_00215A40
 u32 bsaMainIsTransitioning(BsaWork* work)
 {
-    return work->voice.flags & BSA_FLAG_TRANSITION;
+    return work->analyze.flags & BSA_FLAG_TRANSITION;
 }

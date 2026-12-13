@@ -133,7 +133,7 @@ typedef struct MemcardSlotRecord
 
 struct MemcardSlotTable
 {
-    u32 valid[16];          /* 0x00 */
+    u32 used[16];          /* 0x00. Slot occupancy: 1 when a save file exists (also stored after a checksum mismatch cleared its record), 0 when the file is missing; not an integrity flag */
     MemcardSlotRecord record[16];   /* 0x40 */
 };
 
@@ -1093,7 +1093,7 @@ s32 H_Memcard_StepSlotScan(void)
                         return H_MEMCARD_RESULT_IO_ERROR;
                     case H_MEMCARD_IO_NOT_FOUND:
                         MEMCARD_FREE(sMemcardBuffer);
-                        sSlotScanTable->valid[sMemcardSlot] = 0;
+                        sSlotScanTable->used[sMemcardSlot] = 0;
                         break;
                     case H_MEMCARD_IO_UNK_13:
                         MEMCARD_FREE(sMemcardBuffer);
@@ -1117,11 +1117,11 @@ s32 H_Memcard_StepSlotScan(void)
                     {
                         memset(record, 0, 0x34);
                     }
-                    sSlotScanTable->valid[sMemcardSlot] = 1;
+                    sSlotScanTable->used[sMemcardSlot] = 1;
                 }
                 else
                 {
-                    sSlotScanTable->valid[sMemcardSlot] = 0;
+                    sSlotScanTable->used[sMemcardSlot] = 0;
                 }
             }
             sMemcardSlot++;
@@ -1143,7 +1143,7 @@ void H_Memcard_Reset(void)
     sMemcardSlot = 0;
 }
 
-/* Set gMcSlotScanDone on entry. Return 0 while busy, 100 on probe code 0x2f or if a type-2 card has at least 78 KB
+/* Set gMcAllowBootCheckShortcuts on entry. Return 0 while busy, 100 on probe code 0x2f or if a type-2 card has at least 78 KB
  * free and the flag remains set. Otherwise scan that card for a save (SaveG then Save, or the other game's path
  * twice), returning 100 on a match. Errors including insufficient space with no match are negative. */
 // FUN_00191260
@@ -1158,7 +1158,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
     {
         case 0:
             sSlotScanResult = -1;
-            gMcSlotScanDone = 1;
+            gMcAllowBootCheckShortcuts = 1;
             command = 0;
             result = 0;
             sSlotScanMode = 0;
@@ -1196,7 +1196,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
                     {
                         if (sMemcardInfo[2] >= H_MEMCARD_REQUIRED_FREE_KB)
                         {
-                            if (gMcSlotScanDone != 0)
+                            if (gMcAllowBootCheckShortcuts != 0)
                             {
                                 return H_MEMCARD_RESULT_DONE;
                             }
@@ -1273,7 +1273,7 @@ s32 H_Memcard_StepBootAreaCheck(void)
                 }
                 else
                 {
-                    gMcSlotScanDone = 1;
+                    gMcAllowBootCheckShortcuts = 1;
                     return H_MEMCARD_RESULT_DONE;
                 }
             }

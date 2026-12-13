@@ -337,23 +337,23 @@ void kwlnInitGameData()
         {
             if (i == 1)
             {
-                datSetLevel(i, 20);
+                datSetHeroLevel(i, 20);
             }
         }
         else if (i == 1)
         {
-            datSetLevel(i, 1);
+            datSetHeroLevel(i, 1);
         }
 
         if (i == 1)
         {
             if (datGetScenarioMode() != 0)
             {
-                datSetExp(i, 0x2bca);
+                datSetHeroExp(i, 0x2bca);
             }
             else
             {
-                datSetExp(i, 0);
+                datSetHeroExp(i, 0);
             }
         }
         datSetHp(i, 0);
@@ -399,7 +399,7 @@ void kwlnInitGameData()
     {
         datSetTime(CALENDAR_TIME_EARLY_MORNING);
         datSetDaysSinceApr5(0x168);
-        datSetFlag(FLG_HERO_DIED, 0);
+        datSetFlag(FLG_SUPPRESS_DATE_HUD, 0);
         datSetFlag(FLG_SCENARIO_ANSWER, 1);
         datSetFlag(FLG_SCENARIO_JOURNEY, 0);
     }
@@ -407,7 +407,7 @@ void kwlnInitGameData()
     {
         datSetTime(CALENDAR_TIME_SOUCHOU);
         datSetDaysSinceApr5(2);
-        datSetFlag(FLG_HERO_DIED, 1);
+        datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
         datSetFlag(FLG_SCENARIO_ANSWER, 0);
         datSetFlag(FLG_SCENARIO_JOURNEY, 1);
     }
@@ -603,11 +603,11 @@ void kwlnResetGameDataForNewCycle(void)
         datInitUnit(i);
         if (i == 1)
         {
-            datSetLevel(i, 1);
+            datSetHeroLevel(i, 1);
         }
         if (i == 1)
         {
-            datSetExp(i, 0);
+            datSetHeroExp(i, 0);
         }
         datSetHp(i, 0);
         datSetSp(i, 0);
@@ -710,7 +710,7 @@ void kwlnResetGameDataForNewCycle(void)
 
     datPersonaSetStockCapacityTier(savedHeroPersona);
     datSetFlag(FLG_NEW_CYCLE_INITIALIZED, 1);
-    datSetFlag(FLG_HERO_DIED, 1);
+    datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
     datSetAuxData(DATAUX_PLAY_TIME_FRAMES, savedAuxValue);
 }
 
@@ -971,7 +971,7 @@ void kwlnInitRenderer(void)
     {
         callbackSuccess = 0;
     }
-    else if (func_004ccd50(&sImageFormatTmx, tmxImageReadCallback, tmxImageWriteCallback) == 0)
+    else if (func_004ccd50(&sImageFormatTmx, tmxImageReadCallback, tmxImageWriteCallbackStub) == 0)
     {
         callbackSuccess = 0;
     }
@@ -981,7 +981,7 @@ void kwlnInitRenderer(void)
     }
     if (callbackSuccess == 0)
     {
-        K_Abort("Cannot register image file format", "kwln.c", 0x4c8);
+        K_AbortStub("Cannot register image file format", "kwln.c", 0x4c8);
     }
 }
 

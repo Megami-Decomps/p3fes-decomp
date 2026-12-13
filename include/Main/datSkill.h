@@ -11,10 +11,10 @@ s32 datIsSkillUsableInCamp(u16 skillId);
 u16 datGetPcSkillCostType(s16 player, u16 skillId);
 u32 datGetPcSkillCost(s16 player, u16 skillId);
 s32 datGetPcSkillUsability(s16 player, u16 id);
-s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datApplyPcSkill(s16 userPcId, s16 targetPcId, u16 skillId, u32 extra);
 u16 datGetSkillKind(u16 id);
 u16 datGetSkillTargetKind(u16 id);
-s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datGetPcSkillNoEffectFlags(s16 userPcId, s16 targetPcId, u16 skillId, u32 extra);
 void datPreviewPcSkillEffect(s16 player, s16 sourcePlayer, u16 skillId, int mode, void* outPhys, void* outMagic, void* outSpecial);
 
 #endif

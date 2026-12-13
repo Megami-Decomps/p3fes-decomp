@@ -62,10 +62,10 @@ typedef struct MdlEffectWindParameters {
     f32 fadeOut; /* +0x7C */
     u32 lifetime; /* +0x80 */
     u8 pad84[8];
-    s32 duration; /* +0x8C */
-    f32 width; /* +0x90 */
+    s32 segments; /* +0x8C */
+    f32 uSpan; /* +0x90 */
     u8 pad94[0x25];
-    u8 drawFlag; /* +0xB9 */
+    u8 zTestEnabled; /* +0xB9 */
 } MdlEffectWindParameters;
 
 /* Funnel wind parameters (FunnelWindUpdateStrip 00342A90): the prefix shared with MdlEffectWindParameters, then the
@@ -83,18 +83,18 @@ typedef struct MdlEffectFunnelParameters {
     u8 respawn; /* +0x88 */
     u8 pad89[3];
     u32 segments; /* +0x8C: ring samples minus one */
-    f32 width; /* +0x90 */
+    f32 uSpan; /* +0x90 */
     u8 pad94[4];
     f32 vSpan; /* +0x98: texture v range along the strip */
-    f32 vSpanVariation; /* +0x9C */
+    f32 initialVOffsetVariation; /* +0x9C */
     u8 padA0[4];
     f32 vStep; /* +0xA4: v scroll per frame */
-    f32 angleStep; /* +0xA8: angle between ring samples */
-    f32 angleStepVariation; /* +0xAC */
+    f32 angleSpan; /* +0xA8: angle between ring samples */
+    f32 angleSpanVariation; /* +0xAC */
     f32 stripWidth; /* +0xB0 */
     f32 stripWidthVariation; /* +0xB4 */
     u8 spawnAll; /* +0xB8 */
-    u8 drawFlag; /* +0xB9 */
+    u8 zTestEnabled; /* +0xB9 */
     u8 padBA[2];
     f32 radiusStart; /* +0xBC */
     f32 radiusStartVariation; /* +0xC0 */
@@ -124,7 +124,7 @@ typedef struct MdlEffectFunnelParticle {
     f32 spinSpeed; /* +0x18 */
     f32 angle; /* +0x1C */
     f32 width; /* +0x20 */
-    f32 angleStep; /* +0x24 */
+    f32 angleSpan; /* +0x24 */
     f32 swell; /* +0x28 */
     f32 vOffset; /* +0x2C */
 } MdlEffectFunnelParticle;
@@ -144,18 +144,18 @@ typedef struct MdlEffectFallingFunnelParameters {
     u8 respawn; /* +0x88 */
     u8 pad89[3];
     u32 segments; /* +0x8C: ring samples minus one */
-    f32 width; /* +0x90 */
+    f32 uSpan; /* +0x90 */
     u8 pad94[4];
     f32 vSpan; /* +0x98: texture v range along the strip */
-    f32 vSpanVariation; /* +0x9C */
+    f32 initialVOffsetVariation; /* +0x9C */
     u8 padA0[4];
     f32 vStep; /* +0xA4: v scroll per frame */
-    f32 stepLength; /* +0xA8: length of the strip step, scaled by ten */
-    f32 stepLengthVariation; /* +0xAC */
+    f32 stripLength; /* +0xA8: length of the strip step, scaled by ten */
+    f32 stripLengthVariation; /* +0xAC */
     f32 stripWidth; /* +0xB0 */
     f32 stripWidthVariation; /* +0xB4 */
     u8 spawnAll; /* +0xB8 */
-    u8 drawFlag; /* +0xB9 */
+    u8 zTestEnabled; /* +0xB9 */
     u8 padBA[2];
     f32 radiusStart; /* +0xBC */
     f32 radiusStartVariation; /* +0xC0 */
@@ -169,7 +169,7 @@ typedef struct MdlEffectFallingFunnelParameters {
     f32 riseSpeedVariation; /* +0xE0 */
     f32 gravity; /* +0xE4 */
     f32 swellVariation; /* +0xE8 */
-    f32 centre; /* +0xEC: ring sample where the swell is zero */
+    f32 centre; /* +0xEC: falling variant only: the normalized lifetime (age / lifetime and (age + 1) / lifetime) at which the swell contribution is zero (the other funnel uses a spatial ring fraction) */
     f32 swell; /* +0xF0 */
 } MdlEffectFallingFunnelParameters;
 
@@ -184,7 +184,7 @@ typedef struct MdlEffectFallingFunnelParticle {
     f32 spinSpeed; /* +0x18 */
     f32 angle; /* +0x1C */
     f32 width; /* +0x20 */
-    f32 stepLength; /* +0x24 */
+    f32 stripLength; /* +0x24 */
     f32 swell; /* +0x28 */
     f32 vOffset; /* +0x2C */
 } MdlEffectFallingFunnelParticle;
@@ -204,18 +204,18 @@ typedef struct MdlEffectSpiralParameters {
     u8 respawn; /* +0x88 */
     u8 pad89[3];
     u32 segments; /* +0x8C: ring samples minus one */
-    f32 width; /* +0x90 */
+    f32 uSpan; /* +0x90 */
     u8 pad94[4];
     f32 vSpan; /* +0x98: texture v range along the strip */
-    f32 vSpanVariation; /* +0x9C */
+    f32 initialVOffsetVariation; /* +0x9C */
     u8 padA0[4];
     f32 vStep; /* +0xA4: v scroll per frame */
-    f32 angleStep; /* +0xA8: angle between ring samples */
-    f32 angleStepVariation; /* +0xAC */
+    f32 angleSpan; /* +0xA8: angle between ring samples */
+    f32 angleSpanVariation; /* +0xAC */
     f32 stripWidth; /* +0xB0 */
     f32 stripWidthVariation; /* +0xB4 */
     u8 spawnAll; /* +0xB8 */
-    u8 drawFlag; /* +0xB9 */
+    u8 zTestEnabled; /* +0xB9 */
     u8 padBA[2];
     f32 radiusStart; /* +0xBC */
     f32 radiusStartVariation; /* +0xC0 */
@@ -237,7 +237,7 @@ typedef struct MdlEffectSpiralParticle {
     f32 spinSpeed; /* +0x18 */
     f32 angle; /* +0x1C */
     f32 width; /* +0x20 */
-    f32 angleStep; /* +0x24 */
+    f32 angleSpan; /* +0x24 */
     f32 vOffset; /* +0x28 */
 } MdlEffectSpiralParticle;
 

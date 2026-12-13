@@ -100,7 +100,7 @@ void sflPselOpen(void)
     sprite = sflResGetPersonaChangeSprite();
     equipped = datPersonaGetByPcId(PC_HERO);
     heroPersonaCount = datPersonaCountHeroPersonas();
-    work->totalPersonaCount = datPersonaGetHeroStockCapacity();
+    work->stockCapacity = datPersonaGetHeroStockCapacity();
     count = work->entryCount;
     for (i = 0; i < heroPersonaCount; i++) {
         SflPselEntry* entry = &work->entries[count];
@@ -155,17 +155,17 @@ void sflPselOpen(void)
     for (i = 0; i < 8; i++) {
         BpListSound* sound = &work->cursor.sounds[i];
         sound->bank = 0;
-        sound->cue = 0;
-        sound->variant = 0;
+        sound->cueSlot = 0;
+        sound->setNumber = 0;
     }
-    work->cursor.sounds[0].pan = 0;
-    work->cursor.sounds[1].pan = 0;
-    work->cursor.sounds[2].pan = 0;
-    work->cursor.sounds[3].pan = 0;
-    work->cursor.sounds[5].pan = 0;
-    work->cursor.sounds[4].pan = 0;
-    work->cursor.sounds[7].pan = 0;
-    work->cursor.sounds[6].pan = 0;
+    work->cursor.sounds[0].sequenceNumber = 0;
+    work->cursor.sounds[1].sequenceNumber = 0;
+    work->cursor.sounds[2].sequenceNumber = 0;
+    work->cursor.sounds[3].sequenceNumber = 0;
+    work->cursor.sounds[5].sequenceNumber = 0;
+    work->cursor.sounds[4].sequenceNumber = 0;
+    work->cursor.sounds[7].sequenceNumber = 0;
+    work->cursor.sounds[6].sequenceNumber = 0;
     sflPselCreateRowTexts();
     sflPselRefreshRows();
     sflPselOverlayOpen();
@@ -198,7 +198,7 @@ void sflPselUpdate(void)
 
     K_ASSERT(sSflPsel != NULL, 0xcb);
     work = sSflPsel;
-    sflPselAdvanceOpenFrames();
+    sflPselOverlayUpdateAnim();
     if ((~work->flags & 1) == 0) {
         if ((work->flags & SFL_PSEL_LIST_FADING) != 0) {
             switch (work->fadeDir) {
@@ -357,7 +357,7 @@ void sflPselUpdate(void)
                     refreshMask |= SFL_PSEL_REFRESH_ROWS;
                     entry->flags |= SFL_PSEL_ENTRY_REMOVED;
                     sflPselCreateRowTexts();
-                    nmMesWindowSetCurrentString(0, datPersonaGetRow(entry->id));
+                    nmMesWindowSetCurrentString(0, datPersonaGetName(entry->id));
                     nmMesWindowRequestCurrentMessage(SFL_MSG_PERSONRM);
                     work->state = 3;
                     break;
@@ -375,7 +375,7 @@ void sflPselUpdate(void)
             nmMesWindowUpdateCurrent(1);
             if (nmMesWindowCurrentOpenState() == 0) {
                 nmMesWindowCloseCurrent(1);
-                if (work->activeCount == work->totalPersonaCount - 1) {
+                if (work->activeCount == work->stockCapacity - 1) {
                     sflPselOverlayStartCloseAnim();
                     work->state = 6;
                 } else {
@@ -504,7 +504,7 @@ void sflPselDraw(void)
         frame = bpTexGetFrame(sprite, 0x27);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, bpTexGetFrameRaster(frame));
         for (k = 0; k < 2; k++) {
-            totalDigit = &work->totalCountDigits[k];
+            totalDigit = &work->stockCapacityDigits[k];
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 1, 2);
             RwIm2DRenderTriangle(totalDigit->vertices, 4, 0, 2, 3);
         }
@@ -563,7 +563,7 @@ void sflPselCreateRowTexts(void)
         else
             group = 0;
         gFrFontWidthScale = 0x78;
-        handle = frFontCreateTextList(datPersonaGetRow(entry->id), 1,
+        handle = frFontCreateTextList(datPersonaGetName(entry->id), 1,
                                (s8)group, 0, NULL);
         gFrFontWidthScale = 0;
         frFontSetListDepth(handle, RwIm2DGetNearScreenZ() - bpTexGetDepth(0x28));
@@ -701,10 +701,10 @@ void sflPselRefreshRows(void)
     {
         bpTexSetQuadDepth(work->activeCountDigits[i].vertices, bpTexGetDepth(0x28));
     }
-    sflPselSetDigitFrames(work->totalCountDigits, 2, work->totalPersonaCount);
+    sflPselSetDigitFrames(work->stockCapacityDigits, 2, work->stockCapacity);
     for (i = 0; i < 2; i++)
     {
-        bpTexSetQuadDepth(work->totalCountDigits[i].vertices, bpTexGetDepth(0x28));
+        bpTexSetQuadDepth(work->stockCapacityDigits[i].vertices, bpTexGetDepth(0x28));
     }
 }
 /* Draws the persona list: the visible panels, the header and footer frames, the page counts, the preview panel and the scroll bar. */
@@ -783,10 +783,10 @@ void sflPselLayoutScreen(void)
     }
     rect[0] = (f32)0x22f;
     rect[1] = 404.0f;
-    sflPselLayoutTotalCount(work->totalCountDigits, 2, work->totalPersonaCount, rect);
+    sflPselLayoutTotalCount(work->stockCapacityDigits, 2, work->stockCapacity, rect);
     sflPselSetColor(color, 4, 0x29, 0x46, work->listAlpha);
     for (i = 0; i < 2; i++) {
-        bpTexSetQuadColor(work->totalCountDigits[i].vertices, color);
+        bpTexSetQuadColor(work->stockCapacityDigits[i].vertices, color);
     }
     if ((work->flags & SFL_PSEL_PREVIEW_OPEN) != 0) {
         origin[0] = 198.0f;
@@ -1323,7 +1323,7 @@ void sflPselOpenPreview(void)
     frFontClearFlagBits(FRFONT_GLYPH_FIXED_PITCH);
     gFrFontWidthScale = 0x78;
     handle = frFontCreateTextList(
-        datPersonaGetRow(entry->id),
+        datPersonaGetName(entry->id),
         1, 0, 0, 0);
     gFrFontWidthScale = 0;
     frFontClearFlagBits(FRFONT_GLYPH_PROPORTIONAL);

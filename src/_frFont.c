@@ -161,8 +161,8 @@ void frFontTaskDestroy(KwlnTask* task)
   frFontReleaseSlots();
   frFontListRelease(gFrFontManager.lineHeads[0]);
   frFontListRelease(gFrFontManager.lineHeads[1]);
-  fmGslContFreeNode(gFrFontManager.glyphPool);
-  fmGslContFreeNode(gFrFontManager.linePool);
+  fmGslContFreeNodePool(gFrFontManager.glyphPool);
+  fmGslContFreeNodePool(gFrFontManager.linePool);
   fmGslContCacheDestroy();
   H_NoopOneArg(gFrFontManager.workMemory[0]);
   H_NoopOneArg(gFrFontManager.workMemory[1]);
@@ -440,7 +440,7 @@ FrFontRasterRef *frFontAllocRasterRef(u32 width, u32 height, void *data, u32 mod
 
   node = fmGslContCacheAllocCell();
   if (node == NULL) {
-    K_Abort("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
+    K_AbortStub("FONT SYS : GS buffer over flow.\n", "frFont.c", 0x63f);
   }
   ref = node->storage;
   if (ref == NULL) {
@@ -486,7 +486,7 @@ FrFontRasterRef *frFontGetGlyphRaster(FrFontGlyphData *glyph, u32 glyphIndex)
     /* Retail passes buffer's register unwritten when the lookup hit an entry without a ref (0x3b0560 reads $s3 first). */
     width = frFontGetFileGlyphWidth(glyph->slot);
     ref = frFontAllocRasterRef(width, frFontGetFileGlyphHeight(glyph->slot), buffer, 1);
-    ref->character = glyphIndex;
+    ref->glyphIndex = glyphIndex;
     ref->entry = entry;
     entry->references = ref;
     gFrFontManager.rasterCount++;
@@ -513,7 +513,7 @@ void frFontInitLine(FrFontLineLayout *line)
   line->commandPending = 0;
   line->commandChanged = 0;
   line->waitFrames = 0;
-  line->enabled = 0;
+  line->skipWaits = 0;
 }
 #undef frFontComputeGlyphMetrics
 #undef frFontGetGlyphRaster
@@ -537,7 +537,7 @@ FrFontGlyphData* frFontCreateGlyphNode(u16 character,u8 fontSlot,u8 palette,u8 e
   glyph = (FrFontGlyphData *)fmGslContPopNode(gFrFontManager.glyphPool);
   gFrFontManager.glyphCount += 1;
   if (glyph == NULL) {
-    K_Abort("FONT SYS : Text buffer overflow error.\n", "frFont.c", 0x743);
+    K_AbortStub("FONT SYS : Text buffer overflow error.\n", "frFont.c", 0x743);
   }
   glyph->character = character;
   glyph->slot = fontSlot;
@@ -731,9 +731,10 @@ FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, 
     return line;
 }
 #pragma pop
-#undef frFontSetListMode
+#undef frFontSetListRevealSpeed
+/* Sets the reveal speed (255 = at once) on `line` and every earlier line of the list through prev; the reveal threshold is a separate setting. */
 // FUN_003B0BB0
-void frFontSetListMode(FrFontLineLayout* line, u8 revealSpeed)
+void frFontSetListRevealSpeed(FrFontLineLayout* line, u8 revealSpeed)
 {
     if (line == NULL) {
         K_Assert("frFont.c", 0x818);
@@ -751,14 +752,15 @@ void frFontSetListRevealThreshold(FrFontLineLayout* line, u16 nodeId)
     }
     line->revealThreshold = nodeId;
 }
-#undef frFontEnableList
+#undef frFontFastForwardList
+/* Sets skipWaits on `node` (its run wait checks are bypassed, drawing is not) and reveal speed 255 on it and every earlier line. */
 // FUN_003B0C70
 
-void frFontEnableList(FrFontLineLayout *node)
+void frFontFastForwardList(FrFontLineLayout *node)
 {
   FrFontLineLayout *iter;
 
-  node->enabled = 1;
+  node->skipWaits = 1;
   iter = node;
   if (node == NULL) {
     K_Assert("frFont.c", 0x818);
@@ -927,7 +929,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
     }
 
     previousLine = line->prev;
-    if (previousLine != NULL && line->glyphs == glyph && line->enabled == 0) {
+    if (previousLine != NULL && line->glyphs == glyph && line->skipWaits == 0) {
         s32 remaining;
         switch (previousLine->waitTag) {
         case FRFONT_WAIT_FRAMES:
@@ -939,7 +941,7 @@ int frFontStepNodeIntensity(FrFontLineLayout* line, FrFontGlyphData* glyph, u8 s
                 }
             }
             break;
-        case FRFONT_WAIT_VOICE_THEN_FRAMES:
+        case FRFONT_WAIT_VOICE_DELAY:
             remaining = previousLine->waitFrames;
             if (remaining != -1) {
                 if (remaining > 0) {
@@ -1096,7 +1098,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
             }
             x += (glyph->advance + spacing) << 4;
         }
-        if (line->next == NULL && line->enabled == 0) {
+        if (line->next == NULL && line->skipWaits == 0) {
             s32 delay;
             switch (line->waitTag) {
             case FRFONT_WAIT_FRAMES:
@@ -1108,7 +1110,7 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
                     }
                 }
                 break;
-            case FRFONT_WAIT_VOICE_THEN_FRAMES:
+            case FRFONT_WAIT_VOICE_DELAY:
                 if (H_Snd_IsAuxStreamActive(HSND_CHANNEL_VOICE) != 0) {
                     ready = 0;
                 } else {
@@ -1142,8 +1144,8 @@ int frFontDrawListEx(FrFontLineLayout* line, u32 mode, u32 unused)
         count += line->glyphCount;
         line = line->next;
     }
-    if (gFrFontPauseFrames > 0) {
-        gFrFontPauseFrames--;
+    if (gFrFontCompletionDelayDraws > 0) {
+        gFrFontCompletionDelayDraws--;
         return 0;
     }
     if ((s8)ready == 0) {
@@ -1166,14 +1168,14 @@ s32 frFontPollFinishedGlyphCount(FrFontLineLayout* line)
         return 0;
     }
     for (line = line->line; line != NULL; line = line->next) {
-        if (line->next == NULL && line->enabled == 0) {
+        if (line->next == NULL && line->skipWaits == 0) {
             switch (line->waitTag) {
             case FRFONT_WAIT_FRAMES:
                 if (complete && line->waitFrames > 0) {
                     complete = 0;
                 }
                 break;
-            case FRFONT_WAIT_VOICE_THEN_FRAMES:
+            case FRFONT_WAIT_VOICE_DELAY:
                 if (H_Snd_IsAuxStreamActive(HSND_CHANNEL_VOICE) != 0) {
                     complete = 0;
                 } else {
@@ -1847,7 +1849,7 @@ FrFontLineLayout* frFontBuildText(FrFontDrawParams* params)
                     line = updated;
                     params->layout = line;
                 }
-                frFontSetListMode(line, params->revealSpeed);
+                frFontSetListRevealSpeed(line, params->revealSpeed);
                 flags = params->revealThreshold;
                 line = params->layout;
                 if (line == NULL) {

@@ -106,10 +106,10 @@ typedef struct MaestroStreamWork
     s32 state; // MaestroStreamState
     s32 resourceIndex;
     RwTexture* resources[40];
-    s16 dimensions[4];
+    s16 cutInKey[4];                // the 4-part cpk key (c%02d_%d%x%02d.cpk, selected by character), not movie geometry; matched against the cue table
     KwlnTask* resourceTask;
     s32 frameIndex;
-    s32 recordCount;
+    s32 frameLimit;                 // frame at which the stream ends: +1 per -1 record marker, -1 and stop at a -2 marker (records scanned up to 1000); not a resource or record count
     s32 holdReached;                // set when frameIndex reaches archiveHeader.stopFrame while the hold is not released; the player then waits
     s32 holdReleased;               // nonzero: the hold at stopFrame is released (H_Maestro_ReleaseCutInHold)
     void* stream;
@@ -122,7 +122,7 @@ typedef struct MaestroStreamWork
     u32 renderFlags;
     u32 createCustomPriorityTask;
     u32 resourceTaskPriority;
-    u32 useCdvd;
+    u32 ownsArchiveRequest;         // ownership policy: set when this task requested the archive itself (it then waits for it and frees it, deferred); clear for a borrowed archive
 } MaestroStreamWork;
 
 
@@ -283,7 +283,7 @@ extern void func_004ab410(void* image, f32 x0, f32 y0, f32 x1, f32 y1,
 extern void uttmxFitUvToBounds(struct MaestroResourceWork* work, s32 from, s32 to);
 #define HSFD_ENTRY_COUNT 256
 #define HSFD_QUEUE_COUNT 1
-#define HSFD_DECODE_SLOTS 6
+#define HSND_BANK_SLOT_COUNT 6
 static s32 sSfdFrameIndex;
 static KwlnTask* sSfdPlayTask;
 static HSfdQueueEntry sSfdQueueEntries[HSFD_QUEUE_COUNT];
@@ -342,12 +342,13 @@ void* uttmxCreateRasterFromTmx(const TmxHeader* tmx);
 
 typedef struct MaestroStreamCue
 {
-    s8 dimensions[4];
-    s8 bank;
-    s8 cue;
+    s8 cutInKey[4];
+    s8 setNumber;
+    s8 sequenceNumber;
 } MaestroStreamCue;
 
-/* Retail cue table at 005D53E0; the zero dimension terminates it. */
+/* Retail cue table at 005D53E0, matched against the stream work's cutInKey; a zero first key component terminates it, and duplicate keys are possible. setNumber /
+ * sequenceNumber are the two values H_Snd_PlaySeCue gets after the fixed common SE bank and cue slot 1 (6 / 2 at 005D53E4); the table does not supply the bank. */
 static const MaestroStreamCue sMaestroStreamCues[] = {
     {{ 2,  1,  2, 4}, 6, 2},
     {{ 2,  1,  2, 5}, 6, 2},
@@ -563,13 +564,13 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
 
     switch (work->state) {
     case MAESTRO_STREAM_REQUEST:
-        if (work->useCdvd != 0) {
+        if (work->ownsArchiveRequest != 0) {
             work->cdvd = H_Cdvd_Request(work->path, 1);
         }
         work->state = MAESTRO_STREAM_WAIT_ARCHIVE;
         break;
     case MAESTRO_STREAM_WAIT_ARCHIVE:
-        if (work->useCdvd != 0) {
+        if (work->ownsArchiveRequest != 0) {
             if (H_Cdvd_IsFileLoaded(work->cdvd)) {
                 work->resourceIndex = 0;
                 work->state = MAESTRO_STREAM_NEXT_RESOURCE;
@@ -598,14 +599,14 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
             memcpy(&work->archiveHeader, header, sizeof(*header));
             records = (MaestroFrameRecord*)(header + 1);
             work->records = records;
-            work->recordCount = 0;
+            work->frameLimit = 0;
             for (i = 0; i < 1000; i++) {
                 s8 type = records[i].type;
                 if (type == -2) {
-                    work->recordCount--;
+                    work->frameLimit--;
                     break;
                 } else if (type == -1) {
-                    work->recordCount++;
+                    work->frameLimit++;
                 }
             }
             work->state = MAESTRO_STREAM_LOADED;
@@ -663,16 +664,16 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
         if (child->state >= MAESTRO_CUTIN_LOADED) {
             for (i = 0; i < 256; i++) {
                 const MaestroStreamCue* cue = &sMaestroStreamCues[i];
-                if (cue->dimensions[0] == 0) {
+                if (cue->cutInKey[0] == 0) {
                     break;
                 }
-                if (work->dimensions[0] == cue->dimensions[0] &&
-                    work->dimensions[1] == cue->dimensions[1] &&
-                    work->dimensions[2] == cue->dimensions[2] &&
-                    work->dimensions[3] == cue->dimensions[3]) {
-                    const s32 bank = cue->bank;
-                    const s32 cueNumber = cue->cue;
-                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 1, bank, cueNumber);
+                if (work->cutInKey[0] == cue->cutInKey[0] &&
+                    work->cutInKey[1] == cue->cutInKey[1] &&
+                    work->cutInKey[2] == cue->cutInKey[2] &&
+                    work->cutInKey[3] == cue->cutInKey[3]) {
+                    const s32 setNumber = cue->setNumber;
+                    const s32 sequenceNumber = cue->sequenceNumber;
+                    H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 1, setNumber, sequenceNumber);
                 }
             }
             child = work->resourceTask->workData;
@@ -694,7 +695,7 @@ void* H_Maestro_UpdateCutInPlayerTask(KwlnTask* task)
         } else {
             work->frameIndex++;
             uttmxAdvanceCutInFrame(work->resourceTask);
-            if (work->frameIndex >= work->recordCount) {
+            if (work->frameIndex >= work->frameLimit) {
                 return KWLNTASK_STOP;
             }
         }
@@ -720,7 +721,7 @@ void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task)
     work = (MaestroStreamWork*)task->workData;
     if (work->stream != NULL)
     {
-        if (work->useCdvd != 0)
+        if (work->ownsArchiveRequest != 0)
         {
             h_campPersonaCreateDispCtlFreeTask(work->stream, work->cdvd);
         }
@@ -730,7 +731,7 @@ void H_Maestro_DestroyCutInPlayerTask(KwlnTask* task)
         }
         work->cdvd = NULL;
     }
-    else if (work->useCdvd != 0 && work->cdvd != NULL)
+    else if (work->ownsArchiveRequest != 0 && work->cdvd != NULL)
     {
         H_Cdvd_Destroy(work->cdvd);
         work->cdvd = NULL;
@@ -772,11 +773,11 @@ KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensi
         return NULL;
     }
 
-    *(MaestroStreamDimensions*)work->dimensions = dimensions;
-    sprintf(name, "c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
+    *(MaestroStreamDimensions*)work->cutInKey = dimensions;
+    sprintf(name, "c%02d_%d%x%02d.cpk", work->cutInKey[0], work->cutInKey[1], work->cutInKey[2], work->cutInKey[3]);
     printf("*** REQ CUTIN %s\n", name);
     strcpy(work->basePath, "cutin/shape/");
-    work->useCdvd = true;
+    work->ownsArchiveRequest = true;
 
     for (i = 0; i < 10000; i++)
     {
@@ -786,7 +787,7 @@ KwlnTask* H_Maestro_CreateCutInPlayerTask(KwlnTask* parent, MaestroStreamDimensi
         }
         if (strcmp(name, sCutinPackNames[i]) == 0)
         {
-            sprintf(work->path, "cutin/shape/c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
+            sprintf(work->path, "cutin/shape/c%02d_%d%x%02d.cpk", work->cutInKey[0], work->cutInKey[1], work->cutInKey[2], work->cutInKey[3]);
             return task;
         }
     }
@@ -814,10 +815,10 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTask(KwlnTask* parent, MaestroStreamD
         return NULL;
     }
 
-    *(MaestroStreamDimensions*)work->dimensions = dimensions;
-    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
+    *(MaestroStreamDimensions*)work->cutInKey = dimensions;
+    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->cutInKey[0], work->cutInKey[1], work->cutInKey[2], work->cutInKey[3]);
     strcpy(work->basePath, D_005D6B50);
-    work->useCdvd = true;
+    work->ownsArchiveRequest = true;
     return task;
 }
 
@@ -839,11 +840,11 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchive(KwlnTask* parent, Mae
         return NULL;
     }
 
-    *(MaestroStreamDimensions*)work->dimensions = dimensions;
-    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
+    *(MaestroStreamDimensions*)work->cutInKey = dimensions;
+    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->cutInKey[0], work->cutInKey[1], work->cutInKey[2], work->cutInKey[3]);
     strcpy(work->basePath, D_005D6B50);
     work->cdvd = archive;
-    work->useCdvd = false;
+    work->ownsArchiveRequest = false;
     return task;
 }
 
@@ -866,14 +867,14 @@ KwlnTask* H_Maestro_CreateBattleCutInPlayerTaskFromArchiveWithPriority(KwlnTask*
         return NULL;
     }
 
-    *(MaestroStreamDimensions*)work->dimensions = dimensions;
-    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->dimensions[0], work->dimensions[1], work->dimensions[2], work->dimensions[3]);
+    *(MaestroStreamDimensions*)work->cutInKey = dimensions;
+    sprintf(work->path, "battle/cutin/c%02d_%d%x%02d.cpk", work->cutInKey[0], work->cutInKey[1], work->cutInKey[2], work->cutInKey[3]);
     strcpy(work->basePath, D_005D6B50);
     work->createCustomPriorityTask = true;
     work->resourceTaskPriority = priority;
-    work->useCdvd = false;
+    work->ownsArchiveRequest = false;
     work->cdvd = archive;
-    work->useCdvd = false;
+    work->ownsArchiveRequest = false;
     return task;
 }
 
@@ -1006,7 +1007,7 @@ void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
             work->cdvd = H_Cdvd_Request(work->path, HCDVD_FILENORMAL);
         }
         work->state = HMAESTRO_STATE_INITSTREAM;
-        work->deltaTime = 0.0f;
+        work->advanceCount = 0.0f;
     case HMAESTRO_STATE_INITSTREAM:
         if (work->useCdvd != 0 && H_Cdvd_IsFileLoaded(work->cdvd) == 0)
         {
@@ -1064,14 +1065,14 @@ void* H_Maestro_UpdateTask(KwlnTask* hmaestroTask)
         }
         else if (work->shouldLoop != 0)
         {
-            work->deltaTime += 1.0f;
+            work->advanceCount += 1.0f;
             func_004b5000(work->maestro, 0.033333335f);
         }
         else
         {
             f32 delta = 0.033333335f;
             if (!(animEnd <= delta + animCurrent)) {
-                work->deltaTime += 1.0f;
+                work->advanceCount += 1.0f;
                 func_004b5000(work->maestro, delta);
             } else {
                 func_004b5000(work->maestro, 0.0f);
@@ -1165,9 +1166,11 @@ void H_Maestro_SetRewindAtEnd(KwlnTask* task, u32 value)
 // Same reconstruction pattern as H_Maestro_DrawTexturedRect below: retail inlines the
 // state-set calls and per-vertex doubled-alpha color loop rather than
 // delegating to Maestro_SetPrimitiveStates/DrawQuad/NearReciprocal.
-/* Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
+/* True in every state except DRAW; in DRAW, true when one 1/30 step or less of animation remains (final key time <= current time + 1/30). It does not
+ * mean the exact final key was reached: the player can hold in that window without advancing (hold at end) or rewind to IDLE afterwards.
+ * Scoped loop-invariant pragma measured W330: without nd438, with nd434 (obj 808/848). */
 // FUN_00111cb0
-u32 H_Maestro_IsAnimationFinished(KwlnTask* hmaestroTask)
+u32 H_Maestro_IsNotDrawingOrNearEnd(KwlnTask* hmaestroTask)
 {
     HMaestro* work;
     MaestroAnimationRecord* anim;
@@ -1572,7 +1575,7 @@ void campD8DrawLiveSprites(void)
         {
             break;
         }
-        campD8SetSprite(node, true);
+        campD8DrawSpriteNode(node, true);
         node = node->next;
     }
 }
@@ -1610,7 +1613,7 @@ f32 campD8GetSpriteHeight(MaestroRenderNode* sprite)
     return (f32)value;
 }
 
-/* measured: campD8SetSprite needs opt_loop_invariants on (the vertex-fill and polynomial constants are formed once ahead of their loops, as retail) and opt_lifetimes on (the three index loops get their own registers as retail); 0 edits MATCH with both on. */
+/* measured: campD8DrawSpriteNode needs opt_loop_invariants on (the vertex-fill and polynomial constants are formed once ahead of their loops, as retail) and opt_lifetimes on (the three index loops get their own registers as retail); 0 edits MATCH with both on. */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -1618,7 +1621,7 @@ f32 campD8GetSpriteHeight(MaestroRenderNode* sprite)
  * output record (size, pivot, scale, rotation by angle), set UVs, colour and alpha loss / cutoff, flips, extra width
  * / height and submit it with RwIm2D. */
 // FUN_001127D0
-void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
+void campD8DrawSpriteNode(MaestroRenderNode* node, u32 setStates)
 {
     RwIm2DVertex vertices[4];
     RwV3d source[4];
@@ -1752,7 +1755,7 @@ void campD8SetSprite(MaestroRenderNode* node, u32 setStates)
         do
         {
             wrapped = 0;
-            if (!kwlnDegreesWithinHalfTurn(angle))
+            if (!kwlnDegreesNotOver180(angle))
             {
                 angle -= 360.0f;
                 wrapped = 1;
@@ -2805,8 +2808,10 @@ static inline void maestroSpriteFree(MaestroRenderNode* node)
     RwFree(node);
 }
 
+/* Frees a sprite node made by campD8MakeSprite: unlinks it, repairs its neighbours and frees it (all through maestroSpriteFree); the pair of
+ * campD8DrawSpriteNode, distinct from campD8FreeSpritePack. */
 // FUN_00115980
-void campD8SubmitSprite(MaestroRenderNode* node)
+void campD8FreeSpriteNode(MaestroRenderNode* node)
 {
     maestroSpriteFree(node);
 }
@@ -2820,7 +2825,7 @@ void campD8DrawSprite(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 
     node->x = x;
     node->y = y;
     node->alphaCutoff = alphaCutoff;
-    campD8SetSprite(node, 1);
+    campD8DrawSpriteNode(node, 1);
     maestroSpriteFree(node);
 }
 // FUN_00115AD0
@@ -2835,7 +2840,7 @@ void campD8DrawSpriteFaded(void* unused, MaestroBlobNode* blob, s32 outputIndex,
     node->y = y;
     node->alphaCutoff = alphaCutoff;
     node->alphaLoss = alphaLoss;
-    campD8SetSprite(node, 1);
+    campD8DrawSpriteNode(node, 1);
     maestroSpriteFree(node);
 }
 
@@ -2853,7 +2858,7 @@ void campD8DrawSpriteTinted(void* unused, MaestroBlobNode* blob, s32 outputIndex
     node->red = red;
     node->green = green;
     node->blue = blue;
-    campD8SetSprite(node, 1);
+    campD8DrawSpriteNode(node, 1);
     maestroSpriteFree(node);
 }
 
@@ -2871,7 +2876,7 @@ void campD8DrawSpriteTintedKeepStates(u32 unused, MaestroBlobNode* blob, s32 out
     node->red = red;
     node->green = green;
     node->blue = blue;
-    campD8SetSprite(node, 0);
+    campD8DrawSpriteNode(node, 0);
     maestroSpriteFree(node);
 }
 
@@ -2891,7 +2896,7 @@ void campD8DrawSpriteTintedScaled(MaestroRenderNode* node, MaestroBlobNode* blob
     node->blue = blue;
     node->xScale = scale;
     node->yScale = scale;
-    campD8SetSprite(node, 1);
+    campD8DrawSpriteNode(node, 1);
     maestroSpriteFree(node);
 }
 
@@ -3503,8 +3508,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->pivotY = 96;
             node->angle = (f32)(((4 - (transition->end - transition->elapsed)) * 25) / 4 - 5);
             node->alphaCutoff = 0;
-            campD8SetSprite(node, 1);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, 1);
+            campD8FreeSpriteNode(node);
         }
         break;
     case MAESTRO_BLOB_SETTLE_ANGLE:
@@ -3530,8 +3535,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = 0;
-            campD8SetSprite(node, 1);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, 1);
+            campD8FreeSpriteNode(node);
         }
         break;
     case MAESTRO_BLOB_HOLD:
@@ -3545,8 +3550,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = 0;
-            campD8SetSprite(node, 1);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, 1);
+            campD8FreeSpriteNode(node);
         }
         if (work->endRequested != 0) {
             hold.x = 187.0f;
@@ -3570,8 +3575,8 @@ void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task)
             node->pivotX = 16;
             node->pivotY = 96;
             node->alphaCutoff = transition->fadeAmount;
-            campD8SetSprite(node, 1);
-            campD8SubmitSprite(node);
+            campD8DrawSpriteNode(node, 1);
+            campD8FreeSpriteNode(node);
         }
         break;
     }

@@ -15,7 +15,7 @@ typedef enum BtlLightFadeFlag
 typedef enum
 {
     BTLMAIN_PACKET_COLORLERP = 0x600,
-    BTLMAIN_PACKET_TIMING = 0x601,
+    BTLMAIN_PACKET_FIELD_LIGHT_BLEND = 0x601, /* restores the ambient and directional field lights toward lightSets[0] over the given frames (not an unconditional wait) */
     BTLMAIN_PACKET_COLORWORK = 0x602,
     BTLMAIN_PACKET_FADE = 0x603,
     BTLMAIN_PACKET_TINT = 0x604,
@@ -55,8 +55,8 @@ typedef struct BtlStateWork
     u32 stateToSet;      // 0x4. See enum 'BtlState'
     s32 stateTimer;      // 0x8. Reset on state change
     u16 winPacketFrame;  // 0xc. Frame at which the victory packets begin
-    u16 winWaitFrames;   // 0xe. Victory animation wait duration
-    u16 winAnimFrame;    // 0x10. Animation-frame gate for input advance
+    u16 winInputDelayFrames;   // 0xe. Input delay: victory input is accepted once the timer exceeds the packet frame plus this delay
+    u16 winAnimFrameCount;    // 0x10. Victory animation length in frames: with an empty packet queue, input or a timer >= packet frame + this length advances
     u16 pad_0012;          // 0x12
     s32 winInputSeen;    // 0x14. Set after player input advances victory
 } BtlStateWork;
@@ -78,7 +78,7 @@ struct BtlLightSet* btlMainGetCharLightSet(void);
 struct BtlLightSet* btlMainGetCharLightSetBackup(void);
 struct RwRGBAReal* btlMainGetFieldTint(void);
 void btlMainUpdateSceneLights(void);
-BtlPacket* btlCreateTimingPacket(u32 value);
+BtlPacket* btlMainCreateFieldLightBlendPacket(u32 value);
 BtlPacket* btlMainCreateColorFadePacket(s32 duration);
 
 /* Skill colour records and the unit tint packet. The id parameters are u16: retail's callers load the id with lhu and hand it over untouched

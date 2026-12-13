@@ -55,7 +55,7 @@ void nmCmdListDefaultUpdateCallback(void* context);
 void nmCmdListDefaultInputCallback(void* context);
 void nmCmdListDefaultItemCallback(s32 x, s32 y, u32 alpha, void* context, void* node);
 void nmCmdListDefaultDrawCallback(s32 drawX, s32 drawY, u32 alpha, void* context);
-void nmCmdListDefaultExitCallback(void);
+void nmCmdListDefaultItemExitCallback(void);
 NmContext* nmCmdListCreate(u32 flags, u32 extraSize, s32 visibleRows, s32 itemSpacing);
 void nmCmdListDestroy(NmContext* ctx);
 NmNode* nmCmdListAddItem(NmContext* ctx, u32 id, u32 workSize, const char* label);

@@ -91,7 +91,7 @@ typedef struct BtlSkillData
 {
     u8 flags;       // 0x00. See BtlSkillFlag. Bit 1: physical (the user swings its weapon and moves to the target), bit 3: usable in battle, bit 5: ...
     u8 flags2;      // 0x01
-    u8 damageClass; // 0x02. 1: a movement command (btlCommandIsMovement)
+    u8 damageClass; // 0x02. Damage class: 1 is physical; necessary but not sufficient for btlSkillAllowsPersonaApproach (character bit 0x10 and the command bit are tested separately)
     u8 costType;    // 0x03. 1 = costs HP, 2 = costs SP
     u16 costRate;   // 0x04 percent of max HP, or of max SP when BTL_SKILL_FLAG_SP_COST_IS_PERCENT is set; the flat SP cost when it is clear
     u16 costBase;   // 0x06 flat amount added to the percentage
@@ -104,7 +104,7 @@ typedef struct BtlSkillData
      * This is not a BED ID: btlEffectFormatSkillBedPath takes the skill ID, and effectKind (+0x11) selects the
      * HP calculation. */
     u16 targetStatusExclusionMask;   // 0x0c
-    u8 hitRate;     // 0x0e. Percent: 0 never hits, 100 or more always hits (datCalcRollHitOutcome), damage term 17 for non-physical skills
+    u8 hitRate;     // 0x0e. Percent: 100 or more skips the hit roll once datCalcRollHitOutcome's eligibility checks (fear, resistance, exclusions) pass; it does not guarantee the outcome, damage term 17 for non-physical skills
     u8 minHits;     // 0x0f. Nonweapon hits: return minHits when minHits >= maxHits; otherwise draw in [minHits, maxHits).
     u8 maxHits;     // 0x10. Exclusive upper bound for that draw. Weapons take a separate path (datCalcRollHitCount).
     u8 effectKind;  // 0x11. HP effect kind of datCalcCalcDamage (5 heal, 9 heal % of current, 0xb heal % of max, 4/8/10/13 fixed damage kinds, 1/12/14 formula damage)
@@ -113,12 +113,12 @@ typedef struct BtlSkillData
     u8 pad_0015;
     s16 spPower;    // 0x16. SP power of datCalcCalcDamage
     u8 type;        // 0x18
-    u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more always lands, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
+    u8 statusRate;  // 0x19. Base chance in percent of the bad status the skill inflicts: 100 or more skips the formula roll after the resistance checks, otherwise datScriptRunFormula's formula decides (datCalcRollBadStatus; damage-formula term 18)
     u8 pad_001a[2];
     u32 badStatusMask; // 0x1c. Bad-status set as UNIT_BADSTATUS_* bits (low 24 bits): inflicted by type 1 skills (type 3 picks one bit at random), cured by type 2 skills; a type 1 skill with the DEAD bit is an instant-death skill (btlTargetCalcActionResults, datCalcCanKnockDown)
     u32 buffMask; // 0x20. The buff mask of the skill: DAT_BUFFMASK_* bits (up / down pairs per stat, the special buffs, clear buffs / debuffs; Main/Battle/Data/datBuffIds.h), tested by datCalcAddBuffLevelsByMask / datCalcHasBuffStates
     u8 specialRule; // 0x24. Special rule selector the damage / voice / action code switches on (disc decode: 1 Ghastly Wail, 2 Getsu-ei, 3 Zan-ei, 4 Vorpal Blade family, 5 Weary Thrust family, 6 Trafuri, 7 Heartbreaker, 8 Cruel Attack / Vile Assault, 9 Giga Spark, 10 Great Seal; 0 = none)
-    u8 critRate;    // 0x25. Percent chance of a critical: 0 never rolls one, 100 always (datCalcRollHitKind), damage term 20
+    u8 critRate;    // 0x25. Percent chance of a critical: exactly 100 sets the threshold to 100 (the roll is still drawn in datCalc), after datCalcRollHitKind's exclusions; it does not guarantee a critical, damage term 20
     u8 formulaTerm21;      // 0x26. Damage term 21 reads it
     u8 pad_0027;    // 0x27. 0 in all 464 rows of SKILL.TBL and SKILL_F.TBL
     u16 damageFloor; // 0x28. Lower bound of the damage work value in datCalcCalcDamage

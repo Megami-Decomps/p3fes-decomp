@@ -82,7 +82,7 @@ u32 datCalcChkBadStatus(DatUnit* unit, u32 badStatus);
 u32 datCalcHasSkill(DatUnit* unit, u16 skillId);
 u16 datCalcCountEquipmentWithEffectById(u16 pcId, u16 effect);
 u16 datCalcCountEquipmentWithEffect(DatUnit* unit, u16 effect);
-u32 datCalcGetPassiveSkillFlags(DatUnit* unit);
+u32 datCalcGetRecoveryPassiveFlags(DatUnit* unit);
 u32 datCalcGetHeldWeaponType(DatUnit* unit);
 s32 datCalcIsDead(const DatUnit* unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit* unit);
@@ -95,7 +95,7 @@ const char* datCalcGetSkillName(u16 skillId);
 /* Skill name table: one 19-byte name per skill ID. datCalcGetSkillName indexes it with an asserted ID below 0x270; the Camp skill
  * lists and the message manager read it directly. */
 extern const char (*gSkillNameTable)[0x13];
-/* 6 bytes. One row of the two-persona recipe table at gDatFusionSpellRecipes (the fusion spells, skill IDs 0x110..0x130). */
+/* 6 bytes. One row of the two-persona recipe table at gDatFusionSpellRecipes (32 rows, the fusion spells, skill IDs 0x110..0x12f; datCalcInFusionSpellIdRange accepts 0x110..0x130, one past the rows: 0x130 is Pierce Attack). */
 typedef struct DatCalcRecipeRow
 {
     u16 result; // 0x00
@@ -121,7 +121,7 @@ s16 datCalcResolveLethalHitGuard(DatUnit* unit, u16 skillId);
 u8 datCalcRollHitCount(DatUnit* unit, u16 skillId, u16 effect);
 u32 datCalcRollCureBadStatus(u16 skillId, DatUnit* attacker, DatUnit* target, u16 mode, u16 hitKind, u32 options);
 u32 datCalcApplySkillOutsideBattle(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
-u32 datCalcWouldSkillHaveEffect(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
+u32 datCalcGetSkillNoEffectMask(u16 skillId, DatUnit* user, DatUnit* target, u32 extra);
 
 s32 datCalcIsSkillUsableInCamp(u16 skillId);
 s32 datCalcCalcDamage(u16 skillId, DatUnit* source, DatUnit* target, u16 hitCount, u16 outcome, u16 hitKind, s32 options, u8 channel);
@@ -140,7 +140,7 @@ u8 datCalcGetWeaponHitCount(DatUnit* unit);
 u32 datCalcGetEnemyExperience(DatUnit* unit);
 u16 datCalcRollEnemySpoils(DatUnit* unit, s32* outFlag);
 void datCalcAddBuffLevelsByMask(DatUnit* unit, u32 mask, s8 delta);
-s32 datCalcIsFusionSpell(u16 skillId);
+s32 datCalcInFusionSpellIdRange(u16 skillId);
 u16 datCalcGetAttackSkillId(DatUnit* unit);
 void datCalcClearBuff(DatUnit* unit, u32 buffIndex);
 u16 datCalcGetConsumableSkillId(u16 itemId);
@@ -162,7 +162,7 @@ const char* datCalcGetArcanaName(u8 index);
 #define DAT_DAMAGE_CHANNEL_HP 0x1
 #define DAT_DAMAGE_CHANNEL_SP 0x2
 
-/* datCalcWouldSkillHaveEffect: the result word is 0xffff when the skill would do nothing at all. */
+/* datCalcGetSkillNoEffectMask returns a mask, not a boolean: 0 when the skill can still do something (a curable status, or HP/SP room to heal), the OR of these bits for each reason it cannot, 0xffff when it would do nothing at all (a NULL unit gives 0). */
 #define DAT_NOEFFECT_HP 0x1
 #define DAT_NOEFFECT_SP 0x2
 #define DAT_NOEFFECT_STATUS 0x4

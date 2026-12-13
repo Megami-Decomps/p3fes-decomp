@@ -12,15 +12,15 @@ typedef struct EvtPMReaderWork
 {
     s32 state;                  // 0x00
     s32 useAllocatedTables;     // 0x04: 1 = states 2 / 4 allocate default PM2 / PM3 tables (evtPMCreateDefaultPm2 / evtPMCreateDefaultPm3) instead of requesting the files
-    s32 loadDirectory;          // 0x08
+    s32 loadPak;          // 0x08: selects the PAK route (initialised to 0: do not assume the PAK route runs)
     u32 eventId;                // 0x0c
     u32 variantId;              // 0x10
     s32 subVariantId;           // 0x14. Third key of the Comu_FindEventCue lookup (ComuLookupRow.subVariant); the cutin events read it as their sequence index
     u16 activeEventFlagId;         // 0x18
     u8 pad_1a[2];               // 0x1a
-    HCdvd* dirA;                // 0x1c
-    HCdvd* dirB;                // 0x20
-    HCdvd* dirC;                // 0x24
+    HCdvd* pm1OrPakRequest;                // 0x1c: the PM1 request, or the PAK request on the other route (not a directory); mt_evtPMFileReader.c owns the destruction
+    HCdvd* pm2Request;                // 0x20: the PM2 request (not a decoded table)
+    HCdvd* pm3Request;                // 0x24: the PM3 request (not a decoded table)
     EvtMovieFile* ownedTableA;  // 0x28: default table this reader allocated, 0 when the file was found
     EvtMovieFile* ownedTableB;  // 0x2c
     EvtMovieFile* ownedTableC;  // 0x30

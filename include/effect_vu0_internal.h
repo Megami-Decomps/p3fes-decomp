@@ -286,7 +286,7 @@ static __inline u32 effectVuPackColorViaSlotV0(void)
         : "=r"(out), "=m"(slot) : : "$2", "$vf2", "$vf10")
 
 /* fixed-register idiom: the second colour unpack of the ring and trail callbacks (ring tint 00338360,
- * 00339200, RingUpdateLineSegment 00338AC0, mdlEffectUpdateParticleTrail 0032A890): the same unpack chain
+ * 00339200, RingUpdateLineTintAndQueue 00338AC0, mdlEffectUpdateParticleTrail 0032A890): the same unpack chain
  * in $2, followed by compiler-allocated effectVuScale10(scale) so the scale transfer takes the free
  * scratch register ($v1) without clobbering $3 across neighbouring webs. Compiler-allocated operands for
  * the unpack chain move the whole chain to $v1 and reorder the sample copy (measured nd 66-143 on
@@ -629,7 +629,7 @@ static inline void effectVuScale12(f32 scale)
         : : "r"(scale) : "$vf2", "$vf12");
 }
 
-/* vf10 = vf10 * w + vf11 * (1 - w) for the weight W (vf2x), as the Bezier emitter blends its control points. */
+/* vf10 = vf10 * (1 - w) + vf11 * w for the weight W (vf2x), as the Bezier emitter blends its control points (at w = 0 the vf10 start survives). */
 static inline void effectVuBlend10With11(f32 weight)
 {
     __asm__ volatile(

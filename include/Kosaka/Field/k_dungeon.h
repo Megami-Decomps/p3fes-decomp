@@ -16,8 +16,8 @@ typedef enum FldDungeonFloorEffect
 {
     FLDDUNGEON_FLOOR_EFFECT_NONE = 0,         /* nothing happens: every consumer treats 0 as a normal floor */
     FLDDUNGEON_FLOOR_EFFECT_MORE_SHADOWS = 1, /* the enemy pop scheduler doubles the floor's enemy count (cap 18) and shortens the Reaper limit; K_FldDungeon_GetExpMultiplier = 2.0; spawn markers keep 1500 units from the party */
-    FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS = 2,   /* the scheduler spawns no enemies; the floor places 10 treasure objects instead of the area's count; shortened Reaper limit */
-    FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS = 3, /* like 1 (double count, Reaper limit, exp x2), and K_Encount_PickEnemyEncounter forces the gold bucket so every spawned enemy is a gold Shadow */
+    FLDDUNGEON_FLOOR_EFFECT_NO_SHADOWS = 2,   /* the ordinary enemy target is 0 (the timed Reaper logic is separate: with the shortened limit the Reaper can still appear once the timer and the spawn checks allow it); the floor asks the marker picker for 10 treasure objects instead of the area's count */
+    FLDDUNGEON_FLOOR_EFFECT_GOLD_SHADOWS = 3, /* like 1 for the ordinary enemy target (double, cap 18, shortened Reaper limit, exp x2), and K_Encount_PickEnemyEncounter forces the gold bucket for those ordinary spawns; the timed Reaper (encounter 506 = 0x1fa, retail enemy 0xc1 'The Reaper', created with that id directly by K_FldUnit_CreateReaper) is not drawn from that bucket */
     FLDDUNGEON_FLOOR_EFFECT_PARTY_SPLIT = 4   /* only rolled when a party member is present; K_FldUnit_SetupPcUnits splits the followers up (Y_Misc_SetFollowersPausedExcept(0, 1)) */
 } FldDungeonFloorEffect;
 
@@ -132,11 +132,11 @@ void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode); /* mode is ignored */
 KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 entryId);
 void K_FldDungeon_RequestShutdown(void);
 u32 K_FldDungeon_GetCurrentFloor();
-s32 K_FldDungeon_IsCurrentFloorExplorable(void);
+s32 K_FldDungeon_IsInPortalItemFloorRange(void);
 FldDungeonFloorData* K_FldDungeon_GetCurrentFloorData(void);
 void* K_FldDungeon_GetScrMemory(void);
 u32 K_FldDungeon_GetScrSize(void);
-HCdvd* K_FldDungeon_RequestBlockScript(u32 blockId);
+HCdvd* K_FldDungeon_RequestNumberedScript(u32 scriptId);
 u32 K_FldDungeon_GetFloorEffect(void);
 u32 K_FldDungeon_IsRequestLoaded(HCdvd* cdvd);
 u32 K_FldDungeon_CreateBattleEffectTasks(void);

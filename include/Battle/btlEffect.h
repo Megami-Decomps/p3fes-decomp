@@ -259,41 +259,41 @@ u32 btlAICommandScriptSetBossSpecialAction(void);
 u32 btlAICommandScriptQueryBossActionReady(void);
 u32 btlAICommandScriptSetSummonAction(void);
 u32 btlAICommandScriptSetSummonAction2(void);
-u32 btlAICommandScriptFindLowestHpWeakUnitId(void);
-u32 btlAICommandScriptFindLowestHpWeakStUnitId(void);
-u32 btlAICommandScriptFindLowestHpWeakDwUnitId(void);
-u32 btlAICommandScriptFindLowestHpNomalUnitId(void);
-u32 btlAICommandScriptFindLowestHpNomalStUnitId(void);
-u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void);
+u32 btlAICommandScriptFindLowestHpWeakActionId(void);
+u32 btlAICommandScriptFindLowestHpWeakStActionId(void);
+u32 btlAICommandScriptFindLowestHpWeakDwActionId(void);
+u32 btlAICommandScriptFindLowestHpNomalActionId(void);
+u32 btlAICommandScriptFindLowestHpNomalStActionId(void);
+u32 btlAICommandScriptFindLowestHpNomalDwActionId(void);
 u32 btlAICommandScriptCountHealthyNomalUnits(void);
-u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void);
-u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void);
-u32 btlAICommandScriptFindHighestLevelNomalUnitId(void);
-u32 btlAICommandScriptFindWeakUnitId(void);
+u32 btlAICommandScriptFindRandomAilmentFreeNomalActionId(void);
+u32 btlAICommandScriptFindHighestLevelNonNomalIgnoringKarnActionId(void);
+u32 btlAICommandScriptFindNomalActionIdByLevelAndHp(void);
+u32 btlAICommandScriptFindActionIdViaWeakSelection(void);
 u32 btlAICommandScriptSetSummonSkillAction(void);
-u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void);
+u32 btlAICommandScriptFindLowestHpEcActionIdPreferAttackable(void);
 void btlTargetSelectionStepWithDpad(BtlAction* action, BtlTargetSelection* selection);
-void btlFormationEntrySetSelected(BtlTargetSelection* selection, const BtlAction* target);
+void btlTargetSelectionSaveUid(BtlTargetSelection* selection, const BtlAction* target);
 BtlAction* btlTargetSelectionFindActionByUid(BtlTargetSelection* selection);
 u32 btlTargetSelectionSelectByUid(BtlTargetSelection* selection);
 #include "Battle/btlEffectTarget.h"
 u32 btlAICommandScriptFindSelectedOrRandomEcActionId(void);
-u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void);
+u32 btlAICommandScriptFindHeadSelectedOrRandomEcActionId(void);
 u16 btlCondCollectSideUnits(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u32 rejected, FormationPredicate predicate, BtlAction** out);
 
 // Fills `action->target` with the actions of `action->selection` (or one of them) that pass `predicate`:
 // `options` bit 0x20 re-collects the selection, 0x1/0x2/0x10 add down/affinity/skill filters, 0x4 keeps every match,
 // 0x8 returns 0 instead of falling back when none qualifies. Returns 1 once a target is set.
 u32 btlAICommandSelectCandidates(BtlAction* action, u32 selector, u32 excludedFlags, u16 options, s32 rejectedResult, FormationPredicate predicate);
-u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void);
-u32 btlAICommandScriptFindOppWithoutHojoUnitId(void);
+u32 btlAICommandScriptFindAllyWithoutHojoActionId(void);
+u32 btlAICommandScriptFindOppWithoutHojoActionId(void);
 u32 btlAICommandSideIdQueryMyHojo(void);
-u32 btlAICommandScriptQueryIsInTurnOrder(void);
+u32 btlAICommandScriptQueryInUpcomingOrderBeforeHead(void);
 u32 btlAICommandScriptFindElementTargetIsWeakTo(void);
 s32 btlCond_FRALLHP(BtlAction* action, s32 percent);
 u32 btlCond_MYHREC(BtlAction* action, u32 unused);
 s32 btlCond_FRCNT(BtlAction* action, u32 conditionValue);
-u32 btlAICommandScriptFindHighestLevelOppUnitId(void);
+u32 btlAICommandScriptFindHighestLevelOppActionId(void);
 u32 btlAICommandScriptPickAppointFromHead(void);
 void btlEffectCreateNoop(void);
 void btlEffectInitNoop(void);
@@ -316,7 +316,7 @@ void btlPacketDestroyUnitCounter(void* packetWork);
 void btlEffectListMenuRootOnDraw(FormationMenuState* menu, s16 offsetX, s16 offsetY);
 void btlEffectListMenuSkillOnDraw(FormationMenuState* menu, s16 offsetX, s16 offsetY, BtlAction* action);
 void btlEffectDestroyBattleCommandCalcTaskByName(void);
-void btlFormationEntryCopySelected(BtlTargetSelection* destination, const BtlTargetSelection* source);
+void btlTargetSelectionCopySavedUid(BtlTargetSelection* destination, const BtlTargetSelection* source);
 s32 btlCond_FRHP(BtlAction* action, u32 conditionValue);
 s32 btlCond_ENHP(BtlAction *action, u32 conditionValue);
 s32 btlCond_ENHP_O(BtlAction *action, u32 conditionValue);
@@ -366,7 +366,7 @@ u32 btlCond_SUMMON(void);
 u32 btlCond_MYGROUP(BtlAction* action, u32 selector);
 u8* btlFormationCreateDefaultPacket(void);
 KwlnTask* btlEffectCreateBattleCommandCalcTask(BtlAction *action);
-BtlAction* btlFormationCurrentEntry(BtlTargetSelection* selection);
+BtlAction* btlTargetSelectionCurrentAction(BtlTargetSelection* selection);
 // Bit per unit genus among the selection's candidate actions
 u32 btlEffectCollectGenusMask(BtlTargetSelection* selection);
 

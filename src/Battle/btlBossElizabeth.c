@@ -96,7 +96,7 @@ static inline BtlActorGeometry* btlBossGetSpecialAnim1A8(BtlUnit* unit)
     {
         return NULL;
     }
-    if (gBtl->bossFlag == 1)
+    if (gBtl->bossStateValue == 1)
     {
         return &gBtlBossGeometryChar10dFlagged;
     }
@@ -333,7 +333,7 @@ s16 btlBossGetCommandAnimationOverride(BtlUnit* unit, s16 command)
             switch (unit->charId) {
             case CHAR_HANGED_MAN:
                 if (command == SKILL_ARMED_AND_READY) {
-                    if (battle->bossFlag == 0) {
+                    if (battle->bossStateValue == 0) {
                         animation = 7;
                     } else {
                         animation = 0x15;
@@ -1065,16 +1065,16 @@ void btlBossRegisterVoiceScene(BtlAction* action, u32 phase)
 
 
 // FUN_002faa50
-void btlBossAdjustResult(BtlAction* source, BtlAction* target, BtlTargetResult* result)
+void btlBossOnHitResult(BtlAction* source, BtlAction* target, BtlTargetResult* result)
 {
     switch (btlBossGetEncounterId())
     {
         case BTLENCOUNT_HERMIT:
-            btlBossAdjustResult1A5(source, target, result);
+            btlBossOnHitResult1A5(source, target, result);
             break;
 
         case BTLENCOUNT_EREBUS:
-            btlBossAdjustResult1B4(source, target, result);
+            btlBossOnHitResult1B4(source, target, result);
             break;
     }
 }
@@ -1101,7 +1101,7 @@ void btlBossOnUnitLoad(void)
             case CHAR_HERMIT:
                 unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA;
                 gBtl->bossSlots[2].value = 0;
-                unit->mdl->runtimeData.cueState.tint.a = 0;
+                unit->mdl->runtimeData.cueAndEffectState.tint.a = 0;
                 break;
             }
             unit = unit->next;
@@ -1121,7 +1121,7 @@ void btlBossOnUnitLoad(void)
             case CHAR_NYX_AVATAR:
                 unit->mdl->shadowFlags |= MDL_SHADOW_FLAG_OVERRIDE_MATERIAL_ALPHA;
                 gBtl->bossSlots[3].value = 0;
-                unit->mdl->runtimeData.cueState.tint.a = 0;
+                unit->mdl->runtimeData.cueAndEffectState.tint.a = 0;
                 break;
             }
             unit = unit->next;
@@ -1294,8 +1294,8 @@ extern const u8 kBtlBossAnimsChar10b[26];
 extern const u8 kBtlBossAnimsChar10c[26];
 extern const u8 kBtlBossAnimsChar10d[26];
 extern const u8 kBtlBossAnimsChar10dFlagged[26];
-extern const u8 kBtlBossAnimsChar116[26];
-extern const u8 kBtlBossAnimsChar119[26];
+extern const u8 kBtlBossAnimsStatues[26];
+extern const u8 kBtlBossAnimsDeviousMaya[26];
 extern const u8 kBtlBossAnimsChar108[26];
 extern const u8 kBtlBossAnimsChar10f[26];
 extern const u8 kBtlBossAnimsChar110[26];
@@ -1304,7 +1304,7 @@ extern const u8 kBtlBossAnimsChar112[26];
 extern const u8 kBtlBossAnimsChar126[26];
 extern const u8 kBtlBossAnimsChar0e9[26];
 extern const u8 kBtlBossAnimsChar0ea[26];
-extern const u8 kBtlBossAnimsChar0f0[26];
+extern const u8 kBtlBossAnimsSeesDuos[26];
 extern const u8 kBtlBossAnimsChar0f1[26];
 extern const u8 kBtlBossAnimsChar0f1Alt[26];
 
@@ -1488,7 +1488,7 @@ static inline s16 btlBoss1a7GetAnimation(BtlUnit* unit, u16 id)
 }
 
 /* Hanged Man / Statue animation override: the Hanged Man uses kBtlBossAnimsChar10d, or its Flagged table while
- * gBtl->bossFlag is set; the statues use kBtlBossAnimsChar116; the Devious Maya units answer 0xf for id 3 while
+ * gBtl->bossFlag is set; the statues use kBtlBossAnimsStatues; the Devious Maya units answer 0xf for id 3 while
  * ARMED_READY, else their table; -1 otherwise. */
 static inline s16 btlBoss1a8GetAnimation(BtlUnit* unit, u16 id)
 {
@@ -1499,7 +1499,7 @@ static inline s16 btlBoss1a8GetAnimation(BtlUnit* unit, u16 id)
     switch (unit->charId)
     {
         case CHAR_HANGED_MAN:
-            if (gBtl->bossFlag == 0)
+            if (gBtl->bossStateValue == 0)
             {
                 return kBtlBossAnimsChar10d[id];
             }
@@ -1507,14 +1507,14 @@ static inline s16 btlBoss1a8GetAnimation(BtlUnit* unit, u16 id)
         case CHAR_STATUE:
         case CHAR_STATUE_117:
         case CHAR_STATUE_118:
-            return kBtlBossAnimsChar116[id];
+            return kBtlBossAnimsStatues[id];
         case CHAR_DEVIOUS_MAYA_119:
         case CHAR_DEVIOUS_MAYA_127:
             if (id == 3 && datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_ARMED_READY) != 0)
             {
                 return 0xf;
             }
-            return kBtlBossAnimsChar119[id];
+            return kBtlBossAnimsDeviousMaya[id];
     }
     return -1;
 }
@@ -1641,7 +1641,7 @@ static inline s16 btlBoss1b0GetAnimation(BtlUnit* unit, u16 id)
     return -1;
 }
 
-static inline s16 btlBoss1b1GetAnimation(BtlUnit* unit, u16 id)
+static inline s16 btlBoss1b1To1b3GetAnimation(BtlUnit* unit, u16 id)
 {
     if (unit->genus != UNIT_GENUS_EC)
     {
@@ -1655,7 +1655,7 @@ static inline s16 btlBoss1b1GetAnimation(BtlUnit* unit, u16 id)
         case CHAR_KOROMARU:
         case CHAR_YUKARI:
         case CHAR_MITSURU:
-            return kBtlBossAnimsChar0f0[id];
+            return kBtlBossAnimsSeesDuos[id];
     }
     return -1;
 }
@@ -1726,7 +1726,7 @@ s16 btlBossGetUnitAnimation(BtlUnit* unit, u16 id)
         case BTLENCOUNT_AKIHIKO_KEN:
         case BTLENCOUNT_JUNPEI_KOROMARU:
         case BTLENCOUNT_YUKARI_MITSURU:
-            return btlBoss1b1GetAnimation(unit, id);
+            return btlBoss1b1To1b3GetAnimation(unit, id);
         case BTLENCOUNT_EREBUS:
             return btlBoss1b4GetAnimation(unit, id);
         default:
@@ -2287,7 +2287,7 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     KwlnTask* task;
     ScrData* scr;
 
-    if (gBtl->bossVoiceActionId[kind] == action->id && gBtl->bossVoiceActionTarget[kind] == action->turnCount)
+    if (gBtl->bossEventActionId[kind] == action->id && gBtl->bossEventActionTurnCount[kind] == action->turnCount)
     {
         return 0;
     }
@@ -2324,8 +2324,8 @@ s32 btlBossStartScriptProcedure(BtlAction* action, u16 kind)
     }
     kwlnTaskAddChild(gBtl->btlTask, task);
     gBtl->bossEventTask = task;
-    gBtl->bossVoiceActionId[kind] = action->id;
-    gBtl->bossVoiceActionTarget[kind] = action->turnCount;
+    gBtl->bossEventActionId[kind] = action->id;
+    gBtl->bossEventActionTurnCount[kind] = action->turnCount;
     return 1;
 }
 
@@ -2377,7 +2377,7 @@ void btlBossUpdateUnit(BtlUnit* unit)
         {
             if (gBtl->bossSlots[3].value != 0)
             {
-                text = &unit->mdl->runtimeData.cueState.tint.a;
+                text = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
                 value = *text;
                 if (value < 0xdf)
                 {
@@ -2390,7 +2390,7 @@ void btlBossUpdateUnit(BtlUnit* unit)
             }
             else
             {
-                text = &unit->mdl->runtimeData.cueState.tint.a;
+                text = &unit->mdl->runtimeData.cueAndEffectState.tint.a;
                 if (*text > 0x20)
                 {
                     *text -= 0x20;
@@ -2670,13 +2670,13 @@ s32 btlBossActionIsStationary(BtlAction* action, BtlUnit* unit)
 {
     if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) != 0)
     {
-        if ((gBtlCharRecords[unit->charId].flags & 1) != 0)
+        if ((gBtlPersonaActorRecords[unit->charId].flags & 1) != 0)
         {
-            return !btlCommandIsMovement(unit, (s32)((s16*)&action->target)[27],
+            return !btlSkillAllowsPersonaApproach(unit, (s32)((s16*)&action->target)[27],
                                  btlActionUsesSingleTargetKind(action));
         }
         if (btlActionUsesSingleTargetKind(action) == 0 &&
-            (gBtlCharRecords[unit->charId].flags & 0x20) != 0)
+            (gBtlPersonaActorRecords[unit->charId].flags & 0x20) != 0)
         {
             return 1;
         }
@@ -2718,7 +2718,7 @@ u32 btlBossFlagPairOk(BtlUnit* first, BtlUnit* second)
 // FUN_002FDD40
 
 
-u32 btlBossUnitsSameGenus(BtlUnit* first, BtlUnit* second)
+u32 btlBossIsDistinctSameGenusNonEnemyPair(BtlUnit* first, BtlUnit* second)
 {
     if ((gBtl->flags & BTL_FLAG_BOSS_BATTLE) == 0)
     {

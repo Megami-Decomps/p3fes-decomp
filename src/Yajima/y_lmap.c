@@ -257,7 +257,7 @@ void* Y_Misc_UpdateLmapProcTask(KwlnTask* task)
             }
             break;
         case Y_LMAP_PROC_WAIT_FADE:
-            if (H_Fade_IsFadeOutDone() != 0)
+            if (H_Fade_IsIdleOrHolding() != 0)
             {
                 Y_Misc_StartLMapMenuSlideIn(work->menuTask);
                 if (gYScrCmdState->flag_09 == 1)
@@ -609,7 +609,7 @@ void Y_Misc_SetBoxfillShown(KwlnTask* task, u8 shown)
 
 /* Queues the menu's backdrop sprite for this frame through the caller's sprite local (output 24 of the pack, drawn at the same place by every state
  * of Y_Misc_UpdateLMapMenuProcTask; retail has the expansion in each state, so it is not a call). */
-#define Y_LMAP_MENU_DRAW_BACKDROP(work, sprite)                  do                                                           {                                                                (sprite) = campD8MakeSprite(NULL, (work)->pack, 24);         (sprite)->x = 81.0f;                                         (sprite)->y = 0.0f;                                          (sprite)->depth = 10.0f;                                     (sprite)->alphaCutoff = 0;                                   campD8SetSprite((sprite), 1);                                campD8SubmitSprite((sprite));                            } while (0)
+#define Y_LMAP_MENU_DRAW_BACKDROP(work, sprite)                  do                                                           {                                                                (sprite) = campD8MakeSprite(NULL, (work)->pack, 24);         (sprite)->x = 81.0f;                                         (sprite)->y = 0.0f;                                          (sprite)->depth = 10.0f;                                     (sprite)->alphaCutoff = 0;                                   campD8DrawSpriteNode((sprite), 1);                                campD8FreeSpriteNode((sprite));                            } while (0)
 
 /* Residual: 15 edits of 684 instructions (same length), all register colouring in state 6's loop: retail keeps the cell index in $s4 and the frame in $s5
  * (ours: $s5 and $s4) and the selected cell's y in $s7 with the cell's own y in $s6 (ours: the reverse); ra_want finds the pair is a single vreg-order
@@ -886,7 +886,7 @@ void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
     {
         if (work->sprite[i] != NULL)
         {
-            campD8SubmitSprite(work->sprite[i]);
+            campD8FreeSpriteNode(work->sprite[i]);
             work->sprite[i] = NULL;
         }
     }
@@ -894,12 +894,12 @@ void Y_Misc_DestroyLMapMenuProcTask(KwlnTask* task)
     {
         if (work->cellFront[i] != NULL)
         {
-            campD8SubmitSprite(work->cellFront[i]);
+            campD8FreeSpriteNode(work->cellFront[i]);
             work->cellFront[i] = NULL;
         }
         if (work->cellBack[i] != NULL)
         {
-            campD8SubmitSprite(work->cellBack[i]);
+            campD8FreeSpriteNode(work->cellBack[i]);
             work->cellBack[i] = NULL;
         }
     }

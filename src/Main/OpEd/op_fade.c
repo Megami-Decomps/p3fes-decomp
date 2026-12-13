@@ -183,8 +183,10 @@ void opFadeDraw(void)
     RwIm2DRenderTriangle(&work->vertices[0], 4, 0, 2, 3);
 }
 
+/* Writes both fields: the state becomes OPFADE_STATE_START (a zero-alpha state for the draw) and the duration is stored. It does not start the
+ * transition: opFadeStartIn / opFadeStartOut reset the timer and set the running flag. */
 // FUN_002721d0
-void opFadeStart(u32 duration)
+void opFadeSetStartStateAndDuration(u32 duration)
 {
     OpFadeWork* work;
 

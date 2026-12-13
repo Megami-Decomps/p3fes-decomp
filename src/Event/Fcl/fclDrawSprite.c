@@ -151,8 +151,8 @@ void fclDrawSpriteDrawNumberGlyph(s32 x, s32 y, f32 depth, u32 color, s32 palett
     sprite->red = color >> 0x18;
     sprite->green = color >> 0x10;
     sprite->blue = color >> 8;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 enum {

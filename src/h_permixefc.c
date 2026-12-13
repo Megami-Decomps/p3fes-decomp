@@ -37,15 +37,16 @@ typedef enum PerEfcMixraidState
     MIXRAID_PLAYING = 5            /* plays the cut-in */
 } PerEfcMixraidState;
 
-/* The mode of the battle escape message movie (BtlEscEfectWork::mode, h_permixefcUpdateBtlEscEfectDrawTask). */
+/* The mode of the battle escape message cut-in (BtlEscEfectWork::mode, h_permixefcUpdateBtlEscEfectDrawTask): a Maestro sprite cut-in bound to a cut-in
+ * draw task, not a decoded movie. */
 typedef enum BtlEscEfectMode
 {
     BTLESC_PICK_FILE = 0,
-    BTLESC_CREATE_MOVIE = 1, /* creates the Maestro movie */
-    BTLESC_WAIT_LOADED = 2,  /* waits and pauses it at frame 0x32 */
+    BTLESC_CREATE_CUT_IN = 1, /* creates the cut-in: a character-keyed tuple goes to the battle cut-in constructor (h_cutin.c selects a CPK, loads textures and records) */
+    BTLESC_WAIT_LOADED = 2,  /* waits for the loads, sets the stop frame 0x32 and parks it (READY) */
     BTLESC_READY = 3,        /* parked: h_permixefcIsBtlEscEfectReady */
     BTLESC_GO = 4,           /* set by h_permixefcStartBtlEscEfect */
-    BTLESC_PLAYING = 5       /* plays; holds at frame 0x32 until the go state */
+    BTLESC_PLAYING = 5       /* GO starts it; the parent frame counts up to 50 where it holds until the separate release flag (h_permixefcReleaseBtlEscEfect) lets it pass */
 } BtlEscEfectMode;
 
 KwlnTask* clndCreateSkipTaskStub(void);
@@ -182,8 +183,8 @@ extern char* strcpy(char* destination, const char* source);
 /* Runtime allocator/free-function tables. */
 
 /* Render-state callback table and data resources. */
-static void* sMixResources[0x12];
-static void* sMixResource;
+static void* sPartyPanelSpritePacks[0x12]; // the 18 packs of ptypnl.pak, copied to the four party-panel children through their parent resources
+static void* sAreaPanelSpritePack;          // member 0 of areapnl.pak, assigned as the area-panel atlas before the draw
 
 
 
@@ -1025,7 +1026,7 @@ void h_permixefcLoadPartyPanelResources(void)
     for (i = 0; i < 0x12; i++)
     {
         archiveEntry = H_Cdvd_ArchiveGetFile(cdvd, i, &size);
-        sMixResources[i] = campD8LoadSpritePackFromMemory(archiveEntry);
+        sPartyPanelSpritePacks[i] = campD8LoadSpritePackFromMemory(archiveEntry);
     }
     do
     {
@@ -1033,7 +1034,7 @@ void h_permixefcLoadPartyPanelResources(void)
         allReady = 1;
         for (i = 0; i < 0x12; i++)
         {
-            ready = campD8IsSpritePackLoaded(sMixResources[i]);
+            ready = campD8IsSpritePackLoaded(sPartyPanelSpritePacks[i]);
             if (ready == 0)
             {
                 allReady = 0;
@@ -1064,7 +1065,7 @@ void* h_permixefcUpdatePartyPanelDrawProcTask(KwlnTask* task)
     case 1:
         for (copyIndex = 0; copyIndex < 0x12; copyIndex++)
         {
-            work->resources[copyIndex] = sMixResources[copyIndex];
+            work->resources[copyIndex] = sPartyPanelSpritePacks[copyIndex];
         }
         work->tasks[0] = h_permixefcCreatePartyPnlSubDrawTask(task, 0, work->resources);
         work->tasks[1] = h_permixefcCreatePartyPnlSubDrawTask(task, 1, work->resources);
@@ -1255,8 +1256,8 @@ void h_permixefcDrawPartyPnlNormal(PartyPnlSubWork* subPanel)
                 sprite->x = 44.0f + transition->position.x + (f32)flyX;
                 sprite->y = (34.0f + transition->position.y) - (f32)flyY;
                 sprite->alphaCutoff = fade;
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         }
     }
@@ -1363,8 +1364,8 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
     sprite->x = 10.0f + (32.0f + ((6.0f + transition->position.x) - campD8GetSpriteWidth(sprite) / 2.0f));
     sprite->y = 5.0f + (16.0f + ((22.0f + transition->position.y) - campD8GetSpriteHeight(sprite) / 2.0f));
     sprite->alphaCutoff = fade;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sparkFrame = subPanel->effectFrame - 5;
     if (sparkFrame >= 0 && sparkFrame < 8) {
         scale = sparkFrame * 4096 / 8;
@@ -1378,8 +1379,8 @@ void h_permixefcDrawPartyPnlFightStart(PartyPnlSubWork* subPanel)
         sprite->x = 43.0f + ((6.0f + transition->position.x) - campD8GetSpriteWidth(sprite) / 2.0f);
         sprite->y = 25.0f + ((18.0f + transition->position.y) - campD8GetSpriteHeight(sprite) / 2.0f);
         sprite->alphaCutoff = fade;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
     }
     subPanel->effectFrame++;
     if (subPanel->effectFrame >= 18) {
@@ -1459,8 +1460,8 @@ void h_permixefcDrawPartyPnlFighting(PartyPnlSubWork* subPanel)
     sprite->x = 10.0f + (32.0f + ((6.0f + transition->position.x) - campD8GetSpriteWidth(sprite) / 2.0f));
     sprite->y = 5.0f + (16.0f + ((22.0f + transition->position.y) - campD8GetSpriteHeight(sprite) / 2.0f));
     sprite->alphaCutoff = 40;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 #pragma pop
 
@@ -1543,8 +1544,8 @@ void h_permixefcDrawPartyPnlLevelUp(PartyPnlSubWork* work)
     sprite->x = 42.0f + ((22.0f + transition->position.x) - campD8GetSpriteWidth(sprite) / 2.0f);
     sprite->y = 27.0f + ((33.0f + transition->position.y) - campD8GetSpriteHeight(sprite) / 2.0f);
     sprite->alphaCutoff = fade;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sparkFrame = work->effectFrame - 5;
     if (sparkFrame >= 0) {
         if (sparkFrame < 5) {
@@ -1924,11 +1925,11 @@ void h_permixefcLoadAreaPanelResource(void)
     cdvd = H_Cdvd_Request("camp/areapnl.pak", HCDVD_FILEARCHIVE);
     H_Cdvd_ReadSync(cdvd);
     entry = H_Cdvd_ArchiveGetFile(cdvd, 0, &size);
-    sMixResource = campD8LoadSpritePackFromMemory(entry);
+    sAreaPanelSpritePack = campD8LoadSpritePackFromMemory(entry);
     do
     {
         campD8UpdateSpritePacks();
-    } while (campD8IsSpritePackLoaded(sMixResource) ? 0 : 1);
+    } while (campD8IsSpritePackLoaded(sAreaPanelSpritePack) ? 0 : 1);
     H_Cdvd_Destroy(cdvd);
 }
 
@@ -1943,7 +1944,7 @@ void* h_permixefcUpdateAreaPanelDrawProcTask(KwlnTask* task)
         work->state = 1;
         break;
     case 1:
-        work->atlas = sMixResource;
+        work->atlas = sAreaPanelSpritePack;
         work->state = 2;
         break;
     case 2:
@@ -2167,9 +2168,9 @@ void* h_permixefcUpdateBtlEscEfectDrawTask(KwlnTask* task)
             sprintf(path, (const char*)"battle/cutin/c41_4b00.cpk");
             break;
         }
-        work->mode = BTLESC_CREATE_MOVIE;
+        work->mode = BTLESC_CREATE_CUT_IN;
         break;
-    case BTLESC_CREATE_MOVIE:
+    case BTLESC_CREATE_CUT_IN:
         dimensions.values[0] = 0x29;
         dimensions.values[1] = 4;
         dimensions.values[2] = 0xb;
@@ -2312,8 +2313,9 @@ u32 h_permixefcGetBtlEscEfectFrame(KwlnTask* voiceMovie)
     return ((BtlEscEfectWork*)voiceMovie->workData)->frame;
 }
 
+/* True once the PARENT frame counter is past 0x31 (at least 50, the hold frame); not a live check on the child cut-in, whose hold flag is cleared by release. */
 // FUN_0018F0C0
-u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* voiceMovie)
+u32 h_permixefcHasBtlEscEfectReachedHoldFrame(KwlnTask* voiceMovie)
 {
     return ((BtlEscEfectWork*)voiceMovie->workData)->frame > 0x31;
 }

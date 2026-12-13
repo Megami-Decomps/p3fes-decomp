@@ -81,8 +81,8 @@ typedef struct BpTexSprFrame
 #pragma schedule off
 #pragma opt_rotateloops off
 /* Build a sprite-sheet texture (frames + rasters) from SPR file data.
- * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData)
- * bytes, fills the frames and creates each raster (bpTexCreateTmxRaster). */
+ * From an SPR file image (BpTexSprHeader) allocates a BpTexTexture of 0x14 + frameCount * sizeof(BpTexFrameData) + 4 * rasterCount
+ * bytes (the raster pointer array follows the frames; the raster image storage is not included), fills the frames and creates each raster (bpTexCreateTmxRaster). */
 // FUN_0021C9F0
 struct BpTexTexture* bpTexCreateFromSpr(struct BpTexSprHeader* source)
 {

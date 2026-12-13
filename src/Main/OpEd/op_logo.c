@@ -193,7 +193,7 @@ void opLogoStartRaster(void)
     color[2] = 0xff;
     color[3] = 0xff;
     bpTexSetQuadColor(work->render, color);
-    opFadeStart(0x14);
+    opFadeSetStartStateAndDuration(0x14);
     opFadeStartOut();
     work->phase = OPLOGO_PHASE_FADE_IN;
     work->state = 0;

@@ -94,7 +94,7 @@ void brRewardInit(SflResultWork* work)
 {
     K_ASSERT(gBrReward == NULL, 0x92);
     work->flags = 0;
-    work->nonPersonaCount = 0;
+    work->suitCount = 0;
     work->personaCount = 0;
     work->entryCount = 0;
     gBrReward = work;
@@ -128,7 +128,7 @@ void brRewardStart(void)
     work->expPercent = 100;
     work->rewardEquipmentCount = 0;
     work->script = scrStartScriptFirstPrcd(gSflResultScript);
-    if (work->personaCount + work->nonPersonaCount < 2) {
+    if (work->personaCount + work->suitCount < 2) {
         work->mode = 0;
     } else {
         work->mode = 1;
@@ -308,8 +308,8 @@ void brRewardUpdate(void)
                 mdlEffectDestroy(work->activeEffect);
                 work->flags &= ~0x800;
             }
-            work->nonPersonaCursor++;
-            if (work->nonPersonaCursor == work->nonPersonaCount) {
+            work->suitCursor++;
+            if (work->suitCursor == work->suitCount) {
                 brRewardAdvanceState();
             } else {
                 brRewardApplySuitCard();
@@ -327,8 +327,8 @@ void brRewardUpdate(void)
                 nmMesWindowSetCurrentValue(1, work->statPairs[work->statPairCursor].amount, ITF_MES_VAR_NUMBER);
                 nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM51);
             } else {
-                work->nonPersonaCursor++;
-                if (work->nonPersonaCursor == work->nonPersonaCount) {
+                work->suitCursor++;
+                if (work->suitCursor == work->suitCount) {
                     brRewardAdvanceState();
                 } else {
                     brRewardApplySuitCard();
@@ -346,8 +346,8 @@ void brRewardUpdate(void)
                 break;
             }
             nmMesWindowCloseCurrent(release);
-            work->nonPersonaCursor++;
-            if (work->nonPersonaCursor == work->nonPersonaCount) {
+            work->suitCursor++;
+            if (work->suitCursor == work->suitCount) {
                 brRewardAdvanceState();
             } else {
                 brRewardApplySuitCard();
@@ -386,8 +386,8 @@ void brRewardUpdate(void)
             pscModelSetSpritePosition(&entry->panel, &position);
             sflDataUpdatePanelModel(&entry->panel);
         }
-        for (i = 0; i < work->nonPersonaCount; i++) {
-            u32* indexPtr = &work->nonPersonaIndices[i];
+        for (i = 0; i < work->suitCount; i++) {
+            u32* indexPtr = &work->suitIndices[i];
 
             entry = &work->entries[*indexPtr];
             color.r = 0xff;
@@ -427,8 +427,8 @@ void brRewardDraw(void)
                     u32 *slot = &work->personaIndices[i];
                     pscModelDraw(&sflResultEntry(work, *slot)->panel);
                 }
-                for (i = 0; i < work->nonPersonaCount; i++) {
-                    u32 *slot = &work->nonPersonaIndices[i];
+                for (i = 0; i < work->suitCount; i++) {
+                    u32 *slot = &work->suitIndices[i];
                     pscModelDraw(&sflResultEntry(work, *slot)->panel);
                 }
             }
@@ -465,7 +465,7 @@ void brRewardPrepareEntries(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     work->personaCursor = 0;
-    work->nonPersonaCursor = 0;
+    work->suitCursor = 0;
     work->dismissedCursor = 0;
     work->obtainedCursor = 0;
     work->obtainedCount = 0;
@@ -486,8 +486,8 @@ void brRewardPrepareEntries(void)
             work->obtainedCount = work->personaCount;
         }
     }
-    if (work->nonPersonaCount != 0) {
-        work->flags |= SFL_RESULT_FLAG_HAS_NON_PERSONAS;
+    if (work->suitCount != 0) {
+        work->flags |= SFL_RESULT_FLAG_HAS_SUITS;
     }
     switch (work->mode) {
     case 1:
@@ -524,8 +524,8 @@ void brRewardPrepareEntries(void)
             output.y += 100.0f;
             gcPoseSetPosition(&entry->pose, &output);
         }
-        for (i = 0; i < work->nonPersonaCount; i++) {
-            entry = &work->entries[work->nonPersonaIndices[i]];
+        for (i = 0; i < work->suitCount; i++) {
+            entry = &work->entries[work->suitIndices[i]];
             position[0] = 320.0f + (f32)i * 220.0f;
             position[1] = 184.0f;
             pscModelScreenPosHalfPixel(&entry->panel, position, pscModelPanelScale(&entry->panel, 200.0f), &output);
@@ -589,7 +589,7 @@ void brRewardAdvanceState(void)
             state = 6;
             continue;
         case SFL_REWARD_STATE_OBTAINED_MESSAGE:
-            if ((work->flags & SFL_RESULT_FLAG_HAS_NON_PERSONAS) != 0) {
+            if ((work->flags & SFL_RESULT_FLAG_HAS_SUITS) != 0) {
                 brRewardPlaceSuitEntries();
                 return;
             }
@@ -654,9 +654,9 @@ void brRewardRegisterEntry(const SflResultEntryHeader *header)
         work->personaCount++;
         break;
     case SFL_CARD_SUIT:
-        K_ASSERT(work->nonPersonaCount < 8, 0x35a);
-        work->nonPersonaIndices[work->nonPersonaCount] = work->entryCount;
-        work->nonPersonaCount++;
+        K_ASSERT(work->suitCount < 8, 0x35a);
+        work->suitIndices[work->suitCount] = work->entryCount;
+        work->suitCount++;
         break;
     }
     work->entryCount++;
@@ -691,7 +691,7 @@ void brRewardAnimateCurrentEntry(void)
         }
     }
     idx = work->personaIndices[work->personaCursor];
-    nmMesWindowSetCurrentString(0, datPersonaGetRow(work->entries[idx].header.data.personaCard.id));
+    nmMesWindowSetCurrentString(0, datPersonaGetName(work->entries[idx].header.data.personaCard.id));
     nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARDPERSONA);
     if (work->personaCursor == work->personaCount - 1) {
         work->flags |= SFL_RESULT_FLAG_LAST_ENTRY_REACHED;
@@ -707,7 +707,7 @@ void brRewardShowDismissedPersonaMessage(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->dismissedIds[work->dismissedCursor]));
+    nmMesWindowSetCurrentString(1, datPersonaGetName(work->dismissedIds[work->dismissedCursor]));
     nmMesWindowRequestCurrentMessage(SFL_MSG_RMPERSONA);
     work->state = 5;
 }
@@ -822,7 +822,7 @@ void brRewardShowObtainedPersonaMessage(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     nmMesWindowSetCurrentString(0, datPersonaGetFullName(PC_HERO));
-    nmMesWindowSetCurrentString(1, datPersonaGetRow(work->obtainedIds[work->obtainedCursor]));
+    nmMesWindowSetCurrentString(1, datPersonaGetName(work->obtainedIds[work->obtainedCursor]));
     nmMesWindowRequestCurrentMessage(SFL_MSG_GETPERSONA);
     work->state = 6;
 }
@@ -879,7 +879,7 @@ void brRewardApplySuitCard(void)
     K_ASSERT(gBrReward != NULL, 0x8c);
     work = gBrReward;
     changedLevel = 0;
-    card = &work->entries[work->nonPersonaIndices[work->nonPersonaCursor]].header.data.suitCard;
+    card = &work->entries[work->suitIndices[work->suitCursor]].header.data.suitCard;
     selectedKind = 0;
     /* Select an award from the table for this card rank. */
     switch (card->suit) {
@@ -1475,32 +1475,32 @@ void brRewardApplySuitCard(void)
         nmMesWindowRequestCurrentMessage(SFL_MSG_GETCARD_ARCANA_GET_MONEY);
         break;
     case SFL_REWARD_STRENGTH:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM0);
         break;
     case SFL_REWARD_AGILITY:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM3);
         break;
     case SFL_REWARD_ENDURANCE:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM1);
         break;
     case SFL_REWARD_MAGIC:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM2);
         break;
     case SFL_REWARD_LUCK:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowSetCurrentValue(1, amount, ITF_MES_VAR_NUMBER);
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM4);
         break;
     case SFL_REWARD_RANDOM_STATS:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowRequestCurrentMessage(SFL_MSG_UPPARAM50);
         break;
     case SFL_REWARD_ACADEMICS:
@@ -1558,7 +1558,7 @@ void brRewardApplySuitCard(void)
         nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBATALL);
         break;
     case SFL_REWARD_CUREBREAK_MESSAGE:
-        nmMesWindowSetCurrentString(0, datPersonaGetRow(persona->id));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(persona->id));
         nmMesWindowRequestCurrentMessage(SFL_MSG_CUREBREAK);
         break;
     case SFL_REWARD_HERO_NORMAL:
@@ -1586,13 +1586,13 @@ void brRewardApplySuitCard(void)
         nmMesWindowRequestCurrentMessage(SFL_MSG_NOEFFECT);
         break;
     }
-    if (work->nonPersonaCursor != 0) {
-        for (i = 0; i < work->nonPersonaCount; i++) {
-            SflResultEntry* entry = &work->entries[work->nonPersonaIndices[i]];
+    if (work->suitCursor != 0) {
+        for (i = 0; i < work->suitCount; i++) {
+            SflResultEntry* entry = &work->entries[work->suitIndices[i]];
             f32 position[2];
             RwV3d output;
             f32 scale;
-            position[0] = 320.0f + (f32)(i - work->nonPersonaCursor) * 220.0f;
+            position[0] = 320.0f + (f32)(i - work->suitCursor) * 220.0f;
             position[1] = 184.0f;
             scale = pscModelPanelScale(&entry->panel, 200.0f);
             pscModelScreenPosHalfPixel(&entry->panel, position, scale, &output);
@@ -1600,7 +1600,7 @@ void brRewardApplySuitCard(void)
             gcPoseStartEaseOutTranslation(&entry->pose, &output, 0x14);
         }
     }
-    if (work->nonPersonaCursor == work->nonPersonaCount - 1)
+    if (work->suitCursor == work->suitCount - 1)
         work->flags |= SFL_RESULT_FLAG_LAST_ENTRY_REACHED;
     if (work->flags & SFL_RESULT_FLAG_CUP_EFFECT)
         brRewardDrawCupCardEffect();
@@ -1765,7 +1765,7 @@ void sflResultClearRewardCounts(void)
     K_ASSERT(sSflResult != NULL, 0x8c);
     result = sSflResult;
     result->personaCount = 0;
-    result->nonPersonaCount = 0;
+    result->suitCount = 0;
 }
 
 /* Retail reconstruction spans 0x001f6630-0x001f6a5c: reward reset, card setup, and two indexed animation passes. */
@@ -1920,11 +1920,11 @@ void brRewardPlaceSuitEntries(void)
 
     K_ASSERT(sSflResult != NULL, 0x8c);
     work = (SflResultWork*)sSflResult;
-    work->nonPersonaCursor = 0;
+    work->suitCursor = 0;
     switch (work->mode) {
     case 1:
-        for (i = 0; i < work->nonPersonaCount; i++) {
-            u32* indexPtr = &work->nonPersonaIndices[i];
+        for (i = 0; i < work->suitCount; i++) {
+            u32* indexPtr = &work->suitIndices[i];
 
             entry = &work->entries[*indexPtr];
             scale.x = 10.0f;
@@ -1968,7 +1968,7 @@ void brRewardDrawCupCardEffect(void)
     SflResultEntry* entry;
     K_ASSERT(sSflResult != NULL, 0x8c);
     work = (SflResultWork*)sSflResult;
-    index = work->nonPersonaIndices[work->nonPersonaCursor];
+    index = work->suitIndices[work->suitCursor];
     entry = &work->entries[index];
     position = entry->panel.position;
     position.x = 0.0f;

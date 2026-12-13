@@ -260,7 +260,7 @@ static const SflCardRange sSflCardRangesAnswer[8] = // 0068d910
     { 0, 0, 0 },
     { 0, 0, 0 },
 };
-static const SflRewardRow sSflRewardRows[50] = // 0068d930
+static const SflShuffleProfile sSflShuffleProfiles[50] = // 0068d930
 {
     { 2, 3, { { 1, 100 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 60 }, { 1, 40 }, { 0, 0 } } },
     { 2, 3, { { 1, 100 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, { { 0, 60 }, { 1, 40 }, { 0, 0 } } },
@@ -313,7 +313,7 @@ static const SflRewardRow sSflRewardRows[50] = // 0068d930
     { 0 },
     { 0 },
 };
-static const SflBlankRanges sSflBlankRangesAnswer[32] = // 0068de20
+static const SflSuitRankRanges sSflSuitRankRangesAnswer[32] = // 0068de20
 {
     { { { 1, 1 }, { 1, 1 }, { 1, 1 }, { 1, 1 } } },
     { { { 1, 1 }, { 1, 1 }, { 1, 1 }, { 1, 1 } } },
@@ -437,7 +437,7 @@ static const SflShuffleSpeed sSflShuffleSpeeds[37] = // 0068e020
     { 99, 0, 0 },
     { 0, 0, 0 },
 };
-static const SflBlankRanges sSflBlankRangesJourney[32] = // 0068dd20
+static const SflSuitRankRanges sSflSuitRankRangesJourney[32] = // 0068dd20
 {
     { { { 1, 1 }, { 1, 1 }, { 1, 1 }, { 1, 1 } } },
     { { { 1, 1 }, { 1, 1 }, { 1, 1 }, { 1, 1 } } },
@@ -513,15 +513,15 @@ const SflCardRange* sflDataGetCardRanges(void)
 }
 
 // FUN_00209e10
-const SflRewardRow* sflDataGetRewardRows(void)
+const SflShuffleProfile* sflDataGetRewardRows(void)
 {
-    return sSflRewardRows;
+    return sSflShuffleProfiles;
 }
 
 // FUN_00209e20
-const SflBlankRanges* sflDataGetSuitRankRanges(void)
+const SflSuitRankRanges* sflDataGetSuitRankRanges(void)
 {
-    return datGetScenarioMode() ? sSflBlankRangesAnswer : sSflBlankRangesJourney;
+    return datGetScenarioMode() ? sSflSuitRankRangesAnswer : sSflSuitRankRangesJourney;
 }
 
 // FUN_00209e60

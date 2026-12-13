@@ -32,7 +32,7 @@ typedef enum
     BTLCAMERA_STATE_SKILLRECITE_P,
     BTLCAMERA_STATE_SKILLRECITE_E,
     BTLCAMERA_STATE_MOVETARGET,
-    BTLCAMERA_STATE_MOVETARET_A,
+    BTLCAMERA_STATE_MOVETARGET_A,
     BTLCAMERA_STATE_MOVEHOME,
     BTLCAMERA_STATE_SKILLEXEC_PC,
     BTLCAMERA_STATE_SKILLEXEC_EC,
@@ -67,7 +67,7 @@ typedef struct BtlCameraKeyFrame
 /* BtlCameraCurve.flags */
 typedef enum
 {
-    BTLCAMERA_CURVE_FLAG_NO_KEYS = 0x1 /* keys are not forwarded to the spline */
+    BTLCAMERA_CURVE_FLAG_BYPASS_SPLINE = 0x1 /* four poses are queued with this flag: the keys are not submitted to the external spline (the ring writes still happen) and the Bezier is chosen for four keys only; two- and three-key linear behaviour and rotation sampling are separate */
 } BtlCameraCurveFlag;
 
 /* Camera key ring: the first 0x9c bytes of BtlCamera. Up to four keys are queued; head is the
@@ -81,12 +81,12 @@ typedef struct BtlCameraCurve
     u16 count;                  // 0x76. Keys in the ring
     u16 tail;                   // 0x78. Ring index the next key is written to
     u8 pad_007a[2];               // 0x7a
-    f32 time;                   // 0x7c. Position between the first two keys
+    f32 time;                   // 0x7c. Parametrizes the active curve: the cubic weights use all four controls and the travel consumes three intervals, not just the first pair (interior Bezier controls need not lie on the curve)
     f32 progress;               // 0x80
-    f32 speed;                  // 0x84. Time divisor for fixed and eased travel.
+    f32 timeDivisor;                  // 0x84. Reciprocal-step divisor: the duration setters store it (scaled by 60 or 30) and the eased/fixed travel steps use its reciprocal. Distinct from the spring path's span (btlTarget)
     u8 pad_0088[0xc];             // 0x88
     f32 easeT;                  // 0x94. Easing progress.
-    void* spline;               // 0x98. Position spline fed with every key
+    void* spline;               // 0x98. Position spline fed with the keys unless BTLCAMERA_CURVE_FLAG_BYPASS_SPLINE is set
 } BtlCameraCurve;
 
 typedef char BtlCameraCurveSizeCheck[(sizeof(BtlCameraCurve) == 0x9c) ? 1 : -1];
@@ -183,8 +183,8 @@ typedef struct BtlCamera
     s32 updateCounter;              // 0xd8
     s32 framesUntilUpdate;          // 0xdc
     BtlAction* action;              // 0xe0
-    u16 stateHistory[3];            // 0xe4. Previous camera states, newest first
-    u16 sameStateCount;             // 0xea. Consecutive requests for the same state
+    u16 stateHistory[3];            // 0xe4. Slot 0 holds the previous camera state; the loop that would rotate the other two is dead, so this is not a rolling three-state history
+    u16 sameStateCount;             // 0xea. Accepted repeat entries of the same state since the last change (a repeat counts only if reenter permits it), not requests
     B64CameraWork seqWork;         // 0xec. Camera script player
     union /* tagged: state */
     {

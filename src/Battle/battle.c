@@ -49,7 +49,7 @@ static u64 sUID = 1;                             // 007cc510
 static u16 sCurrCharResId = BTL_CHAR_RESID_BASE; // 007cc518
 
 BtlEncountTable* gEncountTbl; // 007ce4a8
-static u32 sIsDead;           // 007ce3f0
+static u32 sTartarusHeroDeathHandled;           // 007ce3f0
 Battle* gBtl;                 // 007ce3ec. NULL when not in a battle
 
 u32 btlDestroy();
@@ -94,7 +94,7 @@ extern BtlFatigueRange* gBtlFatigueRanges;
 extern u32 btlLoadResourceDesc(const BtlResDesc* descriptor, u32 synchronous);
 extern void btlInitAnswerPlayerRecord(void);
 extern void* btlUpdateTableReloadTask(KwlnTask* task);
-extern void btlCameraRestoreSeqTable(void);
+extern void btlCameraRestoreShinjiroMetisAttackDownScript(void);
 extern void btlEffectLoadShadowFormations(void);
 extern void btlVoiceLoadAfs(void);
 extern void datPersonaNoOp(void);
@@ -263,7 +263,7 @@ void btlCreate()
      * BGM) act only while it is set. */
     gBtl->flags |= (BTL_FLAG_UNK04 | BTL_FLAG_UNK08 | BTL_FLAG_APPLY_HP_SP | BTL_FLAG_APPLY_STATUS |
         BTL_FLAG_UNK40 | BTL_FLAG_OPENING_ORDER | BTL_FLAG_ACTION_NAME_BANNERS | BTL_FLAG_SHOW_RESULT |
-        BTL_FLAG_MULTIENEMY | BTL_FLAG_REVIVAL_OFFER | BTL_FLAG_COMBO_ATTACKS);
+        BTL_FLAG_IDLE_PARTY_MOVEMENT_ENABLED | BTL_FLAG_REVIVAL_OFFER | BTL_FLAG_COMBO_ATTACKS);
 }
 
 #pragma push
@@ -289,7 +289,7 @@ u32 btlDestroy()
     btlReleaseSoundBank();
     btlEffectDestroyNoop();
     btlBossReleasePak();
-    btlPacketDestroyAll();
+    btlPacketDestroyQueueHeads();
     itfMesMngDestroyHandle(gBtl->mesHandleIdx);
     datSetFlag(FLG_HIDE_DATE_HUD, false);
 
@@ -556,15 +556,15 @@ u32 btlScrCmd_CHK_HERO_DIED_TARTAROS()
     {
         if (gBtl != NULL)
         {
-            sIsDead = false;
+            sTartarusHeroDeathHandled = false;
             return false;
         }
 
-        if (!sIsDead)
+        if (!sTartarusHeroDeathHandled)
         {
             if (datCalcIsDead(datGetUnit(PC_HERO), 0))
             {
-                datSetFlag(FLG_HERO_DIED, true);
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, true);
 
                 Y_TimeLimit_Stop();
 
@@ -572,7 +572,7 @@ u32 btlScrCmd_CHK_HERO_DIED_TARTAROS()
                 scrCreateTaskFromScriptMemory(KWLN_PRIO_GAME_ROOT_BASE, gFldScrMemory, scrSize, FLDSCR_DIED_IN_TARTAROS);
                 K_Misc_CreateScrShutdownTask(scrGetCurrent()->task);
 
-                sIsDead = true;
+                sTartarusHeroDeathHandled = true;
             }
             else
             {
@@ -643,7 +643,7 @@ void btlRollPartyFatigue(void)
             f32 fatigue;
 
             levelFloat = (f32)(u32)datGetLevel((s16)i);
-            fatigue = gBtlCameraFovDefault * levelFloat + 0.5f * levelFloat;
+            fatigue = gFloat1p2 * levelFloat + 0.5f * levelFloat;
             temp = (u16)fatigue;
             value = temp;
         }
@@ -850,7 +850,7 @@ void btlInitAnswerPlayerRecord(void)
 
         memcpy(&gBtlPartyActorRecords[9], &gBtlPartyActorRecords[0], sizeof(BtlPartyActorRecord));
         memcpy(gBtlPartyAttackTimings[7], gBtlWeaponAttackTimings[5], sizeof(*gBtlPartyAttackTimings));
-        btlCameraRestoreSeqTable();
+        btlCameraRestoreShinjiroMetisAttackDownScript();
 
         for (i = 0; i < 0x17; i++)
         {

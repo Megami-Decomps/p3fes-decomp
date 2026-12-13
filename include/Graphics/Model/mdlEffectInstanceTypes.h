@@ -39,11 +39,11 @@ typedef struct BlurFilterNode {
     } configuration; /* +0x24 */
     u8 * reference; /* +0x28 */
     s32 nodeNext; /* +0x2C */
-    s32 nodePrevious; /* +0x30 */
+    s32 configColorPrefix; /* +0x30 */
     u8 pad34[0x10];
-    s16 tag; /* +0x44 */
+    s16 configColorHalf14; /* +0x44 */
     u8 pad46[0x2];
-    u8 * owner; /* +0x48 */
+    u8 * configColorWord18; /* +0x48 */
     u8 pad4C[0x14];
 } BlurFilterNode;
 
@@ -66,7 +66,8 @@ typedef struct BlurFilterParamsA1 {
     f32 bottom; /* +0x24 */
 } BlurFilterParamsA1;
 
-/* A2: rectangle anchored at the projected effect position (effBlurFilterUpdateRectFromScale, drawn by DrawRefPass). */
+/* A2: rectangle anchored at the projected effect position and scaled by the projected radius (effBlurFilterUpdateRectFromScale, drawn by DrawRefPass); with the
+ * configuration's screenSpace flag set it is the fixed centre (320, 224) plus / minus the extent instead. */
 typedef struct BlurFilterParamsA2 {
     u32 unused0000; /* +0x00: part of the file record's copy, zero in every disc record */
     PackedRgba color; /* +0x04 */
@@ -98,7 +99,7 @@ typedef struct BlurFilterParamsA3 {
     s32 size; /* +0x28 */
 } BlurFilterParamsA3;
 
-/* A4: ring of quads, the slot table of effBlurFilterAllocSlotsSmall / StepSlotsC / AdvanceSlots (stale disc words: see A3). */
+/* A4: ring of quads, the slot table of effBlurFilterAllocRingSlots / StepSlotsC / AdvanceSlots (stale disc words: see A3). */
 typedef struct BlurFilterParamsA4 {
     u32 slotCount; /* +0x00 */
     f32 progressStep; /* +0x04 */
@@ -155,7 +156,8 @@ typedef struct BlurFilterParamsB1 {
     f32 bottom; /* +0x14 */
 } BlurFilterParamsB1;
 
-/* B2: rectangle anchored at the projected effect position (effBlurFilterUpdateRectFromScaleAux, drawn by DrawPassB). */
+/* B2: rectangle anchored at the projected effect position and scaled by the projected radius (effBlurFilterUpdateRectFromScaleAux, drawn by DrawPassB); with the
+ * configuration's screenSpace flag set it is the fixed centre (320, 224) plus / minus the extent instead. */
 typedef struct BlurFilterParamsB2 {
     u32 unused0000; /* +0x00: part of the file record's copy, zero in every disc record */
     f32 unused0004; /* +0x04: the centre x effBlurFilterUpdateRectFromScaleAux writes; no builder reads it */
@@ -169,16 +171,16 @@ typedef struct BlurFilterParamsB2 {
 } BlurFilterParamsB2;
 
 /* The configuration is the effect's parameter block: colour and opacity keys, three scalar tracks, the
- * duration and screen-space flag, then the 0xC0-byte live parameter block the callbacks refresh (the kind's view). */
+ * duration and screen-space flag (a 0xC0-byte prefix), then the live parameter block the callbacks refresh (the kind's view, whose size varies by kind). */
 typedef struct BlurFilterConfiguration {
     EffectTintKeys tint; /* +0x00 */
     EffectScalarTrack intensity; /* +0x34 */
-    EffectScalarTrack spread; /* +0x60 */
+    EffectScalarTrack angleTrack; /* +0x60 */
     EffectScalarTrack extent; /* +0x8C */
     s32 duration; /* +0xB8 */
     u8 screenSpace; /* +0xBC */
     u8 padBD[0x3];
-    union { /* union of the per-kind parameter views: kind table row -> view (gEffBlurFilterKindsA rows 1..5,7 = A1,A2,A3,A4,A5,A7; gEffBlurFilterKindsB rows 1,2 = B1,B2); the kind table size column is 0xC0 + the view size */
+    union { /* union of the per-kind parameter views: kind table row -> view (gEffBlurFilterKindsA rows 1..5,7 = A1,A2,A3,A4,A5,A7; gEffBlurFilterKindsB rows 1,2 = B1,B2); the kind table's size column is the total payload size, 0xC0 + the view size (A rows 1 / 2 / 7: 0xe8 / 0xec / 0x134, B rows 1 / 2: 0xd8 / 0xe4), so 0xC0 is the prefix length, not a fixed tail size */
         BlurFilterParamsA1 a1;
         BlurFilterParamsA2 a2;
         BlurFilterParamsA3 a3;
@@ -235,14 +237,14 @@ typedef struct DistortParticleSourceList {
     u8 pad00[0x8];
     s32 count; /* +0x08 */
     s32 flags; /* +0x0C */
-    s32 active; /* +0x10 */
+    s32 ticks; /* +0x10 */
     u8 pad14[0x4];
     u8 * records; /* +0x18 */
 } DistortParticleSourceList;
 
 typedef struct DistortParticleSourceRecord {
     u8 pad00[0x10];
-    s32 state; /* +0x10 */
+    s32 age; /* +0x10 */
     s32 color; /* +0x14 */
     f32 scale; /* +0x18 */
     f32 angle; /* +0x1C */
@@ -263,7 +265,7 @@ typedef struct EffHlpData
 
 typedef struct EffHlpWork
 {
-    u8 zero[0x20];   // 0x00
+    u8 positionAndRotation[0x20];   // 0x00
     f32 scale;       // 0x20
     s32 packedColor;     // 0x24
     u32 count;       // 0x28
@@ -375,7 +377,7 @@ typedef struct MdlEffectCommand {
     f32 orientation[4];
     f32 scale;
     u32 pad_0024;
-    u32 counter;
+    u32 counter; /* +0x28: the common elapsed-frame counter (the rumble step reads it; not a dedicated fade or UI payload) */
     u32 pad_002c;
     u8 *object;
     u32 pad_0034;
@@ -386,8 +388,8 @@ typedef struct MdlEffectDelayParameters { u8 pad0[0x38]; u32 entryCount; } MdlEf
 
 typedef struct MdlEffectDelayedEntry { u32 pad_0000; s32 age; u8 pad8[8]; } MdlEffectDelayedEntry;
 
-/* One lens-flare element: 13 per variant, each a textured quad at a fraction of the way from the anchor to the
- * screen centre. */
+/* One lens-flare element: 13 per variant, each placed at centre + (anchor - centre) * positionFactor (a signed multiplier from the screen
+ * centre, e.g. 0.95, -0.8, -1; not a bounded anchor-to-centre fraction); the draw emits four quads per element (stride 16). */
 typedef struct MdlEffectFlareEntry {
     f32 positionFactor; /* +0x00 */
     f32 sizeFactor; /* +0x04 */
@@ -430,14 +432,14 @@ typedef struct MdlEffectLineNovaInstance { u8 position[0x10]; s32 packedColor; s
  * The concrete effect subtype is not established by this callback alone. */
 typedef struct MdlEffectMaterialOwner { u8 pad0[0x3C]; u8 **geometry; } MdlEffectMaterialOwner;
 
-/* Intrusive node fields and the lookup key used by mdlEffectFindNodeById. */
+/* Intrusive node fields and the lookup key used by mdlEffectFindNodeByPrimitive. */
 typedef struct MdlEffectNode {
     MdlEffectState state;
     s32 startFrame;
     s32 flags;
     u8 attributes[4];
     u8 *children;
-    u8 *primitive; /* the node's primitive; mdlEffectFindNodeById compares its address with the id */
+    u8 *primitive; /* the node's primitive; mdlEffectFindNodeByPrimitive compares its address with the id */
     s32 sourceIndex;
     s32 sourceFlags;
     char name[0x10];
@@ -492,11 +494,11 @@ typedef struct MdlEffectSource {
     u16 helperFormat; /* +0x0C. 0 includes a helper-data header before the model. */
     u8 pad0E[2];
     u8 *parameters;
-    s32 count;
+    s32 parameterBytes;
     u8 *allocation;
     u32 pad_001c;
     u8 *secondaryParameters;
-    s32 secondaryCount;
+    s32 secondaryBytes;
     u8 *secondaryAllocation;
 } MdlEffectSource;
 

@@ -53,7 +53,7 @@ typedef struct BtlFormationWork {
   u32 list;
   u32 argument5;
   u8 padding0c[4];
-  s32 sentinel;
+  s32 packedColor;
   u8 random;
   u8 padding15[3];
   u32 argument3;
@@ -519,7 +519,7 @@ u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId)
 }
 
 // FUN_002C3120
-u32 btlAICommandNomalCheckNoGate(BtlAction* action, u32 skillId)
+u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 skillId)
 {
     return btlAICommandNomalCheck(action, skillId, 0);
 }
@@ -676,7 +676,7 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
     loopFlags = options;
     requireFlag = loopFlags & BTLAI_SELECT_REQUIRE_DOWN;
     requireActive = loopFlags & BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS;
-    requireOrder = loopFlags & BTLAI_SELECT_REQUIRE_ATTACK_SKILL;
+    requireOrder = loopFlags & BTLAI_SELECT_REQUIRE_ATTACK_AGAINST_CANDIDATE;
     while (index < action->selection.count) {
         BtlAction **entry = &action->selection.entries[index];
 
@@ -1079,7 +1079,7 @@ u32 btlAICommandPickAppoint(BtlAction* action,u32 selector)
   if (btlTargetSelectionSelectByUid(&action->selection) == 0) {
     return btlAICommandPickAi(action, selector);
   }
-  action->target.targetedActions[0] = btlFormationCurrentEntry(&action->selection);
+  action->target.targetedActions[0] = btlTargetSelectionCurrentAction(&action->selection);
   action->target.targetedCount = 1;
   return 1;
 }

@@ -43,7 +43,7 @@ typedef enum
     HSND_BGM_TANAKA_AMAZING_COMM,            // 55.ADX
     HSND_BGM_PAULOWNIA_MALL,                 // 56.ADX
     HSND_BGM_AFTER_BATTLE = 60,              // 60.ADX
-    HSND_BGM_UNK_34,                         // 61.ADX (unused)
+    HSND_BGM_ADX_61,                         // 61.ADX (unused)
     HSND_BGM_PATH_WAS_CLOSED,                // 62.ADX (game over)
     HSND_BGM_TARTARUS_ARQA = 70,             // 70.ADX (tartarus 2nd block)
     HSND_BGM_VOICE_SOMEONE_CALLS,            // 71.ADX (tartarus 1st floor)
@@ -57,17 +57,17 @@ typedef enum
     HSND_BGM_MISTIC,                         // 79.ADX
     HSND_BGM_MEMORIES_OF_CITY,               // 80.ADX (city during january)
     HSND_BGM_TARTARUS_YABBASHAH,             // 81.ADX (tartarus 3rd block)
-    HSND_BGM_UNK_48,                         // 82.ADX
-    HSND_BGM_UNK_49,                         // 83.ADX
-    HSND_BGM_UNK_50,                         // 84.ADX
+    HSND_BGM_ADX_82,                         // 82.ADX
+    HSND_BGM_ADX_83,                         // 83.ADX
+    HSND_BGM_ADX_84,                         // 84.ADX
     HSND_BGM_TRANQUILITY,                    // 85.ADX
     HSND_BGM_SOCIAL_LINK_UP,                 // 86.ADX
     HSND_BGM_ADVENTURED_ACT,                 // 87.ADX
     HSND_BGM_MEMORIES_OF_SCHOOL_2,           // 88.ADX (march 5th)
     HSND_BGM_DURING_THE_TEST,                // 89.ADX (exam)
-    HSND_BGM_UNK_56,                         // 90.ADX
+    HSND_BGM_ADX_90,                         // 90.ADX
     HSND_BGM_AFTERNOON_BREAK,                // 91.ADX
-    HSND_BGM_UNK_58,                         // 92.ADX
+    HSND_BGM_ADX_92,                         // 92.ADX
     HSND_BGM_VELVET_ROOM_FINAL,              // 93.ADX
     HSND_BGM_ABYSS_MALEBOLGE = 94,           // 94.ADX (the Answer's Abyss floors 2..20: K_FldFrame_StartFieldBgm's floor bands are the retail floor names of gFldAbyssFloorNames)
     HSND_BGM_ABYSS_COCYTUS,                  // 95.ADX (floors 21..40)
@@ -87,7 +87,7 @@ typedef enum
 typedef enum HsndChannelState
 {
     HSND_CHANNEL_INACTIVE,
-    HSND_CHANNEL_STARTING,
+    HSND_CHANNEL_NO_UPDATE_ACTION, /* 1: no state-switch action pending for the update (stored after a stop or start, and before a no-start return); not steady playback */
     HSND_CHANNEL_STOP_ON_UPDATE,
     HSND_CHANNEL_START_ON_UPDATE,
 } HsndChannelState;
@@ -95,9 +95,9 @@ typedef enum HsndChannelState
 typedef enum HsndStartMode
 {
     HSND_START_FILE,
-    HSND_START_SE,
-    HSND_START_SE_WITH_PARAM,
-    HSND_START_STREAM,
+    HSND_START_FILE_ALT,           /* 1: routed by file name like HSND_START_FILE (h_cdvd file path) */
+    HSND_START_MEM_VOICE_COUNT_1,  /* 2: memory start with one configured voice (channels >= 2) */
+    HSND_START_MEM_INDEX,          /* 3: memory start selected by index */
     HSND_START_MEM_VOICE_COUNT_2,
     HSND_START_AFS_TRACK,
     HSND_START_NAMED_STREAM,
@@ -111,9 +111,9 @@ typedef struct HsndBackendControl
 {
     u32 flags;               /* 0x00 */
     u32 voiceCount;          /* 0x04 */
-    u32 timeout;             /* 0x08 */
+    u32 bufferSizingRate;             /* 0x08. Rate used to size the stream buffers (48000 or 24000 in the callers), not a measured media sample rate */
     u32 padC;                /* 0x0C */
-    u32 pending;             /* 0x10 */
+    u32 fileBufferMultiplier;              /* 0x10. Buffer-size multiplier: 1 for file / AFS streams, 0 for memory; not a pending transaction */
     u8 class;                /* 0x14 */
     u8 pad15[3];
     u32 data18;              /* 0x18 */
@@ -170,7 +170,7 @@ typedef struct HsndStreamTaskWork
     s32 namePart0;           /* 0x0C */
     s32 namePart1;           /* 0x10 */
     u32 frameCount;          /* 0x14 */
-    u32 completedFrames;     /* 0x18 */
+    u32 loadWaitTicks;     /* 0x18. WAIT ticks of the current load attempt (reset per attempt, incremented before each status poll and printed as the AFS TIME); not decoded frames */
     void* partitionInfo;     /* 0x1C */
     HCdvd* cdvd;             /* 0x20 */
 } HsndStreamTaskWork;

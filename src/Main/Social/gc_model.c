@@ -1021,9 +1021,11 @@ void pscModelMarkPersonaSpriteRangeCard(PscModel* work)
     work->u.m01.cardMajorIdOrFlags |= 2;
     work->flags |= PSC_MODEL_ROTATING_OVERLAY;
 }
-/* W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */
+/* Stores one multiplier of the black b2 vertex alpha of the suit overlay (the vertices of the suit image; the misc quad is drawn separately); the
+ * geometry scale is a separate setting. Nothing here redraws: the value takes effect at the next draw.
+ * W389 measured opt_lifetimes on: nd632/1492B -> nd627/1492B (window 1504B). */
 // FUN_0020d770
-void pscModelSetSuitSpriteScale(PscModel* work, f32 value)
+void pscModelSetSuitOverlayAlphaScale(PscModel* work, f32 value)
 {
     K_ASSERT(work->mode == 1, 0x686);
     work->u.m01.b3[0].dir.x = value;

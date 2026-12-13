@@ -97,7 +97,7 @@ s32 Y_Misc_SeqCheckMap(void);
 void Y_Misc_SetSmapDrawFixedPosition(KwlnTask *task, u8 value);
 
 /* FUSION_GLOBALS */
-extern KwlnTask *gSmapTask;
+extern KwlnTask *gStratumPartsTask;
 YStratumCfg* gYStratumCfg;
 u32 gFldObjects;
 /* Prototypes for the callees of the script bindings and the combine-effect player. */
@@ -172,8 +172,8 @@ void Y_Misc_SetFollowerMode(char slot, u8 value);
 void Y_StParts_UpdateIconVertices(KwlnTask *task, float angle);
 void Y_TimeLimit_DrawClock(void);
 void Y_TimeLimit_UpdateCountdown(void);
-void yTimeLimitDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
-void yTimeLimitReset(void);
+void yTimeNameDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
+void yTimeNameReset(void);
 char Y_Misc_CountMemberBadStatuses(char slot);
 void* Y_Misc_UpdateTreasureFreeProcTask(KwlnTask* task);
 u32 Y_TimeLimit_CreateMNameEntryTask(void);
@@ -183,8 +183,8 @@ void Y_Misc_SetFollowerMode(char slot, u8 value);
 void Y_StParts_UpdateIconVertices(KwlnTask *task, float angle);
 void Y_TimeLimit_DrawClock(void);
 void Y_TimeLimit_UpdateCountdown(void);
-void yTimeLimitDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
-void yTimeLimitReset(void);
+void yTimeNameDrawScaledSprite(u32 frame,float x,float y,float scaleX,float scaleY,u8 alpha,int centered);
+void yTimeNameReset(void);
 #pragma push
 #pragma opt_loop_invariants on
 /* measured opt_loop_invariants: off nd11/obj308, on nd10/obj308; retained */
@@ -284,7 +284,7 @@ typedef u8 bool;
 
 /* W212: first divergence is offset 216 after an exact prefix; the residual begins with
  * retail retaining the divided float in $f2 while this build puts it in $f0.  The
- * yTimeLimitDrawScaledSprite template shares calls but not this straight-line float lifetime shape. */
+ * yTimeNameDrawScaledSprite template shares calls but not this straight-line float lifetime shape. */
 #pragma push
 /* W373 singles base 345/684; loop 345/684; common 496/744; life 345/684; propagation 441/656; strength 345/684; dead 324/680. */
 #pragma opt_dead_assignments off
@@ -810,7 +810,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     case Y_STRATUM_WAIT_FADE:
     {
             Y_StParts_DrawWaveBackground(work, work->textureC[0]);
-            if (work->reuseCfg != 0 || H_Fade_IsFadeOutDone() != 0)
+            if (work->reuseCfg != 0 || H_Fade_IsIdleOrHolding() != 0)
             {
                 if (work->reuseCfg == 0)
                 {
@@ -1060,8 +1060,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                             sprite->alphaCutoff = 0;
                             sprite->x = trailV.x - 17.0f;
                             sprite->y = (f32)(0x162 - (6 - work->blockCount) * 0x20 - i * 0x40);
-                            campD8SetSprite(sprite, 1);
-                            campD8SubmitSprite(sprite);
+                            campD8DrawSpriteNode(sprite, 1);
+                            campD8FreeSpriteNode(sprite);
                             if (work->trio[j].a < 0xf) {
                                 work->trio[j].a++;
                                 done = 1;
@@ -1172,8 +1172,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                             sprite->alphaCutoff = 0;
                             sprite->x = trailV.x - 17.0f;
                             sprite->y = (f32)(0x163 - (6 - work->blockCount) * 0x20 - k * 0x40);
-                            campD8SetSprite(sprite, 1);
-                            campD8SubmitSprite(sprite);
+                            campD8DrawSpriteNode(sprite, 1);
+                            campD8FreeSpriteNode(sprite);
                             if (work->trio[j].a < 0xf) {
                                 work->trio[j].a++;
                                 done = 1;
@@ -1354,8 +1354,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         sprite->x = point.x;
         sprite->y = point.y;
         sprite->depth = 3.0f;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         if (gYStratumCfg->leftBarDelay < 1) {
             MaestroRenderNode* sprite;
             cell = &sMapSpriteCells[1];
@@ -1370,16 +1370,16 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             sprite->x = point.x;
             sprite->y = point.y;
             sprite->depth = 3.0f;
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
             cell = &sMapSpriteCells[2];
             sprite = campD8MakeSprite(NULL, work->spriteSet, cell->frame);
             sprite->alphaCutoff = 0;
             sprite->x = (f32)cell->x;
             sprite->y = point.y;
             sprite->depth = 3.0f;
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
         } else {
             gYStratumCfg->leftBarDelay--;
             done = 1;
@@ -1398,8 +1398,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             sprite->x = point.x;
             sprite->y = point.y;
             sprite->depth = 3.0f;
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
         } else {
             gYStratumCfg->rightBarDelay--;
             done = 1;
@@ -1451,8 +1451,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 sprite->alphaCutoff = work->counter[cell->frame].c;
                 sprite->x = (f32)cell->x;
                 sprite->y = (f32)cell->y;
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
                 if (work->counter[cell->frame].b < 5) {
                     work->counter[cell->frame].b++;
                     done = 1;
@@ -1465,8 +1465,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 sprite->alphaCutoff = work->counter[cell->frame].c;
                 sprite->x = (f32)cell->x;
                 sprite->y = (f32)cell->y;
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
                 if (work->counter[cell->frame].b < 5) {
                     work->counter[cell->frame].b++;
                     done = 1;
@@ -1479,8 +1479,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 sprite->alphaCutoff = work->counter[cell->frame].c;
                 sprite->x = (f32)cell->x;
                 sprite->y = (f32)0x101;
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
                 if (work->counter[cell->frame].b < 5) {
                     work->counter[cell->frame].b++;
                     done = 1;
@@ -1521,8 +1521,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 } else {
                     sprite->alphaCutoff = 0xff;
                 }
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
             for (i = 0; i < work->visibleSlotCount; i++) {
                 if (work->pair[i].b >= 0xa) {
@@ -1534,8 +1534,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                         sprite->alphaCutoff = 0;
                         sprite->x = (f32)cell->x;
                         sprite->y = (f32)(cell->y + j * 8 - (6 - work->blockCount) * 0x20 - i * 0x40);
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                     }
                 }
             }
@@ -1548,8 +1548,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 sprite->alphaCutoff = 0;
                 sprite->x = (f32)cell->x;
                 sprite->y = (f32)(cell->y - work->blockCount * 0x40 - (6 - work->visibleSlotCount) * 0x20);
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         } else {
             gYStratumCfg->blockTabsDelay--;
@@ -1676,8 +1676,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 sprite->alphaCutoff = fade;
                 sprite->x = (f32)cell->x;
                 sprite->y = (f32)(cell->y - (k << 6) - ((6 - work->blockCount) << 5));
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
                 work->pair[k].a++;
             }
         }
@@ -1750,8 +1750,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->x = spriteX;
                     sprite->y = spriteY;
                     sprite->alphaCutoff = fade;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     work->grow[m].a++;
                 } else if (gYStratumCfg->entry[work->cursor + work->scroll].block - 1 == m) {
                     YMapSpriteCell *cell;
@@ -1763,8 +1763,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->x = spriteX;
                     sprite->y = spriteY;
                     sprite->alphaCutoff = 0;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 }
             } else {
                 work->grow[m].delay--;
@@ -1773,7 +1773,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         /* The list is driven by the auto-repeat words (the member at +6 of each button set): retail reads 0x007E0952 and
          * 0x007E095A once, at 0x00441af4, for all six tests below. */
         if (work->fadeOutStarted == 1) {
-            if (H_Fade_IsFadeOutDone(1) != 0) {
+            if (H_Fade_IsIdleOrHolding(1) != 0) {
                 Y_StParts_HideAllSprites(task);
                 H_Fade_FadeIn();
                 work->state = 0x2f;
@@ -1942,8 +1942,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->alphaCutoff = work->trio[0].fade;
                     sprite->x = 272.0f;
                     sprite->y = (f32)(0x163 - ((6 - work->blockCount) << 5) - (j << 6));
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     for (k = 1; k < 3; k++) {
                         if (work->trioDelay[k] < 0) {
                             Y_Misc_EaseVec2(&point, Y_EASE_COSINE_IN, 0x110, 0x110, (0x163 - ((6 - work->blockCount) << 5) - (j << 6)),
@@ -1959,8 +1959,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                             sprite->alphaCutoff = 0;
                             sprite->x = 255.0f;
                             sprite->y = 2.0f + point.y;
-                            campD8SetSprite(sprite, 1);
-                            campD8SubmitSprite(sprite);
+                            campD8DrawSpriteNode(sprite, 1);
+                            campD8FreeSpriteNode(sprite);
                         } else {
                             work->trioDelay[k]--;
                             done = 1;
@@ -2087,7 +2087,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         work->panelPos.x = baseV.x - 16.0f;
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
         if (work->fadeOutStarted == 1) {
-            if (H_Fade_IsFadeOutDone() != 0) {
+            if (H_Fade_IsIdleOrHolding() != 0) {
                 H_Fade_FadeIn();
                 work->state = 0x2f;
             }
@@ -2143,8 +2143,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                             sprite->alphaCutoff = 0;
                             sprite->x = point.x - 17.0f;
                             sprite->y = point.y - 1.0f;
-                            campD8SetSprite(sprite, 1);
-                            campD8SubmitSprite(sprite);
+                            campD8DrawSpriteNode(sprite, 1);
+                            campD8FreeSpriteNode(sprite);
                             work->trio[j].a++;
                             done = 1;
                         }
@@ -2154,8 +2154,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                         sprite->alphaCutoff = 0;
                         sprite->x = 255.0f;
                         sprite->y = (f32)(0x162 - ((6 - work->blockCount) << 5) - (i << 6));
-                        campD8SetSprite(sprite, 1);
-                        campD8SubmitSprite(sprite);
+                        campD8DrawSpriteNode(sprite, 1);
+                        campD8FreeSpriteNode(sprite);
                         work->trioDelay[j]--;
                         done = 1;
                     }
@@ -2192,8 +2192,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->y = point2.y;
                     sprite->xScale = 4096.0f * zoom;
                     sprite->yScale = 4096.0f * zoom;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     work->grow[1].a++;
                     done = 1;
                 }
@@ -2239,8 +2239,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 {
                     sprite->blob->output[gYStratumCfg->transitionTargetBlock + 0xe].renderStateFlags = 1;
                 }
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         } else {
             sprite = campD8MakeSprite(NULL, work->spriteSet, gYStratumCfg->transitionTargetBlock + 0xe);
@@ -2257,8 +2257,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
             sprite->xScale = 4096.0f * zoom;
             sprite->yScale = 4096.0f * zoom;
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
         }
         zoom = fclEaseInterpolate(1, (f32)((gYStratumCfg->selectedBlock << 6) + 0x10), (f32)((gYStratumCfg->transitionTargetBlock << 6) + 0x10), (f32)work->grow[0].a, 15.0f);
         offset = gYStratumCfg->selectedBlock << 6;
@@ -2343,8 +2343,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         work->panelPos.x = baseV.x - 16.0f;
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
         if (work->fadeOutStarted == 1) {
-            if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(FLG_HERO_DIED, 0);
+            if (H_Fade_IsIdleOrHolding() != 0) {
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, 0);
                 return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->reuseCfg != 1) {
@@ -2406,8 +2406,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->y = point2.y;
                     sprite->xScale = 4096.0f * zoom;
                     sprite->yScale = 4096.0f * zoom;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     work->grow[1].a++;
                     done = 1;
                 }
@@ -2444,8 +2444,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                 {
                     sprite->blob->output[gYStratumCfg->transitionTargetBlock + 0xe].renderStateFlags = 1;
                 }
-                campD8SetSprite(sprite, 1);
-                campD8SubmitSprite(sprite);
+                campD8DrawSpriteNode(sprite, 1);
+                campD8FreeSpriteNode(sprite);
             }
         } else {
             sprite = campD8MakeSprite(NULL, work->spriteSet, gYStratumCfg->transitionTargetBlock + 0xe);
@@ -2462,8 +2462,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             {
                 sprite->blob->output[gYStratumCfg->transitionTargetBlock + 0xe].renderStateFlags = 0;
             }
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
         }
         zoom = fclEaseInterpolate(1, (f32)((gYStratumCfg->selectedBlock << 6) + 0x10), (f32)((gYStratumCfg->transitionTargetBlock << 6) + 0x10), (f32)work->grow[0].a, 15.0f);
         offset = gYStratumCfg->selectedBlock << 6;
@@ -2540,8 +2540,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
         work->panelPos.x = baseV.x - 16.0f;
         Y_Misc_SetBoxfillRect(work->panelSprite, work->panelPos, work->panelRect);
         if (work->fadeOutStarted == 1) {
-            if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(FLG_HERO_DIED, 0);
+            if (H_Fade_IsIdleOrHolding() != 0) {
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, 0);
                 return KWLNTASK_STOP;
             }
         } else if (done == 0 && work->reuseCfg != 1) {
@@ -2709,8 +2709,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             sprite->depth = 3.0f;
             sprite->x = (f32)cell->x;
             sprite->y = (f32)(cell->y - ((work->markerFromBlock - 1) << 6) - ((6 - work->blockCount) << 5));
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
             for (i = 0; i < 3; i++) {
                 if (work->trioDelay[i] < 1) {
                     columnCell = &sMapSpriteCells[29];
@@ -2726,8 +2726,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->depth = 5.0f;
                     sprite->x = point.x;
                     sprite->y = point.y;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 } else {
                     work->trioDelay[i]--;
                     done = 1;
@@ -2771,8 +2771,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->x = spriteX;
                     sprite->y = spriteY;
                     sprite->alphaCutoff = fade;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                     work->grow[i].a++;
                 } else if (gYStratumCfg->entry[work->cursor + work->scroll].block - 1 == i) {
                     cell = &sMapSpriteCells[33];
@@ -2783,8 +2783,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
                     sprite->x = spriteX;
                     sprite->y = spriteY;
                     sprite->alphaCutoff = 0;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 }
             } else {
                 work->grow[i].delay--;
@@ -2801,7 +2801,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
             }
         }
         if (work->fadeOutStarted == 1) {
-            if (H_Fade_IsFadeOutDone() != 0) {
+            if (H_Fade_IsIdleOrHolding() != 0) {
                 Y_StParts_HideAllSprites(task);
                 H_Fade_FadeIn();
                 work->state = 0x2f;
@@ -2839,8 +2839,8 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     }
     case Y_STRATUM_WAIT_FADE_STOP:
     {
-            if (H_Fade_IsFadeOutDone() != 0) {
-                datSetFlag(FLG_HERO_DIED, 0);
+            if (H_Fade_IsIdleOrHolding() != 0) {
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -2849,7 +2849,7 @@ void* Y_StParts_UpdateStratumPartsProcTask(KwlnTask* task)
     {
             work->exitFrameCount++;
             if (work->exitFrameCount >= 0x14) {
-                datSetFlag(FLG_HERO_DIED, 0);
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, 0);
                 return KWLNTASK_STOP;
             }
             break;
@@ -2900,31 +2900,31 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
     }
     for (i = 0; i < 0x38; i++) {
         if (work->sprite[i] != NULL) {
-            campD8SubmitSprite(work->sprite[i]);
+            campD8FreeSpriteNode(work->sprite[i]);
             work->sprite[i] = NULL;
         }
     }
     for (i = 0; i < 6; i++) {
         if (work->icon[0][i] != NULL) {
-            campD8SubmitSprite(work->icon[0][i]);
+            campD8FreeSpriteNode(work->icon[0][i]);
             work->icon[0][i] = NULL;
         }
         if (work->icon[1][i] != NULL) {
-            campD8SubmitSprite(work->icon[1][i]);
+            campD8FreeSpriteNode(work->icon[1][i]);
             work->icon[1][i] = NULL;
         }
         if (work->icon[3][i] != NULL) {
-            campD8SubmitSprite(work->icon[3][i]);
+            campD8FreeSpriteNode(work->icon[3][i]);
             work->icon[3][i] = NULL;
         }
         if (work->icon[2][i] != NULL) {
-            campD8SubmitSprite(work->icon[2][i]);
+            campD8FreeSpriteNode(work->icon[2][i]);
             work->icon[2][i] = NULL;
         }
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 12; k++) {
                 if (work->grid[i][j][k] != NULL) {
-                    campD8SubmitSprite(work->grid[i][j][k]);
+                    campD8FreeSpriteNode(work->grid[i][j][k]);
                     work->grid[i][j][k] = NULL;
                 }
             }
@@ -2932,16 +2932,16 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
     }
     for (i = 0; i < 6; i++) {
         if (work->extra[i] != NULL) {
-            campD8SubmitSprite(work->extra[i]);
+            campD8FreeSpriteNode(work->extra[i]);
             work->extra[i] = NULL;
         }
     }
     if (work->spriteA != NULL) {
-        campD8SubmitSprite(work->spriteA);
+        campD8FreeSpriteNode(work->spriteA);
         work->spriteA = NULL;
     }
     if (work->spriteB != NULL) {
-        campD8SubmitSprite(work->spriteB);
+        campD8FreeSpriteNode(work->spriteB);
         work->spriteB = NULL;
     }
     if (work->reuseCfg == 0) {
@@ -2949,9 +2949,9 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
         Y_StParts_FreeStratumCfg();
         RwFree(work->scriptMemory);
     }
-    if (gSmapTask != NULL) {
-        kwlnTaskDestroyWithHierarchy(gSmapTask);
-        gSmapTask = NULL;
+    if (gStratumPartsTask != NULL) {
+        kwlnTaskDestroyWithHierarchy(gStratumPartsTask);
+        gStratumPartsTask = NULL;
     }
     opTitleFreeMesh(work->effect);
     RwFree(task->workData);
@@ -2959,7 +2959,7 @@ void Y_StParts_DestroyStratumPartsProcTask(KwlnTask *task)
 #pragma pop
 
 /* Create the 'y_StratumParts_proc' task (priority 0x106f): stores the mode and flag arguments, the title mesh
- * (opTitleCreateMesh) used for the background and the cursor pulse delays, and sets FLG_HERO_DIED (which the date
+ * (opTitleCreateMesh) used for the background and the cursor pulse delays, and sets FLG_SUPPRESS_DATE_HUD (which the date
  * HUD treats as 'hide'). */
 // FUN_00447E70
 KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 flag)
@@ -2988,7 +2988,7 @@ KwlnTask *Y_StParts_CreateStratumPartsProcTask(KwlnTask *parent, u8 mode, u8 fla
     work->pulseDelay[1] = 6;
     work->pulse[1] = 0;
     work->pulse[0] = 0;
-    datSetFlag(FLG_HERO_DIED, 1);
+    datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
     return task;
 }
 
@@ -3141,8 +3141,8 @@ void Y_StParts_DrawFloorListRow(KwlnTask *task, s8 rowIndex, YajimaVec2 rowPosit
             }
             sprite->y = rowPosition.y;
             sprite->depth = 3.0f;
-            campD8SetSprite(sprite, 1);
-            campD8SubmitSprite(sprite);
+            campD8DrawSpriteNode(sprite, 1);
+            campD8FreeSpriteNode(sprite);
             return;
         }
         sprite = campD8MakeSprite(NULL, work->spriteSet, 0x1a);
@@ -3156,8 +3156,8 @@ void Y_StParts_DrawFloorListRow(KwlnTask *task, s8 rowIndex, YajimaVec2 rowPosit
         }
         sprite->y = rowPosition.y;
         sprite->depth = 3.0f;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         return;
     }
     if (floor < 10) {
@@ -3297,8 +3297,8 @@ void Y_StParts_DrawFloorListRowFading(KwlnTask *task, s8 rowIndex, YajimaVec2 ro
             }
             selSprite->y = rowPosition.y;
             selSprite->depth = 3.0f;
-            campD8SetSprite(selSprite, 1);
-            campD8SubmitSprite(selSprite);
+            campD8DrawSpriteNode(selSprite, 1);
+            campD8FreeSpriteNode(selSprite);
             selSprite = campD8MakeSprite(NULL, work->spriteSet, 0x32);
             selSprite->alphaCutoff = fadeAlpha;
             if (floor < 10) {
@@ -3310,8 +3310,8 @@ void Y_StParts_DrawFloorListRowFading(KwlnTask *task, s8 rowIndex, YajimaVec2 ro
             }
             selSprite->y = rowPosition.y;
             selSprite->depth = 3.0f;
-            campD8SetSprite(selSprite, 1);
-            campD8SubmitSprite(selSprite);
+            campD8DrawSpriteNode(selSprite, 1);
+            campD8FreeSpriteNode(selSprite);
             return;
         }
         sprite = campD8MakeSprite(NULL, work->spriteSet, 0x1a);
@@ -3325,8 +3325,8 @@ void Y_StParts_DrawFloorListRowFading(KwlnTask *task, s8 rowIndex, YajimaVec2 ro
         }
         sprite->y = rowPosition.y;
         sprite->depth = 3.0f;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         return;
     }
     curSprite = campD8MakeSprite(NULL, work->spriteSet, 0x19);
@@ -3340,8 +3340,8 @@ void Y_StParts_DrawFloorListRowFading(KwlnTask *task, s8 rowIndex, YajimaVec2 ro
     }
     curSprite->y = rowPosition.y;
     curSprite->depth = 3.0f;
-    campD8SetSprite(curSprite, 1);
-    campD8SubmitSprite(curSprite);
+    campD8DrawSpriteNode(curSprite, 1);
+    campD8FreeSpriteNode(curSprite);
     if (floor < 10) {
         Y_StParts_DrawSprite(task, 0x19, 4.0f + rowPosition.x, rowPosition.y, 0.0f, 3.0f);
         Y_StParts_DrawSprite(task, ones + 0xf, rowPosition.x - 20.0f, rowPosition.y, 0.0f, 3.0f);
@@ -3509,8 +3509,8 @@ s8 Y_StParts_SlideSprite0(KwlnTask *task, float startX, float endX, float startY
     sprite->x = position.x;
     sprite->y = position.y;
     sprite->depth = 3.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     return moving;
 }
 
@@ -3541,8 +3541,8 @@ s8 Y_StParts_SlideSprite1(KwlnTask *task, float startX, float endX, float startY
     sprite->x = position.x;
     sprite->y = position.y;
     sprite->depth = 3.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     return moving;
 }
 
@@ -3556,8 +3556,8 @@ void Y_StParts_DrawSprite(KwlnTask *task, s8 frame, f32 x, f32 y, f32 alpha, f32
     sprite->alphaCutoff = (u8)alpha;
     sprite->x = x;
     sprite->y = y;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 // FUN_0044A330
@@ -3570,8 +3570,8 @@ void Y_StParts_DrawSprite2(KwlnTask *task, char frame, f32 x, f32 y, f32 alpha, 
     sprite->alphaCutoff = (u8)alpha;
     sprite->x = x;
     sprite->y = y;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 /* Fade in one block tab picture of the Terminal Point screen; returns 1 while the fade runs. */
@@ -3789,7 +3789,7 @@ KwlnTask *Y_StParts_CreateEneThinkProcTask(KwlnTask *parent, char slot)
     work->mode = Y_ENE_MODE_WANDER;
     if (gFldUnitsEc[slot].enemyKind == FLDENEMY_KIND_REAPER) {
         work->mode = Y_ENE_MODE_PURSUIT;
-        work->ctlTask = K_FldFrame_CreateDeathSeTask(task, &gFldUnitsEc[slot]);
+        work->reaperSeTask = K_FldFrame_CreateDeathSeTask(task, &gFldUnitsEc[slot]);
     }
     work->chaseState = 0;
     work->wanderState = 0;
@@ -4291,7 +4291,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
                     Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                     gUnitCtlState[work->unitIndex] = 1;
                     K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
-                    K_FldFrame_SetDeathSeRunning(work->ctlTask, 1);
+                    K_FldFrame_SetDeathSeRunning(work->reaperSeTask, 1);
                     return;
                 }
             }
@@ -4326,7 +4326,7 @@ void Y_StParts_UpdateEnePursuitMode(KwlnTask *task)
                     Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_ENGAGE);
                     gUnitCtlState[work->unitIndex] = 1;
                     K_FldFrame_ClearMovePoints(gFldUnitsEc[work->unitIndex].moverTask);
-                    K_FldFrame_SetDeathSeRunning(work->ctlTask, 1);
+                    K_FldFrame_SetDeathSeRunning(work->reaperSeTask, 1);
                     return;
                 }
             } else if (K_FldFrame_GetMovePointCount(gFldUnitsEc[work->unitIndex].moverTask) == 0) {
@@ -4573,7 +4573,7 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
                 return;
             }
             if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
-                K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
+                K_FldFrame_SetDeathSeRunning(work->reaperSeTask, 0);
                 Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
                 return;
             }
@@ -4595,7 +4595,7 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
         Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
         gUnitCtlState[work->unitIndex] = 0;
         if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
-            K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
+            K_FldFrame_SetDeathSeRunning(work->reaperSeTask, 0);
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             return;
         }
@@ -4609,7 +4609,7 @@ void Y_StParts_UpdateEneEngageMode(KwlnTask *task)
             Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_WANDER);
             gUnitCtlState[work->unitIndex] = 0;
             if (gFldUnitsEc[work->unitIndex].enemyKind == FLDENEMY_KIND_REAPER) {
-                K_FldFrame_SetDeathSeRunning(work->ctlTask, 0);
+                K_FldFrame_SetDeathSeRunning(work->reaperSeTask, 0);
                 Y_StParts_SetEneMode(work->unitIndex, Y_ENE_MODE_PURSUIT);
             }
         }
@@ -5607,9 +5607,10 @@ static inline s8 Y_Smap_IsOpenCell(s8 x, s8 z)
 /* measured: Y_StParts_FindReaperSpawnPos 191 edit instructions without opt_loop_invariants, 0 with: retail hoists `column + i`, the narrowed column
    and its `<< 4` out of the row loop (spilled at 0xD0 / 0xC0, 0x004520f0). */
 #pragma opt_loop_invariants on
-/* Position of the open dungeon cell farthest from the hero: where the Reaper appears. From the hero's cell scans
- * 16 x 16 offsets (+i,+j and -i,-j) for open occupied cells that are not the stairs block (pattern 8) and returns
- * the one with the largest i + j (800 * cell). */
+/* Where the Reaper appears: an open dungeon cell far from the hero, not a guaranteed farthest one. From the hero's cell it scans 16 x 16 offsets
+ * twice, (+i,+j) and (-i,-j) (both components added, then both subtracted), for occupied in-bounds cells that are not the stairs block (pattern 8),
+ * accepts a cell when its i + j is >= the best so far (later ties win) and returns the winner (800 * cell). Opposite-sign offsets are never scanned,
+ * so there is no reachability or global-maximum guarantee; when the best stays 0 it returns the hero's own position unchanged. */
 // FUN_00452010
 RwV3d Y_StParts_FindReaperSpawnPos(void)
 {
@@ -5822,9 +5823,9 @@ void Y_StParts_SetEnemiesPaused(u8 value)
             work = gFldUnitsEc[i].thinkTask->workData;
             work->enemyPaused = value;
             if ((s8)value == 0) {
-                K_FldFrame_SetMoverUpdateMode(gFldUnitsEc[(s8)work->mode].moverTask, 0);
+                K_FldFrame_SetMoverUpdateMode(gFldUnitsEc[(s8)work->followerModeOrEnemyIndex].moverTask, 0);
             } else {
-                K_FldFrame_SetMoverUpdateMode(gFldUnitsEc[(s8)work->mode].moverTask, 1);
+                K_FldFrame_SetMoverUpdateMode(gFldUnitsEc[(s8)work->followerModeOrEnemyIndex].moverTask, 1);
             }
         }
     }
@@ -6498,9 +6499,9 @@ void Y_StParts_SaveThinkStates(void)
             if ((s8)work->paused == 1) {
                 gFldUnitsPc[i].savedState.paused = 1;
             }
-            gFldUnitsPc[i].savedState.mode = work->mode;
+            gFldUnitsPc[i].savedState.mode = work->followerModeOrEnemyIndex;
             gFldUnitsPc[i].savedState.wasPcMode5 = 0;
-            if (work->mode == 5) {
+            if (work->followerModeOrEnemyIndex == 5) {
                 gFldUnitsPc[i].savedState.wasPcMode5 = 1;
             }
         }
@@ -8095,15 +8096,15 @@ void* Y_StParts_UpdateTimeLimitDrawTask(KwlnTask* task)
     case Y_TIME_LIMIT_STATE_WAIT_START:
         if (work->startRequested == 1) {
             work->state = 3;
-            work->pulseFrame = 0;
-            work->spriteVariant = 0;
+            work->growFrameCounter = 0;
+            work->clockAlphaCutoff = 0;
         }
         break;
     case Y_TIME_LIMIT_STATE_GROW:
         work->scale = fclEaseInterpolate(1, 0.1f, 1.0f, (f32)work->transitionFrame, 10.0f);
-        work->spriteVariant = 0;
-        if (work->pulseFrame < 10) {
-            work->pulseFrame++;
+        work->clockAlphaCutoff = 0;
+        if (work->growFrameCounter < 10) {
+            work->growFrameCounter++;
         }
         if (work->transitionFrame < 10) {
             work->transitionFrame++;

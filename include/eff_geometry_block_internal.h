@@ -14,8 +14,8 @@ struct RwFrame;
 #define EFF_GEOMETRY_KIND_PTANK 2
 #define EFF_GEOMETRY_KIND_MARK_MESH_DIRTY     4
 
-/* GeometryBlockCreate allocates 0x48 bytes; multipart blocks extend this prefix
- * to 0x58. Effect consumers use the low halfwords and pointer forms, while the
+/* GeometryBlockCreate allocates a short single block (0x1c bytes in retail, also the PTank block size); a multipart block adds 0x2c bytes
+ * with the material pointers after its header. This 0x48-byte view is the full layout, not the allocation size of a single block. Effect consumers use the low halfwords and pointer forms, while the
  * geometry constructors also write packed counts and signed address words.
  * The instance owner at +0x28 is distinct from the draw-node owner at +0x34. */
 typedef struct EffGeometryBlock {

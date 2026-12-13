@@ -58,7 +58,7 @@ typedef struct BtlFormationWork {
   u32 list;
   u32 argument5;
   u8 padding0c[4];
-  s32 sentinel;
+  s32 packedColor;
   u8 random;
   u8 padding15[3];
   u32 argument3;
@@ -3326,7 +3326,7 @@ u32 btlAICommandSideSwitchIdQueryMyWeak(void)
 /* AI script command: whether the unit with the given character id on side 0 (mask 1) or side 1 (mask 2) has the
  * HIT_WEAK or HIT_CRITICAL action flag set. */
 // FUN_002CBCD0
-u32 btlScriptIsSideUnitHitFlagged(void)
+u32 btlScriptIsSideUnitWeakOrCriticalHitFlagged(void)
 {
     u16 side;
     u16 id;
@@ -3356,7 +3356,7 @@ u32 btlScriptIsSideUnitHitFlagged(void)
 /* AI script command: whether the unit with the given character id on side 0 or side 1 has the 'landed' hit flag of
  * its action set. */
 // FUN_002CBD90
-u32 btlScriptIsSideUnitLandedFlagged(void)
+u32 btlScriptIsSideUnitCriticalHitFlagged(void)
 {
     u16 side;
     u16 id;
@@ -3386,7 +3386,7 @@ u32 btlScriptIsSideUnitLandedFlagged(void)
 /* AI script command: whether the unit with the given character id on side 0 or side 1 has the critical hit flag of
  * its action set. */
 // FUN_002CBE50
-u32 btlScriptIsSideUnitCriticalFlagged(void)
+u32 btlScriptIsSideUnitWeakHitFlagged(void)
 {
     u16 side;
     u16 id;
@@ -3566,7 +3566,7 @@ u32 btlAICommandSideIdQueryMyAttrSkil(void)
 }
 
 // FUN_002CC330
-u32 btlAICommandScriptQueryIsInTurnOrder(void)
+u32 btlAICommandScriptQueryInUpcomingOrderBeforeHead(void)
 {
     BtlAction* current;
     u32 found;
@@ -4056,7 +4056,7 @@ u32 btlAICommandScriptPickAppointFromHead(void)
     if (gBtl->actionList.head != NULL) {
         destination = btlActionSelection(actor);
         source = btlActionSelection(gBtl->actionList.head);
-        btlFormationEntryCopySelected(destination, source);
+        btlTargetSelectionCopySavedUid(destination, source);
         result = gBtlAiPickTable[BTLAI_PICK_APPOINT].callback(actor, 0);
         if (result == 0) {
             gBtlAiPickTable[BTLAI_PICK_AI].callback(actor, 0);
@@ -4440,7 +4440,7 @@ u32 btlAICommandScriptHasSkillOfElement(void)
 }
 
 // FUN_002CE210
-s32 btlAICommandScriptHasCommandOfType(void) {
+s32 btlAICommandScriptHasItemOfElement(void) {
     u32 element;
     u32 targetId;
     BtlAction *action;
@@ -4558,7 +4558,7 @@ u32 btlAICommandScriptPickLowestHpEc(void)
  * (which it can reorder in place); the other path draws an index into targetedActions. The lists can differ.
  * No null check here. */
 // FUN_002CE5C0
-u32 btlAICommandScriptFindWeakUnitId(void)
+u32 btlAICommandScriptFindActionIdViaWeakSelection(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4586,7 +4586,7 @@ u32 btlAICommandScriptFindWeakUnitId(void)
 }
 
 // FUN_002CE6C0
-u32 btlAICommandPickWeakCandidateGated(void)
+u32 btlAICommandPickStandingWeakCandidate(void)
 {
     BtlAction *action;
     u32 selector;
@@ -4608,7 +4608,7 @@ u32 btlAICommandPickWeakCandidateGated(void)
 }
 
 // FUN_002CE7A0
-u32 btlAICommandPickWeakCandidate(void)
+u32 btlAICommandPickDownWeakCandidate(void)
 {
     BtlAction *action;
     u32 selector;
@@ -4652,7 +4652,7 @@ u32 btlAICommandPickNormalCandidate(void)
 }
 
 // FUN_002CE960
-u32 btlAICommandPickNormalCandidateGated(void)
+u32 btlAICommandPickStandingNormalCandidate(void)
 {
     BtlAction *action;
     u32 selector;
@@ -4674,7 +4674,7 @@ u32 btlAICommandPickNormalCandidateGated(void)
 }
 
 // FUN_002CEA40
-u32 btlAICommandPickNormalCandidateAlt(void)
+u32 btlAICommandPickDownNormalCandidate(void)
 {
     BtlAction *action;
     u32 selector;
@@ -4697,7 +4697,7 @@ u32 btlAICommandPickNormalCandidateAlt(void)
 
 /* AI script command: return the unit id of a same-side unit that lacks the given buff/debuff. */
 // FUN_002CEB20
-u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void)
+u32 btlAICommandScriptFindAllyWithoutHojoActionId(void)
 {
     Battle* formation;
     u16 count;
@@ -4733,7 +4733,7 @@ u32 btlAICommandScriptFindAllyWithoutHojoUnitId(void)
 
 /* AI script command: return the unit id of an opposing-side unit that lacks the given buff/debuff. */
 // FUN_002CEC30
-u32 btlAICommandScriptFindOppWithoutHojoUnitId(void)
+u32 btlAICommandScriptFindOppWithoutHojoActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4765,7 +4765,7 @@ u32 btlAICommandScriptFindOppWithoutHojoUnitId(void)
 }
 
 #pragma push
-/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppActionId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 #pragma opt_rebuildconditionals off
 static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
 {
@@ -4780,7 +4780,7 @@ static inline u16 btlFormationGetOpposingGenus(BtlAction* action)
 }
 /* AI script command: return the unit id of the highest-level living opposing unit (random among ties). */
 // FUN_002CED60
-u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
+u32 btlAICommandScriptFindHighestLevelOppActionId(void)
 {
     BtlTargetSelection candidates;
     BtlAction* selected[12];
@@ -4829,7 +4829,7 @@ u32 btlAICommandScriptFindHighestLevelOppUnitId(void)
 
 /* AI script command: return the unit id of the highest-level unit that takes the given element normally. */
 // FUN_002CEF10
-u32 btlAICommandScriptFindHighestLevelNomalUnitId(void)
+u32 btlAICommandScriptFindNomalActionIdByLevelAndHp(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4874,7 +4874,7 @@ u32 btlAICommandScriptFindHighestLevelNomalUnitId(void)
 
 /* AI script command: return a random unit id among the units that take the element normally and have no bad status. */
 // FUN_002CF070
-u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void)
+u32 btlAICommandScriptFindRandomAilmentFreeNomalActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4910,7 +4910,7 @@ u32 btlAICommandScriptFindRandomHealthyNomalUnitId(void)
 
 /* AI script command: return the unit id of the highest-level unit that nulls, repels or absorbs the given element. */
 // FUN_002CF1D0
-u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void)
+u32 btlAICommandScriptFindHighestLevelNonNomalIgnoringKarnActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -4925,7 +4925,7 @@ u32 btlAICommandScriptFindHighestLevelImmuneUnitId(void)
 
     action = scrGetUserData();
     selector = scrGetIntPara(0);
-    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 1, btlAICommandNomalCheckNoGate) == 1) {
+    if (btlAICommandSelectCandidates(action, selector, 0, BTLAI_SELECT_NOMAL, 1, btlAICommandNomalCheckIgnoreKarn) == 1) {
         if (action->target.targetedCount == 1) {
             selectedUnit = action->target.targetedActions[0];
         } else {
@@ -4980,7 +4980,7 @@ u32 btlAICommandScriptCountHealthyNomalUnits(void)
 
 /* AI script command: return the unit id of the lowest-HP unit weak to the given element (-1 if none). */
 // FUN_002CF450
-u32 btlAICommandScriptFindLowestHpWeakUnitId(void)
+u32 btlAICommandScriptFindLowestHpWeakActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5016,10 +5016,10 @@ u32 btlAICommandScriptFindLowestHpWeakUnitId(void)
     return 1;
 }
 
-/* AI script command: as btlAICommandScriptFindLowestHpWeakUnitId (the lowest-HP unit weak to the given element) but only standing (not down)
+/* AI script command: as btlAICommandScriptFindLowestHpWeakActionId (the lowest-HP unit weak to the given element) but only standing (not down)
  * units. */
 // FUN_002CF580
-u32 btlAICommandScriptFindLowestHpWeakStUnitId(void)
+u32 btlAICommandScriptFindLowestHpWeakStActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5055,9 +5055,9 @@ u32 btlAICommandScriptFindLowestHpWeakStUnitId(void)
     return 1;
 }
 
-/* AI script command: as btlAICommandScriptFindLowestHpWeakUnitId (the lowest-HP unit weak to the given element) but only units that are down. */
+/* AI script command: as btlAICommandScriptFindLowestHpWeakActionId (the lowest-HP unit weak to the given element) but only units that are down. */
 // FUN_002CF6B0
-u32 btlAICommandScriptFindLowestHpWeakDwUnitId(void)
+u32 btlAICommandScriptFindLowestHpWeakDwActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5137,7 +5137,7 @@ u32 btlAICommandScriptFindItemOfElement(void)
 
 // FUN_002cf940
 
-u32 btlAICommandScriptCollectSkills(void)
+u32 btlAICommandScriptPickAttackSkill(void)
 {
   BtlAction* unit;
   u32 selector;
@@ -5195,7 +5195,7 @@ u32 btlAICommandScriptPickLowestHpPc(void)
 
 /* AI script command: return the unit id of the lowest-HP unit that takes the given element normally (-1 if none). */
 // FUN_002CFB20
-u32 btlAICommandScriptFindLowestHpNomalUnitId(void)
+u32 btlAICommandScriptFindLowestHpNomalActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5231,10 +5231,10 @@ u32 btlAICommandScriptFindLowestHpNomalUnitId(void)
     return 1;
 }
 
-/* AI script command: as btlAICommandScriptFindLowestHpNomalUnitId (the lowest-HP unit that takes the given element normally) but only standing
+/* AI script command: as btlAICommandScriptFindLowestHpNomalActionId (the lowest-HP unit that takes the given element normally) but only standing
  * units. */
 // FUN_002CFC50
-u32 btlAICommandScriptFindLowestHpNomalStUnitId(void)
+u32 btlAICommandScriptFindLowestHpNomalStActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5270,10 +5270,10 @@ u32 btlAICommandScriptFindLowestHpNomalStUnitId(void)
     return 1;
 }
 
-/* AI script command: as btlAICommandScriptFindLowestHpNomalUnitId (the lowest-HP unit that takes the given element normally) but only units that
+/* AI script command: as btlAICommandScriptFindLowestHpNomalActionId (the lowest-HP unit that takes the given element normally) but only units that
  * are down. */
 // FUN_002CFD80
-u32 btlAICommandScriptFindLowestHpNomalDwUnitId(void)
+u32 btlAICommandScriptFindLowestHpNomalDwActionId(void)
 {
     BtlAction* action;
     u32 selector;
@@ -5385,7 +5385,7 @@ u32 btlAICommandScriptFindElementTargetIsWeakTo(void)
 /* AI script command: as btlAICommandScriptFindSelectedOrRandomEcActionId (the selected target if it is an enemy unit, else a random living enemy unit)
  * for the current head action's selection. */
 // FUN_002D0150
-u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
+u32 btlAICommandScriptFindHeadSelectedOrRandomEcActionId(void)
 {
     BtlAction* selected;
     BtlAction* candidate;
@@ -5416,7 +5416,7 @@ u32 btlAICommandScriptFindHeadSelectedOrRandomEcUnitId(void)
 /* AI script command: return the unit id of the lowest-HP enemy unit the acting unit has an attack for (else the
  * lowest-HP enemy). */
 // FUN_002D0270
-u32 btlAICommandScriptFindLowestHpEcWithAttackUnitId(void)
+u32 btlAICommandScriptFindLowestHpEcActionIdPreferAttackable(void)
 {
     BtlAction* context;
     BtlAction* candidate;
@@ -5618,7 +5618,7 @@ u32 btlAICommandScriptQueryBossActionReady(void)
 }
 
 // FUN_002D08E0
-u32 btlAICommandScriptSpawnChild(void)
+u32 btlAICommandScriptInitPersonaAndSetCommand(void)
 {
     BtlAction *action;
     u32 childKey;
@@ -5712,7 +5712,7 @@ u32 btlAICommandScriptQueryBossFlag(void)
 {
   u32 result = 0;
   
-  result = btlGetBossFlag();
+  result = btlGetBossStateValue();
   scrSetIntReturnVal(result != 0);
   return 1;
 }

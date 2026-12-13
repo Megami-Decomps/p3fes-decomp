@@ -27,7 +27,7 @@ typedef enum
     HFADE_STATE_HOLD,
     HFADE_STATE_INIT_IN,
     HFADE_STATE_IN,
-    HFADE_STATE_MAESTROIN = 7
+    HFADE_STATE_WAIT_IN_RESOURCE = 7 /* waits for an in-fade resource before switching to IN: the Maestro init + draw request (h_fade.c:166-76) or an async day texture while an effect updates (:540-43); neither INIT_IN nor the playing phase */
 } HFadeState;
 
 void H_Fade_ReadPak();
@@ -40,6 +40,6 @@ void H_Fade_SetType(s16 type);
 void H_Fade_SetCustomColor(u8 r, u8 g, u8 b);
 void H_Fade_SetDuration(s16 duration);
 u32 H_Fade_IsHolding();
-u32 H_Fade_IsFadeOutDone();
+u32 H_Fade_IsIdleOrHolding();
 
 #endif

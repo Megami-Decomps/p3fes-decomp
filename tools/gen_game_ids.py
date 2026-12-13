@@ -416,7 +416,7 @@ def equip_effect_name(i, text, arcana):
         return "%s_%s_%s" % (m.group(1).upper(), m.group(2).upper(), TIER[(i - (73 if m.group(1) == "Resist" else 103)) % 3])
     m = re.match(r"^(Reduce Stumble \((low|high)\)|Prevent Stumble)$", text)
     if m:
-        return "STUMBLE_PREVENT" if text.startswith("Prevent") else "STUMBLE_REDUCE_" + m.group(2).upper()
+        return "STUMBLE_PREVENT" if text.startswith("Prevent") else "STUMBLE_CHANCE_" + {"low": "80", "high": "50"}[m.group(2)]
     m = re.match(r"^Strengthens (Fire|Ice|Elec|Wind) attacks$", text)
     if m:
         return m.group(1).upper() + "_BOOST"
@@ -459,8 +459,8 @@ def build(tbl, g_data_path, elf=None, encount=None, script_funcs=None, add_effec
         entries,
         [("SKILL_ACTIVE_COUNT", "0x1d0", "ids below it have a BtlSkillData row (K_Assert(skillId < 0x1d0))"),
          ("SKILL_COUNT", "0x270", "rows of gSkillNameTable and gDatSkillAttrTable (K_Assert(skillId < 0x270))"),
-         ("SKILL_FUSION_RECIPE_FIRST", "0x110", "first skill id with a row in gDatFusionSpellRecipes (datCalcIsFusionSpell tests the range; Jack Brothers...)"),
-         ("SKILL_FUSION_RECIPE_END", "0x131", "one past the last id datCalcIsFusionSpell accepts")])
+         ("SKILL_FUSION_RECIPE_FIRST", "0x110", "first skill id with a row in gDatFusionSpellRecipes (datCalcInFusionSpellIdRange tests the range; Jack Brothers...)"),
+         ("SKILL_FUSION_RANGE_END", "0x131", "one past the last id datCalcInFusionSpellIdRange accepts")])
 
     names = unique(name_rows("PERSONA", personas, range(256), 3))
     files["personaIds.h"] = emit_enum(

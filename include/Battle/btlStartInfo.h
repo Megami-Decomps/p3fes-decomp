@@ -8,7 +8,7 @@
 typedef struct BtlStartInfoExtraUnit
 {
     DatUnitGenusBase* genus; // 0x00
-    f32 distance;            // 0x04. Distance from the hero when the group was scanned (field party scan)
+    f32 distance;            // 0x04. Distance to PC 0 measured by the field scan (k_event): party members out of range become extra units and lose their participation. A party member, not an enemy group; consumers cast to DatUnitPc
 } BtlStartInfoExtraUnit;
 
 // 52 bytes

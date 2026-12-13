@@ -516,8 +516,8 @@ static inline s32 clndIsHolidayAt(s16 daysSinceApr5)
 /* measured: clndFindNextHolidayOrSunday nd 367 -> 0 with opt_loop_invariants on, the expanded holiday test below and s32 resultDay. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Searches from tomorrow up to day 351 for the next Sunday or holiday and returns its month and day through the
- * pointers (1), or 0 when there is none left. */
+/* Searches from tomorrow through daysSinceApr5 = 350 inclusive (a count of 0x15f / 351 or more stops the search) for the next Sunday or
+ * holiday and returns its month and day through the pointers (1), or 0 when there is none left. */
 // FUN_0017DDF0
 s32 clndFindNextHolidayOrSunday(s16 *month, s16 *day)
 {
@@ -551,7 +551,8 @@ s32 clndFindNextHolidayOrSunday(s16 *month, s16 *day)
 /* measured: clndIsDateConditionMet nd 245 -> 116 with opt_loop_invariants (retail hoists the table base out of the month scan); the rest is the default arm, where the weekday call comes before the second div */
 #pragma push
 #pragma opt_loop_invariants on
-/* Tests a calendar condition code against today: 0 = the given month / day, 1..7 = weekday Sunday..Saturday, 100 =
+/* Tests a calendar condition code against today: 0 = the given month-start offset / day (`month` is the whole-month day count since April 1, April = 0,
+ * May = 30, ..., compared with today's offset; `day` is compared with today's day of the month), 1..7 = weekday Sunday..Saturday, 100 =
  * Sunday or holiday, 101 = not Sunday, otherwise week and weekday (condition / 10 - 1 = Sunday boundaries between the
  * 1st and today, i.e. the calendar week of the month with weeks starting on Sunday; condition % 10 - 1 = weekday, 0 =
  * Sunday).
@@ -599,7 +600,7 @@ u32 clndIsDateConditionMet(s32 condition, s32 month, s32 day)
     }
     switch (condition)
     {
-    case CALENDAR_COND_DATE:
+    case CALENDAR_COND_MONTH_START_OFFSET_AND_DAY:
         if (month == elapsed && day == days + 1)
         {
             return true;
@@ -888,7 +889,7 @@ void* clndUpdateTask(KwlnTask* clndTask)
             }
             else if (gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_CROSS)
             {
-                datSetFlag(FLG_HERO_DIED, false);
+                datSetFlag(FLG_SUPPRESS_DATE_HUD, false);
                 work->state = CLNDTASK_STATE_DEBUG_WAIT_OPEN;
             }
 
@@ -1595,15 +1596,15 @@ void clndApplyScheduledConditions(void)
         }
         if (((CalendarDateRecord*)table->records)[i].pcId == 1)
         {
-            datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, false);
+            datSetFlag(FLG_COND_HELP_SICK_TO_NORMAL, false);
             datSetFlag(FLG_COND_HELP_STAY_SICK, false);
             datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, false);
             datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, false);
             datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, false);
-            datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, false);
+            datSetFlag(FLG_COND_HELP_TIRED_TO_NORMAL, false);
             datSetFlag(FLG_HERO_FORCE_GREAT, false);
-            datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, false);
-            datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, false);
+            datSetFlag(FLG_COND_HELP_GREAT, false);
+            datSetFlag(FLG_COND_HELP_GREAT_TO_NORMAL, false);
             if (((CalendarDateRecord*)table->records)[i].condition == PHYSICAL_CONDITION_SICK)
             {
                 datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, true);
@@ -1614,7 +1615,7 @@ void clndApplyScheduledConditions(void)
             }
             if (((CalendarDateRecord*)table->records)[i].condition == PHYSICAL_CONDITION_GREAT)
             {
-                datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, true);
+                datSetFlag(FLG_COND_HELP_GREAT, true);
             }
         }
         {
@@ -1625,8 +1626,10 @@ void clndApplyScheduledConditions(void)
 }
 #pragma pop
 
-/* True when the siteibi event table has an entry for this party member on today's date. */
-static inline s32 clndPcHasEventToday(s16 pcId)
+/* True when the scheduled-condition table (ComuTable data[0x6a], four-byte {month, day, pcId, condition} rows; not the Siteibi event table at data[0x60])
+ * has a row for this party member on today's date: clndUpdatePartyConditions then skips the member's usual daily condition pass, and the row's
+ * condition is applied by the scheduled-condition step above. */
+static inline s32 clndPcHasScheduledConditionToday(s16 pcId)
 {
     CalendarDateTable* table;
     u32 i;
@@ -1674,7 +1677,7 @@ void clndUpdatePartyConditions(void)
 
     for (pcId = 1; pcId < PC_MAX; pcId++)
     {
-        if (clndPcHasEventToday(pcId) == 0)
+        if (clndPcHasScheduledConditionToday(pcId) == 0)
         {
             condition = datGetPhysicalCondition(pcId);
             previousCondition = condition;
@@ -1795,14 +1798,14 @@ void clndUpdatePartyConditions(void)
             datSetPhysicalCondition(pcId, condition);
             if (pcId == PC_HERO)
             {
-                datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, 0);
+                datSetFlag(FLG_COND_HELP_SICK_TO_NORMAL, 0);
                 datSetFlag(FLG_COND_HELP_STAY_SICK, 0);
                 datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, 0);
                 datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, 0);
                 datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, 0);
-                datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, 0);
-                datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, 0);
-                datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, 0);
+                datSetFlag(FLG_COND_HELP_TIRED_TO_NORMAL, 0);
+                datSetFlag(FLG_COND_HELP_GREAT, 0);
+                datSetFlag(FLG_COND_HELP_GREAT_TO_NORMAL, 0);
                 datSetFlag(FLG_COND_HELP_SICK_CURED, 0);
                 datSetFlag(FLG_COND_HELP_TIRED_CURED, 0);
                 datSetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS, 0);
@@ -1828,7 +1831,7 @@ void clndUpdatePartyConditions(void)
                             }
                             else
                             {
-                                datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, 1);
+                                datSetFlag(FLG_COND_HELP_SICK_TO_NORMAL, 1);
                             }
                             break;
                         case PHYSICAL_CONDITION_TIRED:
@@ -1838,11 +1841,11 @@ void clndUpdatePartyConditions(void)
                             }
                             else
                             {
-                                datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, 1);
+                                datSetFlag(FLG_COND_HELP_TIRED_TO_NORMAL, 1);
                             }
                             break;
                         case PHYSICAL_CONDITION_GREAT:
-                            datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, 1);
+                            datSetFlag(FLG_COND_HELP_GREAT_TO_NORMAL, 1);
                             break;
                         }
                         break;
@@ -1869,7 +1872,7 @@ void clndUpdatePartyConditions(void)
                         switch (previousCondition)
                         {
                         case PHYSICAL_CONDITION_NORMAL:
-                            datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, 1);
+                            datSetFlag(FLG_COND_HELP_GREAT, 1);
                             break;
                         }
                         break;
@@ -2951,7 +2954,7 @@ u32 datSetEquipmentRecord(s16 pcId, s16 slot, const DatEquipment* record)
     return 1;
 }
 
-/* Slides the date HUD: while FLG_HERO_DIED or FLG_HIDE_DATE_HUD is set it moves the offset to 400 (off screen),
+/* Slides the date HUD: while FLG_SUPPRESS_DATE_HUD or FLG_HIDE_DATE_HUD is set it moves the offset to 400 (off screen),
  * otherwise back to 0, linearly over 10 frames; publishes the offset in sClndDayPartsOffsetX. */
 // FUN_001832C0
 void* clndUpdateDayPartsPosTask(KwlnTask* task)
@@ -2961,7 +2964,7 @@ void* clndUpdateDayPartsPosTask(KwlnTask* task)
     work = (CalendarDayPartsPosWork*)task->workData;
     if (work->active != 0)
     {
-        if (datGetFlag(FLG_HERO_DIED) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
+        if (datGetFlag(FLG_SUPPRESS_DATE_HUD) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
         {
             work->active = 0;
             work->start = work->current;
@@ -2971,7 +2974,7 @@ void* clndUpdateDayPartsPosTask(KwlnTask* task)
     }
     else
     {
-        if (datGetFlag(FLG_HERO_DIED) == 0 && datGetFlag(FLG_HIDE_DATE_HUD) == 0)
+        if (datGetFlag(FLG_SUPPRESS_DATE_HUD) == 0 && datGetFlag(FLG_HIDE_DATE_HUD) == 0)
         {
             work->active = 1;
             work->start = work->current;
@@ -3888,7 +3891,7 @@ typedef struct
     HCdvd* archive;
 } CalendarTimeChgWork;
 
-/* The `alpha` argument of clndDrawTimeChgLabelUpper / Lower is campD8DrawSprite's alphaCutoff: campD8SetSprite subtracts
+/* The `alpha` argument of clndDrawTimeChgLabelUpper / Lower is campD8DrawSprite's alphaCutoff: campD8DrawSpriteNode subtracts
  * it (saturating at 0) from the vertex alpha of 255, so 0 draws the tile fully and 255 hides it. A cutoff that falls over
  * the updates fades a label IN, one that rises fades it OUT. */
 typedef enum CalendarTimeChangeState
@@ -4939,7 +4942,7 @@ void* clndUpdateTime25ChgDrawTask(KwlnTask* task)
             }
             H_Maestro_SetAlphaMult(work->tasks[0],
                                    (f32)work->fadeTimer / 20.0f);
-            if (H_Maestro_IsAnimationFinished(work->tasks[0]))
+            if (H_Maestro_IsNotDrawingOrNearEnd(work->tasks[0]))
             {
                 work->state = 3;
             }
@@ -5038,7 +5041,7 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
     {
     case 0:
         work->messageIndex = -1;
-        if (datGetFlag(FLG_COND_HELP_SICK_TO_GOOD) != 0)
+        if (datGetFlag(FLG_COND_HELP_SICK_TO_NORMAL) != 0)
             work->messageIndex = 0;
         if (datGetFlag(FLG_COND_HELP_STAY_SICK) != 0)
             work->messageIndex = 1;
@@ -5048,13 +5051,13 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
             work->messageIndex = 3;
         if (datGetFlag(FLG_COND_HELP_SCHEDULED_TIRED) != 0)
             work->messageIndex = 4;
-        if (datGetFlag(FLG_COND_HELP_TIRED_TO_GOOD) != 0)
+        if (datGetFlag(FLG_COND_HELP_TIRED_TO_NORMAL) != 0)
             work->messageIndex = 5;
         if (datGetFlag(FLG_HERO_FORCE_GREAT) != 0)
             work->messageIndex = 6;
-        if (datGetFlag(FLG_COND_HELP_GOOD_TO_GREAT) != 0)
+        if (datGetFlag(FLG_COND_HELP_GREAT) != 0)
             work->messageIndex = 7;
-        if (datGetFlag(FLG_COND_HELP_GREAT_TO_GOOD) != 0)
+        if (datGetFlag(FLG_COND_HELP_GREAT_TO_NORMAL) != 0)
             work->messageIndex = 8;
         if (datGetFlag(FLG_COND_HELP_STAY_TIRED) != 0)
             work->messageIndex = 9;
@@ -5065,15 +5068,15 @@ void* clndUpdateConditionHelpDrawTask(KwlnTask* task)
         if (datGetFlag(FLG_COND_HELP_SICK_RECOVERY_BONUS) != 0)
             work->messageIndex = 12;
 
-        datSetFlag(FLG_COND_HELP_SICK_TO_GOOD, false);
+        datSetFlag(FLG_COND_HELP_SICK_TO_NORMAL, false);
         datSetFlag(FLG_COND_HELP_STAY_SICK, false);
         datSetFlag(FLG_COND_HELP_TIRED_TO_SICK, false);
         datSetFlag(FLG_COND_HELP_SCHEDULED_SICK, false);
         datSetFlag(FLG_COND_HELP_SCHEDULED_TIRED, false);
-        datSetFlag(FLG_COND_HELP_TIRED_TO_GOOD, false);
+        datSetFlag(FLG_COND_HELP_TIRED_TO_NORMAL, false);
         datSetFlag(FLG_HERO_FORCE_GREAT, false);
-        datSetFlag(FLG_COND_HELP_GOOD_TO_GREAT, false);
-        datSetFlag(FLG_COND_HELP_GREAT_TO_GOOD, false);
+        datSetFlag(FLG_COND_HELP_GREAT, false);
+        datSetFlag(FLG_COND_HELP_GREAT_TO_NORMAL, false);
         datSetFlag(FLG_COND_HELP_STAY_TIRED, false);
         datSetFlag(FLG_COND_HELP_SICK_CURED, false);
         datSetFlag(FLG_COND_HELP_TIRED_CURED, false);
@@ -5141,9 +5144,9 @@ KwlnTask* clndCreateConditionHelpDrawTask(KwlnTask* parent)
 
 /* measured: nowLoadingDrawIcon nd 1010 -> 0 with opt_loop_invariants on (the 180/-180/360 constants and the vertex-fill constants are
  * hoisted before their loops, as retail). Retail's sin/cos are the inlined Horner polynomials (adda.s/madd.s on the .sdata
- * coefficients), not calls. Both angle wrap loops test `!kwlnDegreesWithinHalfTurn(x)` (Kernel/Kwln/kwln.h): retail materialises the
- * half-turn compare as a 0/1 value, flips it with `xori $v0,$v0,1` and branches with `bnez` to the `< -180.0f` arm, which only the shared
- * boolean-returning inline reproduces; campD8SetSprite (h_cutin.c) wraps its angle through the same helper. */
+ * coefficients), not calls. Both angle wrap loops test `!kwlnDegreesNotOver180(x)` (Kernel/Kwln/kwln.h; true unless x > 180): retail materialises the
+ * above-180 compare as a 0/1 value, flips it with `xori $v0,$v0,1` and branches with `bnez` to the else arm (`< -180.0f`, which adds a turn), which only the shared
+ * boolean-returning inline reproduces; campD8DrawSpriteNode (h_cutin.c) wraps its angle through the same helper. */
 #pragma push
 #pragma opt_loop_invariants on
 /* Draws the NOW LOADING icon: a blue quad in the bottom-right corner, rotated about Z by its first argument (the
@@ -5203,7 +5206,7 @@ void nowLoadingDrawIcon(s32 tilt, s32 spinPhase, s32 alpha)
     do
     {
         changed = 0;
-        if (!kwlnDegreesWithinHalfTurn((f32)tilt))
+        if (!kwlnDegreesNotOver180((f32)tilt))
         {
             tilt -= 360.0f;
             changed = 1;
@@ -5233,7 +5236,7 @@ void nowLoadingDrawIcon(s32 tilt, s32 spinPhase, s32 alpha)
     do
     {
         changed = 0;
-        if (!kwlnDegreesWithinHalfTurn((f32)spinPhase))
+        if (!kwlnDegreesNotOver180((f32)spinPhase))
         {
             spinPhase -= 360.0f;
             changed = 1;
@@ -5386,7 +5389,7 @@ void clndDrawGojituDayParts(KwlnTask* task, s32 month, s32 day, s32 time)
     void* parent;
 
     work = (CalendarGojituDayPartsWork*)task->workData;
-    if (datGetFlag(FLG_HERO_DIED) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
+    if (datGetFlag(FLG_SUPPRESS_DATE_HUD) != 0 || datGetFlag(FLG_HIDE_DATE_HUD) != 0)
     {
         return;
     }

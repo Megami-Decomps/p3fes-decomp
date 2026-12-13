@@ -32,7 +32,7 @@ typedef struct SflCardRank
     u8 chanceC;     // 0x03: percent (doubled while flag 0x1319 is set)
     u8 chanceD;     // 0x04: percent
     u8 pad_0005;
-    u16 rewardRow;  // 0x06: 1-based column of the action table (sflDataGetRewardActionRows)
+    u16 shuffleProfileColumn;  // 0x06: 1-based column of the action table (sflDataGetRewardActionRows)
     u16 rangeRow;   // 0x08: direct suit-rank row (sflDataGetSuitRankRanges)
 } SflCardRank;
 
@@ -51,14 +51,14 @@ typedef struct SflRewardPair
     u8 weight;      // 0x01
 } SflRewardPair;
 
-/* One row per reward action (sflDataGetRewardRows): how many cards the result shows, and the weighted reward values. */
-typedef struct SflRewardRow
+/* One row per shuffle profile (sflDataGetRewardRows): bounds on the card count, six weighted command-rate choices and three weighted speed choices (SLUS 0x68d930: row 0 selects rate 1 and speeds 0/1 with weights 60/40); prize processing is separate. */
+typedef struct SflShuffleProfile
 {
     u8 minCards;               // 0x00
     u8 maxCards;               // 0x01
-    SflRewardPair points[6];   // 0x02
-    SflRewardPair bonus[3];    // 0x0e
-} SflRewardRow;
+    SflRewardPair rateChoices[6];   // 0x02
+    SflRewardPair speedChoices[3];    // 0x0e
+} SflShuffleProfile;
 
 typedef struct SflIdRange
 {
@@ -66,11 +66,11 @@ typedef struct SflIdRange
     u8 max;
 } SflIdRange;
 
-/* Suit rank ranges in column order Sword, Wand, Cup, Coin. Not white cards. */
-typedef struct SflBlankRanges
+/* Suit rank ranges in column order Sword, Wand, Cup, Coin (mapped columns 0/3/1/2 of the 32 x 8 tables sSflSuitRankRangesJourney / Answer, values 1..10; the scenario selects the table, type-1 suits vs type-2 blanks). Not white cards. */
+typedef struct SflSuitRankRanges
 {
     SflIdRange range[4];
-} SflBlankRanges;
+} SflSuitRankRanges;
 
 /* Suit rank weights for inclusive spans 2..4; index by span - 2. */
 typedef s8 SflSpanWeights[4];
@@ -86,13 +86,13 @@ typedef struct SflCardSlot
 } SflCardSlot;
 
 typedef char SflCardRank_size_must_be_10[sizeof(SflCardRank) == 10 ? 1 : -1];
-typedef char SflRewardRow_size_must_be_0x14[sizeof(SflRewardRow) == 0x14 ? 1 : -1];
-typedef char SflBlankRanges_size_must_be_8[sizeof(SflBlankRanges) == 8 ? 1 : -1];
+typedef char SflShuffleProfile_size_must_be_0x14[sizeof(SflShuffleProfile) == 0x14 ? 1 : -1];
+typedef char SflSuitRankRanges_size_must_be_8[sizeof(SflSuitRankRanges) == 8 ? 1 : -1];
 
 const SflCardRank* sflDataGetCardRankRows(void);
 const SflCardRange* sflDataGetCardRanges(void);
-const SflRewardRow* sflDataGetRewardRows(void);
-const SflBlankRanges* sflDataGetSuitRankRanges(void);
+const SflShuffleProfile* sflDataGetRewardRows(void);
+const SflSuitRankRanges* sflDataGetSuitRankRanges(void);
 const SflSpanWeights* sflDataGetSpanWeights(void);
 const SflActionRow* sflDataGetRewardActionRows(void);
 const SflShuffleRates* sflDataGetShuffleRates(void);

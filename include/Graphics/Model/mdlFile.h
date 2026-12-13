@@ -22,7 +22,7 @@ void mdlCueOwnerSetData(MdlCueOwner* owner, u16 type, u16 id, void* data, u32 si
 void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay);
 void mdlEffectListReleaseHandles(u32 *list);
 void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
-void mdlSetWrapperValue(MdlFileAttachment *wrapper, u32 value);
+void mdlCreateAttachmentAfPack(MdlFileAttachment *wrapper, u32 owner);
 MdlEffectListNode* mdlEffectListAddData(MdlEffectListNode** list, const void* source, s32 size, u16 matrixIndex, u32 flags);
 void mdlClearWrapperHandle(MdlFileAttachment *wrapper);
 
@@ -34,6 +34,8 @@ u32 mdlCueOwnerPoll(MdlCueOwner *owner);
 void mdlCueOwnerInit(MdlCueOwner *owner);
 void mdlCueRelease(MdlCue **slot);
 u32 mdlMatAnimReadChunk(RwStream *stream, MdlMatAnimNode **list, u32 chunkTag, RpClump* clump);
+void mdlMatAnimSampleAndApply(MdlMatAnimNode **list, f32 sampleTime);
+void mdlMatAnimBlendTowardBaseColor(MdlMatAnimNode **list, f32 time, f32 baseWeight);
 
 void mdlEffectListFlushInLayer(u8 **list, s32 mode);
 void mdlEffectListSetColor(u8 **list, const RwRGBA *color);

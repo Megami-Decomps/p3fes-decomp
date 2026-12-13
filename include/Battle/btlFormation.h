@@ -20,7 +20,7 @@ typedef enum
 {
     BTLFORMATION_PACKET_MOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 0),
     BTLFORMATION_PACKET_STEP = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 1),
-    BTLFORMATION_PACKET_TURN = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 2),
+    BTLFORMATION_PACKET_PLACE_PERSONA = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 2), /* places the Persona unit (rotation and position) for a cast, scheduled after its own STEP packet; not a turn */
     BTLFORMATION_PACKET_RESET = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 3), // btlFormationCreateResetPacket
     BTLFORMATION_PACKET_UNK04 = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_FORMATION, 4)
 } BtlFormationPacket;
@@ -28,7 +28,7 @@ typedef enum
 // Packet ids of the effect module (modules 3 and 4; BtlPacketModule has no name for them). btlFormation.c creates the first, second and last
 typedef enum
 {
-    BTLEFFECT_PACKET_FORMATION = 0x301,  // owns an effect node until both timing predicates finish
+    BTLEFFECT_PACKET_FORMATION = 0x301,  // owns an effect node: the update ends when alpha reaches zero regardless of the duration callback; the duration query serves waiters (conditionFunc), not a second required completion condition
     BTLEFFECT_PACKET_SELFEFFECT = 0x302,
     BTLEFFECT_PACKET_LOAD = 0x306,
     BTLEFFECT_PACKET_CROSSFADE = 0x308,
@@ -192,13 +192,13 @@ struct BtlEffectHandle;
 struct BtlEffectHandle* btlEffectCreateHandle(BtlUnit* owner);
 struct BtlFormationState* btlFormationAllocState(u16 kind);
 void btlFormationReleaseState(struct BtlFormationState* state);
-void btlFormationCopyDefault(struct BtlFormationState* state);
+void btlFormationRetainState(struct BtlFormationState* state);
 void btlFormationCopyRecord(struct BtlFormationState* destination, u8* source);
-void btlFormationSetSlot(struct BtlFormationState* state, void* resource);
+void btlFormationSetSourceResource(struct BtlFormationState* state, void* resource);
 BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit* sourceUnit, BtlUnit* target, u16 side, u32 flags);
 BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 distance, u16 flags);
 BtlPacket* btlFormationCreateStepPacket(struct BtlAction* action, u32 moveActor, u32 rotateTargets);
-BtlPacket* btlFormationCreateTurnPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);
+BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);
 u32 btlFormationCreateWork(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
 struct BtlFormationState* btlBossGetPersonaFormation(struct BtlAction* action);
 

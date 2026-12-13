@@ -187,7 +187,7 @@ typedef struct CampPanelTransitionWork
     s32 timer;                 // 0x08. Signed elapsed frame for fades/slides
     u32 page;
     u32 visible;               // 0x10
-    s16 drawId;                // 0x14
+    s16 pcId;                // 0x14. Party member the panel shows (also used to look the persona up; HP / SP are read by pc); separate from page at +0x0c
 } CampPanelTransitionWork;
 
 const char* h_campGetAcademicLevelString(s16 idx);
@@ -208,7 +208,7 @@ void h_campReplacePersonaTextureControlResource(u32 resourceId);
 void* h_campUpdateRootDrawTask(KwlnTask* task);
 u32 h_campGetRootCommand(KwlnTask* task);
 void h_campBeginRootScreenExit(KwlnTask* task);
-void h_campBeginRootItemExit(KwlnTask* task);
+void h_campBeginRootFastFadeOut(KwlnTask* task);
 void h_campResumeRootFadeIn(KwlnTask* task);
 void h_campDestroyRootDrawTask(KwlnTask* task);
 KwlnTask* h_campCreateRootDrawTask(KwlnTask* parent, KwlnTask* menuTask, u32 menuMode);

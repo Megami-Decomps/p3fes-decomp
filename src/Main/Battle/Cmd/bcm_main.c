@@ -293,7 +293,7 @@ void bcmEndCommandInput(void)
     }
     else if (work->flags & BCM_FLAG_ANALYZE_REQUESTED)
     {
-        btlSetPreloadTarget(work->analyzeTargetUnitId);
+        btlSetAnalyzeTargetUnitId(work->analyzeTargetUnitId);
         btlActionArmTurnTimer(2);
     }
     if (work->flags & BCM_FLAG_ORACLE_TIMER_AT_OPEN)
@@ -1481,7 +1481,7 @@ void bcmCreateSkillList(void)
     p->rowList.flags = 0;
     p->rowList.shown = p->rowShown;
     p->rowList.total = p->rowTotal;
-    bcmInitCommandPanelEntries(&p->rowList);
+    bcmInitListSounds(&p->rowList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
         selectedSkill = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SKILL);
@@ -1836,7 +1836,7 @@ void bcmCheckItemCommandUsable(void)
 #pragma opt_loop_invariants on
 /* Open the Item list: gather usable items, restore the last selection and build the panel.
  * Collects the owned usable items 0xfa0+i into itemIds (bcmIsItemBattleListEligible + datGetItemCount(PC_HERO,id)), builds the row
- * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, bcmInitCommandPanelEntries), restores the last chosen item
+ * texts (bcmCreateItemRowTexts), initialises itemList (shown/total, bcmInitListSounds), restores the last chosen item
  * with datGetAuxData(0x32) when ... */
 // FUN_00202D70
 void bcmCreateItemList(void)
@@ -1871,7 +1871,7 @@ void bcmCreateItemList(void)
     work->itemList.flags = 0;
     work->itemList.shown = work->itemShown;
     work->itemList.total = work->itemTotal;
-    bcmInitCommandPanelEntries(&work->itemList);
+    bcmInitListSounds(&work->itemList);
 
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY))
     {
@@ -2192,7 +2192,7 @@ void bcmCreatePersonaList(void)
     work->personaList.selected = 0;
     work->personaList.shown = work->personaShown;
     work->personaList.total = work->personaCount;
-    bcmInitCommandPanelEntries(&work->personaList);
+    bcmInitListSounds(&work->personaList);
     count = work->personaCount;
     if (count > 4)
         count = 4;
@@ -2260,7 +2260,7 @@ void bcmCreatePersonaRowTexts(void)
     {
         row = &work->personaRows[rowIndex];
         handle = frFontCreateTextList(
-            datPersonaGetRow(row->id),
+            datPersonaGetName(row->id),
             2, 6, 0, NULL);
         frFontSetLinePosition(handle, 0x730, (rowIndex * 9 * 2 + 0x118) * 8);
         frFontSetListDepth(handle, 0.0f);
@@ -2375,7 +2375,7 @@ void bcmRefreshPersonaRowTexts(void)
         if (id == heroId)
             mode = 6;
         handle = frFontCreateTextList(
-            datPersonaGetRow(id), 2, (s8)mode, 0, NULL);
+            datPersonaGetName(id), 2, (s8)mode, 0, NULL);
         frFontSetLinePosition(handle, 0x730, (i * 9 * 2 + 0x118) * 8);
         frFontSetListDepth(handle, 0.0f);
         row = &work->personaRows[i + work->personaList.scroll];
@@ -2563,7 +2563,7 @@ void bcmCreateOperationList(void)
     work->operationList.flags = 0;
     work->operationList.shown = work->operationShown;
     work->operationList.total = work->operationTotal;
-    bcmInitCommandPanelEntries(&work->operationList);
+    bcmInitListSounds(&work->operationList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         selected = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_OPERATION);
@@ -3113,21 +3113,21 @@ u32 bcmIsBattleSkillListEntry(u32 id)
     return !(~record[(u16)id].flags2 & 2);
 }
 
-/* Head of a skill/action record (datGetConsumableRecord result). */
-typedef struct BcmSkillRecord
+/* Local prefix of a consumable record (datGetConsumableRecord result): only the use class word at +4 is read (0 healing, 1 battle item, 2 camp-only, 3 unusable); not the full 28-byte row. */
+typedef struct BcmConsumableHeader
 {
     u32 pad_0000; // 0x00
-    u32 state;  // 0x04
-} BcmSkillRecord;
+    u32 useClass;  // 0x04
+} BcmConsumableHeader;
 
 // FUN_00205650
 u32 bcmIsItemBattleListEligible(s32 id)
 {
-    BcmSkillRecord* record;
+    BcmConsumableHeader* record;
     u32 state;
 
-    record = (BcmSkillRecord*)datGetConsumableRecord((s16)id);
-    state = record->state;
+    record = (BcmConsumableHeader*)datGetConsumableRecord((s16)id);
+    state = record->useClass;
     if (state != 0 && state != 1)
     {
         return 0;
@@ -3262,7 +3262,7 @@ void bcmCreateTacticsList(void)
     work->tacticsList.scroll = 0;
     work->tacticsList.shown = work->tacticsShown;
     work->tacticsList.total = work->tacticsTotal;
-    bcmInitCommandPanelEntries(&work->tacticsList);
+    bcmInitListSounds(&work->tacticsList);
     switch (work->operationRows[work->operationList.selected].type)
     {
     case BCM_ROW_MEMBER:
@@ -3696,7 +3696,7 @@ void bcmCreateSupportList(void)
     work->supportList.flags = 0;
     work->supportList.total = work->supportTotal;
     work->supportList.shown = work->supportShown;
-    bcmInitCommandPanelEntries(&work->supportList);
+    bcmInitListSounds(&work->supportList);
     if (datGetFlag(FLG_OPT_BATTLE_COMMAND_MEMORY) != 0)
     {
         aux = datGetAuxData(DATAUX_BATTLE_COMMAND_MEMORY_SUPPORT);
@@ -4501,9 +4501,9 @@ void bcmFinishPanelTransition(void)
     work->state = BCM_STATE_WHEEL;
 }
 
-// Enable cursor sounds, clear the eight navigation cues and set pan 5 on sounds 2, 3, 6 and 7.
+// Enable cursor sounds, clear the eight 4-byte navigation sound slots and set the sequence number to 5 on sounds 2, 3, 6 and 7 (0 on the others); not row initialization.
 // FUN_00208570
-void bcmInitCommandPanelEntries(BpListWork* panel)
+void bcmInitListSounds(BpListWork* panel)
 {
     s32 i;
     BpListSound* entry;
@@ -4512,17 +4512,17 @@ void bcmInitCommandPanelEntries(BpListWork* panel)
     for (i = 0; i < 8; i++) {
         entry = &panel->sounds[i];
         entry->bank = 0;
-        entry->cue = 0;
-        entry->variant = 0;
+        entry->cueSlot = 0;
+        entry->setNumber = 0;
     }
-    panel->sounds[0].pan = 0;
-    panel->sounds[1].pan = 0;
-    panel->sounds[2].pan = 5;
-    panel->sounds[3].pan = 5;
-    panel->sounds[5].pan = 0;
-    panel->sounds[4].pan = 0;
-    panel->sounds[7].pan = 5;
-    panel->sounds[6].pan = 5;
+    panel->sounds[0].sequenceNumber = 0;
+    panel->sounds[1].sequenceNumber = 0;
+    panel->sounds[2].sequenceNumber = 5;
+    panel->sounds[3].sequenceNumber = 5;
+    panel->sounds[5].sequenceNumber = 0;
+    panel->sounds[4].sequenceNumber = 0;
+    panel->sounds[7].sequenceNumber = 5;
+    panel->sounds[6].sequenceNumber = 5;
 }
 
 // FUN_002085E0

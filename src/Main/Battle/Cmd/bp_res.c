@@ -17,7 +17,7 @@ void bpResNoOp(void);
 void bpResInit(BpResWork* work)
 {
     work->requestFlags = 0;
-    work->destroyFlags = 0;
+    work->readyFlags = 0;
     gBpResWork = work;
 }
 
@@ -91,7 +91,7 @@ u32 bpResReturnZeroStub(void)
 }
 
 /* Free the panel resources.
- * Frees the 7 textures and 6 buffers when destroyFlags & 1, runs bpResNoOp when 0x80 and bpResFreeTutorialBuffers when
+ * Frees the 7 textures and 6 buffers when readyFlags & 1, runs bpResNoOp when 0x80 and bpResFreeTutorialBuffers when
  * 0x100. */
 // FUN_0021bb60
 void bpResShutdown(void)
@@ -101,7 +101,7 @@ void bpResShutdown(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    if ((work->destroyFlags & BP_RES_READY_PANEL) != 0)
+    if ((work->readyFlags & BP_RES_READY_PANEL) != 0)
     {
         for (i = 0; i < 7; i++)
         {
@@ -114,23 +114,23 @@ void bpResShutdown(void)
             RwFree(*buf);
         }
     }
-    if ((work->destroyFlags & BP_RES_READY_TMX) != 0)
+    if ((work->readyFlags & BP_RES_READY_TMX) != 0)
     {
         bpResNoOp();
     }
-    if ((work->destroyFlags & BP_RES_READY_TUTORIAL) != 0)
+    if ((work->readyFlags & BP_RES_READY_TUTORIAL) != 0)
     {
         bpResFreeTutorialBuffers();
     }
-    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_0) != 0)
+    if ((work->readyFlags & BP_RES_READY_PARTY_SLOT_0) != 0)
     {
         bpTexDestroy(work->partyTextures[0]);
     }
-    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_1) != 0)
+    if ((work->readyFlags & BP_RES_READY_PARTY_SLOT_1) != 0)
     {
         bpTexDestroy(work->partyTextures[1]);
     }
-    if ((work->destroyFlags & BP_RES_READY_PARTY_SLOT_2) != 0)
+    if ((work->readyFlags & BP_RES_READY_PARTY_SLOT_2) != 0)
     {
         bpTexDestroy(work->partyTextures[2]);
     }
@@ -162,7 +162,7 @@ void bpResUpdate(void)
     work = gBpResWork;
     if ((work->requestFlags & BP_RES_REQUEST_PANEL) != 0)
     {
-        if ((~work->destroyFlags & 1) != 0 &&
+        if ((~work->readyFlags & 1) != 0 &&
             H_Cdvd_IsFileLoaded(work->bpAllCdvd) != 0)
         {
             for (i = 0; i < 13; i++)
@@ -247,7 +247,7 @@ void bpResUpdate(void)
             for (index = 0; index < work->partyIdx; index++)
             {
                 flags = 0x10 << index;
-                if ((work->destroyFlags & flags) == 0)
+                if ((work->readyFlags & flags) == 0)
                 {
                     archiveIndex = work->partyIds[index];
                     if (archiveIndex < 6)
@@ -261,13 +261,13 @@ void bpResUpdate(void)
                             work->bpAllCdvd, archiveIndex + 10, &fileSize);
                     }
                     work->partyTextures[index] = bpTexCreateFromSpr(data);
-                    work->destroyFlags |= flags;
+                    work->readyFlags |= flags;
                 }
             }
-            work->destroyFlags |= BP_RES_READY_PANEL;
+            work->readyFlags |= BP_RES_READY_PANEL;
             H_Cdvd_Destroy(work->bpAllCdvd);
         }
-        flags = work->destroyFlags;
+        flags = work->readyFlags;
         if ((flags & 1) != 0)
         {
             u32 mask;
@@ -295,16 +295,16 @@ void bpResUpdate(void)
         H_Cdvd_IsFileLoaded(work->tmxCdvd) != 0)
     {
         work->requestFlags &= ~2u;
-        K_ASSERT((~work->destroyFlags & 0x80) != 0, 0x15b);
+        K_ASSERT((~work->readyFlags & 0x80) != 0, 0x15b);
         work->tmxRaster = bpTexCreateTmxRaster(work->tmxCdvd->request.fileMemory);
-        work->destroyFlags |= BP_RES_READY_TMX;
+        work->readyFlags |= BP_RES_READY_TMX;
         H_Cdvd_Destroy(work->tmxCdvd);
     }
     if ((work->requestFlags & BP_RES_REQUEST_TUTORIAL) != 0 &&
         H_Cdvd_IsFileLoaded(work->subCdvd) != 0)
     {
         work->requestFlags &= ~4u;
-        K_ASSERT((~work->destroyFlags & 0x100) != 0, 0x165);
+        K_ASSERT((~work->readyFlags & 0x100) != 0, 0x165);
         for (i = 0; i < 3; i++)
         {
             switch (i)
@@ -332,7 +332,7 @@ void bpResUpdate(void)
                 break;
             }
         }
-        work->destroyFlags |= BP_RES_READY_TUTORIAL;
+        work->readyFlags |= BP_RES_READY_TUTORIAL;
         H_Cdvd_Destroy(work->subCdvd);
     }
 }
@@ -366,7 +366,7 @@ void* bpResGetPartyTexture(u32 partyId)
     switch (partyId & 0xffff)
     {
     case 1:
-        K_ASSERT((work->destroyFlags & 1) != 0, 0x193);
+        K_ASSERT((work->readyFlags & 1) != 0, 0x193);
         result = work->textures[5];
         break;
     default:
@@ -395,7 +395,7 @@ void* bpResGetFusionSpellMessage(s32 index)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 1) != 0, 0x1a9);
+    K_ASSERT((work->readyFlags & 1) != 0, 0x1a9);
     return work->buffers[index + 3];
 }
 
@@ -406,7 +406,7 @@ void* bpResGetTacticsMessage(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 1) != 0, 0x1b1);
+    K_ASSERT((work->readyFlags & 1) != 0, 0x1b1);
     return work->buffers[1];
 }
 
@@ -417,7 +417,7 @@ void* bpResGetCommandMessageArchive(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 1) != 0, 0x1b9);
+    K_ASSERT((work->readyFlags & 1) != 0, 0x1b9);
     return work->buffers[0];
 }
 
@@ -428,7 +428,7 @@ void* bpResGetActionMessageArchive(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 1) != 0, 0x1c1);
+    K_ASSERT((work->readyFlags & 1) != 0, 0x1c1);
     return work->buffers[2];
 }
 
@@ -439,7 +439,7 @@ void* bpResGetSupportMessage(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 1) != 0, 0x1c9);
+    K_ASSERT((work->readyFlags & 1) != 0, 0x1c9);
     return work->buffers[5];
 }
 
@@ -481,7 +481,7 @@ void* bpResGetTutorialBuffer(s32 index)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT((work->destroyFlags & 0x100) != 0, 0x1ec);
+    K_ASSERT((work->readyFlags & 0x100) != 0, 0x1ec);
     return work->subBuffers[index];
 }
 
@@ -493,11 +493,11 @@ void bpResFreeTutorialBuffers(void)
 
     K_ASSERT(gBpResWork != NULL, 0x59);
     work = gBpResWork;
-    K_ASSERT(work->destroyFlags & 0x100, 0x1f6);
+    K_ASSERT(work->readyFlags & 0x100, 0x1f6);
     for (i = 0; i < 3; i++)
     {
         void** buf = &work->subBuffers[i];
         RwFree(*buf);
     }
-    work->destroyFlags &= ~0x100u;
+    work->readyFlags &= ~0x100u;
 }

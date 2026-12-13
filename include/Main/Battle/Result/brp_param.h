@@ -41,8 +41,8 @@ typedef struct BrpParamWork
     RwIm2DVertex panel15Alt[4];     // 0x2e30
     RwIm2DVertex panel17[4];        // 0x2f30
     RwIm2DVertex list14[7][4];      // 0x3030
-    s32 unlockedSkillIndex;         // 0x3730
-    u32 unlockedSkillLevel;         // 0x3734
+    s32 furtherUpcomingSkillCount;         // 0x3730. Skills still to come after the next one (max(total - cursor - 1, 0) computed in brp_seq); brp_param loops over that many count markers
+    u32 nextSkillLevel;         // 0x3734. Level at which the next skill is learned (labelled in brp_root)
     s32 fontCount;                  // 0x3738
     s32 statGainFadeFrame;          // 0x373c
     s32 frame;                      // 0x3740
@@ -66,12 +66,12 @@ typedef char BrpParamWork_size_must_be_0x3c70[sizeof(BrpParamWork) == 0x3c70 ? 1
 typedef struct EdCreditsHeader
 {
     u32 flags;          // 0x00
-    u32 textOffset;     // 0x04
-    u32 textSize;       // 0x08
+    u32 commandOffset;     // 0x04. Command byte stream (decoded by ed_scroll)
+    u32 commandSize;       // 0x08. Command stream size
     u32 lineCount;      // 0x0c
     u32 lengthsOffset;  // 0x10
-    u32 tableOffset;    // 0x14
-    u32 tableSize;      // 0x18
+    u32 lineTextOffset;    // 0x14. Line text block (starts with the director line)
+    u32 lineTextSize;      // 0x18. Line text block size
 } EdCreditsHeader;
 
 // 0x14 bytes. Unpacked ending credits container.
@@ -79,9 +79,9 @@ typedef struct EdCreditsData
 {
     u32 flags;          // 0x00
     u32 lineCount;      // 0x04
-    u32* lineOffsets;   // 0x08
-    void* table;        // 0x0c
-    void* text;         // 0x10
+    u32* lineAddresses;   // 0x08. Absolute address of each line (advanced by the lengths)
+    void* lineText;        // 0x0c. Copied line text block
+    void* commands;         // 0x10. Copied command byte stream (edCreditsGetCommandStreamAddress)
 } EdCreditsData;
 EdCreditsData* edCreditsBuildData(const EdCreditsHeader* header);
 void edCreditsFreeData(void* data);
@@ -115,8 +115,8 @@ void brpParamReleaseSkillTexts(void);
 void brpParamAddSkillText(u32 id);
 void brpParamReleaseLabel(void);
 void brpParamSetLabel(u32 id);
-void brpParamSetUnlockedSkillLevel(u32 level);
-void brpParamSetUnlockedSkillIndex(u32 index);
+void brpParamSetNextSkillLevel(u32 level);
+void brpParamSetFurtherUpcomingSkillCount(u32 index);
 void brpParamSetStatNumber(s32 index, u32 value);
 void brpParamSetStatValue(s32 index, u32 value);
 void brpParamSetStatGain(s32 index, u32 value);
@@ -126,8 +126,8 @@ void brpParamDisableSkillCursor(void);
 /* The skill the cursor of the persona birth screen is on, -1 for none (brp_seq writes it, brp_param reads it) */
 extern s32 gBrpCursorSkillId; // 007cc4dc
 
-u32 brpParamReadWord1(const u32* work);
+u32 edCreditsGetLineCount(const u32* work);
 
-u32 brpParamReadWord4(const u32* work);
+u32 edCreditsGetCommandStreamAddress(const u32* work);
 
 #endif

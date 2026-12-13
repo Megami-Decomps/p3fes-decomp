@@ -43,7 +43,7 @@ ScrData* scrStartScript(ScrHeader* header,
 
     if (header == NULL || entries == NULL || prcd == NULL || instr == NULL)
     {
-        K_ABORT("scrStartScript(..) invalid script!!\n", 155);
+        K_ABORT_STUB("scrStartScript(..) invalid script!!\n", 155);
         return NULL;
     }
 
@@ -54,14 +54,14 @@ ScrData* scrStartScript(ScrHeader* header,
      * a miss. */
     if (prcdIdx < 0 || prcdIdx >= entries[SCR_CONTENT_TYPE_PROCEDURE].elementCount)
     {
-        K_ABORT("scrStartScript(..) invalid start procedure!!\n", 159);
+        K_ABORT_STUB("scrStartScript(..) invalid start procedure!!\n", 159);
         return NULL;
     }
 
     scr = (ScrData*)H_Malloc(sizeof(ScrData));
     if (scr == NULL)
     {
-        K_ABORT("scrStartScript(..) chip memory allock error!\n", 169);
+        K_ABORT_STUB("scrStartScript(..) chip memory allock error!\n", 169);
         return NULL;
     }
 
@@ -195,7 +195,7 @@ ScrData* scrStartScript2(ScrHeader* header, u32 prcdIdx)
     if (header->magic[0] != 'F' || header->magic[1] != 'L' ||
         header->magic[2] != 'W' || header->magic[3] != '0')
     {
-        K_ABORT("invalid script data!!\n", 280);
+        K_ABORT_STUB("invalid script data!!\n", 280);
         return NULL;
     }
 
@@ -227,7 +227,7 @@ ScrData* scrStartScript2(ScrHeader* header, u32 prcdIdx)
                 break;
 
             default:
-                K_ABORT("scrStartScript2(..) Invalid type!!\n", 306);
+                K_ABORT_STUB("scrStartScript2(..) Invalid type!!\n", 306);
                 return NULL;
         }
     }
@@ -523,7 +523,7 @@ void* scrScriptProcess(KwlnTask* scrTask)
     switch (scrExecuteUntilYieldOrStop(scr))
     {
         case SCRTRACE_ERROR:
-            K_ABORT("scrScriptProcess(..) error script!\n", 1120);
+            K_ABORT_STUB("scrScriptProcess(..) error script!\n", 1120);
             return KWLNTASK_STOP;
 
         case SCRTRACE_YIELD:  // fallthrough

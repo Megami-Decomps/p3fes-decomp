@@ -424,7 +424,7 @@ u32 fclShopHelpNodeTakeResult(FclShopMain* owner);
 NmNode* fclShopTalkNodeStart(FclShopMain* owner);
 u32 fclShopTalkNodeTakeResult(FclShopMain* owner);
 void fclShopMoneyNodeStart(FclShopMain* shop);
-void fclShopMoneyNodeFade(int fadeType);
+void fclShopMoneyNodeRequestSlide(int fadeType);
 void fclShopMoneyNodeSetPrice(u32 price);
 u32 fclShopMoneyNodeGetDisplayed(void);
 void fclShopSubtitleNodeStart(FclShopMain* shop);
@@ -822,13 +822,13 @@ u32 fclMiscPruneLists(FclAssistManager* manager);
 void fclMiscReleaseHandle(NmMesWindow *window);
 void fclMiscSetStateFlags(u32 flags);
 void fclMiscUpdateHandle(NmMesWindow* handle);
-static inline s32 fclShopFindSkillFlag(u32 id);
+static inline s32 fclShopFindFusionWeaponReceiptFlag(u32 id);
 static inline FclShopEntry * fclShopGetEntry(s32 shopIndex);
 static inline FclShopTier * fclShopGetTier(FclShopData *data, s32 socialLink);
-static inline int fclShopHasCompendiumPersona(void);
-static inline u16 fclShopLandmarkId(u32 index);
+static inline int fclShopHasStockPersonaDifferingFromCompendium(void);
+static inline u16 fclShopNihilBaseId(u32 index);
 
-static inline s32 fclShopRandomIndex(void);
+static inline s32 fclShopAdvanceRngReturnZero(void);
 void fclSpritePackFree(FclShopSpritePack *pack);
 /* Facility parts, in retail address order. */
 

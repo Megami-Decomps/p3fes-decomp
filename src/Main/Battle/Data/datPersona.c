@@ -63,7 +63,7 @@ typedef unsigned long ulong;
 
 
 // FUN_00173220
-const char* datPersonaGetRow(u16 personaId)
+const char* datPersonaGetName(u16 personaId)
 {
     K_ASSERT(personaId < PERSONA_COUNT, 0x18);
     return gDatPersonaNames[personaId].text;

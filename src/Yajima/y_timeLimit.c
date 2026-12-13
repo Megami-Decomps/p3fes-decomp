@@ -60,8 +60,8 @@ static u32 sMesAnimCache;
 static s32 sRowIndex;
 static s32 sNameEntryCursor;
 static s32 sNameEntryPage;
-static MaestroBlobNode* sTimeLimitMaestro;
-static KwlnTask* sTimeLimitTask;
+static MaestroBlobNode* sNameEntrySpritePack; /* the 'camp/i_nameent01.spr' pack (retail 6b4e80) the name-entry sprites come from */
+static KwlnTask* sNameEntryTask;              /* the name-entry launcher task ('M_NameEntry', retail 6b4e98), not the child key task; the countdown clock uses gYTimerTask */
 static char sNameEntryRow0[18];
 static char sNameEntryRow1[18];
 extern u32 sNameEntryResetWord;
@@ -119,7 +119,7 @@ extern u8* gNameEntryRowText[6];
 
 
 
-void yTimeLimitDrawButton(KwlnTask *task, s32 index);
+void yTimeNameDrawButton(KwlnTask *task, s32 index);
 void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task);
 
 
@@ -142,7 +142,7 @@ void Y_TimeLimit_DestroyMNameEntryTask(KwlnTask *task);
 
 /* W212: first divergence is offset 216 after an exact prefix; the residual begins with
  * retail retaining the divided float in $f2 while this build puts it in $f0.  The
- * yTimeLimitDrawScaledSprite template shares calls but not this straight-line float lifetime shape. */
+ * yTimeNameDrawScaledSprite template shares calls but not this straight-line float lifetime shape. */
 
 
 
@@ -504,7 +504,7 @@ void Y_TimeLimit_DrawClock(void)
   timeLimit = gYTimerTask->workData;
   if (gYTimerTask != NULL) {
     sprite = campD8MakeSprite(NULL, timeLimit->handle, 0);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     size = campD8GetSpriteWidth(sprite);
     half = size / 2.0f;
     baseX = 16.0f - timeLimit->scale * half;
@@ -520,10 +520,10 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 5.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sprite = campD8MakeSprite(NULL, timeLimit->handle, 0x14);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     sprite->x = timeLimit->scale * 67.0f + baseX + 0.0f;
     sprite->y = timeLimit->scale * 20.0f + baseY + 0.0f;
     size = 4096.0f * timeLimit->scale;
@@ -531,10 +531,10 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 4.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sprite = campD8MakeSprite(NULL, timeLimit->handle, timeLimit->digit[0] + 10);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     sprite->x = timeLimit->scale * 8.0f + baseX + 0.0f;
     sprite->y = timeLimit->scale * 20.0f + baseY + 0.0f;
     size = 4096.0f * timeLimit->scale;
@@ -542,10 +542,10 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 4.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sprite = campD8MakeSprite(NULL, timeLimit->handle, timeLimit->digit[1] + 10);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     sprite->x = timeLimit->scale * 38.0f + baseX + 0.0f;
     sprite->y = timeLimit->scale * 20.0f + baseY + 0.0f;
     size = 4096.0f * timeLimit->scale;
@@ -553,10 +553,10 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 4.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sprite = campD8MakeSprite(NULL, timeLimit->handle, timeLimit->digit[2] + 10);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     sprite->x = timeLimit->scale * 76.0f + baseX + 0.0f;
     sprite->y = timeLimit->scale * 20.0f + baseY + 0.0f;
     size = 4096.0f * timeLimit->scale;
@@ -564,10 +564,10 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 4.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     sprite = campD8MakeSprite(NULL, timeLimit->handle, timeLimit->digit[3] + 10);
-    sprite->alphaCutoff = (char)timeLimit->spriteVariant;
+    sprite->alphaCutoff = (char)timeLimit->clockAlphaCutoff;
     sprite->x = timeLimit->scale * 106.0f + baseX + 0.0f;
     sprite->y = timeLimit->scale * 20.0f + baseY + 0.0f;
     size = 4096.0f * timeLimit->scale;
@@ -575,8 +575,8 @@ void Y_TimeLimit_DrawClock(void)
     size = 4096.0f * timeLimit->scale;
     sprite->yScale = (u8)size;
     sprite->depth = 4.0f;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
   }
 }
 
@@ -611,8 +611,8 @@ void Y_TimeLimit_UpdateCountdown(void)
                     sprite->x = (f32)cell->x;
                     sprite->y = (f32)cell->y;
                     sprite->depth = 3.0f;
-                    campD8SetSprite(sprite, 1);
-                    campD8SubmitSprite(sprite);
+                    campD8DrawSpriteNode(sprite, 1);
+                    campD8FreeSpriteNode(sprite);
                 }
             }
             if (work->frozen == 0 && work->seconds != 0 && work->pulsePhase >= 30) {
@@ -692,20 +692,20 @@ u32 yTimeTrackAppendKey(NameTweenState* track, s32 startX, s32 startY, s32 endX,
         entry->duration = 1;
     }
     duration = (f32)entry->duration;
-    entry->startX = (f32)startX;
-    entry->startY = (f32)startY;
+    entry->currentX = (f32)startX;
+    entry->currentY = (f32)startY;
     entry->endX = (f32)endX;
     entry->endY = (f32)endY;
     entry->rate = rate;
     if (rate > 0.0f) {
-        entry->stepX = rate * (entry->endX - entry->startX);
-        entry->stepY = entry->rate * (entry->endY - entry->startY);
+        entry->stepOrOriginX = rate * (entry->endX - entry->currentX);
+        entry->stepOrOriginY = entry->rate * (entry->endY - entry->currentY);
     } else if (rate < 0.0f) {
-        entry->stepX = entry->startX;
-        entry->stepY = entry->startY;
+        entry->stepOrOriginX = entry->currentX;
+        entry->stepOrOriginY = entry->currentY;
     } else {
-        entry->stepX = (entry->endX - entry->startX) / duration;
-        entry->stepY = (entry->endY - entry->startY) / duration;
+        entry->stepOrOriginX = (entry->endX - entry->currentX) / duration;
+        entry->stepOrOriginY = (entry->endY - entry->currentY) / duration;
     }
     entry->delay = delay;
     entry->hold = hold;
@@ -758,21 +758,21 @@ u32 yTimeTrackAdvance(NameTweenState* track)
         endFrame = (s32)delay + (s32)entry->duration;
         if (frame < endFrame) {
             if (frame == endFrame + -1) {
-                entry->startX = entry->endX;
-                entry->startY = entry->endY;
+                entry->currentX = entry->endX;
+                entry->currentY = entry->endY;
             } else if (entry->rate < 0.0f) {
                 angle = (gHalfPi * (f32)(state->frame - (s32)delay)) / (f32)(s32)entry->duration;
                 /* Retail adds the 0.0f endpoint first (adda.s 0.0, start) before the madd. */
-                start = entry->stepX;
-                entry->startX = start + (entry->endX - start) * sinf(angle) + 0.0f;
-                start = entry->stepY;
-                entry->startY = start + (entry->endY - start) * sinf(angle) + 0.0f;
+                start = entry->stepOrOriginX;
+                entry->currentX = start + (entry->endX - start) * sinf(angle) + 0.0f;
+                start = entry->stepOrOriginY;
+                entry->currentY = start + (entry->endY - start) * sinf(angle) + 0.0f;
             } else {
-                entry->startX = entry->startX + entry->stepX;
-                entry->startY = entry->startY + entry->stepY;
+                entry->currentX = entry->currentX + entry->stepOrOriginX;
+                entry->currentY = entry->currentY + entry->stepOrOriginY;
                 if (entry->rate > 0.0f) {
-                    entry->stepX = entry->rate * (entry->endX - entry->startX);
-                    entry->stepY = entry->rate * (entry->endY - entry->startY);
+                    entry->stepOrOriginX = entry->rate * (entry->endX - entry->currentX);
+                    entry->stepOrOriginY = entry->rate * (entry->endY - entry->currentY);
                 }
             }
         } else if (!(frame < (entry->hold + endFrame + -1))) {
@@ -897,7 +897,7 @@ f32 yTimeTrackProgress(NameTweenState* track)
 
 /* Draw one sprite of the name entry sprite set with a scale and alpha (optionally centred). */
 // FUN_0045B620
-void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY, u8 alpha, s32 centered)
+void yTimeNameDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY, u8 alpha, s32 centered)
 {
     MaestroRenderNode *sprite;
     f32 width;
@@ -905,7 +905,7 @@ void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY,
     f32 newWidth;
     f32 newHeight;
 
-    sprite = campD8MakeSprite(NULL, sTimeLimitMaestro, frame);
+    sprite = campD8MakeSprite(NULL, sNameEntrySpritePack, frame);
     sprite->depth = 0.0f;
     sprite->x = x;
     sprite->y = y;
@@ -920,8 +920,8 @@ void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY,
         sprite->x = x - ((newWidth - width) + 0.5f) / 2.0f;
         sprite->y = y - ((newHeight - height) + 0.5f) / 2.0f;
     }
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 /* Queue the mode transition key of the name-entry grid: mode 0 holds still, 1 and 2 move the
@@ -929,7 +929,7 @@ void yTimeLimitDrawScaledSprite(u32 frame, f32 x, f32 y, f32 scaleX, f32 scaleY,
 #pragma push
 #pragma opt_propagation off
 // FUN_0045B830
-void yTimeLimitStartRowTransition(KwlnTask* task, s32 mode)
+void yTimeNameStartRowTransition(KwlnTask* task, s32 mode)
 {
     YNameEntryWork *work;
     s32 x;
@@ -975,14 +975,14 @@ static inline s32 nameEntryFirstPress(u16 buttons)
     return pressed;
 }
 
-/* measured: yTimeLimitMoveGridCursor nd 394 -> 0 with opt_loop_invariants (retail hoists the pad and grid bases out of the four scan loops) */
+/* measured: yTimeNameMoveGridCursor nd 394 -> 0 with opt_loop_invariants (retail hoists the pad and grid bases out of the four scan loops) */
 #pragma push
 #pragma opt_loop_invariants on
 /* Move the name entry grid cursor with the D-pad over the glyph grid (skipping empty cells). Remembers the
  * previous column / row / cell, then for each of the four D-pad directions (repeat events of the raw and virtual
  * pad) steps cursorRow (6 rows) / cursorColumn (20 columns) in gNameEntryGrid skipping cells < 0. */
 // FUN_0045B8F0
-void yTimeLimitMoveGridCursor(KwlnTask *task)
+void yTimeNameMoveGridCursor(KwlnTask *task)
 {
     YNameEntryWork *work;
 
@@ -1050,7 +1050,7 @@ void yTimeLimitMoveGridCursor(KwlnTask *task)
 #pragma pop
 
 // FUN_0045BCB0
-void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
+void yTimeNameInsertGlyph(KwlnTask *task, u16 *glyph)
 {
     YNameEntryWork *work;
 
@@ -1066,7 +1066,7 @@ void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
             sNameEntryCursor = 0xf;
         } else if (sNameEntryCursor == 8) {
             work->rowTransitionMode = 1;
-            yTimeLimitStartRowTransition(task, 1);
+            yTimeNameStartRowTransition(task, 1);
         }
     }
 }
@@ -1075,7 +1075,7 @@ void yTimeLimitInsertGlyph(KwlnTask *task, u16 *glyph)
  * pages below 6; L1/R1 move the caret. Start requests confirmation (state 3) only on page 0 with both rows
  * nonblank. */
 // FUN_0045BD90
-void yTimeLimitUpdateInput(KwlnTask* task)
+void yTimeNameUpdateInput(KwlnTask* task)
 {
     u16 character[2];
     s32 secondPosition;
@@ -1249,7 +1249,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
     }
     if (nameEntryFirstPress(HPAD_BTN_CROSS) && canInsert > 0) {
         memcpy(character, gNameEntryRowText[work->cursorRow] + work->cursorColumn * 2, 2);
-        yTimeLimitInsertGlyph(task, character);
+        yTimeNameInsertGlyph(task, character);
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         return;
     }
@@ -1265,7 +1265,7 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         sNameEntryCursor = previousPosition;
         if (previousPosition == 7) {
             work->rowTransitionMode = 2;
-            yTimeLimitStartRowTransition(task, 2);
+            yTimeNameStartRowTransition(task, 2);
         }
         work->selectionFlash[2] = 1;
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
@@ -1282,12 +1282,12 @@ void yTimeLimitUpdateInput(KwlnTask* task)
         sNameEntryCursor = nextPosition;
         if (nextPosition == 8) {
             work->rowTransitionMode = 1;
-            yTimeLimitStartRowTransition(task, 1);
+            yTimeNameStartRowTransition(task, 1);
         }
         work->selectionFlash[4] = 1;
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
-    yTimeLimitMoveGridCursor(task);
+    yTimeNameMoveGridCursor(task);
 }
 /* Screen position of a name grid column / row: five columns per block, the block origins are 0x1e, 0xb2, 0x146 and 0x1da. */
 static inline s32 nameEntryCellX(s32 column)
@@ -1317,11 +1317,11 @@ static inline s32 nameEntryCellY(s32 row)
     return row * 25 + 0xe5;
 }
 
-/* yTimeLimitDrawIdlePulse: the pulse of the name grid cursor (a 60-frame tween started after 90 idle frames on one cell).  No
+/* yTimeNameDrawIdlePulse: the pulse of the name grid cursor (a 60-frame tween started after 90 idle frames on one cell).  No
    pragma: with the track passed as a pointer b210 re-forms `&work->cursorPulse` at each call as retail does; the earlier
    body cast the address to an int, which is kept in a saved register, and compensated with opt_common_subs off. */
 // FUN_0045C530
-void yTimeLimitDrawIdlePulse(KwlnTask *task)
+void yTimeNameDrawIdlePulse(KwlnTask *task)
 {
     YNameEntryWork *work;
     s32 row;
@@ -1367,13 +1367,13 @@ void yTimeLimitDrawIdlePulse(KwlnTask *task)
             alpha = (u8)(255.0f * (1.0f - progress));
             scale = 1.0f + (1.0f - progress);
         }
-        yTimeLimitDrawScaledSprite(0xf, (f32)(x - 12), (f32)(y - 12), scale, scale, alpha, 1);
+        yTimeNameDrawScaledSprite(0xf, (f32)(x - 12), (f32)(y - 12), scale, scale, alpha, 1);
     }
 }
 
 /* Sprite draws of the name-entry screen: a frame of the screen's sprite sheet at (x, y) with the given opacity.
    Retail passes a never-set register or stack word as the first argument of campD8DrawSprite / campD8DrawSpriteTinted, and a
-   different one from call site to call site: $s6 and $s7 in yTimeLimitDrawButton (0x0045ca7c, 0x0045cd40); the incoming $a0,
+   different one from call site to call site: $s6 and $s7 in yTimeNameDrawButton (0x0045ca7c, 0x0045cd40); the incoming $a0,
    $s7 and the words at 0xB4, 0xB0, 0xAC, 0xA8, 0xA4 and 0xA0($sp) in yTimeNameDrawKeyboard (0x0045cedc, 0x0045d010, 0x0045d3a0,
    0x0045d478, 0x0045d548, 0x0045d644, 0x0045d78c, 0x0045d7e8); $s3 and 0xA4($sp) in yTimeNameDrawReveal (0x0045da5c,
    0x0045de8c).  Each draw therefore has its own uninitialised local, which is what an inline wrapper with a local of
@@ -1384,14 +1384,14 @@ static inline void nameEntryDrawSprite(s32 frame, f32 x, f32 y, u8 alpha)
 {
     MaestroRenderNode *sprite;
 
-    campD8DrawSprite(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, 0.0f);
+    campD8DrawSprite(sprite, sNameEntrySpritePack, frame, x, y, 0xff - alpha, 0.0f);
 }
 
 static inline void nameEntryDrawSpriteColor(s32 frame, f32 x, f32 y, u8 alpha, u8 red, u8 green, u8 blue)
 {
     MaestroRenderNode *sprite;
 
-    campD8DrawSpriteTinted(sprite, sTimeLimitMaestro, frame, x, y, 0xff - alpha, red, green, blue, 0.0f);
+    campD8DrawSpriteTinted(sprite, sNameEntrySpritePack, frame, x, y, 0xff - alpha, red, green, blue, 0.0f);
 }
 
 /* One selection button of the name-entry screen (retail initialiser at 0x006b4e00). */
@@ -1402,14 +1402,14 @@ typedef struct NameEntryButton {
     s32 y;                      /* 0x0c */
 } NameEntryButton;
 
-/* yTimeLimitDrawButton draws one selection button: sliding in while its status is 3, otherwise the plain button with the lit
+/* yTimeNameDrawButton draws one selection button: sliding in while its status is 3, otherwise the plain button with the lit
    one over it (half strength while the button is unavailable) and the flash of a press. */
 #pragma push
-/* measured: yTimeLimitDrawButton 35 edit instructions -> 0 with opt_lifetimes (x and y are $s2/$s5 around the slide tween and
+/* measured: yTimeNameDrawButton 35 edit instructions -> 0 with opt_lifetimes (x and y are $s2/$s5 around the slide tween and
    $s5/$s6 around the flash tween: one pair of locals whose live ranges are coloured separately). */
 #pragma opt_lifetimes on
 // FUN_0045C8C0
-void yTimeLimitDrawButton(KwlnTask *task, s32 index)
+void yTimeNameDrawButton(KwlnTask *task, s32 index)
 {
     YNameEntryWork *work = task->workData;
     NameEntryButton buttons[6] = {
@@ -1468,7 +1468,7 @@ void yTimeLimitDrawButton(KwlnTask *task, s32 index)
         x = (s32)position[0];
         y = (s32)position[1];
         scale = 1.0f + progress / 3.0f;
-        yTimeLimitDrawScaledSprite(buttons[index].litFrame, (f32)x, (f32)y, scale, scale, alpha, 1);
+        yTimeNameDrawScaledSprite(buttons[index].litFrame, (f32)x, (f32)y, scale, scale, alpha, 1);
     }
     if (*status != *shown) {
         if (*status == 0) {
@@ -1507,11 +1507,11 @@ void yTimeNameDrawSelections(KwlnTask *task, s32 mode)
             slot->status = 0;
         }
     }
-    yTimeLimitDrawButton(task, 0);
-    yTimeLimitDrawButton(task, 1);
-    yTimeLimitDrawButton(task, 2);
-    yTimeLimitDrawButton(task, 4);
-    yTimeLimitDrawButton(task, 5);
+    yTimeNameDrawButton(task, 0);
+    yTimeNameDrawButton(task, 1);
+    yTimeNameDrawButton(task, 2);
+    yTimeNameDrawButton(task, 4);
+    yTimeNameDrawButton(task, 5);
 }
 
 /* yTimeNameDrawKeyboard draws the name-entry screen while it is in use: the backdrop, the two mode labels, the selection
@@ -1629,7 +1629,7 @@ void yTimeNameDrawKeyboard(KwlnTask *task)
             }
         }
     }
-    yTimeLimitDrawIdlePulse(task);
+    yTimeNameDrawIdlePulse(task);
     if (work->state != Y_NAME_ENTRY_CONFIRM_AND_EXIT) {
         row = work->cursorRow;
         column = work->cursorColumn;
@@ -1784,7 +1784,7 @@ u32 yTimeNameConfirm(KwlnTask *task)
         break;
     case 1:
         if (nmMesWindowCurrentOpenState()) {
-            nmMesWindowUpdateCurrentAndRelease();
+            nmMesWindowUpdateCurrentWithFrameClose();
             if (nmMesWindowLatchChoice() == 0) {
                 sMesAnimCache = nmMesWindowGetCurrentCursor();
             }
@@ -1935,7 +1935,7 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
     u8 alpha;
 
     work = task->workData;
-    if (sTimeLimitMaestro == NULL) {
+    if (sNameEntrySpritePack == NULL) {
         return KWLNTASK_CONTINUE;
     }
 
@@ -1962,12 +1962,12 @@ void* Y_TimeLimit_UpdateMNameKeyProcTask(KwlnTask* task)
             work->state = 1;
             work->phase = 2;
             work->rowTransitionMode = 0;
-            yTimeLimitStartRowTransition(task, 0);
+            yTimeNameStartRowTransition(task, 0);
         }
         break;
     case 2:
         if (work->state == 1) {
-            yTimeLimitUpdateInput(task);
+            yTimeNameUpdateInput(task);
             nextState = work->state;
             if (nextState != 2 && nextState == 3) {
                 work->transitionStarted = 0;
@@ -2048,14 +2048,14 @@ void Y_TimeLimit_DestroyMNameKeyProcTask(KwlnTask *task)
 
 
 // FUN_0045E7E0
-void yTimeLimitReset(void)
+void yTimeNameReset(void)
 {
     s32 i;
 
     sNameEntryResetWordA[0] = 0;
     sNameEntryResetWordB[0] = 0;
     sNameEntryResetWordC[0] = 0;
-    sTimeLimitMaestro = NULL;
+    sNameEntrySpritePack = NULL;
     memset(sNameEntryRow0, 0, 0x12);
     memset(sNameEntryRow1, 0, 0x12);
     for (i = 0; i < 8; i = i + 1) {
@@ -2082,7 +2082,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
     work = task->workData;
     switch (work->phase) {
     case 0:
-        yTimeLimitReset();
+        yTimeNameReset();
         work->phase = 1;
         H_Snd_RequestBgm(HSND_BGM_MISTIC, 0x1e);
         break;
@@ -2092,7 +2092,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         break;
     case Y_NAME_LAUNCH_WAIT_PACK_AND_CREATE_SCREEN:
         if (campD8IsSpritePackLoaded(&work->maestro->state) == 1) {
-            sTimeLimitMaestro = work->maestro;
+            sNameEntrySpritePack = work->maestro;
             screen = RwCalloc(1, sizeof(YNameEntryWork), rwMEMHINTDUR_GLOBAL);
             if (screen == NULL) {
                 screenTask = NULL;
@@ -2117,7 +2117,7 @@ void *Y_TimeLimit_UpdateMNameEntryTask(KwlnTask *task)
         }
         break;
     case Y_NAME_LAUNCH_STOP:
-        sTimeLimitMaestro = NULL;
+        sNameEntrySpritePack = NULL;
         return KWLNTASK_STOP;
     }
     return KWLNTASK_CONTINUE;
@@ -2152,18 +2152,18 @@ u32 Y_TimeLimit_CreateMNameEntryTask(void)
         task = kwlnTaskCreate(NULL, "M_NameEntry", KWLN_PRIO_2D_DRAW_PRE_END_PLUS_25, Y_TimeLimit_UpdateMNameEntryTask, Y_TimeLimit_DestroyMNameEntryTask, work);
         datSetFlag(FLG_HIDE_DATE_HUD, 1);
     }
-    sTimeLimitTask = task;
+    sNameEntryTask = task;
     return 1;
 }
 
 // FUN_0045EBA0
 u32 Y_TimeLimit_IsMNameEntryDone(void)
 {
-    if (sTimeLimitTask == NULL) {
+    if (sNameEntryTask == NULL) {
         return 1;
     }
-    if (kwlnTaskGetState(sTimeLimitTask) == KWLNTASK_STATE_DESTROY) {
-        sTimeLimitTask = NULL;
+    if (kwlnTaskGetState(sNameEntryTask) == KWLNTASK_STATE_DESTROY) {
+        sNameEntryTask = NULL;
         return 1;
     }
     return 0;

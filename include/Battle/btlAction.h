@@ -47,8 +47,8 @@ typedef struct BtlAttackTiming
 extern BtlAttackTiming (*gBtlWeaponAttackTimings)[2];
 extern BtlAttackTiming (*gBtlPartyAttackTimings)[2];
 
-u32 btlCommandGetPlacementCategory(BtlUnit* persona, BtlUnit* unit, s16 commandId, s32 paired);
-u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 allowMove);
+u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 commandId, s32 paired);
+u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 commandId, s32 allowMove);
 
 // BtlAction.flags: btlOrderUpdate starts queued actions and btlOrderFinishAction clears the bit.
 typedef enum
@@ -56,7 +56,7 @@ typedef enum
     BTLACTION_FLAG_UPDATE_ENABLED = 0x1, // btlActionEnableUpdate / btlActionDisableUpdate
     BTLACTION_FLAG_QUEUED_TURN = 0x4,
     BTLACTION_FLAG_ROUNDUP_READY = 0x8, // The all-out attack can be offered at the end of the turn (btlActionUpdateStateReady sets it when a target is knocked down or stumbles)
-    BTLACTION_FLAG_STAY_HOME = 0x10, // The actor attacks from its place: btlActionInitStateMoveTarget sets it when the target is already within reach
+    BTLACTION_FLAG_SKIP_APPROACH = 0x10, // Skips the approach: btlActionInitStateMoveTarget sets it when the target is already within reach. Not immobility (MOVEHOME can still move the actor); btlFormation reads the set bit to permit the first-target spacing adjustment of the Persona placement
     BTLACTION_FLAG_ESCAPED = 0x20,   // The unit escaped (btlActionUpdateStateEscape); btlCheckBattleEnd skips the action
     BTLACTION_FLAG_COMBO_ATTACK = 0x4000, // A combo attack (camera state ATTACKCOMB), set while Battle.flags allows combo attacks
 } BtlActionFlag;
@@ -124,19 +124,19 @@ struct KwlnTask;
 // `statusMask` leaves usable; bit 0x80000 of `statusMask` also requires the unit alive.
 BtlAction* btlActionFindByCharIdAndStatus(u16 charId, u32 sideMask, u32 statusMask);
 
-// 64 bytes at BtlAction+0x88. Collection clears entries, count, selected and flags, but not targetUid or the tail.
+// 64 bytes at BtlAction+0x88. Collection clears entries, count, selected and flags, but not targetUid or the tail; the cursor moves change only `selected`.
 typedef struct BtlTargetSelection
 {
     BtlAction* entries[12]; // 0x00
-    u64 targetUid;          // 0x30. Uid of the selected action, 0 when none
+    u64 targetUid;          // 0x30. Remembered uid (zero if none was saved): saved explicitly (btlTargetSelectionSaveUid / CopySavedUid), not cleared with the cursor; independent of `selected` until it is resolved or saved
     u16 count;              // 0x38
-    u16 selected;           // 0x3a. Index of the entry whose uid is targetUid
+    u16 selected;           // 0x3a. Current cursor index; independent of targetUid until a lookup resolves it (a failed lookup leaves it zero)
     u8 flags;               // 0x3c. Bit 0 is set on collection and when physical or virtual directional input changes the selection.
     u8 unkData1[0x03];
 } BtlTargetSelection;
 
 // 1200 bytes
-/* Passed by address to btlTargetClearWork. The 32 result rows follow this header. */
+/* Passed by address to btlTargetClearResolutionMessageId. The 32 result rows follow this header. */
 typedef struct BtlActionResolution
 {
     u8 resultCount;          // 0x00. Stored result rows, not target count or weapon strikes
@@ -144,7 +144,7 @@ typedef struct BtlActionResolution
     u8 resultFlags;          // 0x02
     u8 unkData3b[0x01];
     u16 hitOutcome;          // 0x04. Outcome of the hit test (datCalcRollHitOutcome), stored by btlTargetCalcActionResults: 1 hit, 4 miss, 0x100 block, 0x200 repel, 0x400 absorb (btlTargetCalcActionResults also tests 2, which datCalcRollHitOutcome does not return)
-    u16 hitKind;             // 0x06. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch; 2 and 4 knock the target down (datCalcCheckKnockDown)
+    u16 hitKind;             // 0x06. Kind of the hit (datCalcRollHitKind), stored by btlTargetCalcActionResults: 1 plain, 2 critical, 4 hit on the target's affinity bit 0x8000000, 8 weapon double strike, 0x10 on the repel branch when the target has a positive Moonless Gown level (plain 1 otherwise); 2 and 4 knock the target down only when the normal knockdown rule allows it (datCalcCheckKnockDown; a boss override and a failed death-infliction veto in btlTargetCalcActionResults apply first), so the kind is not a guarantee
     u32 lethalResult;              // 0x08. Set for exact DEAD status or a negative lethal-hit guard return, not proof of survival
     s32 repelled;            // 0x0c. 1 on the TARGET's action when it repelled the hit (outcome 0x200): btlTargetCalcActionResults then rerolls the hit against the attacker
     u32 skillUnusable;              // 0x10
@@ -173,7 +173,7 @@ struct BtlAction
     s32 pad_002c;              // 0x2c
     BtlUnit* unit;           // 0x30
     u16 idleTurnCount;      // 0x34. Alternates the idle sidestep direction
-    u16 rand;                // 0x36
+    u16 idleMoveDelay;                // 0x36. Idle-move countdown: seeded rand(60) at creation, counts down once per eligible idle check (not every frame) and is reloaded with a new roll plus a delay after an idle move is queued
     BtlTarget target;        // 0x38
     BtlTargetSelection selection; // 0x88
     BtlActionResolution resolution; // 0xc8
@@ -186,8 +186,8 @@ struct BtlAction
         BtlAction* roundUpLead;  // Selected party action for the all-out attack.
         u32 stateLatch;  // 0x484
         u32 analyzeStep;        // 0x484. Analyze state substep
-        u32 passiveSkillsFlags; // 0x484. See 'PASSIVESKILL_FLAG_*'
-        u16 commandTimer;       // 0x484. Frames left in the command state
+        u32 pendingRecoveryPassiveFlags; // 0x484. Recovery passives still to be applied (Regenerate/Invigorate, Spring of Life; see 'PASSIVESKILL_FLAG_*'): btlAction sets the HP or SP delta and removes each handled bit. Pending state, not the unit's inventory of passives
+        u16 commandErrorDelay;       // 0x484. Delay (24 frames) set after the command-error cue and message: when it runs out the command input resumes in place; not the lifetime of the state or the transition to targeting
     };
     u32 stateStep;             // 0x488
     union
@@ -197,7 +197,7 @@ struct BtlAction
     };
     s16 roundUpTimer;        // 0x490
     u8 unkData4[0x02];
-    BtlAction* roundUpTarget; // 0x494. Party action handed to the all-out attack.
+    BtlAction* roundUpVoiceLead; // 0x494. Party action saved from the accepted all-out prompt (prompt +0x484 copied on acceptance); supplied for the voice request, where btlSupport branches on its PC charId. Not necessarily the executing action
     u32 roundUpNoLethalResults;             // 0x498. Nonzero when no selected target is still active
     u16 stateAfterEvt;       // 0x49c
     u32 (*evtFunc)(void);    // 0x4a0

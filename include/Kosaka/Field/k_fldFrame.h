@@ -39,7 +39,7 @@ typedef struct CollisCtl
     RwV3d velocity;         // 0x14
     f32 sphereCollisRadius; // 0x20. Radius of the sphere collision
     s32 unused0024;                       // 0x0024. unused: written 0 by K_FldFrame_CreateCtlTask, never read
-    u32 totalDist;          // 0x28. Total distance travelled (weirdly it's not a float)
+    u32 requestedDistTotal;          // 0x28. Sum of the integer-truncated distances of the accepted movement requests (unsigned, wraps; not a float). Only requests accepted while the controller is NOTDIRTY count, not every attempted command, and it is a counter of requested distance, not a position
     s32 xGrid;              // 0x2c. Current X grid
     s32 zGrid;              // 0x30. Current Z grid
 } CollisCtl;
@@ -78,7 +78,7 @@ f32 K_FldFrame_CtlGetSphereCollisRadius(KwlnTask* collisCtlTask);
 void K_FldFrame_CtlSetSphereCollisRadius(KwlnTask* collisCtlTask, f32 radius);
 s32 K_FldFrame_CtlGetXGrid(KwlnTask* collisCtlTask);
 s32 K_FldFrame_CtlGetZGrid(KwlnTask* collisCtlTask);
-u32 K_FldFrame_CtlGetTotalDist(KwlnTask* collisCtlTask);
+u32 K_FldFrame_CtlGetRequestedDistTotal(KwlnTask* collisCtlTask);
 void K_FldFrame_CtlSetFlags(KwlnTask* collisCtlTask, u32 flags);
 void K_FldFrame_CtlClearFlags(KwlnTask* collisCtlTask, u32 flags);
 RwV3d K_FldFrame_CtlGetPos(KwlnTask* collisCtlTask);

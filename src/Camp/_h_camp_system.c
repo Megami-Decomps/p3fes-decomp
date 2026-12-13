@@ -77,7 +77,7 @@ u32 h_campSystemUpdateQuestRecords(GsTransition* items, MaestroBlobNode** resour
 /* The System page's root rows (CampSystemMenuWork::selectedRow). The root's switch maps each row to the page it enters: 0 the Calendar,
  * 1 the Quest page (the Elizabeth requests: datGetRequestSlotValue, FUN_00156F80), 2 Fusion Spells (FLG_FUSION_SPELL_FIRST + n,
  * gSkillNameTable[0x110 + n]: FUN_00156240), 3 Old Documents (the 'Old Document 01..09' texts, flags 0x290 + i: FUN_00155070; the w5 README
- * calls the row Dictionary), 4 Config (the FLG_OPT_* rows), 5 Back to title (a confirm window, then FLG_HERO_DIED + fade). In The
+ * calls the row Dictionary), 4 Config (the FLG_OPT_* rows), 5 Back to title (a confirm window, then FLG_SUPPRESS_DATE_HUD + fade). In The
  * Answer (datGetScenarioMode() != 0) the cursor starts on row 4 and the Up / Down handlers keep it on rows 4 and 5. */
 enum CampSystemRow
 {
@@ -312,13 +312,13 @@ void* h_campSystemUpdateMenuDrawTask(KwlnTask* task)
                 work->state = CAMP_SYSTEM_ROOT;
                 break;
             }
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
         }
         break;
     case CAMP_SYSTEM_START_FADE:
         h_campSystemUpdateMenuRecords(work->transitions, work->drawResources, work->texture, work->selectedRow);
         work->fadeStep = 0;
-        datSetFlag(FLG_HERO_DIED, 1);
+        datSetFlag(FLG_SUPPRESS_DATE_HUD, 1);
         work->state = CAMP_SYSTEM_FADE;
         break;
     case CAMP_SYSTEM_FADE:
@@ -1520,8 +1520,8 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
         inheritedParent->y = 200.0f + item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 5:
         inheritedParent = campD8MakeSprite(NULL, resources[0], 0xf);
@@ -1530,8 +1530,8 @@ void h_campSystemDrawMenuRecord(GsTransition* item, MaestroBlobNode** resources,
         inheritedParent->y = 200.0f + item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 6:
         campD8DrawSprite(inheritedParent, resources[1], selectedRow + 2, item->position.x,
@@ -1627,8 +1627,8 @@ void h_campSystemDrawOldDocumentRecord(GsTransition* item, MaestroBlobNode** res
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 4:
         for (i = 0; i < 8; i++) {
@@ -1714,8 +1714,8 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 1:
         inheritedParent = campD8MakeSprite(NULL, resources[0], 0x14);
@@ -1724,8 +1724,8 @@ void h_campSystemDrawConfigRecord(GsTransition* item, MaestroBlobNode** resource
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 2: {
         s32 row;
@@ -1886,10 +1886,10 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(2.0f + (96.0f + item->position.y - 87.0f)), item->depth, color, 6,
                          1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             recipe = datCalcGetFusionSpellRecipe((u16)spell);
-            sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->first));
+            sprintf(text, sCampHpNameFormat, datPersonaGetName(recipe->first));
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(3.0f + (122.0f + item->position.y - 87.0f)), item->depth, color,
                          10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
-            sprintf(text, sCampHpNameFormat, datPersonaGetRow(recipe->second));
+            sprintf(text, sCampHpNameFormat, datPersonaGetName(recipe->second));
             frFontDrawText((s32)(68.0f + item->position.x - 33.0f), (s32)(3.0f + (29.0f + (122.0f + item->position.y - 87.0f))),
                          item->depth, color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
         } else {
@@ -1913,16 +1913,16 @@ void h_campSystemDrawFusionSpellRecord(GsTransition* item, MaestroBlobNode** res
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         inheritedParent = campD8MakeSprite(NULL, resources[0], 0xa8);
         inheritedParent->depth = item->depth;
         inheritedParent->x = item->position.x;
         inheritedParent->y = item->position.y - 235.0f;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 4: {
         s32 row;
@@ -2044,8 +2044,8 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     }
     case 1: {
@@ -2055,8 +2055,8 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
         inheritedParent->y = item->position.y;
         inheritedParent->alphaCutoff = (u8)item->fadeAmount;
         inheritedParent->angle = -90.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     }
     case 2:
@@ -2303,7 +2303,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                     spriteFrame = 0x1b;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->position.x, item->position.y,
                                   item->fadeAmount, item->depth);
-                    rewardCategory = reward->value.item.category;
+                    rewardCategory = reward->value.item.rankIndex;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
                     width = frFontDrawText((s32)(154.0f + item->position.x - 119.0f), (s32)(2.0f + (9.0f + item->position.y)),
@@ -2350,7 +2350,7 @@ void h_campSystemDrawQuestRecord(GsTransition* item, MaestroBlobNode** resources
                     spriteFrame = h_campGetEquipmentTypeIconIndex(itemType) * 2 + 1;
                     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], spriteFrame, item->position.x, item->position.y,
                                   item->fadeAmount, item->depth);
-                    rewardCategory = reward->value.item.category;
+                    rewardCategory = reward->value.item.rankIndex;
                     rewardId = (s16)reward->value.item.id;
                     sprintf(text, sCampHpNameFormat, datGetItemName(rewardId, rewardCategory));
                     width = frFontDrawText((s32)(154.0f + item->position.x - 119.0f), (s32)(2.0f + (9.0f + item->position.y)),
@@ -2469,8 +2469,8 @@ void h_campSystemDrawCalendarRecord(GsTransition* item, MaestroBlobNode** resour
         parent->y = item->position.y;
         parent->alphaCutoff = item->fadeAmount;
         parent->angle = -90.0f;
-        campD8SetSprite(parent, 1);
-        campD8SubmitSprite(parent);
+        campD8DrawSpriteNode(parent, 1);
+        campD8FreeSpriteNode(parent);
         break;
     }
     case 1:
@@ -3259,12 +3259,12 @@ void h_campSkillUseSelectedOnTarget(CampSkillEntryPool* skillPool, s32 target)
             datApplyPcSkill(1, 1, skillId, 0);
             for (slot = 0; slot < 3; slot++) {
                 if (datGetPartyId(slot) != 0 && K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                    datCanPcSkillTakeEffect(1, datGetPartyId(slot), skillId, 0) == 0) {
+                    datGetPcSkillNoEffectFlags(1, datGetPartyId(slot), skillId, 0) == 0) {
                     datApplyPcSkill(1, datGetPartyId(slot), skillId, 0);
                 }
             }
         } else if (target == 0) {
-            if (K_FldEvent_IsCharNearHeroBeforeBtl(1) != 0 && datCanPcSkillTakeEffect(1, 1, skillId, 0) == 0) {
+            if (K_FldEvent_IsCharNearHeroBeforeBtl(1) != 0 && datGetPcSkillNoEffectFlags(1, 1, skillId, 0) == 0) {
                 datApplyPcSkill(1, 1, skillId, 0);
             }
         } else {
@@ -3274,7 +3274,7 @@ void h_campSkillUseSelectedOnTarget(CampSkillEntryPool* skillPool, s32 target)
                     counted++;
                     if (target == counted) {
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(datGetPartyId(slot)) != 0 &&
-                            datCanPcSkillTakeEffect(1, datGetPartyId(slot), skillId, 0) == 0) {
+                            datGetPcSkillNoEffectFlags(1, datGetPartyId(slot), skillId, 0) == 0) {
                             datApplyPcSkill(1, datGetPartyId(slot), skillId, 0);
                         }
                         break;
@@ -3543,8 +3543,8 @@ void h_campSkillDrawBanner(CampPair position, f32 drawContext, s32 alpha)
     y = y + yBase;
     object->y = y;
     object->alphaCutoff = alpha;
-    campD8SetSprite(object, 1);
-    campD8SubmitSprite(object);
+    campD8DrawSpriteNode(object, 1);
+    campD8FreeSpriteNode(object);
 
     if (sCampSystemScroll < -200) {
         object = campD8MakeSprite(NULL, gCampScreenSprites[0], 0x0c);
@@ -3552,8 +3552,8 @@ void h_campSkillDrawBanner(CampPair position, f32 drawContext, s32 alpha)
         object->x = x + (f32)sCampSystemScroll + 640.0f;
         object->y = y;
         object->alphaCutoff = alpha;
-        campD8SetSprite(object, 1);
-        campD8SubmitSprite(object);
+        campD8DrawSpriteNode(object, 1);
+        campD8FreeSpriteNode(object);
     }
 
     sCampSystemScroll = sCampSystemScroll - 1;
@@ -4112,8 +4112,8 @@ void h_campSkillDrawRecord(GsTransition* record, s32 recordIndex, CampSystemDraw
         inheritedParent->y = record->position.y;
         inheritedParent->alphaCutoff = record->fadeAmount;
         inheritedParent->angle = -45.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 4:
         h_campSkillDrawList(record->position, record->depth, work->entryPool, record->fadeAmount);
@@ -4329,8 +4329,8 @@ static inline void campSkillOverlayDraw(s16 fade, f32 x, f32 y)
     sprite->alphaCutoff = fade;
     sprite->xScale = 0;
     sprite->yScale = 0;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
 }
 
 #endif
@@ -4375,8 +4375,8 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
         sprite->alphaCutoff = 0;
         sprite->xScale = 0;
         sprite->yScale = 0;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         work->records = h_permixefcAllocTransitions(60);
         work->state = 1;
         work->partyIds[0] = 1;
@@ -4602,7 +4602,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                 if (work->selectedKind == 0) {
                     s32 member = work->partyIds[oldCursor];
                     if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
-                        datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
+                        datGetPcSkillNoEffectFlags(1, member, skillId, 0) == 0) {
                         H_Snd_PlaySeCue(HSND_BANK_SPU_BSE, 0, 3, 1);
                         h_campSkillUseSelectedOnTarget(work->entryPool, work->cursor);
                         work->state = 10;
@@ -4617,7 +4617,7 @@ void* h_campSkillUpdateSkillDrawTask(KwlnTask* task)
                         s32* idSlot = &work->partyIds[memberIndex];
                         s32 member = *idSlot;
                         if (K_FldEvent_IsCharNearHeroBeforeBtl(member) != 0 &&
-                            datCanPcSkillTakeEffect(1, member, skillId, 0) == 0) {
+                            datGetPcSkillNoEffectFlags(1, member, skillId, 0) == 0) {
                             available = 1;
                         }
                     }
@@ -4721,7 +4721,7 @@ typedef struct CampBridgeScreenWork
     u32 state;                 /* 0x00 */
     CampFloatPair origin;      /* 0x04: initial pair copied by the creator (callers pass 0) */
     s16 opacity;               /* 0x0c: 0xff once the fade-in completes */
-    s16 personaIdx;            /* 0x0e: hero persona index (creator param4) */
+    s16 pcId;                  /* 0x0e: pc id of the shown party member (creator param4): its persona is looked up by PC, not by hero slot */
     s16 fadeTimer;             /* 0x10 */
     s16 screenMode;            /* 0x12: creator param5 */
     s32 command;               /* 0x14 */
@@ -4779,7 +4779,7 @@ typedef struct CampTargetLoadWork
     u32 state;                 /* +0x00 */
     u32 pad_04;            /* +0x04 */
     s32 frame;                 /* +0x08 */
-    s32 drawIdWord;            /* +0x0c (low half is the draw id) */
+    s32 pcId;                  /* +0x0c. Party member whose equipment is loaded (stored widened from an s16 pcId): the equipment owner opposite PC_HERO */
     void* archive;             /* +0x10 */
     MaestroBlobNode* resources[2]; /* +0x14 */
     CampEquipmentWork* listA;     /* +0x1c */
@@ -4904,7 +4904,7 @@ extern void* h_campSkillUpdateSkillDrawTask(KwlnTask* task);
 extern void h_campDestroyPcKaniControlTask(KwlnTask* task);
 extern void h_campPersonaDestroyKaniControlTask(KwlnTask* task);
 extern KwlnTask* h_campFrStatusCreatePersonaDrawTask(KwlnTask* parent, u32 priority, CampFloatPair origin,
-                              s16 personaIdx, s16 screenMode, s16 transitionKind, f32 unused);
+                              s16 pcId, s16 screenMode, s16 transitionKind, f32 unused);
 extern u32 h_campFrStatusGetFlashDrawCommand(KwlnTask* task);
 extern void h_campFrStatusRequestFlashAnimation(KwlnTask* task, s32 command);
 
@@ -4955,11 +4955,12 @@ KwlnTask* h_campSkillCreateSkillDrawTask(KwlnTask* parent, u32 priority)
     work->cdvd = H_Cdvd_Request("camp/camp_skil.pak", HCDVD_FILEARCHIVE);
     return task;
 }
-/* Work of the status screen's social-link view task (0x30 bytes, created by the status root in mode 0). */
+/* Work of the status screen's per-member view task (0x30 bytes, created by the status root in mode 0; the pages are the member's status / equipment
+ * and persona screens, not a social-link or hero persona list). */
 typedef struct CampSocialScreenWork
 {
     u32 state;            // 0x00
-    u32 childKind;        // 0x04. 0: persona list screen (h_campFrStatusCreatePartyStatusDrawTask), 1: bridge screen (h_campFrStatusCreatePersonaDrawTask)
+    u32 childKind;        // 0x04. 0: member status / equipment page (h_campFrStatusCreatePartyStatusDrawTask), 1: member persona page (h_campFrStatusCreatePersonaDrawTask); both created and polled for the same pcId
     u8 pad_08[4];     // 0x08
     u32 pcId;             // 0x0c. Party member shown (low half read as s16)
     s32 fadeFrame;        // 0x10. Banner fade-in frame, 0..10
@@ -4986,7 +4987,7 @@ static inline KwlnTask* campCreatePanelTransitionFor(KwlnTask* parent, s16 pcId)
         return NULL;
     }
     work->page = 0;
-    work->drawId = pcId;
+    work->pcId = pcId;
     return task;
 }
 
@@ -5752,8 +5753,8 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
         inheritedParent->y = record->position.y;
         inheritedParent->alphaCutoff = (u8)record->fadeAmount;
         inheritedParent->angle = -45.0f;
-        campD8SetSprite(inheritedParent, 1);
-        campD8SubmitSprite(inheritedParent);
+        campD8DrawSpriteNode(inheritedParent, 1);
+        campD8FreeSpriteNode(inheritedParent);
         break;
     case 6: {
         u32 color = 0xff - record->fadeAmount;

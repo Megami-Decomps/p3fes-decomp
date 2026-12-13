@@ -39,7 +39,7 @@ typedef struct GslCacheState
     s32 height;
     s32 halfArea;
     u32 capacity;
-    u32 available;
+    u32 freeCountIncludingHead; /* free nodes counted together with the head sentinel (index 0 at the head: allocation returns NULL on it before the decrement) */
     GslListNode* head;
 } GslCacheState;
 
@@ -78,25 +78,25 @@ u32 fmGslContCacheInit(u32 unused, s32 columns, s32 rows, s32 cellWidth, s32 cel
     sFmGslCache.width = cellWidth;
     sFmGslCache.height = cellHeight;
     sFmGslCache.halfArea = cellWidth * cellHeight / 2;
-    sFmGslCache.available = columns * rows;
-    sFmGslCache.capacity = sFmGslCache.available;
+    sFmGslCache.freeCountIncludingHead = columns * rows;
+    sFmGslCache.capacity = sFmGslCache.freeCountIncludingHead;
     sFmGslCache.head = sFmGslCache.nodes = nodes = RwMalloc(sFmGslCache.capacity * sizeof(*nodes), 0x40000);
     K_ASSERT(nodes != NULL, 0x51);
     if (storageStride != 0) {
-        sFmGslCache.storage = RwMalloc(storageStride * sFmGslCache.available, 0x40000);
+        sFmGslCache.storage = RwMalloc(storageStride * sFmGslCache.freeCountIncludingHead, 0x40000);
         storage = sFmGslCache.storage;
         K_ASSERT(storage != NULL, 0x57);
     }
-    for (i = 0; i < sFmGslCache.available - 1; i++) {
+    for (i = 0; i < sFmGslCache.freeCountIncludingHead - 1; i++) {
         GslListNode* list = sFmGslCache.head;
         list[i].next = &list[i + 1];
     }
     sFmGslCache.head[i].next = sFmGslCache.head;
-    for (j = sFmGslCache.available - 1; j > 0; j--) {
+    for (j = sFmGslCache.freeCountIncludingHead - 1; j > 0; j--) {
         GslListNode* list = sFmGslCache.head;
         list[j].prev = &list[j - 1];
     }
-    sFmGslCache.head->prev = &sFmGslCache.head[sFmGslCache.available - 1];
+    sFmGslCache.head->prev = &sFmGslCache.head[sFmGslCache.freeCountIncludingHead - 1];
     index = 0;
     for (y = 0; y < rows; y++) {
         for (x = 0; x < columns; x++) {
@@ -145,7 +145,7 @@ GslListNode* fmGslContCacheAllocCell(void)
   else {
     node->prev->next = node->next;
     node->next->prev = node->prev;
-    sFmGslCache.available = sFmGslCache.available - 1;
+    sFmGslCache.freeCountIncludingHead = sFmGslCache.freeCountIncludingHead - 1;
   }
   return node;
 }
@@ -167,8 +167,8 @@ s32 fmGslContCacheFreeCell(GslListNode* cell)
   cell->next = next;
   head->next = cell;
   next->prev = cell;
-  count = sFmGslCache.available + 1;
-  sFmGslCache.available = count;
+  count = sFmGslCache.freeCountIncludingHead + 1;
+  sFmGslCache.freeCountIncludingHead = count;
   return count;
 }
 #pragma push
@@ -229,7 +229,7 @@ u32 fmGslContPushNode(void* payload, GslPoolNode* pool)
 }
 
 // FUN_003B4740
-u32 fmGslContFreeNode(GslPoolNode* pool)
+u32 fmGslContFreeNodePool(GslPoolNode* pool)
 {
     /* The allocation pointer is stored one word before the first node, the pool handle. */
     RwFree(((GslPoolAllocation*)pool - 1)->allocation);

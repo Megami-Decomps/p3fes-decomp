@@ -76,15 +76,15 @@ extern int sprintf(char* buffer, const char* format, ...);
 #include "Main/g_data.h"
 #include "Main/datSkill.h"
 /* Skill functions of g_data_2.c (Main/datSkill.h has the definitions' forms, which this unit does not include: a skill id is a u16 parameter).
- * datApplyPcSkill / datCanPcSkillTakeEffect take the u16 id of their definitions. _h_camp_comu.c's h_campItemUseSelectedOnTarget passes `card->skillId`, a u32 word of the skill card
+ * datApplyPcSkill / datGetPcSkillNoEffectFlags take the u16 id of their definitions. _h_camp_comu.c's h_campItemUseSelectedOnTarget passes `card->skillId`, a u32 word of the skill card
  * (DatCalcConsumable, 0x08): the narrowing to the u16 parameter is a conversion node, so retail loads it ahead of the constant arguments
  * (`lhu $a2, 8($s0)` at 0x13bec0), and h_campSkillUseSelectedOnTarget narrows its u32 id at every call (`andi $a2, $s0, 0xFFFF`). With a u16 card field neither gets
  * a conversion and the first needed the wide parameter instead (F.30). */
 s16 datGetSkillUseClass(u16 skillId);
 s32 datIsSkillUsableInCamp(u16 skillId);
 s32 datGetPcSkillUsability(s16 player, u16 id);
-s32 datApplyPcSkill(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
-s32 datCanPcSkillTakeEffect(s16 player, s16 sourcePlayer, u16 skillId, u32 extra);
+s32 datApplyPcSkill(s16 userPcId, s16 targetPcId, u16 skillId, u32 extra);
+s32 datGetPcSkillNoEffectFlags(s16 userPcId, s16 targetPcId, u16 skillId, u32 extra);
 #include "Main/Battle/Data/datUnit.h"
 #include "Main/Battle/Data/datPersona.h"
 #include "h_cdvd.h"
@@ -261,14 +261,14 @@ void* h_campUpdateTask(KwlnTask* task)
             sCampSelectedEntry = 2;
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_PERSONA_LIST);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_PERSONA_LIST);
-            h_campBeginRootItemExit(sCampRootDrawTask);
+            h_campBeginRootFastFadeOut(sCampRootDrawTask);
             work->state = 11;
             break;
         case CAMP_ROOT_CMD_EQUIP:
             sCampSelectedEntry = 3;
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_EQUIP_CATEGORIES);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_EQUIP_CATEGORIES);
-            h_campBeginRootItemExit(sCampRootDrawTask);
+            h_campBeginRootFastFadeOut(sCampRootDrawTask);
             work->state = 5;
             break;
         case CAMP_ROOT_CMD_STATUS:
@@ -277,14 +277,14 @@ void* h_campUpdateTask(KwlnTask* task)
             break;
         case CAMP_ROOT_CMD_SOCIAL:
             sCampSelectedEntry = 5;
-            h_campBeginRootItemExit(sCampRootDrawTask);
+            h_campBeginRootFastFadeOut(sCampRootDrawTask);
             h_campRequestPcKaniTransition(sCampPanelTransitionTask, CAMP_PAGE_SOCIAL_LIST);
             h_campRequestPersonaKaniTransition(sCampKaniControlTask, CAMP_PAGE_SOCIAL_LIST);
             work->state = 13;
             break;
         case CAMP_ROOT_CMD_SYSTEM:
             sCampSelectedEntry = 6;
-            h_campBeginRootItemExit(sCampRootDrawTask);
+            h_campBeginRootFastFadeOut(sCampRootDrawTask);
             work->state = 15;
             break;
         }
@@ -965,8 +965,10 @@ void h_campBeginRootScreenExit(KwlnTask* task)
     work->frame = 0x16;
 }
 
+/* Starts the root menu fade-out in state 8 (CAMP_ROOT_DRAW_FAST_FADE_OUT: the frame counter drops by four per update, against one for the
+ * state 7 exit of h_campBeginRootScreenExit). Called from the Persona, Equip, Social and System selections, not only for Item. */
 // FUN_0011ba00
-void h_campBeginRootItemExit(KwlnTask* task)
+void h_campBeginRootFastFadeOut(KwlnTask* task)
 {
     CampRootDrawWork* work;
 
@@ -1349,8 +1351,8 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
             border->alphaCutoff = (s16)cutoff;
             border->xScale = 4096;
             border->yScale = 4096;
-            campD8SetSprite(border, 1);
-            campD8SubmitSprite(border);
+            campD8DrawSpriteNode(border, 1);
+            campD8FreeSpriteNode(border);
         }
         slide = 100 - elapsed * 100 / 10;
         scale = 6144 - elapsed * 2048 / 10;
@@ -1361,8 +1363,8 @@ void h_campUpdateRootMenuEntryEffect(CampRootDrawWork* work, f32 depth)
         border->alphaCutoff = 128;
         border->xScale = scale;
         border->yScale = scale;
-        campD8SetSprite(border, 1);
-        campD8SubmitSprite(border);
+        campD8DrawSpriteNode(border, 1);
+        campD8FreeSpriteNode(border);
     }
     h_campDrawRootUi(work, depth);
 }
@@ -1491,8 +1493,8 @@ void h_campUpdateRootMenuEntryTransition(CampRootDrawWork* work, f32 depth)
     border->alphaCutoff = (s16)fade;
     border->xScale = 0;
     border->yScale = 0;
-    campD8SetSprite(border, 1);
-    campD8SubmitSprite(border);
+    campD8DrawSpriteNode(border, 1);
+    campD8FreeSpriteNode(border);
 
     ribbon.x = 200.0f * (f32)(22 - work->frame) / 22.0f;
     ribbon.y = work->ribbonY;
@@ -1608,8 +1610,8 @@ void h_campUpdateRootMenuEntryFadeOut(CampRootDrawWork* work, f32 depth)
     border->alphaCutoff = (s16)fade;
     border->xScale = 0;
     border->yScale = 0;
-    campD8SetSprite(border, 1);
-    campD8SubmitSprite(border);
+    campD8DrawSpriteNode(border, 1);
+    campD8FreeSpriteNode(border);
 
     ribbon.x = 200.0f * (f32)(22 - work->frame) / 22.0f;
     ribbon.y = work->ribbonY;
@@ -1737,8 +1739,8 @@ void h_campUpdateRootMenuSelectionEffect(CampRootDrawWork* work, f32 depth)
     border->alphaCutoff = 0;
     border->xScale = 4096;
     border->yScale = 4096;
-    campD8SetSprite(border, 1);
-    campD8SubmitSprite(border);
+    campD8DrawSpriteNode(border, 1);
+    campD8FreeSpriteNode(border);
 
     cursorY = work->selectedEntry * 19 + 57;
     if (gCampTransitions[CAMP_MENU_CURSOR_TRANSITION].endPos.y != (f32)cursorY) {
@@ -2874,7 +2876,7 @@ void h_campUpdateItemMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -2923,7 +2925,7 @@ void h_campUpdateItemDetailAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3014,7 +3016,7 @@ void h_campUpdateItemsToEquipmentAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3060,7 +3062,7 @@ void h_campUpdateEquipmentToItemsAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3105,7 +3107,7 @@ void h_campUpdateItemsToKeyItemsAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3150,7 +3152,7 @@ void h_campUpdateKeyItemsToItemsAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3195,7 +3197,7 @@ void h_campUpdateEquipmentToKeyItemsAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3240,7 +3242,7 @@ void h_campUpdateKeyItemsToEquipmentAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             for (i = 1; i < 10; i++) {
                 slot = &work->childTasks[i];
                 if (*slot != NULL) {
@@ -3286,7 +3288,7 @@ void h_campUpdateSocialMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3337,7 +3339,7 @@ void h_campUpdateSocialDetailAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3440,7 +3442,7 @@ void h_campUpdateSkillMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3498,7 +3500,7 @@ void h_campUpdateEquipMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3547,7 +3549,7 @@ void h_campUpdateSkillDetailAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3597,7 +3599,7 @@ void h_campUpdateEquipDetailAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3735,7 +3737,7 @@ void h_campUpdatePersonaMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3785,7 +3787,7 @@ void h_campUpdatePersonaDetailAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);
         return;
     case CAMP_ANIM_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[1];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -3883,7 +3885,7 @@ void h_campUpdateSystemMainAnimation(KwlnTask* task)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CUE_3);
         return;
     case CAMP_ANIM_ENTRY_WAIT_END:
-        if (H_Maestro_IsAnimationFinished(work->activeAnimation) != 0) {
+        if (H_Maestro_IsNotDrawingOrNearEnd(work->activeAnimation) != 0) {
             child = work->childTasks[0];
             if (child != NULL) {
                 H_Maestro_SetAlphaMult(child, 0.0f);
@@ -4094,7 +4096,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         if (work->visible != 0) {
             position.x = 30.0f;
             position.y = 219.0f;
-            h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+            h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
         }
         break;
     case 1:
@@ -4107,26 +4109,26 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         }
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 0, work->timer, 0);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 0, work->timer, 0);
         work->visible = 1;
         break;
     case CAMP_PC_PANEL_START_SHOW:
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
         work->state = 4;
         break;
     case CAMP_PC_PANEL_SHOW:
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
         work->state = 0;
         work->visible = 1;
         break;
     case CAMP_PC_PANEL_START_SLIDE_OUT_LEFT:
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
         work->timer = 0;
         work->state = 6;
         break;
@@ -4138,7 +4140,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         frame = work->timer;
         position.x = 30.0f - (f32)(frame * 500 / 8);
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, frame * 255 / 8);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, frame * 255 / 8);
         break;
     case CAMP_PC_PANEL_START_SLIDE_IN_LEFT:
         work->timer = 0;
@@ -4152,7 +4154,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         frame = work->timer;
         position.x = 30.0f - (f32)(500 - frame * 500 / 8);
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 255 - frame * 255 / 8);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 255 - frame * 255 / 8);
         break;
     case CAMP_PC_PANEL_START_FADE_IN:
         work->state = 10;
@@ -4166,7 +4168,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         fade = 255 - work->timer * 255 / 20;
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, fade);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, fade);
         break;
     case CAMP_PC_PANEL_START_FADE_OUT:
         if (work->visible == 0) {
@@ -4175,7 +4177,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
             position.x = 30.0f;
             position.y = 219.0f;
             work->timer = 0;
-            h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+            h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
             work->state = 12;
         }
         break;
@@ -4186,7 +4188,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
         }
         position.x = 30.0f;
         position.y = 219.0f;
-        h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, work->timer * 255 / 10);
+        h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, work->timer * 255 / 10);
         break;
     case CAMP_PC_PANEL_START_EXIT_RIGHT:
         if (work->visible == 0) {
@@ -4195,7 +4197,7 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
             position.x = 30.0f;
             position.y = 219.0f;
             work->timer = 0;
-            h_campStatusDrawScreen(position, position, 100.0f, work->drawId, 1, 0, 0);
+            h_campStatusDrawScreen(position, position, 100.0f, work->pcId, 1, 0, 0);
             work->state = 14;
         }
         break;
@@ -4216,13 +4218,13 @@ void* h_campUpdatePanelTransition(KwlnTask* task)
             }
             basePosition.x = 30.0f;
             basePosition.y = 219.0f;
-            h_campStatusDrawScreen(position, basePosition, 100.0f, work->drawId, 1, 0, fade);
+            h_campStatusDrawScreen(position, basePosition, 100.0f, work->pcId, 1, 0, fade);
         }
         break;
     }
     return NULL;
 }
-void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row, s32 value, s32 extra, s32 alpha);
+void h_campStatusDrawStatBar(CampVec2 position, f32 scale, s32 row, s32 value, s32 extra, s32 alpha);
 void* h_campStatusUpdatePcStatusRootTask(KwlnTask* task);
 void* h_campStatusUpdatePersonaDrawTask(KwlnTask* task);
 /* Fade XY order: h_campStatusDrawSp nd637/1020B -> nd591/1024B. */
@@ -4264,15 +4266,15 @@ extern s32 sCampPoisonParticlePhase;
 static s32 sCampStatusGlowFrame; // 007cdf68. 0..19, the phase of the status screen glow
 
 
-void h_campStatusRenderStatIcon(CampVec2 position, f32 scale,
-                                s32 stat, s32 alpha);
-void h_campStatusDrawStatLabels(CampVec2 position, f32 scale,
+void h_campStatusRenderAffinityIcon(CampVec2 position, f32 scale,
+                                s32 row, s32 alpha);
+void h_campStatusDrawAffinityMarks(CampVec2 position, f32 scale,
                                 DatPersonaWork* persona, s32 alpha);
 void h_campStatusDrawStatValues(CampVec2 position, f32 depth,
                                 const CampStatPreview* bonus, DatPersonaWork* persona, s32 alpha);
-void h_campStatusDrawSkillValues(CampVec2 position, f32 depth,
+void h_campStatusDrawTotalStatValues(CampVec2 position, f32 depth,
                                 const CampStatPreview* bonus, DatPersonaWork* persona, s32 alpha);
-void h_campStatusDrawRankValue(CampVec2 position, f32 scale, s32 row,
+void h_campStatusDrawStatBar(CampVec2 position, f32 scale, s32 row,
                                s32 value, s32 extra, s32 alpha);
 typedef struct CampStatusParticle
 {
@@ -4485,7 +4487,7 @@ KwlnTask* h_campCreatePcKaniControlTask(KwlnTask* parent)
         return NULL;
     }
     work->page = 0;
-    work->drawId = 1;
+    work->pcId = 1;
     return task;
 }
 /* Request a page transition of the persona kani side panel control task (command = menu page id). */

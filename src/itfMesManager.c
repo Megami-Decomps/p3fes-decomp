@@ -86,7 +86,7 @@ void itfMesUpdateLabelFrame(ItfMes* object);
 void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta);
 s32 itfMesFindBoundChoice(ItfMesSelection* selection);
 void itfMesDrawMarker(ItfMes* object);
-void itfMesListEnableVisible(FrFontLineLayout* line);
+void itfMesFastForwardPlainRuns(FrFontLineLayout* line);
 extern u32 frFontMaskFlags(u32 mask);
 extern void frFontResetLineSpacing(void);
 extern void frFontSetLineSpacing(s32 pending);
@@ -259,7 +259,7 @@ u32 itfMesCmdWindowChoose(void)
         itfMesMngOpenChoice(windowIndex, choiceRecordIndex);
     } else if (selection->state < 0) {
         selection->state = ITF_MES_CHOICE_IDLE;
-        scrSetIntReturnVal(selection->cursor);
+        scrSetIntReturnVal(selection->cursorOrResultIndex);
         itfMesMngClearChoice(windowIndex);
         return 1;
     }
@@ -290,7 +290,7 @@ s16 itfMesMngGetChoiceCursor(s32 windowIndex)
 
     object = gItfMesManager.entries[windowIndex].object;
     K_ASSERT(object != NULL, 0x453);
-    return object->selection.cursor;
+    return object->selection.cursorOrResultIndex;
 }
 // FUN_003A28A0
 u32 itfMesCmdWindowSetHiddenMask(void)
@@ -442,7 +442,7 @@ static inline s32 itfMesInstallInFreeSlot(ItfMesEntry* entry, ItfMes* mes)
     for (slot = 0; slot < 4; slot++) {
         ItfMesSlot* entrySlot = &entry->slot[slot];
         if (entrySlot->mes == NULL) {
-            entry->slot[slot].shown = mes;
+            entry->slot[slot].mesAlias = mes;
             entrySlot->mes = mes;
             return slot;
         }
@@ -814,7 +814,7 @@ void itfMesClearChoice(ItfMes* object)
     }
     selection->state = ITF_MES_CHOICE_IDLE;
     selection->count = 0;
-    selection->cursor = -1;
+    selection->cursorOrResultIndex = -1;
     selection->hiddenMask = 0;
     object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
     object->flags &= ~ITF_MES_HIDE_CHOICE;
@@ -861,8 +861,8 @@ void itfMesMngSetChoiceCursor(s32 windowIndex, s32 entryIndex)
     } else {
         line = visible - 1;
     }
-    selection->cursor = line;
-    selection->selected = line;
+    selection->cursorOrResultIndex = line;
+    selection->highlightedRow = line;
 }
 /* measured: itfMesMngApplyWindowPreset edit instructions 266 -> 0 with the label/row moves and the flag setters expanded
    (scoped auto_inline at their definitions); the standalone callees keep their bytes. The label
@@ -946,7 +946,7 @@ s16 itfMesMngGetChoiceCursorAlt(s32 windowIndex)
 
     object = gItfMesManager.entries[windowIndex].object;
     K_ASSERT(object != NULL, 0xaa9);
-    return object->selection.cursor;
+    return object->selection.cursorOrResultIndex;
 }
 // FUN_003A3F90
 u8* itfMesMngGetVariableText(s32 windowIndex, s32 slot)
@@ -1208,7 +1208,7 @@ void itfMesMngSetup(void)
     ItfMesEntry* entry;
 
     gItfMesManager.windowCount = 0;
-    gItfMesManager.flushCount = 0;
+    gItfMesManager.drawTaskTicks = 0;
     gItfMesManager.flags = 0;
     fmGslContPoolInit(&gItfMesManager.pool, &gItfMesManager.entries[0].links, 0x40, sizeof(ItfMesEntry));
     for (entry = (ItfMesEntry*)gItfMesManager.pool.unusedHead; entry != NULL; entry = (ItfMesEntry*)entry->links.next) {
@@ -1238,7 +1238,7 @@ void itfMesMngFreeHandle(s32 windowIndex)
         mesPtr = &entry->slot[slot].mes;
         mes = entry->slot[slot].mes;
         if (mes != NULL) {
-            entry->slot[slot].shown = NULL;
+            entry->slot[slot].mesAlias = NULL;
             *mesPtr = NULL;
         } else {
             mes = NULL;
@@ -1282,7 +1282,7 @@ void itfMesObjectFree(ItfMes* object)
         }
         selection->state = ITF_MES_CHOICE_IDLE;
         selection->count = 0;
-        selection->cursor = -1;
+        selection->cursorOrResultIndex = -1;
         selection->hiddenMask = 0;
         object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
         object->flags &= ~ITF_MES_HIDE_CHOICE;
@@ -1359,7 +1359,7 @@ u32 itfMesMngGetRecordCount(s32 windowIndex)
     K_ASSERT(object != NULL, 0xf47);
     return object->bmd->entryCount;
 }
-#undef frFontSetListMode
+#undef frFontSetListRevealSpeed
 #undef frFontSetListRevealThreshold
 #undef frFontSetListSlot
 #undef frFontSetListPalette
@@ -1369,7 +1369,7 @@ void itfMesMngStyleRowText(s32 index, s32 slot, u8 effect, u8 flags, s32 nodeId)
     FrFontLineLayout* list;
 
     list = gItfMesManager.entries[index].object->row.list;
-    frFontSetListMode(list, flags & 0xff);
+    frFontSetListRevealSpeed(list, flags & 0xff);
     frFontSetListRevealThreshold(list, nodeId);
     frFontSetListSlot(list, slot);
     frFontSetListPalette(list, effect & 0xff);
@@ -1529,7 +1529,7 @@ void itfMesBuildPageText(ItfMes* object)
         }
     }
     if ((object->flags & ITF_MES_NO_SKIP) == 0 && (gItfMesManager.flags & 1) != 0) {
-        itfMesListEnableVisible(list);
+        itfMesFastForwardPlainRuns(list);
     }
     itfMesRowCaptureStyle(list, row);
     row->endBits = frFontMaskFlags(FRFONT_STATE_END | FRFONT_STATE_NO_LABEL);
@@ -1826,12 +1826,15 @@ s32 itfMesListWidth(FrFontLineLayout* line)
     }
     return widest << 4;
 }
+/* Fast-forwards each line of the list whose first glyph has effect 0 (plain text): frFontFastForwardList bypasses that line's run waits and reveals it
+ * and the earlier lines at once. Used under the button skip policy (itfMesBuildPageText skips it while ITF_MES_NO_SKIP is set); other pending
+ * commands still run and the text is not made unconditionally visible. */
 // FUN_003A64C0
-void itfMesListEnableVisible(FrFontLineLayout* line)
+void itfMesFastForwardPlainRuns(FrFontLineLayout* line)
 {
     for (; line != NULL; line = line->prev) {
         if (line->glyphs->effect == 0) {
-            frFontEnableList(line);
+            frFontFastForwardList(line);
         }
     }
 }
@@ -1983,8 +1986,8 @@ void itfMesChoiceReset(ItfMesSelection* selection)
     selection->list = 0;
     selection->hiddenMask = 0;
     selection->state = ITF_MES_CHOICE_IDLE;
-    selection->cursor = -1;
-    selection->selected = -1;
+    selection->cursorOrResultIndex = -1;
+    selection->highlightedRow = -1;
     selection->count = 0;
     selection->unused1c = 0;
     selection->widestRowWidth = 0;
@@ -2322,7 +2325,7 @@ void itfMesUpdateRow(ItfMes* object)
             itfMesBuildPageText(object);
             if (object->type == ITF_MES_WINDOW_POPUP) {
                 list = object->row.list;
-                frFontSetListMode(list, 0x20);
+                frFontSetListRevealSpeed(list, 0x20);
                 frFontSetListRevealThreshold(list, 0);
                 frFontSetListSlot(list, 0);
                 frFontSetListPalette(list, 0);
@@ -2340,10 +2343,10 @@ void itfMesUpdateRow(ItfMes* object)
              (HPAD_CHKBTN_PRESSED(HPAD_PORT_1, HPAD_BTN_TRIANGLE) && !(gItfMesTriangleSkipBlocked & 1))) &&
             !(object->flags & ITF_MES_NO_SKIP) && !(object->flags & ITF_MES_JUST_REQUESTED)) {
             for (line = row->list; line != NULL; line = line->prev) {
-                frFontEnableList(line);
+                frFontFastForwardList(line);
             }
             if (object->label.list != 0) {
-                frFontEnableList(object->label.list);
+                frFontFastForwardList(object->label.list);
             }
         }
         object->flags &= ~ITF_MES_JUST_REQUESTED;
@@ -2381,11 +2384,11 @@ void itfMesUpdateChoice(ItfMes* object)
                 if (object->label.list != 0) {
                     frFontSetListColor(object->label.list, -0x80);
                     frFontSetListPalette(object->label.list, 0);
-                    frFontSetListMode(object->label.list->line, 0);
+                    frFontSetListRevealSpeed(object->label.list->line, 0);
                 }
                 if (object->row.list != 0) {
                     frFontSetListColor(object->row.list, -0x80);
-                    frFontSetListMode(object->row.list, 0);
+                    frFontSetListRevealSpeed(object->row.list, 0);
                 }
             }
             break;
@@ -2434,7 +2437,7 @@ void itfMesUpdateChoice(ItfMes* object)
                 selection->list = 0;
             }
             record = (ItfMesChoiceRecord*)object->bmd->entries[selection->recordIndex].data;
-            cursor = selection->cursor;
+            cursor = selection->cursorOrResultIndex;
             count = record->count;
             text = record->texts;
             i = 0;
@@ -2525,7 +2528,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
     repeat = gPads[HPAD_PORT_1].btn.justPressedRepeat;
     if ((repeat & HPAD_BTN_UP) ||
         (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_UP)) {
-        if (selection->cursor == 0) {
+        if (selection->cursorOrResultIndex == 0) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_UP) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_UP)) {
                 step = -1;
@@ -2534,7 +2537,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
             step = -1;
         }
     } else if ((repeat & HPAD_BTN_DOWN) || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & HPAD_BTN_DOWN)) {
-        if (selection->cursor == (s16)selection->count - 1) {
+        if (selection->cursorOrResultIndex == (s16)selection->count - 1) {
             if ((gPads[HPAD_PORT_1].btn.justPressed & HPAD_BTN_DOWN) ||
                 (gPads[HPAD_PORT_1].virtualBtn.justPressed & HPAD_BTN_DOWN)) {
                 step = 1;
@@ -2561,7 +2564,7 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CONFIRM);
         printf("ok button push\n");
         hidden = selection->hiddenMask;
-        visibleIndex = selection->cursor;
+        visibleIndex = selection->cursorOrResultIndex;
         i = 0;
         while (i < 0x20) {
             if ((hidden & 1) == 0 && --visibleIndex < 0) {
@@ -2570,18 +2573,18 @@ u32 itfMesUpdateChoiceInput(ItfMes* object)
             i++;
             hidden >>= 1;
         }
-        selection->cursor = i;
+        selection->cursorOrResultIndex = i;
         return 1;
     }
     if (selection->bindingCount > 0) {
         s32 index = itfMesFindBoundChoice(selection);
         if (index >= 0) {
             H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
-            if (index != selection->cursor) {
-                itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, 0);
+            if (index != selection->cursorOrResultIndex) {
+                itfMesPaintChoiceRow(selection->list, selection->cursorOrResultIndex, (s16)selection->count, 0);
                 itfMesPaintChoiceRow(selection->list, index, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
-                selection->cursor = index;
-                selection->selected = index;
+                selection->cursorOrResultIndex = index;
+                selection->highlightedRow = index;
             }
             return 1;
         }
@@ -2596,7 +2599,7 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
   int cur;
   int next;
 
-  cur = selection->cursor;
+  cur = selection->cursorOrResultIndex;
   itfMesPaintChoiceRow(selection->list, cur, selection->count, 0);
   if (delta < 0) {
     next = cur - 1;
@@ -2614,8 +2617,8 @@ void itfMesMoveChoiceCursor(ItfMesSelection* selection, int delta)
     int max = selection->count;
     itfMesPaintChoiceRow(selection->list, next, max, ITF_CHOICE_PALETTE_SELECTED);
   }
-  selection->cursor = next;
-  selection->selected = next;
+  selection->cursorOrResultIndex = next;
+  selection->highlightedRow = next;
   H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
 }
 #pragma push
@@ -2706,11 +2709,11 @@ void itfMesDraw(ItfMes* object)
     if ((flags & ITF_MES_HIDE_CHOICE) == 0 && (flags & ITF_MES_CHOICE_PHASE_MASK) >= ITF_MES_CHOICE_REVEALING &&
         frFontDrawListMode(choiceList, 1) > 0 && (flags & ITF_MES_CHOICE_PHASE_MASK) == ITF_MES_CHOICE_REVEALING) {
         ItfMesSelection* selection = &object->selection;
-        if (selection->cursor == -1) {
-            selection->cursor = 0;
-            selection->selected = 0;
+        if (selection->cursorOrResultIndex == -1) {
+            selection->cursorOrResultIndex = 0;
+            selection->highlightedRow = 0;
         }
-        itfMesPaintChoiceRow(selection->list, selection->cursor, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
+        itfMesPaintChoiceRow(selection->list, selection->cursorOrResultIndex, (s16)selection->count, ITF_CHOICE_PALETTE_SELECTED);
         object->flags &= ~ITF_MES_CHOICE_PHASE_MASK;
         object->flags |= ITF_MES_CHOICE_INTERACTIVE;
         object->placement.drawMask = 2;
@@ -2763,7 +2766,7 @@ void itfMesDrawChoiceCursor(ItfMes* object)
     s32 row;
 
     selection = &object->selection;
-    selected = selection->selected;
+    selected = selection->highlightedRow;
     if ((selected != -1) && (selection->list != 0)) {
         if (selection->count == 4) {
             y = 200 * selected + 0x788;
@@ -2787,7 +2790,7 @@ void itfMesMeasureCenteredChoiceRows(ItfMes* object)
     u32 pos[2];
 
     selection = &object->selection;
-    selected = selection->selected;
+    selected = selection->highlightedRow;
     if (selected != -1) {
         printf("%s drawCursolVist\n", "itfMesManager.c");
         for (i = 0; i < frFontCountRuns(selection->list); i++) {
@@ -2845,8 +2848,8 @@ void* itfMesMngDrawTask(KwlnTask* task)
         itfMesDraw(current->object);
         current = (ItfMesEntry*)current->links.next;
     }
-    count = gItfMesManager.flushCount;
-    gItfMesManager.flushCount = count + 1;
+    count = gItfMesManager.drawTaskTicks;
+    gItfMesManager.drawTaskTicks = count + 1;
     return KWLNTASK_CONTINUE;
 }
 
@@ -2903,8 +2906,8 @@ u32 itfMesDrawWindowSprite(int x, int y, float depth, u8 alpha, int spriteFrame)
     sprite->y = (float)y;
     sprite->depth = depth;
     sprite->alphaLoss = 0xff - alpha;
-    campD8SetSprite(sprite, 1);
-    campD8SubmitSprite(sprite);
+    campD8DrawSpriteNode(sprite, 1);
+    campD8FreeSpriteNode(sprite);
     return 0;
 }
 

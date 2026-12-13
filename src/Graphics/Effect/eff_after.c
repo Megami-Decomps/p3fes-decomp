@@ -52,8 +52,8 @@ typedef union RuntimeDurationWord { /* packed: lw 0x4c($sp) at 0x1ebbd8; sh .hal
 /* A segment needs two samples; the first such segment has no predecessor. */
 #define AFTER_MIN_TRAIL_SAMPLES 2
 extern void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section);
-/* Allocates the sampled path storage of one trail: three vector arrays and a matrix in one block, with columnCount /
- * rowCount, colour 0xffffffff and flags 3. */
+/* Allocates the sampled path storage of one trail: three vector arrays carved from one block plus a separately created matrix (stored at +0x10 and released before
+ * the block on destroy), with columnCount / rowCount, colour 0xffffffff and flags 3. */
 // FUN_001E7CE0
 RuntimePathWork* effAfterCreatePathWork(u32 columns, u32 rows)
 {
@@ -1078,7 +1078,7 @@ void effAfterRebuildTrailMesh(RuntimeInterpolation* queue, RpGeometry** geometry
     RwV3d ctrl[4];
 
     RpGeometryLock(*geometry, 0x1a);
-    if ((queue->flags & AFTER_INTERP_REQUESTED) != 0 || (~queue->flags & 2) != 0)
+    if ((queue->flags & AFTER_INTERP_FADE_ACTIVE) != 0 || (~queue->flags & 2) != 0)
     {
         switch (queue->mode)
         {
@@ -1836,7 +1836,7 @@ void effAfterRunCommands(RuntimeResetEntry* work, u32* unused)
             cursor++;
             break;
         case AFTER_CMD_FADE_START:
-            switch (work->delay)
+            switch (work->fadeGate)
             {
             case 0:
                 if (work->duration != 0)
@@ -1848,7 +1848,7 @@ void effAfterRunCommands(RuntimeResetEntry* work, u32* unused)
             cursor++;
             break;
         case AFTER_CMD_SET_FADE_GATE:
-            work->delay = (s16)cursor[1];
+            work->fadeGate = (s16)cursor[1];
             cursor += 2;
             break;
         case AFTER_CMD_SET_FADE_DURATION:
@@ -1900,9 +1900,9 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     s32 following;
 
     widths[0] = queue->config->param->width[0];
-    alphas[0] = queue->config->param->alpha[0];
+    alphas[0] = queue->config->param->turnWeight[0];
     widths[1] = queue->config->param->width[1];
-    alphas[1] = queue->config->param->alpha[1];
+    alphas[1] = queue->config->param->turnWeight[1];
     sel = !(effAfterSideSegmentLength(queue, section, 0) > effAfterSideSegmentLength(queue, section, 1));
     if (queue->count == AFTER_MIN_TRAIL_SAMPLES) {
         mid0 = queue->config->param->headMid;

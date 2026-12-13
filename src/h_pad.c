@@ -24,14 +24,14 @@ HPad gPads[HPAD_PORT_MAX];     // 007e0940
 
 static u_long128 sAddrPort1[scePadDmaBufferMax] __attribute__((aligned(64))); // 007e0840
 static u_long128 sAddrPort2[scePadDmaBufferMax] __attribute__((aligned(64))); // 007e0740
-static u8 sRDataPort1[32]; // 007e0700
+static u8 sPadReportBuffer[32]; // 007e0700. Shared scratch buffer of the pad report for the port / slot being polled (decoded after scePadRead); the DMA buffers are sAddrPort1 / sAddrPort2
 static u8 sActAlign[6] = { 0, 1, 0xff, 0xff, 0xff, 0xff }; // 007cb270. Actuator alignment table for scePadSetActAlign
 
 static s16 sRumbleState;
 static s16 sRumbleIntensity; // low byte is the motor strength
 static s16 sRumblePhase;
-static s16 sRumbleOffFrames;
-static s16 sRumbleOnFrames;
+static s16 sRumbleOffExtraTicks; // extra updates of the off phase: a phase of N >= 0 lasts N + 1 updates (the cadence counts down N, then switches), cut short by the duration
+static s16 sRumbleOnExtraTicks;  // extra updates of the on phase, the same rule
 static s16 sRumbleCadence;
 static s16 sRumbleDuration;
 
@@ -85,7 +85,7 @@ void H_Pad_Poll(HPad* pad)
     u16 actuator0;
     u16 actuator1;
 
-    sRDataPort1[0] = 0xFF;
+    sPadReportBuffer[0] = 0xFF;
     port = pad->port;
     slot = pad->slot;
     padState = scePadGetState(port, slot);
@@ -95,8 +95,8 @@ void H_Pad_Poll(HPad* pad)
     case HPAD_STATE_INITIALIZING:
         if (padState == HPAD_PAD_STATE_FIND_CTP1 || padState == HPAD_PAD_STATE_STABLE)
         {
-            pad->appliedActuator0 = 0xFFFF;
-            pad->appliedActuator1 = 0xFFFF;
+            pad->lastRequestedActuator0 = 0xFFFF;
+            pad->lastRequestedActuator1 = 0xFFFF;
             mainMode = pad->requestedMainMode;
             pad->mainMode = mainMode;
             switch (mainMode)
@@ -196,15 +196,15 @@ void H_Pad_Poll(HPad* pad)
         }
         else
         {
-            scePadRead(port, slot, sRDataPort1);
+            scePadRead(port, slot, sPadReportBuffer);
             actuator0 = pad->actuator0;
             actuator1 = pad->actuator1;
-            if (actuator0 != pad->appliedActuator0 || actuator1 != pad->appliedActuator1)
+            if (actuator0 != pad->lastRequestedActuator0 || actuator1 != pad->lastRequestedActuator1)
             {
                 u8 actuatorData[6];
 
-                pad->appliedActuator0 = actuator0;
-                pad->appliedActuator1 = actuator1;
+                pad->lastRequestedActuator0 = actuator0;
+                pad->lastRequestedActuator1 = actuator1;
                 actuatorData[0] = actuator0;
                 actuatorData[1] = actuator1;
                 scePadSetActDirect(port, slot, actuatorData);
@@ -215,9 +215,9 @@ void H_Pad_Poll(HPad* pad)
 
     hasAnalogSticks = 0;
     hasDigitalInput = 0;
-    if (sRDataPort1[0] == 0)
+    if (sPadReportBuffer[0] == 0)
     {
-        switch (sRDataPort1[1])
+        switch (sPadReportBuffer[1])
         {
         case 'A':
             hasDigitalInput = 1;
@@ -241,8 +241,8 @@ void H_Pad_Poll(HPad* pad)
     {
         HPadButtonPair buttons;
 
-        buttons.bytes[1] = ~sRDataPort1[2];
-        buttons.bytes[0] = ~sRDataPort1[3];
+        buttons.bytes[1] = ~sPadReportBuffer[2];
+        buttons.bytes[0] = ~sPadReportBuffer[3];
         pad->btn.pressed = buttons.word;
     }
     else
@@ -253,10 +253,10 @@ void H_Pad_Poll(HPad* pad)
 
     if (hasAnalogSticks != 0)
     {
-        pad->rstickX = sRDataPort1[4];
-        pad->rstickY = sRDataPort1[5];
-        pad->lstickX = sRDataPort1[6];
-        pad->lstickY = sRDataPort1[7];
+        pad->rstickX = sPadReportBuffer[4];
+        pad->rstickY = sPadReportBuffer[5];
+        pad->lstickX = sPadReportBuffer[6];
+        pad->lstickY = sPadReportBuffer[7];
     }
     else
     {
@@ -292,7 +292,7 @@ void H_Pad_Update(void)
     H_Pad_UpdateRumble();
 }
 
-/* Builds the frame's button events of one port: the virtual set (face buttons plus the sticks as directions), the new
+/* Builds the frame's button events of one port: the virtual set (face buttons plus the LEFT stick as directions), the new
  * presses of the held set and of the virtual set, then the auto-repeat for the four directions and eight face /
  * shoulder buttons. */
 // FUN_00103650
@@ -330,18 +330,20 @@ void H_Pad_UpdateButtonStates(HPadPort port)
     H_Pad_UpdateDirectionalButtonRepeat(port, HPAD_BTN_DOWN, 1);
     H_Pad_UpdateDirectionalButtonRepeat(port, HPAD_BTN_LEFT, 2);
     H_Pad_UpdateDirectionalButtonRepeat(port, HPAD_BTN_RIGHT, 3);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_L1, 4);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_L2, 5);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_R1, 6);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_R2, 7);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_CROSS, 8);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_CIRCLE, 9);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_TRIANGLE, 10);
-    H_Pad_UpdateFaceButtonRepeat(port, HPAD_BTN_SQUARE, 11);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_L1, 4);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_L2, 5);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_R1, 6);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_R2, 7);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_CROSS, 8);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_CIRCLE, 9);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_TRIANGLE, 10);
+    H_Pad_UpdatePhysicalButtonRepeat(port, HPAD_BTN_SQUARE, 11);
 }
 
+/* Auto-repeat of one PHYSICAL button (the shoulder buttons and the four face buttons of H_Pad_UpdateButtonStates): 7 updates after the press, then every
+ * 3; touches only the real set (btn), unlike the virtual path of H_Pad_UpdateDirectionalButtonRepeat. */
 // FUN_001038D0
-void H_Pad_UpdateFaceButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
+void H_Pad_UpdatePhysicalButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
 {
     if ((gWorkPads[port].btn.justPressed & buttons) != 0)
     {
@@ -358,8 +360,9 @@ void H_Pad_UpdateFaceButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
     }
 }
 
-/* Auto-repeat of one direction for both the real and the virtual button set: 7 frames after the first press, then
- * every 3 frames the repeat bit is set. */
+/* Auto-repeat of one direction for both the real and the virtual button set (the virtual set derives its directions from the LEFT stick,
+ * independently of the real buttons). For one source the repeat bit is set 7 updates after the first press, then every 3 updates; the two sets
+ * share one timer, so both held together decrement it twice per update (7, 5, 3, 1, then repeat): not invariant frame counts. */
 // FUN_00103990
 void H_Pad_UpdateDirectionalButtonRepeat(HPadPort port, u16 buttons, s32 repeatIndex)
 {
@@ -402,7 +405,7 @@ void H_Pad_UpdateRumble(void)
     {
     case 0:
         sRumbleDuration = 0;
-        sRumbleOnFrames = 0;
+        sRumbleOnExtraTicks = 0;
         sRumbleIntensity = 0;
         ((HPad*)gWorkPads)[HPAD_PORT_1].actuator0 = 0;
         ((HPad*)gWorkPads)[HPAD_PORT_1].actuator1 = 0;
@@ -429,14 +432,14 @@ void H_Pad_UpdateRumble(void)
                 intensity = sRumbleIntensity;
                 ((HPad*)gWorkPads)[HPAD_PORT_1].actuator0 = (u8)intensity;
                 ((HPad*)gWorkPads)[HPAD_PORT_1].actuator1 = (u8)intensity;
-                sRumbleCadence = sRumbleOnFrames;
+                sRumbleCadence = sRumbleOnExtraTicks;
                 sRumblePhase = 1;
             }
             else
             {
                 ((HPad*)gWorkPads)[HPAD_PORT_1].actuator0 = 0;
                 ((HPad*)gWorkPads)[HPAD_PORT_1].actuator1 = 0;
-                sRumbleCadence = sRumbleOffFrames;
+                sRumbleCadence = sRumbleOffExtraTicks;
                 sRumblePhase = 0;
             }
         }
@@ -450,14 +453,14 @@ void H_Pad_UpdateRumble(void)
 }
 
 // FUN_00103C30
-void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onFrames, s16 offFrames)
+void H_Pad_StartRumblePattern(s16 duration, s16 intensity, s16 onExtraTicks, s16 offExtraTicks)
 {
     if (datGetFlag(FLG_OPT_VIBRATION) == 1)
     {
         sRumbleDuration = duration;
         sRumbleCadence = 0;
-        sRumbleOnFrames = onFrames;
-        sRumbleOffFrames = offFrames;
+        sRumbleOnExtraTicks = onExtraTicks;
+        sRumbleOffExtraTicks = offExtraTicks;
         sRumbleIntensity = intensity;
         sRumbleState = 2;
         sRumblePhase = 0;
@@ -469,8 +472,8 @@ void H_Pad_StopRumble(void)
 {
     sRumbleDuration = 0;
     sRumbleCadence = 0;
-    sRumbleOnFrames = 0;
-    sRumbleOffFrames = 0;
+    sRumbleOnExtraTicks = 0;
+    sRumbleOffExtraTicks = 0;
     sRumbleIntensity = 0;
     sRumbleState = HPAD_STATE_WAITING_FOR_MODE;
     sRumblePhase = 0;

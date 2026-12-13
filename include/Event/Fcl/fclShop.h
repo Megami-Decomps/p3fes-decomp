@@ -87,20 +87,20 @@ typedef struct FclShopItemTradeWork {
     FclShopItem item;
 } FclShopItemTradeWork;
 
-// Work of the money display (kind 14): the amount drawn, the amount it is counting to and the
-// fade phases of the two digits.
+// Work of the money display (kind 14): the amount drawn, the last settled balance it counts away from and the slide phases of the
+// balance panel and the balance-with-price panel.
 typedef struct FclShopMoneyWork
 {
     u32 command;        // 0x00
-    u32 flags;          // 0x04. Bit 0/1: fading the first digit, 2/3: the second
+    u32 flags;          // 0x04. FCL_MONEY_SLIDE_* bits: 0/1 slide the balance panel in / out, 2/3 the same for the second phase (balance with price)
     s32 displayedMoney; // 0x08
-    s32 targetMoney;    // 0x0c
+    s32 lastSettledMoney;    // 0x0c. The previous balance: the count-up weights it down against the live money (datGetMoney is read each frame), which is stored here at completion; not the destination
     s32 moneyTimer;     // 0x10
     u32 price;          // 0x14. Total price shown beneath the balance
-    s16 alpha0;         // 0x18
-    s16 alpha1;         // 0x1a
-    s16 alphaTimer0;    // 0x1c
-    s16 alphaTimer1;    // 0x1e
+    s16 balanceSlide;         // 0x18. Slide ramp 0..255 of the balance panel (X offset)
+    s16 priceSlide;         // 0x1a. Slide ramp 0..255 of the second phase (balance with price)
+    s16 balanceSlideTimer;    // 0x1c. Tick counter of balanceSlide (ten ticks)
+    s16 priceSlideTimer;    // 0x1e. Tick counter of priceSlide (ten ticks)
 } FclShopMoneyWork;
 
 // Work area of the nodes that keep an item list (kinds 2 and 3)

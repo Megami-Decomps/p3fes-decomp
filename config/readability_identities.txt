@@ -266,7 +266,7 @@ magic_key	L:@00114450:color	src/uttmx.c	3
 magic_key	L:@00114af0:color	src/uttmx.c	3
 magic_key	L:@00114e70:color	src/uttmx.c	3
 magic_key	L:@00115350:color	src/uttmx.c	3
-magic_key	L:@001281e0:stat	src/Camp/h_camp.c	7
+magic_key	L:@001281e0:row	src/Camp/h_camp.c	7
 magic_key	L:@001293b0:inverseAlpha	src/Camp/h_camp.c	3
 magic_key	L:@0012e3b0:color	src/Camp/h_camp.c	9
 magic_key	L:@0012e3b0:recordIndex	src/Camp/h_camp.c	5

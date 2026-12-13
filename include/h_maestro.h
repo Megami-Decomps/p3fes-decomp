@@ -8,7 +8,7 @@ typedef struct HCdvd HCdvd;
 struct MaestroResourceWork;
 typedef struct KwlnTask KwlnTask;
 
-// Four halfwords passed by value (movie width and height plus two offsets).
+// Four halfwords passed by value: the cut-in key (the selectors that name the cutin cpk archive and cue), NOT movie width / height / offsets.
 typedef struct MaestroStreamDimensions
 {
     s16 values[4];
@@ -21,7 +21,7 @@ typedef struct Rt2dObject Rt2dObject;   // TODO: create 'rt2d.h' file
 
 /* SPR layout (campD8UpdateSpritePack): a 0x20-byte header then 8-byte directory rows with SPR-relative
  * offsets at +4. First resourceCount TMX rows (resources[] has 32 slots; count unchecked), then
- * outputCount rows pointing to 0x80-byte records like this one. campD8SetSprite uses right-1 and bottom-1
+ * outputCount rows pointing to 0x80-byte records like this one. campD8DrawSpriteNode uses right-1 and bottom-1
  * for UVs. Quad size is right-left by bottom-top unless overridden per axis; nonzero scales multiply by
  * xScale/4096 or yScale/4096. x/y at +0x44/+0x48 offset the position. Only the first nonzero extension
  * (top, bottom, left, right) draws an extra strip. With flags bit 3 clear, use the texture and scale each
@@ -108,8 +108,8 @@ typedef struct MaestroBlobNode
     struct MaestroBlobNode* prev; // 0x1bc
 } MaestroBlobNode;
 
-/* 0x34-byte sprite node. campD8MakeSprite links it; campD8SetSprite submits the strip immediately.
- * campD8SubmitSprite unlinks the node, repairs its neighbors and frees it. Do not retain the node after
+/* 0x34-byte sprite node. campD8MakeSprite links it; campD8DrawSpriteNode submits the strip immediately.
+ * campD8FreeSpriteNode unlinks the node, repairs its neighbors and frees it. Do not retain the node after
  * submission. */
 typedef struct MaestroRenderNode
 {
@@ -164,7 +164,7 @@ typedef struct HMaestro
     RwStream* rws;        // 0x08
     Rt2dMaestro* maestro; // 0x0c
     Rt2dObject* scene;    // 0x10
-    f32 deltaTime;        // 0x14
+    f32 advanceCount;     // 0x14. Count of requested nonzero advances (+1 per 1/30 step; skipped for a zero delta): not the current frame or seconds, and not reset by the end rewind
     char path[256];       // 0x18
     u32 shouldLoop;       // 0x118
     u32 noDeltaTime;      // 0x11c
@@ -212,7 +212,7 @@ void H_Maestro_DrawTexturedRectOriented(s32 orientation, f32 depth, u32 color, f
                    f32 textureX, f32 textureY, s32 width, s32 height,
                    const struct RwTexture* texture);
 MaestroRenderNode* campD8MakeSprite(MaestroRenderNode* prev, MaestroBlobNode* blob, s32 outputIndex);
-void campD8SubmitSprite(MaestroRenderNode* node);
+void campD8FreeSpriteNode(MaestroRenderNode* node);
 void campD8DrawSprite(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u8 alphaCutoff, f32 depth);
 void campD8DrawSpriteFaded(void* unused, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y,
                    u8 alphaCutoff, u8 alphaLoss, f32 depth);

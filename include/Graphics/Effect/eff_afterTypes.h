@@ -16,10 +16,13 @@ struct RuntimeSampleObject
     u8 pad_0000[0x2c];
     u8* entries;
 };
+/* A render node overlays this record (eff_afpack.c links it as a RuntimeListNode): +0x08/+0x0c/+0x10 are its entries, objects and resets arrays and +0x18/+0x1c the previous/next
+ * links. The names completedFlags, state, phase, currentObject and count are not established for the other uses of the type (k_vpad.c also casts the pack itself to it
+ * for the +0x20 owner and allocates a 0x18-byte editor record with it). */
 struct RuntimeWork
 {
     u32 flags;
-    void* requestFlags;
+    void* packInput;
     u32 completedFlags;
     u32 state;
     void* phase;

@@ -10,10 +10,10 @@ void H_Maestro_DrawWideTexturedBand(f32 depth, u32 color, u32 colorAlpha, f32 x,
 void H_Maestro_DrawFilledRectAdditive(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height);
 void H_Maestro_DrawTexturedRectWithRaster(f32 depth, u32 color, f32 x, f32 y, s32 width, s32 height, const u32* textureState);
 void* H_Maestro_UpdateMarkSprDrawTask(KwlnTask* task);
-u32 H_Maestro_IsAnimationFinished(KwlnTask* hmaestroTask);
+u32 H_Maestro_IsNotDrawingOrNearEnd(KwlnTask* hmaestroTask);
 u32 H_Maestro_FinishedInit(KwlnTask* hmaestroTask);
 void campD8DrawLiveSprites(void);
-void campD8SetSprite(MaestroRenderNode* sprite, u32 setStates);
+void campD8DrawSpriteNode(MaestroRenderNode* sprite, u32 setStates);
 void campD8FreeSpritePack(MaestroBlobNode* node);
 void campD8DrawSpriteTintedScaled(MaestroRenderNode* node, MaestroBlobNode* blob, s32 outputIndex, f32 x, f32 y, u16 scale, u8 alphaCutoff, u8 red, u8 green, u8 blue, f32 depth);
 

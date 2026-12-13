@@ -78,7 +78,7 @@ typedef struct BtlFormationWork {
   u32 list;
   u32 argument5;
   u8 padding0c[4];
-  s32 sentinel;
+  s32 packedColor;
   u8 random;
   u8 padding15[3];
   u32 argument3;
@@ -189,7 +189,7 @@ u32 btlScrCmdGetTurnsSinceMoonlessGownMark(void)
 }
 // FUN_002d0c50
 
-u32 btlScrCmdFirstEnemyHasBuff(void)
+u32 btlScrCmdFirstEnemyHasMoonlessGown(void)
 
 {
   u32 result = 0;
@@ -334,7 +334,7 @@ u32 btlTargetScriptEnqueue(void)
   packet = btlTargetCreateEmptyPacket();
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
-  packet = btlTargetCreateSimplePacket(BTLSOUND_EVENT_DIRECT_RECORD,selector);
+  packet = btlSoundCreateDirectRecordPacket(BTLSOUND_EVENT_DIRECT_RECORD,selector);
   packet->preUpdateDelay = value;
   btlPacketRegister(packet,1);
   return 1;
@@ -801,7 +801,7 @@ BtlPacket* btlTargetCreateSpawnActionProcPacket(BtlAction* action, u16 mode,
     BtlPacket* packet = btlPacketCreate(BTLTARGET_PACKET_SPAWNACTIONPROC, 0x10);
     BtlTargetScriptWork* work;
 
-    packet->flags &= ~(BTLPACKET_FLAG_AUTO_DESTROY | BTLPACKET_FLAG_10);
+    packet->flags &= ~(BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE | BTLPACKET_FLAG_10);
     packet->updateFunc = btlTargetSpawnActionProc;
     work = (BtlTargetScriptWork*)packet->workData;
     switch (mode)
@@ -2672,11 +2672,11 @@ u32 btlTargetIsHighCutArmorWearer(BtlUnit* unit)
 void btlTargetResultReset(BtlTargetResult* record)
 {
     memset(record, 0, sizeof(*record));
-    record->damageType = -1;
+    record->skillElement = -1;
 }
 
 // FUN_002D5E00
-void btlTargetClearWork(BtlActionResolution* resolution)
+void btlTargetClearResolutionMessageId(BtlActionResolution* resolution)
 {
     resolution->messageId = 0;
 }
@@ -2806,7 +2806,7 @@ s32 btlActionHealsOtherSameSide(BtlAction* action)
                     {
                         result = true;
                     }
-                    if (target->results[(u16)resultIndex].otherStatusFlags != 0)
+                    if (target->results[(u16)resultIndex].clearStatusFlags != 0)
                     {
                         result = true;
                     }
@@ -2845,7 +2845,7 @@ u32 btlActionAnyTargetRevived(BtlAction* action)
              resultIndex = (u16)(resultIndex + 1))
         {
             BtlTargetResult* result = &target->results[(u32)resultIndex & 0xffff];
-            if ((result->otherStatusFlags & statusMask) != 0)
+            if ((result->clearStatusFlags & statusMask) != 0)
             {
                 return 1;
             }
@@ -2968,7 +2968,7 @@ u32 btlSkillIsPhysical(s16 skillId)
     return gBtlSkillTable[id].damageClass == BTL_SKILL_DAMAGE_PHYSICAL;
 }
 // FUN_002d63b0
-u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
+u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 commandId, s32 third)
 {
     s32 id = (s32)commandId;
     u8 commandType;
@@ -2983,7 +2983,7 @@ u32 btlCommandIsMovement(BtlUnit* unit, s16 commandId, s32 third)
     {
         result = 1;
         if (third == 0 ||
-            ((gBtlCharRecords[unit->charId].flags & 0x10) != 0) ||
+            ((gBtlPersonaActorRecords[unit->charId].flags & 0x10) != 0) ||
             ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0))
         {
             result = 0;
@@ -3016,7 +3016,7 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     {
         result = 2;
     }
-    else if ((hit->otherStatusFlags & 0x100000U) != 0)
+    else if ((hit->clearStatusFlags & 0x100000U) != 0)
     {
         result = 10;
     }
@@ -3039,7 +3039,7 @@ s32 btlTargetGetHitReactionAnimId(BtlAction* action, BtlTargetResult* hit, u16 o
     {
         result = (s8)((action->unit->flags3 & BTLUNIT_FLAG3_DEAD_POSE) != 0 ? 0x12 : 2);
     }
-    if (((hit->otherStatusFlags & 0x80000U) != 0) &&
+    if (((hit->clearStatusFlags & 0x80000U) != 0) &&
         datCalcChkBadStatus(action->unit->datUnit, UNIT_BADSTATUS_DEAD) != 0 &&
         (action->unit->flags3 & (u32)BTLUNIT_FLAG3_USE_REVIVE_ANIM_19) != 0)
     {
@@ -3316,7 +3316,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             hpDelta = (s32)((f32)hpDelta * rate);
             spDelta = (s32)((f32)spDelta * spRate);
             target->results[hitIndex].statusFlags = statusFlags;
-            target->results[hitIndex].otherStatusFlags = otherStatusFlags;
+            target->results[hitIndex].clearStatusFlags = otherStatusFlags;
             switch (gBtlSkillTable[skillId].effectKind)
             {
             case BTL_SKILL_EFFECT_DRAIN_FORMULA:
@@ -3332,7 +3332,7 @@ void btlTargetCalcActionResults(BtlAction* action)
                 break;
             }
             target->results[hitIndex].buffMask = baseValue;
-            target->results[hitIndex].damageType = element;
+            target->results[hitIndex].skillElement = element;
             target->results[hitIndex].hpDelta = hpDelta;
             target->results[hitIndex].spDelta = spDelta;
             totalDamage += hpDelta;
@@ -3490,7 +3490,7 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   to FUN_002FFBC0, FUN_00300580, FUN_0030B5A0, FUN_0016F190,
  *   FUN_0017D800, and FUN_00289030 respectively.
  * - Unresolved retail helpers required by these bodies are btlTargetGetGenusMask,
- *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetPreloadTarget, btlSetPreloadTarget,
+ *   datCalcIsDiaOrMediaSkill, btlSoundArmRecordRequest, btlSoundStopRecord, btlGetAnalyzeTargetUnitId, btlSetAnalyzeTargetUnitId,
  *   datUnitIsGenusDefeated, btlGetEncountId, itfMesRecordCount, fclMiscSetBmdSource,
  *   fclMiscQueueRequest, fclMiscGetRecordCount, btlOrderContainsAction2, btlOrderAppendAction2,
  *   btlActionCreateWithUnit, bpRootRebuildPartyPanels, and the recursive btlSoundRequestRecord/btlActionArmTurnTimer.
@@ -3499,7 +3499,7 @@ void btlTargetCalcActionResults(BtlAction* action)
  *   normal retail call paths select one of those flags.
  */
 
-/* Removing this loses btlSupportClearBadStatusTurns (MATCH nd0 -> MISMATCH nd52) - measured W161. */
+/* Removing this loses btlSupportResetNewStatusTurnCounters (MATCH nd0 -> MISMATCH nd52) - measured W161. */
 
 
 /* Removing this loses btlSoundReset (MATCH nd0 -> MISMATCH nd64) - measured W161. */
@@ -3999,7 +3999,7 @@ void btlTargetCalcActionResults(BtlAction* action)
 
 
 
-/* Removing this loses btlAICommandScriptFindHighestLevelOppUnitId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
+/* Removing this loses btlAICommandScriptFindHighestLevelOppActionId (MATCH nd0 -> MISMATCH nd263) - measured W161. */
 
 
 

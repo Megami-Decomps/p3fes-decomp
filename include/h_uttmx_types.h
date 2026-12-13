@@ -36,7 +36,7 @@ typedef struct MaestroResourceWork
     u8 pad_03c8[0x10];
     RwV2d position;
     u8 pad_03e0[8];
-    s32 completedRecords;
+    s32 frameEndMarkersPassed; /* 0x3e8: counts the -1 frame-end markers passed across all the resource streams (not elapsed frames, and not every record) */
     u8 pad_03ec[4];
     s16 colorOffsetRed[40];
     s16 colorOffsetGreen[40];
@@ -63,8 +63,8 @@ typedef struct HSfdDecodeSlot
     s16 fileIndex;
     s16 index;
     s32 hdBdHandle;       // 0x0C
-    s32 outputHandle;      // 0x10
-    s32 decodeHandle;      // 0x14
+    s32 synthBankHandle;      // 0x10
+    s32 sqHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
     u32 hdSize;         // 0x20

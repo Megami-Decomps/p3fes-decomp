@@ -29,7 +29,7 @@ typedef struct EvtBezierPath
 void evtBezierPathToCurve(const EvtBezierPath* source, MtSceneCurve* destination, s32 selectedIndex);
 f32 evtDecodeMoveSpeed(s32 param);
 
-// 0x30-byte block owned by a child (kind 10 path data, copied from EvtSceneSource.pathBlocks).
+// 0x30-byte block owned by a child (kind 10 path data, copied from EvtSceneSource.slightBlocks).
 typedef struct EvtBlock30
 {
     f32 data[0xc];
@@ -70,7 +70,7 @@ typedef struct EvtMessagePayload
     u8 unused0000[4];                     // 0x0000. unused: filled whole by payload-view, never read
     s8 operation;             // 0x04
     u8 unused0005;                        // 0x0005. unused: filled whole by payload-view, never read
-    s8 index;                 // 0x06
+    s8 displayType;           // 0x06. Display type of the runtime view: 1 takes the tutorial message path (it also checks the scene option), other values the normal one; the editor row NORMAL / TUTORIAL DISP. Not the provisional editor field
     u8 unused0007[0x21];                  // 0x0007. unused: filled whole by payload-view, never read
 } EvtMessagePayload;
 
@@ -83,12 +83,12 @@ typedef struct EvtUnitPosChangeDPayload
     s16 speed;                // 0x06
     RwV3d position;           // 0x08
     s8 loop;                  // 0x14
-    s8 updateNode;            // 0x15
+    s8 ignoreStop;            // 0x15. When set the move forces its resource unpaused for the resource holds, even in mode 0 (editor field 4, MUSI STOP); does not suppress arbitrary stops or gate node updates
     s8 skipHeading;           // 0x16
     u8 unused0017;                        // 0x0017. unused: filled whole by payload-view, never read
     RwV3d secondary;           // 0x18
     s8 footstepEnable;         // 0x24: nonzero = the move also sets the unit's footsteps (ASIOTO USE)
-    s8 footstepStream;         // 0x25: footstep stream minus 1 (the player adds 1; ASIOTO CHNO)
+    s8 footstepCueSlotMinusOne;         // 0x25: footstep stream minus 1 (the player adds 1; ASIOTO CHNO)
     s8 footstepPeriod;         // 0x26: footstep interval (ASIOTO KANKAKU)
     s8 footstepDelay;          // 0x27: footstep wait (ASIOTO WAIT)
 } EvtUnitPosChangeDPayload;
@@ -100,7 +100,7 @@ typedef struct EvtUnitKubiPayload
     s8 operation;             // 0x04
     s8 mode;                  // 0x05
     u8 unused0006[2];                     // 0x0006. unused: filled whole by payload-view, never read
-    RwV3d position;           // 0x08
+    RwV3d aimAngles;          // 0x08. Rotation fed to 3b79a0 (zero translation, matrix.at as the look direction, blend handled separately): the first two floats are the aim angles the editor edits, the stored Z is ignored; not a world-space point or a resource
     u8 unused0014[0x14];                  // 0x0014. unused: filled whole by payload-view, never read
 } EvtUnitKubiPayload;
 
@@ -122,7 +122,7 @@ typedef struct EvtUnitModelAttachPayload
     s8 slot;                  // 0x05
     s8 index;                 // 0x06
     u8 unused0007;                        // 0x0007. unused: filled whole by payload-view, never read
-    u32 text;                 // 0x08
+    u32 attachPosId;          // 0x08. Helper-point (attachment position) ID: the key of mdlGetHelperMatrix (the editor writes the same offset as attachPosId)
     u8 unused000c[0x1c];                  // 0x000c. unused: filled whole by payload-view, never read
 } EvtUnitModelAttachPayload;
 
@@ -131,12 +131,12 @@ typedef struct EvtCtlCamPayload
     u8 unused0000[2];                     // 0x0000. unused: filled whole by payload-view, never read
     s8 operation;             // 0x02
     u8 unused0003;                        // 0x0003. unused: filled whole by payload-view, never read
-    u16 effectBits;           // 0x04
-    s16 effectParam;          // 0x06
+    u16 followResId;          // 0x04. Resource the camera follows (stored by mt_sceneFunc.c with the follow distance)
+    s16 followDistance;       // 0x06. Signed follow distance (the unsigned +14 / signed +16 words go to 3bb390); no unit verified
     RwV3d position;           // 0x08
     f32 rotationX;            // 0x14
     f32 rotationY;            // 0x18
-    f32 scale;                // 0x1c
+    f32 fov;                  // 0x1c. Field of view (a float; no unverified unit)
     s8 mode;                  // 0x20
     u8 unused0021[7];                     // 0x0021. unused: filled whole by payload-view, never read
 } EvtCtlCamPayload;
@@ -276,12 +276,12 @@ typedef struct EvtFootstepCommitPayload
     s8 operation;   // 0x00
     u8 unused0001[0x17];                  // 0x0001. unused: filled whole by payload-view, never read
     s8 rotFootstepEnable;      // 0x18
-    s8 rotFootstepStream;      // 0x19
+    s8 rotFootstepCueSlotMinusOne;      // 0x19
     s8 rotFootstepPeriod;      // 0x1a
     s8 rotFootstepDelay;      // 0x1b
     u8 unused001c[8];                     // 0x001c. unused: filled whole by payload-view, never read
     s8 moveFootstepEnable;      // 0x24
-    s8 moveFootstepStream;      // 0x25
+    s8 moveFootstepCueSlotMinusOne;      // 0x25
     s8 moveFootstepPeriod;      // 0x26
     s8 moveFootstepDelay;      // 0x27
 } EvtFootstepCommitPayload;
@@ -419,7 +419,7 @@ typedef struct EvtPayloadAngle
     s16 duration;   // 0x14
     u8 unused0016[2];                     // 0x0016. unused: filled whole by payload-view, never read
     s8 footstepEnable;     // 0x18: nonzero = the rotation also sets the unit's footsteps (retail label ASIOTO USE)
-    s8 footstepStream;     // 0x19: footstep stream minus 1 (the player adds 1; ASIOTO CHNO)
+    s8 footstepCueSlotMinusOne;     // 0x19: footstep stream minus 1 (the player adds 1; ASIOTO CHNO)
     s8 footstepPeriod;     // 0x1a: footstep interval (ASIOTO KANKAKU)
     s8 footstepDelay;      // 0x1b: footstep wait (ASIOTO WAIT)
 } EvtPayloadAngle;
@@ -443,26 +443,26 @@ typedef struct EvtPayloadChoices
 typedef char EvtPayloadChoicesSizeCheck[(sizeof(EvtPayloadChoices) == 0x10) ? 1 : -1];
 
 // Child payload of the kind-0x25 placement nodes (evtMainUpdateP3EffNodes). The operation byte
-// selects whether the 0x04 slot holds a position or a colour parameter.
+// selects whether the 0x04 slot holds a position or the fade length (it is not a colour parameter).
 typedef struct EvtPayloadPlacement
 {
     s8 operation;     // 0x00
     s8 slotIndex;     // 0x01
     union /* tagged: operation */ /* packed: lh .entry at 0x365e9c; lb .mode at 0x365dc0 and .flag at 0x365dc4 (evtMainUpdateP3EffNodes) */
     {
-        s16 entry;    // 0x02: both bytes at once (operation 1)
+        s16 moveFramesOrAlpha;    // 0x02: both bytes at once; the signed halfword is the move and rotation duration of the move operation, the low byte the alpha of the fade (operation 1)
         struct
         {
-            s8 mode;  // 0x02: resource mode
+            s8 effectEntryIndex;  // 0x02: the CREATE byte that indexes the effect entry table (mt_misc.c)
             s8 flag;  // 0x03
         };
     };
     union /* tagged: operation */
     {
         RwV3d position; // 0x04
-        s16 colorParam; // 0x04
+        s16 fadeFrames; // 0x04: length in frames of the fade (E080_001.PM2 frame 32: payload 0302ff005401 = slot 2, alpha 255, 340 frames)
     };
-    RwV3d target;     // 0x10
+    RwV3d rotation;     // 0x10: the placement rotation on creation and the rotation target of a move
 } EvtPayloadPlacement;
 
 // Child payload as the child search (evtUnitFindMotionChild) reads it: a value mode byte at 0x12
@@ -502,7 +502,7 @@ typedef struct EvtPayloadMotion
     s8 mode;               // 0x12
     s8 hasSecond;          // 0x13: 1 requests a second animation
     s8 secondAnimation;    // 0x14
-    s8 secondLoop;         // 0x15
+    s8 secondNoLoop;       // 0x15. The encoded flag of the second motion: the reader passes `< 1` as argument 5 (parallel to noLoop at 0x06); the local `secondLoop` is the decoded value
     s16 secondFrames;      // 0x16
     s16 speedPercent;      // 0x18
     s16 secondSpeedPercent; // 0x1a
@@ -1378,7 +1378,7 @@ typedef union EvtEaseWord /* tagged: EvtNode.kind */
 
 typedef union EvtChildPayload /* tagged: EvtNode.kind|type */
 {
-    EvtEaseWord ease[10];      // 0x00: easing descriptor words (kind 0x21)
+    EvtEaseWord ctlCamPayloadWords[10];      // 0x00: easing descriptor words (kind 0x21)
     // Auxiliary frame fields read by the event timing editor for kinds 3,
     // 0x12, 0x14, 0x15, 0x1a, and 0x26. Zero marks an unset duration end.
     struct {
@@ -1598,7 +1598,7 @@ typedef char EvtNodeSizeCheck[(sizeof(EvtNode) == 0x9c) ? 1 : -1];
 typedef struct EvtScenePackedRecord
 {
     u16 type;                  // 0x00
-    u16 id;                    // 0x02
+    u16 startFrame;            // 0x02: the child's start frame before the node offset (sorted-insertion key), not a unique ID
     u16 duration;              // 0x04: copied to the child interval by 0038fd34
     s16 value;                 // 0x06: child parameter
     u8 payload[8];             // 0x08
@@ -1609,7 +1609,7 @@ typedef char EvtScenePackedRecordSizeCheck[(sizeof(EvtScenePackedRecord) == 0x10
 typedef struct EvtSceneRecord
 {
     u16 type;                  // 0x00: matches the parent node kind
-    u16 id;                    // 0x02: child id
+    u16 startFrame;            // 0x02: the child's start frame before the node offset (not a unique child id)
     u16 duration;              // 0x04: number of frames in this record
     s16 value;                 // 0x06: child parameter
     u16 key;                   // 0x08: selects the records a loader asks for
@@ -1757,7 +1757,7 @@ typedef struct EvtSceneSource
     s32 recordCount;                  // 0xb0
     u8* pm2Section05;                        // 0xb4
     s32 pm2Section05Count;                      // 0xb8
-    EvtBlock30* pathBlocks;           // 0xbc
+    EvtBlock30* slightBlocks;         // 0xbc: PM2 section 13 (SLIGHT) blocks: all 77 tables on the disc have stride 48; section 26 holds the 304-byte blocks. Not the Bezier path storage
     s32 countC0;                      // 0xc0
     u8* pm2Section14;                        // 0xc4
     s32 pm2Section14Count;                      // 0xc8
@@ -1779,9 +1779,9 @@ typedef struct EvtSceneSource
     s32 keyCount;                     // 0x108
     u8* pm2Section25;                       // 0x10c
     s32 pm2Section25Count;                     // 0x110
-    HCdvd* dirA;                      // 0x114: the event reader's archive requests (evtEventViewerProcessSceneRead)
-    HCdvd* dirB;                      // 0x118
-    HCdvd* dirC;                      // 0x11c
+    HCdvd* pm1OrPakRequest;                      // 0x114: the event reader's archive requests (evtEventViewerProcessSceneRead)
+    HCdvd* pm2Request;                      // 0x118
+    HCdvd* pm3Request;                      // 0x11c
     u32 majorNo;                      // 0x120
     u32 minorNo;                      // 0x124
     s32 unused0128;                       // 0x0128. unused: written 0 by evtSceneSourceBind, never read
@@ -1823,7 +1823,7 @@ typedef struct EvtMenuLabelRow {
 typedef char EvtMenuLabelRowSizeCheck[sizeof(EvtMenuLabelRow) == 0xc ? 1 : -1];
 
 extern EvtMenuLabelRow gEvtMenuLabelRows[];
-extern EvtMenuLabelRow gEvtNodeOffsetParts[]; /* the page id of each part, per node kind (mt_evtMenu, mt_evtMain) */
+extern EvtMenuLabelRow gEvtNodeOffsetParts[]; /* the part selectors of each node kind (mt_evtMenu, mt_evtMain): 51 rows of stride 12, nonempty only for kinds 3, 9, 10, 18, 26, 48 (2, 0, 1, 2, 2, 3 parts); mt_evtMenu.c maps OFFSET and SLIGHT_TYPE to the page ids 7 and 17, so these are selectors, not page ids */
 
 // Value slots of the debug menu's current edit page.
 // Control-camera selection at 0x19c: mode byte and the resource ID shown in hex.
@@ -1854,8 +1854,8 @@ typedef struct EvtMotionMatrix
     f32 rows[3][4];   // 0x00, 0x10, 0x20
 } EvtMotionMatrix;
 
-// Menu row that mirrors a scene resource's menu payload (0x70 bytes). The low bits of
-// `idKind` are the resource id and bits 10..19 the payload kind. The 0x40-byte block is
+// Menu row that mirrors a scene resource's menu payload (0x70 bytes). The low 10 bits of the 16-bit
+// `idKind` are the resource id and bits 10..15 the payload kind in this view (resrcManager.h's wider mask is unchanged). The 0x40-byte block is
 // mirrored with a struct copy, which is why retail copies it eight words at a time.
 typedef struct EvtMenuBlock
 {
@@ -1873,7 +1873,8 @@ typedef struct EvtMenuRow
 typedef char EvtMenuRowSizeCheck[(sizeof(EvtMenuRow) == 0x70) ? 1 : -1];
 
 // Payload areas of the scene resource an EvtMenuRow mirrors. Kinds 3 and 1 use the
-// ambient block at 0x12c, kind 0xc the effect block at 0x100.
+// ambient block at 0x12c, kind 0xc (RESRC_TYPE_FLD) the field-light block at 0x100 (ResrcFld: ambient, directional and matrix at +0x100 / +0x110 /
+// +0x120 in resrcManager.h; mt_evtMisc.c applies those three), not a general effect and not the other resource-handle union.
 typedef struct ResrcMenuPayload
 {
     Resrc base;            // 0x000: resTypeId = resource id | kind << 10
@@ -1884,7 +1885,7 @@ typedef struct ResrcMenuPayload
             RwRGBAReal colour; // 0x100
             RwRGBAReal extra;  // 0x110
             EvtMenuBlock block;// 0x120
-        } effect;
+        } fieldLight;
         struct
         {
             u8 raw_0100[0x2c]; // 0x100
@@ -1895,7 +1896,7 @@ typedef struct ResrcMenuPayload
         } ambient;
     } payload;
 } ResrcMenuPayload;
-typedef char ResrcMenuPayloadOffsetCheck[((int)&((ResrcMenuPayload*)0)->payload.effect.colour == 0x100) ? 1 : -1];
+typedef char ResrcMenuPayloadOffsetCheck[((int)&((ResrcMenuPayload*)0)->payload.fieldLight.colour == 0x100) ? 1 : -1];
 typedef char ResrcMenuPayloadAmbientCheck[((int)&((ResrcMenuPayload*)0)->payload.ambient.colour == 0x12c) ? 1 : -1];
 
 // Labels of the three-way value page, filled 8 bytes at a time from the string table
@@ -1945,14 +1946,14 @@ typedef struct EvtLoadControl
 typedef struct EvtWorkSlots
 {
     s32 allocBaseline;         // 0x00 (work+0x928): gRwAllocatedBytes when the counter was last reset; evtFormatMemoryTotal prints the difference
-    KwlnTask* parentWindow;    // 0x04 (work+0x92c): the main event task, parent of the debug menu windows
-    KwlnTask* windowTask;      // 0x08 (work+0x930): task whose end closes the event windows
+    KwlnTask* viewerTask;      // 0x04 (work+0x92c): the EventViewer task (kwlnTaskCreate result), parent of the editor windows and of the movie, stream and custom tasks
+    KwlnTask* fieldEditorTask; // 0x08 (work+0x930): the field-editor task launched from the viewer (its exit is checked before the reload); separate from editWindow and readerTask
     KwlnTask* readerTask;      // 0x0c (work+0x934): the "evtPMFileReader" task (kwlnTaskInitEx) that reads the event's PM files; evtPMFileReaderIsReady / GetWork take it
     KwlnTask* customEventTask; // 0x10 (work+0x938): the custom event task evtCustomEventStart creates (flags & 0x20000 while it runs); the event waits on it
     KwlnTask* streamTask;      // 0x14 (work+0x93c): voice stream task of the scene load
     s8 slotCount;              // 0x18 (work+0x940): next free entry of resourceHandles
     u8 pad_0019[3];              // 0x19
-    u32 resourceHandles[7];    // 0x1c (work+0x944): per-page value-slot handles
+    u32 panelHandles[7];       // 0x1c (work+0x944): seven hidden panels (the cursor tasks are created with the viewer as parent), shown and positioned by draw index and hidden together; not scene resource ids
     EvtLoadControl load;       // 0x38 (work+0x960): cleared as one block by evtRequestLoad
     s32 arrayCount;            // 0x54: entries in the array below
     void** arrayData;            // 0x58: pointer array freed by evtResourceBackupFree
@@ -1962,12 +1963,12 @@ typedef struct EvtWorkSlots
 // (mt_evtMenu.c) keeps all of its state inside this same block.
 typedef struct EvtEventWork
 {
-    u32 type;                       // 0x0: holds the work block's own address once the main task creates it
+    u32 allocationAddress;          // 0x0: the work block's own address once the main task creates it (the pooled 0x990 work pointer: evtFreePooled is passed the stored value; a self-address, not a discriminator, preserved across the reset)
     u32 flags;                      // 0x4: EVT_FLAG_* bits (mt_evtIds.h): 0x1 set when a scene load starts, 0x2 / 0x4 cleared at the start of every evtMainEvaluateFrame, 0x8 set by evtEventViewerUpdateStart, 0x80 by evtRequestLoad, 0x10000 by the NPC load, 0x20000 by evtCustomEventStart
     EvtSceneSource* customData;     // 0x8: the scene package (custom-event data, see mt_evtCustomEvent.h)
     u32 limit;                      // 0xc: 0x21c after a reset
     s32 startFrame;                 // 0x10: first frame of the event (frame is reset to it)
-    s32 limitMax;                   // 0x14: limit - 1
+    s32 limitMax;                   // 0x14: the playback end threshold (mt_evtMain.c); the end frame is saved separately from frameCount (944 of 1056 PM2 time records have end != count - 1, e.g. E080_002: 370 vs 851), `limit - 1` is only the reset default
     s32 frame;                      // 0x18: current event frame
     s32 prevFrame;                  // 0x1c: frame handled by the last tick; -1 when the pending event is cleared
     s16 pageColumnShift;             // 0x20: column shift the edit pages add (evtMenuGetPageColumnShift)
@@ -1982,7 +1983,7 @@ typedef struct EvtEventWork
     s32 nodeCount;                  // 0x80
     EvtNode* nodeList;              // 0x84: head of the priority-ordered node list
     EvtNode* nodeTail;              // 0x88
-    u32 paused;                     // 0x8c: toggled by the pause button
+    u32 memoryStatsEnabled;         // 0x8c: memory-statistics switch: a nonzero value lets evtMainFormatMemoryTotalIfEnabled format the TOTAL (the 386d50 gate) and the main task mirrors the exact value 1 into gEvtMemoryStatsEnabled; no proof of visible output; the playback pause is EVT_FLAG_STOPPED at +0x77c
     EvtMenuStackEntry stack[8];     // 0x90: debug menu: pushed by evtMenuPushPage, popped by evtMenuPopPage
     s32 stackDepth;                 // 0xd0
     s32 state;                      // 0xd4: current menu id
@@ -2017,16 +2018,16 @@ typedef struct EvtEventWork
     char labelA[0x0c];              // 0x130: first short text of the edit page header
     char labelB[0x08];              // 0x13c: second short text (evtMenuNameKeyboardDrawTitle)
     union {
-        char eventName[0x18];       // 0x144: "major.minor" label of the running event
+        char eventName[0x18];       // 0x144: event name formatted "E%3d_%03d" (space-padded major, zero-padded minor, underscore); not a dotted label (the title uses labelA / labelB) and not necessarily a disk path
         struct {
             u8 raw_0144[0xc];
-            s32 nodePageTop;        // 0x150: selection within the node-list page
+            s32 nodeCursorRow;        // 0x150: cursor row within the node-list page (the list top is nodeListTop at 0x154, the column at 0x158)
             s32 nodeListTop;        // 0x154: first node shown by the list page
             s32 childCursor158;      // 0x158: value cursor of the child-list page
         };
     };
-    s32 scroll;                     // 0x15c
-    s32 cursor;                     // 0x160
+    s32 childCursorRow;             // 0x15c: cursor row of the child list, relative to childListTop (36f680 takes top first, cursor second)
+    s32 childListTop;                     // 0x160: top row of the child list page (36f680 and the draw take top first, cursor second)
     EvtNode* node;                  // 0x164: node being edited
     u32 fieldKind;                  // 0x168: kind of the selected child field (index into the page table at 0x69e1a2)
     union { /* tagged: state */
@@ -2043,10 +2044,10 @@ typedef struct EvtEventWork
     s32 pad_0194;                    // 0x194
     EvtMenuFields fields;           // 0x198: edit-page values (integer or float per page)
     u8 pad_01c8[0x48];               // 0x1c8
-    struct EvtLightBurst* lightBurst; // 0x210: light burst the camera edit page previews (evtLightBurstCreate builds it, evtLightBurstRelease frees it)
+    struct EvtLightBurst* lightBurst; // 0x210: lighting snapshot the SLIGHT edit page previews (evtLightBurstCreate builds it when the LIGHT editor opens from SLIGHT, evtLightBurstRelease frees it); not the camera page
     s32 messagePageField;           // 0x214: row on the message edit page
     s32 conditionPageField;        // 0x218: cursor on the condition edit page
-    s32 editedPage;                 // 0x21c: page whose values are being edited (drawn in style 4)
+    s32 motionCursorRow;                 // 0x21c: highlighted row 0..11 of the motion page (wraps 0..11, reset on entry); not a page number
     s32 positionPageField;         // 0x220: row on the position-change page
     u8 pad_0224[0x4];
     s32 cameraPageField;           // 0x228: row on the control-camera page
@@ -2079,12 +2080,12 @@ typedef struct EvtEventWork
     s32 listResType;                // 0x660: resource type of the list the page shows, set when a page opens (3 RESRC_TYPE_MODELNPC, 8, 0xa RESRC_TYPE_MODELFLD, 0xb RESRC_TYPE_11); MT_Scene_GetTotalResInList(listResType) counts the rows
     u8 pad_0664[0xc];                // 0x664
     u32 quadRequest;                // 0x670: one-shot request, set to 1 by mtMiscRequestDebugQuad; mtMiscDrawDebugQuad draws the 0x200 square outline at (quadX, quadY) and clears it
-    u32 quadX;                      // 0x674: x of the square's top-left corner (mtMiscRequestDebugQuad arg 0)
-    u32 quadY;                      // 0x678: y of the square's top-left corner (mtMiscRequestDebugQuad arg 1)
+    u32 quadX;                      // 0x674: x of the square's top-left corner (the argument after the menu of mtMiscRequestDebugQuad; the other corners add 0x200)
+    u32 quadY;                      // 0x678: y of the square's top-left corner (the second argument after the menu of mtMiscRequestDebugQuad)
     u32 resAxisRequest;             // 0x67c: one-shot request, set to 1 by mtMiscRequestType08ResourceAxes; mtMiscUpdateEventDraw3DTask then calls evtDrawType08ResourceAxes (axes at every resource of list 8, mt_evtMisc.c) and clears it
-    u32 effectPending;              // 0x680: a polygon-movie effect start is waiting (mtMiscRequestSphereMarker)
-    RwV3d effectOffset;             // 0x684: offset the effect is placed at
-    f32 effectScale;                // 0x690: effect scale (mtMiscRequestSphereMarker)
+    u32 markerSphereRequested;      // 0x680: a one-shot blue wire sphere for the selected resource is requested (mtMiscRequestSphereMarker); not an effect spawn
+    RwV3d markerSphereCenter;       // 0x684: center of the marker sphere (stored with Y raised by 1.2 * radius)
+    f32 markerSphereRadius;                // 0x690: radius of the marker sphere (mtMiscRequestSphereMarker)
     u32 axisRequest;                // 0x694: one-shot request, set to 1 by mtMiscRequestDebugAxes; mtMiscDrawDebugAxes draws the axes of matrix6a0 and a marker sphere, then clears it
     u8 pad_0698[0x8];                // 0x698
     RwMatrix matrix6a0;             // 0x6a0

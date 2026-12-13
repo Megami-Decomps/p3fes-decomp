@@ -16,7 +16,7 @@ void fclMiscDrawSlotSprite(int x, int y, f32 depth, u8 alpha, int slot, u32 fram
 void fclBankManagerCloseAllAndFlush(void);
 
 /* Font list setters used on the lists built for window text. */
-void frFontSetListMode(FrFontLineLayout* list, u8 revealSpeed);
+void frFontSetListRevealSpeed(FrFontLineLayout* list, u8 revealSpeed);
 void frFontSetListRevealThreshold(FrFontLineLayout* list, s16 nodeId);
 void frFontSetListSlot(FrFontLineLayout* list, s32 slot);
 s32 frFontPollFinishedGlyphCount(FrFontLineLayout* list);

@@ -8,7 +8,7 @@
 /* The u16 opcode effAfterRunCommands switches on (the command streams of AfPackSectionRecord; the operand follows the opcode). */
 typedef enum AfterImageCommand
 {
-    AFTER_CMD_END = 0,              /* stops the interpreter for this frame */
+    AFTER_CMD_END = 0,              /* stops the interpreter: the cursor stays on END, so it is terminal until the stream is rewound (the pack retires when no section has further commands) */
     AFTER_CMD_WAIT = 1,             /* operand u32 frames: waits that many frames (elapsed counter), then moves on */
     AFTER_CMD_TRAIL_ON = 0x100,
     AFTER_CMD_TRAIL_OFF = 0x101,
@@ -31,7 +31,7 @@ typedef enum AfterRibbonLayout
 {
     AFTER_RIBBON_STRIP = 0,
     AFTER_RIBBON_TRIPLE = 1,
-    AFTER_RIBBON_LAYOUT_2 = 2  /* Neutral name, the proposed AFTER_RIBBON_TRIPLE_B is low and not applied: it would be medium with the difference of layout 2 from layout 1 in effAfterCreateRibbon / RebuildTrailMesh (the vertex counts are equal). the same vertex count as TRIPLE; the difference is not read */
+    AFTER_RIBBON_LAYOUT_2 = 2  /* Same vertex counts as TRIPLE (effAfterCreateRibbon); effAfterRebuildTrailMesh offsets the first path by a camera/tangent cross product scaled by the width instead of using paired endpoints and a midpoint like layout 1. Neutral numeric name kept. */
 } AfterRibbonLayout;
 
 /* RuntimeResetEntry.flags: the waiting interpreter and its per-entry trail controls. */
@@ -39,8 +39,8 @@ typedef enum AfterRibbonLayout
 #define AFTER_COMMAND_PUSH_TRAIL       0x2
 #define AFTER_COMMAND_DIRECT_ENDPOINTS 0x8
 
-/* RuntimeInterpolation.flags: request and colour-table state. */
-#define AFTER_INTERP_REQUESTED    0x1
+/* RuntimeInterpolation.flags: temporal-fade mode (set while a fade is active, cleared at trail reset) and colour-table state. */
+#define AFTER_INTERP_FADE_ACTIVE    0x1
 #define AFTER_INTERP_COLORS_BUILT 0x2
 
 /* RuntimeListNode.flags / RuntimeWork.flags, not the command flags of individual entries. */

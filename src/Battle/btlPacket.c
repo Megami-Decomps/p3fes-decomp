@@ -33,14 +33,14 @@ typedef struct BtlUnitPacketBackstep
     RwV3d origin;          // 0x00
     RwV3d displacement;    // 0x0c
     BtlUnit* unit;         // 0x18
-    u16 blendFrameCount;   // 0x1c
+    u16 stepTimeDivisor;   // 0x1c
     u16 counter;           // 0x1e
     f32 phase;             // 0x20
 } BtlUnitPacketBackstep;
 
 u32 mdlAnimHasEntry(Model* mdl, u16 slotIdx, s16 id);
 s16 btlUnitGetCurrentAnimId(BtlUnit* unit);
-u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
+u32 btlUnitMatchesIdleAnimId(BtlUnit* unit);
 
 // 12 bytes
 typedef struct BtlUnitPacketResNullifiedAnim
@@ -151,7 +151,7 @@ typedef struct BtlUnitPacketUnitPtr
 
 /* Find a packet in any list whose uid (masked) matches and that waits for its target. */
 // FUN_0027E310
-BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
+BtlPacket* btlPacketFindWaitTargetByUid(u64 uid, u64 mask)
 {
     BtlPacket* packet;
     Battle* btl;
@@ -192,7 +192,7 @@ BtlPacket* btlPacketFindWaitingByUid(u64 uid, u64 mask)
 /* Search queues in type order from each head. Return the first packet with BTLPACKET_FLAG_WAIT_TARGET set and
  * (packet->actionUID & mask) equal to actionUID, or NULL. */
 // FUN_0027e390
-BtlPacket* btlPacketFindFirstByActionUID(u64 actionUID, u64 mask)
+BtlPacket* btlPacketFindFirstWaitTargetByActionUID(u64 actionUID, u64 mask)
 {
     u32 i;
     Battle* btl;
@@ -287,7 +287,7 @@ u32 btlPacketCountById(u32 id)
 /* Mark auto-destroy packets for deferred teardown. The scan follows prev from each queue head, so normally only
  * the head of each queue is examined. */
 // FUN_0027e4d0
-void btlPacketRequestDestroyAutoDestroy()
+void btlPacketRequestExitCancellationAtHeads()
 {
     BtlPacketList* currList;
     BtlPacket* curr;
@@ -402,7 +402,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         result = 1;
         break;
 
-    case BTLPACKET_WAIT_PACKET_UID_UPDATING:
+    case BTLPACKET_WAIT_PACKET_UID_UPDATING_OR_ABSENT:
         result = 1;
         packet = btlPacketFindWaitTarget(condition->value, 0);
         if (packet == NULL)
@@ -434,7 +434,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         result = 1;
         break;
 
-    case BTLPACKET_WAIT_ACTION_UID_UPDATING:
+    case BTLPACKET_WAIT_ACTION_UID_UPDATING_OR_ABSENT:
         result = 1;
         packet = btlPacketFindWaitTarget(condition->value, 1);
         if (packet == NULL)
@@ -466,7 +466,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         result = 1;
         break;
 
-    case BTLPACKET_WAIT_PACKET_UID_CALLBACK:
+    case BTLPACKET_WAIT_PACKET_UID_CALLBACK_OR_ABSENT:
     {
         BtlPacketConditionFunc callback;
 
@@ -486,7 +486,7 @@ u32 btlPacketCheckWaitCondition(BtlPacketWaitCondition* condition, s32 frameCoun
         break;
     }
 
-    case BTLPACKET_WAIT_ACTION_UID_CALLBACK:
+    case BTLPACKET_WAIT_ACTION_UID_CALLBACK_OR_ABSENT:
     {
         BtlPacketConditionFunc callback;
 
@@ -539,7 +539,7 @@ BtlPacket* btlPacketCreate(u32 id, s32 workDataSize)
         packet->workData = &packet[1];
     }
 
-    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
 
@@ -727,7 +727,7 @@ void btlPacketUpdateList(u8 type)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_0027f1c0
-void btlPacketDestroyAll()
+void btlPacketDestroyQueueHeads()
 {
     // relink; indexing packetLists directly lets MWCC hoist both (8 edits, 71/71).
     BtlPacket* packet;
@@ -807,7 +807,7 @@ BtlPacket* btlPacketCreatePostUpdatePacket(void)
             wait[j].type = BTLPACKET_WAIT_ALWAYS;
         }
     }
-    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
     packet->updateFunc = btlPacketUpdatePostUpdatePacket;
@@ -863,7 +863,7 @@ BtlPacket* btlPacketCreateCallbackPacket(BtlPacketUpdateFunc callback, void* dat
         }
     }
     packet->workData = &packet[1];
-    packet->flags |= BTLPACKET_FLAG_AUTO_DESTROY |
+    packet->flags |= BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE |
                       BTLPACKET_FLAG_10 |
                       BTLPACKET_FLAG_WAIT_TARGET;
     packet->updateFunc = btlPacketInvokeCallback;
@@ -955,7 +955,7 @@ void btlPacketResetUnit(BtlUnit* unit)
 typedef struct BtlUnitPacketReturnToIdleAnim
 {
     BtlUnit* unit; // 0x00
-    s16 frame;     // 0x04
+    s16 blendFrameCount;     // 0x04
     u8 unkData[0x02];
 } BtlUnitPacketReturnToIdleAnim;
 

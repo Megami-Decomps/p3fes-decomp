@@ -10,7 +10,7 @@ typedef struct MdlEffectLightState {
     RwRGBAReal colors[2];     /* +0x40: the ambient and directional light colours */
     s32 updated;              /* +0x60 */
     u8 pad64[0xC];
-    RwMatrix frameMatrix;     /* +0x70 */
+    RwMatrix customCameraMatrix;     /* +0x70 */
 } MdlEffectLightState;
 extern MdlEffectLightState gEffectLightState;
 

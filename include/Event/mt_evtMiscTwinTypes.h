@@ -44,7 +44,7 @@ void evtLightBurstApply(EvtLightBurst* list, const RwRGBAReal* ambient,
 typedef struct EvtRenderFrame
 {
     u8 pad_0000[0x80];  // 0x00
-    f32 scale;        // 0x80
+    f32 nearPlane;        // 0x80
 } EvtRenderFrame;
 
 // Table of child templates (count, base) the menu pages copy into fresh children.

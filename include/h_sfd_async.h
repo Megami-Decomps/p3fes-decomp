@@ -36,7 +36,7 @@ typedef enum HSfdAsyncState
 struct HSfdAsyncEntry* hsfdAsyncRequest(s32 kind, const char* resourceName, const char* path,
                                      s32 requestFlags, RwStream* sourceStream, void* buffer,
                                      s32 byteCount, const char* cacheName,
-                                     void* animationParam, void* result3,
+                                     void* dictionaryDescriptor, void* clumpSetupArg,
                                      const char* file, s32 line);
 void* hsfdAsyncTakeResult(struct HSfdAsyncEntry* entry, u32* wasReady, RwStream** sourceStream);
 

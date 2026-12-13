@@ -53,11 +53,11 @@ typedef struct GcPosePositionRandomData
 
 typedef struct GcPoseTranslationData
 {
-    u32 active;       // 0x24
+    u32 interpolationMode;       // 0x24. Linear (lerp from initialVelocityOrLinearStart to accelerationOrLinearEnd) or accelerated motion (start + (v + a*t/2)*t); inside a separate running gate
     u32 flags;        // 0x28
     s32 duration;     // 0x2c
-    RwV3d acceleration;        // 0x30
-    RwV3d direction;           // 0x3c
+    RwV3d accelerationOrLinearEnd;        // 0x30. Accelerated mode: acceleration; linear mode: the end position (same slot)
+    RwV3d initialVelocityOrLinearStart;           // 0x3c. Accelerated mode: initial velocity (proportional to the duration); linear mode: the start position
     RwV3d start;               // 0x48
     RwV3d target;              // 0x54
     u8 pad_0x60[4];
@@ -92,7 +92,7 @@ typedef struct GcPoseRotationVectorData
 
 typedef struct GcPoseRotationKinematics
 {
-    RwV3d target;              // 0x34
+    RwV3d axis;              // 0x34. Rotation axis (second argument of RtQuatRotate); the translation target at +0x54 is the actual destination
     f32 startAngle;            // 0x40
     f32 endAngle;              // 0x44
     f32 velocity;              // 0x48
@@ -101,7 +101,7 @@ typedef struct GcPoseRotationKinematics
 
 typedef struct GcPoseRotationMotionData
 {
-    u32 active;       // 0x28
+    u32 interpolationMode;       // 0x28. Rotation selector between linear and accelerated motion, inside its own running bit
     u32 flags;        // 0x2c
     s32 duration;     // 0x30
     GcPoseRotationKinematics motion;

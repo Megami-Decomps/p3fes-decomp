@@ -65,7 +65,7 @@ u32 evtCutinPlayKomaCommand(void)
                 else
                 {
                     ok = 1;
-                    slots[slotIdx].active = 1;
+                    slots[slotIdx].startRequested = 1;
                 }
             }
             if (!ok)

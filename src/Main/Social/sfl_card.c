@@ -61,7 +61,7 @@ SflCardNode* sflCardFindFreeNode(void);
 #define BCM_2AE_STATE(...) (*pRender)(__VA_ARGS__)
 #define BCM_2AE_QUAD(...) (*pQuad)(__VA_ARGS__)
 typedef struct RtQuat RtQuat;
-#define BP_TEX_GLOBAL gSflCard
+#define SFL_CARD_WORK gSflCard /* local alias of the SflCardWork installed by sflCardInit (not a texture); gSflCard directly is equivalent */
 extern void gcResRequestPersonaCardTexture(u16 value);
 extern void gcPoseGetPosition(void* pose, RwV3d* output);
 extern void mdlEffectFlushInLayer(void* effect, u32 layer);
@@ -98,7 +98,7 @@ void sflCardInit(SflCardWork* work)
 
     work->flags = 0;
     work->nodeCount = 0;
-    work->rootCount = 0;
+    work->stackCount = 0;
     work->head = NULL;
     work->tail = NULL;
     work->actionCount = 0;
@@ -438,7 +438,7 @@ void sflCardUpdate(void)
                 }
                 break;
             case SFL_CARD_STATE_SKIP:
-                switch (work->cursorIndex)
+                switch (work->skipStep)
                 {
                 case 0:
                     work->timer++;
@@ -448,7 +448,7 @@ void sflCardUpdate(void)
                     {
                         sflCardShuffleCards();
                         work->timer = 0;
-                        work->cursorIndex = 1;
+                        work->skipStep = 1;
                     }
                     break;
                 case 1:
@@ -456,7 +456,7 @@ void sflCardUpdate(void)
                     if (work->timer == 5)
                     {
                         work->timer = 0;
-                        work->cursorIndex = 2;
+                        work->skipStep = 2;
                     }
                     break;
                 case 2:
@@ -702,11 +702,11 @@ void sflCardRequestNodeTextures(void)
     SflCardWork *work;
     s32 i;
 
-    if (BP_TEX_GLOBAL == NULL)
+    if (SFL_CARD_WORK == NULL)
     {
         K_ASSERT(false, 0xbc);
     }
-    work = (SflCardWork *)BP_TEX_GLOBAL;
+    work = (SflCardWork *)SFL_CARD_WORK;
     for (i = 0; i < 0x10; i++)
     {
         SflCardNode *node;
@@ -738,10 +738,10 @@ void sflCardRequestNodeTextures(void)
 // FUN_00254F20
 u32 sflCardIsLoadPending(void)
 {
-    SflCardWork* work = BP_TEX_GLOBAL;
+    SflCardWork* work = SFL_CARD_WORK;
 
     K_ASSERT(work != NULL, 0xbc);
-    return BP_TEX_GLOBAL->flags & SFL_CARD_FLAG_STREAMS_PENDING;
+    return SFL_CARD_WORK->flags & SFL_CARD_FLAG_STREAMS_PENDING;
 }
 
 /* Initialises the pose of every card node (sflCardInitNodePose), resets the frame counter and sets up the global
@@ -752,8 +752,8 @@ void sflCardBeginRender(void)
     SflCardWork *work;
     SflCardNode *node;
 
-    K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
-    work = (SflCardWork *)BP_TEX_GLOBAL;
+    K_ASSERT(SFL_CARD_WORK != NULL, 0xbc);
+    work = (SflCardWork *)SFL_CARD_WORK;
     {
         RwV3d origin = {0.0f, 1.0f, 0.0f};
 
@@ -783,11 +783,11 @@ void sflCardEndRender(void)
 {
     SflCardWork *work;
 
-    if (BP_TEX_GLOBAL == NULL)
+    if (SFL_CARD_WORK == NULL)
     {
         K_ASSERT(false, 0xbc);
     }
-    work = (SflCardWork *)BP_TEX_GLOBAL;
+    work = (SflCardWork *)SFL_CARD_WORK;
     gcPoseUnregister(&work->globalPosPose);
     gcPoseUnregister(&work->globalRotPose);
     work->flags &= ~1;
@@ -796,7 +796,7 @@ void sflCardEndRender(void)
 // FUN_00255130 sflCardGetRootCount
 s32 sflCardGetRootCount(void)
 {
-    K_ASSERT(BP_TEX_GLOBAL != NULL, 0xbc);
+    K_ASSERT(SFL_CARD_WORK != NULL, 0xbc);
     return sflCardCountRootNodes();
 }
 
@@ -976,10 +976,11 @@ void sflCardQueueNodeRange(s32 start, s32 count)
 /* measured: opt_loop_invariants on shares the `work + i * 4` partial sum of the root-list shift between its two element accesses (1 edit -> 0); the loop reloads stay. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Queues an open action (type 2) for the root (stack) node at `index` from the end of rootNodes: flags the node's
- * children pending (0x20), removes the root from rootNodes and records it in the next SflCardAction. */
+/* Queues an open action (type 2) for the stack node at `index` counted from the END of stackNodes (a reverse ordinal, not a card index; the script's
+ * "sfli: OPEN %d" command): flags the node's children pending (0x20), removes the stack from stackNodes and records it in the next SflCardAction;
+ * sflCardApplyActions expands it and positions the children later. */
 // FUN_00255810
-void sflCardRemoveNodeAt(s32 index)
+void sflCardQueueOpenStack(s32 index)
 {
     SflCardNode* node;
     s32 k;
@@ -994,9 +995,9 @@ void sflCardRemoveNodeAt(s32 index)
 
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
-    K_ASSERT(index < (s32)work->rootCount, 0x4c9);
-    targetIndex = work->rootCount - 1 - index;
-    node = work->rootNodes[targetIndex];
+    K_ASSERT(index < (s32)work->stackCount, 0x4c9);
+    targetIndex = work->stackCount - 1 - index;
+    node = work->stackNodes[targetIndex];
     K_ASSERT((~node->flags & 2) != 0, 0x4cf);
     count = sflCardCountRootNodes();
     K_ASSERT(count <= 6, 0x4d2);
@@ -1011,11 +1012,11 @@ void sflCardRemoveNodeAt(s32 index)
 
         child->flags |= SFL_NODE_MOTION_PENDING;
     }
-    for (i = targetIndex; i < (s32)work->rootCount - 1; i++)
+    for (i = targetIndex; i < (s32)work->stackCount - 1; i++)
     {
-        work->rootNodes[i] = work->rootNodes[i + 1];
+        work->stackNodes[i] = work->stackNodes[i + 1];
     }
-    work->rootCount = work->rootCount - 1;
+    work->stackCount = work->stackCount - 1;
     action = &work->actions[work->actionCount];
     action->type = 2;
     action->duration = work->speed;
@@ -1116,10 +1117,10 @@ void sflCardShuffleNodes(void)
 // FUN_00255F30
 u32 sflCardIsShuffleActive(void)
 {
-    SflCardWork* work = BP_TEX_GLOBAL;
+    SflCardWork* work = SFL_CARD_WORK;
 
     K_ASSERT(work != NULL, 0xbc);
-    return BP_TEX_GLOBAL->flags & SFL_CARD_FLAG_SHUFFLING;
+    return SFL_CARD_WORK->flags & SFL_CARD_FLAG_SHUFFLING;
 }
 
 // FUN_00255F80
@@ -1140,11 +1141,11 @@ void sflCardStartSelection(void)
 // FUN_00255FE0
 void sflCardStopSelection(void)
 {
-    if (BP_TEX_GLOBAL == NULL)
+    if (SFL_CARD_WORK == NULL)
     {
         K_ASSERT(false, 0xbc);
     }
-    BP_TEX_GLOBAL->flags &= ~4;
+    SFL_CARD_WORK->flags &= ~4;
 }
 
 // W389 residual nd13: pure call-argument evaluation scheduling; retail materializes 90.0f before the pointer addiu, while MWCCPS2 does the pointer load/addiu first. No load permutation or source-order lever applies.
@@ -1242,11 +1243,11 @@ u32 sflCardHasPendingNode(void)
 {
     SflCardNode *node;
 
-    if (BP_TEX_GLOBAL == NULL)
+    if (SFL_CARD_WORK == NULL)
     {
         K_ASSERT(false, 0xbc);
     }
-    for (node = ((SflCardWork *)BP_TEX_GLOBAL)->head;
+    for (node = ((SflCardWork *)SFL_CARD_WORK)->head;
          node != NULL;
          node = node->next)
     {
@@ -1688,7 +1689,7 @@ void sflCardUpdateNode(SflCardNode* node)
         pscPanelSetColor(&leaf->panel, &leafColor);
         if (node->flags & SFL_NODE_CURSED)
         {
-            pscModelSetSuitSpriteScale(&leaf->panel, 1.0f);
+            pscModelSetSuitOverlayAlphaScale(&leaf->panel, 1.0f);
         }
     }
 }
@@ -1819,7 +1820,7 @@ static inline void sflCardPlayMoveSound(s32 duration)
  * - the swap's distance is written at each use, `abs(firstIndex - secondIndex)`: retail computes the difference once per node
  *   (0x0025734C, 0x00257478), where a `distance` local is computed once for both;
  * - the pose movers take their frame count unsigned (the action's duration is loaded after the position argument, C.10);
- * - SflCardWork::rootCount is signed (retail's `slti` at 0x0025773C; the other users already compared it through (s32)). */
+ * - SflCardWork::stackCount is signed (retail's `slti` at 0x0025773C; the other users already compared it through (s32)). */
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
@@ -1937,9 +1938,9 @@ void sflCardApplyActions(void)
                 child->flags |= SFL_NODE_STACK_CHILD;
                 child->index -= secondIndex;
             }
-            K_ASSERT(work->rootCount < 6, 0x784);
-            work->rootNodes[work->rootCount] = node;
-            work->rootCount++;
+            K_ASSERT(work->stackCount < 6, 0x784);
+            work->stackNodes[work->stackCount] = node;
+            work->stackCount++;
             sflCardCollectLeafPanels(node, panels, &panelCount);
             sflCardBuildPosition(&position, node->index, panels[0], count);
             gcPoseSetPosition(&node->posTarget, &position);
@@ -2071,21 +2072,21 @@ void sflCardPrepareNodes(void)
     SflCardNode *node;
     SflCardNode *scan;
 
-    if (BP_TEX_GLOBAL == NULL)
+    if (SFL_CARD_WORK == NULL)
     {
         K_Assert("sfl_card.c", 0xbc);
     }
-    work = (SflCardWork *)BP_TEX_GLOBAL;
+    work = (SflCardWork *)SFL_CARD_WORK;
     {
         RwV3d origin = {0.0f, 1.0f, 0.0f};
 
         for (i = 0; i < (s32)work->nodeCount; i++)
         {
-            if (BP_TEX_GLOBAL == NULL)
+            if (SFL_CARD_WORK == NULL)
             {
                 K_Assert("sfl_card.c", 0xbc);
             }
-            scan = ((SflCardWork *)BP_TEX_GLOBAL)->head;
+            scan = ((SflCardWork *)SFL_CARD_WORK)->head;
             while (scan != NULL)
             {
                 node = scan;
@@ -2218,7 +2219,7 @@ void sflCardResetAllNodes(void)
     }
     sflCardReleaseStreams();
     work->nodeCount = 0;
-    work->rootCount = 0;
+    work->stackCount = 0;
     work->head = NULL;
     work->tail = NULL;
     work->actionCount = 0;
@@ -2244,8 +2245,10 @@ void sflCardSetSpeed(u32 speed)
     ((SflCardWork *)gSflCard)->speed = speed;
 }
 
+/* Writes the position (posSum) of the root node with this index to *outPos: a root is any node that is not a stack child, so it includes a
+ * standalone card as well as a stack. The sfl_cursor code reads two of them to start a cursor move. */
 // FUN_00258540
-void sflCardSetNodePos(u32 index, RwV3d *outPos)
+void sflCardGetRootPosition(u32 index, RwV3d *outPos)
 {
     SflCardNode *scan;
     SflCardNode *node;
@@ -2393,7 +2396,7 @@ void sflCardSkipShuffle(void)
     work = gSflCard;
     H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CANCEL);
     work->timer = 0;
-    work->cursorIndex = 0;
+    work->skipStep = 0;
     work->state = SFL_CARD_STATE_SKIP;
     work->flags |= SFL_CARD_FLAG_BUSY;
     work->flags |= SFL_CARD_FLAG_SKIPPING;
@@ -2435,9 +2438,9 @@ void sflCardShuffleCards(void)
     K_ASSERT(gSflCard != NULL, 0xbc);
     work = gSflCard;
 
-    for (i = 0; i < (s32)work->rootCount; i++)
+    for (i = 0; i < (s32)work->stackCount; i++)
     {
-        SflCardNode** root = &work->rootNodes[work->rootCount - 1U - (u32)i];
+        SflCardNode** root = &work->stackNodes[work->stackCount - 1U - (u32)i];
         sflCardExpandRootNode(*root);
     }
 

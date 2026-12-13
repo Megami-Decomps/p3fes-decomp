@@ -113,6 +113,6 @@ void h_campStatusDrawPersonaStatPanel(CampVec2 position, f32 depth, const CampSt
                   DatPersonaWork* persona, s32 alpha);
 void h_campStatusDrawPersonaStatPanelNoValues(CampVec2 position, f32 depth, void* unused,
                   DatPersonaWork* persona, s32 alpha);
-void h_campStatusDrawPersonaSkillPanel(CampVec2 position, f32 scale, const CampStatPreview* preview,
+void h_campStatusDrawPersonaTotalStatPanel(CampVec2 position, f32 scale, const CampStatPreview* preview,
                   DatPersonaWork* persona, s32 alpha);
 #endif

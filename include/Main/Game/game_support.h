@@ -73,7 +73,7 @@ u32 h_permixefcIsBtlEscEfectReady(KwlnTask* task);
 void h_permixefcStartBtlEscEfect(KwlnTask* task);
 u32 h_permixefcGetBtlEscEfectEndFrame(KwlnTask* voiceMovie);
 u32 h_permixefcGetBtlEscEfectFrame(KwlnTask* task);
-u32 h_permixefcIsBtlEscEfectHeld(KwlnTask* task);
+u32 h_permixefcHasBtlEscEfectReachedHoldFrame(KwlnTask* task);
 void h_permixefcReleaseBtlEscEfect(KwlnTask* task);
 
 #endif

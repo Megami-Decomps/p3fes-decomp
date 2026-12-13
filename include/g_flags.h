@@ -70,14 +70,14 @@
 #define FLG_TIME_IS_DARK_HOUR                   2695 // idx 84  (1 << 7)
 #define FLG_HERO_SICK_RECOVERY_30               2702 // idx 84 (1 << 14). sick hero recovers 30 faster tonight (cleared after the update)
 #define FLG_HERO_SICK_RECOVERY_60               2703 // idx 84 (1 << 15). sick hero recovers 60 faster tonight
-#define FLG_COND_HELP_SICK_TO_GOOD              2709 // idx 84 (1 << 21). hero help 0: SICK -> NORMAL, no recovery bonus or cure
+#define FLG_COND_HELP_SICK_TO_NORMAL            2709 // idx 84 (1 << 21). hero help 0: SICK -> NORMAL, no recovery bonus or cure
 #define FLG_COND_HELP_STAY_SICK                 2710 // idx 84 (1 << 22). hero condition help message 1 pending: previous SICK, still SICK
 #define FLG_COND_HELP_TIRED_TO_SICK             2711 // idx 84 (1 << 23). hero condition help message 2 pending: previous TIRED, now SICK
 #define FLG_COND_HELP_SCHEDULED_SICK            2712 // idx 84 (1 << 24). hero condition help message 3 pending: the calendar table made the hero SICK (condition 5)
 #define FLG_COND_HELP_SCHEDULED_TIRED           2713 // idx 84 (1 << 25). hero condition help message 4 pending: the calendar table made the hero TIRED (condition 3)
-#define FLG_COND_HELP_TIRED_TO_GOOD             2714 // idx 84 (1 << 26). hero help 5: TIRED -> NORMAL without cure
-#define FLG_COND_HELP_GOOD_TO_GREAT             2715 // idx 84 (1 << 27). hero help 7: NORMAL -> GREAT or scheduled GREAT
-#define FLG_COND_HELP_GREAT_TO_GOOD             2716 // idx 84 (1 << 28). hero help 8: GREAT -> NORMAL
+#define FLG_COND_HELP_TIRED_TO_NORMAL           2714 // idx 84 (1 << 26). hero help 5: TIRED -> NORMAL without cure
+#define FLG_COND_HELP_GREAT                     2715 // idx 84 (1 << 27). hero help 7: GREAT, from NORMAL -> GREAT or straight from a calendar schedule row (no prior-state comparison); the forced GREAT FLG_HERO_FORCE_GREAT has its own message 6
+#define FLG_COND_HELP_GREAT_TO_NORMAL           2716 // idx 84 (1 << 28). hero help 8: GREAT -> NORMAL
 #define FLG_COND_HELP_STAY_TIRED                2717 // idx 84 (1 << 29). hero condition help message 9 pending: previous TIRED, still TIRED
 #define FLG_HERO_CURED                          2718 // idx 84 (1 << 30). hero SICK/TIRED cure selects NORMAL (0) before possible GREAT overrides
 #define FLG_COND_HELP_SICK_CURED                2719 // idx 84 (1 << 31). hero help 10: SICK -> NORMAL with cure and no recovery bonus
@@ -148,7 +148,7 @@
 #define FLG_SFD_ALLOC_MAY_FAIL                  5146 // idx 160 (1 << 26). set around the SFD movie's buffer allocations: H_ChkMem_RwAllocateRaw returns NULL instead of asserting
 #define FLG_BATTLE_MC                           5147 // idx 160 (1 << 27)
 #define FLG_CLND_CONDITION_UPDATED              5148 // idx 160 (1 << 28). clndUpdatePartyConditions finished the night's condition update (clndUpdateDayChgDrawTask consumes it)
-#define FLG_HERO_DIED                           5149 // idx 160 (1 << 29). medium: like FLG_HIDE_DATE_HUD, it makes the date HUD slide off screen (datCalendar.c reads both); the hero-death paths set it (battle.c, k_event.c, k_command.c time limit over) and so do the Terminal Point screen (y_stparts.c, cleared when it exits), the camp fade and the scenario starts (kwln.c): a general "hide the date HUD" bit more than a death marker
+#define FLG_SUPPRESS_DATE_HUD                   5149 // idx 160 (1 << 29). like FLG_HIDE_DATE_HUD (5127, a separate bit), it makes the date HUD slide off screen: datCalendar.c targets offset 400 while either is set and skips the draw. Producers: the hero-death paths (battle.c, k_event.c, k_command.c time limit over), the Terminal Point screen (y_stparts.c, cleared when it exits), the camp menu fade (_h_camp_system.c) and the scenario setup (kwln.c): a general "suppress the date HUD" bit, not a death marker (its old name was FLG_HERO_DIED)
 #define FLG_CLND_HIDE_MOON_COUNTDOWN            5152 // idx 161 (1 << 0). clndDrawDayParts draws the days-until-full-moon digits only while it is clear; the comuTable flag changes set it once, on 3/3
 #define FLG_NOW_LOADING_HIDDEN                  5153 // idx 161 (1 << 1). the NOW LOADING icon (nowLoadingDrawIcon) is drawn only while it is clear: set while a day / time change animation of the date HUD plays (clndUpdateDayPartsDrawTask) and while the Tartarus stratum transition runs (k_dungeon.c)
 #define FLG_MC_ALT_SAVE_ID                      5154 // idx 161 (1 << 2). memory card paths use the BASLUS-99998 / 99999 save ids instead of BASLUS-21621

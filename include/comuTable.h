@@ -69,9 +69,10 @@ typedef struct ComuDayEvent
     u8 day;         // 0x01
     u8 dueMonth;    // 0x02. With dueDay: the date datFindDueDayEvent compares with today to find the started slot that is due
     u8 dueDay;      // 0x03
-    s16 entryIds[4]; // 0x04. Up to four (id, value) entries; both readers walk the first progress + 2 of them. The script reads
-                     // the ids as social link ids; datClaimDayEventRewards hands out what they name (4000 and up are items, below are equipment)
-    u8 entryValues[4]; // 0x0c. The rank each link needs (script), or how many of that id to hand out (datClaimDayEventRewards)
+    s16 entryIds[4]; // 0x04. Up to four (id, quantity) entries of the shopping offer: scrComuPrepareTodayShoppingOffer names all four for the offer display
+                     // (datGetItemName); the delivery side (scrComuFormatShoppingDeliveryItems, datClaimDayEventRewards) walks the first progress + 2 of them
+                     // and hands out what they name (4000 and up are items, below are equipment). Not social link ids
+    u8 entryValues[4]; // 0x0c. Quantity of each entry: shown beside the offer (three of them), formatted per delivered entry, and the count datClaimDayEventRewards adds to the item stock or the number of equipment pieces it creates. Not link ranks
     u32 prices[3];  // 0x10. Price of each of the three offered items (shown in message variables 5..7; datRegisterDayEvent pays it from the money)
     u16 pitchIdx;   // 0x1c. Which sales pitch text the TV shopping show reads out (comuDataGetDayEventPitch, 1..5)
     u8 pad_1e[2];   // 0x1e. Padding (0 in all 64 records)
@@ -153,7 +154,7 @@ typedef struct ComuTable
     ComuSasoiLevelBlock* copy1[COMU_TABLE_COPY_SIZE];  // 0x4f8. data[0x20..0x3d]: per-link level prompts
     void* copy2[COMU_TABLE_COPY_SIZE];         // 0x570. data[0x40..0x5d]
     SiteibiEventTable siteibi;                 // 0x5e8. data[0x60]: dated events (0x18 bytes each)
-    ComuTableRef physicalConditions;           // 0x5f0. data[0x6a], size / 4 (Comu_GetPhysicalConditionTable): CalendarDateRecord {month, day, pcId, condition} rows; clndApplyScheduledConditions calls datSetPhysicalCondition(pcId, condition) on the matching date, clndPcHasEventToday tests the pcId
+    ComuTableRef physicalConditions;           // 0x5f0. data[0x6a], size / 4 (Comu_GetPhysicalConditionTable): CalendarDateRecord {month, day, pcId, condition} rows; clndApplyScheduledConditions calls datSetPhysicalCondition(pcId, condition) on the matching date, clndPcHasScheduledConditionToday tests the pcId
     ComuTableRef flagChanges;                  // 0x5f8. data[0x6b], size / 6 (Comu_GetFlagChangeTable): CalendarFlagRecord {month, day, setFlag, clearFlag} rows, the flag changes that apply on a calendar date
     ComuCommandRow* commands;                  // 0x600. data[0x70]
     s32 commandCount;                          // 0x604

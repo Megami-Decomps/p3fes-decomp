@@ -15,7 +15,7 @@ typedef struct EdScrollGlyph EdScrollGlyph;
 
 struct EdScrollRecord {
     u32 flags;
-    EdScrollGlyph glyphs[16];
+    EdScrollGlyph tokens[16];   /* 0x04. One text list and x per space / tab / NUL separated token (not per character: 16 token slots, not a 16-character limit); x advances by each list width */
     u32 count;              /* 0x84 */
     u32 pad_88;
     f32 y;                 /* 0x8C; record stride 0x90 */

@@ -51,7 +51,9 @@ typedef enum ElementId
                                 ELEMENT_BIT(ELEMENT_WIND) | ELEMENT_BIT(ELEMENT_ALMIGHTY)) /* 0x1fe: Slash .. Almighty (Light and Dark are the instant-kill skills) */
 
 /* Affinity word returned by datCalcGetUnitAffinity / datPersonaGetAffinityByPcId / datCalcGetUnitElementAffinity: the damage rate in percent in the low 16 bits and
- * the class flags in the top byte. The enemy table stores the class byte at +1 of each column and the rate/5 at +0. The
+ * the class flags in the top byte. The enemy table stores the class byte at +1 of each column and the rate/5 at +0 (the unpack multiplies the low byte
+ * by five before any default: a nonzero encoded rate is kept as it is, and only a ZERO rate takes the class default below; the hard-mode weak rate
+ * needs both FLG_DIFFICULTY_HARD and a caller that allows it, datPersona.c passes 0 and so never scales). The
  * names are the AI condition names of the retail condition table: MYMUKOU (null), MYHANSYA (repel), MYKYUSYU (absorb),
  * MYWEAK (weak) read exactly these bits (btlEffect.c btlCond_MY*), and the camp status screen picks its icon frame in the
  * order absorb, repel, null, resist, weak. */
@@ -59,9 +61,9 @@ typedef enum ElementId
 #define AFFINITY_NULL      0x01000000 /* MYMUKOU */
 #define AFFINITY_REPEL     0x02000000 /* MYHANSYA */
 #define AFFINITY_ABSORB    0x04000000 /* MYKYUSYU */
-#define AFFINITY_WEAK      0x08000000 /* MYWEAK: rate 125, or 150 once flag 0x1319 is set */
-#define AFFINITY_RESIST    0x10000000 /* rate 50 */
-#define AFFINITY_UNK_29    0x20000000 /* set on 25 enemy columns; datCalcGetUnitAffinity treats it like null/repel/absorb (rate 100) */
+#define AFFINITY_WEAK      0x08000000 /* MYWEAK: default rate 125 when the encoded rate is zero (150 with flag 0x1319 on a hard-mode unpack); an encoded rate is kept: UNIT.TBL has weak entries of 75 and 10 */
+#define AFFINITY_RESIST    0x10000000 /* default rate 50 when the encoded rate is zero; an encoded rate is kept */
+#define AFFINITY_UNK_29    0x20000000 /* set on 25 enemy columns, all with an encoded rate (21 x 100, 2 x 50, 2 x 150); the zero-rate default treats it like null/repel/absorb (100). No further class meaning is claimed */
 
 /* Damage rate in percent in the low 16 bits of an affinity word (datCalcUnpackAffinity / datCalcGetUnitAffinity): resist 50, neutral 100, weak 125, and 150 once flag 0x1319 is set. */
 #define AFFINITY_RATE_RESIST    0x32

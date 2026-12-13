@@ -20,7 +20,7 @@ s32 frFontDrawListMode(FrFontLineLayout* list, u32 mode);
 FrFontLineLayout* frFontCreateTextList(const char* text, int slot, int palette, int effect, FrFontLineLayout* line);
 void frFontSetListDepth(FrFontLineLayout* line, f32 depth);
 void frFontSlotFree(u32 slot);
-void frFontEnableList(FrFontLineLayout *node);
+void frFontFastForwardList(FrFontLineLayout *node); /* bypasses the run wait checks on this line only (skipWaits = 1) and sets reveal speed 255 on it and every earlier line; drawing is not made unconditional */
 s8 frFontRunTagInText(u8* text, FrFontLineLayout* unusedLayout, u32 tag);
 
 /* The font system's state shared by the text decoder, the tag table and the message manager. */
@@ -29,8 +29,8 @@ extern s16 gFrFontGlyphFlags;               // 007cd500. Default flags of a glyp
 extern s32 gFrFontWidthScale;               // 007ce638. Glyph width and advance scale out of 128 while positive
 extern s32 gFrFontHeightScale;              // 007ce63c. Glyph height scale out of 128 while positive
 
-/* Message pause timer (007ce634): the itf message command itfMesCmdPause20Frames sets it to 0x14, the glyph counter decrements it and counts no glyphs while it is above 0 */
-extern s32 gFrFontPauseFrames;
+/* Completion delay counter (007ce634): the tag 0x18 handler itfMesCmdPause20Frames sets it to 0x14 only when its argument is zero; each qualifying non-null list draw in frFontDrawListEx counts it down, which delays the reported completion of the text, not its drawing */
+extern s32 gFrFontCompletionDelayDraws;
 
 /* Extra spacing a new font line is given (007cd4ec, read as a byte; nothing writes it) and the message line pitch in units of 8 (007cd4f0, 0x19 after frFontResetLineSpacing) */
 extern s8 gFrFontDefaultSpacing;

@@ -19,6 +19,6 @@ typedef enum
 
 void bsRootInit(void);
 RwRaster* bsRootGetRaster(u32 id);
-void* bsRootGetRushRaster(void);
+void* bsRootGetRushTexture(void);
 
 #endif

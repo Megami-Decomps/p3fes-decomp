@@ -884,8 +884,9 @@ void opTitleSkipIntro(void)
 
 
 
+/* Raw flag mask: bit 4 is set when the intro or outro starts and cleared when each timer finishes; op_root uses it to skip a running intro. */
 // FUN_00269640
-u32 opTitleIsReady(void)
+u32 opTitleIsTransitionActive(void)
 {
     K_ASSERT(sOpTitle != NULL, 0x8e);
     return sOpTitle->flags & OP_TITLE_FLAG_TRANSITION_ACTIVE;

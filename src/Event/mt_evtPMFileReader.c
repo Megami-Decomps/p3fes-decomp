@@ -41,7 +41,7 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
 
     reader = dds3GetProcessWorkData(task);
     evtPMBuildFilePaths(reader->eventId, reader->variantId, pathA, pathB, pathC, pathDir);
-    if (reader->loadDirectory != 0)
+    if (reader->loadPak != 0)
     {
         switch (reader->state)
         {
@@ -52,11 +52,11 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             reader->tableA = NULL;
             reader->tableB = NULL;
             reader->tableC = NULL;
-            reader->dirA = H_Cdvd_Request(pathDir, 1);
+            reader->pm1OrPakRequest = H_Cdvd_Request(pathDir, 1);
             reader->state = 1;
             break;
         case 1:
-            loaded = H_Cdvd_IsFileLoaded(reader->dirA);
+            loaded = H_Cdvd_IsFileLoaded(reader->pm1OrPakRequest);
             if (loaded == 1)
             {
                 file = H_Cdvd_CacheFindFile(pathA, &fileSize);
@@ -93,11 +93,11 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
         switch (reader->state)
         {
         case 0:
-            reader->dirA = H_Cdvd_Request(pathA, 0);
+            reader->pm1OrPakRequest = H_Cdvd_Request(pathA, 0);
             reader->state = 1;
             break;
         case 1:
-            loaded = H_Cdvd_IsFileLoaded(reader->dirA);
+            loaded = H_Cdvd_IsFileLoaded(reader->pm1OrPakRequest);
             if (loaded == 1)
             {
                 reader->ownedTableA = NULL;
@@ -118,12 +118,12 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             }
             else
             {
-                reader->dirB = H_Cdvd_Request(pathB, 0);
+                reader->pm2Request = H_Cdvd_Request(pathB, 0);
                 reader->state = 3;
             }
             break;
         case EVT_PM_READER_WAIT_PM2:
-            loaded = H_Cdvd_IsFileLoaded(reader->dirB);
+            loaded = H_Cdvd_IsFileLoaded(reader->pm2Request);
             if (loaded == 1)
             {
                 reader->state = 4;
@@ -144,12 +144,12 @@ void* evtPMFileReaderUpdateTask(KwlnTask* task)
             }
             else
             {
-                reader->dirC = H_Cdvd_Request(pathC, 0);
+                reader->pm3Request = H_Cdvd_Request(pathC, 0);
                 reader->state = 5;
             }
             break;
         case EVT_PM_READER_WAIT_PM3:
-            loaded = H_Cdvd_IsFileLoaded(reader->dirC);
+            loaded = H_Cdvd_IsFileLoaded(reader->pm3Request);
             if (loaded == 1)
             {
                 reader->state = 6;
@@ -187,10 +187,10 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
     {
         datClearFlag(reader->activeEventFlagId);
     }
-    if (reader->dirA != NULL)
+    if (reader->pm1OrPakRequest != NULL)
     {
-        H_Cdvd_Destroy(reader->dirA);
-        reader->dirA = NULL;
+        H_Cdvd_Destroy(reader->pm1OrPakRequest);
+        reader->pm1OrPakRequest = NULL;
         printf("[HCDVD file1] memory free\n");
     }
     if (reader->ownedTableA != NULL)
@@ -199,10 +199,10 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
         reader->ownedTableA = NULL;
         printf("[mem handle1] file1 memory free\n");
     }
-    if (reader->dirB != NULL)
+    if (reader->pm2Request != NULL)
     {
-        H_Cdvd_Destroy(reader->dirB);
-        reader->dirB = NULL;
+        H_Cdvd_Destroy(reader->pm2Request);
+        reader->pm2Request = NULL;
         printf("[HCDVD file2] memory free\n");
     }
     if (reader->ownedTableB != NULL)
@@ -211,10 +211,10 @@ void evtPMFileReaderDestroyTask(KwlnTask* task)
         reader->ownedTableB = NULL;
         printf("[mem handle2] file2 memory free\n");
     }
-    if (reader->dirC != NULL)
+    if (reader->pm3Request != NULL)
     {
-        H_Cdvd_Destroy(reader->dirC);
-        reader->dirC = NULL;
+        H_Cdvd_Destroy(reader->pm3Request);
+        reader->pm3Request = NULL;
         printf("[HCDVD file3] memory free\n");
     }
     if (reader->ownedTableC != NULL)
@@ -237,7 +237,7 @@ KwlnTask* evtPMFileReaderCreateTask(u32 eventId, u32 variantId, u32 subVariantId
     reader->variantId = variantId;
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
-    reader->loadDirectory = 0;
+    reader->loadPak = 0;
     return kwlnTaskInitEx("evtPMFileReader", KWLN_PRIO_EVENT_VIEWER, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
 }
 
@@ -253,10 +253,10 @@ KwlnTask* evtPMFileReaderCreateTaskForViewer(u32 eventId, u32 variantId, u32 sub
     reader->variantId = variantId;
     reader->subVariantId = subVariantId;
     reader->useAllocatedTables = useAllocatedTables;
-    reader->loadDirectory = 0;
+    reader->loadPak = 0;
     task = kwlnTaskInitEx("evtPMFileReader", KWLN_PRIO_EVENT_VIEWER, 1, 1, evtPMFileReaderUpdateTask, evtPMFileReaderDestroyTask, reader);
     reader = dds3GetProcessWorkData(task);
-    reader->loadDirectory = 0;
+    reader->loadPak = 0;
     return task;
 }
 

@@ -40,7 +40,7 @@ typedef struct FldrcCloneRecord
 
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId,
                         u16 entryId, s16 fieldVariant, s16 altMinorId, u32 flags,
-                        u8 minRooms, u8 maxRooms, s16 teleportChance,
+                        u8 minOccupiedCells, u8 maxOccupiedCells, s16 teleportChance,
                         s32 eventId, s32 variantId, s32 subVariantId, s32 useAllocatedTables);
 
 // 28-byte ADMINI_SEQ_FIELD2 payload.  The first 12 bytes are not read by this callback.

@@ -57,7 +57,7 @@ u32 K_FldDungeon_CreateBattleEffectTasks(void);
 u32 K_FldDungeon_AreBattleEffectTasksLoaded(void);
 void K_FldDungeon_DestroyBattleEffectTasks(void);
 KwlnTask* K_Field_CreateRootTask(KwlnTask* parentTask, u16 majorId, u16 minorId, u16 entryId,
-                         s16 fieldVariant, s16 altMinorId, u32 flags, u8 minRooms, u8 maxRooms,
+                         s16 fieldVariant, s16 altMinorId, u32 flags, u8 minOccupiedCells, u8 maxOccupiedCells,
                          s16 teleportChance, s32 eventId, s32 variantId, s32 subVariantId,
                          s32 useAllocatedTables);
 void K_Field_SetFadeInHold(KwlnTask* fldRootTask, u32 hold);
@@ -265,7 +265,7 @@ void K_FldDungeon_BuildCellRoom(u16 patternId, u16 x, u16 y)
                     resId = MT_Scene_CreateResFldHit(light->id & 0x3ff, &light->position, light->first, light->second, light->third,
                                          light->color);
                     hit = (ResrcFldHit*)MT_Scene_GetRes(resId);
-                    K_BuildRotatedXzQuad(hit->vertices, &hit->center, hit->extent[0], hit->extent[1], hit->extent[2]);
+                    K_BuildRotatedXzQuad(hit->vertices, &hit->center, hit->quadParams[0], hit->quadParams[1], hit->quadParams[2]);
                     for (k = 0; k < 4; k++)
                     {
                         angle = 90.0f * (f32)((K_Field_Get()->dungeonCells[y][x].direction + 2) % 4);
@@ -995,17 +995,17 @@ void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode)
     u32 startX;
     u8 direction;
     u32 currentY;
-    s32 rooms;
+    s32 occupiedCells;
     u32 currentX;
     u32 targetY;
     u32 x;
-    s32 exits;
+    s32 deadEnds;
     u32 row;
 
     while (K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY]
                                       [K_Field_Get()->dungeonStartX].occupied != 1 ||
            K_Field_Get()->dungeonCells[K_Field_Get()->dungeonStartY]
-                                      [K_Field_Get()->dungeonStartX].patternId != DUNGEON_CELL_PATTERN_EXIT ||
+                                      [K_Field_Get()->dungeonStartX].patternId != DUNGEON_CELL_PATTERN_DEAD_END ||
            sDungeonGenerationFailed == 1) {
         sDungeonGenerationFailed = 0;
         sDungeonRoomCounter = 0;
@@ -1052,22 +1052,22 @@ void K_FldDungeon_GenerateLayout(u32 patternId, u32 mode)
         K_FldDungeon_PlaceRoomsFrom(patternId, currentX, currentY, 0, 0);
 
         row = 0;
-        rooms = 0;
-        exits = 0;
+        occupiedCells = 0;
+        deadEnds = 0;
         for (; row < 16; row++) {
             for (column = 0; column < 16; column++) {
                 if (K_Field_Get()->dungeonCells[row][column].occupied == 1) {
-                    rooms++;
+                    occupiedCells++;
                 }
-                if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_EXIT) {
-                    exits++;
+                if (K_Field_Get()->dungeonCells[row][column].patternId == DUNGEON_CELL_PATTERN_DEAD_END) {
+                    deadEnds++;
                 }
             }
         }
-        if (rooms > K_Field_Get()->dungeonMaxRooms || rooms < K_Field_Get()->dungeonMinRooms) {
+        if (occupiedCells > K_Field_Get()->dungeonMaxOccupiedCells || occupiedCells < K_Field_Get()->dungeonMinOccupiedCells) {
             sDungeonGenerationFailed = 1;
         }
-        if (exits < 2) {
+        if (deadEnds < 2) {
             sDungeonGenerationFailed = 1;
         }
     }
@@ -1531,10 +1531,12 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
             }
 
             dungeon->floorsData = gFldDngFloorsData;
-            if (dungeon->floorsData[dungeon->currFloor + 1].effectId < 0xff)
+            /* Retail tests the NEXT row's EPL id here but formats the path from the CURRENT row's (K_FldDungeon_BeginNextFloor compares both rows
+             * and creates the task from the next row's id); the asymmetry is kept as it is. */
+            if (dungeon->floorsData[dungeon->currFloor + 1].dungeonEplId < 0xff)
             {
                 sprintf(eplPath, "field/effect/DNG%02d.EPL",
-                        dungeon->floorsData[dungeon->currFloor].effectId);
+                        dungeon->floorsData[dungeon->currFloor].dungeonEplId);
                 dungeon->effectEplTask = K_FldFrame_CreateEplTask(dungeonTask, eplPath, -1, NULL);
             }
             else
@@ -1578,8 +1580,8 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
-                                                  dungeon->floorsData[dungeon->currFloor].minRooms,
-                                                  dungeon->floorsData[dungeon->currFloor].maxRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].minOccupiedCells,
+                                                  dungeon->floorsData[dungeon->currFloor].maxOccupiedCells,
                                                   dungeon->floorsData[dungeon->currFloor].teleportChance,
                                                   -1,
                                                   -1,
@@ -1668,8 +1670,8 @@ void* K_FldDungeon_UpdateTask(KwlnTask* dungeonTask)
                                                   0,
                                                   0,
                                                   dungeon->fieldFlags,
-                                                  dungeon->floorsData[dungeon->currFloor].minRooms,
-                                                  dungeon->floorsData[dungeon->currFloor].maxRooms,
+                                                  dungeon->floorsData[dungeon->currFloor].minOccupiedCells,
+                                                  dungeon->floorsData[dungeon->currFloor].maxOccupiedCells,
                                                   dungeon->floorsData[dungeon->currFloor].teleportChance,
                                                   -1,
                                                   -1,
@@ -1808,17 +1810,17 @@ void K_FldDungeon_BeginNextFloor(void)
     K_FldFrame_StopAllEplSlots(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_DAMEJI]);
     K_FldUnit_DestroyPcBadstatTasks();
 
-    if (dungeon->floorsData[dungeon->currFloor].effectId !=
-        dungeon->floorsData[dungeon->currFloor + 1].effectId)
+    if (dungeon->floorsData[dungeon->currFloor].dungeonEplId !=
+        dungeon->floorsData[dungeon->currFloor + 1].dungeonEplId)
     {
         if (dungeon->effectEplTask != NULL)
         {
             kwlnTaskDestroyWithHierarchy(dungeon->effectEplTask);
         }
-        if (dungeon->floorsData[dungeon->currFloor + 1].effectId < 0xff)
+        if (dungeon->floorsData[dungeon->currFloor + 1].dungeonEplId < 0xff)
         {
             sprintf(eplPath, "field/effect/DNG%02d.EPL",
-                    dungeon->floorsData[dungeon->currFloor + 1].effectId);
+                    dungeon->floorsData[dungeon->currFloor + 1].dungeonEplId);
             dungeon->effectEplTask = K_FldFrame_CreateEplTask(
                 gDungeonTask, eplPath, -1, NULL);
         }
@@ -1888,8 +1890,11 @@ u32 K_FldDungeon_GetCurrentFloor()
     return DUNGEON_GET_WORK()->currFloor;
 }
 
+/* Range check for one caller, the camp portal item (effect e9 in _h_camp_comu.c, tested before the item is consumed and before FLG_CAMP_PORTAL_ITEM_USED is set):
+ * true when the current floor index (0 while there is no dungeon task) is at least 2 and below 400 (retail tests it unsigned). It is not a general item-use
+ * or map-validity predicate: even DUNGEONAT.BIN row 5 (major 51, minor 4) passes. */
 // FUN_001bff50
-s32 K_FldDungeon_IsCurrentFloorExplorable(void)
+s32 K_FldDungeon_IsInPortalItemFloorRange(void)
 {
     u32 currFloor;
 
@@ -2102,18 +2107,19 @@ void K_FldDungeon_DestroyScrMemory(void)
     }
 }
 
-// FUN_001c0330. Request a cdvd stream to load tartarus block specific script (thebel, arqa, etc...)
-HCdvd* K_FldDungeon_RequestBlockScript(u32 blockId)
+// FUN_001c0330. Request a cdvd stream of the numbered dungeon script dungeonat%02d.bf (dungeonat%02d_aegis.bf in the Answer); scriptId is
+// FldDungeonFloorData::dungeonScriptId, a script number and not a Tartarus block ordinal. Distinct from the unnumbered dungeonat.bf stream of K_FldDungeon_GetScrMemory.
+HCdvd* K_FldDungeon_RequestNumberedScript(u32 scriptId)
 {
     char buffer[128];
 
     if (datGetScenarioMode() == SCENARIO_MODE_JOURNEY)
     {
-        sprintf(buffer, "field/script/dungeonat%02d.bf", blockId);
+        sprintf(buffer, "field/script/dungeonat%02d.bf", scriptId);
     }
     else
     {
-        sprintf(buffer, "field/script/dungeonat%02d_aegis.bf", blockId);
+        sprintf(buffer, "field/script/dungeonat%02d_aegis.bf", scriptId);
     }
 
     return H_Cdvd_Request(buffer, HCDVD_FILENORMAL);

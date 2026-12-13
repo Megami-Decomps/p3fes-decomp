@@ -69,7 +69,8 @@ u32 fmGslContPushNode(void* payload, GslPoolNode* pool);
 void* fmGslContPopNode(GslPoolNode* pool);
 
 u8 fmGslContCacheDestroy(void);
-u32 fmGslContFreeNode(GslPoolNode* pool);
+/* Frees the pool's backing block (the one block pointer saved immediately before the head); individual nodes are returned with fmGslContPushNode, not this call. */
+u32 fmGslContFreeNodePool(GslPoolNode* pool);
 
 /* 6-byte node of the run-length code tree: two child indices, the second
  * of which doubles as the literal byte on a leaf (child[0] == 0). */

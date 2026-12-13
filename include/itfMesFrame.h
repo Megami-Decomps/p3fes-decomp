@@ -22,7 +22,7 @@ struct ItfMesFrameTask
     ItfMesFrameTask* self; // 0x00 heap block of the frame
     void* bodyBlock;       // 0x04 heap block behind anim
     void* body;            // 0x08 style body; kinds 10-14 lead it with an ItfMesFrameAnim
-    u32 color;             // 0x0c
+    u32 positionArg;       // 0x0c. Stored position argument set / added with the rectangle (forwarded beside the colours but ignored by the GSL cont, which reads the rgba array): neutral, not proven depth
     s32 rect[4];           // 0x10
     s32 textX;             // 0x20
     s32 textY;             // 0x24

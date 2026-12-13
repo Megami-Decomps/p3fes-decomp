@@ -338,15 +338,15 @@ void h_campStatusDrawPersonaListRecord(GsTransition* item, MaestroBlobNode* cons
         sprite->x = 250.0f + item->position.x;
         sprite->y = item->position.y;
         sprite->alphaCutoff = item->fadeAmount;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         sprite = campD8MakeSprite(NULL, atlas[0], 0);
         sprite->depth = item->depth;
         sprite->x = 250.0f + ((f32)750 + item->position.x);
         sprite->y = item->position.y;
         sprite->alphaCutoff = item->fadeAmount;
-        campD8SetSprite(sprite, 1);
-        campD8SubmitSprite(sprite);
+        campD8DrawSpriteNode(sprite, 1);
+        campD8FreeSpriteNode(sprite);
         item->endPos.x -= 1.0f;
         if (item->endPos.x < (f32)-750) {
             item->endPos.x += (f32)750;
@@ -371,7 +371,7 @@ void h_campStatusDrawPersonaListRecord(GsTransition* item, MaestroBlobNode* cons
             u32 color;
             const s16* heroIndex = &personaIds[row];
             persona = datPersonaGetHeroPersona(*heroIndex);
-            sprintf(text, "%s", datPersonaGetRow(persona->id));
+            sprintf(text, "%s", datPersonaGetName(persona->id));
             color = 0xff - item->fadeAmount;
             color |= 0xffffff00u;
             frFontDrawText((s32)item->position.x, (s32)item->position.y, 100.0f, color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);

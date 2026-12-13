@@ -466,6 +466,9 @@ void H_Dbprt_FmtAt(RwV2d pos, const char* fmt, ...)
 
 
 
+/* H_Dbprt_FmtCol3D / H_Dbprt_Fmt3D / H_Dbprt_FmtZOff3D (the upstream map's trio, kept): "3D" names the existing HDbText3D list and the
+ * H_Dbprt_DrawText3D family they append to, not the input vector: `pos` is a screen XY pair, pos.z is stored as 0, and the depth is the separate
+ * zOffset (0 here; the draw subtracts it from the near Z). */
 // FUN_00104EB0
 void H_Dbprt_FmtCol3D(RwV2d pos, RwRGBA color, const char* fmt, ...)
 {

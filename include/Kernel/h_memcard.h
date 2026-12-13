@@ -8,8 +8,10 @@ extern u32 gMcSaveLoaded;                   // 007cdffc
 /* While set, the memory-card paths name the other game's save folder (BASLUS-21569) and g_data_2 extracts through datApplyOtherGameSaveChunk. */
 extern s32 gMcOtherGameSaveMode;            // 007ce00c
 
-/* The slot scan has already run (h_memcard's scan sets it; op_root sets it after its save step) and is skipped afterwards. */
-extern s32 gMcSlotScanDone;                 // 007ce018
+/* Set when the boot area check starts (h_memcard.c) and by op_root once its DVD check task has finished. While set, op_root skips the DVD check and the boot
+ * area check returns DONE straight away when the card has at least H_MEMCARD_REQUIRED_FREE_KB free; with less free space it still goes on to the save lookup.
+ * It is not a flag that a slot scan completed. */
+extern s32 gMcAllowBootCheckShortcuts;                 // 007ce018
 
 /* Names and evidence: the w6-sys enum proposals and their review (docs/notes/recovery-inventory-64.md). Confidence is high unless a value says otherwise. */
 
@@ -80,8 +82,9 @@ typedef enum HMemcardFileKind
     H_MEMCARD_FILE_ICON_SYS = 2   /* '.../icon.sys', the icon.sys record gMemcardIconSys built in the state (head 'PS2D') */
 } HMemcardFileKind;
 
-/* The boot and slot area checks (H_Memcard_StepBootAreaCheck / StepSlotAreaCheck) need `sMemcardInfo[2] >= 78` free KB on the card (the retail text of the
- * 'insufficient free space' message reads 'At least 78KB of free space is needed'). */
+/* The boot and slot area checks (H_Memcard_StepBootAreaCheck / StepSlotAreaCheck) accept a card with `sMemcardInfo[2] >= 78` free KB without looking for a save (the retail
+ * text of the 'insufficient free space' message reads 'At least 78KB of free space is needed'). A card with less free space is not rejected outright: the checks go on
+ * to look up the save file, and a matching save can be enough. */
 #define H_MEMCARD_REQUIRED_FREE_KB 78
 
 void H_Memcard_Init();

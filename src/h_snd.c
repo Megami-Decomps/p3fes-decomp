@@ -233,8 +233,8 @@ void H_Snd_Init(void)
     sBackendControls[0].data1C = 0;
     sBackendControls[0].flags = 3;
     sBackendControls[0].voiceCount = 2;
-    sBackendControls[0].timeout = 0xBB80;
-    sBackendControls[0].pending = 1;
+    sBackendControls[0].bufferSizingRate = 0xBB80;
+    sBackendControls[0].fileBufferMultiplier = 1;
     context = func_0054d080(&sBackendControls[0]);
     backendData = RwMalloc(context, 0x40000);
     sChannelData0[0] = backendData;
@@ -256,8 +256,8 @@ void H_Snd_Init(void)
     sBackendControls[2].data1C = 0;
     sBackendControls[2].flags = 3;
     sBackendControls[2].voiceCount = 1;
-    sBackendControls[2].timeout = 0x5DC0;
-    sBackendControls[2].pending = 1;
+    sBackendControls[2].bufferSizingRate = 0x5DC0;
+    sBackendControls[2].fileBufferMultiplier = 1;
     context = func_0054d080(&sBackendControls[2]);
     sChannelData0[2] = RwMalloc(context, 0x40000);
     sChannelData1[2] = context;
@@ -270,8 +270,8 @@ void H_Snd_Init(void)
     sBackendControls[3].data1C = 0;
     sBackendControls[3].flags = 2;
     sBackendControls[3].voiceCount = 2;
-    sBackendControls[3].timeout = 0x5DC0;
-    sBackendControls[3].pending = 1;
+    sBackendControls[3].bufferSizingRate = 0x5DC0;
+    sBackendControls[3].fileBufferMultiplier = 1;
     context = func_0054d080(&sBackendControls[3]);
     sChannelData0[3] = RwMalloc(context, 0x40000);
     sChannelData1[3] = context;
@@ -284,8 +284,8 @@ void H_Snd_Init(void)
     sBackendControls[4].data1C = 0;
     sBackendControls[4].flags = 2;
     sBackendControls[4].voiceCount = 2;
-    sBackendControls[4].timeout = 0x5DC0;
-    sBackendControls[4].pending = 1;
+    sBackendControls[4].bufferSizingRate = 0x5DC0;
+    sBackendControls[4].fileBufferMultiplier = 1;
     context = func_0054d080(&sBackendControls[4]);
     sChannelData0[4] = RwMalloc(context, 0x40000);
     sChannelData1[4] = context;
@@ -410,12 +410,12 @@ void H_Snd_Update(void)
                     {
                         case HSND_CHANNEL_STOP_ON_UPDATE:
                             func_0054d100(*handle);
-                            *state = HSND_CHANNEL_STARTING;
+                            *state = HSND_CHANNEL_NO_UPDATE_ACTION;
                             break;
 
                         case HSND_CHANNEL_START_ON_UPDATE:
                             H_Snd_StartChannel((s16)i);
-                            *state = HSND_CHANNEL_STARTING;
+                            *state = HSND_CHANNEL_NO_UPDATE_ACTION;
                             break;
                     }
                 }
@@ -586,7 +586,7 @@ u8 H_Snd_StartChannel(s32 channel)
         func_0054d0a0(sChannels[0].handle, name);
         func_0054d208(sChannels[0].handle, 1);
         sChannels[channel].active = 1;
-        sChannels[channel].state = HSND_CHANNEL_STARTING;
+        sChannels[channel].state = HSND_CHANNEL_NO_UPDATE_ACTION;
         return true;
     }
 
@@ -608,7 +608,7 @@ u8 H_Snd_StartChannel(s32 channel)
     sBackendControls[channel].data1C = 0;
     sBackendControls[channel].flags = 2;
     sBackendControls[channel].voiceCount = 2;
-    sBackendControls[channel].timeout = 0x5DC0;
+    sBackendControls[channel].bufferSizingRate = 0x5DC0;
     if (channel == HSND_CHANNEL_VOICE)
     {
         sBackendControls[channel].flags = 3;
@@ -619,7 +619,7 @@ u8 H_Snd_StartChannel(s32 channel)
     {
         case HSND_START_NAMED_STREAM:
             sBackendControls[channel].data20 = 0;
-            sBackendControls[channel].pending = 1;
+            sBackendControls[channel].fileBufferMultiplier = 1;
             sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
             func_0054d238(sChannels[channel].handle, 0);
             if (channel == 4)
@@ -635,7 +635,7 @@ u8 H_Snd_StartChannel(s32 channel)
             break;
 
         case HSND_START_FILE:
-        case HSND_START_SE:
+        case HSND_START_FILE_ALT:
         case HSND_START_AFS_TRACK:
             if (channel >= 2)
             {
@@ -643,7 +643,7 @@ u8 H_Snd_StartChannel(s32 channel)
                 {
                     sBackendControls[channel].data20 = 0;
                 }
-                sBackendControls[channel].pending = 1;
+                sBackendControls[channel].fileBufferMultiplier = 1;
                 sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
                 if (sBackendControls[channel].data20 != 0)
                 {
@@ -674,7 +674,7 @@ u8 H_Snd_StartChannel(s32 channel)
             func_0054d208(sChannels[channel].handle, 1);
             break;
 
-        case HSND_START_SE_WITH_PARAM:
+        case HSND_START_MEM_VOICE_COUNT_1:
         case HSND_START_MEM_VOICE_COUNT_2:
             if (channel >= 2)
             {
@@ -692,7 +692,7 @@ u8 H_Snd_StartChannel(s32 channel)
                     sBackendControls[channel].data20 = 0;
                     sBackendControls[channel].voiceCount = 2;
                 }
-                sBackendControls[channel].pending = 0;
+                sBackendControls[channel].fileBufferMultiplier = 0;
                 sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
                 if (sBackendControls[channel].data20 != 0)
                 {
@@ -711,12 +711,12 @@ u8 H_Snd_StartChannel(s32 channel)
             func_0054d0d0(sChannels[channel].handle, sChannels[channel].modeData, sChannels[channel].modeData2);
             break;
 
-        case HSND_START_STREAM:
+        case HSND_START_MEM_INDEX:
             if (channel >= 2)
             {
                 sBackendControls[channel].class = 3;
                 sBackendControls[channel].voiceCount = 2;
-                sBackendControls[channel].pending = 0;
+                sBackendControls[channel].fileBufferMultiplier = 0;
                 sChannels[channel].handle = func_0054d030(&sBackendControls[channel], sChannelData0[channel], sChannelData1[channel]);
                 if (sBackendControls[channel].data20 != 0)
                 {
@@ -737,7 +737,7 @@ u8 H_Snd_StartChannel(s32 channel)
     }
 
     sChannels[channel].active = 1;
-    sChannels[channel].state = HSND_CHANNEL_STARTING;
+    sChannels[channel].state = HSND_CHANNEL_NO_UPDATE_ACTION;
     return true;
 }
 
@@ -778,7 +778,7 @@ u8 H_Snd_PlayBgm(s16 id, s32 unused)
         func_0054d208(sChannels[0].handle, true);
         sChannels[0].gate = false;
         sChannels[0].active = true;
-        sChannels[0].state = HSND_CHANNEL_STARTING;
+        sChannels[0].state = HSND_CHANNEL_NO_UPDATE_ACTION;
         sChannels[0].priorRawBgmId = sChannels[0].id;
         sChannels[0].id = id;
         sChannels[0].requestType = HSND_START_FILE;
@@ -991,7 +991,7 @@ u8 H_Snd_StartMemoryStream(s16 channelIndex, void* streamData, s16 parameter)
         sChannels[channelIndex].active = true;
         sChannels[channelIndex].modeArg = parameter;
         sChannels[channelIndex].state = HSND_CHANNEL_INACTIVE;
-        sChannels[channelIndex].requestType = HSND_START_STREAM;
+        sChannels[channelIndex].requestType = HSND_START_MEM_INDEX;
         sChannels[channelIndex].modeData = streamData;
         H_Snd_StartChannel(channelIndex);
     }
@@ -1096,8 +1096,8 @@ void* H_Snd_AfsLoadTaskUpdate(KwlnTask* task)
     work = task->workData;
     switch (work->state)
     {
-        case HSND_STREAM_TASK_START:
-            work->completedFrames = 0;
+        case HSND_AFS_LOAD_TASK_START:
+            work->loadWaitTicks = 0;
             sprintf(filename, "sound/v%03d%03d.afs", work->namePart0, work->namePart1);
             if (work->partitionInfo == NULL)
             {
@@ -1107,25 +1107,25 @@ void* H_Snd_AfsLoadTaskUpdate(KwlnTask* task)
             {
                 H_Cdvd_StartAfsLoad(work->partitionId, filename, false, work->partitionInfo);
             }
-            work->state = HSND_STREAM_TASK_WAIT;
+            work->state = HSND_AFS_LOAD_TASK_WAIT;
             break;
 
-        case HSND_STREAM_TASK_WAIT:
-            work->completedFrames++;
+        case HSND_AFS_LOAD_TASK_WAIT:
+            work->loadWaitTicks++;
             status = func_0053c268(work->partitionId);
             if (status == 4)
             {
-                work->state = HSND_STREAM_TASK_START;
+                work->state = HSND_AFS_LOAD_TASK_START;
             }
             else if (status == 3)
             {
                 printf("##### AFS =[%03d:%03d]  : TIME[%d] \n", work->namePart0,
-                       work->namePart1, work->completedFrames);
-                work->state = HSND_STREAM_TASK_DONE;
+                       work->namePart1, work->loadWaitTicks);
+                work->state = HSND_AFS_LOAD_TASK_DONE;
             }
             break;
 
-        case HSND_STREAM_TASK_DONE:
+        case HSND_AFS_LOAD_TASK_DONE:
             break;
 
         default:
@@ -1156,7 +1156,7 @@ u32 H_Snd_PollAndDestroyCompletedAfsLoad(KwlnTask* task)
     HsndStreamTaskWork* work;
 
     work = task->workData;
-    if (work->state == HSND_STREAM_TASK_DONE)
+    if (work->state == HSND_AFS_LOAD_TASK_DONE)
     {
         kwlnTaskDestroyWithHierarchy(task);
         return true;

@@ -178,14 +178,14 @@ typedef enum EvtParamUdStat {
 
 /* Bits of EvtEventWork::flags. Meaning read from the code that sets and clears each bit (w4-evtcore, reviewed). */
 #define EVT_FLAG_STOPPED          0x1      /* medium: toggled by Start in evtEventViewerUpdatePlay, which runs the pad frame stepper while it is set; the work reset (evtWorkReset) and load state 0 set it; a blocking wait in evtMainUpdateWaitFlags */
-#define EVT_FLAG_QUAKE_ACTIVE     0x2      /* set by the QUAKE start (evtMainPlayInstantChild), cleared every frame by evtMainEvaluateFrame and when the quake child ends */
+#define EVT_FLAG_QUAKE_STARTED_THIS_FRAME     0x2      /* per evaluation, not the quake's duration: set by the QUAKE start (evtMainPlayInstantChild), masked off again every frame by evtMainEvaluateFrame (SLUS 366ae8-f0) and tested by the quake child end before StopShake; an explicit stop can clear it during that evaluation (E123_001.PM2 starts a quake at 110 that lasts 100 frames) */
 #define EVT_FLAG_BLUR_ACTIVE      0x4      /* medium: set by the BLUR case of evtMainPlayKeyedNode when its offsets are not both 0, cleared otherwise and every frame */
 #define EVT_FLAG_PLAY_MODE        0x8      /* set by the first update of "(ZikkiPlayMode)EventViewer" (evtEventViewerUpdateStart: flags = 8); the editor and debug paths test it clear */
 #define EVT_FLAG_SUPPRESS_COMMANDS 0x10    /* low: tested by the FADE, ADX_SE, ADX_BGM and MESSAGE players; no function in the tree sets it */
 #define EVT_FLAG_WAIT_MESSAGE     0x20     /* set by the WAIT node (operation 0) and by evtMainUpdateMessageNodes while a window shows; cleared when evtMessageWindowIsDone */
 #define EVT_FLAG_LOAD_REQUEST     0x80     /* set by evtRequestLoad, cleared at the end of the load state */
 #define EVT_FLAG_FIELD_EDIT_GO    0x100u   /* the editor choice requests field editing; cleared by the wait state */
-#define EVT_FLAG_KOMA0_BUSY       0x200    /* a KOMA node started slot 0; cleared when mtMiscGetKomaState(0) != 1 */
+#define EVT_FLAG_KOMA0_BUSY       0x200    /* a KOMA node's show request for slot 0 is pending, waiting for the load: set before the show is requested (SLUS 3643a0-414), cleared when mt_evtMain.c leaves state 1 (mtMiscGetKomaState(0) != 1; mt_misc.c advances the slot to 2 when loaded, 3 when started); not set for every load and not held throughout playback */
 #define EVT_FLAG_KOMA1_BUSY       0x400    /* the same for slot 1 */
 #define EVT_FLAG_KOMA2_BUSY       0x800    /* the same for slot 2 */
 #define EVT_FLAG_BUSTUP_BUSY      0x1000   /* set by the bust-up request of mt_misc.c (mtMiscRequestBustUp), cleared when fclBankManagerIsBusy() == 0 */
@@ -202,7 +202,7 @@ typedef enum EvtParamUdStat {
 typedef enum EvtPool {
     EVT_POOL_WORK         = 0,    /* the 0x990-byte EvtEventWork (evtEventViewerCreateTask) */
     EVT_POOL_SCENE        = 1,    /* the 0x40-byte PM reader work, the 0x130 scene source and its 0x1fc slots block, the child template records */
-    EVT_POOL_CUSTOM_EVENT = 2,    /* the work of every custom event task */
+    EVT_POOL_CUSTOM_EVENT = 2,    /* the work of most custom event tasks, not all: the HanDenwa work (0x8dc) is RwMalloc'ed, memset and freed directly */
     EVT_POOL_PM1          = 4,    /* the PM1 file image (evtPMFileReaderUpdateTask, also its stand-in when the file is not requested) */
     EVT_POOL_PM2          = 5,    /* the PM2 file image */
     EVT_POOL_PM3          = 6,    /* the PM3 file image */
@@ -258,7 +258,7 @@ typedef enum EvtPm2Section {
     EVT_PM2_SECTION_NODE_NAMES   = 1,      /* 32: the short node names (work->shortNameCount rows) */
     EVT_PM2_SECTION_RECORDS      = 4,      /* work->records (packedRecords when the header format is 4) + recordCount: the scene records the loaders scan */
     EVT_PM2_SECTION_CAMERA_KEYS  = 5,      /* 16: one row per CAMERA node */
-    EVT_PM2_SECTION_SLIGHT_BLOCKS = 13,    /* 48: work->pathBlocks (EvtBlock30: the SLIGHT children's light blocks; the writer counts EVT_NODE_KIND_SLIGHT children) */
+    EVT_PM2_SECTION_SLIGHT_BLOCKS = 13,    /* 48: work->slightBlocks (EvtBlock30: the SLIGHT children's light blocks; the writer counts EVT_NODE_KIND_SLIGHT children) */
     EVT_PM2_SECTION_SFOG_BLOCKS  = 14,     /* 32: SFOG children */
     EVT_PM2_SECTION_BLUR2_BLOCKS = 15,     /* 40: BLUR2 children */
     EVT_PM2_SECTION_MBLUR_BLOCKS = 16,     /* 44: MBLUR children */

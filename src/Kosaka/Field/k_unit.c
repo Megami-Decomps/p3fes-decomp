@@ -77,7 +77,7 @@ extern KwlnTask* K_FldFrame_CreateCollisMoverTask(KwlnTask* parent, ResrcModelCh
 extern u32 datCreateEquipmentRolled(s16 id, DatEquipment* out);
 extern KwlnTask* func_001d40e0(KwlnTask* parent, FldUnit* unit);
 extern void K_FldFrame_CtlSetPosition(KwlnTask* collisCtlTask, const RwV3d* position);
-extern void K_Abort(const char* message, const char* file, s32 line);
+extern void K_AbortStub(const char* message, const char* file, s32 line);
 
 FldUnitMdl gFldUnitsPcMdl[FLDUNIT_PC_MAX]; // 00871ea0
 FldUnit gFldUnitsPc[FLDUNIT_PC_MAX];       // 008717a0
@@ -251,13 +251,13 @@ Model* K_FldUnit_LoadPcModel(s32 charId)
                  (gMtScene->fldMajorId == FLD_MAJOR_HARABAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ADAMAH && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_JOURNEY_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_1 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_2 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_3 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_4 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_5 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_6 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
-                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_BLOCK_7 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_41 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_42 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_43 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_44 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_45 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_46 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
+                 (gMtScene->fldMajorId == FLD_MAJOR_ANSWER_DUNGEON_47 && gMtScene->fldMinorId == FLD_MINOR_BLOCK_FIXED_50) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_01) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_02) ||
                  (gMtScene->fldMajorId == FLD_MAJOR_ABYSS_OF_TIME && gMtScene->fldMinorId == FLD_MINOR_ABYSS_OF_TIME_03))
@@ -409,7 +409,7 @@ Model* K_FldUnit_LoadPcModel(s32 charId)
 #pragma push
 #pragma opt_loop_invariants on
 // FUN_001CE880
-void K_FldUnit_ApplyPcWeaponAnims(void)
+void K_FldUnit_RestorePcAttachmentEffectLayers(void)
 {
     // measured: opt_loop_invariants on nd 1 -> 0.
 
@@ -437,7 +437,7 @@ void K_FldUnit_ApplyPcWeaponAnims(void)
                 model = unit->mdl;
                 if (model->attachedWpns[j].wpnMdl != NULL)
                 {
-                    animId = &unit->wpnAnimId[j];
+                    animId = &unit->savedWpnEffectLayer[j];
                     mdlSetEffectLayer(model->attachedWpns[j].wpnMdl, *animId);
                 }
             }
@@ -501,7 +501,7 @@ s32 K_FldUnit_SetupPcUnits(void)
                 {
                     if (gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl != NULL)
                     {
-                        gFldUnitsPc[i].wpnAnimId[j] = gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl->runtimeData.cueState.mode;
+                        gFldUnitsPc[i].savedWpnEffectLayer[j] = gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl->runtimeData.cueAndEffectState.effectLayer;
                         mdlSetEffectLayer(gFldUnitsPc[i].mdl->attachedWpns[j].wpnMdl, MDL_EFFECT_LAYER_FRONT);
                     }
                 }
@@ -806,7 +806,7 @@ FldUnit* K_FldUnit_CreateEnemy(u32 encounter, FldUnitData* spawn)
         break;
     default:
         sprintf(message, "encount(0x%X)", encounter);
-        K_Abort(message, "k_unit.c", 0x430);
+        K_AbortStub(message, "k_unit.c", 0x430);
         break;
     }
     unit->mdl = mdlCreateAndResolvePath(MODEL_TYPE_ENEMYSYMBOL, mode, MDL_READASYNC);
@@ -2721,8 +2721,9 @@ KwlnTask* K_FldUnit_CreateEnemyMaterialAnimTask(KwlnTask* parent, Model* model)
 }
 
 /* Status effect task of a party member: while the unit carries status 0x80 (outside two scenes) it shows the
- * effect over the model, tints it, and every 0x960 units walked takes 1/20 of max HP (never below 1 HP); otherwise
- * it restores the colour and drops the effect. */
+ * effect over the model, tints it, and once the controller's requested-distance counter is strictly above the stored baseline + 0x960 (at most one tick
+ * per update; the baseline is then replaced by the counter, discarding any excess) takes 1/20 of max HP (damage at least 1, HP clamped to at least 1);
+ * otherwise it restores the colour and drops the effect. */
 // FUN_001d3ce0
 void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
 {
@@ -2751,7 +2752,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
             }
             work->effect = K_FldFrame_StartEplSlot(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], &pos);
             K_FldFrame_SetEplSlotStatus(K_Field_Get()->battleEffectTasks[FLDBATTLEEFFECT_F_MOUDOK], work->effect, MDL_EFFECT_LAYER_FRONT);
-            work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
+            work->poisonDistanceBaseline = K_FldFrame_CtlGetRequestedDistTotal(work->unit->resrc->collisCtlTask);
             work->effectShown = 1;
         }
         else
@@ -2763,8 +2764,8 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                 pos = mdlGetMatrix(work->unit->mdl)->pos;
                 pos.y += 200.0f;
             }
-            deadline = work->lastDamage + 0x960;
-            now = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
+            deadline = work->poisonDistanceBaseline + 0x960;
+            now = K_FldFrame_CtlGetRequestedDistTotal(work->unit->resrc->collisCtlTask);
             if (deadline < now)
             {
                 maxHp = datGetMaxHp(work->unit->charId);
@@ -2781,7 +2782,7 @@ void* K_FldUnit_UpdateBadstatCtlTask(KwlnTask* task)
                     finalDamage = 1;
                 }
                 datSetHp(pcId, finalDamage);
-                work->lastDamage = K_FldFrame_CtlGetTotalDist(work->unit->resrc->collisCtlTask);
+                work->poisonDistanceBaseline = K_FldFrame_CtlGetRequestedDistTotal(work->unit->resrc->collisCtlTask);
             }
             current = *mdlGetColor(work->unit->mdl);
             colors[1].a = current.a;

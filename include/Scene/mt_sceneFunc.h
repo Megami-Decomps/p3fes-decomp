@@ -26,13 +26,13 @@ u32 MT_Scene_IsResMoving(u16 resTypeId);
 void MT_Scene_EvalCubicBezier(f32 t, f32* x, f32* y, f32* z, f32* outX, f32* outY, f32* outZ);
 // Starts the resource's movement along the path block at the given speed; the last argument loops it.
 u32 MT_Scene_BeginResPathAnimById(u16 resTypeId, ResrcPathBlock* path, f32 speed, u32 loop);
-u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 stream, u16 period, u16 delay);
+u32 MT_Scene_SetResFootsteps(u16 resId, u8 mode, u8 cueSlot, u16 period, u16 delay);
 u32 MT_Scene_BeginResFadeById(u16 resTypeId, u8 targetAlpha, u32 duration, u32 specialTransparency);
 u32 MT_Scene_BeginCameraFovById(u16 resId, f32 target, u32 duration);
 u32 MT_Scene_ChangeResMotion(Resrc* res, u32 slot, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 u32 MT_Scene_QueueResMotion(Resrc* res, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 void MT_Scene_LinkCameraRes(u16 resId, u16 value, f32 scalar);
-u32 MT_Scene_SetResActiveById(u16 resTypeId, int enabled);
+u32 MT_Scene_SetResVisibleById(u16 resTypeId, int enabled);
 u32 MT_Scene_QueueResMotionById(u16 resId, u32 slotIdx, u32 animId, u32 blendFrames, u32 loop, s32 startFrame, f32 speed);
 const u32* Comu_GetRankExpThresholds(int index);
 u8 Comu_GetLinkTable7EValue(int linkId);

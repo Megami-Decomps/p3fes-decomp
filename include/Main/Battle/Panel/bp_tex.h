@@ -64,7 +64,7 @@ struct SflCardNode* sflCardFindFreeNode(void);
 struct SflCardNode* sflCardFindNodeByIndex(u32 index);
 s32 sflCardCountRootNodes(void);
 void sflCardQueueNodeRange(s32 start, s32 count);
-void sflCardRemoveNodeAt(s32 index);
+void sflCardQueueOpenStack(s32 index); /* index counts from the END of the stack list, not a card index */
 u32 sflCardIsShuffleActive(void);
 struct SflCardNode* sflCardGetCurrentNode(void);
 struct SflCardNode* sflCardFindRootByIndex(u32 id);

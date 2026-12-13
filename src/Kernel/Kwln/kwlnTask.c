@@ -35,10 +35,10 @@ static char sPrintIndent[64]; // 00847e50
 
 void kwlnTaskDestroy(KwlnTask* task);
 void kwlnTaskDetachAllChildren(KwlnTask* parentTask);
-void kwlnTaskDestroyHierarchy(KwlnTask* task);
+void kwlnTaskDestroySiblingChainAndDescendants(KwlnTask* task);
 
 /* The task must be linked in the list for its state. Unlink it, repair endpoints and the successor's prevCopy,
- * decrement the count and clear next and prev. Leave state and hierarchy unchanged. An invalid state calls K_Abort
+ * decrement the count and clear next and prev. Leave state and hierarchy unchanged. An invalid state calls K_AbortStub
  * and returns without unlinking. */
 // FUN_001939d0
 void kwlnTaskRemoveFromList(KwlnTask* task)
@@ -53,7 +53,7 @@ void kwlnTaskRemoveFromList(KwlnTask* task)
        (taskState != KWLNTASK_STATE_RUNNING) &&
        (taskState != KWLNTASK_STATE_STAGED))
     {
-        K_ABORT("Process stat Invalid!!", 70);
+        K_ABORT_STUB("Process stat Invalid!!", 70);
         return;
     }
 
@@ -115,7 +115,7 @@ void kwlnTaskAddToList(KwlnTask* task)
         case KWLNTASK_STATE_DESTROY: list = sDestroyTaskHead; break;
 
         case KWLNTASK_STATE_NULL: // fallthrough
-        default: K_ABORT("Process stat Invalid!!", 143); return;
+        default: K_ABORT_STUB("Process stat Invalid!!", 143); return;
     }
 
     if (list == NULL)
@@ -295,7 +295,7 @@ u8 kwlnTaskUpdate(KwlnTask* task)
                 KWLNTASK_GET_STATE(task) == KWLNTASK_STATE_RUNNING)
             {
                 kwlnTaskDestroy(task);
-                kwlnTaskDestroyHierarchy(task->child);
+                kwlnTaskDestroySiblingChainAndDescendants(task->child);
                 sTaskUpdating = NULL;
 
                 return false;
@@ -357,7 +357,7 @@ void kwlnTaskUpdateAll()
 }
 #pragma pop
 
-/* Child walk shared by kwlnTaskDestroyHierarchy and kwlnTaskDestroyWithHierarchy. */
+/* Child walk shared by kwlnTaskDestroySiblingChainAndDescendants and kwlnTaskDestroyWithHierarchy. */
 static inline void kwlnTaskDestroyChildren(KwlnTask* parent)
 {
     KwlnTask* task = parent->child;
@@ -366,7 +366,7 @@ static inline void kwlnTaskDestroyChildren(KwlnTask* parent)
     {
         while (task != NULL)
         {
-            kwlnTaskDestroyHierarchy(task->child);
+            kwlnTaskDestroySiblingChainAndDescendants(task->child);
             kwlnTaskDestroy(task);
 
             task = task->sibling;
@@ -374,8 +374,9 @@ static inline void kwlnTaskDestroyChildren(KwlnTask* parent)
     }
 }
 
-// FUN_001941f0. Destroy every task in the hierarchy
-void kwlnTaskDestroyHierarchy(KwlnTask* task)
+// FUN_001941f0. Destroy a sibling chain and the descendants of each node: starts at a child and follows the +0x54 sibling link after each destroy
+// (not guaranteed to destroy every node at once: a zero-delay detach can clear the link before it is reloaded)
+void kwlnTaskDestroySiblingChainAndDescendants(KwlnTask* task)
 {
     KwlnTask* currTask;
     
@@ -987,7 +988,7 @@ u8 kwlnTaskDestroyWithHierarchy(KwlnTask* task)
 
     if (task == NULL || task == (KwlnTask*)0xFFFFFFFF)
     {
-        K_ABORT("ProcessID invalid!!\n", 1181);
+        K_ABORT_STUB("ProcessID invalid!!\n", 1181);
         return false;
     }
 
@@ -1023,7 +1024,7 @@ u8 kwlnTaskDestroyWithHierarchy(KwlnTask* task)
 
         case KWLNTASK_STATE_NULL: // fallthrough
         default:
-            K_ABORT("ProcessID invalid!!\n", 1204);
+            K_ABORT_STUB("ProcessID invalid!!\n", 1204);
             return false;
     }
 

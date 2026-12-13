@@ -404,7 +404,7 @@ s32 fclCombineListUpdateIngredientList(FclList *work)
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_INGREDIENTS, FCL_PANEL_EXIT);
         return 2;
     }
-    if (nmCmdListGetMovedDown(list) != 0 || nmCmdListGetMovedUp(list) != 0) {
+    if (nmCmdListGetMovedForward(list) != 0 || nmCmdListGetMovedBackward(list) != 0) {
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     }
     if (nmCmdListWasPagedDown(list) != 0 || nmCmdListWasPagedUp(list) != 0) {
@@ -1562,7 +1562,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         break;
     case FCL_CONFIRM_STATE_WAIT_PRIOR_MESSAGE:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             selection->state = 7;
         }
         break;
@@ -1586,7 +1586,7 @@ s32 fclCombineConfirmUpdate(FclSelection *selection)
         /* fall through */
     case FCL_CONFIRM_STATE_WAIT_PROMPT:
         if (nmMesWindowCurrentOpenState() == 0) {
-            nmMesWindowReleaseCurrent();
+            nmMesWindowCloseCurrentAndReleaseRowText();
             if ((selection->fusion.flags & 0x10) != 0) {
                 selection->flags &= ~0x10;
                 selection->state = 4;
@@ -1751,7 +1751,7 @@ s32 fclCombineListUpdateRecipeList(FclList* work)
         fclCombinePlayScreenPanel(nmSeqGetExtra(fclCombineGetContext()), FCL_FUSION_PRESET_RECIPES, FCL_PANEL_EXIT);
         return 2;
     }
-    if (nmCmdListGetMovedDown(task) != 0 || nmCmdListGetMovedUp(task) != 0)
+    if (nmCmdListGetMovedForward(task) != 0 || nmCmdListGetMovedBackward(task) != 0)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_CURSOR);
     if (nmCmdListWasPagedDown(task) != 0 || nmCmdListWasPagedUp(task) != 0)
         H_Snd_PlaySeCue(HSND_BANK_COMMON_SE, 0, 0, NMUI_SOUND_PAGE);

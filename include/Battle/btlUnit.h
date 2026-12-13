@@ -62,7 +62,7 @@ typedef enum
     BTLUNIT_MODEL_FULL_SHADOW = 1,
     BTLUNIT_MODEL_SPECIAL_TRANSPARENCY = 2,
     BTLUNIT_MODEL_LOOK_AT = 3,
-    BTLUNIT_MODEL_CUE_HOLD = 4,
+    BTLUNIT_MODEL_ENABLE_ANIM_CUES = 4, /* sets/clears model+0x3fe bit 0x10, which positively gates the animation cues; btlUnit disables it around replay/seek and re-enables it (not the voice start-id gate) */
     BTLUNIT_MODEL_HIDE = 5,
 } BtlUnitModelMode;
 
@@ -114,8 +114,8 @@ struct BtlUnit
     RtQuat rot;                   // 0x1c
     f32 scale;                    // 0x2c
     RwRGBA cols[BTLUNIT_COL_MAX]; // 0x30
-    RwRGBA fadeTarget;            // 0x44. Colour the fade in progress moves to
-    RwRGBA fadeStart;             // 0x48. Colour it started from
+    RwRGBA statusFadeFrom;            // 0x44. Status colour the fade started from (RGB only, weighted by the remaining frames / 8; the last positive weight is 1/8)
+    RwRGBA statusFadeTo;             // 0x48. Status colour the fade moves to (the new status colour)
     u16 fadeFrames;               // 0x4c. Frames left, counted down from 8
     RwRGBA drawColor;             // 0x4e. Colour the unit was last drawn with
     u8 pad52[0x02];
@@ -149,7 +149,7 @@ struct BtlUnit
     u16 movementFlags;            // 0xc8. See 'BTLUNIT_MOVEMENTFLAGS_*'
     u8 unkData2[0x02];
     f32 movementStep;             // 0xcc. Distance to traverse per update
-    RwV3d targetRot;              // 0xd0
+    RwV3d turnTargetPos;              // 0xd0
     RwV3d moveTargetPos;          // 0xdc. Where the current move packet ends the unit: the target, or the target pulled back by stoppingDistance along the last route segment (btlUnitUpdateMovePacket); the battle camera frames the actor from it
     union
     {
@@ -203,7 +203,7 @@ typedef enum
     BTLUNIT_PACKET_ANIMBLEND = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 3),
     BTLUNIT_PACKET_RETURNTOIDLEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 4),
     BTLUNIT_PACKET_WAITIDLEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 5),
-    BTLUNIT_PACKET_RESNULLIFIEDANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 7),
+    BTLUNIT_PACKET_SIDE_SHAKE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 7),
     BTLUNIT_PACKET_ARCMOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 8),
     BTLUNIT_PACKET_ENMDODGEANIM = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 9),
     BTLUNIT_PACKET_MOVE = BTLPACKET_MAKE_ID(BTLPACKET_MODULE_UNIT, 10),
@@ -273,7 +273,7 @@ typedef enum BtlUnitRotateFlag
 /* BtlUnit.animFlags */
 typedef enum
 {
-    BTLUNIT_ANIM_FLAG_RESNULLIFIED = 0x1, /* set while the resistance-nullified animation packet runs */
+    BTLUNIT_ANIM_FLAG_SIDE_SHAKE = 0x1, /* set while the side-shake animation packet runs (poison damage, status/buff changes) */
     BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH = 0x8,
     BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for the modes that chain animations 7 and 15) */
 } BtlUnitAnimFlag;
@@ -291,7 +291,7 @@ typedef enum
 typedef enum
 {
     BTLUNIT_ANIM_ENMDODGE = -4,
-    BTLUNIT_ANIM_RESNULLIFIED = -2, /* R5-U review (partly, medium): the packet is a sideways shake on status / buff changes and the poison tick, not a nullified hit; rename pending, see docs/notes/recovery-inventory-81.md */
+    BTLUNIT_ANIM_SIDE_SHAKE = -2, /* Packet slot 7: alternating local-X offsets with a decaying amplitude (sBtlUnitShakeDecay 0.825), queued with -2 on the poison tick and for status/buff changes; not a nullified hit */
     BTLUNIT_ANIM_IDLE_AILMENT = 3,  /* the idle pose of a unit with a bad status (btlUnitUpdateIdleAnimFromStatus) */
     BTLUNIT_ANIM_ATTACK_1 = 4,
     BTLUNIT_ANIM_ATTACK_2 = 5,
@@ -354,7 +354,7 @@ typedef struct BtlUnitPacketMoveToUnit
 typedef struct BtlUnitPacketRotate
 {
     BtlUnit* unit; // 0x00
-    RwV3d rot;     // 0x04
+    RwV3d targetPos;     // 0x04
     u32 flags;     // 0x10. BtlUnitRotateFlag
     u32 timer;     // 0x14
 } BtlUnitPacketRotate;
@@ -409,10 +409,10 @@ typedef struct BtlActorGeometry
     u16 radius;    // 0x08. Radius of the bounding sphere (copied to BtlUnit.sphereRadius)
 } BtlActorGeometry;
 
-// 88 bytes. Per-character battle table entry
+// 88 bytes. Persona actor record (MODEL.TBL block of 256 x 0x58 rows used for PS units: geometry, scale and six animations), a sibling of the player/party/enemy actor records
 typedef struct BtlCharRecord
 {
-    u16 flags;               // 0x00. Bit 0 set: the character is not an ordinary unit
+    u16 flags;               // 0x00. Bit 0 (set on 16 rows): tested by btlCamera on a PS unit; the observed flag gates only
     BtlActorGeometry geometry; // 0x02
     s16 placement[2][3];     // 0x0c. Placement offsets (x, y, z) for the two approach modes
     u16 scale;               // 0x18
@@ -420,8 +420,8 @@ typedef struct BtlCharRecord
     u8 personaAlpha;          // 0x56
     u8 pad_0057;
 } BtlCharRecord;
-/* Per-character battle records (0x58 bytes each), indexed by BtlUnit.charId. */
-extern BtlCharRecord* gBtlCharRecords;
+/* Persona actor records (0x58 bytes each), indexed by the Persona id a PS unit carries in BtlUnit.charId. */
+extern BtlCharRecord* gBtlPersonaActorRecords;
 
 extern RwV3d gZeroVector3; // 00957180, zero-initialized BSS
 
@@ -445,7 +445,7 @@ u32 btlUnitIsMoving(BtlUnit* unit);
 void btlUnitStopMoving(BtlUnit* unit);
 void btlUnitStopRotating(BtlUnit* unit);
 BtlUnit* btlUnitCreate(u8 genus);
-u32 btlUnitIsPlayingIdleAnim(BtlUnit* unit);
+u32 btlUnitMatchesIdleAnimId(BtlUnit* unit);
 void btlUnitAnimate(BtlUnit* unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
 void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount);
 void btlUnitSetRandomAnimFrame(BtlUnit* unit);
@@ -497,7 +497,7 @@ void btlUnitModelOffsetToWorld(BtlUnit* unit, const s16* offset, RwV3d* out);
 BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount);
 void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode);
 const BtlActorGeometry* btlUnitGetActorGeometry(BtlUnit* unit, u16 mode);
-u32 btlUnitIsModelShown(BtlUnit* unit);
+u32 btlUnitIsModelShowRequested(BtlUnit* unit);
 void btlUnitGetGeometry9CenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* out);
 void btlUnitGetAnimBoundsWorldCenter(BtlUnit* unit, RwV3d* outPosition);
 
