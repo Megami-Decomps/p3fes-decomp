@@ -123,7 +123,7 @@ typedef char CampEquipmentEntrySize[(sizeof(CampEquipmentEntry) == 0x24) ? 1 : -
 typedef struct CampEquipmentWork
 {
     u8 pad_00[0x0c];
-    u32 categoryStartIndices[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c */
+    u32 categoryStartIndices[CAMP_EQUIP_CATEGORY_COUNT]; /* +0x0c. First entry of each category as h_campBuildEquippedList leaves it, the only builder that keeps real starts; the others zero them (h_campBuildDiscardList after a transient count in slot 0). No reader found */
     u32 pad_60;             /* +0x60 */
     CampEquipmentEntry entries[320];   /* +0x64, through +0x2d64 */
     s32 entryCount;             /* +0x2d64 */

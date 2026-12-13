@@ -493,7 +493,8 @@ void fmGslContDrawGouraudQuad(const void* vertices, const ItfMesRgba* colors, co
   RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, sGouraudQuadVertices, 4);
 }
 #pragma opt_loop_invariants reset
-/* Draws a bar of three quads whose left and right end strips fade from transparent to the colour's alpha. */
+/* Draws a bar of three quads whose left and right end strips fade from transparent to the colour's alpha. The edge width is not clamped
+ * to the rectangle: when 2 * edge exceeds the width the middle quad's span is negative. */
 // FUN_003B4D10
 void fmGslContDrawFadeBars(s32* rect, ItfMesRgba* color, u32 frameColor, s32 edge, s32 mode)
 {

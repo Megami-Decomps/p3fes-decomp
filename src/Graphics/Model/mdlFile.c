@@ -204,7 +204,7 @@ typedef struct MdlCacheSlot {
 } MdlCacheSlot;
 extern MdlCacheSlot gMdlCueCacheSlots[3];
 u32 mdlEffectListPrependSharedData(MdlEffectListNode **list, MdlEffectListNode *source, u16 matrixIndex);
-void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 a, u16 b, u16 c);
+void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 cueSlot, u16 setNumber, u16 sequenceNumber);
 
 
 /* measured: mdlFileFormatNpcModelPath nd 299 -> 0 with opt_loop_invariants on (the remap and table loops keep their bases in registers). */
@@ -1615,6 +1615,9 @@ u32 mdlReadResourceHeaderWord(u32* resource)
 #pragma push
 #pragma opt_loop_invariants on
 #pragma opt_lifetimes on
+/* Select the bank cache slot (returned as 3..5) for a (type, id) cue. A hit returns its slot unchanged and does not
+ * refresh it; a miss replaces the entry with the smallest insertion stamp and stamps it from a counter that has no
+ * wrap handling. FIFO-like, not LRU. */
 // FUN_0031E310
 int mdlCueSelectBankSlot(u16 type, u16 id)
 {
@@ -1990,10 +1993,11 @@ void mdlCueRelease(MdlCue **slot)
 /* measured: mdlCueOwnerScheduleAnimCue nd 802 -> 0 with opt_loop_invariants on (the -1 compared against the candidate ids stays in a register). */
 #pragma push
 #pragma opt_loop_invariants on
-/* Schedule the animation slot's optional stream and ramp on the cue owner, adding the blend delay in frames.
- * Without a matching mode-2 row, slots 4 and 5 can still request a ramp. */
+/* Schedule the animation's optional voice stream and SPU cue on the cue owner, adding the blend delay in frames.
+ * animId indexes the cue rows and is remembered in lastCueAnimId when a request is queued (the request is not
+ * proof that the sound plays). Without a matching mode-2 row, animations 4 and 5 can still request a cue. */
 // FUN_0031EF80
-void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
+void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 animId, u16 delay)
 {
     MdlCue* cue;
     MdlCueRow* row;
@@ -2012,7 +2016,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
             {
                 if (cue->id == 1)
                 {
-                    row = &gMdlWeaponCueRows[(u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO))][slot];
+                    row = &gMdlWeaponCueRows[(u8)datCalcGetHeldWeaponType(datGetUnit(PC_HERO))][animId];
                 }
                 else
                 {
@@ -2034,11 +2038,11 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                     }
                     if (open == 0)
                     {
-                        row = &gMdlVoiceCueRows[owner->cue->id - 2][slot];
+                        row = &gMdlVoiceCueRows[owner->cue->id - 2][animId];
                     }
                     else
                     {
-                        row = &gMdlVoiceCueRows[owner->cue->id + 7][slot];
+                        row = &gMdlVoiceCueRows[owner->cue->id + 7][animId];
                     }
                 }
             }
@@ -2052,7 +2056,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                         count++;
                     }
                 }
-                if (count > 0 && (slot != 2 || owner->lastCueAnimId != slot || H_Snd_IsAuxStreamActive(3) == 0))
+                if (count > 0 && (animId != 2 || owner->lastCueAnimId != animId || H_Snd_IsAuxStreamActive(3) == 0))
                 {
                     owner->streamChannel = 3;
                     owner->startDelay = row->delay + delay;
@@ -2072,7 +2076,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
             {
                 owner->seCueDelay = -2;
             }
-            owner->lastCueAnimId = slot;
+            owner->lastCueAnimId = animId;
             return;
         case 2:
             if (cue->type == 2)
@@ -2080,7 +2084,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                 s16 index = btlBossGetAnimRecordIndex(cue->id);
                 if (index != -1)
                 {
-                    row = &gMdlEnemyCueRows[index][slot];
+                    row = &gMdlEnemyCueRows[index][animId];
                     if ((owner->flags & MDL_CUE_OWNER_ENABLE_START_IDS) ? 1 : 0)
                     {
                         count = 0;
@@ -2091,7 +2095,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                                 count++;
                             }
                         }
-                        if (count > 0 && (slot != 2 || owner->lastCueAnimId != slot || H_Snd_IsAuxStreamActive(4) == 0))
+                        if (count > 0 && (animId != 2 || owner->lastCueAnimId != animId || H_Snd_IsAuxStreamActive(4) == 0))
                         {
                             owner->streamChannel = 4;
                             owner->startDelay = row->delay + delay;
@@ -2133,18 +2137,18 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                     {
                         owner->seCueDelay = -2;
                     }
-                    owner->lastCueAnimId = slot;
+                    owner->lastCueAnimId = animId;
                     return;
                 }
             }
-            if (slot == 4 || slot == 5)
+            if (animId == 4 || animId == 5)
             {
                 if (H_Snd_IsBankSlotReady((s16)owner->cue->fileDataOrBankSlot) != 0)
                 {
                     owner->seBankSlot = owner->cue->fileDataOrBankSlot;
                     owner->seCueDelay = delay;
                     owner->seSetNumber = 0;
-                    owner->seSequenceNumber = slot - 4;
+                    owner->seSequenceNumber = animId - 4;
                     switch (owner->cue->fileDataOrBankSlot)
                     {
                     case MDL_CUE_BANK_CACHE_0:
@@ -2157,7 +2161,7 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
                         owner->seCueSlot = 3;
                         break;
                     }
-                    owner->lastCueAnimId = slot;
+                    owner->lastCueAnimId = animId;
                 }
             }
             break;
@@ -2166,10 +2170,10 @@ void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay)
 }
 #pragma pop
 
-/* Preserve the staged ramp arguments before reading rampFrom (nd 8 -> 0). */
+/* Preserve the staged SE cue arguments before reading seBankSlot (nd 8 -> 0). */
 #pragma push
 #pragma opt_propagation off
-/* Per-frame update of a model's sound cue: finish loading, fire the delayed start and the ramp. */
+/* Per-frame update of a model's sound cue: finish loading, fire the delayed stream start and the delayed SPU cue. */
 // FUN_0031F5C0
 void mdlCueOwnerUpdate(MdlCueOwner *owner)
 {
@@ -2185,10 +2189,10 @@ void mdlCueOwnerUpdate(MdlCueOwner *owner)
         }
         if (owner->seCueDelay >= 0) {
             if (owner->seCueDelay == 0) {
-                s16 rampTo = owner->seCueSlot;
-                s16 rampTime = owner->seSetNumber;
-                s16 rampFlags = owner->seSequenceNumber;
-                H_Snd_PlaySeCue(owner->seBankSlot, rampTo, rampTime, rampFlags);
+                s16 cueSlot = owner->seCueSlot;
+                s16 setNumber = owner->seSetNumber;
+                s16 sequenceNumber = owner->seSequenceNumber;
+                H_Snd_PlaySeCue(owner->seBankSlot, cueSlot, setNumber, sequenceNumber);
                 owner->lastSeBankSlot = owner->seBankSlot;
                 owner->seCueDelay = -1;
             } else {
@@ -2209,13 +2213,13 @@ void mdlCueOwnerUpdate(MdlCueOwner *owner)
 
 
 // FUN_0031F6D0
-void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 a, u16 b, u16 c)
+void mdlCueOwnerPlayBankCue(MdlCueOwner *owner, u16 cueSlot, u16 setNumber, u16 sequenceNumber)
 {
     MdlCue *cue;
 
     cue = owner->cue;
     if ((cue != 0) && ((cue->flags & MDL_CUE_READY) != 0) && ((cue->flags & MDL_CUE_BANK_READY) != 0)) {
-        H_Snd_PlaySeCue(cue->fileDataOrBankSlot, a, b, c);
+        H_Snd_PlaySeCue(cue->fileDataOrBankSlot, cueSlot, setNumber, sequenceNumber);
     }
 }
 

@@ -166,11 +166,11 @@ void bpeUpdate(void)
 
 
 
-/* Open the tutorial message for the unit (result, actor, target ids) and set its seen flag.
+/* Open the fusion spell message for the recipe (result skill id, first and second Persona ids; neither is a battle target) and set its seen flag.
  * Opens the first message (hero's name) the first time (datGetFlag(0x1301) clear) else the second with the
- * actor/target/result texts, and sets the 'seen' flags datSetFlag(recipe->result + 0x12c0) and 0x1301; flags |= 1. */
+ * first Persona / second Persona / result texts, and sets the 'seen' flags datSetFlag(recipe->result + 0x12c0) and 0x1301; flags |= 1. */
 // FUN_00249420
-void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
+void bpeStartFusionSpellMessage(u16 result, u16 firstPersonaId, u16 secondPersonaId)
 {
     BpeWork* work;
     void* first;
@@ -194,15 +194,15 @@ void bpeStartFusionSpellMessage(u16 result, u16 actor, u16 target)
         work->mode = 0;
     } else {
         nmMesWindowOpenCurrent(second);
-        nmMesWindowSetCurrentString(0, datPersonaGetName(actor));
-        nmMesWindowSetCurrentString(1, datPersonaGetName(target));
+        nmMesWindowSetCurrentString(0, datPersonaGetName(firstPersonaId));
+        nmMesWindowSetCurrentString(1, datPersonaGetName(secondPersonaId));
         nmMesWindowSetCurrentValue(BPE_VALUE_SLOT_RESULT, (u16)result, ITF_MES_VAR_SKILL_NAME);
         nmMesWindowRequestCurrentMessage(0);
         work->mode = 1;
     }
     work->result = result;
-    work->firstPersonaId = actor;
-    work->secondPersonaId = target;
+    work->firstPersonaId = firstPersonaId;
+    work->secondPersonaId = secondPersonaId;
     work->flags |= BPE_FLAG_ACTIVE;
 }
 

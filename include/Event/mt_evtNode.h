@@ -1951,7 +1951,7 @@ typedef struct EvtWorkSlots
     KwlnTask* readerTask;      // 0x0c (work+0x934): the "evtPMFileReader" task (kwlnTaskInitEx) that reads the event's PM files; evtPMFileReaderIsReady / GetWork take it
     KwlnTask* customEventTask; // 0x10 (work+0x938): the custom event task evtCustomEventStart creates (flags & 0x20000 while it runs); the event waits on it
     KwlnTask* streamTask;      // 0x14 (work+0x93c): voice stream task of the scene load
-    s8 slotCount;              // 0x18 (work+0x940): next free entry of resourceHandles
+    s8 slotCount;              // 0x18 (work+0x940): next free entry of panelHandles
     u8 pad_0019[3];              // 0x19
     u32 panelHandles[7];       // 0x1c (work+0x944): seven hidden panels (the cursor tasks are created with the viewer as parent), shown and positioned by draw index and hidden together; not scene resource ids
     EvtLoadControl load;       // 0x38 (work+0x960): cleared as one block by evtRequestLoad

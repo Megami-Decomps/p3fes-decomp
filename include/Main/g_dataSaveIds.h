@@ -7,8 +7,8 @@
 typedef enum SaveChunkId
 {
     SAVE_CHUNK_HERO_NAME = 0x1,
-    SAVE_CHUNK_HERO_UNIT_AND_STATS = 0x2,
-    SAVE_CHUNK_SOCIAL_LINK_BLOCK = 0x3,
+    SAVE_CHUNK_HERO_UNIT_AND_STATS = 0x2, /* the first span, 0x50 bytes: heroUnit (0x3c) plus the first 0x14 bytes of heroStatus (social stats, exp, physical state) */
+    SAVE_CHUNK_SOCIAL_LINK_BLOCK = 0x3, /* heroStatus.socialLink (0x508 bytes); the trailing unk_51c of heroStatus is not in it, chunk 4 stores that */
     SAVE_CHUNK_HERO_STATUS_UNK_51C = 0x4,
     SAVE_CHUNK_HERO_EQUIPMENT_INDEX = 0x5,
     SAVE_CHUNK_HERO_EQUIPMENT = 0x6,

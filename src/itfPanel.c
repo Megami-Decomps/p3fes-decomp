@@ -1892,6 +1892,8 @@ u32 itfMesCmdPlayVoiceBank(u32 unused, ItfMesCmdCtx *ctx)
 }
 #pragma pop
 
+/* Message tag 0x4a: plays the voice track named by the packed argument from the default message AFS bank on the voice channel. Only the voice
+ * option flag is checked, not the glyph mute; no claim is made that a shipped message uses it. */
 // FUN_003ACF80
 u32 itfMesCmdPlayVoiceIgnoreGlyphMute(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -1907,6 +1909,8 @@ u32 itfMesCmdPlayVoiceIgnoreGlyphMute(u32 arg, ItfMesCmdCtx* ctx)
 /* measured: itfMesCmdPlayVoiceBankIgnoreGlyphMute nd 110 -> 0 with independent argument decodes. */
 #pragma push
 #pragma opt_common_subs off
+/* Message tag 0x4b: like tag 0x4a with an explicit AFS bank (first biased argument) and track (second). Only the voice option flag is checked, and
+ * nothing here claims that this message's voice played. */
 // FUN_003AD030
 u32 itfMesCmdPlayVoiceBankIgnoreGlyphMute(u32 unused, ItfMesCmdCtx *ctx)
 {
@@ -2390,6 +2394,7 @@ s32 itfMesCmdClearFlag(u32 unused, ItfMesCmdCtx* ctx)
 }
 #pragma pop
 
+/* Inserts the farewell phrase of a greeting id: the phrase row of sItfMesFarewellPhrases, variant chosen by datGetFarewellVariant. */
 // FUN_003AE360
 u32 itfMesCmdInsertFarewell(u32 unused, ItfMesCmdCtx* ctx)
 {

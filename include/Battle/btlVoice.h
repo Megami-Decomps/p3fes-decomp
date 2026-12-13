@@ -126,7 +126,7 @@ u32 btlBossGetMovePosition1A7(BtlAction* action, f32* position);
 u32 btlBossGetMovePosition1AA(BtlAction* action, f32* position);
 s16 btlVoiceGetVoiceCharId(BtlAction* action);
 BtlPacket* btlVoiceCreatePerEfect0Packet(u16 cutInCharId, u16 personaId);
-BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId, u16 param);
+BtlPacket* btlVoiceCreateMixRaidPacket(u16 sourceCharId, u16 fusionSkillId);
 BtlPacket* btlVoiceCreatePerEfect0PlayPacket(void);
 BtlPacket* btlVoiceCreatePerEfect0EndPacket(void);
 BtlPacket* btlVoiceCreateMixRaidPlayPacket(void);
@@ -210,9 +210,9 @@ int btlBossCheck1A8(void);
 u32 btlGetBossStateValue(void);
 u32 btlBoss1ACFirstEnemyHasBuff0B(void);
 
-BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId);
+BtlPacket* btlVoiceCreatePerEfect1Packet(u16 charId);
 
-BtlPacket* btlVoiceCreateEscEfectPacket(u16 voiceId);
+BtlPacket* btlVoiceCreateEscEfectPacket(u16 charId);
 
 BtlPacket* btlVoiceCreateEscEfectPlayPacket(void);
 

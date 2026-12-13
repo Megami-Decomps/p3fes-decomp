@@ -29,8 +29,8 @@ s32 btlAICommandPickRecoverySkill(BtlAction* action, BtlAction* target, s32 elem
 s32 btlCond_ENWEAK_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value);
 s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value);
-u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId);
-u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 skillId);
+u32 btlCond_MYNOMAL(BtlAction* action, u32 element);
+u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 element);
 s32 btlCond_ENNOMAL(BtlAction *action, u32 value);
 s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value);
 s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value);

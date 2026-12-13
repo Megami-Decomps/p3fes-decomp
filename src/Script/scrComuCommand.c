@@ -81,7 +81,7 @@ typedef struct
 {
     s16 ids[6];
 } ScrComuLinkIds;
-static const s16 sReverseLinkIds[6] = { 6, 7, 8, 9, 10, 11 }; // DAT_0069d518
+static const s16 sRomanceLinkIds[6] = { 6, 7, 8, 9, 10, 11 }; // DAT_0069d518
 typedef int code(...);
 typedef struct {
   u64 xy;
@@ -126,7 +126,7 @@ u32 scrComuFindBestRomanceLinkSlot(void)
     int linkId;
     int isOpen;
 
-    *(ScrComuLinkIds*)links = *(ScrComuLinkIds*)sReverseLinkIds;
+    *(ScrComuLinkIds*)links = *(ScrComuLinkIds*)sRomanceLinkIds;
     bestIdx = -1;
     best = bestIdx;
     for (i = 0; i < 6; i++) {
@@ -461,15 +461,15 @@ u32 scrComuGetEquippedPersonaId(void)
 // FUN_0035fdb0
 u32 scrComuPrepareTodayShoppingOffer(void)
 {
-    int linkId;
+    int itemId;
     ComuDayEvent* event;
     int found;
     int i;
     int handle;
     int id;
-    s16* linkSlot;
+    s16* entryIdSlot;
     u32* valueSlot;
-    u8* rankSlot;
+    u8* quantitySlot;
 
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x1d3);
@@ -479,10 +479,10 @@ u32 scrComuPrepareTodayShoppingOffer(void)
         sScrComuTodayDayEventId = id;
         sScrComuTodayDayEvent = event;
         for (i = 0; i < 4; i++) {
-            linkSlot = &event->entryIds[i];
-            linkId = (u16)*linkSlot;
-            datGetItemName((s16)linkId, 2);
-            itfMesMngSetVariableValue(handle, i, linkId);
+            entryIdSlot = &event->entryIds[i];
+            itemId = (u16)*entryIdSlot;
+            datGetItemName((s16)itemId, 2);
+            itfMesMngSetVariableValue(handle, i, itemId);
             itfMesMngSetVariableValue(handle, i + 0xd, 2);
         }
         itfMesMngSetVariableText(handle, 4, comuDataGetDayEventPitch(event->pitchIdx));
@@ -491,8 +491,8 @@ u32 scrComuPrepareTodayShoppingOffer(void)
             itfMesMngSetVariable(handle, i + 5, *valueSlot, ITF_MES_VAR_NUMBER);
         }
         for (i = 0; i < 3; i++) {
-            rankSlot = &event->entryValues[i];
-            itfMesMngSetVariable(handle, i + 9, *rankSlot, ITF_MES_VAR_NUMBER);
+            quantitySlot = &event->entryValues[i];
+            itfMesMngSetVariable(handle, i + 9, *quantitySlot, ITF_MES_VAR_NUMBER);
         }
         scrSetIntReturnVal(1);
     } else {
@@ -521,6 +521,8 @@ u32 scrComuGetShoppingOfferPrice(void)
 // 12 bytes. Wrapped so the table init compiles as mwcc's inline block copy
 
 
+/* Script command: orders slot 0..2 of today's shopping offer. datRegisterDayEvent pays that slot's price from the hero's money and
+ * stores the slot as the event's priceIndex, but only when the event is not registered yet (a second order changes nothing). */
 // FUN_00360020
 u32 scrComuRegisterShoppingOrder(void)
 {
@@ -560,38 +562,40 @@ u32 scrComuFindDueDayEvent(void)
 
 
 // Element addresses are held as pointer values: b210 adds base + scaled index before the member displacement (docs/matching-levers.md E.5).
+/* Script command: formats the delivery list of the due day event into the message variables: for each of its first priceIndex + 2 entries the
+ * item id (variable 2 * i, shown through its item name) and the quantity (variable 2 * i + 1). Returns the entry count as well. */
 // FUN_00360110
 u32 scrComuFormatShoppingDeliveryItems(void)
 {
     int i;
-    int progress;
+    int priceIndex;
     int handle;
-    int rank;
-    int linkId;
+    int quantity;
+    int itemId;
     int eventId;
     DatSocialLinkBlock* linkBlock;
     ComuDayEvent* event;
-    s16* linkSlot;
-    u8* rankSlot;
+    s16* entryIdSlot;
+    u8* quantitySlot;
 
     linkBlock = datGetSocialLinkBlock();
     eventId = sScrComuDueDayEventSlot;
     event = Comu_GetDayEvent(eventId);
     handle = scrGetMesHandleIdx();
     K_ASSERT(handle >= 0, 0x25e);
-    progress = linkBlock->dayEventPriceIndex[eventId];
-    for (i = 0; i < progress + 2; i++) {
-        linkSlot = &event->entryIds[i];
-        linkId = *linkSlot;
-        rankSlot = &event->entryValues[i];
-        rank = *rankSlot;
+    priceIndex = linkBlock->dayEventPriceIndex[eventId];
+    for (i = 0; i < priceIndex + 2; i++) {
+        entryIdSlot = &event->entryIds[i];
+        itemId = *entryIdSlot;
+        quantitySlot = &event->entryValues[i];
+        quantity = *quantitySlot;
 
-        datGetItemName(linkId, 2);
-        itfMesMngSetVariableValue(handle, i * 2, (short)linkId);
-        itfMesMngSetVariable(handle, i * 2 + 1, rank, ITF_MES_VAR_NUMBER);
+        datGetItemName(itemId, 2);
+        itfMesMngSetVariableValue(handle, i * 2, (short)itemId);
+        itfMesMngSetVariable(handle, i * 2 + 1, quantity, ITF_MES_VAR_NUMBER);
         itfMesMngSetVariableValue(handle, i + 0xd, 2);
     }
-    scrSetIntReturnVal(progress + 2);
+    scrSetIntReturnVal(priceIndex + 2);
     return 1;
 }
 
@@ -870,6 +874,8 @@ u32 scrComuFindLinkPersona(void)
     return 1;
 }
 
+/* Script command: op 0 calls mtMiscPlayOrStopEventAdx for channel + 3 with soundId; op 1 stops channel + 3 and does not read soundId (the stop acts
+ * on the channel, not on a sound id). */
 // FUN_00360c50
 u32 scrComuControlEventAdx(void)
 {

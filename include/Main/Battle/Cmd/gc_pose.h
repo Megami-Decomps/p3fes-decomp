@@ -237,7 +237,7 @@ void gcPoseSetFixedVectorMode(GcPoseVectorController* pose);
 void gcPoseStartDirectedTranslation(GcPosePositionController *work, const RwV3d *target, u32 frames, const RwV3d *direction);
 void gcPoseStartEaseOutTranslation(GcPosePositionController* work, RwV3d* target, u32 frames);
 void gcPoseStartEaseInTranslation(GcPosePositionController* work, RwV3d* target, u32 frames);
-void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, f32 endAngle, s32 frames);
+void gcPoseStartRotation(GcPoseController* work, RwV3d* axis, f32 startAngle, f32 endAngle, s32 frames);
 
 /* The pose manager: sfl_camera.c's init stores it, gc_pose.c's functions work on it */
 extern GcPoseManager* gGcPoseManager;    // 007ce340

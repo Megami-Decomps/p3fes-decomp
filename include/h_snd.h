@@ -98,9 +98,9 @@ typedef enum HsndStartMode
     HSND_START_FILE_ALT,           /* 1: routed by file name like HSND_START_FILE (h_cdvd file path) */
     HSND_START_MEM_VOICE_COUNT_1,  /* 2: memory start with one configured voice (channels >= 2) */
     HSND_START_MEM_INDEX,          /* 3: memory start selected by index */
-    HSND_START_MEM_VOICE_COUNT_2,
-    HSND_START_AFS_TRACK,
-    HSND_START_NAMED_STREAM,
+    HSND_START_MEM_VOICE_COUNT_2,  /* 4: memory start with two configured voices (channels >= 2); the configured count, not proof of the actual polyphony */
+    HSND_START_AFS_TRACK,          /* 5: AFS track selected by bank (modeArg) and id */
+    HSND_START_NAMED_STREAM,       /* 6: stream opened by its BGM:<name> path (H_Snd_PlayBgmVolumeFile) */
 } HsndStartMode;
 
 /* The bank / channel / slot / stream ids of the sound code live in hsndIds.h (included by units that declare the H_Snd_* functions themselves). */
@@ -135,7 +135,7 @@ typedef struct HsndChannel
     s16 requestType;         /* 0x14 */
     char name[0x102];        /* 0x16 */
     void* modeData;          /* 0x118 */
-    s32 modeArg;             /* 0x11C. The stream parameter of a stream request, the archive bank of a CDVD request (handed to ACSSND_StartAfs) */
+    s32 modeArg;             /* 0x11C. Written only by H_Snd_StartMemoryStream (the parameter of a HSND_START_MEM_INDEX request, handed to the memory start with modeData) and H_Snd_StartAfsTrack (the AFS bank of a HSND_START_AFS_TRACK request, handed with id to the AFS start); no other request type reads it */
     void* modeData2;         /* 0x120 */
     u8 pad124[0xC];          /* 0x124 */
     s16 priorRawBgmId;             /* 0x130 */
@@ -161,7 +161,7 @@ typedef struct HsndSlotWork
     u32 sqSize;              /* 0x24 */
 } HsndSlotWork;
 
-/* Work data for the task created at 0x0010A770. */
+/* Work data for the AFS load task created by H_Snd_CreateAfsLoadTask (0x0010A770): it loads an AFS archive into a partition slot; it is not an audio stream playback or completion state. */
 typedef struct HsndStreamTaskWork
 {
     u32 state;               /* 0x00 */

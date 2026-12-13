@@ -505,6 +505,7 @@ void H_Snd_StopBgmFade(s16 fadeDuration)
     }
 }
 
+/* Starts the BGM id immediately through H_Snd_PlayBgm (nothing is queued); the second argument is not used. */
 // FUN_00109040
 u8 H_Snd_RequestBgm(s16 id, s16 unused)
 {
@@ -1047,13 +1048,16 @@ u8 H_Snd_PlayBgmVolumeFile(s16 channelIndex, const char* name)
     return true;
 }
 
+/* Game-side wrapper that forwards to H_SndCom_PlayCue (a sound-effect cue of a loaded bank slot); not an SDK call and not a stream start. */
 // FUN_0010A4E0
 void H_Snd_PlaySeCue(s32 bank, s32 cueSlot, s32 setNumber, s32 sequenceNumber)
 {
     H_SndCom_PlayCue(bank, cueSlot, setNumber, sequenceNumber);
 }
 
-/* True while channels 2-4 have an active stream whose status is not 3 (finished); false for the other channels. */
+/* True while an active channel in 2..4 has a backend status other than 3 (finished); status 4 (the state the AFS load task
+ * restarts from) therefore counts as active. Channels 0, 1 and 5 return false; indices above 5 are not range-checked, the caller
+ * supplies a valid channel. */
 // FUN_0010A500
 s32 H_Snd_IsAuxStreamActive(s16 channel)
 {

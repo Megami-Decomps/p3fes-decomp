@@ -45,7 +45,7 @@ typedef struct BrpBirthWork
 extern BrpBirthWork* gBrpBirthWork;         // 007ce330
 
 void brpBirthBeginExit(void);
-void brpBirthStartPersonaShift(s32 date);
+void brpBirthStartPersonaShift(s32 personaId);
 void brpBirthStartSuitCard(void);
 u32 brpBirthIsLoading(void);
 void brpBirthUpdate(void);

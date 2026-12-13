@@ -186,7 +186,7 @@ FldUnit* K_FldUnit_FindFreePc(void)
 /* Picks the PC model of party member `charId` for the field: scenario-dependent type/id pairs per character, then the
  * cached load of FLDUNIT_LOAD_PC_MODEL. The result variable is the model itself and the u16 type/id are assigned in
  * every arm (measured: an inline helper with a return value, or initialised type/id, left 6 to 300+ edit instructions).
- * The cache slot (0 or party index + 1) owns the model. K_FldUnit_CreatePcUnits sets ownsModel to 0 so
+ * The cache slot (0 or party index + 1) owns the model. K_FldUnit_CreatePcUnits sets freeModelOnDestroy to 0 so
  * destroying the PC unit leaves its model cached. At school or the dorm, PC 2 uses type 9 ID 0x0200 (FC_02_00)
  * if spawned; type 1 ID 2 is a different asset. */
 // FUN_001cd9a0

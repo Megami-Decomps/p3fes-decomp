@@ -174,7 +174,7 @@ static inline u16 btlBossGetEncounterId()
 
 
 /* After the boss archive loads, bind encounter-specific files to newly allocated formation slots. The Hanged Man
- * instead clears bossFlag and slot 3's short value; unlisted encounters do nothing. */
+ * instead clears bossStateValue and slot 3's short value; unlisted encounters do nothing. */
 // FUN_002f7dc0
 void btlBossInitEncounterResources()
 {

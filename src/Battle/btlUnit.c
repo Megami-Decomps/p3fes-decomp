@@ -42,7 +42,7 @@
 typedef struct BtlUnitPacketReturnToIdleAnim
 {
     BtlUnit* unit; // 0x00
-    u16 blendFrameCount;     // 0x04. Animation frame to start from
+    u16 blendFrameCount;     // 0x04. Blend frame count handed to btlUnitAnimate as its third argument (not a frame to seek to)
     u8 unkData[0x02];
 } BtlUnitPacketReturnToIdleAnim;
 extern const u8 gBtlUnitAnimIndexTable[3][26];
@@ -1505,8 +1505,11 @@ u32 btlUnitUpdateBackstepPacket(void* workData)
     return done;
 }
 
+/* Creates the backstep packet (see btlUnitUpdateBackstepPacket). `stepTimeDivisor` sets the pace of the eased step: the phase advances by
+ * 1 / (2 * stepTimeDivisor) per update (btlAction passes 16), so it is a divisor of the step time, not an exact duration and not an
+ * animation blend frame count. */
 // FUN_00282130
-BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount)
+BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 stepTimeDivisor)
 {
     BtlPacket* packet;
     BtlUnitPacketBackstep* work;
@@ -1516,7 +1519,7 @@ BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount)
     packet->updateFunc = btlUnitUpdateBackstepPacket;
     work = (BtlUnitPacketBackstep*)packet->workData;
     work->unit = unit;
-    work->stepTimeDivisor = (s16)blendFrameCount;
+    work->stepTimeDivisor = (s16)stepTimeDivisor;
     work->counter = 0;
     return packet;
 }
@@ -1581,10 +1584,11 @@ void btlUnitDestroyRotatePacket(void* work)
     packet->unit->packetCount--;
 }
 
-/* Creates the rotate packet (BTLUNIT_PACKET_ROTATE) turning the unit to the euler rotation `rot` according to
- * `flags`. */
+/* Creates the rotate packet (BTLUNIT_PACKET_ROTATE): the unit turns to face the world position `targetPos` (stored as
+ * unit->turnTargetPos; NULL gives the zero vector, and BTLUNIT_ROTATE_FLAG_DEFAULT_FOCUS replaces it with the unit's own focus
+ * point when the packet starts). `flags` (BTLUNIT_ROTATE_FLAG_*) are handed on in unit->stateFlags. */
 // FUN_002822b0
-BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags)
+BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* targetPos, u32 flags)
 {
     BtlPacket* packet;
     BtlUnitPacketRotate* work;
@@ -1600,9 +1604,9 @@ BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags)
     work->unit = unit;
     work->flags = flags;
 
-    if (rot != NULL)
+    if (targetPos != NULL)
     {
-        work->targetPos = *rot;
+        work->targetPos = *targetPos;
     }
     else
     {
@@ -2054,8 +2058,10 @@ static inline s32 btlUnitHasUsableAnimEntry(BtlUnit* unit, s32 id)
     return 0;
 }
 
-/* Picks the unit's idle animation from its status: low HP, bad status (any status of UNIT_BADSTATUS_STATUS_MASK but ORGIA), DOWN, DEAD each select their
- * own idle animation; starts it with `blendFrameCount` if it changed. */
+/* Selects the unit's idle animation from its status and stores it (idleAnimId, speed and mode are saved regardless): 0x11 for low HP, 3 for a status of
+ * UNIT_BADSTATUS_STATUS_MASK but ORGIA, 9 for DOWN, 0x12 for DEAD with BTLUNIT_FLAG3_DEAD_POSE (the low-HP and dead ones need a usable animation entry),
+ * a later test overriding an earlier one. The new idle is started at once (btlUnitAnimate with `blendFrameCount`) only when the unit is playing its previous
+ * idle (btlUnitMatchesIdleAnimId) and the id changed; otherwise only the stored idle changes, which the unit returns to after a one-shot animation. */
 // FUN_002831C0
 void btlUnitUpdateIdleAnimFromStatus(BtlUnit* unit, u16 blendFrameCount)
 {
@@ -2356,23 +2362,26 @@ const void* btlUnitGetMitsuruAttackHitFrames(BtlUnit* unit, u32 id)
     }
 }
 
-/* Where a command places its user: 1 stays in place, 2 a paired physical skill, 0 a skill flagged 0x200, 3 any other
- * weapon attack. `commandId` is an s16 parameter: retail sign-extends it once for its own tests (00284064) and passes
- * the incoming register on to btlSkillIsPhysical (00284090). */
+/* Classifies a skill for the Persona actor, 0..3: 1 for no skill, an id of 0x1d0 or more, or a non-physical skill whose attribute is
+ * 0x10/0x11; for a physical skill 0 when its record has BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0 (0x200), 2 when `paired` and the record
+ * has BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2, else 1; 3 for every other non-physical skill. The result is the Persona animation slot
+ * (retail's table at 0x693290 maps 0..3 directly) and btlFormation also groups it 0/2 against 1/3 to choose the placement mode, so
+ * it is not a general command placement category. `skillId` is an s16 parameter: retail sign-extends it once for its own tests
+ * (00284064) and passes the incoming register on to btlSkillIsPhysical (00284090). */
 // FUN_00284040
-u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 commandId, s32 paired)
+u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 skillId, s32 paired)
 {
     s16 type;
 
-    if (commandId == -1 || commandId >= 0x1d0)
+    if (skillId == -1 || skillId >= 0x1d0)
     {
         return 1;
     }
-    if (btlSkillIsPhysical(commandId) != 0)
+    if (btlSkillIsPhysical(skillId) != 0)
     {
-        if (!(gBtlCommandRecords[commandId].flags & BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0))
+        if (!(gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_PHYSICAL_PLACEMENT_0))
         {
-            if (paired == 0 || (gBtlCommandRecords[commandId].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0)
+            if (paired == 0 || (gBtlCommandRecords[skillId].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0)
             {
                 return 1;
             }
@@ -2380,7 +2389,7 @@ u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 
         }
         return 0;
     }
-    type = datCalcGetSkillAttribute(unit->datUnit, commandId);
+    type = datCalcGetSkillAttribute(unit->datUnit, skillId);
     switch (type)
     {
         case 0x10:
@@ -2489,7 +2498,7 @@ void btlUnitInitReturnToIdleAnimPacket(void* work)
 u32 btlUnitUpdateReturnToIdleAnimPacket(void* work)
 {
     BtlUnitPacketReturnToIdleAnim* packet;
-    u16 frame;
+    u16 blendFrameCount;
     BtlUnit* unit;
     s16 activeAnimation;
 
@@ -2507,8 +2516,8 @@ u32 btlUnitUpdateReturnToIdleAnimPacket(void* work)
 
     if (unit->idleAnimId != activeAnimation)
     {
-        frame = packet->blendFrameCount;
-        btlUnitAnimate(unit, unit->idleAnimId, frame,
+        blendFrameCount = packet->blendFrameCount;
+        btlUnitAnimate(unit, unit->idleAnimId, blendFrameCount,
                        unit->idleAnimSpeed, unit->idleAnimMode);
     }
 
@@ -2526,7 +2535,7 @@ void btlUnitDestroyReturnToIdleAnimPacket(void* work)
 }
 
 // FUN_002843e0
-BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame)
+BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 blendFrameCount)
 {
     BtlPacket* packet;
     BtlUnitPacketReturnToIdleAnim* work;
@@ -2540,7 +2549,7 @@ BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame)
     work = (BtlUnitPacketReturnToIdleAnim*)packet->workData;
 
     work->unit = unit;
-    work->blendFrameCount = frame;
+    work->blendFrameCount = blendFrameCount;
 
     return packet;
 }

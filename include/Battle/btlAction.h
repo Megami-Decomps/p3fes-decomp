@@ -47,8 +47,8 @@ typedef struct BtlAttackTiming
 extern BtlAttackTiming (*gBtlWeaponAttackTimings)[2];
 extern BtlAttackTiming (*gBtlPartyAttackTimings)[2];
 
-u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 commandId, s32 paired);
-u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 commandId, s32 allowMove);
+u32 btlSkillGetPersonaAnimAndPlacementKind(BtlUnit* persona, BtlUnit* unit, s16 skillId, s32 paired);
+u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 skillId, s32 paired);
 
 // BtlAction.flags: btlOrderUpdate starts queued actions and btlOrderFinishAction clears the bit.
 typedef enum

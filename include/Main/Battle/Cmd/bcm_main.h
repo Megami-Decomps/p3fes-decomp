@@ -80,7 +80,7 @@ typedef struct BcmWork
     s32 supportTypes[3];            // 0x0408. Row types of the Support list: 0 Analyze, 1 Request Help, 2 Oracle (bcmCreateSupportList)
     struct FrFontLineLayout* supportLabels[3];  // 0x0414
     s32 supportTotal;               // 0x0420. Targets in total (bcmCreateSupportList; supportList.total)
-    s32 supportShown;               // 0x0424. Target rows shown, min(targetTotal, 4) (supportList.shown)
+    s32 supportShown;               // 0x0424. Target rows shown, min(supportTotal, 4) (supportList.shown)
     u32 selectionResult;           // 0x0428. Result of the selection (bseGetSelectionResult once bseIsSelectionPending() is 0); bcmConfirmTacticTarget copies it into BcmActionEntry.selection
     u8 pad_042c[4];                // 0x042C
     BcmPanel panel;                // 0x0430

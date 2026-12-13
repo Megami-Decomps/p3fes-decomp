@@ -1199,10 +1199,10 @@ void gcPoseStopRotationMotion(GcPoseController *pose)
     pose->state.rotation.data.motion.flags &= ~(u32)GC_ROTATION_MOTION_RUNNING;
 }
 
-/* Set the type-2, mode-3 quaternion to startAngle about the target axis, then decelerate uniformly to rest at
+/* Set the type-2, mode-3 quaternion to startAngle about `axis`, then decelerate uniformly to rest at
  * endAngle. Angles are in radians; supply 1..32767 frames at 30 Hz for a positive signed 16.16 duration. */
 // FUN_00250CF0
-void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, f32 endAngle, s32 frames)
+void gcPoseStartRotation(GcPoseController* work, RwV3d* axis, f32 startAngle, f32 endAngle, s32 frames)
 {
     GcPoseRotationMotionData *state;
     GcPoseRotationKinematics *motion;
@@ -1215,10 +1215,10 @@ void gcPoseStartRotation(GcPoseController* work, RwV3d* target, f32 startAngle, 
     state = &work->state.rotation.data.motion;
     motion = &state->motion;
     state->interpolationMode = 1;
-    motion->axis = *target;
+    motion->axis = *axis;
     motion->startAngle = startAngle;
     motion->endAngle = endAngle;
-    RtQuatRotate(&work->state.rotation.value, target,
+    RtQuatRotate(&work->state.rotation.value, axis,
                  (motion->startAngle / 6.2831855f) * 360.0f, rwCOMBINEREPLACE);
 
     duration = (f32)(frames << 16) / 1966080.0f;

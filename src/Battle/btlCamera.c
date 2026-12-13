@@ -38,7 +38,7 @@ extern f32 sBtlCameraSinC13A; /* 0x007CADDC */
 extern f32 sBtlCameraSinC13B; /* 0x007CAE04 */
 extern f32 sBtlCameraSinC13C; /* 0x007CAE20 */
 extern void btlUnitGetGridSphereCenter(BtlUnit* unit, RwV3d* out);
-/* old-style split: datCalc.h declares u8 datCalcInFusionSpellIdRange; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlCameraInFusionSpellIdRange nd 0 -> 13) */
+/* old-style split: datCalc.h declares s32 datCalcInFusionSpellIdRange(u16); the retail callers in this unit use the full result register (no andi), which a u8 return type would add (btlCameraInFusionSpellIdRange nd 0 -> 13) */
 
 /* Recovered battle-misc support prelude */
 u32 btlCameraHasSkillFramingException(BtlCamera* camera);
@@ -181,8 +181,9 @@ static const BtlCameraStateEntry sCameraStateEntries[] =
 extern BtlActorGeometry *btlBossGetAnimRecordBounds(BtlUnit *unit);
 
 
-/* Per-frame camera curve update: advances the progress by the curve speed (smoothstep or ease modes by flags 2 / 4),
- * moves the key frames (btlCameraAdvanceKeyframes) and samples them into the camera pose. */
+/* Per-frame camera curve update: advances the curve progress by `step` (flag 2: the spring smooth step, which gets the address of
+ * curve.timeDivisor as its span; flag 4: eased travel in steps of 1 / timeDivisor; otherwise a fixed step of 1 / timeDivisor), moves
+ * the key frames (btlCameraAdvanceKeyframes) and samples them into the camera pose. */
 // FUN_002a31b0
 void btlCameraUpdate(BtlCamera* camera)
 {
@@ -304,6 +305,8 @@ u32 btlCameraActionIsItem(BtlCamera* camera)
   return result;
 }
 
+/* Whether the camera's action (if any) has originalSpecificId in the fusion spell id range 0x110..0x130 (datCalcInFusionSpellIdRange: exact
+ * bounds, not a recipe validity test). */
 // FUN_002A3550
 u32 btlCameraInFusionSpellIdRange(BtlCamera* camera)
 {
@@ -1313,7 +1316,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
     f32 r2;
     f32 adjustedDuration;
     BtlUnit* unit;
-    u32 hasNoTargetClass;
+    u32 usesSingleTargetKind;
     unit = camera->action->unit;
     // Retry with close framing if the wide view exceeds the turn limit.
     if (closeView == 0) do
@@ -1461,7 +1464,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
         btlCameraSetCurveDuration(camera, radius);
         return;
     } while (0);
-    hasNoTargetClass = btlActionUsesSingleTargetKind(camera->action);
+    usesSingleTargetKind = btlActionUsesSingleTargetKind(camera->action);
     btlUnitGetSphereWorldCenter(unit, &candidate);
     candidate.y += 0.25f * (unit->height * unit->scale);
     if (camera->action->target.targetedCount == 1 &&
@@ -1471,7 +1474,7 @@ void btlCameraFrameAction(BtlCamera* camera, u32 closeView, s32 nearScale, s32 f
     }
     else
     {
-        if (hasNoTargetClass != 0)
+        if (usesSingleTargetKind != 0)
         {
             btlUnitGetSphereWorldCenter(
                 camera->action->target.targetedActions[0]->unit,

@@ -1488,7 +1488,7 @@ static inline s16 btlBoss1a7GetAnimation(BtlUnit* unit, u16 id)
 }
 
 /* Hanged Man / Statue animation override: the Hanged Man uses kBtlBossAnimsChar10d, or its Flagged table while
- * gBtl->bossFlag is set; the statues use kBtlBossAnimsStatues; the Devious Maya units answer 0xf for id 3 while
+ * gBtl->bossStateValue is nonzero; the statues use kBtlBossAnimsStatues; the Devious Maya units answer 0xf for id 3 while
  * ARMED_READY, else their table; -1 otherwise. */
 static inline s16 btlBoss1a8GetAnimation(BtlUnit* unit, u16 id)
 {

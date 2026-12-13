@@ -1238,6 +1238,8 @@ u32 nmMesWindowSetTypeByMode(s32* handle, s32 mode)
     }
     return 0;
 }
+/* Applies a window preset to the current message window by mode: 0 dialog, 1 assist, 2 popup, 3 frameless; any other mode changes nothing. Not specific
+ * to the memory card. */
 // FUN_003C82E0
 u32 nmMesWindowApplyCurrentPresetByMode(s32 mode)
 {

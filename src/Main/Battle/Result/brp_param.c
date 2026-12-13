@@ -729,10 +729,10 @@ void brpParamSetNextSkillLevel(u32 level)
 }
 
 // FUN_002794c0
-void brpParamSetFurtherUpcomingSkillCount(u32 index)
+void brpParamSetFurtherUpcomingSkillCount(u32 count)
 {
     K_ASSERT(sBrpParam != NULL, 0x61);
-    sBrpParam->furtherUpcomingSkillCount = index;
+    sBrpParam->furtherUpcomingSkillCount = count;
 }
 
 // FUN_00279510

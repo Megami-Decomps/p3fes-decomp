@@ -341,7 +341,7 @@ rule r5e1-targetfilter
   names: filterFlags,filter
   ands: filterFlags,filter
   func: btlTargetSelectionCollectUnits|btlTargetSelectionCollectForSkill
-  evidence: L:btlTargetSelectionCollectUnits:filterFlags, L:btlTargetSelectionCollectForSkill:filter: CODE[the filter bits of CollectUnits: 1 = only the actor itself, 2 = skip the actor, 4 = dead units allowed, 8 = only DOWN units (everything else skipped)] | RETAIL[SKILL_F.TBL targetRange: 1 on Power Charge /
+  evidence: L:btlTargetSelectionCollectUnits:filterFlags, L:btlTargetSelectionCollectForSkill:filter: CODE[the filter bits of CollectUnits: 1 = only the actor itself, 2 = skip the actor, 4 = dead units allowed, 8 = only DOWN units (everything else skipped)] | RETAIL[SKILL_F.TBL targetFilterFlags: 1 on Power Charge /
 
 family f-targetside-call
   values: BTL_TARGET_SIDE_OPPOSING=2
@@ -477,7 +477,7 @@ rule r5e1-formwork-flags
   family: f-formwork-flags
   names: result
   func: btlFormationGetFlags
-  evidence: L:btlFormationGetFlags:result: CODE[btlFormationGetFlags(descriptor) packs the descriptor into the work word: targetSurvived -> 0x80, repelled -> 1, descriptor flags 0x400 / 0x100 / 4 / 2 -> 2 / 4 / 0x10 / 8, options 2 / 4 -> 0x20 / 0x40] | NAMES[BtlFormationDescriptor field names]
+  evidence: L:btlFormationGetFlags:result: CODE[btlFormationGetFlags(descriptor) packs the descriptor into the work word: lethalResult -> 0x80, repelled -> 1, descriptor flags 0x400 / 0x100 / 4 / 2 -> 2 / 4 / 0x10 / 8, options 2 / 4 -> 0x20 / 0x40] | NAMES[BtlFormationDescriptor field names]
 
 family f-packet-create
   values: BTLUNIT_PACKET_SETANIMFRAME=0x102, BTLUNIT_PACKET_ANIMBLEND=0x103, BTLUNIT_PACKET_RETURNTOIDLEANIM=0x104, BTLUNIT_PACKET_WAITIDLEANIM=0x105, BTLUNIT_PACKET_SIDE_SHAKE=0x107, BTLUNIT_PACKET_ARCMOVE=0x108, BTLUNIT_PACKET_ENMDODGEANIM=0x109, BTLUNIT_PACKET_MODEL=0x10f, BTLUNIT_PACKET_RESRELEASE=0x110, BTLUNIT_PACKET_CUELOAD=0x111, BTLUNIT_PACKET_COLORFADE=0x112, BTLUNIT_PACKET_SHOW=0x113, BTLUNIT_PACKET_HIDE=0x114, BTLUNIT_PACKET_SHOWWEAPONS=0x115, BTLUNIT_PACKET_HIDEWEAPONS=0x116, BTLEFFECT_PACKET_FORMATION=0x301, BTLEFFECT_PACKET_SELFEFFECT=0x302, BTLEFFECT_PACKET_LOAD=0x306, BTLEFFECT_PACKET_CROSSFADE=0x308, BTLEFFECT_PACKET_FADEOUT=0x30a, BTLEFFECT_PACKET_NAMED=0x400, BTLMESSAGE_PACKET_SKILLNAME=0x504, BTLMESSAGE_PACKET_TEXT=0x505, BTLMESSAGE_PACKET_CAST=0x506, BTLMESSAGE_PACKET_COMMANDNAME=0x507, BTLMESSAGE_PACKET_BATTLEPANELLOAD=0x508, BTLMESSAGE_PACKET_FUSIONSPELL=0x50b, BTLMESSAGE_PACKET_FINISHEFFECT=0x50c, BTLMAIN_PACKET_COLORLERP=0x600, BTLMAIN_PACKET_FIELD_LIGHT_BLEND=0x601, BTLMAIN_PACKET_COLORWORK=0x602, BTLMAIN_PACKET_FADE=0x603, BTLMAIN_PACKET_TINT=0x604, BTLMAIN_PACKET_COLORFADE=0x605, BTLMAIN_PACKET_OTHERUNITSFADEOUT=0x606, BTLMAIN_PACKET_UNITFADEIN=0x607, BTLTARGET_PACKET_RESULT=0x700, BTLTARGET_PACKET_ONE_MORE_COUNT=0x701, BTLTARGET_PACKET_COMMANDCOST=0x702, BTLTARGET_PACKET_BUFF_CLEAR=0x703, BTLSOUND_PACKET_REQUEST_RECORD=0x800, BTLSOUND_PACKET_DIRECT_RECORD=0x801, BTLTARGET_PACKET_EMPTY=0x802, BTLSOUND_PACKET_BANKLOAD=0x803, BTLSOUND_PACKET_CUE=0x901, BTLSOUND_PACKET_CHANNELCUE=0x902, BTLSOUND_PACKET_DYNAMIC_CUE=0x904, BTLSOUND_PACKET_STREAM=0x905, BTLSOUND_PACKET_STREAMCUE=0x907, BTLSOUND_PACKET_UNITCUE=0x908, BTLSOUND_PACKET_SETCUEFLAG20=0x909, BTLSOUND_PACKET_CLEARCUEFLAG20=0x90a, BTLVOICE_PACKET_LOAD=0xa00, BTLVOICE_PACKET_PLAY=0xa02, BTLVOICE_PACKET_LOAD_NAVIGATOR_BANK=0xa03, BTLVOICE_PACKET_PLAYCHANNEL=0xa04, BTLFORMATION_PACKET_MOVE=0xb00, BTLFORMATION_PACKET_STEP=0xb01, BTLFORMATION_PACKET_PLACE_PERSONA=0xb02, BTLMOVIE_PACKET_PEREFECT0=0xc00, BTLMOVIE_PACKET_PEREFECT0PLAY=0xc01, BTLMOVIE_PACKET_PEREFECT0END=0xc02, BTLMOVIE_PACKET_PEREFECT1=0xc03, BTLMOVIE_PACKET_PEREFECT1PLAY=0xc04, BTLMOVIE_PACKET_PEREFECT1END=0xc05, BTLMOVIE_PACKET_PEREFECT2=0xc06, BTLMOVIE_PACKET_PEREFECT2END=0xc07, BTLMOVIE_PACKET_ENDMOVIE2=0xc08, BTLMOVIE_PACKET_MIXRAID=0xc09, BTLMOVIE_PACKET_MIXRAIDPLAY=0xc0a, BTLMOVIE_PACKET_ESCEFECT=0xc0b, BTLMOVIE_PACKET_ESCEFECTPLAY=0xc0c, BTLMOVIE_PACKET_ESCEFECTEND=0xc0d, BTLTARGET_PACKET_SPAWNACTIONPROC=0xd00
@@ -7460,10 +7460,10 @@ rule a6b-209-BpResourceReady
   family: a6b-209-BpResourceReady
   files: ^(?:src/Main/Battle/Cmd/bp_res\.c)$
   func: (?:bpResShutdown|bpResUpdate)
-  member: destroyFlags
+  member: readyFlags
   recv: ^work->$
   positive_only: yes
-  evidence: The destruction mask records ready panel resources and individual party slots.
+  evidence: The ready mask (BP_RES_READY_*) records ready panel resources and individual party slots.
 
 # manifest rule:a6b-215-BpResourceRequest (a6battle)
 rule a6b-215-BpResourceRequest

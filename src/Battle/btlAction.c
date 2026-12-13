@@ -6687,7 +6687,7 @@ void btlActionUpdateStateRoundUpMes(BtlAction* action)
 #pragma pop
 
 /* Select all-out attack targets and calculate results with skill 0x13f + roundUpCount. If every target's
- * targetSurvived field is clear, switch to 0x14b + roundUpCount and set roundUpNoSurvivors without recalculating. */
+ * lethalResult field is clear, switch to 0x14b + roundUpCount and set roundUpNoLethalResults without recalculating. */
 // FUN_002984e0
 void btlActionInitStateRoundUp(BtlAction* action)
 {

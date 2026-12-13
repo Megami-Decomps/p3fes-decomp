@@ -38,17 +38,17 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cc510 · 0x6cc590 | [`sUID`](../src/Battle/battle.c#L48) | 1 × 8 | [`btlGetUID`](../src/Battle/battle.c#L105) |
 | 0x007cc518 · 0x6cc598 | [`sCurrCharResId`](../src/Battle/battle.c#L49) | 1 × 2 | [`btlFindFreeCharResId`](../src/Battle/battle.c#L120) |
 | 0x007cc530 · 0x6cc5b0 | [`sNextId`](../src/Battle/btlAction.c#L269) | 1 × 4 | [`btlActionCreate`](../src/Battle/btlAction.c#L7490) |
-| 0x007cc51c · 0x6cc59c | [`sNextId`](../src/Battle/btlUnit.c#L75) | 1 × 4 | [`btlUnitCreate`](../src/Battle/btlUnit.c#L4145) |
-| 0x007cad7c · 0x6cadfc | [`sBtlUnitLookAtBlendRot`](../src/Battle/btlUnit.c#L77) | 1 × 4 | [`btlUnitUpdateLookAtDeactivatePacket`](../src/Battle/btlUnit.c#L4932) |
-| 0x007cb080 · 0x6cb100 | [`sBtlUnitLookAtBlend`](../src/Battle/btlUnit.c#L78) | 1 × 4 | [`btlUnitUpdateLookAtPacket`](../src/Battle/btlUnit.c#L4612) |
-| 0x007cae10 · 0x6cae90 | [`sBtlUnitShakeDecay`](../src/Battle/btlUnit.c#L79) | 1 × 4 | [`btlUnitUpdateSideShakePacket`](../src/Battle/btlUnit.c#L2589) |
+| 0x007cc51c · 0x6cc59c | [`sNextId`](../src/Battle/btlUnit.c#L75) | 1 × 4 | [`btlUnitCreate`](../src/Battle/btlUnit.c#L4154) |
+| 0x007cad7c · 0x6cadfc | [`sBtlUnitLookAtBlendRot`](../src/Battle/btlUnit.c#L77) | 1 × 4 | [`btlUnitUpdateLookAtDeactivatePacket`](../src/Battle/btlUnit.c#L4941) |
+| 0x007cb080 · 0x6cb100 | [`sBtlUnitLookAtBlend`](../src/Battle/btlUnit.c#L78) | 1 × 4 | [`btlUnitUpdateLookAtPacket`](../src/Battle/btlUnit.c#L4621) |
+| 0x007cae10 · 0x6cae90 | [`sBtlUnitShakeDecay`](../src/Battle/btlUnit.c#L79) | 1 × 4 | [`btlUnitUpdateSideShakePacket`](../src/Battle/btlUnit.c#L2598) |
 | 0x007cd758 · 0x6cd7d8 | [`sFclCombineAssertFormat`](../src/Event/Fcl/fclCombine.c#L37) | 8 × 1 | [`fclCombineRootListStart`](../src/Event/Fcl/fclCombine.c#L444) |
 | 0x007cd76c · 0x6cd7ec | [`sFclFusionExpFormat`](../src/Event/Fcl/fclCombine.c#L54) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1041) |
 | 0x007cd750 · 0x6cd7d0 | [`sFclFusionNameFormat`](../src/Event/Fcl/fclCombine.c#L55) | 4 × 1 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1229) |
 | 0x007cd768 · 0x6cd7e8 | [`sFclLevelUpShade`](../src/Event/Fcl/fclCombine.c#L56) | 1 × 4 | [`fclCombineSpreadNodeUpdate`](../src/Event/Fcl/fclCombine.c#L1112) |
 | 0x006a4250 · 0x5a42d0 | [`sPsModelYawAxis`](../src/Event/Fcl/fclMisc.c#L134) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1927) |
 | 0x006a4260 · 0x5a42e0 | [`sFclMiscUnitScale`](../src/Event/Fcl/fclMisc.c#L135) | 1 × 12 | [`psModelRender`](../src/Event/Fcl/fclMisc.c#L1930) |
-| 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26140) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26237) |
+| 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26154) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26251) |
 | 0x007cadd4 · 0x6cae54 | [`gFrameDuration`](../src/Graphics/Model/mdlManager.c#L31) | 1 × 4 | [`mdlAnimSlotLoopCallback`](../src/Graphics/Model/mdlManager.c#L1035) |
 | 0x0069ab88 · 0x59ac08 | [`sMdlShadowLightAxis`](../src/Graphics/Model/mdlManager.c#L1951) | 1 × 12 | [`mdlDrawPlanarShadow`](../src/Graphics/Model/mdlManager.c#L2094) |
 | 0x0069cec8 · 0x59cf48 | [`sSphereRotAxis`](../src/Graphics/primitive.c#L46) | 1 × 12 | [`primSphereLine3D`](../src/Graphics/primitive.c#L500) |
@@ -89,18 +89,18 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x00684120 · 0x5841a0 | [`sVpadNpcCreateDescriptors`](../src/Kosaka/k_vpad.c#L1435) | 8 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1504) |
 | 0x00684220 · 0x5842a0 | [`sVpadPosCreateDescriptors`](../src/Kosaka/k_vpad.c#L1446) | 2 × 32 | [`K_VPad_UpdateCreateNpcTask`](../src/Kosaka/k_vpad.c#L1511) |
 | 0x0068e908 · 0x58e988 | [`sBrpBirthCameraAxis`](../src/Main/Battle/Result/brp_birth.c#L42) | 1 × 12 | [`brpBirthStartScene`](../src/Main/Battle/Result/brp_birth.c#L75) |
-| 0x0068e918 · 0x58e998 | [`sBrpBirthTiltAxis`](../src/Main/Battle/Result/brp_birth.c#L43) | 1 × 12 | [`brpBirthUpdate`](../src/Main/Battle/Result/brp_birth.c#L242) |
+| 0x0068e918 · 0x58e998 | [`sBrpBirthTiltAxis`](../src/Main/Battle/Result/brp_birth.c#L43) | 1 × 12 | [`brpBirthUpdate`](../src/Main/Battle/Result/brp_birth.c#L244) |
 | 0x0068e0c8 · 0x58e148 | [`sGcModelLightAxis`](../src/Main/Social/gc_model.c#L28) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L823) |
 | 0x0068e0d8 · 0x58e158 | [`sGcModelModelNormal`](../src/Main/Social/gc_model.c#L29) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L826) |
 | 0x0068e0e8 · 0x58e168 | [`sGcModelFlipAxis`](../src/Main/Social/gc_model.c#L30) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L827) |
 | 0x0068e0f8 · 0x58e178 | [`sGcModelWorldNormal`](../src/Main/Social/gc_model.c#L31) | 1 × 12 | [`pscModelBuildTileVertices`](../src/Main/Social/gc_model.c#L828) |
 | 0x0068e090 · 0x58e110 | [`sGcModelQuadIndices`](../src/Main/Social/gc_model.c#L36) | 6 × 2 | [`pscModelDraw`](../src/Main/Social/gc_model.c#L190) |
 | 0x0068e108 · 0x58e188 | [`sGcModelSpriteAxis`](../src/Main/Social/gc_model.c#L47) | 1 × 12 | [`pscModelDrawIndexedMesh`](../src/Main/Social/gc_model.c#L969) |
-| 0x007cd540 · 0x6cd5c0 | [`gMtScene`](../src/Scene/mt_scene.c#L42) | 1 × 4 | [`btlUnitDrawFrontModels`](../src/Battle/btlUnit.c#L5273) |
+| 0x007cd540 · 0x6cd5c0 | [`gMtScene`](../src/Scene/mt_scene.c#L42) | 1 × 4 | [`btlUnitDrawFrontModels`](../src/Battle/btlUnit.c#L5282) |
 | 0x007cca5c · 0x6ccadc | [`gScrMemory`](../src/Script/scrTraceCode.c#L15) | 1 × 4 | [`evtSetCutFlag`](../src/Event/mt_evtMisc.c#L2528) |
 | 0x007cb1bc · 0x6cb23c | [`sCdvdVolumePrefixB`](../src/h_cdvd.c#L226) | 1 × 4 | [`H_Cdvd_BuildVolumePaths`](../src/h_cdvd.c#L731) |
 | 0x007cb270 · 0x6cb2f0 | [`sActAlign`](../src/h_pad.c#L28) | 6 × 1 | [`H_Pad_Poll`](../src/h_pad.c#L169) |
-| 0x005d53a0 · 0x4d5420 | [`sSndBankFilePaths`](../src/h_sndcom.c#L159) | 3 × 12<br>[`HSfdFileEntry`](../src/h_sndcom.c#L72) | [`H_SndCom_UpdateBankSlots`](../src/h_sndcom.c#L314) reads HD, BD, SQ by file index. The matching link uses `data1_005a2000.o`; see `docs/engine-audio.md`. |
+| 0x005d53a0 · 0x4d5420 | [`sSndBankFilePaths`](../src/h_sndcom.c#L159) | 3 × 12<br>[`HSfdFileEntry`](../src/h_sndcom.c#L72) | [`H_SndCom_UpdateBankSlots`](../src/h_sndcom.c#L316) reads HD, BD, SQ by file index. The matching link uses `data1_005a2000.o`; see `docs/engine-audio.md`. |
 | 0x007cb568 · 0x6cb5e8 | [`sMaestroVertexColor`](../src/uttmx.c#L58) | 4 × 1 | [`uttmxUpdateCutInDrawTask`](../src/uttmx.c#L619) |
 
 ## Shop presentation and loading

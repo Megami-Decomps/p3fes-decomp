@@ -70,7 +70,7 @@ typedef struct ComuDayEvent
     u8 dueMonth;    // 0x02. With dueDay: the date datFindDueDayEvent compares with today to find the started slot that is due
     u8 dueDay;      // 0x03
     s16 entryIds[4]; // 0x04. Up to four (id, quantity) entries of the shopping offer: scrComuPrepareTodayShoppingOffer names all four for the offer display
-                     // (datGetItemName); the delivery side (scrComuFormatShoppingDeliveryItems, datClaimDayEventRewards) walks the first progress + 2 of them
+                     // (datGetItemName); the delivery side (scrComuFormatShoppingDeliveryItems, datClaimDayEventRewards) walks the first priceIndex + 2 of them (priceIndex: DatSocialLinkBlock.dayEventPriceIndex)
                      // and hands out what they name (4000 and up are items, below are equipment). Not social link ids
     u8 entryValues[4]; // 0x0c. Quantity of each entry: shown beside the offer (three of them), formatted per delivered entry, and the count datClaimDayEventRewards adds to the item stock or the number of equipment pieces it creates. Not link ranks
     u32 prices[3];  // 0x10. Price of each of the three offered items (shown in message variables 5..7; datRegisterDayEvent pays it from the money)

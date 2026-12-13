@@ -14,9 +14,10 @@ typedef struct EffTrackRecord {
     f32 particleScaleTenths;
 } EffTrackRecord;
 
-/* The ribbon set of a track: the camera origin, the ribbon strips and their head caps (two multipart
- * geometry blocks with one part per slot), and the per-slot live row counts. TrackCreateRibbons allocates
- * this 0x1C-byte header followed by one s16 per slot (sizeof is 0x20: the origin is 16-byte aligned). */
+/* The ribbon set of a track: the camera look-at point (cameraAt, refreshed by mdlEffectCopyCameraAtAndLockGeometry),
+ * the ribbon strips and their head caps (two multipart geometry blocks with one part per slot), and the per-slot
+ * live row counts. TrackCreateRibbons allocates this 0x1C-byte header followed by one s16 per slot (sizeof is
+ * 0x20: the vector is 16-byte aligned). */
 struct EffMultipartBlock;
 typedef struct EffTrackRibbons {
     EffectVuVector cameraAt; /* +0x00 */

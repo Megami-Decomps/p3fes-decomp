@@ -268,13 +268,15 @@ void sflScriptQueueStartActionsCommand(void)
     sflScriptAppendCommand(SFL_SCRIPT_START_ACTIONS, 0);
 }
 
+/* Queue SFL_SCRIPT_SET_MOVE_FRAMES: the duration in frames of the card moves that follow (stored by sflCardSetSpeed). Queued moves use it
+ * directly; the shuffle derives its timing separately. */
 // FUN_00259c60
-void sflScriptQueueSetMoveFramesCommand(s32 value)
+void sflScriptQueueSetMoveFramesCommand(s32 frames)
 {
     u16 arg;
 
     K_ASSERT(gSflScriptWork != NULL, 0x43);
-    arg = value;
+    arg = frames;
     sflScriptAppendCommand(SFL_SCRIPT_SET_MOVE_FRAMES, &arg);
 }
 
@@ -338,9 +340,9 @@ u32 sflScriptHandleStartActionsCommand(void)
 }
 
 // FUN_00259EA0
-u32 sflScriptHandleSetMoveFramesCommand(u16 *mode)
+u32 sflScriptHandleSetMoveFramesCommand(u16 *frames)
 {
-    sflCardSetSpeed(*mode);
+    sflCardSetSpeed(*frames);
     return 1;
 }
 // FUN_00259ED0

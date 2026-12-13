@@ -81,20 +81,20 @@ typedef struct HSfdDecodeSlot
     HCdvd* request;
     s16 fileIndex;
     s16 index;
-    s32 hdBdHandle;       // 0x0C
+    s32 hdBdHandle;       // 0x0C: opaque handle of the registered HD + BD images (feeds the synth-bank load)
     s32 synthBankHandle;      // 0x10
     s32 sqHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
-    u32 hdSize;         // 0x20
+    u32 hdSize;         // 0x20: size of the HD image
     void* bdAddress;       // 0x24
-    u32 bdSize;  // 0x28
+    u32 bdSize;  // 0x28: original size of the BD file (the chunk loop works on a copy of it)
     void* sqAddress;       // 0x2C
-    u32 sqSize;        // 0x30
+    u32 sqSize;        // 0x30: size of the SQ image
     void* hdSource;        // 0x34
     void* bdSource;        // 0x38
     void* sqSource;        // 0x3C
-    s32 synthSqLinkHandle;        // 0x40
+    s32 synthSqLinkHandle;        // 0x40: opaque handle joining the synth bank with the SQ image
 } HSfdDecodeSlot;
 struct HSfdQueueSlot
 {
@@ -170,8 +170,8 @@ typedef struct HSfdDmaDescriptor
     u32 mode;
 } HSfdDmaDescriptor;
 static HSfdDmaDescriptor sSfdDmaDescriptor;
-extern void func_0051e028(s32 outputHandle, s32 channel, s32 count, s32 value);
-extern s32 func_0051df58(s32 outputHandle, s32 channel, s32 count, s32 value, ...);
+extern void func_0051e028(s32 synthBankHandle, s32 channel, s32 count, s32 value);
+extern s32 func_0051df58(s32 synthBankHandle, s32 channel, s32 count, s32 value, ...);
 extern void FUN_0051deb0(u32 channel, void* handle);
 extern void FUN_0051dd48(u32 channel, void* handle);
 typedef struct EeThreadStatus
@@ -291,10 +291,12 @@ s32 H_SndCom_TransferToIop(void* iopAddress, const void* eeAddress, s32 size)
 /* Per slot, states 2..7 request and wait for the HD, BD and SQ files in sSndBankFilePaths[fileIndex].
  * State 8 instead copies the caller's memory buffers, read only during this pass. HD and SQ get fresh IOP
  * allocations. BD streams to the permanent bdAddress in 0x1000-byte chunks from file or 0x10000 from
- * memory; the memory path rounds the last chunk up to 128 bytes. func_0051dc70 takes kind 3 (HD, BD) then
- * 5 (queue handle); func_0051ddf0 takes kind 0 (SQ) then 5 (output, decode handles). Only the file path
- * checks the first three handles with K_Assert. H_SndCom_ReleaseBankSlot releases
- * completion/decode/output/queue and frees HD and SQ, keeping BD. */
+ * memory; the memory path rounds the last chunk up to 128 bytes. func_0051dc70 registers the HD and BD
+ * images (HSND_BANK_CMD_REGISTER_HD_BD, hdBdHandle) and then loads the synth bank from that handle
+ * (HSND_BANK_CMD_LOAD_SYNTH_BANK, synthBankHandle); func_0051ddf0 registers the SQ image (kind 0,
+ * sqHandle) and joins it with the synth bank (kind 5, synthSqLinkHandle). The handles are opaque. Only
+ * the file path checks the first three handles with K_Assert. H_SndCom_ReleaseBankSlot releases the SQ
+ * link, the SQ handle, the synth bank and the HD/BD handle, and frees the HD and SQ images, keeping BD. */
 // FUN_0010CDD0
 void H_SndCom_UpdateBankSlots(void)
 {
@@ -584,7 +586,7 @@ void H_SndCom_StopCue(s16 bankSlot, s16 cueSlot)
 void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 setNumber, s16 sequenceNumber)
 {
     // measured: opt_propagation off nd 15 -> 0.
-    s32 outputHandle;
+    s32 synthBankHandle;
 
 
     if ((sSndBankSlots[bankSlot].state == 1) && (sSndBankSlots[bankSlot].status != 0))
@@ -604,8 +606,8 @@ void H_SndCom_PlayCue(s16 bankSlot, s16 cueSlot, s16 setNumber, s16 sequenceNumb
 
         sSndCueTable[cueSlot].bank = bankSlot;
         sSndCueTable[cueSlot].active = 1;
-        outputHandle = sSndBankSlots[bankSlot].synthBankHandle;
-        sSndCueTable[cueSlot].token = func_0051df58(outputHandle, 0, HSND_SE_SEQUENCE_SELECTOR, setNumber, sequenceNumber);
+        synthBankHandle = sSndBankSlots[bankSlot].synthBankHandle;
+        sSndCueTable[cueSlot].token = func_0051df58(synthBankHandle, 0, HSND_SE_SEQUENCE_SELECTOR, setNumber, sequenceNumber);
     }
 }
 #pragma pop

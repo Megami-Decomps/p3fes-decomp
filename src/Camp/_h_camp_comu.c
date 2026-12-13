@@ -406,7 +406,7 @@ void* h_campComuUpdateDrawTask(KwlnTask* task);
 /* A direction is held or repeating on the digital pad or on the stick-mapped set. */
 #define CAMP_PAD_REPEAT(buttons)     ((gPads[HPAD_PORT_1].btn.justPressedRepeat & (buttons)) != 0 || (gPads[HPAD_PORT_1].virtualBtn.justPressedRepeat & (buttons)) != 0)
 
-/* Creates the portrait loader child (expanded in h_campComuUpdateDrawTask at 00135854; the early returns are retail's two
+/* Creates the file-setup child that loads the camp_comu.pak sprite packs (expanded in h_campComuUpdateDrawTask at 00135854; the early returns are retail's two
  * `move v0,zero` arms). The record is four bytes short of CampCommuPortraitWork, as allocated by retail. */
 static inline KwlnTask* campCommuCreateFileSetupTask(KwlnTask* parent)
 {
@@ -425,7 +425,7 @@ static inline KwlnTask* campCommuCreateFileSetupTask(KwlnTask* parent)
 }
 
 /* Update callback of the social-link screen ("H_CampComuDraw"): waits for the help messages, builds the list of ranked
- * links (sorted by arcana), runs the carousel (states 4-7) and the detail card with its portrait and card streams
+ * links (sorted by arcana), runs the carousel (states 4-7) and the detail card with its portrait and arcana-card texture requests
  * (states 8-11). */
 /* measured: h_campComuUpdateDrawTask draft nd 2893 -> 113 with opt_loop_invariants on (table bases hoisted) and opt_lifetimes on (the
  * counters shared by the cases take a register per case). The current link id is written out at each use in case 11:
@@ -2655,7 +2655,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
         }
         if (row == work->selectedEntry) {
             CampEquipmentEntry* item;
-            s32 slotType;
+            s32 rank;
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMaskOrIndex) {
@@ -2727,8 +2727,8 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
-            slotType = item->rank;
-            sprintf(text, "%s", datGetItemName(itemId, slotType));
+            rank = item->rank;
+            sprintf(text, "%s", datGetItemName(itemId, rank));
             frFontDrawText(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -2827,7 +2827,7 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
             }
         } else {
             CampEquipmentEntry* item;
-            s32 slotType;
+            s32 rank;
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMaskOrIndex) {
@@ -2899,8 +2899,8 @@ void h_campTradeDrawEquipmentRows(CampPair position, f32 depth, CampEquipmentWor
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, 0x20, 0x43, 0x78, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
-            slotType = item->rank;
-            sprintf(text, "%s", datGetItemName(itemId, slotType));
+            rank = item->rank;
+            sprintf(text, "%s", datGetItemName(itemId, rank));
             frFontDrawText(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3067,7 +3067,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
         }
         if (row == work->selectedEntry) {
             CampEquipmentEntry* item;
-            s32 slotType;
+            s32 rank;
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMaskOrIndex) {
@@ -3139,8 +3139,8 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
-            slotType = item->rank;
-            sprintf(text, "%s", datGetItemName(itemId, slotType));
+            rank = item->rank;
+            sprintf(text, "%s", datGetItemName(itemId, rank));
             frFontDrawTextWidthScaled(textX, 1.0f + (1.0f + (textY + (f32)(row * 26))), depth,
                                  color, 6, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3239,7 +3239,7 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
             }
         } else {
             CampEquipmentEntry* item;
-            s32 slotType;
+            s32 rank;
             u16 itemId;
             frame = 9;
             switch (campEquipmentEntry(work, entry)->categoryMaskOrIndex) {
@@ -3311,8 +3311,8 @@ void h_campItemDrawEquipmentList(CampPair position, f32 depth, CampEquipmentWork
                           (frameY + (f32)(row * 26)) - 1.0f, alpha, 0x20, 0x43, 0x78, depth);
             item = campEquipmentEntry(work, work->firstVisibleEntry + row);
             itemId = item->itemId;
-            slotType = item->rank;
-            sprintf(text, "%s", datGetItemName(itemId, slotType));
+            rank = item->rank;
+            sprintf(text, "%s", datGetItemName(itemId, rank));
             frFontDrawTextWidthScaled(textX, 1.0f + (textY + (f32)(row * 26)), depth,
                                  color, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0x78);
             switch (campEquipmentEntry(work, work->firstVisibleEntry + row)->equipmentClass) {
@@ -3415,7 +3415,7 @@ void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentW
     char text[256];
     s32 cursor;
     s32 frame;
-    s32 slotType;
+    s32 rank;
     u16 itemId;
     u32 inverseAlpha;
     const CampEquipmentEntry* entry;
@@ -3493,8 +3493,8 @@ void h_campTradeDrawEquipmentDetail(CampPair position, f32 depth, CampEquipmentW
     campD8DrawSprite(inheritedParent, gCampResources[CAMP_RES_ICON01], frame + 1, 15.0f + position.x,
                   (2.0f + position.y) - 1.0f, alpha, depth);
     itemId = work->entries[work->firstVisibleEntry + cursor].itemId;
-    slotType = work->entries[work->firstVisibleEntry + cursor].rank;
-    sprintf(text, "%s", datGetItemName(itemId, slotType));
+    rank = work->entries[work->firstVisibleEntry + cursor].rank;
+    sprintf(text, "%s", datGetItemName(itemId, rank));
     frFontDrawText(55.0f + (f32)(s32)position.x, 1.0f + (11.0f + (f32)(s32)position.y), depth,
                  inverseAlpha | 0xffffff00u, 10, 1, text, FRFONT_ALIGN_UP_30_PERCENT_HEIGHT, 0);
     switch (work->entries[work->firstVisibleEntry + cursor].equipmentClass) {

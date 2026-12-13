@@ -56,7 +56,7 @@ typedef struct DatSocialLinkBlock
     DatLinkPicks linkPicks;        // 0x224
     ComuSasoiCandidate event_248;  // 0x248. Second scene boot record
     s32 eventFlags[0x80];          // 0x280. Per calendar day event slot: [slot] is 1 once it is registered, [slot + 0x40] is 1 once its reward was handed out
-    u8 dayEventPriceIndex[0x40];        // 0x480. Per calendar day event: how many linked members are done
+    u8 dayEventPriceIndex[0x40];        // 0x480. Per calendar day event: the index (0..2) of the offered price that was ordered (written by datRegisterDayEvent); delivery hands out priceIndex + 2 entries
     s8 cancellationMonth[SOCIAL_LINK_COUNT];              // 0x4c0. Month the link was last met on the calendar
     s8 cancellationDay[SOCIAL_LINK_COUNT];                // 0x4de. Day of that meeting
     u8 unused04fc[3];                 // 0x4fc
@@ -69,7 +69,7 @@ typedef char DatSocialLinkBlock_event_1e4_at_0x1e4[(offsetof(DatSocialLinkBlock,
 typedef char DatSocialLinkBlock_linkPicks_at_0x224[(offsetof(DatSocialLinkBlock, linkPicks) == 0x224) ? 1 : -1];
 typedef char DatSocialLinkBlock_event_248_at_0x248[(offsetof(DatSocialLinkBlock, event_248) == 0x248) ? 1 : -1];
 typedef char DatSocialLinkBlock_eventFlags_at_0x280[(offsetof(DatSocialLinkBlock, eventFlags) == 0x280) ? 1 : -1];
-typedef char DatSocialLinkBlock_eventProgress_at_0x480[(offsetof(DatSocialLinkBlock, dayEventPriceIndex) == 0x480) ? 1 : -1];
+typedef char DatSocialLinkBlock_dayEventPriceIndex_at_0x480[(offsetof(DatSocialLinkBlock, dayEventPriceIndex) == 0x480) ? 1 : -1];
 typedef char DatSocialLinkBlock_meetMonth_at_0x4c0[(offsetof(DatSocialLinkBlock, cancellationMonth) == 0x4c0) ? 1 : -1];
 typedef char DatSocialLinkBlock_extraCounters_at_0x4ff[(offsetof(DatSocialLinkBlock, eventCounters) == 0x4ff) ? 1 : -1];
 
@@ -91,7 +91,7 @@ s32 datFindHeroPersonaForSocialLink(s16 socialLink, u32* personaId);
 u32 datIsSocialLinkIdValid(s16 socialLink);
 void datSetSocialLinkLevel(s16 socialLink, s8 level);
 s32 datFindDueDayEvent(s32* outSlot);
-void datRegisterDayEvent(s32 slot, s32 owner, s32 amount);
+void datRegisterDayEvent(s32 slot, s32 priceIndex, s32 amount);
 void datStartSocialLink(s16 socialLink);
 s32 datGetDaysSinceSocialLinkMet(s16 socialLink);
 s32 datIsSocialLinkReversedOrPending(s32 socialLink);

@@ -1791,7 +1791,7 @@ KwlnTask* K_FldDungeon_CreateTask(KwlnTask* parentTask, u32 floor, u32 entryId)
 }
 
 /* Starts the move to the next floor: stops the dungeon battle effects and the party's bad-status effects, replaces
- * the floor effect when the next floor's effectId differs, requests the next floor's script, flags a field reload
+ * the floor effect when the next floor's dungeonEplId differs, requests the next floor's script, flags a field reload
  * when the next floor uses another map, advances currFloor, asks the field root task to shut down and sets the
  * dungeon state to UNK_04. */
 // FUN_001bfcc0

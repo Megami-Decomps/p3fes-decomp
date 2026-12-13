@@ -157,7 +157,7 @@ typedef struct DatGlobal
     DatPairCounter pairCounters[0x20]; // 0083a734
     FclShopStockResult shopStockHistory[18]; // 0083a834. Nine current/previous pairs
     u32 charIdBits[11];             // 0083a8c4. One bit per character id (0..351): datSetCharIdBit sets it, datClearCharIdBit clears it
-    u32 knownAffinityBits[0x6a];      // 0083a8f0. One bit per persona (0x150) and slot (10): index persona * 10 + slot
+    u32 knownAffinityBits[0x6a];      // 0083a8f0. One bit per (character id 0..0x14f, element 0..9) pair: index charId * 10 + element (3360 of the 3392 bits are addressed)
 } DatGlobal;
 
 typedef char DatGlobal_shopStockHistory_at_0x4634[

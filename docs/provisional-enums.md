@@ -11,4 +11,4 @@ not comments, strings or expansions. Locations are file:line:byte-column.
 - Unsure: No active track or mode reader confirming what output mode 3 represents.
 - Would settle it: Find a positive entry and trace the output field to the renderer.
 - Uses (1):
-  - [`src/Graphics/Model/mdlEffect.c:1914:29`](../src/Graphics/Model/mdlEffect.c#L1914)
+  - [`src/Graphics/Model/mdlEffect.c:1917:29`](../src/Graphics/Model/mdlEffect.c#L1917)

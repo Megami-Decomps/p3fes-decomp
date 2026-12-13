@@ -26,7 +26,7 @@ These are **executable** tables, not offsets to write into a BED. Targets are he
 
 ## Primitive
 
-`gEffectRecordCallbacks` row VA = `0x69be20 + 0x34 × kind` (primitive `+4`). These are call shapes in [mdlEffect.c](../src/Graphics/Model/mdlEffect.c), not universal prototypes. `mdlEffectCommitTreeFrame` and `mdlEffectFlushTreeFrame` call slots 2 and 3 only with child mask 2 clear and the tested frame at or past the child's start. `mdlEffectCommitChild` and `mdlEffectFlushChild` omit those tests. Formation entry timing is separate.
+`gEffectRecordCallbacks` row VA = `0x69be20 + 0x34 × kind` (primitive `+4`). These are call shapes in [mdlEffect.c](../src/Graphics/Model/mdlEffect.c), not universal prototypes. `mdlEffectCommitTreeFrame` and `mdlEffectFlushTreeFrame` call slots 2 and 3 only with child mask 2 clear and the tested frame at or past the child's start. `mdlEffectAdvanceChild` and `mdlEffectUpdateChild` omit those tests. Formation entry timing is separate.
 
 | Slot | Shape seen at game call sites |
 |---|---|
@@ -121,7 +121,7 @@ For kind 31, `EffBattleAllocWork` uses `gEffKindBlockKinds` at `0x69ccf0 + 28 ×
 | 8 | 356b00 | 356c20 | 356ba0 | 356c70 | 0x30 | btlEplStepUnitPlacement |
 | 9 | 356fd0 | 357170 | 3570b0 | 3571c0 | 0x58 | btlEplStepCameraModel |
 | 10 | — | 357450 | — | 357470 | 0x6c | btlEplStepCameraFov |
-| 11 | — | 357540 | — | 357550 | 0x28 | btlEplStepDarkEffect |
+| 11 | — | 357540 | — | 357550 | 0x28 | btlEplAdvanceCameraSetup |
 | 12 | — | 357710 | — | 357730 | 0x30 | mdlEffectStartRumble |
 
 ## Draw buckets

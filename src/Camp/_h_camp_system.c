@@ -22,7 +22,7 @@
 /* Calendar month/day match: displayable ITEMTBL event or a separate datGetSocialLinkDate entry.
  * For field NPC eligibility see K_Data_FindActiveComuRecord, not this helper. */
 // FUN_0014F680
-u32 h_campHasCalendarEntry(s32 first, s32 second)
+u32 h_campHasCalendarEntry(s32 month, s32 day)
 {
     DatSocialLinkAvailability* entry;
     const DatSocialLinkDate* socialEntry;
@@ -36,7 +36,7 @@ u32 h_campHasCalendarEntry(s32 first, s32 second)
         if (entry->first == 0) {
             break;
         }
-        if ((first == entry->first) && (second == entry->second)) {
+        if ((month == entry->first) && (day == entry->second)) {
             if (entry->flag == 0) {
                 return 1;
             }
@@ -55,7 +55,7 @@ u32 h_campHasCalendarEntry(s32 first, s32 second)
         if (socialEntry->month == 0) {
             break;
         }
-        if ((socialEntry->month == first) && (socialEntry->day == second)) {
+        if ((socialEntry->month == month) && (socialEntry->day == day)) {
             return 1;
         }
     }
@@ -5587,11 +5587,11 @@ void h_campDrawFrStatusChangeListRecord(GsTransition* record, s32 recordIndex, C
                 icon = h_campGetEquipmentTypeIconIndex(campEquipmentEntry(work->detailData, work->detailData->firstVisibleEntry + row)->categoryMaskOrIndex);
                 {
                     const CampEquipmentEntry* entry = campEquipmentEntry(work->detailData, work->detailData->firstVisibleEntry + row);
-                    s32 slotType;
+                    s32 rank;
                     u16 itemId;
                     itemId = entry->itemId;
-                    slotType = entry->rank;
-                    sprintf(text, sCampHpNameFormat, datGetItemName(itemId, slotType));
+                    rank = entry->rank;
+                    sprintf(text, sCampHpNameFormat, datGetItemName(itemId, rank));
                 }
                 selected = work->detailData->selectedEntry;
                 if (selected == row) {

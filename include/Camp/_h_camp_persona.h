@@ -25,6 +25,6 @@ void h_campStatusDrawPersonaNameAndRing(CampVec2 position, f32 depth, DatPersona
 void h_campStatusDrawPersonaTransition(CampVec2 position, f32 depth, DatPersonaWork* persona,
                   s32 animationFrame);
 void* h_campStatusUpdatePcStatusPartsTask(KwlnTask* task);
-KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdvd* cdvd);
+KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* textureRequest, HCdvd* cdvd);
 
 #endif

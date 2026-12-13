@@ -193,7 +193,7 @@ gBtlAiConditionTable	59	0	test	0x697474	0x2c2be0	btlCond_ENWEAK_PAI	p4-twin	src/
 gBtlAiConditionTable	60	0	test	0x697480	0x2c2c40	btlCond_ENWEAK_ST_PAI	inferred	src/Battle/btlAICommand.c	s32 btlCond_ENWEAK_ST_PAI(BtlAction *action, u32 value)
 gBtlAiConditionTable	61	0	test	0x69748c	0x2c2ca0	btlCond_ENWEAK_DW_PAI	p4-twin	src/Battle/btlAICommand.c	s32 btlCond_ENWEAK_DW_PAI(BtlAction* action, u32 value)
 gBtlAiConditionTable	62	0	test	0x697498	0x2c2d00	btlCond_MYATTRSKIL	inferred	src/Battle/btlAICommand.c	u32 btlCond_MYATTRSKIL(BtlAction* action, u32 option)
-gBtlAiConditionTable	63	0	test	0x6974a4	0x2c30f0	btlCond_MYNOMAL	p4-twin	src/Battle/btlAICommand.c	u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId)
+gBtlAiConditionTable	63	0	test	0x6974a4	0x2c30f0	btlCond_MYNOMAL	p4-twin	src/Battle/btlAICommand.c	u32 btlCond_MYNOMAL(BtlAction* action, u32 element)
 gBtlAiConditionTable	64	0	test	0x6974b0	0x2c3150	btlCond_ENNOMAL	p4-twin	src/Battle/btlAICommand.c	s32 btlCond_ENNOMAL(BtlAction *action, u32 value)
 gBtlAiConditionTable	65	0	test	0x6974bc	0x2c31b0	btlCond_ENNOMAL_ST	inferred	src/Battle/btlAICommand.c	s32 btlCond_ENNOMAL_ST(BtlAction *action, u32 value)
 gBtlAiConditionTable	66	0	test	0x6974c8	0x2c3210	btlCond_ENNOMAL_DW	p4-twin	src/Battle/btlAICommand.c	s32 btlCond_ENNOMAL_DW(BtlAction* action, u32 value)
@@ -535,7 +535,7 @@ gEffectRecordCallbacks	21	3	update	0x69c270	0x3482f0	mdlEffectShakeUpdateNoop	in
 gEffectRecordCallbacks	21	4	destroy	0x69c274	0x348030	mdlEffectDestroyShakeRecord	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectDestroyShakeRecord(void *instance)
 gEffectRecordCallbacks	21	5	clone	0x69c278	0x348090	mdlEffectCloneShakeRecord	inferred	src/Graphics/Model/mdlEffect.c	MdlEffectCopyBlock *mdlEffectCloneShakeRecord(const MdlEffectCopyBlock *object)
 gEffectRecordCallbacks	21	6	slot6	0x69c27c	0x0	NULL	-	-	-
-gEffectRecordCallbacks	21	7	reset	0x69c280	0x348100	mdlEffectResetShakeFrameCounter	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectResetShakeFrameCounter(u32 *list)
+gEffectRecordCallbacks	21	7	reset	0x69c280	0x348100	mdlEffectResetShakeFrameCounter	inferred	src/Graphics/Model/mdlEffect.c	void mdlEffectResetShakeFrameCounter(u32 *frameCounter)
 gEffectRecordCallbacks	21	8	position	0x69c284	0x0	NULL	-	-	-
 gEffectRecordCallbacks	21	9	orientation	0x69c288	0x0	NULL	-	-	-
 gEffectRecordCallbacks	21	10	scale	0x69c28c	0x0	NULL	-	-	-

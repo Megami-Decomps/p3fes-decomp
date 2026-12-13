@@ -281,9 +281,11 @@ u32 btlAICommandScriptFindSelectedOrRandomEcActionId(void);
 u32 btlAICommandScriptFindHeadSelectedOrRandomEcActionId(void);
 u16 btlCondCollectSideUnits(BtlAction* action, u32 selector, u32 excluded, u8 sideFlags, u32 rejected, FormationPredicate predicate, BtlAction** out);
 
-// Fills `action->target` with the actions of `action->selection` (or one of them) that pass `predicate`:
-// `options` bit 0x20 re-collects the selection, 0x1/0x2/0x10 add down/affinity/skill filters, 0x4 keeps every match,
-// 0x8 returns 0 instead of falling back when none qualifies. Returns 1 once a target is set.
+// Fills `action->target` with the actions of `action->selection` (or one of them) that pass `predicate`. `options` bit 0x20 collects the
+// opposing side into the selection; without it the selection is the skill's, and a nonzero skill kind copies the whole selection and
+// returns 1 before any filter runs. Otherwise 0x1/0x2/0x10 add the down / known-weakness / attack-against-candidate requirements,
+// 0x4 keeps every match (else one random match), and 0x8 returns 0 instead of falling back to btlAICommandPickAi when none qualifies.
+// Returns 1 once a target is set.
 u32 btlAICommandSelectCandidates(BtlAction* action, u32 selector, u32 excludedFlags, u16 options, s32 rejectedResult, FormationPredicate predicate);
 u32 btlAICommandScriptFindAllyWithoutHojoActionId(void);
 u32 btlAICommandScriptFindOppWithoutHojoActionId(void);

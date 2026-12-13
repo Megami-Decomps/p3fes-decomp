@@ -1552,8 +1552,8 @@ u32 btlVoiceSelectRoundUpPrompt(BtlAction* action)
     return soundId;
 }
 
-/* Use the action passed as roundUpTarget, not the prompt's lead, to choose the all-out attack cue. Return -1 for
- * Koromaru or any unsupported speaker. */
+/* Choose the all-out attack cue from the party action passed in: btlActionUpdateStateRoundUp supplies the saved prompt lead
+ * (BtlAction::roundUpVoiceLead), not necessarily the executing action. Return -1 for Koromaru or any unsupported speaker. */
 // FUN_002DE2A0
 u32 btlVoiceSelectRoundUpGo(BtlAction* action)
 {
@@ -3900,6 +3900,8 @@ u32 btlVoiceSelectWait(BtlAction* action)
 }
 
 /* Removing this loses btlSoundReset (MATCH nd0 -> MISMATCH nd64) - measured W161. */
+/* Update of the voice load packet: on its first update it starts the AFS load task for the action voice bank (skipped when
+ * gBtlVoiceFirstAfsLoaded); BTLVOICE_PLAYBACK_ACTION_BANK_READY is set when that task completes, or at once on the no-task path. */
 // FUN_002E2920
 u32 btlVoiceUpdateLoadPacket(void* workData)
 {
@@ -3952,9 +3954,11 @@ BtlPacket* btlVoiceCreateLoadPacket(void)
     return packet;
 }
 
-/* Update of the voice request packet: waits for the voice playback to be free and the action to be active, calls the
- * selector gBtlVoiceSelectors[index](action, arg0, arg1) and starts the voice id it returns (-1 = none) on the
- * playback bank. */
+/* Update of the voice request packet (it does not retry): it ends at once when the action voice bank is not ready
+ * (BTLVOICE_PLAYBACK_ACTION_BANK_READY clear), or, in state 0, when the action is non-NULL but has no unit. Otherwise it calls
+ * the selector gBtlVoiceSelectors[index](action, arg0, arg1) once (an individual selector may itself decline, e.g. while busy)
+ * and ends if it returns -1; a returned voice id is started on the playback bank (channel 4) and the later updates poll that
+ * channel until it is no longer active. */
 // FUN_002E2A60
 u32 btlVoiceUpdateRequestPacket(void* workData)
 {

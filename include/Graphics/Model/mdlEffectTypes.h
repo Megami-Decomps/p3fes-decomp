@@ -105,7 +105,7 @@ typedef struct MdlEffectSpriteInstance {
     s32 duration; /* +0x90 */
     f32 animationSpeed; /* +0x94 */
     struct MdlEffectRoot **children; /* +0x98, one tree root per matrix index */
-    s32 childListAlloc;
+    s32 childListAlloc; /* +0x9c: the allocation pointer of the helper child list (EffHlpWork.listAlloc) read as an s32; non-zero when the helper owns tree roots, not a visibility flag */
     Model *model;
     u8 padA4[0x24];
     EffGeometryBlock *geometry;

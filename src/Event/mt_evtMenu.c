@@ -831,7 +831,7 @@ void evtMenuMotionChangeDrawRow(s32 column, s32 row, s32 page, EvtEventWork* wor
 
 /* Motion change editor of a model unit: pages of TYPE DIRECT / REF, GROUP, MOTNO (with the count of the loaded
  * animations of the group), LOOP REPEAT / END, HOKAN, OFFSET, SPEED and the same set for the second motion (MOT2USE,
- * MOT2NO, LOOP2, HOKAN2, SPEED2); Up/Down choose the row (menu->editedPage), L,R change it; Cross commits (when the
+ * MOT2NO, LOOP2, HOKAN2, SPEED2); Up/Down choose the row (menu->motionCursorRow), L,R change it; Cross commits (when the
  * chosen animation exists), Circle cancels.
  * Returns 0 (no input: the dispatcher goes on to the next stacked page), 1 (Cross: the commit handler runs) or -1
  * (Circle: the page is popped). */

@@ -356,8 +356,9 @@ KwlnTask* brRootCreateBattleResultTask(const struct BtlResult* params)
 /* Update task of the battle result screen: every flip update the resource loader, reward panel, hero panel, persona
  * and parameter panels and the card scene's request flags (requestFlags 1 card, 2 base archive, 4 level archive ->
  * completedFlags), then run the state machine BrRootWork.state.
- * Observed in the r2 visit run (fade-out flag 0x2000 at flip 2641): 0 wait for the battle's fade-out flag and show
- * the reward panel or start the card scene's fade, 1 wait for the panel/fade, 2-3 wait for archives, 6 reward panel
+ * Observed in the r2 visit run (BR_ROOT_FLAG_INTRO_PENDING, 0x2000, set by brRootRequestIntro at flip 2641): 0 wait for that request and
+ * the required card/archive load, then start the card scene's ground banners or slide the reward panel in; 1 wait for the banners or
+ * the slide to finish and clear the flag, 2-3 wait for archives, 6 reward panel
  * shown (Cross slides it out), 7 rewards, 9 Fuuka skills, 8 hero level-up, 12 Persona level-ups,
  * 13 finished (brRootDestroyBattleResult). */
 // FUN_001EF7F0
@@ -1366,7 +1367,7 @@ void brRootDistributeBattleExperience(KwlnTask* task)
     DatPersonaLearnEntry* skill;
     s32 learned;
     s32 n;
-    DatPersonaWork* sixthPersona;
+    DatPersonaWork* fuukaPersona;
     DatPersonaWork* levelUpPersona;
     s32 m;
     DatPersonaWork* persona;
@@ -1448,14 +1449,14 @@ void brRootDistributeBattleExperience(KwlnTask* task)
                                         work->encountId, work->expUnitCount));
     }
     if (datGetFlag(FLG_NAVI_FUUKA) != 0) {
-        sixthPersona = datPersonaGetByPcId(PC_FUUKA);
-        K_ASSERT(sixthPersona != NULL, 0x6c9);
-        datPersonaAddExp(sixthPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
+        fuukaPersona = datPersonaGetByPcId(PC_FUUKA);
+        K_ASSERT(fuukaPersona != NULL, 0x6c9);
+        datPersonaAddExp(fuukaPersona, brDataAdjustExperience(datGetLevel(PC_FUUKA), work->rewardEnemyLevel, work->expAmount,
                                                 work->encountId, work->expUnitCount));
-        if (datPersonaCanLevelUp(sixthPersona) != 0) {
-            datPersonaRollLevelUps(sixthPersona, &work->fuukaLevelUps);
-            entries = gDatPersonaPartyLearnTable[sixthPersona->id - 0xc0].skills;
-            brDataFindLearnRange(entries, 0x20, sixthPersona->level, work->fuukaLevelUps.levelsGained, &firstSkill, &skillTotal);
+        if (datPersonaCanLevelUp(fuukaPersona) != 0) {
+            datPersonaRollLevelUps(fuukaPersona, &work->fuukaLevelUps);
+            entries = gDatPersonaPartyLearnTable[fuukaPersona->id - 0xc0].skills;
+            brDataFindLearnRange(entries, 0x20, fuukaPersona->level, work->fuukaLevelUps.levelsGained, &firstSkill, &skillTotal);
             work->fuukaSkillCount = 0;
             skill = &entries[firstSkill];
             for (n = 0; n < skillTotal; n++, skill++) {
@@ -1466,7 +1467,7 @@ void brRootDistributeBattleExperience(KwlnTask* task)
                     break;
                 }
             }
-            datPersonaApplyLevelUps(sixthPersona, &work->fuukaLevelUps);
+            datPersonaApplyLevelUps(fuukaPersona, &work->fuukaLevelUps);
             if (work->fuukaSkillCount != 0) {
                 work->flags |= BR_ROOT_FLAG_FUUKA_SKILLS;
             }
@@ -2411,7 +2412,8 @@ void brRootDestroyTaskHierarchy(KwlnTask *task)
 
 /* Set up the camera poses of Shuffle Time.
  * Near clip 1.0, gcResRequestMiscCardTexture, sets the 'from' pose (0, 100, 0) and the 'to' pose (0, 100, 200) of
- * BrCardWork.cameraFrom / cameraTo and starts the sflCamera state, groundReady = 1. */
+ * BrCardWork.cameraFrom / cameraTo, starts the sflCamera state and sets the shuffleCameraInitialized latch (an initialization latch, not
+ * a sign that the ground data is available). */
 // FUN_001f30f0
 void brRootInitShuffleCamera(KwlnTask* task)
 {

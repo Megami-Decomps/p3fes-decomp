@@ -30,7 +30,7 @@ void mdlEffectSetEulerRotation(struct MdlEffectRoot *effect, f32 angleX, f32 ang
 void mdlEffectSetMatrixPose(struct MdlEffectRoot *effect, const RwMatrix* matrix);
 void mdlEffectSetPackedColor(void *object, const RwRGBA *packedColor);
 void mdlEffectGetPackedColor(void *object, RwRGBA *color);
-void mdlEffectStartShakeSequence(s32 duration, s16 sequenceId);
+void mdlEffectStartShakeSequence(s32 duration, s16 amplitude);
 void mdlEffectStopShakeSequence(void);
 void mdlEffectCommitAndAdvance(void* effect);
 void mdlEffectSetChildPositionVec(struct MdlEffectRoot *object, const f32 *position);

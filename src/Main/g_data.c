@@ -5119,7 +5119,7 @@ DatLinkPicks* datGetLinkPicks(void)
 }
 
 // FUN_00172E50
-void datRegisterDayEvent(s32 slot, s32 owner, s32 amount)
+void datRegisterDayEvent(s32 slot, s32 priceIndex, s32 amount)
 {
     s32 remaining = (s32)gGlobalWork.heroMoney - amount;
 
@@ -5132,7 +5132,7 @@ void datRegisterDayEvent(s32 slot, s32 owner, s32 amount)
     {
         SOCIAL_LINK_BLOCK->eventFlags[slot] = 1;
         SOCIAL_LINK_BLOCK->eventFlags[slot + 0x40] = 0;
-        SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot] = owner;
+        SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot] = priceIndex;
         if (remaining > 9999999)
         {
             remaining = 9999999;
@@ -5168,7 +5168,7 @@ s32 datFindDueDayEvent(s32* outSlot)
 /* Retail forms the entry id and count addresses with base-first addu at 0x001730f4 and 0x001730fc.
  * As traced in matching-levers E.5, taking each element's address as a value gives this order;
  * direct member subscripts add the scaled index first at both sites. */
-/* Hands out the rewards of a registered day event slot: marks it claimed and gives entryIds[0 .. progress + 1] of its
+/* Hands out the rewards of a registered day event slot: marks it claimed and gives entryIds[0 .. priceIndex + 1] of its
  * ComuDayEvent record.
  * Consumables go to the shared stock (pc id -1), equipment into free gEquipmentStock slots. */
 // FUN_00173040
@@ -5181,7 +5181,7 @@ void datClaimDayEventRewards(s32 slot)
     s32 amount;
     s32 itemSlot;
     s32 found;
-    s32 itemCount;
+    s32 priceIndex;
     u16 count;
     s32 normalizedCount;
     DatEquipment itemData;
@@ -5192,8 +5192,8 @@ void datClaimDayEventRewards(s32 slot)
     state += slot;
     K_ASSERT(*state != 1, 0xDBF);
     *state = 1;
-    itemCount = SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot];
-    for (itemIndex = 0; itemIndex < itemCount + 2; itemIndex++)
+    priceIndex = SOCIAL_LINK_BLOCK->dayEventPriceIndex[slot];
+    for (itemIndex = 0; itemIndex < priceIndex + 2; itemIndex++)
     {
         const s16* entryIdSlot = &record->entryIds[itemIndex];
         const u8* entryCountSlot = &record->entryValues[itemIndex];

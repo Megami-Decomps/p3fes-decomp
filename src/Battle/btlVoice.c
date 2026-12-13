@@ -234,7 +234,7 @@ extern void btlTargetRemoveUnitObstacle(BtlUnit* unit);
 extern void btlTargetKillOrEndureUnit(BtlAction* action, u32 mode);
 u32 btlBossCameraTryOwnFramesErebus(BtlCamera *camera);
 u32 btlBossCameraTryReciteFramesErebus(BtlCamera *camera);
-/* old-style split: datCalc.h declares u8 datCalcInFusionSpellIdRange; the retail callers in this unit use the full result register (no andi), which the u8 prototype adds (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
+/* old-style split: datCalc.h declares s32 datCalcInFusionSpellIdRange(u16); the retail callers in this unit use the full result register (no andi), which a u8 return type would add (btlBossCameraInitStateSkillReciteP nd 0 -> 48) */
 extern void FUN_004c6be0(float* out, const RwV3d* basis, void* source);
 u32 btlVoiceUpdatePlayChannel4Packet(void* workData);
 u32 btlVoiceCreatePlayPacket(u16 voiceId);
@@ -304,6 +304,8 @@ typedef struct
   u16 animId;
 } BtlVoiceCameraWork;
 
+/* Apply a scripted boss camera key: look-at poses for its start and end points, run as a camera curve of key->duration / 30 seconds.
+ * Camera only; no audio operation. */
 static inline void btlBossCameraApplyKey(BtlBossCameraKey *key,
                                            BtlCameraKeyFrame *start, BtlCameraKeyFrame *end)
 {
@@ -388,7 +390,7 @@ void btlVoiceStopAnalyzeVoice(void)
   return;
 }
 
-/* Load the id-voice AFS archive v451001 (idBank 4) or v452001 (idBank 5) with H_Snd_CreateAfsLoadTask
+/* Load the id-voice AFS archive v451001 (navigatorBank 4) or v452001 (navigatorBank 5) with H_Snd_CreateAfsLoadTask
  * (0x10a770) and poll the task unless the boot preload set gBtlVoiceAfsLoaded. Nothing plays here.
  * btlVoiceLoadAfs preloads v450001/v451001/v452001 into AFS partitions 3/4/5 at boot; SCENESET registers
  * the packets that check the preload. */
@@ -786,7 +788,7 @@ u32 btlVoiceUpdatePerEfect1Packet(void* workData)
 }
 
 // FUN_002e38a0
-BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId)
+BtlPacket* btlVoiceCreatePerEfect1Packet(u16 charId)
 {
   BtlPacket* packet;
   BtlVoicePacketC03Work* work;
@@ -796,7 +798,7 @@ BtlPacket* btlVoiceCreatePerEfect1Packet(u16 voiceId)
   packet->initFunc = btlVoiceInitPerEfect1Packet;
   packet->updateFunc = btlVoiceUpdatePerEfect1Packet;
   work = (BtlVoicePacketC03Work*)packet->workData;
-  work->charId = voiceId;
+  work->charId = charId;
   return packet;
 }
 
@@ -971,15 +973,15 @@ void btlVoiceInitMixRaidPacket(void* workData)
 {
     BtlVoicePacketC09Work* work = workData;
     KwlnTask* playbackTask;
-    s32 voiceId;
+    s32 skillId;
     const DatCalcRecipeRow* entries;
     u32 personaIds[2];
 
     entries = gDatFusionSpellRecipes;
-    voiceId = work->fusionSkillId;
-    personaIds[0] = entries[voiceId - 0x110].first;
-    personaIds[1] = entries[voiceId - 0x110].second;
-    playbackTask = h_permixefcCreatePerEfcMixraidDrawTask(gBtl->btlTask, voiceId, personaIds);
+    skillId = work->fusionSkillId;
+    personaIds[0] = entries[skillId - 0x110].first;
+    personaIds[1] = entries[skillId - 0x110].second;
+    playbackTask = h_permixefcCreatePerEfcMixraidDrawTask(gBtl->btlTask, skillId, personaIds);
     gBtl->battleEffectDrawTask = playbackTask;
 }
 
@@ -993,7 +995,7 @@ u32 btlVoiceUpdateMixRaidPacket(void* workData)
   return status == 1;
 }
 // FUN_002e3de0
-BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId,u16 param)
+BtlPacket* btlVoiceCreateMixRaidPacket(u16 sourceCharId,u16 fusionSkillId)
 {
   BtlPacket* packet;
   BtlVoicePacketC09Work* work;
@@ -1003,8 +1005,8 @@ BtlPacket* btlVoiceCreateMixRaidPacket(u16 voiceId,u16 param)
   packet->initFunc = btlVoiceInitMixRaidPacket;
   packet->updateFunc = btlVoiceUpdateMixRaidPacket;
   work = (BtlVoicePacketC09Work*)packet->workData;
-  work->sourceCharId = voiceId;
-  work->fusionSkillId = param;
+  work->sourceCharId = sourceCharId;
+  work->fusionSkillId = fusionSkillId;
   return packet;
 }
 
@@ -1076,7 +1078,7 @@ u32 btlVoiceUpdateEscEfectPacket(void* workData)
 
 /* Removing this loses btlBossEnemyDead1B0 (MATCH nd0 -> MISMATCH nd12) - measured W161. */
 // FUN_002e3fe0
-BtlPacket* btlVoiceCreateEscEfectPacket(u16 voiceId)
+BtlPacket* btlVoiceCreateEscEfectPacket(u16 charId)
 {
   BtlPacket* packet;
   BtlVoicePacketC0BWork* work;
@@ -1086,7 +1088,7 @@ BtlPacket* btlVoiceCreateEscEfectPacket(u16 voiceId)
   packet->initFunc = btlVoiceInitEscEfectPacket;
   packet->updateFunc = btlVoiceUpdateEscEfectPacket;
   work = (BtlVoicePacketC0BWork*)packet->workData;
-  work->charId = voiceId;
+  work->charId = charId;
   return packet;
 }
 // FUN_002e4040
@@ -1199,6 +1201,9 @@ u32 btlVoiceStartBattleStartEvent(BtlAction* action)
 }
 
 
+/* Poll for the BTLSTART boss event: whether the shared AI_EVENT script task is still running (btlBossIsEventTaskRunning also clears a stale
+ * task pointer once the task is gone). The phase is only the caller's context (btlMain, at battle start); the poll is not specific to the
+ * event kind. */
 // FUN_002e42c0
 u32 btlVoicePollBossEventAtBattleStart(void)
 {
@@ -1214,6 +1219,8 @@ s32 btlVoiceStartActionStartEvent(BtlAction* action)
 }
 
 /* Removing this loses btlBossEnemyDead1B4 (MATCH nd0 -> MISMATCH nd12) - measured W296. */
+/* Poll for the ACTSTART boss event: the same shared AI_EVENT task check as btlVoicePollBossEventAtBattleStart, called by btlAction at the
+ * start of an action; the phase is caller context, not a type check. */
 // FUN_002e4310
 u32 btlVoicePollBossEventAtActionStart(void)
 {
@@ -1608,7 +1615,11 @@ typedef struct BtlVoiceQuatBlend
 
 extern void FUN_004be310(f32* first, f32* second, f32* cache);
 
-/* The party-actor close-up of the battle camera: a slerped orbit around the actor (distance from its radius, a random side swing and tilt), or the scripted boss key when the camera cannot close in.
+/* The skill recitation camera for an enemy (non-PC) actor (btlAction selects the P variant for a party actor and this E variant otherwise).
+ * Erebus first tries its scripted frames (btlBossCameraTryReciteFramesErebus). For an actor whose enemy-table flag is set and which may be
+ * framed close (btlCameraGetCloseView) it builds a two-key slerped orbit around the actor (distance from its radius, a random side swing
+ * and tilt; Takaya outside his first attack animation gets the wider fixed-yaw close-up). Every other actor takes the scripted boss key
+ * (cameraKeysA, or the current pose when the close view is not allowed), so the fallback is not a pure distance rule.
  * measured: `yaw` is a conditional expression (an if/else leaves `b .+25` straight to the outer join, retail jumps to a join block first); the charId test is a switch whose `0x10b/0x110` case falls into `default` (one shared `closeUp = 0` block; an if/else or an `||` condition emits two). */
 // FUN_002e5060
 void btlBossCameraInitStateSkillReciteE(BtlCamera* camera)
@@ -2367,8 +2378,11 @@ void btlBossCameraBuildAttackFrames(BtlCamera *camera, f32 duration)
     }
 }
 
-/* Boss camera ATTACK_SHORT init: builds the boss attack frames (btlBossCameraBuildAttackFrames) for a boss target, otherwise defers to
- * btlCameraInitStateAttackShort. */
+/* Boss camera ATTACK_SHORT init, by the actor's genus and the target genus mask. A party actor with no PC target builds the boss attack
+ * frames (btlBossCameraBuildAttackFrames) unless a target result has a stumble (then it builds nothing and does not fall back); with a PC
+ * target it uses the regular btlCameraInitStateAttackShort camera. A non-party actor with no EC target builds the boss frames when its
+ * enemy-table flag is set, else uses the regular camera; with an EC target it does nothing. gBtl->useRegularAttackShortCamera records
+ * the regular-camera case. */
 // FUN_002e70b0
 void btlBossCameraInitStateAttackShort(BtlCamera* camera)
 
@@ -2861,9 +2875,12 @@ void btlBossCameraBuildSkillExecEcFrames(BtlCamera *camera)
 }
 #pragma pop
 
-/* Boss camera SKILL_EXEC_EC init: selects a boss-specific camera (voice camera with fixed poses for Akihiko, Junpei,
- * Ken, Koromaru, Metis, Mitsuru ... boss characters, random choice) or the generic frames, and sets up the action
- * geometry. */
+/* Boss camera SKILL_EXEC_EC init, in two parts. First the Persona setup: when the action has a Persona and the actor is Metis, 0x0ea,
+ * Akihiko, Ken, Junpei, Koromaru, Yukari or Mitsuru, its Persona draw flag is set to 0 and the Persona model is tracked (animId 1) so
+ * btlBossCameraUpdateStateSkillExecEc restores the flag when its animation finishes; any other actor gets the flag set to 1. Then the shot
+ * is chosen by the camera mode, the target genus mask, the actor and whether it moves: the own/PC frames, the boss attack frames
+ * (btlBossCameraBuildAttackFrames) or skill-exec frames, or a scripted boss key (cameraKeysA / cameraKeysB drawn at random, cameraKeyFixed
+ * for a party actor) followed by the action geometry setup. It is not a voice operation. */
 // FUN_002e82b0
 void btlBossCameraInitStateSkillExecEc(BtlCamera* camera)
 {
@@ -2982,8 +2999,10 @@ void btlBossCameraUpdateStateSkillExecEc(BtlCamera* camera)
     }
 }
 
-/* Boss camera COMMAND init: builds the command view key frames (look-at poses, crossfade) and chooses between two
- * poses with btlBossGetVoicePoseVariant (partner unit) and the actor's status. */
+/* Boss camera COMMAND init: the camera pose of the command menu. The pose row comes from btlBossGetVoicePoseVariant (partner unit); the
+ * table is commandPosesEnemyDown when any in-battle EC unit is DOWN and commandPosesNoEnemyDown otherwise (a scan of the whole EC list,
+ * not of the actor alone). From a camera state other than TARGET / ORDER / ENCOUNT the pose is entered with a crossfade; otherwise the
+ * curve runs from the current pose in 1.25 s. */
 // FUN_002e8820
 void btlBossCameraInitStateCommand(BtlCamera *camera)
 {
@@ -5176,14 +5195,14 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
     u16 charId;
     u16 skillId;
     u32 resultCount;
-    u32 hasLeader;
+    u32 strengthAlive;
     u32 i;
     u32 j;
 
     actionUID = action->uid;
     switch (gBtl->boss1A6AttackState) {
     case 0:
-        hasLeader = btlBoss1A6IsStrengthAliveInline();
+        strengthAlive = btlBoss1A6IsStrengthAliveInline();
         skillId = gBtl->boss1A6WheelSkillId;
         /* Any other skill id leaves charId unassigned: retail takes the default branch to 0x2ED4A0 without writing $s2. */
         switch (skillId) {
@@ -5230,7 +5249,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
         packet = btlEffectCreateSkillNameMessagePacket(action->unit, skillId);
         packet->actionUID = actionUID;
         btlPacketRegister(packet, BTLPACKET_TYPE_2D);
-        if (hasLeader != 0) {
+        if (strengthAlive != 0) {
             packet = btlPacketCreateCallbackPacket(btlBoss1A6UpdateAddToTargetsPacket, action->unit);
             packet->actionUID = actionUID;
             btlPacketRegister(packet, BTLPACKET_TYPE_1);
@@ -5404,7 +5423,7 @@ u32 btlBossVoiceScene1A6AttackUpdate(BtlAction* action)
         callbackPacket->postUpdateDelay = 0x1e;
         callbackPacket->actionUID = actionUID;
         btlPacketRegister(callbackPacket, BTLPACKET_TYPE_1);
-        if (hasLeader != 0) {
+        if (strengthAlive != 0) {
             packet = btlPacketCreateCallbackPacket(btlBoss1A6UpdateRemoveFromTargetsPacket, action->unit);
             packet->waitType = 4;
             packet->parentUID = callbackPacket->uid;
@@ -7474,8 +7493,10 @@ u32 btlBossVoiceScene1ACBUpdate(BtlAction* action)
   return status != 0;
 }
 
-/* Init of the boss voice scene of Nyx Avatar: queue the scene packets (voice ADX, formation record, camera) for the
- * acting boss. */
+/* Init of the boss voice scene of Nyx Avatar's form change: queue the scene packets for the acting boss (the NYX_TAROT_CHANGE action
+ * procedure, the camera, the self formation effect and animation 0x17, the formation reset, the skill-name message, the colour / tint /
+ * other-units fade packets, the skill's formation effect and its skill SE and cues). No voice ADX is queued directly; any audio comes
+ * from the scripts and effects. */
 // FUN_002f2b90
 void btlBossVoiceScene1ACFormInit(BtlAction* action)
 {
@@ -8699,8 +8720,10 @@ void btlBossPlaceUnits1B1To1B3(void)
   }
 }
 
-/* Init of the boss voice scene of the SEES party members (Akihiko, Ken, Junpei, Koromaru, Yukari, Mitsuru): queue the
- * scene packets (voice ADX, formation record, camera) for the acting boss. */
+/* Init of the boss voice scene of the SEES party members (Akihiko, Ken, Junpei, Koromaru, Yukari, Mitsuru): queue the dead animation, the
+ * formation reset, the position / rotation / colour reset (transform) packet, the camera state and the self formation effect for the
+ * acting boss; the update then waits for that action's packets before resolving the defeat. No voice ADX is queued directly; any audio
+ * comes from the scripts and effects. */
 // FUN_002f5660
 void btlBossVoiceScene1B1To1B3Init(BtlAction* action)
 {
@@ -8913,8 +8936,10 @@ void btlBossOnHitResult1B4(BtlAction* action,BtlAction* action2,BtlTargetResult*
 #pragma opt_loop_invariants on
 
 
-/* Fades the voice overlay of the first 0xf2 unit while the 0xf1 unit is active: the colour alpha
- * follows the fade timer, and the unit is switched to its active or idle state accordingly. */
+/* Per-frame update of Erebus (0xf1) while its model updates: for the first 0xf2 unit it counts down gBtl->erebusFadeDelay, then fades that
+ * unit's model alpha in (when bossSlots[3] is set) or out over erebusFadeDuration frames (erebusFadeElapsed is the progress). The 0xf2
+ * model is shown with that colour while the fade is active and Erebus's own model is requested shown with a nonzero draw alpha, and
+ * hidden otherwise. */
 // FUN_002f5d80
 void btlBossUpdateUnit1B4(BtlUnit* unit)
 {

@@ -62,20 +62,20 @@ typedef struct HSfdDecodeSlot
     HCdvd* request;
     s16 fileIndex;
     s16 index;
-    s32 hdBdHandle;       // 0x0C
+    s32 hdBdHandle;       // 0x0C: opaque handle of the registered HD + BD images (feeds the synth-bank load)
     s32 synthBankHandle;      // 0x10
     s32 sqHandle;      // 0x14
     s32 status;            // 0x18
     void* hdAddress;       // 0x1C
-    u32 hdSize;         // 0x20
+    u32 hdSize;         // 0x20: size of the HD image
     void* bdAddress;       // 0x24
-    u32 bdSize;  // 0x28
+    u32 bdSize;  // 0x28: original size of the BD file
     void* sqAddress;       // 0x2C
-    u32 sqSize;        // 0x30
+    u32 sqSize;        // 0x30: size of the SQ image
     void* hdSource;        // 0x34
     void* bdSource;        // 0x38
     void* sqSource;        // 0x3C
-    void* synthSqLinkHandle;      // 0x40
+    void* synthSqLinkHandle;      // 0x40: opaque handle joining the synth bank with the SQ image
 } HSfdDecodeSlot;
 typedef struct HSfdQueueEntry
 {

@@ -97,7 +97,7 @@ typedef struct CampCommuRootWork
     u8 pad_160[4];
     struct HSfdAsyncEntry* detailTextureRequests[2]; // 0x164
     void* detailTextures[2];               // 0x16c
-    KwlnTask* fileSetupTask;              // 0x174: the portrait loader child (h_campComuUpdateFileSetupTask / h_campComuDestroyFileSetupTask)
+    KwlnTask* fileSetupTask;              // 0x174: the file-setup child that loads camp_comu.pak and builds its 11 sprite packs (h_campComuUpdateFileSetupTask / h_campComuDestroyFileSetupTask); it loads neither portraits nor cards
     u8 pad_178[0x28];
 } CampCommuRootWork;
 typedef char CampCommuRootWorkSize[(sizeof(CampCommuRootWork) == 0x1a0) ? 1 : -1];
@@ -263,7 +263,7 @@ void h_campPersonaDestroyDispCtlFreeTask(KwlnTask* task)
 }
 
 // FUN_00133D30
-KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdvd* cdvd)
+KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* textureRequest, HCdvd* cdvd)
 {
     KwlnTask* task;
     CampTextureParserWork* work;
@@ -280,7 +280,7 @@ KwlnTask* h_campPersonaCreateDispCtlFreeTask(struct HSfdAsyncEntry* stream, HCdv
     if (cdvd != NULL) {
         printf("*** REQ KEY RELEASE = %s \n", cdvd->request.path);
     }
-    work->textureRequest = stream;
+    work->textureRequest = textureRequest;
     work->cdvd = cdvd;
     return task;
 }

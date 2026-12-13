@@ -3,8 +3,9 @@
 
 #include "type.h"
 
-/* Voice cue allocated (0x20 bytes, zeroed) by mdlCueOwnerRequestFile; `channel` holds the cache slot picked by
- * mdlCueSelectBankSlot or the stream handle. */
+/* Voice cue allocated (0x20 bytes, zeroed) by mdlCueOwnerRequestFile; fileDataOrBankSlot is the discriminated
+ * result of the request: a pointer to the copied file data (mode 1) or the bank cache slot picked by
+ * mdlCueSelectBankSlot (mode 2). */
 typedef struct MdlCue {
     s32 fileDataOrBankSlot; /* mode 1: copy of the loaded file; mode 2: the cache slot, whose low half is the sound slot */
     s32 references; /* +0x04 */
@@ -16,11 +17,11 @@ typedef struct MdlCue {
     u8 pad14[0xC];
 } MdlCue;
 
-/* Independent delays for memory stream and SPU requests. The ramp fields supply H_Snd_PlaySeCue(bank, cue
- * slot, set, sequence); rampActive records the bank to stop. */
+/* Independent delays for memory stream and SPU requests. The se* fields supply H_Snd_PlaySeCue(bank, cue
+ * slot, set, sequence); lastSeBankSlot records the bank of the last request that was fired (the cue to stop). */
 typedef struct MdlCueOwner {
     MdlCue *cue; /* +0x00 */
-    s16 lastCueAnimId; /* +0x04. Slot of the last cue request */
+    s16 lastCueAnimId; /* +0x04. Animation id of the last cue request queued (not proof that audio played) */
     u16 flags; /* +0x06 */
     s16 streamChannel; /* +0x08 */
     s16 startId; /* +0x0A */

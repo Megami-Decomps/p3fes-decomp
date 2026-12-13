@@ -320,7 +320,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 f32 expMultiplier;
                 f32 value;
                 u32 amount;
-                u16 personaId;
+                u16 dropItemId;
                 int found;
                 action->activeFlags |= BTLACTION_ACTIVE_REWARDED;
                 rawValue = datCalcGetEnemyExperience(unit->datUnit);
@@ -329,21 +329,21 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                 amount = (u32)(value * expMultiplier);
                 gBtl->result.baseExperience += amount;
 
-                personaId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);
+                dropItemId = datCalcRollEnemySpoils(unit->datUnit, &outFlag);
                 if ((outFlag != 1) && (action->target.dropOverrideItemId != 0))
                 {
                     u8 roll = datCalcRand(DATCALC_RAND_PERCENT);
 
                     if (roll < action->target.dropOverrideChance)
-                        personaId = action->target.dropOverrideItemId;
+                        dropItemId = action->target.dropOverrideItemId;
                 }
-                if (personaId != 0)
+                if (dropItemId != 0)
                 {
                     u16 i;
                     found = 0;
                     for (i = 0; i < 3; i++)
                     {
-                        if (gBtl->result.rewards[i].dropItemId != personaId)
+                        if (gBtl->result.rewards[i].dropItemId != dropItemId)
                             continue;
                         gBtl->result.rewards[i].count++;
                         found = 1;
@@ -355,7 +355,7 @@ void btlTargetAddEnemyRewards(BtlAction *action)
                         {
                             if (gBtl->result.rewards[i].dropItemId == 0)
                             {
-                                gBtl->result.rewards[i].dropItemId = personaId;
+                                gBtl->result.rewards[i].dropItemId = dropItemId;
                                 gBtl->result.rewards[i].count = 1;
                                 gBtl->result.rewardCount = i + 1;
                                 break;
@@ -416,7 +416,7 @@ void btlTargetPacketAddPending(void* arg)
 }
 
 /* After HAS_UNIT, Battle mask 0x10 gates HP/SP and the damage flash for a PC that lost either.
- * Mask 0x20 gates bad-status turns, set and clear. A nonzero result.baseValue applies buffs
+ * Mask 0x20 gates bad-status turns, set and clear. A nonzero result.buffMask applies buffs
  * outside both gates. */
 // FUN_002D79A0
 u32 btlTargetUpdateResultPacket(void *packetWork)
@@ -539,8 +539,8 @@ void btlTargetOneMoreCountPacketAddUnitRef(void* arg)
     BtlTargetStatePacketWork* work = (BtlTargetStatePacketWork*)arg;
     work->action->unit->packetCount++;
 }
-/* Update of the target state packet: flags & 2 clears the action's oneMoreCount, flags & 1 increments it, otherwise
- * it steps down by one to 0; ends. */
+/* Update of the one-more-count packet: flag 2 clears the action's oneMoreCount, otherwise flag 1 increments it (2 wins when both are
+ * set); with neither flag any positive count is cleared to 0 (it never steps down by one). Completes in one update. */
 // FUN_002d7f10
 u32 btlTargetUpdateOneMoreCountPacket(void* arg)
 {
@@ -665,11 +665,11 @@ u32 btlTargetUpdateCommandCostPacket(void* workData)
     {
     case BTL_COMMAND_SKILL:
     {
-        u16 personaId = action->target.specificId;
-        u32 amount = datCalcGetSkillCost(unit->datUnit, personaId);
+        u16 skillId = action->target.specificId;
+        u32 amount = datCalcGetSkillCost(unit->datUnit, skillId);
         if (amount != 0)
         {
-            u8 effect = gBtlSkillTable[personaId].costType;
+            u8 effect = gBtlSkillTable[skillId].costType;
             switch (effect)
             {
             case 1:
@@ -2573,8 +2573,8 @@ s32 btlEfficacyGetResultIndexOnCharm(BtlAction* action)
     return -1;
 }
 
-/* Selector for event 31 (0x1f): sets gBtl->soundBank (2..10) for the nine command ids 0x1cf-0x1d7 and returns the
- * command id itself as the record index. */
+/* Selector for event 31 (0x1f): sets gBtl->supportMessageSlotIndex (the support message window slot, 2..10; 6 is also the reset
+ * default) for the nine command ids 0x1cf-0x1d7 and returns the command id itself as the record index. */
 // FUN_002da930
 u32 btlEfficacyGetResultIndexForNyxSceneCue(u32 first, u32 command, u32 third, u32 fourth)
 {
@@ -2814,7 +2814,7 @@ void btlActionUpdateTurnTimers(u32 advance)
                 if (currentUnit == NULL ||
                     datCalcIsDead(currentUnit->datUnit, 0) != 0)
                 {
-                    /* Keep the preloaded enemy type if another live unit can use it. */
+                    /* The Analyze target is gone or dead: keep analysing the same enemy type (analyzeTargetCharId) if another live unit of it exists. */
                     replacementUnit = gBtl->unitLists[UNIT_GENUS_EC].head;
                     while (replacementUnit != NULL)
                     {

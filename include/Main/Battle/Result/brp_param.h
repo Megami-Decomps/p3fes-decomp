@@ -116,7 +116,7 @@ void brpParamAddSkillText(u32 id);
 void brpParamReleaseLabel(void);
 void brpParamSetLabel(u32 id);
 void brpParamSetNextSkillLevel(u32 level);
-void brpParamSetFurtherUpcomingSkillCount(u32 index);
+void brpParamSetFurtherUpcomingSkillCount(u32 count);
 void brpParamSetStatNumber(s32 index, u32 value);
 void brpParamSetStatValue(s32 index, u32 value);
 void brpParamSetStatGain(s32 index, u32 value);

@@ -79,7 +79,7 @@ In `H_Snd_Update`, poll 3 clears active; 4 stops then attempts restart. Stopping
 
 ## Skill sound effects
 
-A **bank** holds sound data. A **cue slot** tracks a playback request. `sdkSndStartStream` forwards `(bank, cue slot, set, sequence)`; its last argument is not pan. The event editor's SPU_SE path maps type 0 (BSE) to bank 1 and type 1 (COMSE) to bank 0. `H_SndCom_PlayCue` consumes four `s16` arguments.
+A **bank** holds sound data. A **cue slot** tracks a playback request. `H_Snd_PlaySeCue` forwards `(bank, cue slot, set, sequence)`; its last argument is not pan. The event editor's SPU_SE path maps type 0 (BSE) to bank 1 and type 1 (COMSE) to bank 0. `H_SndCom_PlayCue` consumes four `s16` arguments.
 
 `kwlnRootCreateTask` uses the HD/BD/SQ path triples at VA `0x5d53a0` (stride 12). File index 1 `sound/spu/comse.*` loads into bank 0 and index 2 `sound/spu/bse.*` into bank 1. Boot waits only for slot 0. Index 0 `sound/BSE.*` is not requested here. BSE's three loose files start at DATA `0x2f34a000`, `0x2f29f000`, `0x2f40d000`, not in `BSE.SE`.
 

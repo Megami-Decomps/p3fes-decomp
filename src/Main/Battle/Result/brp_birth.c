@@ -55,7 +55,7 @@ extern void brpResShutdown(void);
 
 
 /* Start the persona birth scene when its archive is loaded: camera near 100 / far 1000, rotated 180 degrees about the
- * camera axis, mode 0 builds the layout panel with the date and mode 1 the frame panel of a suit card, panel at (0,
+ * camera axis, mode 0 builds the layout panel for the Persona (BrpBirthWork.personaId) and mode 1 the frame panel of a suit card, panel at (0,
  * 100, 0) scaled 10, fade in, ground, the effect object from the birth archive in white, flags |= 1, state 1. */
 // FUN_0024A870
 void brpBirthStartScene(void)
@@ -138,19 +138,21 @@ void brpBirthBeginExit(void)
     work->state = 8;
 }
 
+/* Start the Persona shift (evolution) scene for `personaId`: stores it in the work, creates the model task showing that Persona, requests
+ * the birth archive and the Persona card texture, and begins loading (mode 0). */
 // FUN_0024AB10
-void brpBirthStartPersonaShift(s32 date)
+void brpBirthStartPersonaShift(s32 personaId)
 {
     BrpBirthWork* work;
 
     K_ASSERT(gBrpBirthWork != NULL, 0x7f);
     work = gBrpBirthWork;
-    work->personaId = (u16)date;
+    work->personaId = (u16)personaId;
     work->modelTask = psModelCreateTask(NULL, 1);
     work->flags |= BRP_BIRTH_FLAG_HAS_MODEL_TASK;
     psModelSetPersona(work->modelTask, work->personaId);
     brpResRequestBirthArchive();
-    gcResRequestPersonaCardTexture(date);
+    gcResRequestPersonaCardTexture(personaId);
     work->mode = 0;
     work->flags |= BRP_BIRTH_FLAG_LOADING;
 }

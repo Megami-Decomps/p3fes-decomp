@@ -3353,8 +3353,8 @@ u32 btlScriptIsSideUnitWeakOrCriticalHitFlagged(void)
     return 1;
 }
 
-/* AI script command: whether the unit with the given character id on side 0 or side 1 has the 'landed' hit flag of
- * its action set. */
+/* AI script command: whether the unit with the given character id on side 0 or side 1 has BTL_ACTION_FLAG_HIT_CRITICAL set on
+ * its action (btlEfficacy sets it from the critical hit kind of the last applied result; it is not a generic 'landed' bit). */
 // FUN_002CBD90
 u32 btlScriptIsSideUnitCriticalHitFlagged(void)
 {
@@ -3383,8 +3383,8 @@ u32 btlScriptIsSideUnitCriticalHitFlagged(void)
     return 1;
 }
 
-/* AI script command: whether the unit with the given character id on side 0 or side 1 has the critical hit flag of
- * its action set. */
+/* AI script command: whether the unit with the given character id on side 0 or side 1 has BTL_ACTION_FLAG_HIT_WEAK set on its
+ * action (btlEfficacy sets it from the weak hit kind of the last applied result). */
 // FUN_002CBE50
 u32 btlScriptIsSideUnitWeakHitFlagged(void)
 {
@@ -4827,7 +4827,9 @@ u32 btlAICommandScriptFindHighestLevelOppActionId(void)
 }
 #pragma pop
 
-/* AI script command: return the unit id of the highest-level unit that takes the given element normally. */
+/* AI script command: return the tagged action id (id | BTLAI_RETURN_ACTION_ID_SIGN_BIT) chosen among the units that take the given element normally
+ * (-1 if none): one candidate is taken as is; otherwise a candidate whose level is at least the best level so far becomes the choice only if its HP is
+ * higher than the best HP so far, so a higher-level unit with lower HP need not replace the previous pick. */
 // FUN_002CEF10
 u32 btlAICommandScriptFindNomalActionIdByLevelAndHp(void)
 {
@@ -4908,7 +4910,9 @@ u32 btlAICommandScriptFindRandomAilmentFreeNomalActionId(void)
     return 0xffffffff;
 }
 
-/* AI script command: return the unit id of the highest-level unit that nulls, repels or absorbs the given element. */
+/* AI script command: return the tagged action id (id | BTLAI_RETURN_ACTION_ID_SIGN_BIT) of a highest-level unit among the candidates that fail the NOMAL check
+ * with the Karn barrier tests ignored (btlAICommandNomalCheckIgnoreKarn; random among level ties, -1 if none). A candidate is rejected by the affinity filter
+ * (null, repel, absorb) or by the counter check, and the unknown-enemy bypass still applies, so a rejection does not always mean immunity. */
 // FUN_002CF1D0
 u32 btlAICommandScriptFindHighestLevelNonNomalIgnoringKarnActionId(void)
 {
@@ -5139,19 +5143,19 @@ u32 btlAICommandScriptFindItemOfElement(void)
 
 u32 btlAICommandScriptPickAttackSkill(void)
 {
-  BtlAction* unit;
-  u32 selector;
-  u32 actionId;
+  BtlAction* action;
+  u32 targetId;
   u32 mode;
+  u32 filter;
   BtlAction* target;
   s32 result;
 
-  unit = scrGetUserData();
-  selector = scrGetIntPara(0);
-  actionId = scrGetIntPara(1);
-  mode = scrGetIntPara(2);
-  target = btlActionFindById(selector & 0xfffffff);
-  result = btlAICommandPickAttackSkill(unit,target,actionId,mode);
+  action = scrGetUserData();
+  targetId = scrGetIntPara(0);
+  mode = scrGetIntPara(1);
+  filter = scrGetIntPara(2);
+  target = btlActionFindById(targetId & 0xfffffff);
+  result = btlAICommandPickAttackSkill(action,target,mode,filter);
   scrSetIntReturnVal(result);
   return 1;
 }
@@ -5621,13 +5625,13 @@ u32 btlAICommandScriptQueryBossActionReady(void)
 u32 btlAICommandScriptInitPersonaAndSetCommand(void)
 {
     BtlAction *action;
-    u32 childKey;
+    u32 personaId;
     u32 actionCode;
 
     action = scrGetUserData();
-    childKey = scrGetIntPara(0);
+    personaId = scrGetIntPara(0);
     actionCode = scrGetIntPara(1);
-    btlUnitInitPersona(action->unit, childKey);
+    btlUnitInitPersona(action->unit, personaId);
     btlAICommandSetCommandFromWord(action, &action->target, (u16)actionCode);
     return 1;
 }

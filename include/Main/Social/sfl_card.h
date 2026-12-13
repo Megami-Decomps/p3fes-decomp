@@ -65,7 +65,7 @@ typedef struct SflCardWork
     SflCardAction actions[8];           // 0x12688
     u32 actionCount;                    // 0x127a8
     u32 selectedIndex;                  // 0x127ac
-    u32 speed;                          // 0x127b0. Shuffle speed set by the shuffle script (frames per move; a smaller value is faster): sflCardShuffleNodes prints it as 'speed:%d'
+    u32 speed;                          // 0x127b0. Frames per card move, set by SFL_SCRIPT_SET_MOVE_FRAMES through sflCardSetSpeed (a smaller value is faster); queued moves use it directly, the shuffle derives its own timing, and sflCardShuffleNodes prints it as 'speed:%d'
     u32 shuffleStep;                    // 0x127b4
     u32 shuffleTimer;                   // 0x127b8
     u32 shuffleOrder[6];                // 0x127bc. Visiting order picked by sflCardShuffleNodes

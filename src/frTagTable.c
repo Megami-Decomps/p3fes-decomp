@@ -197,7 +197,8 @@ u32 itfMesCmdSetLabelText(u32 unused,ItfMesCmdCtx* ctx)
 #pragma opt_propagation off
 /* Removing this loses itfMesCmdAddItemCount (MATCH nd0 -> MISMATCH nd90) - measured. */
 #pragma opt_common_subs off
-/* Message tag 0x30: gives the hero N of an item. */
+/* Message tag 0x30: gives the hero N of an item. Both operands are biased 16-bit values (low byte - 1, high byte - 1 with 0xff read as 0), and the count
+ * is passed on as a signed 16-bit value, so a negative operand lowers the stock (datAddItemCount clamps the result to 0..99). */
 // FUN_003AE750
 u32 itfMesCmdAddItemCount(u32 arg, ItfMesCmdCtx* ctx)
 {
@@ -205,7 +206,7 @@ u32 itfMesCmdAddItemCount(u32 arg, ItfMesCmdCtx* ctx)
     u8 low;
     u32 rawHigh;
     u8 high;
-    u32 equipmentIndex;
+    u32 itemId;
     u32 delta;
 
     data = itfMesCmdData(ctx);
@@ -216,7 +217,7 @@ u32 itfMesCmdAddItemCount(u32 arg, ItfMesCmdCtx* ctx)
     } else {
         high = rawHigh - 1;
     }
-    equipmentIndex = high << 8 | low;
+    itemId = high << 8 | low;
 
     data = ctx->cursor + ctx->text + 2;
     low = data[0] - 1;
@@ -228,7 +229,7 @@ u32 itfMesCmdAddItemCount(u32 arg, ItfMesCmdCtx* ctx)
     }
     delta = high << 8 | low;
 
-    datAddItemCount(PC_HERO, (s16)equipmentIndex, (s16)delta);
+    datAddItemCount(PC_HERO, (s16)itemId, (s16)delta);
     return 0;
 }
 #pragma pop

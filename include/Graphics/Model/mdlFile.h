@@ -19,7 +19,7 @@ void mdlEffectListDestroy(u32* list);
 void mdlEffectListCallFlagged(u32* list, s16 unusedIndex);
 void mdlReleaseSharedWrapper(MdlRefWrapper* wrapper);
 void mdlCueOwnerSetData(MdlCueOwner* owner, u16 type, u16 id, void* data, u32 size);
-void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 slot, u16 delay);
+void mdlCueOwnerScheduleAnimCue(MdlCueOwner* owner, s16 animId, u16 delay);
 void mdlEffectListReleaseHandles(u32 *list);
 void mdlRefreshSecondaryEffect(u8 *attachment, void *model);
 void mdlCreateAttachmentAfPack(MdlFileAttachment *wrapper, u32 owner);

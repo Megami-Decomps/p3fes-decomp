@@ -1214,16 +1214,16 @@ void datClearKnownAffinityBits(void)
 // FUN_0017b2e0
 void datSetAffinityKnown(u16 charId, u16 element, s32 known)
 {
-    u32 persona = charId & 0xffff;
-    u32 slotValue;
+    u32 character = charId & 0xffff;
+    u32 elementValue;
     u32 index;
     u32 wordIndex;
     u32 mask;
 
-    if ((s32)persona >= 0x150) K_Assert("g_data.c", 0x1631);
-    slotValue = element & 0xffff;
-    if ((s32)slotValue >= 10) K_Assert("g_data.c", 0x1632);
-    index = slotValue + persona * 10;
+    if ((s32)character >= 0x150) K_Assert("g_data.c", 0x1631);
+    elementValue = element & 0xffff;
+    if ((s32)elementValue >= 10) K_Assert("g_data.c", 0x1632);
+    index = elementValue + character * 10;
     wordIndex = index >> 5;
     mask = 1u << (index & 31);
     if (known != 0)

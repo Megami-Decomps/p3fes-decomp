@@ -2313,7 +2313,7 @@ u16 btlTargetCountUnitsWithoutBadStatus(u16 mask, u32 badStatus)
 /* Rolls whether the 'shuffle time' chance triggers for the action: Tartarus tutorial 3 always, Tartarus tutorial 4
  * only while the hero owns no Fortuna persona; otherwise never when nobody has been killed yet (gBtl->killCount == 0)
  * or the encounter row has flag 2, always when it has flag 4 or the action is the head action, else a percentage
- * built from gBtlShuffleChances (one entry by min(killCount, 9), one by min(weaknessKillCount, 6)) rolled with
+ * built from gBtlShuffleChances (one entry by min(killCount, 9), one by min(allOutKillCount, 6)) rolled with
  * datCalcRand(100). */
 // FUN_002d4ed0
 u32 btlTargetRollShuffleTime(BtlAction* action)
@@ -2968,9 +2968,9 @@ u32 btlSkillIsPhysical(s16 skillId)
     return gBtlSkillTable[id].damageClass == BTL_SKILL_DAMAGE_PHYSICAL;
 }
 // FUN_002d63b0
-u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 commandId, s32 third)
+u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 skillId, s32 paired)
 {
-    s32 id = (s32)commandId;
+    s32 id = (s32)skillId;
     u8 commandType;
     s32 result;
 
@@ -2982,7 +2982,7 @@ u32 btlSkillAllowsPersonaApproach(BtlUnit* unit, s16 commandId, s32 third)
     else
     {
         result = 1;
-        if (third == 0 ||
+        if (paired == 0 ||
             ((gBtlPersonaActorRecords[unit->charId].flags & 0x10) != 0) ||
             ((gBtlCommandRecords[id].flags & BTL_COMMAND_FLAG_PAIRED_PLACEMENT_2) == 0))
         {
@@ -3133,7 +3133,7 @@ void btlTargetCalcActionResults(BtlAction* action)
     if (!(flags & BTL_HIT_CALC_ITEM) && datCalcIsWeaponSkill(skillId) == 0)
     {
         /* Cost failures 1/2 map to banners by genus. The DIZZY override is EC-only here;
-         * unusableReason is a stop flag, not the banner index. */
+         * skillUnusable is a stop flag, not the banner index. */
         switch (datCalcGetSkillUsability(user, skillId))
         {
         case 1:
@@ -3399,7 +3399,7 @@ void btlTargetCalcActionResults(BtlAction* action)
             }
             /* Even on repel, results stay on the selected target; the death test is for the recipient.
              * A nonnegative guard return (including zero) goes to target->skillId and sets ENDURE. A negative
-             * return sets targetSurvived. Either way this is the last hit in the list. */
+             * return sets resolution.lethalResult. Either way this is the last hit in the list. */
             if (dead)
             {
                 text = datCalcResolveLethalHitGuard(recipientAction->unit->datUnit, skillId);

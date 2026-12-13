@@ -702,7 +702,10 @@ void btlFormationPlaceNewUnit(BtlUnit* unit)
 
 
 
-/* Update of the formation move packet: move the unit toward its target position. */
+/* Update of the formation move packet: shifts the units along the horizontal direction from the target's geometry-9 point (facing the
+ * source) to the source, scaled by the signed reach `distance - center[2] * scale` of the target's geometry 9. Work flag bit 0 moves the
+ * source (and its Persona), bit 1 the target; with both set the two shift by the same vector, which keeps their separation. A zero
+ * direction ends the packet at once. The shift is not necessarily an approach: its sign follows the reach. */
 // FUN_002b79e0
 u32 btlFormationUpdateMovePacket(void* workData)
 {
@@ -1185,9 +1188,9 @@ u32 btlFormationUpdatePlacePersonaPacket(void* workData)
     BtlUnit* unit;
     s32 category;
     s32 kind;
-    u16 actionBits;
+    u16 rawSkillId;
     s32 paired;
-    s16 mode;
+    s16 skillId;
     struct
     {
         RtQuat rotation;
@@ -1197,13 +1200,13 @@ u32 btlFormationUpdatePlacePersonaPacket(void* workData)
     work = placement;
     actor = work->actor;
     unit = work->casterAction->unit;
-    actionBits = work->skillId;
+    rawSkillId = work->skillId;
     paired = work->firstTargetAction != NULL;
-    mode = (s16)actionBits;
-    category = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, mode, paired);
-    if (btlSkillAllowsPersonaApproach(actor, mode, paired) == 0)
+    skillId = (s16)rawSkillId;
+    category = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, skillId, paired);
+    if (btlSkillAllowsPersonaApproach(actor, skillId, paired) == 0)
     {
-        kind = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, mode, paired);
+        kind = (s16)btlSkillGetPersonaAnimAndPlacementKind(actor, unit, skillId, paired);
         switch (kind)
         {
         case 0:
@@ -1236,7 +1239,7 @@ void btlFormationDestroyPlacePersonaPacket(void* packetWork)
 }
 
 // FUN_002b8b70
-BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, BtlAction* targetAction, BtlAction* partnerAction, u16 action)
+BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, BtlAction* casterAction, BtlAction* firstTargetAction, u16 skillId)
 {
     BtlFormationPlacementWork* work;
     BtlPacket* packet;
@@ -1247,9 +1250,9 @@ BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, BtlAction* targe
     packet->destroyFunc = btlFormationDestroyPlacePersonaPacket;
     work = packet->workData;
     work->actor = actor;
-    work->casterAction = targetAction;
-    work->firstTargetAction = partnerAction;
-    work->skillId = action;
+    work->casterAction = casterAction;
+    work->firstTargetAction = firstTargetAction;
+    work->skillId = skillId;
     return packet;
 }
 
@@ -2718,13 +2721,14 @@ void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const B
 typedef void (*BtlFormationPlaceFunc)(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 /* 13 pointers at 0x696490 by params->type: 0 around unit, 1/7 at helper, 2 own side, 3 opposing side,
  * 4 all units, 5/6 null, 8/10 weapon helper 1, 9/11 weapon helper 0, 12 clear attach vector. Params also
- * serves as BtlFormationAnchor: +1 height mode, +2 position mode, +4 joint or radius. Type 0 scales the
+ * serves as BtlFormationAnchor: +1 height mode, +2 position mode, +4 helper id or radius override. Type 0 scales the
  * unit bounds by unit->scale. */
 extern BtlFormationPlaceFunc gBtlFormationPlaceFuncs[];
 void mdlEffectSetSelectedUnitsPair(BtlUnit* source, BtlUnit* target);
 void btlFormationGetEntryRotation(BtlFormationWork* work, BtlUnit* unit, const BtlFormationEffectParams* params, EffectVuVector* out);
 
-/* Fade scale of an effect that follows a unit: the unit's reach, clamped to 0.8 .. 2.5. */
+/* Scale for an effect placed on a unit when its list has a unit scale mode (BtlFormationList.unitScaleMode): the unit's reach,
+ * clamped to 0.8 .. 2.5. It scales the effect's children; no alpha is involved. */
 static inline f32 btlFormationEffectScale(const BtlUnit* unit)
 {
   f32 scale;
@@ -2757,10 +2761,10 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
     s32 count;
     BtlActorGeometry* geometry;
     BtlUnit* source;
-    u8 fadeMode;
+    u8 unitScaleMode;
     EffectVuVector placement;
     u32 created;
-    f32 fadeScale;
+    f32 unitScale;
     EffectVuVector direction;
 
     source = work->source;
@@ -2814,22 +2818,22 @@ void btlFormationUpdateEntryEffects(BtlFormationWork* work)
                     *effect = mdlEffectCloneWithNodes(entry->resource.effect);
                     created = 1;
                 }
-                fadeMode = work->list->unitScaleMode;
-                if (fadeMode != 0 && source != NULL) {
+                unitScaleMode = work->list->unitScaleMode;
+                if (unitScaleMode != 0 && source != NULL) {
                     switch (entry->params.type) {
                     case BTLFORMATION_PLACE_AROUND_UNIT:
                     case BTLFORMATION_PLACE_HELPER_SLOT_1:
                     case 6:
                     case BTLFORMATION_PLACE_HELPER_SLOT_7:
-                        switch (fadeMode) {
+                        switch (unitScaleMode) {
                         case 1:
-                            fadeScale = btlFormationEffectScale(source);
+                            unitScale = btlFormationEffectScale(source);
                             break;
                         default:
-                            fadeScale = btlFormationEffectScale(work->target);
+                            unitScale = btlFormationEffectScale(work->target);
                             break;
                         }
-                        mdlEffectSetChildScales(*effect, fadeScale);
+                        mdlEffectSetChildScales(*effect, unitScale);
                         break;
                     }
                 }

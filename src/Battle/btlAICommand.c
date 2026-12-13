@@ -513,15 +513,15 @@ u32 btlAICommandNomalCheck(BtlAction* action, s32 element, int flag)
 #pragma pop
 
 // FUN_002C30F0
-u32 btlCond_MYNOMAL(BtlAction* action, u32 skillId)
+u32 btlCond_MYNOMAL(BtlAction* action, u32 element)
 {
-    return btlAICommandNomalCheck(action, skillId, 1);
+    return btlAICommandNomalCheck(action, element, 1);
 }
 
 // FUN_002C3120
-u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 skillId)
+u32 btlAICommandNomalCheckIgnoreKarn(BtlAction* action, u32 element)
 {
-    return btlAICommandNomalCheck(action, skillId, 0);
+    return btlAICommandNomalCheck(action, element, 0);
 }
 
 #pragma push
@@ -651,9 +651,9 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
     u16 index;
     u16 candidateCount;
     u32 loopFlags;
-    u32 requireFlag;
-    u32 requireActive;
-    u32 requireOrder;
+    u32 requireDown;
+    u32 requireKnownWeakness;
+    u32 requireAttackAgainstCandidate;
     u16 flags;
 
     flags = options;
@@ -674,9 +674,9 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
     candidateCount = 0;
     index = 0;
     loopFlags = options;
-    requireFlag = loopFlags & BTLAI_SELECT_REQUIRE_DOWN;
-    requireActive = loopFlags & BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS;
-    requireOrder = loopFlags & BTLAI_SELECT_REQUIRE_ATTACK_AGAINST_CANDIDATE;
+    requireDown = loopFlags & BTLAI_SELECT_REQUIRE_DOWN;
+    requireKnownWeakness = loopFlags & BTLAI_SELECT_REQUIRE_KNOWN_WEAKNESS;
+    requireAttackAgainstCandidate = loopFlags & BTLAI_SELECT_REQUIRE_ATTACK_AGAINST_CANDIDATE;
     while (index < action->selection.count) {
         BtlAction **entry = &action->selection.entries[index];
 
@@ -684,11 +684,11 @@ u32 btlAICommandSelectCandidates(BtlAction *action, u32 selector, u32 excludedFl
         if ((candidate->activeFlags & BTLACTION_ACTIVE_HAS_UNIT) != 0) {
             unit = candidate->unit;
             if ((loopFlags == 0 ||
-                 ((requireFlag == 0 || datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) &&
-                  (requireActive == 0 || unit->genus != UNIT_GENUS_EC ||
+                 ((requireDown == 0 || datCalcChkBadStatus(unit->datUnit, UNIT_BADSTATUS_DOWN) != 0) &&
+                  (requireKnownWeakness == 0 || unit->genus != UNIT_GENUS_EC ||
                    btlAnalyzeIsElementKnown(candidate, (s16)selector) != 0 ||
                    datIsCharIdBitSet(unit->charId) != 0) &&
-                  (requireOrder == 0 || btlAICommandPickAttackSkill(action, candidate, 0, 0) >= 0))) &&
+                  (requireAttackAgainstCandidate == 0 || btlAICommandPickAttackSkill(action, candidate, 0, 0) >= 0))) &&
                 datCalcChkBadStatus(unit->datUnit, excludedFlags) == 0 &&
                 predicate(candidate, selector) != rejectedResult) {
                 candidates[candidateCount] = candidate;

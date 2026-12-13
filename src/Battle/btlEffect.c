@@ -2632,8 +2632,9 @@ void btlTargetSelectionCollectUnits(BtlAction *action, BtlTargetSelection *selec
 #pragma pop
 
 /* Fills `selection` with the units a skill can target: sides come from the skill's targetKind, the filter from
- * targetRange; a nonzero swapSides reverses a single target side, leaves mixed sides alone and changes
- * self-only to exclude-self. */
+ * targetFilterFlags; a nonzero swapSides reverses a single target side, leaves mixed sides alone and changes
+ * self-only to exclude-self. Returns the skill's `kind` (not a unit count): btlAICommandSelectCandidates treats a nonzero kind as
+ * "this skill has targets to collect". */
 // FUN_002bff60
 u16 btlTargetSelectionCollectForSkill(BtlAction* action, BtlTargetSelection* selection, u16 skillId, s32 swapSides)
 {

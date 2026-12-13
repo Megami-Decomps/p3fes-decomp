@@ -198,7 +198,7 @@ void btlFormationSetSourceResource(struct BtlFormationState* state, void* resour
 BtlPacket* btlFormationCreatePacket(struct BtlFormationState* formation, BtlUnit* sourceUnit, BtlUnit* target, u16 side, u32 flags);
 BtlPacket* btlFormationCreateMovePacket(BtlUnit* source, BtlUnit* target, f32 distance, u16 flags);
 BtlPacket* btlFormationCreateStepPacket(struct BtlAction* action, u32 moveActor, u32 rotateTargets);
-BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, struct BtlAction* targetAction, struct BtlAction* partnerAction, u16 action);
+BtlPacket* btlFormationCreatePlacePersonaPacket(BtlUnit* actor, struct BtlAction* casterAction, struct BtlAction* firstTargetAction, u16 skillId);
 u32 btlFormationCreateWork(struct BtlFormationState* state, u16 listIndex, BtlUnit* source, BtlUnit* target, u32 flags);
 struct BtlFormationState* btlBossGetPersonaFormation(struct BtlAction* action);
 

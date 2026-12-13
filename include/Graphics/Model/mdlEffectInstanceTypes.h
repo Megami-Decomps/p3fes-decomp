@@ -11,12 +11,12 @@
 /* Effect-instance, particle and helper layouts recovered from the shared P4 sources. */
 
 /* Parameter block the model effect copies in at +0x2C (0x68 bytes): colour keys, the size track, the
- * duration and the draw-flag byte. */
+ * duration and the depth test / write byte. */
 typedef struct MdlEffectModelParameters {
     EffectTintKeys tint; /* +0x00 */
     EffectScalarTrack size; /* +0x34 */
     u32 duration; /* +0x60 */
-    u8 enableDepthTestAndWrite; /* +0x64 */
+    u8 enableDepthTestAndWrite; /* +0x64: non-zero sets MDL_FLAG_ZTEST | MDL_FLAG_ZWRITE on the model at draw, zero clears them */
     u8 pad65[3];
 } MdlEffectModelParameters;
 
@@ -259,15 +259,15 @@ typedef struct EffGeometryRaster {
 typedef struct EffHlpData
 {
     u8 raw[0x60];  // 0x00
-    s32 duration;      // 0x60
+    s32 duration;      // 0x60. Length in frames; non-zero plays the model animation once, zero loops it (EffHelperCreate)
     u8 tail[4];    // 0x64
 } EffHlpData;      // 0x68
 
 typedef struct EffHlpWork
 {
     u8 positionAndRotation[0x20];   // 0x00
-    f32 scale;       // 0x20
-    s32 packedColor;     // 0x24
+    f32 scale;       // 0x20. Uniform view scale of the helper sprite (1.0 by default), multiplied into its transform
+    s32 packedColor;     // 0x24. Packed tint the sampled colour is modulated with (-1 by default)
     u32 count;       // 0x28
     u8 pad[4];       // 0x2C
     EffHlpData data; // 0x30
@@ -417,7 +417,7 @@ typedef struct MdlEffectInstance {
     u8 padC[4];
     f32 rotation[4]; /* +0x10 */
     f32 scale; /* +0x20 */
-    f32 animSpeed; /* +0x24 */
+    f32 animSpeed; /* +0x24: speed handed to the model animation at draw; 1.0 once the effect advances, reset to 0.0 after each draw */
     s32 tint; /* +0x28 */
     MdlEffectModelParameters params; /* +0x2C */
     Model *model; /* +0x94 */

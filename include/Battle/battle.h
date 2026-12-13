@@ -324,8 +324,8 @@ typedef struct Battle
     u16 pad_0a0e;                                   // 0xa0e
     DatUnitPc* reinforceUnit;                      // 0xa10. Extra unit the reinforce timer (slot 0) picked from startInfo.extraUnits, NULL when none
     u16 supportMessageSlotIndex;                                 // 0xa14. Index of the support message window slot the queued request opens its message in (fclMiscQueueRequest argument 1, kept in the request); 6 is the reset/default value, not idle
-    u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see preloadSlots
-    u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting preloadSlots[2].delayFrames down, 2 start the record in preloadSlots[1] now
+    u16 soundRecordFlags;                              // 0xa16. Bit 0: a record of the loaded sound bank is playing (btlSoundUpdateRecordRequest sets it when it starts one and clears it once fclMiscGetRecordCount() is 0). Not a preload: see supportRecordSlots
+    u16 soundRecordState;                             // 0xa18. Request state of btlSoundUpdateRecordRequest: 0 idle, 1 counting supportRecordSlots[2].delayFrames down, 2 start the record in supportRecordSlots[1] now
     u8 unkData5c[0x02];
     HCdvd* soundBankCdvd;                          // 0xa1c
     BtlPreloadSlot supportRecordSlots[3];                // 0xa20. Slots 0 and 1: {record index in the sound bank, event id} of the playing and the pending support record. Slot 2 is reused by btlEfficacy: .eventIdOrEnemyCount = count of non-dead enemies tracked by the command idle selector, .id = previous idle candidate, .delayFrames = delay counter of btlSoundUpdateRecordRequest, so one array name cannot describe all three

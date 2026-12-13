@@ -275,7 +275,7 @@ typedef enum
 {
     BTLUNIT_ANIM_FLAG_SIDE_SHAKE = 0x1, /* set while the side-shake animation packet runs (poison damage, status/buff changes) */
     BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH = 0x8,
-    BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* hold the last frame for holdFramesLeft frames (btlUnitAnimate arms it for the modes that chain animations 7 and 15) */
+    BTLUNIT_ANIM_FLAG_HOLD_END = 0x4      /* freeze the animation (speed 0) once its frame is at or past holdStartFrame, for holdFramesLeft updates; that frame is the configured one, not necessarily the clip's last. btlUnitAnimate arms it for animation ids 7 and 15 whose entry has a frame count and hold frames (separate from the mode that chains to 13/15/24/25) */
 } BtlUnitAnimFlag;
 
 /* BtlUnit.stateFlags during movement (btlUnitCreateMovePacket's `flags`). */
@@ -472,7 +472,7 @@ BtlPacket* btlUnitCreateCueLoadPacket(BtlUnit* unit, u16 id, u16 flags);
 BtlPacket* btlUnitCreateShowPacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateHidePacket(BtlUnit* unit);
 BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 speed, u32 flags);
-BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags);
+BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* targetPos, u32 flags);
 BtlPacket* btlUnitCreateMoveToUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, f32 distance, f32 speed, u32 flags);
 BtlPacket* btlUnitCreateRotateTowardUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, u32 flags);
 BtlPacket* btlUnitCreateClearEffectFlagsPacket(BtlUnit* unit);
@@ -494,13 +494,13 @@ void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* o
 void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* outPosition);
 f32 btlUnitGetAnimReach(BtlUnit* unit, BtlUnit* target, u16 id);
 void btlUnitModelOffsetToWorld(BtlUnit* unit, const s16* offset, RwV3d* out);
-BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 blendFrameCount);
+BtlPacket* btlUnitCreateBackstepPacket(BtlUnit* unit, u16 stepTimeDivisor);
 void btlUnitRestoreModelMode(BtlUnit* unit, u16 mode);
 const BtlActorGeometry* btlUnitGetActorGeometry(BtlUnit* unit, u16 mode);
 u32 btlUnitIsModelShowRequested(BtlUnit* unit);
 void btlUnitGetGeometry9CenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* out);
 void btlUnitGetAnimBoundsWorldCenter(BtlUnit* unit, RwV3d* outPosition);
 
-BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 frame);
+BtlPacket* btlUnitCreateReturnToIdleAnimPacket(BtlUnit* unit, u16 blendFrameCount);
 
 #endif

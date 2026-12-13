@@ -1881,12 +1881,12 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     RwV3d acc;
     RwV3d dir;
     f32 widths[2];
-    f32 alphas[2];
+    f32 turnWeights[2];
     f32 mid0;
     f32 w0;
     f32 w1;
-    f32 alpha1;
-    f32 alpha0;
+    f32 turnWeight1;
+    f32 turnWeight0;
     f32 prev0;
     f32 next0;
     f32 scale;
@@ -1900,9 +1900,9 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     s32 following;
 
     widths[0] = queue->config->param->width[0];
-    alphas[0] = queue->config->param->turnWeight[0];
+    turnWeights[0] = queue->config->param->turnWeight[0];
     widths[1] = queue->config->param->width[1];
-    alphas[1] = queue->config->param->turnWeight[1];
+    turnWeights[1] = queue->config->param->turnWeight[1];
     sel = !(effAfterSideSegmentLength(queue, section, 0) > effAfterSideSegmentLength(queue, section, 1));
     if (queue->count == AFTER_MIN_TRAIL_SAMPLES) {
         mid0 = queue->config->param->headMid;
@@ -1925,9 +1925,9 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     pw = &widths[sel & 1];
     w0 = *pw;
     scale = w0 * effAfterSideSegmentLength(queue, section, 0);
-    pw = &alphas[sel & 1];
-    alpha0 = *pw;
-    term = alpha0 * effAfterSectionTurnFactor(queue, section);
+    pw = &turnWeights[sel & 1];
+    turnWeight0 = *pw;
+    term = turnWeight0 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
     effAfterSideAxis(queue, section, 0, &dir);
     dir.x *= mid0;
@@ -2016,9 +2016,9 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     pw = &widths[(sel + 1) & 1];
     w1 = *pw;
     scale = w1 * effAfterSideSegmentLength(queue, section, 1);
-    pw = &alphas[(sel + 1) & 1];
-    alpha1 = *pw;
-    term = alpha1 * effAfterSectionTurnFactor(queue, section);
+    pw = &turnWeights[(sel + 1) & 1];
+    turnWeight1 = *pw;
+    term = turnWeight1 * effAfterSectionTurnFactor(queue, section);
     scale = scale + term;
     effAfterSideAxis(queue, section, 1, &dir);
     dir.x *= mid0;
@@ -2116,7 +2116,7 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     acc.z = 0.0f;
     following = section + 1;
     w0 *= effAfterSideSegmentLength(queue, section, 0);
-    term = alpha0 * effAfterSectionTurnFactor(queue, section);
+    term = turnWeight0 * effAfterSectionTurnFactor(queue, section);
     scale2 = w0 + term;
     effAfterSideAxis(queue, following, 0, &dir);
     dir.x *= mid1;
@@ -2204,7 +2204,7 @@ void effAfterQueueSectionOffsets(RuntimeInterpolation* queue, s32 section)
     acc.z = 0.0f;
     following = section + 1;
     scale2 = w1 * effAfterSideSegmentLength(queue, section, 1);
-    term = alpha1 * effAfterSectionTurnFactor(queue, section);
+    term = turnWeight1 * effAfterSectionTurnFactor(queue, section);
     scale2 = scale2 + term;
     effAfterSideAxis(queue, following, 1, &dir);
     dir.x *= mid1;

@@ -472,7 +472,7 @@ void mdlEnableFullShadow(Model* mdl);
 void mdlDisableFullShadow(Model* mdl);
 void mdlSetSpecialTransparency(Model* mdl);
 void mdlClearSpecialTransparency(Model* mdl);
-void mdlCueOwnerPlayBankCue(MdlCueOwner* owner, u16 a, u16 b, u16 c);
+void mdlCueOwnerPlayBankCue(MdlCueOwner* owner, u16 cueSlot, u16 setNumber, u16 sequenceNumber);
 
 void mdlLookAtSetBlendRotFactor(Model* mdl, f32 blendRotFactor);
 void mdlLookAtSetMaxAngles(Model* mdl, f32 maxPitchAngle, f32 maxYawAngle);

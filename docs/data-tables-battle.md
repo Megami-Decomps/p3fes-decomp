@@ -24,7 +24,7 @@ Descriptor 0 at `0x692d40` · Journey
 |---|---|---|---|
 | #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1425) |
 | #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1697)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
-| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
+| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L980)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
 
 <a id="bank-2"></a>
 
@@ -36,7 +36,7 @@ Descriptor 0 at `0x692d40` · Answer
 |---|---|---|---|
 | #0 · 0x4 | [`gDatSkillAttrTable`](../include/Main/Battle/Data/datCalc.h#L65) `0x007ce3f4` | 624 × 2<br>[`DatCalcSkillAttr *`](../include/Main/Battle/Data/datCalc.h#L56) | [`btlBossGetAttackAnimationByElement`](../src/Battle/btlBossElizabeth.c#L193)<br>[`fclCombineSkillWeight`](../src/Event/Fcl/fclCombineMisc.c#L1425) |
 | #1 · 0x4f4 | [`gBtlSkillTable`](../include/Battle/btlSkillData.h#L129) `0x007ce3f8` | 464 × 44<br>[`BtlSkillData *`](../include/Battle/btlSkillData.h#L90) | [`datCalcCalcDamage`](../src/Main/Battle/Data/datCalc.c#L1697)<br>[`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L566)<br>[`btlActionGetAttackEffectFormations`](../src/Battle/btlAction.c#L780) |
-| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L978)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
+| #2 · 0x54c4 | [`gDatFusionSpellRecipes`](../include/Main/Battle/Data/datCalc.h#L105) `0x007ce3fc` | 32 × 6<br>[`DatCalcRecipeRow *`](../include/Main/Battle/Data/datCalc.h#L99) | [`btlVoiceInitMixRaidPacket`](../src/Battle/btlVoice.c#L980)<br>[`datCalcGetAvailableFusionSpell`](../src/Main/Battle/Data/datCalc.c#L5295) |
 
 <a id="bank-3"></a>
 
@@ -136,7 +136,7 @@ Descriptor 4 at `0x692fe0` · Journey
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
+| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3608) |
 | #1 · 0x7014 | [`gFldEncountAreas`](../include/Kosaka/Field/k_encount.h#L120) `0x007ce4b0` | 500 × 10<br>[`EncounterAreaData *`](../include/Kosaka/Field/k_encount.h#L63) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L80)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L782) |
 | #2 · 0x83a4 | [`gFldEncountMaps`](../include/Kosaka/Field/k_encount.h#L121) `0x007ce4b4` | 7 × 200<br>[`EncounterMapData *`](../include/Kosaka/Field/k_encount.h#L77) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L85)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L787) |
 | #3 · 0x8924 | [`gFldEncountGroupTables`](../include/Kosaka/Field/k_encount.h#L119) `0x007ce4ac` | 121 × 124<br>[`EncountTable *`](../include/Kosaka/Field/k_encount.h#L107) | [`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L793) |
@@ -152,7 +152,7 @@ Descriptor 4 at `0x692fe0` · Answer
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3607) |
+| #0 · 0x4 | [`gEncountTbl`](../include/Battle/battle.h#L485) `0x007ce4a8` | 1024 × 28<br>[`BtlEncountTable *`](../include/Battle/battle.h#L473) | [`btlScrCmd_CALL_BATTLE`](../src/Battle/battle.c#L517)<br>[`btlCond_ESCAPE`](../src/Battle/btlEffect.c#L3608) |
 | #1 · 0x7014 | [`gFldEncountAreas`](../include/Kosaka/Field/k_encount.h#L120) `0x007ce4b0` | 500 × 10<br>[`EncounterAreaData *`](../include/Kosaka/Field/k_encount.h#L63) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L80)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L782) |
 | #2 · 0x83a4 | [`gFldEncountMaps`](../include/Kosaka/Field/k_encount.h#L121) `0x007ce4b4` | 7 × 200<br>[`EncounterMapData *`](../include/Kosaka/Field/k_encount.h#L77) | [`K_Encount_PickWeightedObjectEntry`](../src/Kosaka/Field/k_encount.c#L85)<br>[`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L787) |
 | #3 · 0x8924 | [`gFldEncountGroupTables`](../include/Kosaka/Field/k_encount.h#L119) `0x007ce4ac` | 121 × 124<br>[`EncountTable *`](../include/Kosaka/Field/k_encount.h#L107) | [`K_Encount_PickEnemyEncounter`](../src/Kosaka/Field/k_fldCamera.c#L793) |
@@ -167,8 +167,8 @@ Descriptor 5 at `0x693088` · shared
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
 | #0 · 0x4 | [`gBtlCommandRecords`](../include/Battle/btlAction.h#L288) `0x007ce400` | 464 × 28<br>[`BtlCommandRecord *`](../include/Battle/btlAction.h#L10) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L585)<br>[`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L3794) |
-| #1 · 0x32d4 | [`gBtlPartyRecords`](../include/Battle/battle.h#L521) `0x007ce404` | 336 × 76<br>[`BtlPartyRecord *`](../include/Battle/battle.h#L506) | [`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L4477)<br>[`btlCameraInitStateAnalyze`](../src/Battle/btlCamera.c#L7487) |
-| #2 · 0x96a4 | [`gBtlBossScripts`](../src/Battle/btlVoice.c#L160) `0x007ce4bc` | 22 × 1044<br>[`BtlBossScript *`](../include/Battle/battle.h#L241) | [`btlBossInitEncounter`](../src/Battle/btlVoice.c#L9362) |
+| #1 · 0x32d4 | [`gBtlPartyRecords`](../include/Battle/battle.h#L521) `0x007ce404` | 336 × 76<br>[`BtlPartyRecord *`](../include/Battle/battle.h#L506) | [`btlActionUpdateStateSkill`](../src/Battle/btlAction.c#L4477)<br>[`btlCameraInitStateAnalyze`](../src/Battle/btlCamera.c#L7490) |
+| #2 · 0x96a4 | [`gBtlBossScripts`](../src/Battle/btlVoice.c#L160) `0x007ce4bc` | 22 × 1044<br>[`BtlBossScript *`](../include/Battle/battle.h#L241) | [`btlBossInitEncounter`](../src/Battle/btlVoice.c#L9387) |
 | #3 · 0xf064 | [`gBtlWeaponAttackTimings`](../include/Battle/btlAction.h#L47) `0x007ce4c4` | 8 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2970) |
 | #4 · 0xf0b4 | [`gBtlPartyAttackTimings`](../include/Battle/btlAction.h#L48) `0x007ce4c8` | 9 × 8<br>[`BtlAttackTiming (*)[2]`](../include/Battle/btlAction.h#L40) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L852)<br>[`btlActionUpdateStateAttack`](../src/Battle/btlAction.c#L2972) |
 | #5 · 0xf104 | [`gBtlBossAnimRecords`](../src/Battle/btlBossElizabeth.c#L60) `0x007ce4c0` | 31 × 12<br>[`BtlBossAnimRecord *`](../src/Battle/btlBossElizabeth.c#L53) | [`btlBossGetAnimRecordBounds`](../src/Battle/btlBossElizabeth.c#L1773) |
@@ -181,10 +181,10 @@ Descriptor 6 at `0x693130` · shared
 
 | ID · offset | Table → source | Physical shape | Consumer or next owner |
 |---|---|---|---|
-| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2301) |
-| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2306) |
+| #0 · 0x4 | [`gBtlPlayerActorRecords`](../include/Battle/btlActorRecord.h#L56) `0x007ce408` | 8 × 296<br>[`BtlPlayerActorRecord *`](../include/Battle/btlActorRecord.h#L44) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2307) |
+| #1 · 0x954 | [`gBtlPartyActorRecords`](../include/Battle/btlActorRecord.h#L57) `0x007ce40c` | 11 × 266<br>[`BtlPartyActorRecord *`](../include/Battle/btlActorRecord.h#L18) | [`btlInitAnswerPlayerRecord`](../src/Battle/battle.c#L838)<br>[`btlUnitGetAttackPartCount`](../src/Battle/btlUnit.c#L2312) |
 | #2 · 0x14d4 | [`gBtlEnemyActorRecordTable`](../include/Battle/btlActorRecord.h#L55) `0x007ce418` | 336 × 232<br>[`const BtlEnemyActorRecord *`](../include/Battle/btlActorRecord.h#L30) | [`btlActionShouldMoveToTarget`](../src/Battle/btlAction.c#L572)<br>[`btlActionUsesRangedAttack`](../src/Battle/btlAction.c#L630) |
-| #3 · 0x14564 | [`gBtlPersonaActorRecords`](../include/Battle/btlUnit.h#L424) `0x007ce42c` | 256 × 88<br>[`BtlCharRecord *`](../include/Battle/btlUnit.h#L413) | [`btlBossActionIsStationary`](../src/Battle/btlBossElizabeth.c#L2673)<br>[`btlCameraAllowsSkillSideView`](../src/Battle/btlCamera.c#L249) |
+| #3 · 0x14564 | [`gBtlPersonaActorRecords`](../include/Battle/btlUnit.h#L424) `0x007ce42c` | 256 × 88<br>[`BtlCharRecord *`](../include/Battle/btlUnit.h#L413) | [`btlBossActionIsStationary`](../src/Battle/btlBossElizabeth.c#L2673)<br>[`btlCameraAllowsSkillSideView`](../src/Battle/btlCamera.c#L250) |
 
 <a id="bank-12"></a>
 

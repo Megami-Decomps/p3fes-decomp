@@ -125,6 +125,8 @@ typedef u32 (*MdlCreate3FloatFn)(float, float, float);
 typedef u32 (*MdlCreate2FloatFn)(float, int, float);
 /* Ghidra stack/global temporaries that are referenced before a matching local declaration. */
 static u8 *gSkyDmaPacketCursor;
+/* Next candidate id for an effect model: the create paths skip ids mdlSearch finds in use and advance it after each create. A 16-bit counter that can
+ * wrap, so no uniqueness over the lifetime of the program is implied. */
 extern u16 sEffectModelIdCounter;
 /* Retail's VU0 colour-modulate kernel (COP2 macro mode + MMI pack).
    Unpacks two packed RGBA u32s to floats, scales each by gColorByteScale
@@ -346,7 +348,7 @@ struct MdlEffectSpriteWork;
 void mdlEffectCopyReferences(struct MdlEffectSpriteWork *to, const struct MdlEffectSpriteWork *from);
 void EffSpriteUpdate(u8 *instance);
 struct MdlEffectBeamWork;
-struct MdlEffectBeamWork *mdlEffectCreateGridForRecord(const f32 (*matrix)[4]);
+struct MdlEffectBeamWork *mdlEffectCreateGridForRecord(const f32 (*flareParameters)[4]);
 void mdlEffectRenderFlares(MdlEffectFlareInstance *instance);
 void mdlEffectInitializeShakeFrame(void);
 void mdlEffectUpdateShakeFrame(void);
@@ -389,7 +391,7 @@ void DistortParticleUpdateRecords(DistortParticleInstance *instance);
 void DistortParticleDrawPass0(DistortParticleInstance *particle);
 void DistortParticleDrawPass1(DistortParticleInstance *particle);
 
-void mdlEffectStartShakeSequence(s32 duration, s16 sequenceId);
+void mdlEffectStartShakeSequence(s32 duration, s16 amplitude);
 void mdlEffectStopShakeSequence(void);
 void mdlEffectStepShakeSequence(void);
 struct MdlEffectGlowWork;
@@ -1562,6 +1564,7 @@ void mdlEffectClearLayerPools(u32 row)
 }
 
 
+/* Draws the fixed MDL_EFFECT_LAYER_IMMEDIATE layer. It takes no argument: the extern declaration in mdlManager.c passes a mode (8) that this function never reads. */
 // FUN_00321FE0
 
 
@@ -2480,17 +2483,17 @@ EffMultipartBlock *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s
     RpAtomic *atomic;
     u32 parts;
     u16 index;
-    u32 vertexCount;
-    u32 indexCount;
+    u32 totalTriangleCount;
+    u32 totalVertexCount;
     RpMaterial **entryData;
 
     parts = (u16)partCount;
     clone = RwMalloc(parts * 4 + sizeof(EffMultipartBlock), 0x40000);
     frame = (u32)func_004caf10();
     atomic = func_00491880();
-    vertexCount = (u16)trianglesPerPart * parts;
-    indexCount = (u16)verticesPerPart * parts;
-    geometry = func_00493710(indexCount, vertexCount, flags);
+    totalTriangleCount = (u16)trianglesPerPart * parts;
+    totalVertexCount = (u16)verticesPerPart * parts;
+    geometry = func_00493710(totalVertexCount, totalTriangleCount, flags);
     entryData = (RpMaterial **)(clone + 1);
     for (index = 0; (int)index < (int)parts; index++) {
         entryValue = func_00494be0();
@@ -2514,8 +2517,8 @@ EffMultipartBlock *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s
     clone->unused0014 = 0;
     clone->unused0018 = 0;
     clone->partCount = partCount;
-    clone->totalVertexCount = (short)indexCount;
-    clone->triangleCount = (short)vertexCount;
+    clone->totalVertexCount = (short)totalVertexCount;
+    clone->triangleCount = (short)totalTriangleCount;
     clone->materials = entryData;
     clone->tint[0] = 0xff;
     clone->tint[1] = 0xff;
@@ -3859,6 +3862,8 @@ MdlEffectNode *mdlEffectFindChildByIndex(const MdlEffectRoot *root, s32 index)
     return NULL;
 }
 
+/* Position of target in the root's node list. Zero is ambiguous: it is both the first node and the result when the target is not in the list. The caller
+ * uses it to remap a copied node onto the same position of another list. */
 // FUN_00326240
 s32 mdlEffectFindChildIndex(const MdlEffectRoot *root, const MdlEffectNode *target)
 {
@@ -11359,14 +11364,14 @@ void ThunderBoltUpdateStrip(u8 *effect)
     f32 angle;
     f32 jitter;
     f32 offset;
-    f32 length;
+    f32 bendStep;
     f32 negone;
     f32 zero;
     f32 phaseStep;
     f32 shift;
     f32 base;
-    f32 lengthScale;
-    f32 lengthSpread;
+    f32 bendAngle;
+    f32 bendAngleVariation;
     f32 hypot;
     f32 one;
     f32 twoPi;
@@ -11403,8 +11408,8 @@ void ThunderBoltUpdateStrip(u8 *effect)
     }
     copyCount = parameters->copies;
     respawnRange = parameters->respawnRange;
-    lengthScale = parameters->bendAngle;
-    lengthSpread = parameters->bendAngleVariation;
+    bendAngle = parameters->bendAngle;
+    bendAngleVariation = parameters->bendAngleVariation;
     segmentScale = (f32)parameters->segments;
     segmentLength = parameters->length / segmentScale;
     twoPi = 3.1415927f;
@@ -11441,12 +11446,12 @@ void ThunderBoltUpdateStrip(u8 *effect)
         if (boltEntry->age == -1) {
             boltEntry->color = -1;
         } else {
-            length = (lengthScale * ((one - lengthSpread) + lengthSpread * effMiscRandFloat(0))) / segmentScale;
+            bendStep = (bendAngle * ((one - bendAngleVariation) + bendAngleVariation * effMiscRandFloat(0))) / segmentScale;
             base = boltEntry->baseAngle;
             if ((effMiscRand(0) & 1) != 0) {
-                length = length * negone;
+                bendStep = bendStep * negone;
             }
-            offset = length;
+            offset = bendStep;
             state = boltEntry->color;
             if ((state & 0xFF000000) > 0x40000000U) {
                 boltEntry->color = state + 0xC0000000;
@@ -11573,7 +11578,7 @@ void ThunderBoltUpdateStrip(u8 *effect)
                 slope = angle / cosf(previous);
                 previous = next;
                 angle = nextAngle;
-                offset += length;
+                offset += bendStep;
                 __asm__ volatile("vmove.xyzw $vf12, $vf10" : : : "$vf12");
                 for (nextColumnIndex = 0; nextColumnIndex < 5; nextColumnIndex++) {
                     RwV3d *vertex;
@@ -13287,7 +13292,8 @@ void RingDestroyBlock(u8 *block)
  * Loop invariants hoist the scratch addresses. */
 #pragma push
 #pragma opt_loop_invariants on
-/* Per-frame vertex update of a ring kind-2 (line ring) from its source circle. */
+/* Per-frame vertex update of a ring kind-2 (line ring) from its source circle. Dispatched through the ring kind table (retail data, not
+ * referenced from C); no claim is made that a shipped effect instantiates this kind. */
 // FUN_003387C0
 void RingLineAdvance(MdlEffectVectorInstance *ring)
 {
@@ -17854,6 +17860,7 @@ typedef struct FlashQuadParameters {
     u8 padBC[8];
     s8 backgroundMode; /* +0xC4 */
 } FlashQuadParameters;
+/* Start position of the debug readout (H_Dbprt_FmtAt text coordinates: column, row), not a geometry position; retail data holds (34, 5). */
 extern RwV2d gFlashTexturedStripInfoPos;
 
 /* Per-frame update of a TexturedStrip flash kind: samples the tint keys, multiplies them with the parent colour into
@@ -20071,9 +20078,9 @@ void mdlEffectInstanceSetScale(u8 *instance, f32 scale) {
 /* Removing this loses mdlEffectCreateGridForRecord (MATCH nd0 -> MISMATCH): retail hoists the
    -1 fill constant into the loop preheader - measured W295. */
 #pragma opt_loop_invariants on
-/* Create the lens-flare grid object (13-part multipart geometry) from a matrix record. */
+/* Create the lens-flare grid object (13-part multipart geometry) from a record of 4x4 flare parameters (not a spatial matrix). */
 // FUN_00347170
-MdlEffectBeamWork *mdlEffectCreateGridForRecord(const f32 (*matrix)[4])
+MdlEffectBeamWork *mdlEffectCreateGridForRecord(const f32 (*flareParameters)[4])
 {
     RpGeometry *geometry;
     EffMultipartBlock *model;
@@ -20084,7 +20091,7 @@ MdlEffectBeamWork *mdlEffectCreateGridForRecord(const f32 (*matrix)[4])
     work = RwMalloc(sizeof(MdlEffectBeamWork), 0x40000);
     memset(work, 0, sizeof(MdlEffectBeamWork));
     __asm__ volatile ("sqc2 vf0, 0(%0)" : : "r"(work) : "memory");
-    memcpy(&work->flareParameters, matrix, sizeof(work->flareParameters));
+    memcpy(&work->flareParameters, flareParameters, sizeof(work->flareParameters));
     model = GeometryCreateTableGridMultiPart(0xd, 4, 2, 4, kEffectQuadIndicesZOrder, 0x4c);
     work->model = model;
     model->kind = model->kind & (u16)~EFF_GEOMETRY_KIND_ZTEST_ENABLE;
@@ -20494,6 +20501,8 @@ void mdlEffectUpdateShakeFrame(void)
 
 
 #pragma push
+/* Zero the shake frame's translation and clear the pending bit. It leaves the global sequence frame counter
+ * (gEffectShakeSequenceFrame) alone; a start request zeroes that. */
 // FUN_00347F80
 void mdlEffectResetShakeTranslation(void)
 {
@@ -20538,10 +20547,11 @@ MdlEffectCopyBlock *mdlEffectCloneShakeRecord(const MdlEffectCopyBlock *object)
     return block;
 }
 
+/* Clear one shake record's own frame counter (its first word), not the global sequence counter. */
 // FUN_00348100
-void mdlEffectResetShakeFrameCounter(u32 *list)
+void mdlEffectResetShakeFrameCounter(u32 *frameCounter)
 {
-    *list = 0;
+    *frameCounter = 0;
 }
 
 
@@ -20611,6 +20621,7 @@ void mdlEffectShakeUpdateNoop(void)
 {
 }
 
+/* Same body as mdlEffectAdvanceShakeCallback, a separate function at the combined slot of kind 21. */
 // FUN_00348300
 void mdlEffectShakeCombinedStep(MdlEffectShakeTask *instance) {
     mdlEffectApplyShakeEnvelope(&instance->record, instance->frame);
@@ -22504,6 +22515,7 @@ void EffModelQueueForDraw(MdlEffectInstance *instance)
     mdlEffectQueueModel(instance, instance->params.tint.opacity.drawSlotWord.half[0]);
 }
 
+/* The age test guards only the advance (animation speed 1.0 and the age increment); the model is queued for draw whether or not it advanced. */
 // FUN_0034C5D0
 void EffModelAdvanceAndQueue(MdlEffectInstance *instance)
 {
@@ -24255,11 +24267,12 @@ void mdlEffectClearLayer(u32 row) {
 // Confirmed b210 temporary-register colouring floor (W211): the six residual
 // words use v1 where retail uses v0 for two absolute zero stores and the
 // GP-relative gEffectShakeSequenceRunning = 1 store; declaration-order changes are inert.
+/* Start the global shake sequence: duration frames (0 = until stopped) at the given amplitude. */
 // FUN_003500A0
-void mdlEffectStartShakeSequence(s32 duration, s16 sequenceId)
+void mdlEffectStartShakeSequence(s32 duration, s16 amplitude)
 {
     gEffectShakeSequence.duration = duration;
-    gEffectShakeSequence.amplitude = sequenceId;
+    gEffectShakeSequence.amplitude = amplitude;
     gEffectShakeSequence.fadeIn = 0;
     gEffectShakeSequence.fadeOut = 0;
     gEffectShakeSequenceFrame = 0;
@@ -24267,6 +24280,7 @@ void mdlEffectStartShakeSequence(s32 duration, s16 sequenceId)
 }
 
 
+/* Reset the shake translation and clear the running flag; the sequence frame counter is not rewound (a start zeroes it). */
 // FUN_003500E0
 
 
@@ -26824,16 +26838,17 @@ typedef struct MdlEffectMotionRequest {
     MdlEffectMotionCommand* command;
 } MdlEffectMotionRequest;
 
-/* EPL effect: play a motion on the selected, living battle units. */
+/* EPL effect: play a motion on the selected, living battle units, on the first update of the effect only
+ * (elapsedFrames is still 0); skipReset skips the btlUnitRestoreModelMode call before the animate call. */
 // FUN_003569E0
 void btlEplUnitApplyMotion(const MdlEffectMotionRequest* request)
 {
     MdlEffectMotionCommand* command;
-    s32 suppress;
+    s32 elapsedFrames;
     BtlUnit* unit;
     u32 index;
     command = request->command;
-    suppress = request->elapsedFrames;
+    elapsedFrames = request->elapsedFrames;
     for (index = 0; index < UNIT_GENUS_MAX; ++index) {
         const BtlUnitList* list = &gBtl->unitLists[index];
         unit = list->head;
@@ -26841,7 +26856,7 @@ void btlEplUnitApplyMotion(const MdlEffectMotionRequest* request)
             if (btlEplUnitIsSelected(unit, &command->selection) &&
                 (unit->datUnit == NULL || !datCalcIsDead(unit->datUnit, 0))) {
                 unit->animFlags |= BTLUNIT_ANIM_FLAG_SKIP_AUTO_MOVE_SWITCH;
-                if (!suppress) {
+                if (elapsedFrames == 0) {
                     if (!command->skipReset)
                         btlUnitRestoreModelMode(unit, BTLUNIT_MODEL_ENABLE_ANIM_CUES);
                     btlUnitAnimate(unit, command->animation, command->blendFrames,
@@ -27379,6 +27394,7 @@ MdlEffectKindBlock40 *mdlEffectCloneKindBlock(const MdlEffectKindBlock40 *source
 }
 
 /* Retail sibling body starts at offset 0xD0 from 0x00357CE0. */
+/* Battle-only: does nothing unless a battle (gBtl) exists. */
 // FUN_00357BA0
 void mdlEffectResetBattleKindBlock(MdlEffectKindBlock40 *effect)
 {

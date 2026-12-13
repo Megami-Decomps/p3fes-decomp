@@ -149,7 +149,9 @@ typedef struct BtlUnitPacketUnitPtr
 
 
 
-/* Find a packet in any list whose uid (masked) matches and that waits for its target. */
+/* Find the first packet, searching every list in type order, whose masked uid equals `uid` and that has BTLPACKET_FLAG_WAIT_TARGET
+ * set. The flag marks a packet that can be waited on, not its state: btlPacketCreate sets it (also for unconditional waits) and
+ * btlAction clears it on the packets it has selected. */
 // FUN_0027E310
 BtlPacket* btlPacketFindWaitTargetByUid(u64 uid, u64 mask)
 {
@@ -284,8 +286,9 @@ u32 btlPacketCountById(u32 id)
     return total;
 }
 
-/* Mark auto-destroy packets for deferred teardown. The scan follows prev from each queue head, so normally only
- * the head of each queue is examined. */
+/* Request cancellation at exit: sets BTLPACKET_FLAG_DESTROY_REQUESTED on each BTLPACKET_FLAG_EXIT_CANCEL_ELIGIBLE packet. The scan
+ * follows prev from each queue head (normally NULL after the head), so in practice only a flagged head is cancelled; btlPacketUpdate
+ * tears a flagged packet down on its next update, and normal completion tears down independently. */
 // FUN_0027e4d0
 void btlPacketRequestExitCancellationAtHeads()
 {

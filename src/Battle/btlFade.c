@@ -162,6 +162,8 @@ s32 btlFadeIsActive(void)
     return sBtlFadeWork.state != 0;
 }
 
+/* Always 0: the hook that would suppress the battle menu and the unit HP gauges during a fade is never active (see btlFadeIsActive for
+ * the real fade state). */
 // FUN_002ff330
 u32 btlFadeBlocksMenuAndHpGauges(void)
 {

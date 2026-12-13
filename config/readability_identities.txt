@@ -337,7 +337,7 @@ magic_key	L:@002d8f70:level	src/Battle/btlEfficacy.c	35
 magic_key	L:@002dae30:timerMask	src/Battle/btlEfficacy.c	3
 magic_key	L:@002e0f70:category	src/Battle/btlSupport.c	3
 magic_key	L:@00306e80:affinity	src/Main/Battle/Data/datCalc.c	6
-magic_key	L:@0031ef80:slot	src/Graphics/Model/mdlFile.c	4
+magic_key	L:@0031ef80:animId	src/Graphics/Model/mdlFile.c	4
 magic_key	L:@00369a20:pageResult	src/Event/mt_evtMain.c	3
 magic_key	L:@00374d30:index	src/Event/mt_evtMenu.c	6
 magic_key	L:@003753c0:index	src/Event/mt_evtMenu.c	4

@@ -176,7 +176,6 @@ btlMainBlendCameraKeyFrames 3 t/weight
 btlMainCreateFadePacket 0 duration/param
 btlMainCreateFadePacket 1 flags/mode
 btlMainCurveSetFourPoses 0 camera/curve
-btlSkillAllowsPersonaApproach 2 allowMove/third
 btlSkillGetUnusableReasonTargets 2 mode/value
 btlUnitCreateAnimBlendPacket 1 blendFrameCount/first
 btlUnitCreateAnimBlendPacket 2 second/speed
