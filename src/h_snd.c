@@ -20,7 +20,17 @@ static HsndBackendControl sBackendControls[HSND_CHANNEL_COUNT];
 static u32 sChannelData1[HSND_CHANNEL_COUNT];
 static void* sChannelData0[HSND_CHANNEL_COUNT];
 static HsndSlotWork sSlotWork[HSND_SLOT_COUNT];
-static u8 sChannelMap[HSND_CHANNEL_COUNT][8];
+/* Retail 0x005d4585, 48 bytes: the six 8-byte rows; sChannels[sChannelMap[mappedIndex][0]] is the channel
+ * H_Snd_StopChannelNow clears (6 for every mapped index 0..5). */
+static u8 sChannelMap[HSND_CHANNEL_COUNT][8] = // 005d4585
+{
+    {6, 0, 0, 1, 0, 0, 0, 0},
+    {6, 1, 0, 1, 0, 0, 0, 0},
+    {6, 2, 0, 1, 0, 0, 0, 0},
+    {6, 3, 0, 1, 0, 0, 0, 0},
+    {6, 4, 0, 1, 0, 0, 0, 0},
+    {6, 5, 0, 1, 0, 0, 0, 1},
+};
 
 /* Retail 0x5d4014: H_Snd_PlayBgm and H_Snd_StartChannel use the first pointer at 12 * id unchecked.
  * Use IDs 0..115 except null rows 3, 7, 9, 11, 13, 15, 17. HSND_BGM_NONE (-1) is not an index.

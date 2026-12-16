@@ -34,6 +34,8 @@ def project_dependencies(source: Path, include_dirs: Sequence[Path], project_roo
     harmless extra dependency is safer than reusing a stale object.
     """
     root = project_root.resolve()
+    # build/ may be a junction or symlink to another drive: files under it still belong to the project
+    roots = [root] + [r for r in [(project_root / "build").resolve()] if r != root and not str(r).startswith(str(root))]
     directories = [directory.resolve() for directory in include_dirs]
     pending = [source.resolve()]
     seen: set[Path] = set()
@@ -59,9 +61,7 @@ def project_dependencies(source: Path, include_dirs: Sequence[Path], project_roo
             candidates = ([path.parent] if quoted else []) + directories
             for directory in candidates:
                 candidate = (directory / include).resolve()
-                try:
-                    candidate.relative_to(root)
-                except ValueError:
+                if not any(candidate.is_relative_to(r) for r in roots):
                     continue
                 if candidate.is_file():
                     pending.append(candidate)

@@ -79,7 +79,8 @@ void fclDrawPackSprite();
  * the position (a by-value view of the position, which this unit once carried, compiles to the same bytes: no block-scope
  * declarations are needed). */
 
-static float sCombinePanelRingTilt; // 007cda68. Fusion ingredient panel ring tilt, in degrees
+/* Fusion ingredient panel ring tilt, in degrees. Retail 0x007cda68 = 35.0f (0x420c0000). */
+static float sCombinePanelRingTilt = 35.0f; // 007cda68
 void *Y_Misc_UpdateFclCmbEffCalcTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDrawTask(KwlnTask *task);
 void *Y_Misc_UpdateFclCmbEffDraw3DTask(KwlnTask *task);
@@ -135,7 +136,8 @@ static const RwV3d sFusionModelAxis = {0.0f, 1.0f, 0.0f};
 static const RwV3d sFusionPanelTiltAxis = {1.0f, 0.0f, 0.0f};
 static const RwV3d sFusionPanelYawAxis = {0.0f, 1.0f, 0.0f};
 extern const RwV3d sFusionPanelSpinAxis;
-RwRGBA sFclCmbEffPanelColor; // 007cda6c: retail word 0xffffffff, opaque white
+/* Opaque white panel colour. Retail 0x007cda6c = 0xffffffff (RwRGBA 255,255,255,255). */
+RwRGBA sFclCmbEffPanelColor = { 255, 255, 255, 255 }; // 007cda6c
 extern FclCmbEffScript sFclCmbEffScripts[];
 extern void H_Snd_PlaySeCue(int bank, int cueSlot, int setNumber, int sequenceNumber);
 

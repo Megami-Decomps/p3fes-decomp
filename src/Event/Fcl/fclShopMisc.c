@@ -190,20 +190,27 @@ void datAddSocialLinkExp(s16 socialLink, s32 amount);
 void datStartSocialLink(s16 socialLink);
 s32 datHasPendingSocialLinkRankUp(s32 socialLink);
 
-float gFloat0p8;
-float gFclShopDimAlphaScale;
-float gFclShopZoomInRise;
-float gFclShopZoomSettleDrop;
-float gFclShopZoomSettleFrom;
-FclShopPersonaWeapon *gFclShopPersonaWeapons;
-s32 gFclShopPersonaWeaponCount;
-FclShopSlot *gFclShopSlots; // SLUS 0x7cd8f0 -> 0x6ad4c0. See docs/modder-joins.md#request-slot.
-FclShopItemKey *gFclShopItemKeys;
-FclShopSlotRow *gFclShopPersonaOverrideRows;
-FclShopKeyRule *gFclShopKeyRules;
-u32 gFclShopItemKeyCount;
-u32 gFclShopKeyRuleCount;
-u32 gFclShopPersonaOverrideRowCount;
+/* Pooled shop scaling constants; retail words at the addresses in the comments. */
+float gFloat0p8 = 0.8f; // 007cad74 (0x3f4ccccd)
+float gFclShopDimAlphaScale = 0.55f; // 007cad80 (0x3f0ccccd)
+float gFclShopZoomInRise = 1.079f; // 007caf20 (0x3f8a1cac)
+float gFclShopZoomSettleDrop = -0.08000004f; // 007caf28 (0xbda3d710; -0.08f rounds to 0xbda3d70a)
+float gFclShopZoomSettleFrom = 1.08f; // 007caf2c (0x3f8a3d71)
+/* The fusion row tables these pointers name are recovered retail data (config/symbols_recovered.txt): rows by type and count. */
+extern FclShopPersonaWeapon sFclShopPersonaWeaponTable[]; // 006ad1d0, 16 rows
+FclShopPersonaWeapon *gFclShopPersonaWeapons = sFclShopPersonaWeaponTable; // 007cd8e8 -> 006ad1d0
+s32 gFclShopPersonaWeaponCount = 16; // 007cd8ec
+extern FclShopSlot sFclShopSlotTable[]; // 006ad4c0, 100 rows
+FclShopSlot *gFclShopSlots = sFclShopSlotTable; // 007cd8f0 -> 006ad4c0. See docs/modder-joins.md#request-slot.
+extern FclShopItemKey sFclShopItemKeyTable[]; // 006acce0, 24 rows
+FclShopItemKey *gFclShopItemKeys = sFclShopItemKeyTable; // 007cd8c0 -> 006acce0
+extern FclShopSlotRow sFclShopPersonaOverrideTable[]; // 006ad190, 9 rows
+FclShopSlotRow *gFclShopPersonaOverrideRows = sFclShopPersonaOverrideTable; // 007cd8e0 -> 006ad190
+extern FclShopKeyRule sFclShopKeyRuleTable[]; // 006ace30, 25 rows
+FclShopKeyRule *gFclShopKeyRules = sFclShopKeyRuleTable; // 007cd8d0 -> 006ace30
+u32 gFclShopItemKeyCount = 24; // 007cd8c4
+u32 gFclShopKeyRuleCount = 25; // 007cd8d4
+u32 gFclShopPersonaOverrideRowCount = 9; // 007cd8e4
 /* FUSION_EXACT_PROTOS */
 extern float sinf(float);
 extern float cosf(float);
@@ -1926,7 +1933,14 @@ static const FclShopIdRange sFclShopHiddenIdRanges[16] = // 006acca0
 };
 /* Five 8-byte {message, limit} deadline reminder rows (messages 30..34, limits 1, 3, 5, 8 and UINT_MAX days): chosen by a deterministic sequence (g_data_2.c) that
  * fclShop.c advances after each reminder, not by a weighted random pick. */
-u32 sFclShopDeadlineReminderRows[];
+FclShopWeightRow sFclShopDeadlineReminderRows[5] = // 006aedc0
+{
+    { 30, 1 },
+    { 31, 3 },
+    { 32, 5 },
+    { 33, 8 },
+    { 34, 0xffffffff },
+};
 
 
 typedef struct {
@@ -1939,11 +1953,11 @@ extern FclShopStockConfig sFclShopTradeOfferConfig;
 /* Retail keeps this format as a four-byte writable small-data object. */
 static char sFclStockCountFormat[4] = "%d";
 float gFclShopDimAlphaScale;
-float gFclShopPanelAlphaScale;
-float gDegToRad;
+float gFclShopPanelAlphaScale = 0.82f; // 007caef0 (0x3f51eb85)
+float gDegToRad = 0.01745329238474369f; // 007caf14. pi / 180 (0x3c8efa35)
 extern s32 gFclShopSlotCount; // SLUS 0x7cd8f4: 100 physical slots, not visible rows.
 extern u32 datGetNewGameCycle(void);
-u32 gFclScriptShopMode;
+u32 gFclScriptShopMode = 0xffffffff; // 007cda00. -1 until a shop script opens
 extern u32 datRefreshShopStock(u32 index);
 extern void datGetShopStockPrevious(s32 index, FclShopStockResult* date);
 

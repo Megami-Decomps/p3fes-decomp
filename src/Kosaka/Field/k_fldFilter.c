@@ -35,7 +35,9 @@ extern f32 sFilterDuration;
 extern f32 sFilterBlend;
 extern s32 sFilterPreviousIndex;
 
-static s32 sFldFilterAlpha; // 007cc2c8 / GP -0x6A28. Alpha of the field filter (255 = opaque): K_FldFilter_SetAlpha stores it, K_FldFilter_Main scales the corner colours by it / 255 unless it is 255
+/* Alpha of the field filter (255 = opaque): K_FldFilter_SetAlpha stores it, K_FldFilter_Main scales the
+ * corner colours by it / 255 unless it is 255. Retail 0x007cc2c8 (GP -0x6A28) = 255. */
+static s32 sFldFilterAlpha = 255; // 007cc2c8
 
 extern void func_004cb420(RwFrame* parent, RwFrame* child);
 extern void func_004cb590(RwFrame* frame);

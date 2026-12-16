@@ -39,7 +39,7 @@ void* nmSeqGetExtra();
 float gFloat0p8;
 float gFclShopDimAlphaScale;
 float gFclShopZoomInRise;
-float gFloat0p001;
+float gFloat0p001 = 0.001f; // 007caf24 (0x3a83126f)
 float gFclShopZoomSettleDrop;
 float gFclShopZoomSettleFrom;
 extern u8 *gFclShopFusionEffectLevelRows;
@@ -220,7 +220,7 @@ DatPersonaWork *datGetPersonaByCompendium(s32 idx);
 
 /* FUSION_GLOBALS */
 /* Five {message, limit} deadline reminder rows (see the definition in fclShopMisc.c): a deterministic sequence, not a weighted pick. */
-u32 sFclShopDeadlineReminderRows[];
+FclShopWeightRow sFclShopDeadlineReminderRows[];
 
 
 float gFclShopDimAlphaScale;

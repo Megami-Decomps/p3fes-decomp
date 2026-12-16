@@ -147,9 +147,9 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 39 | 1 | 003a2440 | [`itfMesCmdWindowShowFramelessMessage`](../src/itfMesManager.c#L191) |
 | COMM 40 | 2 | 003a2c10 | [`itfMesCmdWindowBindChoiceButton`](../src/itfMesManager.c#L391) |
 | COMM 41 | 1 | 00000000 | — |
-| COMM 42 | 1 | 0040d410 | [`fclShopScriptOpen`](../src/Event/Fcl/fclShopMisc.c#L12138) |
-| COMM 43 | 0 | 0040d490 | [`fclShopScriptWait`](../src/Event/Fcl/fclShopMisc.c#L12168) |
-| COMM 44 | 0 | 0040d540 | [`fclShopScriptClose`](../src/Event/Fcl/fclShopMisc.c#L12205) |
+| COMM 42 | 1 | 0040d410 | [`fclShopScriptOpen`](../src/Event/Fcl/fclShopMisc.c#L12152) |
+| COMM 43 | 0 | 0040d490 | [`fclShopScriptWait`](../src/Event/Fcl/fclShopMisc.c#L12182) |
+| COMM 44 | 0 | 0040d540 | [`fclShopScriptClose`](../src/Event/Fcl/fclShopMisc.c#L12219) |
 | COMM 45 | 2 | 00000000 | — |
 | COMM 46 | 1 | 0035b520 | [`scrCommand_SQRT`](../src/Script/scrCommonCommand.c#L353) |
 | COMM 47 | 1 | 00000000 | — |
@@ -295,7 +295,7 @@ BF supplies instructions. At [scrTraceCode.c:334-349](../src/Script/scrTraceCode
 | COMM 182 | 7 | 003971a0 | [`evtCutinPlayKomaCommand`](../src/Event/mt_evtCutin.c#L12) |
 | COMM 183 | 1 | 003973e0 | [`evtCutinEndKomaCommand`](../src/Event/mt_evtCutin.c#L101) |
 | COMM 184 | 1 | 0038d980 | [`evtGetCutFlagCommand`](../src/Event/mt_evtMisc.c#L2629) |
-| COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#L2312) |
+| COMM 185 | 2 | 003bd230 | [`MT_SceneFunc_CmdSetHeroIcon`](../src/Scene/mt_sceneFunc.c#L2313) |
 | COMM 186 | 0 | 0035f210 | [`scrComuFindBestRomanceLinkSlot`](../src/Script/scrComuCommand.c#L119) |
 | COMM 187 | 0 | 0035f360 | [`scrComuFindBestSeesGirlLinkSlot`](../src/Script/scrComuCommand.c#L153) |
 | COMM 188 | 1 | 00424370 | [`Y_Misc_ScrCmd_LMAP_START_MODEL_MOVE`](../src/Yajima/y_misc.c#L278) |

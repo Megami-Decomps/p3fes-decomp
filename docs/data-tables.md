@@ -55,7 +55,7 @@ SLUS `0x692d40`: eight [`gBtlResDescs`](../src/Battle/battle.c#L83) descriptors 
 
 ## Fusion
 
-Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. Procedure 26 `comu_velvet_room` (BF directory +0x3b0, entry PC 0x1e1) contains `PUSHS 7; COMM 42` at BF +0x15e4/+0x15e8 (code base 0x7f0, word PCs 0x37d/0x37e). The [COMM 42](data-tables-ai.md#comm-0-99) slot at SLUS `0x7b9400` points to `0x40d410`, [fclShopMisc.c:12139](../src/Event/Fcl/fclShopMisc.c#L12139); parameter 7 starts fusion. This is a static call site, not evidence that the player chose Normal. The ordinary pair path is SPREAD.
+Retail example: DATA.CVM `FIELD/PACK/F005_001.PAC`, member `f005.bf` at +0x100. Procedure 26 `comu_velvet_room` (BF directory +0x3b0, entry PC 0x1e1) contains `PUSHS 7; COMM 42` at BF +0x15e4/+0x15e8 (code base 0x7f0, word PCs 0x37d/0x37e). The [COMM 42](data-tables-ai.md#comm-0-99) slot at SLUS `0x7b9400` points to `0x40d410`, [fclShopMisc.c:12153](../src/Event/Fcl/fclShopMisc.c#L12153); parameter 7 starts fusion. This is a static call site, not evidence that the player chose Normal. The ordinary pair path is SPREAD.
 
 **Who unlocks Messiah?** In the Journey [DUNGEONAT.BIN](data-tables-data.md#bank-17) row 254 (`+0xfe0`) selects Adamah `(26, 50)`. [Field startup](../src/Kosaka/Field/k_field.c#L467) runs procedure `50 − 50 = 0` of `FIELD/PACK/F026_050.PAC` member `f026.bf` (PAC `+0x100`). The same bank occurs in other PACs; procedure selection matters.
 

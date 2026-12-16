@@ -68,7 +68,7 @@ void MT_Scene_UpdateShake(void);
 void MT_Scene_ApplyCameraResource(ResrcType07* res);
 
 /* Stack-built path description handed to MT_Scene_SampleCurve: a segment
- * count byte, then the curve control points and weights, then the two
+ * count byte, then the curve control points and weights, then the three
  * floats the sampler writes back. */
 typedef RwV3d ScenePathPoint;
 
@@ -79,6 +79,7 @@ typedef struct ScenePathSample
     f32 points[25][3];      // 0x004..0x12f. Catmull-Rom control points
     f32 outX;               // 0x130
     f32 outY;               // 0x134
+    f32 outZ;               // 0x138. MT_Scene_EvalCubicBezier writes all three coordinates; MT_Scene_SampleCurve passes out, out + 1, out + 2
 } ScenePathSample;
 
 typedef struct SceneInterpWork SceneInterpWork;

@@ -1625,10 +1625,24 @@ def unit_dependencies(c, src):
     for item in [str(src), *found]:
         path = Path(item)
         path = path if path.is_absolute() else REPO / path
+        # Lexical first: build/ may be a junction or symlink to another drive, and resolve() would leave the repo.
         try:
-            name = path.resolve().relative_to(REPO).as_posix()
-        except (ValueError, OSError):
-            continue  # compiler/system headers live outside the repo
+            name = Path(os.path.normpath(path.absolute())).relative_to(Path(os.path.normpath(REPO.absolute()))).as_posix()
+        except ValueError:
+            name = None
+            try:
+                real = path.resolve()
+                # the repo itself, or build/ when it is a junction/symlink to another drive
+                for base, prefix in ((REPO.resolve(), ""), ((REPO / "build").resolve(), "build/")):
+                    try:
+                        name = prefix + real.relative_to(base).as_posix()
+                        break
+                    except ValueError:
+                        pass
+            except OSError:
+                pass
+            if name is None:
+                continue  # compiler/system headers live outside the repo
         if name not in deps:
             deps.append(name)
     return deps
