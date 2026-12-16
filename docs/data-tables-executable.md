@@ -51,8 +51,8 @@ SLUS PT_LOAD supplies these bytes. No asset loader. See also [fusion templates a
 | 0x007cca38 · 0x6ccab8 | [`sEplFadeToWhite`](../src/Graphics/Model/mdlEffect.c#L26154) | 1 × 4 | [`btlEplStepUnitRgbaFade`](../src/Graphics/Model/mdlEffect.c#L26251) |
 | 0x007cadd4 · 0x6cae54 | [`gFrameDuration`](../src/Graphics/Model/mdlManager.c#L31) | 1 × 4 | [`mdlAnimSlotLoopCallback`](../src/Graphics/Model/mdlManager.c#L1035) |
 | 0x0069ab88 · 0x59ac08 | [`sMdlShadowLightAxis`](../src/Graphics/Model/mdlManager.c#L1951) | 1 × 12 | [`mdlDrawPlanarShadow`](../src/Graphics/Model/mdlManager.c#L2094) |
-| 0x0069cec8 · 0x59cf48 | [`sSphereRotAxis`](../src/Graphics/primitive.c#L46) | 1 × 12 | [`primSphereLine3D`](../src/Graphics/primitive.c#L500) |
-| 0x007caf00 · 0x6caf80 | [`g18deg`](../src/Kernel/Kwln/kwln.c#L79) | 1 × 4 | [`primCircleLine3D`](../src/Graphics/primitive.c#L455) |
+| 0x0069cec8 · 0x59cf48 | [`sSphereRotAxis`](../src/Graphics/primitive.c#L46) | 1 × 12 | [`primSphereLine3D`](../src/Graphics/primitive.c#L502) |
+| 0x007caf00 · 0x6caf80 | [`g18deg`](../src/Kernel/Kwln/kwln.c#L79) | 1 × 4 | [`primCircleLine3D`](../src/Graphics/primitive.c#L457) |
 | 0x007caea8 · 0x6caf28 | [`gRadToDegFactor`](../src/Kernel/Kwln/kwln.c#L80) | 1 × 4 | [`K_View_GetFov`](../src/Kosaka/k_lbox.c#L373) |
 | 0x007cae58 · 0x6caed8 | [`gPI`](../src/Kernel/Kwln/kwln.c#L81) | 1 × 4 | [`fclShopBgDrawAccessoryBeadedRing`](../src/Event/Fcl/fclDrawSprite.c#L867) |
 | 0x007cadd0 · 0x6cae50 | [`gFloat0p7`](../src/Kernel/Kwln/kwln.c#L82) | 1 × 4 | [`btlActionInitStateChangeFormation`](../src/Battle/btlAction.c#L1410) |

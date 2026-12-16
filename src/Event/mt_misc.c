@@ -254,50 +254,50 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         section = &records[index];
         switch (section->code) {
         case EVT_PM1_SECTION_02:
-            source->pm1Section02 = pm1->image + section->offset;
+            source->pm1Section02 = &pm1->image[0] + section->offset;
             source->pm1Section02Count = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_10:
-            source->pm1Section10 = pm1->image + section->offset;
+            source->pm1Section10 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_11:
-            source->pm1Section11 = pm1->image + section->offset;
+            source->pm1Section11 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_12:
-            source->pm1Section12 = pm1->image + section->offset;
+            source->pm1Section12 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_CUSTOM_ENTRIES:
-            source->entries = (MtEvtCustomEntry*)(pm1->image + section->offset);
+            source->entries = (MtEvtCustomEntry*)(&pm1->image[0] + section->offset);
             source->entryCount = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_09:
-            source->pm1Section09 = pm1->image + section->offset;
+            source->pm1Section09 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_NODE_NAMES:
-            source->names = (char (*)[0x20])(pm1->image + section->offset);
+            source->names = (char (*)[0x20])(&pm1->image[0] + section->offset);
             source->count1C = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_MESSAGE:
-            source->message = (BmdHeader*)(pm1->image + section->offset);
+            source->message = (BmdHeader*)(&pm1->image[0] + section->offset);
             source->count50 = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_FILES:
-            source->files = (EvtSceneFile*)(pm1->image + section->offset);
+            source->files = (EvtSceneFile*)(&pm1->image[0] + section->offset);
             source->fileCount = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_08:
-            source->pm1Section08 = pm1->image + section->offset;
+            source->pm1Section08 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_NAME_REFS:
-            source->nameRefs = (EvtSceneNameRef*)(pm1->image + section->offset);
+            source->nameRefs = (EvtSceneNameRef*)(&pm1->image[0] + section->offset);
             source->nameCount = source->primaryRecords[index].count;
             break;
         case EVT_PM1_SECTION_23:
-            source->pm1Section23 = pm1->image + section->offset;
+            source->pm1Section23 = &pm1->image[0] + section->offset;
             break;
         case EVT_PM1_SECTION_CUTIN_TABLE:
             if (section->count != 0) {
-                table = (EvtCutinSequenceTable*)(pm1->image + section->offset);
+                table = (EvtCutinSequenceTable*)(&pm1->image[0] + section->offset);
                 source->cutinTable = table;
                 table->entries = table->body;
                 printf("!!!!!!!!!!! gaibu Ref Table found  =%x\n", source->cutinTable->word);
@@ -354,73 +354,73 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         section = &records[index];
         switch (section->code) {
         case EVT_PM2_SECTION_INFO:
-            source->times = (EvtSceneInfo*)(pm2->image + section->offset);
+            source->times = (EvtSceneInfo*)(&pm2->image[0] + section->offset);
             break;
         case EVT_PM2_SECTION_RECORDS:
             if (source->header->format == EVT_MOVIE_FORMAT_PACKED) {
-                source->packedRecords = (EvtScenePackedRecord*)(pm2->image + section->offset);
+                source->packedRecords = (EvtScenePackedRecord*)(&pm2->image[0] + section->offset);
                 source->records = NULL;
             } else {
-                source->records = (EvtSceneRecord*)(pm2->image + section->offset);
+                source->records = (EvtSceneRecord*)(&pm2->image[0] + section->offset);
                 source->packedRecords = NULL;
             }
             source->recordCount = source->headerRecords[index].count;
             break;
         case 1:
-            source->pm2Section01 = pm2->image + section->offset;
+            source->pm2Section01 = &pm2->image[0] + section->offset;
             source->pm2Section01Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_CAMERA_KEYS:
-            source->pm2Section05 = pm2->image + section->offset;
+            source->pm2Section05 = &pm2->image[0] + section->offset;
             source->pm2Section05Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_SLIGHT_BLOCKS:
-            source->slightBlocks = (EvtBlock30*)(pm2->image + section->offset);
+            source->slightBlocks = (EvtBlock30*)(&pm2->image[0] + section->offset);
             source->countC0 = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_SFOG_BLOCKS:
-            source->pm2Section14 = pm2->image + section->offset;
+            source->pm2Section14 = &pm2->image[0] + section->offset;
             source->pm2Section14Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_BLUR2_BLOCKS:
-            source->pm2Section15 = pm2->image + section->offset;
+            source->pm2Section15 = &pm2->image[0] + section->offset;
             source->pm2Section15Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_MBLUR_BLOCKS:
-            source->pm2Section16 = pm2->image + section->offset;
+            source->pm2Section16 = &pm2->image[0] + section->offset;
             source->pm2Section16Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_DBLUR_BLOCKS:
-            source->pm2Section17 = pm2->image + section->offset;
+            source->pm2Section17 = &pm2->image[0] + section->offset;
             source->pm2Section17Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_FILTER_BLOCKS:
-            source->pm2Section18 = pm2->image + section->offset;
+            source->pm2Section18 = &pm2->image[0] + section->offset;
             source->pm2Section18Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_MFILTER_BLOCKS:
-            source->pm2Section19 = pm2->image + section->offset;
+            source->pm2Section19 = &pm2->image[0] + section->offset;
             source->pm2Section19Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_RBLUR_BLOCKS:
-            source->pm2Section20 = pm2->image + section->offset;
+            source->pm2Section20 = &pm2->image[0] + section->offset;
             source->pm2Section20Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_HBLUR_BLOCKS:
-            source->pm2Section24 = pm2->image + section->offset;
+            source->pm2Section24 = &pm2->image[0] + section->offset;
             source->pm2Section24Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_KEYS:
-            source->keys = (EvtSceneKey*)(pm2->image + section->offset);
+            source->keys = (EvtSceneKey*)(&pm2->image[0] + section->offset);
             source->keyCount = source->headerRecords[index].count;
             printf("object table set ok.\n");
             break;
         case EVT_PM2_SECTION_RAIN_BLOCKS:
-            source->pm2Section25 = pm2->image + section->offset;
+            source->pm2Section25 = &pm2->image[0] + section->offset;
             source->pm2Section25Count = source->headerRecords[index].count;
             break;
         case EVT_PM2_SECTION_BEZIER_PATHS:
-            source->blocks = (EvtBezierPath*)(pm2->image + section->offset);
+            source->blocks = (EvtBezierPath*)(&pm2->image[0] + section->offset);
             source->count68 = source->headerRecords[index].count;
             break;
         default:
@@ -460,7 +460,7 @@ EvtSceneSource* evtSceneSourceBind(EvtMessageWindow* messageWindow, EvtSceneSour
         section = &records[index];
         switch (section->code) {
         case EVT_PM3_SECTION_RECORDS:
-            source->altRecords = (EvtSceneRecord*)(pm3->image + section->offset);
+            source->altRecords = (EvtSceneRecord*)(&pm3->image[0] + section->offset);
             source->altRecordCount = source->overlayRecords[index].count;
             break;
         default:

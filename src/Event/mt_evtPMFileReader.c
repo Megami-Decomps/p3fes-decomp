@@ -342,7 +342,7 @@ u32 evtPMFileReaderGetEventField(KwlnTask* task, s32* outFieldMajor, s32* outFie
         switch (entry->code)
         {
         case 0: {
-            record = (EvtSceneInfo*)(reader->tableB->image + entry->offset);
+            record = (EvtSceneInfo*)(&reader->tableB->image[0] + entry->offset);
             ctx->times = record;
             *outFieldMajor = ctx->times->fieldMajor;
             *outFieldMinor = ctx->times->fieldMinor;

@@ -156,7 +156,9 @@ typedef struct
     u32 pad2;
     u32 pad3;
     u32 pad4;
+    u32 pad5;
 } PrimMatrixData;
+typedef char PrimMatrixDataSizeCheck[(sizeof(PrimMatrixData) == 64) ? 1 : -1];
 
 
 /* 3D primitive (never ran in the profiled routes; probably a debug aid): projects a world point into the main camera

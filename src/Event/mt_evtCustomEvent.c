@@ -2776,7 +2776,7 @@ void evtCustomEventLoadAttachModelList(EvtEventWork *work)
     if (entryCount >= 10) {
       break;
     }
-    resourceData = customData->primary->image + record->imageOffset;
+    resourceData = &customData->primary->image[0] + record->imageOffset;
     value = record->dataSize;
     listId = entryCount + 30000;
     idSlot = &work->list1.ids[entryCount];
@@ -2896,7 +2896,7 @@ void evtCustomEventLoadPackModelList(EvtEventWork *work)
     if (entryCount >= 5) {
       break;
     }
-    resourceData = customData->primary->image + record->imageOffset;
+    resourceData = &customData->primary->image[0] + record->imageOffset;
     value = record->dataSize;
     listId = entryCount + 31000;
     idSlot = &output->ids[entryCount];

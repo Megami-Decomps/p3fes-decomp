@@ -6951,7 +6951,7 @@ void* evtEventViewerProcessSceneRead(KwlnTask* task)
         for (index = 0; index < work->customData->fileCount; index++) {
             switch (work->customData->files[index].kind) {
             case 4:
-                mtMiscAppendEntry(work->effectTable, work->customData->primary->image + work->customData->files[index].offset);
+                mtMiscAppendEntry(work->effectTable, &work->customData->primary->image[0] + work->customData->files[index].offset);
                 break;
             }
         }

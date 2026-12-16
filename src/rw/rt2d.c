@@ -7524,6 +7524,21 @@ u32 FUN_004bb5d0(float *param_1,float *param_2,float *param_3,float *param_4)
   }
   return uVar2;
 }
+/* RenderWare sky mipmap job record shared by func_004bcbf0 (queues it), FUN_004bcb30 (fills it from the world sectors),
+ * FUN_004bcae0 (installs the sector filter callback at +0x18) and FUN_004bca00 (walks the sectors through it). The callback
+ * word at +0x18 is written only after func_004bcbf0 queues the record, so it is not initialised by the caller. */
+typedef struct Rt2dSkyJob
+{
+    u32 zero;                                    // 0x00
+    void* world;                                 // 0x04: RpWorld* walked by FUN_0049a870
+    u32 key;                                     // 0x08: sector value FUN_004bcb20 compares through the callback
+    f32 areaSum;                                 // 0x0c: sum of the matching sector areas (FUN_004bc830)
+    s32 areaCount;                               // 0x10: number of matching sectors
+    f32 scale;                                   // 0x14: screen-area ratio computed by func_004bcbf0
+    s32 (*callback)(u32* value, u32 key);        // 0x18: sector predicate FUN_004bcae0 installs (FUN_004bcb20)
+} Rt2dSkyJob;
+typedef char Rt2dSkyJobSizeCheck[(sizeof(Rt2dSkyJob) == 0x1c) ? 1 : -1];
+
 // FUN_004BC830 NONMATCHING
 void FUN_004bc830(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6)
 
@@ -7611,10 +7626,10 @@ u64 FUN_004bca00(u64 param_1,u64 param_2)
 }
 #pragma schedule on
 // FUN_004BCAE0
-u64 FUN_004bcae0(u64 param_1,int param_2)
+u64 FUN_004bcae0(u64 param_1,Rt2dSkyJob* job)
 
 {
-  *(u8 **)(param_2 + 0x18) = LAB_004bcb20_abs;
+  job->callback = (s32 (*)(u32*, u32))LAB_004bcb20_abs;
   FUN_004bca00_void();
   return param_1;
 }
@@ -7650,26 +7665,18 @@ u64 FUN_004bcb30(u64 param_1,u64 param_2)
 void func_004bcbf0(int param_1,int param_2)
 
 {
-  u64 uVar1;
-  long lVar2;
-  int iStack_40;
-  int iStack_3c;
-  u32 uStack_20;
-  int iStack_1c;
-  float fStack_c;
-  
+  Rt2dSkyJob job;
+  RwVideoMode videoMode;
+
   if (((*(u32 *)(param_1 + 8) & 0x1000000) != 0x1000000) && ((*(u32 *)(param_1 + 8) & 0x84) != 0))
   {
-    uVar1 = func_004ca5b0();
-    func_004ca560(&iStack_40,uVar1);
-    uStack_20 = 0;
-    fStack_c = (float)(iStack_40 * iStack_3c) /
-               (*(float *)(param_2 + 0x68) * 2.0 * *(float *)(param_2 + 0x6c) * 2.0);
-    iStack_1c = param_1;
-    lVar2 = func_004d11f0();
-    if (lVar2 != 0) {
-      uVar1 = func_004d11f0();
-      FUN_004d0dc0(uVar1,0x4bcb30,&uStack_20);
+    func_004ca560(&videoMode, func_004ca5b0());
+    job.world = (void*)param_1;
+    job.zero = 0;
+    job.scale = (float)(videoMode.width * videoMode.height) /
+               ((*(float *)(param_2 + 0x68) * 2.0f) * (*(float *)(param_2 + 0x6c) * 2.0f));
+    if (func_004d11f0() != 0) {
+      FUN_004d0dc0(func_004d11f0(), FUN_004bcb30, &job);
     }
   }
   return;

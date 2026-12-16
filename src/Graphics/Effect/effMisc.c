@@ -256,7 +256,7 @@ void effMiscAxisAngleMatrix(f32 angle, const EffectVuVector* axis, RwMatrix* mat
     f32 xz;
     const EffectVuVector* axis_p;
     RwMatrix* matrix_p;
-    RwV3d normalizedAxis;
+    RwV4d normalizedAxis; // 16 bytes: the VU0 store below writes all four lanes
     f32 cosine;
     f32 sine;
     f32 oneMinusCosine;

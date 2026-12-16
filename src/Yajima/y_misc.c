@@ -2098,7 +2098,7 @@ void* Y_Misc_UpdateSmapDrawProcTask(KwlnTask *task)
                 row = y + (K_FldFrame_CtlGetZGrid(gFldUnitsPc[0].resrc->collisCtlTask) - work->visibleCells / 2) - 2;
                 if (column >= 0 && row >= 0 && column < 0x10 && row < 0x10) {
                     if (K_Field_Get()->dungeonCells[row][column].occupied == 1 && K_Field_Get()->dungeonCells[row][column].placed == 1) {
-                        tile = &work->tile[0][row * 0x10 + column];
+                        tile = &work->tile[0][0] + (row * 0x10 + column);
                         if (kwlnTaskExists(tile->task) == 1) {
                             u32 rowOffset = row * 0x10U;
 
